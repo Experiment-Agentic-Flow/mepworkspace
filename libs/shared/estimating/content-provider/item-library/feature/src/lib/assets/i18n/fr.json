@@ -10,7 +10,7 @@
     "price": "Prix",
     "priceLaborUnit": "Unité Main d'œuvre / Prix",
     "priceQuantity": "Unité de prix",
-    "sizeString": "Dimensions"
+    "size": "Dimensions"
   },
   "providerName": "Bibliothèque d'articles"
 }

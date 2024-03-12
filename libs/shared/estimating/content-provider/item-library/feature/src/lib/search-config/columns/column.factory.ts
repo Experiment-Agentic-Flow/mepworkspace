@@ -8,44 +8,53 @@ import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
   private translationScope: ProviderScope | undefined;
-  private isUKLicense: boolean;
   static columns = [
     createColumnOptions({
-      dataField: 'catalogNumber',
+      dataField: 'itemProps.catalogNumber',
+      caption: 'catalogNumber',
     }),
     createColumnOptions({
       dataField: 'description',
+      caption: 'description',
     }),
     createColumnOptions({
-      dataField: 'sizeString',
+      dataField: 'itemProps.size',
+      caption: 'size',
     }),
     createColumnOptions({
-      dataField: 'material',
+      dataField: 'itemProps.material',
+      caption: 'material',
       allowFiltering: true,
     }),
     createColumnOptions({
-      dataField: 'itemType',
+      dataField: 'itemProps.itemType',
+      caption: 'itemType',
       allowFiltering: true,
     }),
     createColumnOptions({
-      dataField: 'manufacturer',
+      dataField: 'itemProps.manufacturer',
+      caption: 'manufacturer',
       allowFiltering: true,
     }),
     createColumnOptions({
-      dataField: 'price',
+      dataField: 'itemProps.price',
+      caption: 'price',
       cellTemplate: 'precisionTwoCell',
       alignment: 'right',
     }),
     createColumnOptions({
-      dataField: 'labor',
+      dataField: 'itemProps.labor',
+      caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
     }),
     createColumnOptions({
-      dataField: 'priceQuantity',
+      dataField: 'itemProps.priceQuantity',
+      caption: 'priceQuantity',
     }),
     createColumnOptions({
-      dataField: 'laborQuantity',
+      dataField: 'itemProps.laborQuantity',
+      caption: 'laborQuantity',
     }),
   ];
 
@@ -60,7 +69,7 @@ export class ColumnFactory {
     const providerColumns = ColumnFactory.columns;
 
     const translatedColumns = providerColumns.map((column) => {
-      return this.translocoService.selectTranslate(`columns.${column.dataField}`, {}, this.translationScope).pipe(
+      return this.translocoService.selectTranslate(`columns.${column.caption}`, {}, this.translationScope).pipe(
         map((translatedCaption) => ({ ...column, caption: translatedCaption } as MEPColumnOptions)),
         take(1)
       );

@@ -10,7 +10,7 @@
     "price": "Preis",
     "priceLaborUnit": "Preis / Arbeitseinheit",
     "priceQuantity": "Preis Einheit",
-    "sizeString": "Abmessung"
+    "size": "Abmessung"
   },
   "providerName": "Artikelbibliothek"
 }

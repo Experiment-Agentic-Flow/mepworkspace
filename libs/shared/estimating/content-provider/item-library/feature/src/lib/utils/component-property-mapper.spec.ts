@@ -30,7 +30,7 @@ describe('ComponentPropertyMapper', () => {
           catalogNumber: 'catalog-number',
           manufacturer: 'manufacturer',
           material: 'material',
-          sizeString: 'size',
+          size: 'size',
           quantityIs: '0',
           pricePer: 100,
           priceQuantity: 100,
@@ -58,7 +58,7 @@ describe('ComponentPropertyMapper', () => {
           unitPrice: item.itemProps.price,
           priceQuantity: item.itemProps.priceQuantity,
         },
-        size: item.itemProps.sizeString,
+        size: item.itemProps.size,
       });
     });
 
@@ -75,7 +75,7 @@ describe('ComponentPropertyMapper', () => {
           catalogNumber: 'catalog-number',
           manufacturer: 'manufacturer',
           material: 'material',
-          sizeString: 'size',
+          size: 'size',
           quantityIs: undefined,
           pricePer: 100,
           priceQuantity: 100,
@@ -103,7 +103,7 @@ describe('ComponentPropertyMapper', () => {
           unitPrice: item.itemProps.price,
           priceQuantity: item.itemProps.priceQuantity,
         },
-        size: item.itemProps.sizeString,
+        size: item.itemProps.size,
       });
     });
 
