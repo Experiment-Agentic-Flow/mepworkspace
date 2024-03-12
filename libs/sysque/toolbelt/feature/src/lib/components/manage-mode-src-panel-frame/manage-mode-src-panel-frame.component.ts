@@ -55,15 +55,15 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
     this.fittingsList$ = of(this.fittingsList);
     this.menuItems = [
-      { label: 'Create System', disabled: false },
-      { label: 'Rename System', disabled: this.system === '' },
-      { label: 'Remove System', disabled: this.system === '' },
+      { label: GlobalConstants.CreateSystem, disabled: false },
+      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
+      { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
     ];
     this.categoryMenuItems = [
-      { label: 'Add Category', disabled: false }, 
-      { label: 'Remove Category', disabled: this.defaultCategory === '' }, 
-      { label: 'Rename Category', disabled: this.defaultCategory === '' }, 
-      { label: "Copy Category to System", disabled: this.defaultCategory === '' }
+      { label: GlobalConstants.AddCategory, disabled: false }, 
+      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
+      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' }, 
+      { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' }
     ];
   }
 
@@ -71,15 +71,15 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     window.addEventListener('storage', this.storageEventListener.bind(this));
     this.state = this.facade.getManageModeSourceState();
     this.menuItems = [
-      { label: 'Create System', disabled: false },
-      { label: 'Rename System', disabled: this.system === '' },
-      { label: 'Remove System', disabled: this.system === '' },
+      { label: GlobalConstants.CreateSystem, disabled: false },
+      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
+      { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
     ];
     this.categoryMenuItems = [
-      { label: 'Add Category', disabled: false }, 
-      { label: 'Remove Category', disabled: this.defaultCategory === '' }, 
-      { label: 'Rename Category', disabled: this.defaultCategory === '' }, 
-      { label: "Copy Category to System", disabled: this.defaultCategory === '' }
+      { label: GlobalConstants.AddCategory, disabled: false }, 
+      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
+      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' }, 
+      { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' }
     ];
     this.clearFittingsAndCategories();
     this.systemInfo$ = of(this.state.systemList);
@@ -198,7 +198,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.facade.updateLocalStorage('scope', scope);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
-      case 'Create System':
+      case GlobalConstants.CreateSystem:
         createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
           GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
@@ -207,7 +207,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
         );
         break;
 
-      case 'Rename System':
+      case GlobalConstants.RenameSystem:
         createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
           GlobalConstants.RENAME_SYSTEM_NAME_DIALOG,
@@ -216,7 +216,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
         );
         break;
 
-      case 'Remove System':
+      case GlobalConstants.RemoveSystem:
         createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
           GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
@@ -232,13 +232,13 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
 
   handleCategoryContextMenuItem(item: string){
     switch (item) {
-      case 'Add Category':
+      case GlobalConstants.AddCategory:
         break;
-      case 'Remove Category':
+      case GlobalConstants.RemoveCategory:
         break;
-      case 'Rename Category':
+      case GlobalConstants.RenameCategory:
         break;
-      case "Copy Category to System":
+      case GlobalConstants.CopyCategoryToSystem:
         break
     }
   }

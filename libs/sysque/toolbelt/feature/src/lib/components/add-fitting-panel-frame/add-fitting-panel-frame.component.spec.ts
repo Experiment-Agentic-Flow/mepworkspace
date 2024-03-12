@@ -65,14 +65,14 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should update menuItems and categoryMenuItems on ngOnInit', () => {
     const categoryMenuItems = [
-      { label: 'Add Category', disabled: false }, 
-      { label: 'Remove Category', disabled: true }, 
-      { label: 'Rename Category', disabled: true }
+      { label: GlobalConstants.AddCategory, disabled: false }, 
+      { label: GlobalConstants.RemoveCategory, disabled: true }, 
+      { label: GlobalConstants.RenameCategory, disabled: true }
     ];
     const menuItems = [
-      { label: 'Create System', disabled: false },
-      { label: 'Rename System', disabled: true },
-      { label: 'Remove System', disabled: true },
+      { label: GlobalConstants.CreateSystem, disabled: false },
+      { label: GlobalConstants.RenameSystem, disabled: true },
+      { label: GlobalConstants.RemoveSystem, disabled: true },
     ];
     component.system = '';
     component.defaultCategory = ''; 
@@ -141,17 +141,17 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should handle "Add Category" category context menu item', () => {
     //TODO: implement test
-    component.handleCategoryContextMenuItem('Add Category');
+    component.handleCategoryContextMenuItem(GlobalConstants.AddCategory);
   });
 
   it('should handle "Remove Category" category context menu item', () => {
     //TODO: implement test
-    component.handleCategoryContextMenuItem('Remove Category');
+    component.handleCategoryContextMenuItem(GlobalConstants.RemoveCategory);
   });
 
   it('should handle "Rename Category" category context menu item', () => {
     //TODO: implement test
-    component.handleCategoryContextMenuItem('Rename Category');
+    component.handleCategoryContextMenuItem(GlobalConstants.RenameCategory);
   });
 
   it('should should not handle unknown category context menu item', () => {
@@ -162,7 +162,7 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should handle "Create System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Create System');
+    component.handleContextMenuItem(GlobalConstants.CreateSystem);
     expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -173,7 +173,7 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should handle "Rename System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Rename System');
+    component.handleContextMenuItem(GlobalConstants.RenameSystem);
     expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.RENAME_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -184,7 +184,7 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should handle "Remove System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Remove System');
+    component.handleContextMenuItem(GlobalConstants.RemoveSystem);
     expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
