@@ -87,9 +87,9 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       });
     this.user = this.route.snapshot.data['user'];
 
-    this.projectsFacade.hasDeletedProjectError$
+    this.projectsFacade.isProjectDeleted$
       .pipe(
-        filter((hasError) => hasError === true),
+        filter((isProjectDeleted) => isProjectDeleted === true),
         takeUntilDestroyed(this.destroy)
       )
       .subscribe((_) => {
@@ -121,6 +121,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
 
   onRowDblClick(estimate: HcuiEstimateViewModel) {
     this.selectedEstimateId = estimate.id;
+    this.projectsFacade.setProjectDeletedError(false);
     this.estimatesFacade.getEstimateData(estimate.id);
   }
 
@@ -130,7 +131,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       message: this.translocoService.translate('mepEstimates.estimateUnavailable.message'),
       primaryButtonText: this.translocoService.translate('mepEstimates.estimateUnavailable.okButtonMessage'),
       dialogWidth: '475px',
-      useInnerHTML:true
+      useInnerHTML: true,
     });
     this.mepDialog.customDialog(dialogOptions);
   }

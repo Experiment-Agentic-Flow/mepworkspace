@@ -1,5 +1,5 @@
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { createAction, props } from '@ngrx/store';
+import { createAction } from '@ngrx/store';
 
 export const createProjectFromEstimateCreationSuccess = createAction(
   '[Projects] Create Project From Estimate Creation Success',
@@ -13,4 +13,4 @@ export const createProjectFromEstimateCreation = createAction(
   (projectName: string) => ({ projectName })
 );
 
-export const setDeletedProjectError = createAction('[Projects] Set Deleted Project Error');
+export const setProjectDeletedError = createAction('[Projects] Set Project Deleted Error', (isProjectDeleted: boolean) => ({isProjectDeleted}));
