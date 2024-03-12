@@ -38,18 +38,18 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-   this.addFittingState = this.facade.getAddFittingState();
+    this.addFittingState = this.facade.getAddFittingState();
     this.system = this.addFittingState.selectedSystem;
     this.defaultCategory = this.addFittingState.selectedCategory;
     this.menuItems = [
-      { label: 'Create System', disabled: false },
-      { label: 'Rename System', disabled: this.system === '' },
-      { label: 'Remove System', disabled: this.system === '' },
+      { label: GlobalConstants.CreateSystem, disabled: false },
+      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
+      { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
     ];
     this.categoryMenuItems = [
-      { label: 'Add Category', disabled: false }, 
-      { label: 'Remove Category', disabled: this.defaultCategory === '' }, 
-      { label: 'Rename Category', disabled: this.defaultCategory === '' },
+      { label: GlobalConstants.AddCategory, disabled: false }, 
+      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
+      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' }
     ];
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.fittingsList$ = of(this.addFittingState.fittingList)
@@ -60,16 +60,15 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
-   // this.system = this.addFittingState.selectedSystem;
     this.menuItems = [
-      { label: 'Create System', disabled: false },
-      { label: 'Rename System', disabled: this.system === '' },
-      { label: 'Remove System', disabled: this.system === '' },
+      { label: GlobalConstants.CreateSystem, disabled: false },
+      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
+      { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
     ];
     this.categoryMenuItems = [
-      { label: 'Add Category', disabled: false }, 
-      { label: 'Remove Category', disabled: this.defaultCategory === '' }, 
-      { label: 'Rename Category', disabled: this.defaultCategory === '' }
+      { label: GlobalConstants.AddCategory, disabled: false }, 
+      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
+      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' }
     ];
     this.systemInfo$ = undefined;
     this.fittingsList$ = undefined;
@@ -161,17 +160,17 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
-      case 'Create System':
+      case GlobalConstants.CreateSystem:
         createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(GlobalConstants.CREATE_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
 
-      case 'Rename System':
+      case GlobalConstants.RenameSystem:
         createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
        this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
 
-      case 'Remove System':
+      case GlobalConstants.RemoveSystem:
         createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
@@ -183,14 +182,12 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
   handleCategoryContextMenuItem(item: string){
     switch (item) {
-      case 'Add Category':
+      case GlobalConstants.AddCategory:
         break;
-      case 'Remove Category':
+      case GlobalConstants.RemoveCategory:
         break;
-      case 'Rename Category':
+      case GlobalConstants.RenameCategory:
         break;
-      case "Copy Category to System":
-        break
     }
   }
 
