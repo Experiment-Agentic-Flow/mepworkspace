@@ -9,7 +9,12 @@
   }
 }
 
-#symbolPreviewLabel {
+#symbolNameContainer {
+  margin-bottom: 30px;
+}
+
+#symbolPreviewLabel,
+#symbolNameLabel {
   color: $col_neutral_gray_8;
   font-family: 'Open Sans';
   font-size: 14px;
@@ -30,18 +35,13 @@
   margin-bottom: $spacing-02;
 }
 
-#createSymbolGraphicalElementImage {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
 #createSymbolGraphicalElement {
+  display: flex;
+  align-items: center;
   background-color: $col_neutral_gray_light;
-
+  padding: calc((400px - 300px) / 2) calc((450px - 300px) / 2); /* enough padding to leave 300x300px for contained image */
   width: 400px;
   height: 450px;
-  padding: calc((400px - 300px) / 2) calc((450px - 300px) / 2); /* enough padding to leave 300x300px for contained image */
 }
 
 .dialog-buttons {

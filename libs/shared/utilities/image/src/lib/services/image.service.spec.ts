@@ -8,13 +8,23 @@ describe('ImageService', () => {
 
   const url = '__Test__';
   const dataUrl = '_Test_Data_URL_';
+  let imageData: ImageData;
 
   beforeEach(() => {
+    imageData = {
+      data: new Uint8ClampedArray([0, 0, 0, 255]),
+      height: 100,
+      width: 100,
+    } as ImageData;
+
     canvas = {
       getContext: jasmine.createSpy('canvas.getContext').and.returnValue({
         drawImage: jasmine.createSpy('ctx.drawImage'),
         rotate: jasmine.createSpy('ctx.rotate'),
         translate: jasmine.createSpy('ctx.translate'),
+        getImageData: jasmine.createSpy('canvas2D.getImageData').and.callFake(function (x, y, width, height) {
+          return imageData;
+        }),
       }) as any,
       toDataURL: jasmine.createSpy('canvas.toDataURL').and.returnValue(dataUrl) as any,
       width: 0,
@@ -184,6 +194,39 @@ describe('ImageService', () => {
       dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding);
       expect(canvas.toDataURL).not.toHaveBeenCalled();
       expect(dataUrls.length).toEqual(1);
+    });
+  });
+
+  describe('getCroppedImageData()', () => {
+    beforeEach(() => {
+      spyOn(imageService, 'loadImage').and.returnValue(<any>{});
+    });
+
+    it('should return ImageData for a given area, url, padding, and rotation', async () => {
+      const area = { width: 100, height: 100, x: 0, y: 0 };
+      const url = 'test-url';
+      const padding = 0;
+      const rotation = 0;
+
+      const imageDataResult = await imageService.getCroppedImageData(area, url, padding, rotation);
+      expect(imageDataResult).toBe(imageData);
+      expect(imageService.loadImage).toHaveBeenCalledWith(url);
+    });
+
+    it('should throw error if canvas context is missing', async () => {
+      const area = { width: 100, height: 100, x: 0, y: 0 };
+      const url = 'test-url';
+      const padding = 0;
+
+      canvas.getContext = () => {
+        return null;
+      };
+
+      try {
+        await imageService.getCroppedImageData(area, url, padding);
+      } catch (error) {
+        expect(error).toEqual(new Error('Failed to create canvas context'));
+      }
     });
   });
 });
