@@ -26,13 +26,14 @@ export class DiscoveryUKMechanicalContentProvider implements ContentProvider {
     private componentPropertyMapper: ComponentPropertyMapper,
     private stateService: StateService
   ) {
-    this.stateService.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
-
-    this.topazComponentSearchConfigFactory
-      .getSearchConfig(TopazComponentProvider.MechanicalUK, this.laborUnits)
-      .subscribe((config) => {
-        this.contentSearchConfig = config;
-      });
+    this.stateService.laborUnits$.subscribe((laborUnits) => {
+      this.laborUnits = laborUnits;
+      this.topazComponentSearchConfigFactory
+        .getSearchConfig(TopazComponentProvider.MechanicalUK, this.laborUnits)
+        .subscribe((config) => {
+          this.contentSearchConfig = config;
+        });
+    });
   }
 
   getContentDetails(itemId: string) {
