@@ -7,6 +7,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
 import {RouterModule} from '@angular/router'
 import { featureScopeFactory } from './transloco.scope';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 
 @NgModule({
   imports: [
@@ -16,6 +17,7 @@ import { featureScopeFactory } from './transloco.scope';
     TranslocoModule,
     DxPopupModule,
     TranslocoLocaleModule,
+    AngularSvgIconModule,
     RouterModule
   ],
   declarations:[
