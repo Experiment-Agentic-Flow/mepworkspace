@@ -1,6 +1,5 @@
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
-import { createReducer, on, Action } from '@ngrx/store';
+import { Action, createReducer, on } from '@ngrx/store';
 
 import * as ViewsActions from './views.actions';
 
@@ -26,10 +25,6 @@ const viewsReducer = createReducer(
   on(ViewsActions.loadViews, (state) => ({ ...state, loaded: false })),
   on(ViewsActions.loadViewsSuccess, (state, { views }) => ({ ...state, loaded: true, views: views })),
   on(ViewsActions.createPinnedViewSuccess, (state, { view }) => ({ ...state, views: [...state.views, view] })),
-  on(ViewsActions.createLinkedViewSuccess, (state, { linkedViews }) => ({
-    ...state,
-    views: [...state.views, ...linkedViews],
-  })),
   on(ViewsActions.deletePinnedViewSuccess, (state, { viewId }) => ({
     ...state,
     loaded: true,

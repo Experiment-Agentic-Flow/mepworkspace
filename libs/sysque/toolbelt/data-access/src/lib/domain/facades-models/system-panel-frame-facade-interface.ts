@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Item } from '../item';
@@ -7,6 +11,7 @@ import { BooleanObject, SysqueElectricalState } from '@hcworkspace/sysque/toolbe
 import { TooltipItem } from '../tooltip-item';
 import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-detail';
 import { DownloadFamiliesReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes";
+import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-items';
 
 
 export interface ISystemPanelFrameFacade {
@@ -72,7 +77,9 @@ export interface ISystemPanelFrameFacade {
 
   checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes;
 
-  getConfigurationLocation(): void;
+  getConfigurationLocation(): void;  
+
+  applyPanelData(panelData: SelectedPanelDataItem): void;
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CompanySymbolPointsIds } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { CompanySymbolPointsIds, SymbolPointResponse } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -232,6 +232,55 @@ describe('SymbolPointsEffects', () => {
       effects = TestBed.inject(SymbolPointsEffects);
       expect(effects.saveCompanySelectedSymbolPointIds$).toBeObservable(
         hot('a', { a: SymbolPointsActions.saveCompanySelectedSymbolPointIdsFailure() })
+      );
+    });
+  });
+
+  describe('createCustomSymbolPoint$', () => {
+    it('should dispatch CreateCustomSymbolPointSuccess action when creating a custom symbol point', () => {
+      const symbolPointsService = TestBed.inject(SymbolPointsService);
+      const customSymbolPoint: SymbolPointResponse = {
+        status: 'success',
+        message: null,
+        data: {
+          isDefault: false,
+          id: 'custom-id-1',
+          name: 'Custom Test 1',
+          fileType: 'svg',
+          url: 'https://url.to.file',
+          tags: [],
+        },
+      };
+      actions$ = hot('a', {
+        a: SymbolPointsActions.createCustomCompanySymbolPoint({ name: 'test', svgSymbolContent: '' }),
+      });
+
+      const serviceSpy = spyOn(symbolPointsService, 'createCompanySymbolPoint').and.returnValue(of(customSymbolPoint));
+
+      effects = TestBed.inject(SymbolPointsEffects);
+
+      expect(effects.createCustomSymbolPoint$).toBeObservable(
+        hot('a', {
+          a: SymbolPointsActions.createCustomCompanySymbolPointSuccess({
+            symbolPoint: customSymbolPoint.data,
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch CreateCustomSymbolPointFailure action when custom symbol point creation fails', () => {
+      const symbolPointsService = TestBed.inject(SymbolPointsService);
+      actions$ = hot('a', {
+        a: SymbolPointsActions.createCustomCompanySymbolPoint({ name: 'test', svgSymbolContent: '' }),
+      });
+
+      spyOn(symbolPointsService, 'createCompanySymbolPoint').and.returnValue(throwError(''));
+
+      effects = TestBed.inject(SymbolPointsEffects);
+
+      expect(effects.createCustomSymbolPoint$).toBeObservable(
+        hot('a', { a: SymbolPointsActions.createCustomCompanySymbolPointFailure() })
       );
     });
   });
