@@ -26,6 +26,7 @@ import { DistributorActionsCellTemplateComponent } from './components/distributo
 import { EditRelationshipComponent } from './components/edit-relationship-dialog/edit-relationship-dialog.component';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { EmailAddressesCellTemplateComponent } from './components/distributors-grid/templates/email-addresses-cell-template.component';
+import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
@@ -82,7 +83,8 @@ export const distributorsFeatureRoutes: Route[] = [
     SharedContactsUiModule,
     DxPopupModule,
     DxScrollViewModule,
-    DxSelectBoxModule
+    DxSelectBoxModule,
+    SharedContentDistributorManagementDataAccessModule
   ],
   declarations: [
     DistributorManagementComponent,

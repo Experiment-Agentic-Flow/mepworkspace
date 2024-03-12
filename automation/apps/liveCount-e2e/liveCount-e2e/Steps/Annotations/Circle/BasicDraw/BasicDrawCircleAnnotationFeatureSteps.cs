@@ -1,7 +1,6 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData;
-using liveCount_e2e.TestData.Circle;
-using liveCount_e2e.TestData.Circle.BasicDraw;
+using liveCount_e2e.TestData.CircleData;
+using liveCount_e2e.TestData.CommonAnnotationData;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -16,6 +15,32 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
   [Binding]
   internal class BasicDrawCircleAnnotationFeatureSteps
   {
+    #region Canvas Coordinates Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Canvas Coordinates Data
+
+    #region Common Annotation Data
+
+    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
+    private CommonAnnotationData customStyleLayer = common[16];
+    private CommonAnnotationData defaultStyleLayer = common[15];
+    private CommonAnnotationData type = common[3];
+    private CommonAnnotationData user = common[0];
+
+    #endregion Common Annotation Data
+
+    #region Circle Data
+
+    private static List<CircleData> data = JsonConvert.DeserializeObject<List<CircleData>>(File.ReadAllText(@"TestData/CircleData/CircleData.json"));
+    private CircleData imperialCircleData = data[0];
+    private CircleData metricCircleData = data[1];
+
+    #endregion Circle Data
+
     #region Private Variables
 
     private CanvasContextMenuHelper _canvasContextMenuHelper;
@@ -25,18 +50,6 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
     #endregion Private Variables
-
-    #region Data
-
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/BasicDraw/Imperial.json"))[0];
-    private Common commonCircleData = JsonConvert.DeserializeObject<List<Common>>(File.ReadAllText(@"TestData/Circle/Common.json"))[0];
-    private Imperial imperialCircleData = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/Circle/BasicDraw/Imperial.json"))[0];
-    private Metric metricCircleData = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/Circle/BasicDraw/Metric.json"))[0];
-    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-
-    #endregion Data
 
     #region Constructor
 
@@ -61,10 +74,10 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
     [Then(@"the estimator validates the circle annotation drawn on custom layer and style via the Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheCircleAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      Assert.Equal(commonCircleData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(commonCircleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(commonCircleData.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(annotationPropertiesImperial.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
 
       switch (unitOfMeasure)
       {
@@ -87,9 +100,9 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
     [Then(@"the estimator validates the circle annotation drawn on default layer and style via the Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheCircleAnnotationDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      Assert.Equal(annotationPropertiesImperial.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(annotationPropertiesImperial.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(commonCircleData.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(defaultStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
       // commented out assert below until defect is fixed HON-24314 is fixed
       //Assert.Equal(annotationPropertiesImperial.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
 

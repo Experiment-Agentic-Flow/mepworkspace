@@ -46,7 +46,6 @@ export class SysqueSystemOptionsComponent implements OnInit {
 
 
   ngOnInit(): void {
-
     this.systemOptionsFacade.showWindow();
     this.systemState = this.systemOptionsFacade.getSystemState();      
 

@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 @Injectable({
   providedIn: 'root',
@@ -82,6 +82,7 @@ export class MockService {
       dueDate: null,
       measurementSystem: MeasurementSystem.UsScale,
       laborUnits: LaborUnits.MCAALabor,
+      availableLaborUnits: [],
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: null,
       physicalDrawings: [],
@@ -344,11 +345,11 @@ export class MockService {
     };
   }
 
-  public license(): any{
+  public license(): any {
     const robcoLicense: any = {
       licenseType: 1,
       deviceId: '0',
-      accountId: "300000321148167",
+      accountId: '300000321148167',
       coreFeature: 'FEA-LC-CORE-NAME',
     };
     return robcoLicense;

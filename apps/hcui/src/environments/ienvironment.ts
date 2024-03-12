@@ -31,7 +31,6 @@ export interface IEnvironment {
   readonly connectLicensesURI: string;
   readonly connectEcomURI: string;
   readonly consumerURI: string;
-  readonly contractorIntegrationURI: string;
   readonly drawingCompareSettings: {
     drawingCompareAutoURI: string;
     drawingCompareManualURI: string;
@@ -39,7 +38,6 @@ export interface IEnvironment {
     drawingCompareFeaturePercent: number;
   };
   readonly extendedProjectsURI: string;
-  readonly profilesURI: string;
   readonly favoriteURI: string;
   readonly featureFlagURI: string;
   readonly ipServiceURI: string;
@@ -122,10 +120,8 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectEcomURI = null;
   consumerURI = null;
-  contractorIntegrationURI = null;
   drawingCompareSettings = null;
   extendedProjectsURI = null;
-  profilesURI = null;
   favoriteURI = null;
   featureFlagURI = null;
   ipServiceURI = null;

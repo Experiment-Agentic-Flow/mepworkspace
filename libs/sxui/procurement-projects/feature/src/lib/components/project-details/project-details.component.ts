@@ -63,7 +63,7 @@ export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   getProjectDescription(): string {
-    return this.projectDetails.description.length > 115
+    return this.projectDetails.description?.length > 115
       ? this.slicePipe.transform(this.projectDetails.description, 0, 115) + '...'
       : this.projectDetails.description;
   }
