@@ -9,7 +9,7 @@
   },
   "uploadImagesToConnect": {
     "toast": {
-      "getOrCreateImageFolderError": "Les images n'ont pas pu être téléchargées dans le dossier LiveCount Images dans le projet Trimble Connect en cours. Veuillez réessayer."
+      "getOrCreateImageFolderError": "Les images n'ont pas pu être téléchargées dans le dossier \"Images\" dans le projet Trimble Connect en cours. Veuillez réessayer."
     }
   }
 }
