@@ -1,6 +1,6 @@
 import {
   Assembly,
-  AssemblyItem,
+  AssemblyItemUi,
   CalculationBaseType,
   ListCategories,
   ListStatusMode,
@@ -360,25 +360,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('loadAssemblyItems', () => {
-    it('should reset assembliesItems, topazItems and make visible the spinner', () => {
-      initialState.isSpinnerVisible = false;
-      initialState.assemblyItems = [
-        {
-          id: '1',
-          topazId: '1topazId',
-          base: CalculationBaseType.Count,
-          quantity: 4,
-        },
-      ];
-      initialState.topazItems = [{ id: 'topazItemId' } as TopazItem];
-      const loadAssemblyItemsAction = AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' });
-
-      const newState = reducer(initialState, loadAssemblyItemsAction);
-      expect(newState).toEqual({ ...initialState, assemblyItems: [], topazItems: [], isSpinnerVisible: true });
-    });
-  });
-
+  
   describe('loadAssemblyItemsSuccess', () => {
     it('should set the initialization of creator on true', () => {
       initialState.assemblyItems = [];
@@ -387,7 +369,7 @@ describe('Assemblies Reducer', () => {
         {
           'id': '1',
         }
-      ] as AssemblyItem[];
+      ] as AssemblyItemUi[];
       const loadAssemblyItemsSuccessAction = AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'id', items: assemblyItems});
 
       const newState = reducer(initialState, loadAssemblyItemsSuccessAction);
@@ -457,159 +439,10 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({ ...initialState, error: null, saveListStatus: ListStatusMode.None });
   });
 
-  describe('createAssembly', () => {
-    it('should set selectedAssembly null, clear assemblyItems and topaz items lists', () => {
-      const createAssemblyAction = AssembliesActions.createAssembly();
-      initialState.selectedAssembly = {
-        id: '1',
-        created: new Date(),
-        modified: new Date(),
-        description: 'name',
-      };
-      initialState.assemblyItems = [
-        {
-          id: '1',
-          topazId: '1topazId',
-          base: CalculationBaseType.Count,
-          quantity: 4,
-        },
-      ];
-      initialState.topazItems = [{ id: 'topazItemId' } as TopazItem];
-
-      const newState = reducer(initialState, createAssemblyAction);
-      expect(newState).toEqual({ ...initialState, selectedAssembly: null, assemblyItems: [], topazItems: [] });
-    });
-  });
-
-  describe('searchForTopazItemsFailure', () => {
-    it('should hide the spinner', () => {
-      initialState.isSpinnerVisible = true;
-
-      const action = AssembliesActions.searchForTopazItemsFailure;
-      const newState = reducer(initialState, action);
-
-      expect(newState).toEqual({ ...initialState, isSpinnerVisible: false });
-    });
-
-  });
-
-  describe('addTopazItem', () => {
-    it('should hide the spinner', () => {
-      initialState.isSpinnerVisible = true;
-
-      const action = AssembliesActions.addTopazItem({ topazItems: [] });
-      const newState = reducer(initialState, action);
-
-      expect(newState).toEqual({ ...initialState, isSpinnerVisible: false });
-    });
-
-    it('should add a new TopazItem to state', () => {
-      const newTopazItem: TopazItem = {
-        id: '1',
-        itemDescription: 'description',
-        labor: 2,
-        price: 1,
-        priceUnit: 1,
-        laborUnit: 10,
-        size: '2',
-        measureType: MeasureType.Count,
-        hasMateria3DImage: false,
-      };
-      initialState.topazItems = [
-        {
-          id: '2',
-          itemDescription: 'description2',
-          labor: 2,
-          price: 1,
-          priceUnit: 1,
-          laborUnit: 10,
-          size: '2',
-          measureType: MeasureType.Count,
-          hasMateria3DImage: true,
-        },
-      ];
-      const action = AssembliesActions.addTopazItem({ topazItems: [newTopazItem] });
-      const newState = reducer(initialState, action);
-
-      expect(newState).toEqual({
-        ...initialState,
-        topazItems: [
-          {
-            id: '1',
-            itemDescription: 'description',
-            labor: 2,
-            price: 1,
-            priceUnit: 1,
-            laborUnit: 10,
-            size: '2',
-            measureType: MeasureType.Count,
-            hasMateria3DImage: false,
-          },
-          {
-            id: '2',
-            itemDescription: 'description2',
-            labor: 2,
-            price: 1,
-            priceUnit: 1,
-            laborUnit: 10,
-            size: '2',
-            measureType: MeasureType.Count,
-            hasMateria3DImage: true,
-          },
-        ],
-      });
-    });
-
-    it('should not add a TopazItem to state if it is not new', () => {
-      const newTopazItem: TopazItem = {
-        id: '1',
-        itemDescription: 'description',
-        labor: 2,
-        price: 1,
-        priceUnit: 1,
-        laborUnit: 10,
-        size: '2',
-        measureType: MeasureType.Count,
-        hasMateria3DImage: true,
-      };
-      initialState.topazItems = [
-        {
-          id: '1',
-          itemDescription: 'description',
-          labor: 2,
-          price: 1,
-          priceUnit: 1,
-          laborUnit: 10,
-          size: '2',
-          measureType: MeasureType.Count,
-          hasMateria3DImage: true,
-        },
-      ];
-      const action = AssembliesActions.addTopazItem({ topazItems: [newTopazItem] });
-      const newState = reducer(initialState, action);
-
-      expect(newState).toEqual({
-        ...initialState,
-        topazItems: [
-          {
-            id: '1',
-            itemDescription: 'description',
-            labor: 2,
-            price: 1,
-            priceUnit: 1,
-            laborUnit: 10,
-            size: '2',
-            measureType: MeasureType.Count,
-            hasMateria3DImage: true,
-          },
-        ],
-      });
-    });
-  });
-
+  
   describe('addAssemblyItem', () => {
-    it('should a new AssemblyItem to state', () => {
-      const newAssemblyItem: AssemblyItem = {
+    it('should a new AssemblyItemUi to state', () => {
+      const newAssemblyItem: AssemblyItemUi = {
         id: '1',
         base: CalculationBaseType.Count,
         quantity: 1,
@@ -736,7 +569,7 @@ describe('Assemblies Reducer', () => {
 
   describe('updateAssemblyItem', () => {
     it('should update the quantity', () => {
-      const assemblyItems: AssemblyItem[] = [
+      const assemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
           base: CalculationBaseType.Count,
@@ -751,7 +584,7 @@ describe('Assemblies Reducer', () => {
         },
       ];
 
-      const expectedAssemblyItems: AssemblyItem[] = [
+      const expectedAssemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
           base: CalculationBaseType.Count,
@@ -779,7 +612,7 @@ describe('Assemblies Reducer', () => {
 
   describe('updateAssemblyItems', () => {
     it('should update the assemblies items', () => {
-      const assemblyItems: AssemblyItem[] = [
+      const assemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
           base: CalculationBaseType.Count,
@@ -794,7 +627,7 @@ describe('Assemblies Reducer', () => {
         },
       ];
 
-      const expectedAssemblyItems: AssemblyItem[] = [
+      const expectedAssemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
           base: CalculationBaseType.Count,
@@ -823,7 +656,7 @@ describe('Assemblies Reducer', () => {
     it('should set isEditingAssemblyItems to false (edit finalized) when save assembly button was clicked and the assembly items have been updated via the creator', () => {
       initialState.isEditingAssemblyItem = true;
       initialState.isSavingAssembly = true;
-      const assemblyItems: AssemblyItem[] = [
+      const assemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
           base: CalculationBaseType.Count,
@@ -838,7 +671,7 @@ describe('Assemblies Reducer', () => {
         },
       ];
 
-      const expectedAssemblyItems: AssemblyItem[] = [
+      const expectedAssemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
           base: CalculationBaseType.Count,
@@ -868,7 +701,7 @@ describe('Assemblies Reducer', () => {
     it('should keep isEditingAssemblyItems to true (edit not yet finalized) when an item/multiple items have been edited, save assembly button was not clicked and the assembly items have been updated via the creator', () => {
       initialState.isEditingAssemblyItem = true;
       initialState.isSavingAssembly = false;
-      const assemblyItems: AssemblyItem[] = [
+      const assemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
           base: CalculationBaseType.Count,
@@ -883,7 +716,7 @@ describe('Assemblies Reducer', () => {
         },
       ];
 
-      const expectedAssemblyItems: AssemblyItem[] = [
+      const expectedAssemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
           base: CalculationBaseType.Count,

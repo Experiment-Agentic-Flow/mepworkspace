@@ -357,9 +357,9 @@ export class AssembliesEffects {
             })),
           ]).pipe(
             switchMap(([saveItemsResponse, editAssemblyResponse]) => {
-              // Dodgy af error handling - TODO - Improve maybe
+              // TODO - Improve maybe
               let errorMessage: string;
-              if (saveItemsResponse instanceof Error && editAssemblyResponse instanceof Error) {
+              if (saveItemsResponse instanceof HttpErrorResponse && editAssemblyResponse instanceof HttpErrorResponse) {
                 errorMessage = 'Error saving assembly and assembly items'; //TODO - Messages
                 this.toastService.error(errorMessage);
                 // Directly return failure as both requests failed
@@ -374,8 +374,8 @@ export class AssembliesEffects {
                 errorMessage = 'Error saving assembly items'; //TODO - Messages
                 this.toastService.error(errorMessage);
                 const assembly: Assembly = {
-                  id: editAssemblyResponse.assemblyId,
-                  description: editAssemblyResponse.description,
+                  id: selectedAssembly.id,
+                  description: replaceAssemblyRequest.description,
                   created: new Date(editAssemblyResponse.created), //TODO handle parsing with correct format
                   modified: new Date(editAssemblyResponse.modified)
                 };
@@ -385,10 +385,10 @@ export class AssembliesEffects {
               this.toastService.success(
                 this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
               );
-
+              
               const assembly: Assembly = {
-                id: editAssemblyResponse.assemblyId,
-                description: editAssemblyResponse.description,
+                id: selectedAssembly.id,
+                description: replaceAssemblyRequest.description,
                 created: new Date(editAssemblyResponse.created), //TODO handle parsing with correct format
                 modified: new Date(editAssemblyResponse.modified)
               };
@@ -421,7 +421,7 @@ export class AssembliesEffects {
               return this.assembliesService.saveAssemblyItems(itemsRequest).pipe(
                 switchMap((saveItemsResponse) => {
                   return of(AssembliesActions.saveAssemblySuccess(
-                    { assembly: assembly, itemsResponse: saveItemsResponse as ItemsResponse }));
+                    { assembly: assembly, itemsResponse: saveItemsResponse }));
                 }),
                 catchError((error) => {
                   this.toastService.error(

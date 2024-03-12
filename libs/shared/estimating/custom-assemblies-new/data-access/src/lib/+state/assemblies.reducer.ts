@@ -400,13 +400,6 @@ const assembliesReducer = createReducer(
       isSavingAssembly: false,
     };
   }),
-  on(AssembliesActions.saveAssemblySuccess, (state) => {
-    return {
-      ...state,
-      isSpinnerVisible: false,
-      isSavingAssembly: false,
-    };
-  }),
   on(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure, (state, action) => {
     let currentAssemblyItems = [...state.assemblyItems];
     if (action.itemsResponse.createdItems) {

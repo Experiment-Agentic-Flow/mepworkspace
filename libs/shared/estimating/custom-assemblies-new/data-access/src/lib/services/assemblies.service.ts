@@ -9,7 +9,9 @@ import {
   AssemblyResponse,
   CreateAssemblyRequest,
   CreateAssemblyResponse,
+  CreatedItemResponse,
   ItemsRequest,
+  ItemsResponse,
   PageResponse,
   ReplaceAssemblyRequest,
   ReplaceAssemblyResponse,
@@ -146,8 +148,8 @@ export class AssembliesService {
         })
       );
   }
-  
-  saveAssemblyItems(request : ItemsRequest) : Observable<any> {
-    return this.httpClient.post(`${this.assembliesConfig.assemblyURI}/items/`, request);
+
+  saveAssemblyItems(request : ItemsRequest) : Observable<ItemsResponse> {
+    return this.httpClient.post<ItemsResponse>(`${this.assembliesConfig.assemblyURI}/items/`, request);
   }
 }
