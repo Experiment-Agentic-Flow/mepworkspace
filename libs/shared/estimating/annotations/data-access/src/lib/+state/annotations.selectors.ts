@@ -17,9 +17,35 @@ const getCurrentAnnotationGroup = createSelector(
   (state: AnnotationsState) => state.currentAnnotation
 );
 
-const getAnnotationGroups = createSelector(getAnnotationsState, (state: AnnotationsState) => {
+const getPersistentAnnotationGroups = createSelector(getAnnotationsState, (state: AnnotationsState) => {
   return state.annotationGroups;
 });
+
+const getPendingAnnotationGroupsById = createSelector(getAnnotationsState, (state: AnnotationsState) => {
+  return state.pendingAnnotationGroupsById;
+});
+
+const getPendingAnnotationGroups = createSelector(getPendingAnnotationGroupsById, (pendingGroupsById) => {
+  return Object.values(pendingGroupsById);
+});
+
+const getDrawingId = createSelector(getAnnotationsState, (state: AnnotationsState) => {
+  return state.drawingId;
+});
+
+const getAnnotationGroups = createSelector(
+  getPersistentAnnotationGroups,
+  getPendingAnnotationGroups,
+  getDrawingId,
+  (persistent, pending, drawingId) => {
+    const pendingForDrawing = pending.filter((group) => group.drawingId === drawingId);
+    if (pendingForDrawing.length > 0) {
+      return persistent.concat(pendingForDrawing);
+    }
+
+    return persistent;
+  }
+);
 
 const getAnnotationsSaved = createSelector(getAnnotationsState, (state: AnnotationsState) => {
   return state.annotationsSaved;
@@ -328,11 +354,13 @@ export const annotationsQuery = {
   getIsDrawingAlignError,
   getIsEstimatingFilteringEnabled,
   getIsMeasurementReportInProgress,
+  getPendingAnnotationGroupsById,
+  getSelectedAnnotation,
   getSelectedAnnotationGroup,
+  getPersistentAnnotationGroups,
   getSelectedAnnotationGroups,
   getSelectedAnnotationHasAdderOrElevation,
   getSelectedAnnotationId,
-  getSelectedAnnotation,
   getSelectedAnnotationIds,
   getSelectedAnnotationLayerId,
   getSelectedAnnotationsAdderElevation,
