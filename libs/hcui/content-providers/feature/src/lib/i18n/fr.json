@@ -62,7 +62,7 @@
     "itemType": "Type d'article",
     "manufacturer": "Fabricant",
     "source": "Articles recommandés",
-    "unlinkedAnnotations": "Annotations dissociées"
+    "unlinkedAnnotations": "Annotations dissociées",
     "beginYourSearchTextTitle": "Sélectionner une annotation",
     "beginYourSearchTextMessage": "Sélectionnez une annotation pour afficher les articles recommandés pour l'annotation sélectionnée.",
     "nothingToSearchForTextTitle": "Aucun article recommandé trouvé",
