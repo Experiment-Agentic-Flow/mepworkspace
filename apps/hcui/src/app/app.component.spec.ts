@@ -1,35 +1,35 @@
-import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientModule } from '@angular/common/http';
-import { MockService } from 'ng-mocks';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { of, EMPTY, BehaviorSubject } from 'rxjs';
 import { using } from 'jasmine-test-cases';
+import { MockService } from 'ng-mocks';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 
-import {
-  ApplicationSettingsFacade,
-  ApplicationSettingsConfigService,
-  ApplicationSettingsConfig,
-} from '@hcworkspace/shared/application-settings/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
+import { CompanySettings, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
-import { LocalesRecord, CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import {
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService,
+  ApplicationSettingsFacade,
+} from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
+import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
-import { AppComponent } from './app.component';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { menuType } from './menu/menu-type';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { environment } from '../environments/environment';
+import { AppComponent } from './app.component';
+import { menuType } from './menu/menu-type';
 
 const appSettingsConfig: ApplicationSettingsConfig = <any>{
   applicationSettingsURI: 'https://applicationsettingsTest',
@@ -37,6 +37,10 @@ const appSettingsConfig: ApplicationSettingsConfig = <any>{
 };
 
 describe('AppComponent', () => {
+  let component: AppComponent;
+  let fixture: ComponentFixture<AppComponent>;
+  let navigationFacade: NavigationFacade;
+
   beforeEach(() => {
     const storeStub = {
       select: () => of(),
@@ -48,10 +52,13 @@ describe('AppComponent', () => {
       applicationSettings$: of(<CompanySettings>{}),
     };
 
-    const navigationFacadeStub = {
+    navigationFacade = MockService(NavigationFacade, {
       menuType$: EMPTY,
       isMenuTypeLoaded$: EMPTY,
-    };
+      isSidebarExpandedOverride$: EMPTY,
+      isSidebarExpanded$: EMPTY,
+    });
+    spyOnAllFunctions(navigationFacade);
 
     const projectsFacadeStub = <ProjectsFacade>{
       selectedProject$: of(<ProjectResponse>{}),
@@ -81,8 +88,8 @@ describe('AppComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
       ],
@@ -93,7 +100,7 @@ describe('AppComponent', () => {
           provide: MepAuthenticateFacade,
           useFactory: () => MockService(MepAuthenticateFacade, mepAuthenticateFacadeStub),
         },
-        { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+        { provide: NavigationFacade, useValue: navigationFacade },
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimationsFacadeStub) },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
         {
@@ -128,19 +135,20 @@ describe('AppComponent', () => {
     document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(linkElement);
   });
 
+  function createComponent() {
+    fixture = TestBed.createComponent(AppComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    return component;
+  }
+
   it('should create', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const component = fixture.componentInstance;
-    expect(component).toBeTruthy();
+    expect(createComponent()).toBeTruthy();
   });
 
   describe('Constructor', () => {
     it('it should set title as project name if the menu type is projects', () => {
-      const fixture = TestBed.createComponent(AppComponent);
-
-      const navigationFacade = TestBed.inject(NavigationFacade);
-      const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
-
       navigationFacade.isMenuTypeLoaded$ = of(true);
       navigationFacade.menuType$ = of(menuType.projects);
 
@@ -150,17 +158,12 @@ describe('AppComponent', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(<Estimate>{});
 
-      fixture.detectChanges();
+      createComponent();
 
-      expect(navigationFacadeSpy).toHaveBeenCalledWith('test-project');
+      expect(navigationFacade.setTitle).toHaveBeenCalledWith('test-project');
     });
 
     it('it should set title as estimate name if the menu type is estimates', () => {
-      const fixture = TestBed.createComponent(AppComponent);
-
-      const navigationFacade = TestBed.inject(NavigationFacade);
-      const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
-
       navigationFacade.isMenuTypeLoaded$ = of(true);
       navigationFacade.menuType$ = of(menuType.estimates);
 
@@ -170,9 +173,15 @@ describe('AppComponent', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(<Estimate>{ name: 'test-estimate' });
 
-      fixture.detectChanges();
+      createComponent();
 
-      expect(navigationFacadeSpy).toHaveBeenCalledWith('test-estimate');
+      expect(navigationFacade.setTitle).toHaveBeenCalledWith('test-estimate');
+    });
+
+    it('should set state of sidebar', () => {
+      navigationFacade.isSidebarExpandedOverride$ = of(true);
+      createComponent();
+      expect(navigationFacade.setIsSidebarExpanded).toHaveBeenCalledWith(true);
     });
 
     using
@@ -180,11 +189,6 @@ describe('AppComponent', () => {
       .it(
         'it should set title to undefined if the menu type is not set or the project is not selected or the estimate is not selected',
         (isMenuTypeLoaded, menuType) => {
-          const fixture = TestBed.createComponent(AppComponent);
-
-          const navigationFacade = TestBed.inject(NavigationFacade);
-          const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
-
           navigationFacade.isMenuTypeLoaded$ = of(isMenuTypeLoaded);
           navigationFacade.menuType$ = of(menuType);
 
@@ -194,23 +198,19 @@ describe('AppComponent', () => {
           const estimatesFacade = TestBed.inject(EstimatesFacade);
           estimatesFacade.selectedEstimate$ = of(<Estimate>{});
 
-          fixture.detectChanges();
+          createComponent();
 
-          expect(navigationFacadeSpy).toHaveBeenCalledWith(undefined);
+          expect(navigationFacade.setTitle).toHaveBeenCalledWith(undefined);
         }
       );
 
     it('it should set user settings after the translations are loaded', () => {
-      const fixture = TestBed.createComponent(AppComponent);
-
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.events$ = of(<any>{ type: 'translationLoadSuccess', payload: { scope: null } });
 
-      const navigationFacade = TestBed.inject(NavigationFacade);
-      const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');
-      fixture.detectChanges();
+      createComponent();
 
-      expect(navigationFacadeSpy).toHaveBeenCalled();
+      expect(navigationFacade.setUserSettings).toHaveBeenCalled();
     });
 
     it('it should set locale based on application settings region', () => {

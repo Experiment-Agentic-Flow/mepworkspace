@@ -115,7 +115,7 @@ export class MenuDefinition {
     return {
       id: 'menuCompanyWBS',
       text: this.translocoService.translate('leftNavigation.companyWBS'),
-      link: '/companywbs',
+      link: '/mycontent/companywbs',
       icon: 'icon-submenu.svg',
       items: [],
     };

@@ -60,7 +60,6 @@ export const environment: IEnvironment = {
     drawingCompareFeaturePercent: 40,
   },
   extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects/project',
-  profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   favoriteURI: 'https://services.trimbleplatform.com/inventories/favorite',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',
