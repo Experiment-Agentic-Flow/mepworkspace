@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { catchError, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import * as ProjectActions from './project.actions';
-import { CreateProjectResponse, Project } from '../models/project.models';
+import { CreateProjectResponse, Project, ProjectCalculation } from '../models/project.models';
 import { ViewProjectService } from '../services/viewproject.services';
 import { CreateEventService } from '../services/createevents.services';
 
@@ -20,6 +20,20 @@ export class ProjectEffects {
             ProjectActions.initializeProjectSuccess({ projectId: action.projectId, project: response })
           ),
           catchError((error) => of(ProjectActions.initializeProjectFailure({ error })))
+        );
+      })
+    )
+  );
+
+  initializeProjectCalculation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.initializeProjectCalculation),
+      switchMap((action) => {
+        return this.viewProjectService.getProjectCalculations(action.projectId).pipe(
+          map((response: ProjectCalculation) =>
+            ProjectActions.initializeProjectCalculationSuccess({ projectId: action.projectId, projectCalculation: response })
+          ),
+          catchError((error) => of(ProjectActions.initializeProjectCalculationFailure({ error })))
         );
       })
     )
@@ -68,6 +82,22 @@ export class ProjectEffects {
             })
           ),
           catchError((error) => of(ProjectActions.createProjectFailure({ error })))
+        );
+      })
+    )
+  );
+
+  requestCalculate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.requestCalculate),
+      switchMap((action) => {
+        return this.createEventService.calculateProject(action.projectId, action.networkIds).pipe(
+          map((response: string) =>
+            ProjectActions.requestCalculateSuccess({
+              response: response
+            })
+          ),
+          catchError((error) => of(ProjectActions.requestCalculateFailure({ error })))
         );
       })
     )

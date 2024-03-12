@@ -13,8 +13,10 @@ export class ProjectFacade {
    */
   fetchedProjectId$ = this.store.pipe(select(ProjectSelectors.fetchedProjectId));
   fetchedComponents$ = this.store.pipe(select(ProjectSelectors.fetchedComponents));
+  fetchedComponentCalculations$ = this.store.pipe(select(ProjectSelectors.fetchedComponentCalculations));
   fetchedProject$ = this.store.pipe(select(ProjectSelectors.fetchedProject));
   isLoaded$ = this.store.pipe(select(ProjectSelectors.isLoaded));
+  isCalcsLoaded$ = this.store.pipe(select(ProjectSelectors.isCalcsLoaded));
   isRefreshed$ = this.store.pipe(select(ProjectSelectors.isRefreshed));
   createdProject$ = this.store.pipe(select(ProjectSelectors.createdProject));
 

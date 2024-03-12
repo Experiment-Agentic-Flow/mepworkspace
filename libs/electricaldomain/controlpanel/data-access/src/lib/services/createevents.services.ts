@@ -99,4 +99,14 @@ export class CreateEventService {
         let url = `${this.env.createEvent_URI}/CreateProject`;
         return this.httpClient.post<CreateProjectResponse>(url, body);
     }
+
+    calculateProject(projectId: string, networkIds: string[]): Observable<any>{
+        let body = {
+            projectId: projectId,
+            networkIds: networkIds
+        };
+
+        let url = `${this.env.createEvent_URI}/RequestCalculate`;
+        return this.httpClient.post(url, body);
+    }
 }
