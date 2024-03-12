@@ -6,13 +6,13 @@ import { createAction, props } from "@ngrx/store";
 // They should be scoped using suffix [Custom Items Takeoff Search]
 
 export const contentSelected = createAction(
-    '[Custom Items Takeoff Search] Content Selected',
-    props<{ content: EstimateLineItem }>()
-  );
-  
-  export const createCustomItem = createAction('[Custom Items Takeoff Search] Create Custom Item');
-  
-  export const initiateReplaceItem = createAction(
-    '[Custom Items Takeoff Search] Initiate Replace Item',
-    props<EstimateLineItem>()
-  );
+  '[Custom Items Takeoff Search] Content Selected',
+  props<{ content: EstimateLineItem }>()
+);
+
+export const createCustomItem = createAction('[Custom Items Takeoff Search] Create Custom Item');
+
+export const initiateReplaceItem = createAction(
+  '[Custom Items Takeoff Search] Initiate Replace Item',
+  props<EstimateLineItem>()
+);
