@@ -42,7 +42,6 @@ namespace sxui_e2e.Pages
     private By _byItemInputQuantity = By.Id("inputQuantity");
     private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byItemRowSelector = By.CssSelector(".row-selector.read-only-cell[role='gridcell']");
-    private By _byManualOrderStatusDropDown = By.Id("dropDownOrderStatus");
     private By _byOrderNumber = By.Id("purchaseOrderNumber");
     private By _byOrderStatus = By.Id("selectedStatus");
     private By _byRequiredDateInput = By.Id("inputRequiredByDate");
@@ -151,7 +150,6 @@ namespace sxui_e2e.Pages
     public string ReturnInvalidQuantityMessage() => ActionsHelper.ReturnText(_byInvalidQuantityMessage);
 
     public int ReturnItemCount() => ActionsHelper.ReturnCount(_byItemRowSelector, Times.FIVE_SECONDS);
-    public string ReturnManualOrderStatus() => ActionsHelper.ReturnText(_byManualOrderStatusDropDown);
     public string ReturnOrderNumber() => ActionsHelper.ReturnText(_byOrderNumber);
 
     public string ReturnOrderStatus() => ActionsHelper.ReturnText(_byOrderStatus);

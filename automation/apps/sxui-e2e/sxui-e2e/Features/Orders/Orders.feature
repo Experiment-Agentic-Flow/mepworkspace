@@ -33,7 +33,7 @@ Examples:
       | ProjectOwner   |
 
 
-Scenario: Delete Order
+Scenario: Delete Order from Projects page
 Given the <user> has logged in
 When the user deletes an order
 Then the order is deleted
@@ -41,6 +41,7 @@ Then the order is deleted
 Examples:
       | user           |
       | ProjectOwner   |
+
 
 @Orders
 Scenario: Edit Order
