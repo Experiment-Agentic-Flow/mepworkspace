@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import {Component, OnInit, ViewChild,OnDestroy,Inject, NgZone, ChangeDetectorRef} from '@angular/core';
 import { Observable } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
@@ -25,8 +29,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
   rootPath$: Observable<string>;
   config: SysquePopupConfig = null;
   msgPopupVisible: boolean = false;
-  msgPopupTitle: string = '';
-  msgPopupContent: string = '';
   selectSysquePopup$: any;
   targetWidth: number = window.innerWidth;
   targetHeight: number = window.innerHeight;
@@ -63,7 +65,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.selectSysquePopup$.subscribe((comp: SysquePopupConfig) => this.resolvePopupVisibility(comp));
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
-    this.msgPopupContent = '';
   }
 
   ngAfterViewInit() {
@@ -190,15 +191,24 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.onDoneAction();
   }
 
+  okClick()
+  {
+    this.msgPopupVisible = false;
+    this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
+    this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
+    this.dialogTitle = '';
+    this.dialogBody = '';
+  }
+
   public handleStorageEvent(event: StorageEvent): void {
     this.msgPopupVisible = false;
     if (event.key === GlobalConstants.MSG_TITLE || event.key === GlobalConstants.MSG_CONTENT) {
       if (JSON.parse(event.newValue) === '') {
         return;
       } else {
-        this.msgPopupTitle = this.facade.getStorage(GlobalConstants.MSG_TITLE);
-        this.msgPopupContent = this.facade.getStorage(GlobalConstants.MSG_CONTENT);
-        if (this.msgPopupTitle && this.msgPopupContent) {
+        this.dialogTitle = this.facade.getStorage(GlobalConstants.MSG_TITLE);
+        this.dialogBody = this.facade.getStorage(GlobalConstants.MSG_CONTENT);
+        if (this.dialogTitle && this.dialogBody) {
           this.msgPopupVisible = true;
         }
       }
