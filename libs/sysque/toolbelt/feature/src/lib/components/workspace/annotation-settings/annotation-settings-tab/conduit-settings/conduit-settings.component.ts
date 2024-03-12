@@ -27,35 +27,56 @@ export class ConduitSettingsComponent implements OnInit {
   ngOnInit(): void {
     //retrieve data from xml file
     this.conduitSettingsItems = this.annotationSettingsFacade.getConduitSettingsDataFromXml();
-    console.log('Conduit Settings Items', this.conduitSettingsItems);
 
+    const data: Annotation[] = [
+      this.getSizeDataToLoad(),
+      this.getElevationDataToLoad(),
+      this.getItemNumberDataToLoad(),
+      this.getSpoolDataToLoad(),
+    ];
+
+    //load data for each tag
+    this.loadData(data);
+  }
+
+  getSizeDataToLoad(): Annotation {
     //retrieve data selections from local storage
     const conduitSettingsSizeDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);
-    const conduitSettingsElevationDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME);
-    const conduitSettingsItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_ITEM_NUMBER_DATA_SELECTION_NAME);
-    const conduitSettingsSpoolDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME);
-
     //get data to load for each tag based on the selection
     const sizeDataToLoad = conduitSettingsSizeDataSelection === null ?
       this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME) :
       conduitSettingsSizeDataSelection;
+    return sizeDataToLoad;
+  }
 
+  getElevationDataToLoad(): Annotation {
+    //retrieve data selections from local storage
+    const conduitSettingsElevationDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME);
+    //get data to load for each tag based on the selection
     const elevationDataToLoad = conduitSettingsElevationDataSelection === null ?
       this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME) :
       conduitSettingsElevationDataSelection;
+    return elevationDataToLoad;
+  }
 
+  getItemNumberDataToLoad(): Annotation {
+    //retrieve data selections from local storage
+    const conduitSettingsItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_ITEM_NUMBER_DATA_SELECTION_NAME);
+    //get data to load for each tag based on the selection
     const itemNumberDataToLoad = conduitSettingsItemNumberDataSelection === null ?
       this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME) :
       conduitSettingsItemNumberDataSelection;
+    return itemNumberDataToLoad;
+  }
 
+  getSpoolDataToLoad(): Annotation {
+    //retrieve data selections from local storage
+    const conduitSettingsSpoolDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME);
+    //get data to load for each tag based on the selection
     const spoolDataToLoad = conduitSettingsSpoolDataSelection === null ?
       this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME) :
       conduitSettingsSpoolDataSelection;
-
-    const data = [sizeDataToLoad, elevationDataToLoad, itemNumberDataToLoad, spoolDataToLoad];
-
-    //load data for each tag
-    this.loadData(data);
+    return spoolDataToLoad;
   }
 
   loadData(data: Annotation[]) {
@@ -92,33 +113,48 @@ export class ConduitSettingsComponent implements OnInit {
       enabled: this.tagsState.spoolTag
     }
     ];
+
+    //save the state of the tags in the local storage
+    this.annotationSettingsFacade.updateStorage(GlobalConstants.CONDUIT_SETTINGS_TAGS_STATE, this.tagsState);
+
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, this.tagsState, data);
   }
 
   onSwitchClicked(item: SysqueOptionLineVM) {
+    const data: Annotation[] = [
+      this.getSizeDataToLoad(),
+      this.getElevationDataToLoad(),
+      this.getItemNumberDataToLoad(),
+      this.getSpoolDataToLoad(),
+    ];
     switch (item.title) {
       case GlobalConstants.SIZE_TAG_NAME:
         this.tagsState.sizeTag = !item.enabled;
         //set Active state for the selected tag in the local storage
         this.annotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
           item.title, this.tagsState.sizeTag ? GlobalConstants.TRUE : GlobalConstants.FALSE);
+        this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, this.tagsState, data);
         break;
       case GlobalConstants.ELEVATION_TAG_NAME:
         this.tagsState.elevationTag = !item.enabled;
         //set Active state for the selected tag in the local storage
         this.annotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
           item.title, this.tagsState.elevationTag ? GlobalConstants.TRUE : GlobalConstants.FALSE);
+        this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, this.tagsState, data);
         break;
       case GlobalConstants.ITEM_NUMBER_TAG_NAME:
         this.tagsState.itemNumberTag = !item.enabled;
         //set Active state for the selected tag in the local storage
         this.annotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
           item.title, this.tagsState.itemNumberTag ? GlobalConstants.TRUE : GlobalConstants.FALSE);
+        this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, this.tagsState, data);
         break;
       case GlobalConstants.SPOOL_TAG_NAME:
         this.tagsState.spoolTag = !item.enabled;
         //set Active state for the selected tag in the local storage
         this.annotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
           item.title, this.tagsState.spoolTag ? GlobalConstants.TRUE : GlobalConstants.FALSE);
+        this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, this.tagsState, data);
         break;
       default:
         break;
@@ -128,5 +164,4 @@ export class ConduitSettingsComponent implements OnInit {
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CONDUIT_SETTINGS_TAGS_STATE, this.tagsState);
   }
 
-  imageUrl = 'assets/img/Conduit.jpg';
 }

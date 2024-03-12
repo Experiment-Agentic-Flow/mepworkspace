@@ -14,12 +14,15 @@ export class SvgRenderer {
     this.ctx = canvasContext;
   }
 
+  /**
+   * @param cacheMissCallback if failing to render because cache is missing, this function is ran after cache is updated
+   */
   renderFromCacheByUrl(
     svgUrl,
-    size = null,
+    size: number = null,
     fill = null,
     strokeColor = null,
-    cacheMissCallback = null,
+    cacheMissCallback: () => void = null,
     left = 0,
     top = 0
   ) {
@@ -32,7 +35,7 @@ export class SvgRenderer {
     return this.renderSvgGroup(svgGroup, { size, fill, strokeColor, left, top });
   }
 
-  public cacheByUrl(svgUrl, callback = null): Promise<void> {
+  cacheByUrl(svgUrl, callback = null): Promise<void> {
     return this.requestUtilService
       .honorInProgress(`svgRenderer.cacheByUrl(${svgUrl})`, () => {
         return this._cacheByUrl(svgUrl);
@@ -42,7 +45,7 @@ export class SvgRenderer {
       });
   }
 
-  _cacheByUrl(svgUrl): Promise<void> {
+  private _cacheByUrl(svgUrl): Promise<void> {
     if (!svgUrl) {
       return Promise.reject('Invalid url.');
     }
@@ -78,7 +81,10 @@ export class SvgRenderer {
     });
   }
 
-  private prepareSvgGroup(svgGroup: fabric.Group, options: { size: number, fill: string, strokeColor: string, left: number, top: number }) {
+  private prepareSvgGroup(
+    svgGroup: fabric.Group,
+    options: { size: number; fill: string; strokeColor: string; left: number; top: number }
+  ) {
     const { size, fill, strokeColor, left, top } = options;
 
     if (svgGroup.width > svgGroup.height) {
@@ -102,7 +108,10 @@ export class SvgRenderer {
     return svgGroup;
   }
 
-  renderSvgGroup(svgGroup: fabric.Group, options: { size: number, fill: string, strokeColor: string, left: number, top: number }) {
+  renderSvgGroup(
+    svgGroup: fabric.Group,
+    options: { size: number; fill: string; strokeColor: string; left: number; top: number }
+  ) {
     const _svgGroup = this.prepareSvgGroup(svgGroup, options);
 
     if (this.ctx) {
@@ -112,7 +121,10 @@ export class SvgRenderer {
     return _svgGroup;
   }
 
-  outputSVGGroup(svgUrl: string, options: { size: number, fill: string, strokeColor: string, left: number, top: number }): string {
+  outputSVGGroup(
+    svgUrl: string,
+    options: { size: number; fill: string; strokeColor: string; left: number; top: number }
+  ): string {
     const svgGroup = this.cachedSVGsByUrl.get(svgUrl);
     const _svgGroup = this.prepareSvgGroup(svgGroup, options);
     return _svgGroup.toSVG();
