@@ -263,9 +263,6 @@ export class AssembliesEffects {
       switchMap((action) => {
         //TODO - Add support for non-topaz, create a fork join to get all the items
         const topazItemIds = action.assemblyItems.map((item) => item.sourceId);
-        if(topazItemIds.length === 0) { //TODO - this should never be the case
-          return of(AssembliesActions.searchForItemsSuccess());
-        }
         return this.stateService.getItemsDetails(topazItemIds).pipe(
           map((items) => {
             const topazResponses = items.map((item) => getTopazData(item));

@@ -15,7 +15,8 @@ import {
   ItemsRequest,
   ItemsResponse,
   ReplaceAssemblyResponse,
-  ItemRequest
+  ItemRequest,
+  MeasureType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -516,328 +517,98 @@ describe('AssembliesEffects', () => {
     });
   });
 
-  // describe('searchForTopazItems', () => {
-  //   [MeasureType.Count, MeasureType.Length].forEach(measureType => {
-  //     it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
-  //       const topazItems = [
-  //         {
-  //           componentId: '1',
-  //           product: {
-  //             name: 'Stud (Wedge) Anchor - Plated Steel',
-  //             manufacturerName: 'Powers Fasteners',
-  //             class: 'Anchors',
-  //             line: 'Plated Steel Anchors',
-  //             type: 'Wedge Anchor',
-  //           },
-  //           componentName: '3/8-16 x 2-1/4"',
-  //           attributes: { measureType: measureType, material: 'Steel' },
-  //           references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
-  //           componentGroup: 'Hardware',
-  //           contributors: [
-  //             { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
-  //             { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
-  //           ],
-  //         },
-  //       ] as DiscoveryItemResponse[];
+  describe('searchForItems', () => {
+      it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
+        const topazItems = [
+          {
+            componentId: '1',
+            product: {
+              name: 'Stud (Wedge) Anchor - Plated Steel',
+              manufacturerName: 'Powers Fasteners',
+              class: 'Anchors',
+              line: 'Plated Steel Anchors',
+              type: 'Wedge Anchor',
+            },
+            componentName: '3/8-16 x 2-1/4"',
+            attributes: { measureType: MeasureType.Count, material: 'Steel' },
+            references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
+            componentGroup: 'Hardware',
+            contributors: [
+              { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
+              { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
+            ],
+          },
+        ] as DiscoveryItemResponse[];
 
-  //       const topazItem = {
-  //         id: '1',
-  //         itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-  //         size: '3/8-16 x 2-1/4"',
-  //         price: 20.2,
-  //         labor: 30,
-  //         priceUnit: 2,
-  //         laborUnit: 3,
-  //         measureType: measureType,
-  //         hasMateria3DImage: false,
-  //       } as TopazItem;
+        const assemblyItem = {
+          id: '1',
+          itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+          size: '3/8-16 x 2-1/4"',
+          price: 20.2,
+          labor: 30,
+          priceUnit: 2,
+          sourceId: '1',
+          laborUnit: 3,
+          calculationBase: CalculationBaseType.Count,
+          hasMateria3DImage: false,
+        } as AssemblyItemUi;
 
-  //       stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+        stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
 
-  //       actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ topazIds: ['1'] }) });
+        actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{id: '1', calculationBase: CalculationBaseType.Count ,sourceId: '1'} as AssemblyItemUi] }) });
 
-  //       const effect = TestBed.inject(AssembliesEffects);
-  //       expect(effect.searchForTopazItems$).toBeObservable(
-  //         hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
-  //       );
-  //     });
-  //   });
+        const effect = TestBed.inject(AssembliesEffects);
+        expect(effect.searchForItems$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
+        );
+      });
 
-  //   it('should dispatch addTopazItem on success of Search For Topaz Items WITH MATERIA 3D when materia was found in source ', () => {
-  //     const topazItems = [
-  //       {
-  //         componentId: '1',
-  //         product: {
-  //           name: 'Stud (Wedge) Anchor - Plated Steel',
-  //           manufacturerName: 'Powers Fasteners',
-  //           class: 'Anchors',
-  //           line: 'Plated Steel Anchors',
-  //           type: 'Wedge Anchor',
-  //         },
-  //         componentName: '3/8-16 x 2-1/4"',
-  //         attributes: { measureType: MeasureType.Count, material: 'Steel' },
-  //         references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
-  //         componentGroup: 'Hardware',
-  //         contributors: [
-  //           { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
-  //           { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
-  //           { provider: 'materia' },
-  //         ],
-  //       },
-  //     ] as DiscoveryItemResponse[];
+      it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
+        const topazItems = [
+          {
+            componentId: '1',
+            product: {
+              name: 'Stud (Wedge) Anchor - Plated Steel',
+              manufacturerName: 'Powers Fasteners',
+              class: 'Anchors',
+              line: 'Plated Steel Anchors',
+              type: 'Wedge Anchor',
+            },
+            componentName: '3/8-16 x 2-1/4"',
+            attributes: { measureType: MeasureType.Count, material: 'Steel' },
+            references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
+            componentGroup: 'Hardware',
+            contributors: [
+              { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
+              { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
+              { provider: 'materia' },
+            ],
+          },
+        ] as DiscoveryItemResponse[];
 
-  //     const topazItem = {
-  //       id: '1',
-  //       itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-  //       size: '3/8-16 x 2-1/4"',
-  //       price: 20.2,
-  //       labor: 30,
-  //       priceUnit: 2,
-  //       laborUnit: 3,
-  //       measureType: MeasureType.Count,
-  //       hasMateria3DImage: true,
-  //     } as TopazItem;
+        const assemblyItem = {
+          id: '1',
+          itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+          size: '3/8-16 x 2-1/4"',
+          price: 20.2,
+          labor: 30,
+          priceUnit: 2,
+          sourceId: '1',
+          laborUnit: 3,
+          calculationBase: CalculationBaseType.Count,
+          hasMateria3DImage: true,
+        } as AssemblyItemUi;
 
-  //     stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+        stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
 
-  //     actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+        actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{id: '1', calculationBase: CalculationBaseType.Count ,sourceId: '1'} as AssemblyItemUi] }) });
 
-  //     const effect = TestBed.inject(AssembliesEffects);
-  //     expect(effect.searchForTopazItems$).toBeObservable(
-  //       hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
-  //     );
-  //   });
-
-  //   it('should dispatch addTopazItem with default values on success of Search For Topaz Items if these are missing', () => {
-  //     const topazItems = [
-  //       {
-  //         componentId: '1',
-  //         product: {
-  //           name: 'Stud (Wedge) Anchor - Plated Steel',
-  //           manufacturerName: 'Powers Fasteners',
-  //           class: 'Anchors',
-  //           line: 'Plated Steel Anchors',
-  //           type: 'Wedge Anchor',
-  //         },
-  //         componentName: undefined,
-  //         attributes: { measureType: MeasureType.Count, material: 'Steel' },
-  //         references: { catalogNumber: '7410SD1' } as any,
-  //         componentGroup: 'Hardware',
-  //         contributors: [
-  //           { provider: 'accubid', data: { uomQuantity: 3 } },
-  //           { provider: 'traser', data: {}, pricing: { uomQuantity: 2 } },
-  //         ],
-  //       },
-  //     ] as DiscoveryItemResponse[];
-
-  //     const topazItem = {
-  //       id: '1',
-  //       itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-  //       size: 'No Size',
-  //       price: 0,
-  //       labor: 0,
-  //       priceUnit: 2,
-  //       laborUnit: 3,
-  //       measureType: MeasureType.Count,
-  //       hasMateria3DImage: false,
-  //     } as TopazItem;
-
-  //     stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
-
-  //     actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
-
-  //     const effect = TestBed.inject(AssembliesEffects);
-  //     expect(effect.searchForTopazItems$).toBeObservable(
-  //       hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
-  //     );
-  //   });
-
-  //   it('should dispatch addTopazItem on success with laborUnit taken from priceQuantity if no labor and laborQuantity exist', () => {
-  //     const topazItems = [
-  //       {
-  //         componentId: '1',
-  //         product: {
-  //           name: 'Stud (Wedge) Anchor - Plated Steel',
-  //           manufacturerName: 'Powers Fasteners',
-  //           class: 'Anchors',
-  //           line: 'Plated Steel Anchors',
-  //           type: 'Wedge Anchor',
-  //         },
-  //         componentName: '3/8-16 x 2-1/4"',
-  //         attributes: { measureType: MeasureType.Count, material: 'Steel' },
-  //         references: { catalogNumber: '7410SD1', internalSources: [] } as any,
-  //         componentGroup: 'Hardware',
-  //         contributors: [
-  //           { provider: 'accubid', data: { } },
-  //           { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
-  //         ],
-  //       },
-  //     ] as DiscoveryItemResponse[];
-
-  //     const topazItem = {
-  //       id: '1',
-  //       itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-  //       size: '3/8-16 x 2-1/4"',
-  //       price: 20.2,
-  //       labor: 0,
-  //       priceUnit: 2,
-  //       laborUnit: 2,
-  //       measureType: MeasureType.Count,
-  //       hasMateria3DImage: false,
-  //     } as TopazItem;
-
-  //     stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
-
-  //     actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
-
-  //     const effect = TestBed.inject(AssembliesEffects);
-  //     expect(effect.searchForTopazItems$).toBeObservable(
-  //       hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
-  //     );
-  //   });
-
-  //   it('should dispatch addTopazItem on success with priceUnit taken from the laborQuantity when no price and priceQuantity exists', () => {
-  //     const topazItems = [
-  //       {
-  //         componentId: '1',
-  //         product: {
-  //           name: 'Stud (Wedge) Anchor - Plated Steel',
-  //           manufacturerName: 'Powers Fasteners',
-  //           class: 'Anchors',
-  //           line: 'Plated Steel Anchors',
-  //           type: 'Wedge Anchor',
-  //         },
-  //         componentName: '3/8-16 x 2-1/4"',
-  //         attributes: { measureType: MeasureType.Count, material: 'Steel' },
-  //         references: { catalogNumber: '7410SD1', internalSources: [] } as any,
-  //         componentGroup: 'Hardware',
-  //         contributors: [
-  //           { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
-  //           {
-  //             provider: 'traser',
-  //             data: {},
-  //             pricing: { currencyCode: 'USD' },
-  //           },
-  //         ],
-  //       },
-  //     ] as DiscoveryItemResponse[];
-
-  //     const topazItem = {
-  //       id: '1',
-  //       itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-  //       size: '3/8-16 x 2-1/4"',
-  //       price: 0,
-  //       labor: 30,
-  //       priceUnit: 3,
-  //       laborUnit: 3,
-  //       measureType: MeasureType.Count,
-  //       hasMateria3DImage: false,
-  //     } as TopazItem;
-
-  //     stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
-
-  //     actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
-
-  //     const effect = TestBed.inject(AssembliesEffects);
-  //     expect(effect.searchForTopazItems$).toBeObservable(
-  //       hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
-  //     );
-  //   });
-
-  //   it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit and laborUnit default to 1 if no priceQuantity and laborQuantity in source ', () => {
-  //     const topazItems = [
-  //       {
-  //         componentId: '1',
-  //         product: {
-  //           name: 'Stud (Wedge) Anchor - Plated Steel',
-  //           manufacturerName: 'Powers Fasteners',
-  //           class: 'Anchors',
-  //           line: 'Plated Steel Anchors',
-  //           type: 'Wedge Anchor',
-  //         },
-  //         componentName: '3/8-16 x 2-1/4"',
-  //         attributes: { measureType: MeasureType.Count, material: 'Steel' },
-  //         references: { catalogNumber: '7410SD1', internalSources: [] } as any,
-  //         componentGroup: 'Hardware',
-  //         contributors: [
-  //           { provider: 'accubid', data: { accubidLabor: 30, } },
-  //           { provider: 'traser', data: {}, pricing: { list: 20.2, currencyCode: 'USD' } },
-  //         ],
-  //       },
-  //     ] as DiscoveryItemResponse[];
-
-  //     const topazItem = {
-  //       id: '1',
-  //       itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-  //       size: '3/8-16 x 2-1/4"',
-  //       price: 20.2,
-  //       labor: 30,
-  //       priceUnit: 1,
-  //       laborUnit: 1,
-  //       measureType: MeasureType.Count,
-  //       hasMateria3DImage: false,
-  //     } as TopazItem;
-
-  //     stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
-
-  //     actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
-
-  //     const effect = TestBed.inject(AssembliesEffects);
-  //     expect(effect.searchForTopazItems$).toBeObservable(
-  //       hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
-  //     );
-  //   });
-
-  //   it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit and laborUnit default to 1 if no contributors ', () => {
-  //     const topazItems = [
-  //       {
-  //         componentId: '1',
-  //         product: {
-  //           name: 'Stud (Wedge) Anchor - Plated Steel',
-  //           manufacturerName: 'Powers Fasteners',
-  //           class: 'Anchors',
-  //           line: 'Plated Steel Anchors',
-  //           type: 'Wedge Anchor',
-  //         },
-  //         componentName: '3/8-16 x 2-1/4"',
-  //         attributes: { measureType: MeasureType.Count, material: 'Steel' },
-  //         references: { catalogNumber: '7410SD1', internalSources: [] } as any,
-  //         componentGroup: 'Hardware',
-  //       },
-  //     ] as DiscoveryItemResponse[];
-
-  //     const topazItem = {
-  //       id: '1',
-  //       itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-  //       size: '3/8-16 x 2-1/4"',
-  //       price: 0,
-  //       labor: 0,
-  //       priceUnit: 1,
-  //       laborUnit: 1,
-  //       measureType: MeasureType.Count,
-  //       hasMateria3DImage: false,
-  //     } as TopazItem;
-
-  //     stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
-
-  //     actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
-
-  //     const effect = TestBed.inject(AssembliesEffects);
-  //     expect(effect.searchForTopazItems$).toBeObservable(
-  //       hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
-  //     );
-  //   });
-
-  //   it('should dispatch searchForTopazItemsFailure on error', () => {
-  //     stateService.getItemsDetails = jest.fn().mockReturnValue(cold('#', {}, 'error'));
-  //     actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
-
-  //     const effect = TestBed.inject(AssembliesEffects);
-  //     expect(effect.searchForTopazItems$).toBeObservable(
-  //       hot('-a-|', { a: AssembliesActions.searchForTopazItemsFailure({ error: 'error' }) })
-  //     );
-  //   });
-  // });
+        const effect = TestBed.inject(AssembliesEffects);
+        expect(effect.searchForItems$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
+        );
+      });
+  });
 
   describe('moveAssembly', () => {
     it('should dispatch an action to moveAssemblySuccess after move assembly to other location', () => {
@@ -989,15 +760,16 @@ describe('AssembliesEffects', () => {
           id: '854925',
           description: 'Asset',
           created: '10.02.2023',
+          modified: '10.02.2023',
         },
         {
           id: '466752',
           description: 'Asset Creation ',
           created: '09.02.2023',
+          modified: '09.02.2023',
         },
       ]);
-      const serviceResponse = cold('a', { a: assembliesResponse });
-      const serviceSpy = jest.spyOn(serviceStub, 'getAllAssemblies').mockReturnValue(serviceResponse);
+      const serviceSpy = jest.spyOn(serviceStub, 'getAllAssemblies').mockReturnValue(assembliesResponse);
       actions$ = hot('-a', {
         a: AssembliesActions.loadAssemblies({
           listId: null,
@@ -1387,6 +1159,65 @@ describe('AssembliesEffects', () => {
             modified: expect.any(Date),
           }
         },
+      );
+
+      expect(subject.saveAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.saveAssembly$).toBeObservable(
+          hot('-a', { a: expectedAction })
+        );
+        expect(serviceSaveAssemblyItemsSpy).toHaveBeenCalledWith(itemsRequest);
+        expect(serviceEditAssemblySpy).toHaveBeenCalledWith(selectedAssembly.id, replaceAssemblyRequest);
+        expect(toastSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it('should dispatch saveAssemblyFailure action when both requests fail', () => {
+      const errorResponse = new HttpErrorResponse({
+        error: '400 error',
+        status: 400,
+        statusText: 'Validation Error',
+      });
+      
+      const serviceErrorResponse = cold('#', null, errorResponse);
+
+      const serviceStub = TestBed.inject(AssembliesService);
+      const serviceSaveAssemblyItemsSpy = jest.spyOn(serviceStub, 'saveAssemblyItems').mockReturnValue(serviceErrorResponse);
+      const serviceEditAssemblySpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(serviceErrorResponse);
+
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      const itemRequest: ItemRequest = {
+        itemId: assemblyItemUi.id,
+        operation: 'update',
+        Item: {
+          quantity: 5,
+          sourceId: undefined,
+          source: undefined,
+          calculationBase: undefined,
+          frequency: undefined
+        }
+      }
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, Items: [itemRequest] };
+
+      const replaceAssemblyRequest: ReplaceAssemblyRequest = {
+        description: 'New Assembly',
+        listId: selectedList.id,
+      };
+
+      const assemblyItemsUi: AssemblyItemUi[] = [assemblyItemUi];
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.saveAssembly({
+          name: 'New Assembly',
+          assemblyItems: assemblyItemsUi,
+        }),
+      });
+      const errorMessage = 'Error saving assembly and assembly items';
+      const expectedAction = AssembliesActions.saveAssemblyFailure(
+        { error: new Error(errorMessage) }
       );
 
       expect(subject.saveAssembly$).toSatisfyOnFlush(() => {
