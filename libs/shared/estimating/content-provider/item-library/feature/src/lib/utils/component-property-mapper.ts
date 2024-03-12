@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Component, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Component } from '@hcworkspace/data-models/estimate-models';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 
 @Injectable({ providedIn: 'root' })
@@ -15,14 +15,14 @@ export class ComponentPropertyMapper {
       itemId: itemLibraryItem.id,
       itemType: itemLibraryItem.itemProps.itemType,
       labor: {
-        laborHours: itemLibraryItem.itemProps.labor || 0,
+        laborHours: itemLibraryItem.itemProps.laborHours,
         laborQuantity: itemLibraryItem.itemProps.laborQuantity,
       },
       manufacturerName: itemLibraryItem.itemProps.manufacturer,
       material: itemLibraryItem.itemProps.material,
-      measureType: itemLibraryItem.itemProps.quantityIs?.toString() === '0' ? ItemMeasureType.Count : ItemMeasureType.Length,
+      measureType: itemLibraryItem.itemProps.measureType,
       pricing: {
-        unitPrice: itemLibraryItem.itemProps.price,
+        unitPrice: itemLibraryItem.itemProps.unitPrice,
         priceQuantity: itemLibraryItem.itemProps.priceQuantity,
       },
       size: itemLibraryItem.itemProps.size,

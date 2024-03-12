@@ -31,12 +31,11 @@ describe('ComponentPropertyMapper', () => {
           manufacturer: 'manufacturer',
           material: 'material',
           size: 'size',
-          quantityIs: '0',
-          pricePer: 100,
+          measureType: 'count',
           priceQuantity: 100,
           laborQuantity: 100,
-          labor: 10,
-          price: 50,
+          laborHours: 10,
+          unitPrice: 50,
           itemType: 'item-type',
         },
       };
@@ -51,56 +50,11 @@ describe('ComponentPropertyMapper', () => {
         material: item.itemProps.material,
         measureType: ItemMeasureType.Count,
         labor: {
-          laborHours: item.itemProps.labor,
+          laborHours: item.itemProps.laborHours,
           laborQuantity: item.itemProps.laborQuantity,
         },
         pricing: {
-          unitPrice: item.itemProps.price,
-          priceQuantity: item.itemProps.priceQuantity,
-        },
-        size: item.itemProps.size,
-      });
-    });
-
-    it('should map the properties from the item library item with some default values', () => {
-      const subject = TestBed.inject(ComponentPropertyMapper);
-      const item = {
-        description: 'description',
-        id: 'item-id',
-        listId: 'list-id',
-        source: 'source',
-        sourceName: 'source-name',
-        sourceIdentifier: 'source-identifier',
-        itemProps: {
-          catalogNumber: 'catalog-number',
-          manufacturer: 'manufacturer',
-          material: 'material',
-          size: 'size',
-          quantityIs: undefined,
-          pricePer: 100,
-          priceQuantity: 100,
-          laborQuantity: 100,
-          labor: undefined,
-          price: 50,
-          itemType: 'item-type',
-        },
-      };
-      const result = subject.mapLibraryItemToComponent(item);
-
-      expect(result).toEqual({
-        catalogNumber: item.itemProps.catalogNumber,
-        description: item.description,
-        itemId: item.id,
-        itemType: item.itemProps.itemType,
-        manufacturerName: item.itemProps.manufacturer,
-        material: item.itemProps.material,
-        measureType: ItemMeasureType.Length,
-        labor: {
-          laborHours: 0,
-          laborQuantity: item.itemProps.laborQuantity,
-        },
-        pricing: {
-          unitPrice: item.itemProps.price,
+          unitPrice: item.itemProps.unitPrice,
           priceQuantity: item.itemProps.priceQuantity,
         },
         size: item.itemProps.size,

@@ -37,13 +37,13 @@ export class ColumnFactory {
       allowFiltering: true,
     }),
     createColumnOptions({
-      dataField: 'itemProps.price',
+      dataField: 'itemProps.unitPrice',
       caption: 'price',
       cellTemplate: 'precisionTwoCell',
       alignment: 'right',
     }),
     createColumnOptions({
-      dataField: 'itemProps.labor',
+      dataField: 'itemProps.laborHours',
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
