@@ -1,5 +1,4 @@
 using hcui_e2e.Pages.Estimates;
-using hcui_e2e.TestData;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -164,6 +163,15 @@ namespace hcui_e2e.Helpers.Estimates
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
+    public void NavigateToAllEstimates()
+    {
+      _estimatesPage.IsAllEstimatesMenuVisible();
+      _waitHelper.PowerNap();
+      _estimatesPage.ClickAllEstimatesLink();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _estimatesPage.IsEstimatesPageVisible();
+    }
+
     public void NavigateToEstimates()
     {
       _estimatesPage.IsEstimatesMenuVisible();
@@ -247,6 +255,12 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.SelectCreateFromEstimate(templateEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"));
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void VerifyRowInAllEstimatesGrid(CreateEstimateDataModel estimateData, int rowIndex)
+    {
+      _estimatesPage.IsCreateEstimateButtonDisplayed();
+      _assertHelper.AssertAllEstimatesGrid(estimateData, rowIndex);
     }
 
     public void VerifyRowInEstimateGrid(CreateEstimateDataModel estimateData)
