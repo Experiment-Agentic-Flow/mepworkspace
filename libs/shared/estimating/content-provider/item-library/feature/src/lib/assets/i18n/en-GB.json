@@ -10,7 +10,7 @@
     "price": "Price",
     "priceLaborUnit": "Price / Labour Unit",
     "priceQuantity": "Price Unit",
-    "sizeString": "Size"
+    "size": "Size"
   },
   "providerName": "Item Library"
 }

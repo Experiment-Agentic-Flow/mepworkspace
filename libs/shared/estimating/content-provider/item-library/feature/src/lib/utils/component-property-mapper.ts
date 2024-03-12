@@ -25,7 +25,7 @@ export class ComponentPropertyMapper {
         unitPrice: itemLibraryItem.itemProps.price,
         priceQuantity: itemLibraryItem.itemProps.priceQuantity,
       },
-      size: itemLibraryItem.itemProps.sizeString,
+      size: itemLibraryItem.itemProps.size,
     };
 
     return component;
