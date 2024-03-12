@@ -45,7 +45,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
   readonly measureTypes: { displayName: string; value: ItemMeasureType }[];
 
   isMeasureReadOnly$: Observable<boolean>;
-  measureIsNotEditable$: Observable<boolean>;  
+  measureIsNotEditable$: Observable<boolean>;
 
   constructor(private takeoffMeasureFacade: TakeoffMeasureFacade, private formBuilder: FormBuilder) {
     this.measureTypes = Object.entries(ItemMeasureType).map(([key, value]) => ({ displayName: key, value }));
@@ -84,13 +84,13 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
     );
 
     this.measureIsNotEditable$ = combineLatest([
-      this.takeoffMeasureFacade.isInEditMode$, 
-      this.takeoffMeasureFacade.isTakeoffMeasureReadOnly$, 
+      this.takeoffMeasureFacade.isInEditMode$,
+      this.takeoffMeasureFacade.isTakeoffMeasureReadOnly$,
       this.takeoffMeasureFacade.isInLinkingMode$
     ]).pipe(map(([isInEditMode, isTakeoffMeasureReadOnly, isInLinkingMode]) => {
       return isTakeoffMeasureReadOnly && (isInEditMode || isInLinkingMode);
     }));
- 
+
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -182,7 +182,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
         this.measureForm.controls.count.setValue(measure.count, this.withoutEmit);
         this.measureForm.controls.length.setValue(measure.length, this.withoutEmit);
 
-        //Allow for when the values are set from state, and emit is false 
+        //Allow for when the values are set from state, and emit is false
         //Allow for when editing the save changes is disabled before changes are made
         if (this.measureForm.status === 'VALID' && !isInEditMode){
           this.measureForm.setErrors(null);
