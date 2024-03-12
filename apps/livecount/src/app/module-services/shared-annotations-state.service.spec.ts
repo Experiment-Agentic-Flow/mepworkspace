@@ -161,13 +161,13 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  describe('featureRecommendedProducts$', () => {
+  describe('featureShowSourceName$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_DEV_RecommendedProducts: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.featureRecommendedProducts$).toBeObservable(hot('a', { a: value }));
+        expect(subject.featureShowSourceName$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
