@@ -157,6 +157,13 @@ export const reducer = createReducer(
       filesAndFolders: [],
     };
   }),
+  on(ProjectsActions.getProjectForbidden, (state, action) => {
+    return {
+      ...state,
+      selectedProject: { id: action.projectId, name: '', rootId: '' },
+      selectedProjectId: action.projectId
+    }
+  }),
   on(ProjectsActions.loadAddressSuccess, (state, { addressResponse }) => ({
     ...state,
     address: addressResponse,

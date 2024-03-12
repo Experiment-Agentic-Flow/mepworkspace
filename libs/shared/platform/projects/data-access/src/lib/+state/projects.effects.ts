@@ -10,6 +10,7 @@ import { ProfilesService } from '../services/profiles.service';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
+import { HttpStatusCode } from '@angular/common/http';
 
 @Injectable()
 export class ProjectsEffects implements OnInitEffects {
@@ -251,6 +252,9 @@ export class ProjectsEffects implements OnInitEffects {
             return ProjectsActions.getProjectSuccess({ project });
           }),
           catchError((error) => {
+            if(error.status === HttpStatusCode.Forbidden) {
+              return of(ProjectsActions.getProjectForbidden({ projectId: action.projectId }));
+            }
             return of(ProjectsActions.getProjectFailure({ errorMessage: error }));
           })
         );

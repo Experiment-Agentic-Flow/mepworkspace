@@ -99,6 +99,8 @@ export const getProjectSuccess = createAction('[Projects] Get Project Success', 
 
 export const getProjectFailure = createAction('[Projects] Get Project Failure', props<{ errorMessage: any }>());
 
+export const getProjectForbidden = createAction('[Projects] Get Project Forbidden', props<{ projectId: string }>());
+
 export const createAddress = createAction(
   '[Projects] Create Address',
   props<{ createAddressRequest: AddressRequest }>()
@@ -149,6 +151,7 @@ const projectsActions = union({
   getProject,
   getProjectSuccess,
   getProjectFailure,
+  getProjectForbidden,
   createAddress,
   createAddressSuccess,
   createAddressFailure,
