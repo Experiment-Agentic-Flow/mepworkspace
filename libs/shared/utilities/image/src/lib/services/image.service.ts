@@ -17,6 +17,13 @@ export class ImageService {
     });
   }
 
+  async loadImageFromFile(file: File) {
+    const url = URL.createObjectURL(file);
+    const img = await this.loadImage(url);
+    URL.revokeObjectURL(url);
+    return img;
+  }
+
   async getCroppedImageDataURLs(
     areas: { width: number; height: number; x: number; y: number }[],
     url: string,
