@@ -5,6 +5,12 @@
   overflow: hidden;
 }
 
+.panel-header-title {  
+  font-weight: $font-weight-bold;
+  font-size: $font-size-14;
+  margin: 20px 0px 0px 28px;
+}
+
 :host ::ng-deep #categoryTreeList {
   .dx-treelist-container {
     background-color: transparent;
