@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElectricalToolbeltComponent } from './electrical-toolbelt.component';
 import {
@@ -22,6 +26,8 @@ import {
 } from '../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
+import { MenuItem } from '../models/tool-item-group';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 const initialState = {
   toolItemGroups: [],
@@ -134,5 +140,45 @@ describe('ElectricalToolbeltComponent', () => {
     expect(selectOnlyUpdatedFittingSpy).toHaveBeenCalled();
     expect(component.dockedState.onlyFittingProcess).toBe(response.value);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+  });
+
+  it('should disable item if selection does not exist', () => {
+    jest.spyOn(facade, 'sendRequest').mockReturnValue(false);
+    const item: MenuItem= {
+      itemName: 'Convert System',
+      itemIcon: ''
+    };
+    expect(component.isItemDisabled(item)).toBe(true);
+  });
+
+  it('should disable item if selected system does not exist', () => {
+    const dockedState = new SysqueElectricalState();
+    jest.spyOn(facade, 'sendRequest').mockReturnValue(true);
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState)
+    const item: MenuItem= {
+      itemName: 'Convert System',
+      itemIcon: ''
+    };
+    expect(component.isItemDisabled(item)).toBe(true);
+  });
+
+  it('should not disable item if selection and selected system exist', () => {
+    const dockedState = new SysqueElectricalState();
+    dockedState.selectedSystem = 'test';
+    jest.spyOn(facade, 'sendRequest').mockReturnValue(true);
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState)
+    const item: MenuItem= {
+      itemName: 'Convert System',
+      itemIcon: ''
+    };
+    expect(component.isItemDisabled(item)).toBe(false);
+  });
+
+  it('should not disable item if it is not in the specified list', () => {
+    const item: MenuItem= {
+      itemName: 'Go To System',
+      itemIcon: ''
+    };
+    expect(component.isItemDisabled(item)).toBe(false);
   });
 });
