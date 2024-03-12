@@ -8,6 +8,7 @@ import { DataSharingConfig } from '@hcworkspace/analytics-portal/data-sharing';
 
 describe('IdentityService', () => {
   let service: IdentityService;
+  const testValue = 'a1b2c3d4';
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -23,4 +24,12 @@ describe('IdentityService', () => {
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
+
+  it('navigateToTIDLogin() should call navigate().', () => {
+    const spy = spyOn(service, 'navigate');
+    service.navigateToTIDLogin('testValue');
+    expect(spy).toHaveBeenCalled();
+  });
+
+
 });

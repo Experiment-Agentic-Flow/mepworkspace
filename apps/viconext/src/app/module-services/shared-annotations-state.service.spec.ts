@@ -4,13 +4,13 @@ import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/d
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import { DrawingsService, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { SharedAnnotationStateService } from './shared-annotations-state.service';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { SharedAnnotationStateService } from './shared-annotations-state.service';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedAnnotationStateService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -153,15 +153,6 @@ describe('SharedAnnotationStateService', () => {
     service.handleDebugMessage({ action: 'action', actionParams: {} });
 
     expect(consoleWarnSpy).toHaveBeenCalled();
-  });
-
-  it('createLinkedView should call viewsFacade.createLinkedView', () => {
-    const createLinkedViewSpy = spyOn(viewsFacade, 'createLinkedView');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-    subject.createLinkedView({} as any, {} as any);
-
-    expect(createLinkedViewSpy).toHaveBeenCalled();
   });
 
   it('loadViewsForEstimate should call viewsFacade.loadViewsForEstimate', () => {

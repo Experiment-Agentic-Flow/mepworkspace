@@ -131,6 +131,7 @@ describe('GraphicalTakeoffComponent', () => {
       isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
       isPrimaryDrawingDetachable$: isCanvasDetachableSubject.asObservable(),
       featureSaveEditedAssembly$: of(false),
+      featureRecommendedTakeoff$: of(false),
       isLineItemReplaced$: of(false),
       updateDescriptionsByTakeoffIds: () => {},
       updateScale: () => {},
@@ -325,6 +326,31 @@ describe('GraphicalTakeoffComponent', () => {
 
       fixture.componentInstance.ngOnInit();
       expect(results[0]).toBe(true);
+    });
+  });
+
+  describe('showRecommendedTakeoff$', () => {
+    [
+      {industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: true, expected: true},
+      {industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: false, expected: false},
+      {industry: DiscriminatorIndustry.Mechanical, showRecommendedTakeoff: true, expected: false},
+    ].forEach((testCase) => {
+      it(`should return ${testCase.expected} if the recommmendedTakeoff enabled flag is set ${testCase.showRecommendedTakeoff} and the selected estimate is of type ${testCase.industry} `, () => {
+        stateService.featureRecommendedTakeoff$ = of(testCase.showRecommendedTakeoff);
+        stateService.selectedEstimate$ = of(<any>{ industry: testCase.industry });
+
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const results = [];
+        component.showRecommendedTakeoff$.subscribe((result) => {
+          results.push(result);
+        });
+
+        fixture.componentInstance.ngOnInit();
+        expect(results[0]).toBe(testCase.expected);
+      });
     });
   });
 
