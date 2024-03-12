@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
@@ -11,8 +11,18 @@ import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/s
 })
 export class WbsCategoryGridComponent implements OnInit {
   @Input() gridOptions: MEPGridOptions;
+  @Output() rowDblClickEvent = new EventEmitter<string>;
 
   constructor() {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.gridOptions.onRowDblClick = this.onRowDblClick;
+  }
+
+  onRowDblClick = (event) => {
+    if (event == null || event.data == null) {
+      return;
+    }
+    this.rowDblClickEvent.emit(event.data);
+  }
 }

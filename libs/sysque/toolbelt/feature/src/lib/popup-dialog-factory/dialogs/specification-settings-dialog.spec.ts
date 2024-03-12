@@ -27,8 +27,8 @@ describe('SpecificationSettingsDialog', () => {
         specificationSettingsDialog.create(sysquePopupConfig);
         expect(sysquePopupConfig.dragEnabled).toEqual(true);
         expect(sysquePopupConfig.visible).toEqual(true);
-        expect(sysquePopupConfig.width).toEqual(1500);
-        expect(sysquePopupConfig.height).toEqual(970);
+        expect(sysquePopupConfig.width).toEqual(1530);
+        expect(sysquePopupConfig.height).toEqual(980);
         expect(sysquePopupConfig.componentTitle).toEqual('Specification Settings');
         expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
         expect(sysquePopupConfig.showCloseButton).toEqual(true);
