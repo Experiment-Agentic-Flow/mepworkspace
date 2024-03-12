@@ -63,6 +63,26 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should update menuItems and categoryMenuItems on ngOnInit', () => {
+    const categoryMenuItems = [
+      { label: 'Add Category', disabled: false }, 
+      { label: 'Remove Category', disabled: true }, 
+      { label: 'Rename Category', disabled: true }
+    ];
+    const menuItems = [
+      { label: 'Create System', disabled: false },
+      { label: 'Rename System', disabled: true },
+      { label: 'Remove System', disabled: true },
+    ];
+    component.system = '';
+    component.defaultCategory = ''; 
+
+    component.ngOnInit();
+
+    expect(component.menuItems).toEqual(menuItems);
+    expect(component.categoryMenuItems).toEqual(categoryMenuItems);
+  });
+
   it('should update local storage on value change', () => {
     component.menuItems = [{ label: 'test', disabled: false }, { label: 'test', disabled: false }, { label: 'test', disabled: false }];
     component.onValueChanged({ value: 'test', event: {key: 'test' }});
@@ -117,6 +137,26 @@ describe('AddFittingPanelFrameComponent', () => {
     testFittingsList.forEach((item) => {
       expect(item.tooltipItems).toEqual(testTooltipItems);
     });
+  });
+
+  it('should handle "Add Category" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem('Add Category');
+  });
+
+  it('should handle "Remove Category" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem('Remove Category');
+  });
+
+  it('should handle "Rename Category" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem('Rename Category');
+  });
+
+  it('should should not handle unknown category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem('item');
   });
 
   it('should handle "Create System" context menu item', () => {

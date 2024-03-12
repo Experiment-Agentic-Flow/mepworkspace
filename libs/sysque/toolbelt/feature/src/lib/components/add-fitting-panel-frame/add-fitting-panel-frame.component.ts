@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -20,6 +20,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   isPanelSystem = true;
   system: string = '';
   menuItems: any[];
+  categoryMenuItems: any[];
   isContextMenuVisible: boolean = this.system != '';
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingsList$: Observable<Item[]>;
@@ -45,6 +46,11 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       { label: 'Rename System', disabled: this.system === '' },
       { label: 'Remove System', disabled: this.system === '' },
     ];
+    this.categoryMenuItems = [
+      { label: 'Add Category', disabled: false }, 
+      { label: 'Remove Category', disabled: this.defaultCategory === '' }, 
+      { label: 'Rename Category', disabled: this.defaultCategory === '' },
+    ];
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.fittingsList$ = of(this.addFittingState.fittingList)
     this.categoryList$ = of(this.addFittingState.categoryList)
@@ -59,6 +65,11 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       { label: 'Create System', disabled: false },
       { label: 'Rename System', disabled: this.system === '' },
       { label: 'Remove System', disabled: this.system === '' },
+    ];
+    this.categoryMenuItems = [
+      { label: 'Add Category', disabled: false }, 
+      { label: 'Remove Category', disabled: this.defaultCategory === '' }, 
+      { label: 'Rename Category', disabled: this.defaultCategory === '' }
     ];
     this.systemInfo$ = undefined;
     this.fittingsList$ = undefined;
@@ -167,6 +178,20 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
       default:
         break;
+    }
+  }
+
+  handleCategoryContextMenuItem(item: string){
+    console.log("here: ", item);
+    switch (item) {
+      case 'Add Category':
+        break;
+      case 'Remove Category':
+        break;
+      case 'Rename Category':
+        break;
+      case "Copy Category to System":
+        break
     }
   }
 

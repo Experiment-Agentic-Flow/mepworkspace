@@ -31,16 +31,13 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   systemInfo$: Observable<SystemInfo[]>;
   state: SysqueElectricalState = new SysqueElectricalState();
   system: string = '';
-  menuItems: any[] = [
-    { label: 'Create System', disabled: false },
-    { label: 'Rename System', disabled: this.system === '' },
-    { label: 'Remove System', disabled: this.system === '' },
-  ];
+  defaultCategory: string;
+  menuItems: any[];
+  categoryMenuItems: any[];
   destinationMenuItems: any[] = [{ text: 'Paste' }];
   isContextMenuVisible: boolean = this.system != '';
   fittingsList: Item[];
   tooltipItems: TooltipItem[] = [];
-  defaultCategory: string;
   stateSystemInfo$: Observable<SystemInfo[]>;
   stateCategoryList$: Observable<TabDescription[]>;
   stateFittingsList$: Observable<Item[]>;
@@ -57,6 +54,17 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.defaultCategory = this.state.selectedCategory;
     this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
     this.fittingsList$ = of(this.fittingsList);
+    this.menuItems = [
+      { label: 'Create System', disabled: false },
+      { label: 'Rename System', disabled: this.system === '' },
+      { label: 'Remove System', disabled: this.system === '' },
+    ];
+    this.categoryMenuItems = [
+      { label: 'Add Category', disabled: false }, 
+      { label: 'Remove Category', disabled: this.defaultCategory === '' }, 
+      { label: 'Rename Category', disabled: this.defaultCategory === '' }, 
+      { label: "Copy Category to System", disabled: this.defaultCategory === '' }
+    ];
   }
 
   ngOnInit(): void {
@@ -66,6 +74,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       { label: 'Create System', disabled: false },
       { label: 'Rename System', disabled: this.system === '' },
       { label: 'Remove System', disabled: this.system === '' },
+    ];
+    this.categoryMenuItems = [
+      { label: 'Add Category', disabled: false }, 
+      { label: 'Remove Category', disabled: this.defaultCategory === '' }, 
+      { label: 'Rename Category', disabled: this.defaultCategory === '' }, 
+      { label: "Copy Category to System", disabled: this.defaultCategory === '' }
     ];
     this.clearFittingsAndCategories();
     this.systemInfo$ = of(this.state.systemList);
@@ -213,6 +227,19 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
 
       default:
         break;
+    }
+  }
+
+  handleCategoryContextMenuItem(item: string){
+    switch (item) {
+      case 'Add Category':
+        break;
+      case 'Remove Category':
+        break;
+      case 'Rename Category':
+        break;
+      case "Copy Category to System":
+        break
     }
   }
 
