@@ -1,47 +1,46 @@
 import { Injectable } from '@angular/core';
 
-import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
-import { Actions, ofType } from '@ngrx/effects';
-import { merge } from 'rxjs';
-import { mapTo, take, tap, filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { HcuiProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { combineLatest, of } from 'rxjs';
+import { map, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DeletedProjectResolverService {
   constructor(
-    private actions$: Actions,
     private estimatesFacade: EstimatesFacade,
     private projectsFacade: HcuiProjectsFacade,
     private router: Router
   ) {}
 
   resolve() {
-    this.estimatesFacade.selectedEstimateProjectId$
-      .pipe(
-        filter((selectedProjectId) => !!selectedProjectId),
-        take(1)
-      )
-      .subscribe((selectedProjectId) => {
-        this.projectsFacade.getProject(selectedProjectId);
-      });
+    const result$ = combineLatest([
+      this.estimatesFacade.selectedEstimateProjectId$,
+      this.projectsFacade.allUserProjects$,
+      this.projectsFacade.hasProjectDeletedError$,
+    ]).pipe(
+      map(([selectedProjectId, allUserProjects, hasProjectDeletedError]) => {
+        // If no project is selected, then we don't need to check if the project is deleted
+        if (!selectedProjectId || selectedProjectId === NO_PROJECT) {
+          return of(true);
+        }
+        const userProject = allUserProjects.find((project) => project.id === selectedProjectId);
 
-    const success$ = this.actions$.pipe(ofType(ProjectsActions.getProjectSuccess), mapTo(true));
-
-    const error$ = this.actions$.pipe(
-      ofType(ProjectsActions.getProjectFailure),
-      tap((action) => {
-        if (action.errorMessage?.error.errorcode === 'PROJECT_DELETED') {
-          this.projectsFacade.setDeletedProjectError();
+        // If the project is not found in the user's projects and the project has been deleted in Connect, we stop the navigation
+        if (!userProject && hasProjectDeletedError) {
+          this.projectsFacade.setProjectDeletedError(true);
           this.router.navigate(['all-estimates']);
+        } else {
+          return of(true);
         }
       }),
-      mapTo(true)
+      take(1)
     );
 
-    return merge(success$, error$).pipe(take(1));
+    return result$;
   }
 }

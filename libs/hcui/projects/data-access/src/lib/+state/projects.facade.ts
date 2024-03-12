@@ -9,11 +9,13 @@ import { projectsQuery } from './projects.selectors';
 
 @Injectable()
 export class HcuiProjectsFacade extends ProjectsFacade {
-  hasDeletedProjectError$ = this.store.select(projectsQuery.getHasDeletedProjectError);
+  hasProjectDeletedError$ = this.store.select(projectsQuery.getHasProjectDeletedError);
+  isProjectDeleted$ = this.store.select(projectsQuery.getIsProjectDeleted);
 
-  setDeletedProjectError() {
-    this.store.dispatch(HcuiProjectsActions.setDeletedProjectError());
+  setProjectDeletedError(isProjectDeleted: boolean) {
+    this.store.dispatch(HcuiProjectsActions.setProjectDeletedError(isProjectDeleted));
   }
+
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
     protected actions$: Actions,
