@@ -55,6 +55,11 @@ export class RecommendedItemsContentProvider implements ContentProvider {
                 ),                
               },
             },
+            filterComponent: {
+              componentConfig: {
+                heading: this.translocoService.translate(`${featureScopeName}.recommendedItems.unlinkedAnnotations`),
+              },
+            },
           },
         };
       });

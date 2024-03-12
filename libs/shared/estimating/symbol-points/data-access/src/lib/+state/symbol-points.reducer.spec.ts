@@ -160,4 +160,16 @@ describe('SymbolPoints Reducer', () => {
       expect(result.savedCompanySymbolPointIds).toEqual(false);
     });
   });
+
+  describe('createCustomCompanySymbolPointSuccess', () => {
+    it('should update symbolPoints', () => {
+      const mockPayload = { id: '1', name: 'test 1', tags: [], url: 'https://test.url', fileType: 'svg' } as SymbolPoint;
+      const action = SymbolPointsActions.createCustomCompanySymbolPointSuccess({ symbolPoint: mockPayload });
+
+      const result: SymbolPointsState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.symbolPoints).toEqual([mockPayload]);
+    });
+  });
 });

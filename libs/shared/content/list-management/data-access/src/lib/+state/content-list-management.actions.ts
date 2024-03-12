@@ -67,6 +67,8 @@ export const listAddedSuccess = createAction(
   props<{ list: ContentList }>()
 );
 
+export const listAddedDuplicateNameFailure = createAction('[Content List Management] List Added Duplicate Name Failure');
+
 export const listAddedFailure = createAction('[Content List Management] List Added Failure');
 
 export const listDeleted = createAction('[Content List Management] List Deleted', props<{ listId: string }>());
@@ -102,6 +104,8 @@ export const listRenamedSuccess = createAction(
   '[Content List Management] List Renamed Success',
   props<{ listId: string; newDescription: string }>()
 );
+
+export const listRenamedDuplicateNameFailure = createAction('[Content List Management] List Renamed Duplicate Name Failure');
 
 export const listRenamedFailure = createAction('[Content List Management] List Renamed Failure');
 

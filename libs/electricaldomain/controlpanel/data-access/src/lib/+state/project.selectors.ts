@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECT_FEATURE_KEY, ProjectState} from './project.reducer';
-import { ViewComponent} from '../models/project.models';
+import { Connection, ViewComponent} from '../models/project.models';
 
 // Lookup the 'Supply' feature state managed by NgRx
 export const getProjectState = createFeatureSelector<ProjectState>(PROJECT_FEATURE_KEY);

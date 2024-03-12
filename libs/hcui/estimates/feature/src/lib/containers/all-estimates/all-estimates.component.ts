@@ -1,16 +1,40 @@
-import { Component } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Component, DestroyRef, OnDestroy, OnInit } from '@angular/core';
+import { Observable, combineLatest } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-all-estimates',
   templateUrl: './all-estimates.component.html',
   styleUrls: ['./all-estimates.component.scss'],
 })
-export class AllEstimatesComponent {
+export class AllEstimatesComponent implements OnInit, OnDestroy {
   isAuthenticated$: Observable<boolean>;
+  
+  private userId: string;
+  private featureDuplicateEstimate: boolean;
 
-  constructor(private estimateStateService: StateService) {
+  constructor(private estimatesFacade: HcuiEstimatesFacade, private estimateStateService: StateService, private destroyRef: DestroyRef) {
     this.isAuthenticated$ = this.estimateStateService.isAuthenticated$;
+  }
+
+  ngOnInit(): void {
+    combineLatest([this.estimateStateService.userId$, this.estimateStateService.featureFlagData$])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([userId, ffData]) => {
+        this.userId = userId;
+        this.featureDuplicateEstimate = ffData.TruEst_DEV_DuplicateEstimate;
+
+        if (this.featureDuplicateEstimate) {
+          this.estimatesFacade.duplicateEstimateHubConnection(userId);
+        }
+      });
+  }
+
+  ngOnDestroy() {
+    if (this.featureDuplicateEstimate) {
+      this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
+    }
   }
 }

@@ -3,7 +3,7 @@ import { select, Store, Action } from '@ngrx/store';
 
 import * as DistributionBoardActions from './distributionboard.actions';
 import * as DistributionBoardSelectors from './distributionboard.selectors';
-import { ViewDistributionBoard } from './distributionboard.models';
+import { DiversityMode, ViewDistributionBoard } from './distributionboard.models';
 import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -20,6 +20,8 @@ export class DistributionBoardFacade {
   applying$ = this.store.pipe(select(DistributionBoardSelectors.isApplying));
   noOfWays$ = this.store.pipe(select(DistributionBoardSelectors.noOfWays));
   noOfWaysOptions$ = this.store.pipe(select(DistributionBoardSelectors.noOfWaysOptions));
+  diversity$ = this.store.pipe(select(DistributionBoardSelectors.diversity));
+  diversityOptions$ = this.store.pipe(select(DistributionBoardSelectors.diversityOptions));
 
   getDbOptions(projectId: string, dbId: string): void {
     this.store.dispatch(DistributionBoardActions.getDbOptions({ projectId, dbId }));
@@ -39,5 +41,9 @@ export class DistributionBoardFacade {
 
   updateApplyEnable(isApplyEnabled: boolean): void {
     this.store.dispatch(DistributionBoardActions.setApplyEnabled({isApplyEnabled}))
+  }
+
+  updateDiversityMode(diversityMode: DiversityMode): void {
+    this.store.dispatch(DistributionBoardActions.setDiversityMode({diversityMode}))
   }
 }

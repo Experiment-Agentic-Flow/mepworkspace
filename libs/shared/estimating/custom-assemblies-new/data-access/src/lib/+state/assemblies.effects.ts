@@ -284,7 +284,7 @@ export class AssembliesEffects {
               const assembly : Assembly = {
                 id: assemblyResponse.id,
                 description: assemblyResponse.description,
-                created: new Date(assemblyResponse.created), //TODO handle parsing with correct format
+                created: new Date(assemblyResponse.created), //TODO verify parsing with different locales
                 modified: new Date(assemblyResponse.modified)
               }
               return assembly;
@@ -347,7 +347,8 @@ export class AssembliesEffects {
           // TODO save item changes
           const createAssemblyRequest : CreateAssemblyRequest = {
             description: action.name,
-            listId: selectedList.id
+            listId: selectedList.id,
+            assemblyId: null,
           };
           return this.assembliesService.createAssembly(createAssemblyRequest).pipe(
               map((createAssemblyResponse) => {
@@ -395,16 +396,29 @@ export class AssembliesEffects {
   duplicateAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.duplicateAssembly),
-      concatMap((action) =>
-        this.assembliesService.duplicateAssembly(action.assemblyId).pipe(
-          map((item) => {
-            return AssembliesActions.duplicateAssemblySuccess({ assembly: item });
+      concatMap((action) => {
+        if (!action.createAssemblyRequest.assemblyId) {
+          // No source assembly id is specified
+          this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDuplicate')); //TODO - this was missing, add translation
+          return of(AssembliesActions.duplicateAssemblyFailure()); 
+        }
+        return this.assembliesService.createAssembly(action.createAssemblyRequest).pipe(
+          map((createAssemblyResponse) => {
+            // TODO - maybe pass over only the changes
+            const assembly : Assembly = {
+              id: createAssemblyResponse.assemblyId,
+              description: action.createAssemblyRequest.description,
+              created: new Date(createAssemblyResponse.created), //TODO verify parsing with different locales
+              modified: new Date(createAssemblyResponse.modified)
+            };
+            return AssembliesActions.duplicateAssemblySuccess({ assembly }); 
           }),
           catchError(() => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDuplicate')); //TODO - this was missing, add translation
             return of(AssembliesActions.duplicateAssemblyFailure());
           })
         )
-      )
+      })
     )
   );
 }

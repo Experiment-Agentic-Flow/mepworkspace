@@ -67,6 +67,7 @@
     "deleteButtonDisabledTooltip": "Select a folder to delete",
     "successDelete": "Folder was deleted",
     "failureDelete": "Folder was not deleted",
+    "failureDuplicate": "Assembly was not duplicated",
     "permanentlyDeleteList": "Confirm you want to delete folder and all of its contents",
     "addAssembliesList": "Add a folder",
     "noData": "No data",

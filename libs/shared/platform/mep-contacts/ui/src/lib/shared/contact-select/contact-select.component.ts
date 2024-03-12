@@ -16,22 +16,6 @@ export class ContactSelectComponent implements OnInit {
 
   @Input() contacts$: Observable<Contact[]>;
   @Input() allowMultipleSelection = false;
-  @Input() addTag = (customEmail: string) => {
-    return {
-      id: customEmail,
-      email: customEmail,
-      phoneNumber: '',
-      firstName: '',
-      lastName: '',
-      company: '',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-  };
   @Input() placeholder = '';
   @Input() set selectedContact(contact: Contact) {
     this.contactSelectForm?.reset();
@@ -64,6 +48,27 @@ export class ContactSelectComponent implements OnInit {
         this.customRequiredValidator.bind(this),
       ]),
     });
+  }
+
+  onAddTag(event: KeyboardEvent) {
+    const inputValue = (event.target as HTMLInputElement).value.trim();
+  
+    if ((event.key === ',' || event.key === 'Enter') && inputValue !== '') {
+      event.preventDefault();
+  
+      const newItem = inputValue.split(',').map(item => item.trim());
+      const newContact = newItem.map((item) => ({ id: item, email: item } as Contact));
+  
+      this.selectedContacts = this.selectedContacts.concat(newContact);
+      this.contactSelectForm.get('selectedContactsFormControl').setValue(this.selectedContacts);
+  
+      this.onSelectionChanged(this.selectedContacts);
+      (event.target as HTMLInputElement).value = '';
+    }
+  }
+
+  onItemRemove(event: any) {
+    this.selectedContacts = this.selectedContacts.filter((contact) => contact.id !== event.value.id);
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -140,6 +145,10 @@ export class ContactSelectComponent implements OnInit {
     //check event length to emit empty when clearing selection
     if (this.allowMultipleSelection || !event.length) {
       this.selectedContactsChange.emit(event);
+    }
+
+    if(event.length === 0) {
+      this.selectedContacts = [];
     }
   }
 

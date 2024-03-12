@@ -70,18 +70,33 @@ const reducer = createReducer(
       }
     })),
 
-    on(DistributionBoardActions.setNoOfWays, (state, { noOfWays }) => ({...state,
-      distributionBoardEntity:
-        {...state.distributionBoardEntity,
-          currentState:
-          {
-            ...state.distributionBoardEntity?.currentState, 
-            noOfWays: noOfWays
-          }
-        }
-      })),
+  on(DistributionBoardActions.setNoOfWays, (state, { noOfWays }) => ({
+    ...state,
+    distributionBoardEntity:
+    {
+      ...state.distributionBoardEntity,
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState,
+        noOfWays: noOfWays
+      }
+    }
+  })),
 
-      on(DistributionBoardActions.setApplyEnabled, (state, {isApplyEnabled}) => ({...state,isApplyEnabled : isApplyEnabled})),
+  on(DistributionBoardActions.setDiversityMode, (state, { diversityMode }) => ({
+    ...state,
+    distributionBoardEntity:
+    {
+      ...state.distributionBoardEntity,
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+          { ...state.distributionBoardEntity?.currentState?.diversity, diversityMode: diversityMode }
+      }
+    }
+  })),
+
+  on(DistributionBoardActions.setApplyEnabled, (state, { isApplyEnabled }) => ({ ...state, isApplyEnabled: isApplyEnabled })),
 
 );
 

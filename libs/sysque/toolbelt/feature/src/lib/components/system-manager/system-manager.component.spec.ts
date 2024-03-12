@@ -45,4 +45,25 @@ describe('SystemManagerComponent', () => {
   
       expect(systemManagerFacade.showWindow).toHaveBeenCalled();
     });
+
+
+    it('should handle itemRendered correctly', () => {
+      const mockEvent = {
+        itemData: { index: 0, dragButtonVisible: false },
+        itemIndex: 5,
+        itemElement: {
+          children: [{}, { style: { visibility: 'visible' } }],
+          onmouseenter: null,
+          onmouseleave: null,
+        },
+      };
+  
+      component.itemRendered(mockEvent);
+  
+      expect(mockEvent.itemData.index).toBe(mockEvent.itemIndex);
+      expect(mockEvent.itemElement.children[1].style.visibility).toBe('hidden');
+      expect(typeof mockEvent.itemElement.onmouseenter).toBe('function');
+      expect(typeof mockEvent.itemElement.onmouseleave).toBe('function');
+    });
+
   });
