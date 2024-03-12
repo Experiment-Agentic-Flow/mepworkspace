@@ -24,6 +24,9 @@ describe('HcuiAllEstimateGridComponent', () => {
   let fixture: ComponentFixture<HcuiAllEstimateGridComponent>;
   let activatedRoute: ActivatedRoute;
   let dialogServiceStub: MepDialogService;
+  let estimatesFacade: HcuiEstimatesFacade;
+  let projectsFacade: HcuiProjectsFacade;
+  let stateService: StateService;
 
   beforeEach(() => {
     const gridConfigFactoryStub = {
@@ -55,22 +58,24 @@ describe('HcuiAllEstimateGridComponent', () => {
       },
     };
     activatedRoute = MockService(ActivatedRoute);
-    const stateService = MockService(StateService);
+
+    stateService = MockService(StateService);
     spyOnAllFunctions(stateService);
     stateService.userId$ = of('test');
 
-    const estimatesFacade = MockService(HcuiEstimatesFacade);
+    estimatesFacade = MockService(HcuiEstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
     estimatesFacade.allEstimatesInfo$ = of([
       { id: 'id-1', name: 'First Estimate' },
       { id: 'id-2', name: 'Estimate 2' },
     ] as Estimate[]);
     estimatesFacade.managedEstimate$ = of(null);
+    estimatesFacade.selectedEstimateId$ = of(null);
     estimatesFacade.selectedEstimateLoaded$ = of(false);
 
-    const projectsFacade = MockService(HcuiProjectsFacade);
+    projectsFacade = MockService(HcuiProjectsFacade);
     spyOnAllFunctions(projectsFacade);
-    projectsFacade.hasDeletedProjectError$ = of(false);
+    projectsFacade.isProjectDeleted$ = of(false);
 
     dialogServiceStub = MockService(MepDialogService, {
       customDialog: () => ({
@@ -126,8 +131,19 @@ describe('HcuiAllEstimateGridComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    it('should clear the selected estimate', () => {
+      initComponent();
+
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledTimes(1);
+    });
+
+    it('should clear the selected project', () => {
+      initComponent();
+
+      expect(projectsFacade.resetSelectedProject).toHaveBeenCalledTimes(1);
+    });
+
     it('should set allEstimates from HcuiEstimatesFacade and isDataLoaded on true if are loaded', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.userId$ = of('test-user-id');
 
       const estimatesInfo = [
@@ -135,7 +151,6 @@ describe('HcuiAllEstimateGridComponent', () => {
         { id: 'id-2', name: 'Estimate 2' },
       ] as EstimateInfo[];
 
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.allEstimatesInfo$ = of(estimatesInfo);
       estimatesFacade.loaded$ = of(true);
 
@@ -149,26 +164,15 @@ describe('HcuiAllEstimateGridComponent', () => {
       const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
       activatedRoute.snapshot.data.user = expectedUserName;
 
-      const stateService = TestBed.inject(StateService);
       stateService.userId$ = of('test-user-id');
 
       initComponent();
 
       expect(component.user).toEqual(expectedUserName);
     });
-
-    it('should call estimatesFacade.clearSelectedEstimate and projectsFacade.resetSelectedProject', () => {
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      const projectsFacade = TestBed.inject(HcuiProjectsFacade);
-      initComponent();
-      expect(projectsFacade.resetSelectedProject).toHaveBeenCalled();
-      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
-    });
-
   });
 
   it('allEstimates is empty and isDataLoaded is false when estimates are not loaded', () => {
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     estimatesFacade.allEstimatesInfo$ = of([]);
     estimatesFacade.loaded$ = of(false);
 
@@ -180,8 +184,6 @@ describe('HcuiAllEstimateGridComponent', () => {
 
   it('should show edit estimate dialog and load managed estimate data in it', () => {
     const selectedEstimate = { id: 'id-1', name: 'First Estimate', projectId: 'project-id' } as Estimate;
-
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     estimatesFacade.managedEstimate$ = of(selectedEstimate);
 
     initComponent();
@@ -201,8 +203,6 @@ describe('HcuiAllEstimateGridComponent', () => {
 
   it('should set NO_PROJECT when project id is null for managedEstimate', () => {
     const selectedEstimate = { id: 'id-1', name: 'First Estimate', projectId: null } as Estimate;
-
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     estimatesFacade.managedEstimate$ = of(selectedEstimate);
 
     initComponent();
@@ -295,7 +295,6 @@ describe('HcuiAllEstimateGridComponent', () => {
   describe('onEditEstimate', () => {
     it('should call manageEstimate from estimatesFacade in order to load the estimate data in manage estimate dialog', () => {
       initComponent();
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       const estimate = new HcuiEstimateViewModel('test-user');
 
       component.onEditEstimate(estimate);
@@ -325,7 +324,6 @@ describe('HcuiAllEstimateGridComponent', () => {
 
     it('should clear the previously managed estimate by calling estimatesFacade.clearManagedEstimate', () => {
       initComponent();
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
 
       component.onClosePopup();
 
@@ -352,7 +350,6 @@ describe('HcuiAllEstimateGridComponent', () => {
     it('should select the estimate if estimate is loaded and selectedEstimateId is valid', () => {
       const expectedSelectedEstimateId = '1233487';
       const selectedEstimateLoadedSubject = new BehaviorSubject(false);
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.selectedEstimateLoaded$ = selectedEstimateLoadedSubject.asObservable();
 
       initComponent();
@@ -373,7 +370,6 @@ describe('HcuiAllEstimateGridComponent', () => {
     ].forEach((testCase) =>
       it(`should not select the estimate if selectedEstimateLoaded is ${testCase.selectedEstimateLoadedValue} and selectedEstimateId is ${testCase.selectedEstimateIdValue}`, () => {
         const selectedEstimateLoadedSubject = new BehaviorSubject(false);
-        const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         estimatesFacade.selectedEstimateLoaded$ = selectedEstimateLoadedSubject.asObservable();
 
         initComponent();
@@ -387,10 +383,43 @@ describe('HcuiAllEstimateGridComponent', () => {
     );
   });
 
+  describe('isProjectDeleted$', () => {
+    it('should show estimate unavailable dialog when the user tries to open an estimate whose project has been deleted in Connect', () => {
+      const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      const projectFacade: HcuiProjectsFacade = TestBed.inject(HcuiProjectsFacade);
+      projectFacade.isProjectDeleted$ = of(true);
+
+      initComponent();
+
+      expect(dialogService.customDialog).toHaveBeenCalledWith({
+        isCloseDisabled: false,
+        dialogHeight: 'auto',
+        dialogMinHeight: '120px',
+        title: 'mepEstimates.estimateUnavailable.title',
+        message: 'mepEstimates.estimateUnavailable.message',
+        primaryButtonText: 'mepEstimates.estimateUnavailable.okButtonMessage',
+        dialogWidth: '475px',
+        useInnerHTML: true,
+      } as MEPDialogOptions);
+    });
+
+    it('should not show estimate unavailable dialog when the user tries to open an estimate with valid project in Connect', () => {
+      const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      const projectFacade: HcuiProjectsFacade = TestBed.inject(HcuiProjectsFacade);
+      projectFacade.isProjectDeleted$ = of(false);
+
+      initComponent();
+
+      expect(dialogService.customDialog).not.toHaveBeenCalled();
+    });
+  });
+
   describe('onRowDblClick', () => {
     it('it should set selectedEstimateId in the component', () => {
       const expectedEstimate = {
-        id: '123587'
+        id: '123587',
       } as HcuiEstimateViewModel;
       initComponent();
 
@@ -399,11 +428,22 @@ describe('HcuiAllEstimateGridComponent', () => {
       expect(component.selectedEstimateId).toEqual(expectedEstimate.id);
     });
 
+    it('it should reset isProjectDeleted to false when the user opens an estimate', () => {
+      const projectFacade: HcuiProjectsFacade = TestBed.inject(HcuiProjectsFacade);
+      const estimate = {
+        id: '123587',
+      } as HcuiEstimateViewModel;
+      initComponent();
+
+      component.onRowDblClick(estimate);
+
+      expect(projectFacade.setProjectDeletedError).toHaveBeenCalledWith(false);
+    });
+
     it('it should trigger a getEstimateData action', () => {
       const expectedEstimate = {
-        id: '123587'
+        id: '123587',
       } as HcuiEstimateViewModel;
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
 
       initComponent();
 
@@ -412,25 +452,4 @@ describe('HcuiAllEstimateGridComponent', () => {
       expect(estimatesFacade.getEstimateData).toHaveBeenCalledOnceWith(expectedEstimate.id);
     });
   });
-
-  it('should display estimate unavailable dialog when hasDeletedProjectError is true', () => {
-    const dialogService: MepDialogService = TestBed.inject(MepDialogService);
-    spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-    const projectFacade: HcuiProjectsFacade = TestBed.inject(HcuiProjectsFacade);
-    projectFacade.hasDeletedProjectError$ = of(true);
-
-    initComponent();
-
-    expect(dialogService.customDialog).toHaveBeenCalledWith({
-      isCloseDisabled: false,
-      dialogHeight: 'auto',
-      dialogMinHeight: '120px',
-      title: 'mepEstimates.estimateUnavailable.title',
-      message: 'mepEstimates.estimateUnavailable.message',
-      primaryButtonText: 'mepEstimates.estimateUnavailable.okButtonMessage',
-      dialogWidth: '475px',
-      useInnerHTML:true
-    } as MEPDialogOptions);
-  });
-
 });

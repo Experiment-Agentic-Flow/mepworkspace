@@ -34,6 +34,7 @@ export class DeletedProjectResolverService {
         if (!userProject && hasProjectDeletedError) {
           this.projectsFacade.setProjectDeletedError(true);
           this.router.navigate(['all-estimates']);
+          return of(false);
         } else {
           return of(true);
         }
