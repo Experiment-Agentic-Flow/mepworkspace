@@ -182,7 +182,6 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   }
 
   handleCategoryContextMenuItem(item: string){
-    console.log("here: ", item);
     switch (item) {
       case 'Add Category':
         break;
