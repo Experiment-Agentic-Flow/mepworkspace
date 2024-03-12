@@ -224,6 +224,14 @@ export class AnnotationSettingsService {
         }
     }
 
+    getTagsStateFromStorageByTabName(tabName: string): TagsState {
+        if (tabName === '') {
+            return new TagsState();
+        }
+        return tabName === GlobalConstants.CABLE_TRAY_TAB_NAME ? this.localStorageService.getStorage(GlobalConstants.CABLE_TRAY_TAGS_STATE) as TagsState
+            : this.localStorageService.getStorage(GlobalConstants.CONDUIT_SETTINGS_TAGS_STATE) as TagsState;
+    
+    }
 
     setActiveInStorageBySelection(selectionName: string, value: string): void {
         // Step 1: Fetch the object from local storage

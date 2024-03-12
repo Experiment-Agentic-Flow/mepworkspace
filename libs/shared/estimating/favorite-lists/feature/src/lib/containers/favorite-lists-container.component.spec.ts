@@ -72,7 +72,7 @@ describe('FavoriteListsContainerComponent', () => {
 
       const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.categories).toEqual(['Favorites', 'NA']);
+      expect(contentListContainer.options.categories).toEqual(['Estimating:Favorites', 'NA']);
     });
 
     it('should enable the add item option with search configuration', () => {
