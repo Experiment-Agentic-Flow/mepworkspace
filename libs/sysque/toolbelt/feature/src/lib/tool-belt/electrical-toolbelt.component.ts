@@ -37,7 +37,6 @@ export class ElectricalToolbeltComponent implements OnInit {
   processStatus$: Observable<BooleanObject>;
   dockedState = new SysqueElectricalState();
   selectedCategory: string = '';
-  shouldBeDisable: boolean = false;
   constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade) {}
 
   ngOnInit(): void {
@@ -96,17 +95,16 @@ export class ElectricalToolbeltComponent implements OnInit {
   }
 
   isItemDisabled(item: MenuItem) {
-    let selectionExist = this.facade.sendRequest(GlobalConstants.SelectionExists);
+    let selectionExists = this.facade.sendRequest(GlobalConstants.SelectionExists);
     let dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
   
     if (['Convert System', 'Place Coupling', 'Apply Equipment Details'].includes(item.itemName)) {
       let shouldBeDisabled = true;
   
-      if (selectionExist && (item.itemName !== 'Apply Equipment Details' ? dockedState.selectedSystem : true)) {
+      if (selectionExists && (item.itemName !== 'Apply Equipment Details' ? dockedState.selectedSystem : true)) {
         shouldBeDisabled = false;
       }
   
-      this.shouldBeDisable = shouldBeDisabled;
       item.disabled = shouldBeDisabled;
       return shouldBeDisabled;
     }
