@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ISystemPanelFrameFacade } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
@@ -19,6 +23,7 @@ import { BooleanObject } from '../../models/boolean-object';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
 
 @Injectable({ providedIn: 'root' })
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
@@ -27,7 +32,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private localStorageService: LocalStorageService,
     private stateManager: SystemStateManager,
     private backendService: BackendService
-  ) {}
+  ) {}  
 
   getWireFillList(projectName: string): void {
     this.store.dispatch(initializeWireFillList({ projectName: projectName }));
@@ -122,7 +127,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   updateLocalStorage(key: string, value: any) {
-    this.localStorageService.updateStorage(key, value);
+    this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
   sendPopupRoutingAction(route: string, width: number, height: number) {
@@ -161,5 +166,9 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
 
   updateSystemList() {
     this.store.dispatch(InitializeSystemInfo());
+  }
+
+  applyPanelData(panelData: SelectedPanelDataItem): void {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelData, [panelData]);
   }
 }

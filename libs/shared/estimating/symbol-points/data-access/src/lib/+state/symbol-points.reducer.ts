@@ -138,6 +138,13 @@ const symbolPointsReducer = createReducer(
       ...state,
       savedCompanySymbolPointIds: false,
     };
+  }),
+
+  on(SymbolPointsActions.createCustomCompanySymbolPointSuccess, (state, action) => {
+    return {
+      ...state,
+      symbolPoints: [...state.symbolPoints, action.symbolPoint],
+    };
   })
 );
 

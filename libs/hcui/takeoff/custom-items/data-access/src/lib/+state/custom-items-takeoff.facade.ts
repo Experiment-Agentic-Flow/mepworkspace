@@ -23,4 +23,8 @@ export class CustomItemsTakeoffFacade {
   loadCustomItems() {
     this.store.dispatch(CustomItemsTakeoffAction.refreshCustomItems());
   }
+
+  takeoffRecommendedCustomItem(content: EstimateLineItem, annotationCount: number) {
+    this.store.dispatch(CustomItemsTakeoffAction.recommendedContentSelected({ content, annotationCount }));
+  }
 }

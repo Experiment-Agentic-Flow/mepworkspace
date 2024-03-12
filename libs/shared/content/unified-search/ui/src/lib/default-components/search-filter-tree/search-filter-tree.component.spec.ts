@@ -6,6 +6,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FilterCategory } from '../../models/filter-category';
 import { Node } from 'devextreme/ui/tree_list';
+import { By } from '@angular/platform-browser';
 
 describe('SearchFilterTreeComponent', () => {
   let component: SearchFilterTreeComponent;
@@ -34,6 +35,26 @@ describe('SearchFilterTreeComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('should show a title on the filter panel if one has been specified', () => {
+    const fixture = TestBed.createComponent(SearchFilterTreeComponent);
+    fixture.componentInstance.config = { heading: 'Filter Title' };
+    fixture.detectChanges();
+
+    const header = fixture.debugElement.query(By.css('.panel-header-title')).nativeElement;
+
+    expect(header).toBeTruthy();
+  });
+
+  it('should not show a title on the filter panel if one has not been specified', () => {
+    const fixture = TestBed.createComponent(SearchFilterTreeComponent);
+    fixture.componentInstance.config = null;
+    fixture.detectChanges();
+
+    const header = fixture.debugElement.query(By.css('.panel-header-title'));
+
+    expect(header).toBeNull();
   });
 
   describe('Filters Data source', () => {

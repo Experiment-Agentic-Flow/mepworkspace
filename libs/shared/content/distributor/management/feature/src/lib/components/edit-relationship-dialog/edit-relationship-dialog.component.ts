@@ -70,7 +70,19 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
       this.newContacts = contactEmails.filter((email) => !this.emailControl.value.includes(email));
     });
 
-    this.isDisabled = contactEmails.length > 0 ? !this.contactSelectComponent?.validateSelectedContacts() : false;
+    switch(true) {
+      case this.newContacts.length > 0: 
+       this.isDisabled = !this.contactSelectComponent.validateSelectedContacts();
+       break;
+
+      case this.deletedContacts.length > 0: 
+        this.isDisabled = false;
+        break;
+      
+      default: 
+        this.isDisabled = true;
+        break;
+    }
   }
 
   onShowing() {
