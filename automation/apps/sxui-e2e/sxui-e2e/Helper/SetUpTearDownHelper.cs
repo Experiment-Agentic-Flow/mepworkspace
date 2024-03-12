@@ -57,11 +57,11 @@ public class SetUpTearDownHelper
     _bomHelper.CreateBOM(bOMCreation);
   }
 
-  public void SetupProjectAndTwoBoms(BOMCreation bOMCreation, ProjectFields projectFields)
+  public void SetupProjectAndTwoBoms(BOMCreation bOMCreation, BOMCreation bOMSecondCreation, ProjectFields projectFields)
   {
     SetupProjectAndBOM(bOMCreation, projectFields);
     _bomDetailPage.ClickBreadcrumbProjectName();
-    _bomHelper.CreateBOM(bOMCreation, false, true);
+    _bomHelper.CreateBOM(bOMSecondCreation, false, true);
   }
 
   public void SetupProjectBOMAndValidation(BOMCreation bOMCreation, ProjectFields projectFields)

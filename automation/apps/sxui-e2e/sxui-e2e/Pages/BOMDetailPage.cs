@@ -23,7 +23,6 @@ namespace sxui_e2e.Pages
     private By _buttonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _buttonGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
     private By _buttonOrder = By.Id("bomOpenOrderPage");
-    private By _byToastSuccess = By.CssSelector(".dx-toast-success");
     private By _checkbox = By.CssSelector(".dx-checkbox-icon");
     private By _checkboxChecked = By.CssSelector(".dx-checkbox-checked");
     private By _columnGrouping = By.Id("columnGroupingContainer");
@@ -160,10 +159,6 @@ namespace sxui_e2e.Pages
     public void WaitUntilManufacturerVisible() => WaitHelper.WaitUntilElementIsVisible(_gridManufacturerName);
 
     public void WaitUntilStatusBackgroundInvisible() => WaitHelper.WaitUntilElementIsInvisible(_statusBackground);
-
-    public void WaitUntilToastInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byToastSuccess);
-
-    public void WaitUntilToastVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccess);
 
     public void WaitUntilUpdatingPricingPopupInvisible() => WaitHelper.WaitUntilElementIsInvisible(_updatingPricingPopup);
 
