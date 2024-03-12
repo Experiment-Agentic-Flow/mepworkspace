@@ -18,9 +18,9 @@ export class FabricExtensionsConnectImageCache {
     private requestUtils: RequestUtils
   ) {}
 
-  getImageFromCache(connectFileId: string): HTMLImageElement | undefined {
+  getImageFromCache(connectFileId: string): HTMLImageElement | null | undefined {
     const cachedImage = this.cachedImagesByConnectFileId.get(connectFileId);
-    if (!cachedImage) {
+    if (cachedImage === undefined) {
       return undefined;
     }
 
@@ -30,7 +30,7 @@ export class FabricExtensionsConnectImageCache {
 
   async cacheImage(connectFileId: string) {
     const img = this.getImageFromCache(connectFileId);
-    if (img) {
+    if (img !== undefined) {
       // already cached
       return img;
     }
@@ -45,12 +45,20 @@ export class FabricExtensionsConnectImageCache {
   }
 
   private async _cacheImageUrl(connectFileId: string) {
-    await this.requestUtils.honorInProgress(`ProjectFilesCache._cacheImageUrl.${connectFileId}`, async () => {
-      const { url } = await this.projectFilesFacade.getConnectFileDownloadUrl(connectFileId);
-      const img = await this.imageService.loadImage(url);
+    await this.requestUtils.honorInProgress(
+      `FabricExtensionsConnectImageCache._cacheImageUrl.${connectFileId}`,
+      async () => {
+        const img = await this.loadImageFromConnectFileId(connectFileId).catch(() => null);
 
-      this.storeImageInCache(connectFileId, img);
-    });
+        this.storeImageInCache(connectFileId, img);
+      }
+    );
+  }
+
+  private async loadImageFromConnectFileId(connectFileId: string) {
+    const { url } = await this.projectFilesFacade.getConnectFileDownloadUrl(connectFileId);
+    const img = await this.imageService.loadImage(url);
+    return img;
   }
 
   private removeFromCacheLater(connectFileId: string) {
