@@ -8,7 +8,7 @@ import {
   TopazComponentProvider,
   TOPAZ_COMPONENT_PROVIDER_KEY,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { map, takeWhile } from 'rxjs/operators';
+import { map, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
@@ -18,7 +18,6 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
   providerName = 'Trade Service';
   contentSearchConfig: ContentSearchProviderConfig;
-  private laborUnits: LaborUnits;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
@@ -26,20 +25,25 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
     private componentPropertyMapper: ComponentPropertyMapper,
     private stateService: StateService
   ) {
-    this.stateService.laborUnits$.subscribe((laborUnits) => {
-      this.laborUnits = laborUnits;
-      this.topazComponentSearchConfigFactory
-        .getSearchConfig(TopazComponentProvider.ElectricalNA, this.laborUnits)
-        .subscribe((config) => {
-          this.contentSearchConfig = config;
-        });
-    });
+    this.stateService.laborUnits$
+      .pipe(
+        switchMap((laborUnits) => {
+          return this.topazComponentSearchConfigFactory.getSearchConfig(
+            TopazComponentProvider.ElectricalNA,
+            laborUnits
+          );
+        })
+      )
+      .subscribe((config) => {
+        this.contentSearchConfig = config;
+      });
   }
 
   getContentDetails(itemId: string) {
     return this.discoverySearchService.getItemDetails(itemId).pipe(
-      map((response) => {
-        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response, this.laborUnits);
+      withLatestFrom(this.stateService.laborUnits$),
+      map(([discoveryItemResponse, laborUnits]) => {
+        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, laborUnits);
 
         const item: ContentItem = {
           itemDescription: discoveryItem.itemDescription,
