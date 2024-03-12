@@ -572,13 +572,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -587,13 +587,13 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 20,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -615,13 +615,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -630,13 +630,13 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 40,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 50,
           topazId: '2topazId',
         },
@@ -659,13 +659,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -674,13 +674,13 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 40,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 50,
           topazId: '2topazId',
         },
@@ -704,13 +704,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 4,
-          topazId: '1topazId',
+          sourceId: '1topazId',
         },
         {
           id: '2',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 4,
           topazId: '2topazId',
         },
@@ -719,13 +719,13 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems: AssemblyItemUi[] = [
         {
           id: '1',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 40,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: CalculationBaseType.Count,
+          calculationBase: CalculationBaseType.Count,
           quantity: 50,
           topazId: '2topazId',
         },
