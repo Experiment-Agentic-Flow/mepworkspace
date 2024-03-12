@@ -306,6 +306,7 @@ describe('OrderDetailsComponent', () => {
     isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
 
     expect(component.tabs.length).toEqual(2);
+    expect(component['setupTabsCompleted']).toBeTrue();
   });
 
   [true, false].forEach((isQuote) =>
