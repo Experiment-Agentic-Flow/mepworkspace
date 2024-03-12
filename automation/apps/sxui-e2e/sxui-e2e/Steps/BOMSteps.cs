@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.pricing.Helper;
 using MEP.automation.project.Helper;
@@ -43,6 +44,7 @@ namespace sxui_e2e.Steps
     private BOMResults _bomResultsExcelEstimateTemplate;
     private BOMResults _bomResultsExcelModelTemplate;
     private BOMResults _bomResultsSysqueFabrication;
+    private BOMCreation _bomSecondCreation;
     private Messages _messages;
     private PricingHelper _pricingHelper;
     private ProjectDetailsPage _projectDetailPage;
@@ -56,10 +58,12 @@ namespace sxui_e2e.Steps
     private SetUpTearDownHelper _setUpTearDownHelper;
     private Spinners _spinner;
     private Toast _toast;
+    private WaitHelper _waitHelper;
 
     public BOMSteps(BomHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
-      ProjectDetailsPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
-      Spinners spinners, SetUpTearDownHelper setUpTearDownHelper, SearchHelper searchHelper, ProjectsPage projectsPage, BomLine bomLine, Toast toast)
+            ProjectDetailsPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
+            Spinners spinners, SetUpTearDownHelper setUpTearDownHelper, SearchHelper searchHelper,
+            ProjectsPage projectsPage, BomLine bomLine, Toast toast, WaitHelper waithelper)
     {
       _bomHelper = bOMHelper;
       _projectHelper = projectHelper;
@@ -78,6 +82,7 @@ namespace sxui_e2e.Steps
       _bomFieldsExcelEstimateTemplate = _bomCreationDataAll[6];
       _bomFieldsExcelModelTemplate = _bomCreationDataAll[7];
       _bomFieldsSysqueFabrication = _bomCreationDataAll[5];
+      _bomSecondCreation = _bomCreationDataAll[8];
       _bomListPage = bOMListPage;
       _bomDetailPage = bOmDetailPage;
       _bomResults500Items = _bomResultsDataAll[1];
@@ -99,6 +104,7 @@ namespace sxui_e2e.Steps
       _bomLine = bomLine;
       _bomLines = new List<BomLine>();
       _toast = toast;
+      _waitHelper = waithelper;
     }
 
     [Then(@"the (.*) BOM is created")]
@@ -185,7 +191,7 @@ namespace sxui_e2e.Steps
     public void ThenTheBOMIsUpdatedWithTheCopiedItems()
     {
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnProjectName());
-      Assert.Equal((_scenarioContext.ScenarioInfo.Title + "2"), _bomDetailPage.ReturnBOMName());
+      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnBOMName());
       foreach (BomLine bomline in _bomLines)
       {
         for (int i = 0; i < 3; i++)
@@ -250,12 +256,15 @@ namespace sxui_e2e.Steps
     [When(@"the user copies items from a BOM to a BOM")]
     public void WhenTheUserCopiesItemsFromABOMToABOM()
     {
-      _setUpTearDownHelper.SetupProjectAndTwoBoms(_bomFieldsAccubidClassic, _projectFields);
+      _setUpTearDownHelper.SetupProjectAndTwoBoms(_bomFieldsAccubidClassic, _bomSecondCreation, _projectFields);
       SelectItemsOpenCopyBOMItemsModal();
       _bomDetailPage.EnterBOMNameSearch(_scenarioContext.ScenarioInfo.Title);
+      _waitHelper.PowerNap("large");
       _bomDetailPage.ClickCopyBomItemsCheckbox();
       _bomDetailPage.ClickCopyItemsToBOMsButton();
       WaitForToast();
+      _bomDetailPage.ClickBreadcrumbProjectName();
+      _projectDetailPage.ClickBomName();
       _bomHelper.SelectAllItemsInBOM();
     }
 
@@ -266,7 +275,7 @@ namespace sxui_e2e.Steps
       SelectItemsOpenCopyBOMItemsModal();
       _bomDetailPage.ClickCreateNewTab();
       _bomDetailPage.EnterBomName($"{_scenarioContext.ScenarioInfo.Title}_new");
-      _bomDetailPage.EnterDescription("This is a description that I need to store somewhere else");
+      _bomDetailPage.EnterDescription(_bomFieldsAccubidClassic.Description);
       _bomDetailPage.EnterAssignToProject(_scenarioContext.ScenarioInfo.Title);
       _bomDetailPage.ClickCreateBOMButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();

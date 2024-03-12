@@ -16,8 +16,9 @@ namespace sxui_e2e.Helper
   public class BomHelper
   {
     public static List<BomLine> _bomLines;
-    private BOMCreation _bomCreation;
+    private static List<BOMCreation> _bomCreationDataAll;
     private BOMDetailPage _bomDetailPage;
+    private BOMCreation _bomFieldsAccubidClassic;
     private BOMListPage _bomListPage;
     private NavigationPanelPage _navigationPanelPage;
     private ProjectDetailsPage _projectDetailPage;
@@ -31,7 +32,8 @@ namespace sxui_e2e.Helper
             Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage,
             WebDriverManager webDriverManager, Toast toast)
     {
-      _bomCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
+      _bomCreationDataAll = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"));
+      _bomFieldsAccubidClassic = _bomCreationDataAll[0];
       _bomDetailPage = bOMDetailPage;
       _bomListPage = bOMListPage;
       _navigationPanelPage = navigationPanelPage;
@@ -72,7 +74,7 @@ namespace sxui_e2e.Helper
 
     public void CreateBOMAndInitiatePricing()
     {
-      CreateBOM(_bomCreation);
+      CreateBOM(_bomFieldsAccubidClassic);
       _bomDetailPage.WaitUntilBOMGroupingVisible();
       _bomDetailPage.WaitUntilCheckBoxVisible();
       _bomDetailPage.ClickCheckbox();
