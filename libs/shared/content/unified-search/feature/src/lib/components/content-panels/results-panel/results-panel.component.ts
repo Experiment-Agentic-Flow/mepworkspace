@@ -112,6 +112,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     if (component.config?.enableNothingToSearchForImage) {
       combineLatest([this.searchFilterFacade.filterCategories$, this.searchFilterFacade.isLoadingfilters$]).pipe(takeUntil(this.componentSubscriptionActive)).subscribe(([filterCategories, isLoading]) => {
         if (filterCategories) {
+          this.filterCategoryHasBeenSelected = false;
           component.showNothingToSearchForImage = filterCategories.length === 0 && ! isLoading;
           if (component.showNothingToSearchForImage) {
             component.showBeginYourSearchImage = false;    
