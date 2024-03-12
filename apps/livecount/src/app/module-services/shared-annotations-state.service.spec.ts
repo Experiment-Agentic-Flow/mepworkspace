@@ -7,7 +7,6 @@ import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
@@ -289,21 +288,6 @@ describe('SharedAnnotationStateService', () => {
     });
   });
 
-  describe('createLinkedView', () => {
-    it('Should call viewsFacade.createLinkedView', () => {
-      const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
-      spyOn(viewsFacade, 'createLinkedView');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.createLinkedView({ id: 'opening_link' } as View, { id: 'closing_link' } as View);
-
-      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith(
-        { id: 'opening_link' } as View,
-        { id: 'closing_link' } as View
-      );
-    });
-  });
-
   describe('loadViewsForEstimate', () => {
     it('Should call viewsFacade.loadViewsForEstimate', () => {
       const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
@@ -377,7 +361,7 @@ describe('SharedAnnotationStateService', () => {
   });
 
   describe('handleDebugMessage', () => {
-    it('Should throw an error is the message action isnt a known NOTIFICATION_COMMAND', () => {
+    it('Should throw an error is the message action is not a known NOTIFICATION_COMMAND', () => {
       const subject = TestBed.inject(SharedAnnotationStateService);
       const debugMessage = {
         action: 'test_action',

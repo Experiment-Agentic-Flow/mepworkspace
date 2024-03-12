@@ -3,41 +3,25 @@ import { ImageService } from './image.service';
 
 describe('ImageService', () => {
   let imageService: ImageService;
-  const areas = <any>[
-    {
-      height: 4,
-      width: 5,
-      x: 6,
-      y: 7,
-    },
-  ];
 
-  let spyOnToDataURL;
+  let canvas: HTMLCanvasElement;
+
   const url = '__Test__';
-  const padding = 0;
   const dataUrl = '_Test_Data_URL_';
-  const canvasRenderingContext2dMock = {
-    drawImage: jasmine.createSpy('canvas2D.drawImage'),
-    rotate: jasmine.createSpy('canvas2D.rotate'),
-    translate: jasmine.createSpy('canvas2D.translate'),
-  };
-
-  const canvas = {
-    getContext: () => {
-      return canvasRenderingContext2dMock;
-    },
-    toDataURL: () => {
-      return dataUrl;
-    },
-    width: 0,
-    height: 0,
-  };
 
   beforeEach(() => {
-    spyOn(canvas, 'getContext').and.callThrough();
-    spyOnToDataURL = spyOn(canvas, 'toDataURL').and.callThrough();
+    canvas = {
+      getContext: jasmine.createSpy('canvas.getContext').and.returnValue({
+        drawImage: jasmine.createSpy('ctx.drawImage'),
+        rotate: jasmine.createSpy('ctx.rotate'),
+        translate: jasmine.createSpy('ctx.translate'),
+      }) as any,
+      toDataURL: jasmine.createSpy('canvas.toDataURL').and.returnValue(dataUrl) as any,
+      width: 0,
+      height: 0,
+    } as HTMLCanvasElement;
 
-    spyOn(document, 'createElement').and.returnValue(<any>canvas);
+    spyOn(document, 'createElement').and.returnValue(canvas);
 
     imageService = TestBed.inject(ImageService);
   });
@@ -74,7 +58,36 @@ describe('ImageService', () => {
     });
   });
 
+  describe('loadImageFromFile', () => {
+    it('should create object url and load image', async () => {
+      spyOn(URL, 'createObjectURL').and.returnValue('test-object-url');
+      spyOn(URL, 'revokeObjectURL');
+
+      const img = { id: 'test-image-id' } as HTMLImageElement;
+      spyOn(imageService, 'loadImage').and.resolveTo(img);
+
+      const file = { name: 'test-file-name' } as File;
+      const result = await imageService.loadImageFromFile(file);
+
+      expect(result).toBe(img);
+      expect(URL.createObjectURL).toHaveBeenCalledWith(file);
+      expect(imageService.loadImage).toHaveBeenCalledWith('test-object-url');
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('test-object-url');
+      expect(imageService.loadImage).toHaveBeenCalledBefore(URL.revokeObjectURL);
+    });
+  });
+
   describe('getCroppedImageDataURLs()', () => {
+    const areas = <any>[
+      {
+        height: 4,
+        width: 5,
+        x: 6,
+        y: 7,
+      },
+    ];
+    const padding = 0;
+
     beforeEach(() => {
       spyOn(imageService, 'loadImage').and.returnValue(<any>{});
     });
@@ -130,10 +143,10 @@ describe('ImageService', () => {
 
     it('should create data url when change area', async () => {
       let dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding);
-      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(canvas.toDataURL).toHaveBeenCalledTimes(1);
       expect(dataUrls.length).toEqual(1);
 
-      spyOnToDataURL.calls.reset();
+      (canvas.toDataURL as jasmine.Spy).calls.reset();
 
       const secondAreas = <any>[
         {
@@ -145,31 +158,31 @@ describe('ImageService', () => {
       ];
 
       dataUrls = await imageService.getCroppedImageDataURLs(secondAreas, url, padding);
-      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(canvas.toDataURL).toHaveBeenCalledTimes(1);
       expect(dataUrls.length).toEqual(1);
     });
 
     it('should create data url when change rotation', async () => {
       let dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding, 0);
-      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(canvas.toDataURL).toHaveBeenCalledTimes(1);
       expect(dataUrls.length).toEqual(1);
 
-      spyOnToDataURL.calls.reset();
+      (canvas.toDataURL as jasmine.Spy).calls.reset();
 
       dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding, 90);
-      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(canvas.toDataURL).toHaveBeenCalledTimes(1);
       expect(dataUrls.length).toEqual(1);
     });
 
     it('should not create data url when not change area and rotation', async () => {
       let dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding);
-      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(canvas.toDataURL).toHaveBeenCalledTimes(1);
       expect(dataUrls.length).toEqual(1);
 
-      spyOnToDataURL.calls.reset();
+      (canvas.toDataURL as jasmine.Spy).calls.reset();
 
       dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding);
-      expect(spyOnToDataURL).not.toHaveBeenCalled();
+      expect(canvas.toDataURL).not.toHaveBeenCalled();
       expect(dataUrls.length).toEqual(1);
     });
   });

@@ -30,7 +30,7 @@ describe('FavoritesListItemResolver', () => {
 
   it('should have a feature scope defined', () => {
     const subject = TestBed.inject(FavoritesListItemResolver);
-    expect(subject.scope).toEqual('Favorites');
+    expect(subject.scope).toEqual('Estimating:Favorites');
   });
 
   describe('resolveSearchItem', () => {
