@@ -13,13 +13,14 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   createEditingOptions,
-  createGridOptions
+  createSelectionOptions,
+  createGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { map, take, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 
 @Component({
@@ -30,10 +31,10 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
-  private isDeleteButtonDisabled$ = new BehaviorSubject<boolean>(true);
+  private isDeleteButtonDisabled$: Observable<boolean>;
+  private selectedItemId$ = new BehaviorSubject<string | null>(null);
   private isReadonlyContentList$ = new BehaviorSubject<boolean>(false);
   private isNewRowActive$ = new BehaviorSubject<boolean>(false);
-  private selectedItemId: string;
 
   hasNoLists = false;
   selectedListId: string;
@@ -62,6 +63,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     private customStoreProviderService: CustomStoreProviderService,
     private itemResolverProvider: ListItemResolverProvider
   ) {
+    this.isDeleteButtonDisabled$ = combineLatest([this.isReadonlyContentList$, this.selectedItemId$]).pipe(
+      takeUntilDestroyed(),
+      map(([isListReadonly, selectedItemId]) => isListReadonly || !selectedItemId)
+    );
     this.toastOnOperationFailure({
       created: { stream$: this.contentListItemFacade.itemCreatedFailure$, translationKey: 'itemCreatedFailure' },
       deleted: { stream$: this.contentListGridFacade.itemDeletedFailure$, translationKey: 'itemDeletedFailure' },
@@ -98,10 +103,16 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         selectTextOnEditStart: true,
       }),
     });
+    this.gridOptions.selection = createSelectionOptions({
+      showRowSelector: this.isCreateItemEnabled,
+    });
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId);
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.onSelectionChanged = (e) => {
+      this.selectedItemId$.next(e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0].id : null);
+    };
     this.gridOptions.onEditCanceled = (e) => {
       if (this.isInsertOperation(e.changes)) {
         this.isNewRowActive$.next(false);
@@ -124,23 +135,9 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     };
     this.gridOptions.sorting = { mode: 'multiple' };
     this.gridOptions.repaintChangesOnly = true;
-    this.gridOptions.onRowClick = this.onRowClick.bind(this);
-    this.gridOptions.onContentReady = this.onContentReady.bind(this);
 
     this.setupToolbarOptions();
     this.setupNoDataInfoGraphic();
-  }
-
-  private onRowClick(e: { data: ContentListItem }) {
-    this.selectedItemId = e.data.id;
-
-    if (this.isReadonlyContentList$.value === true) return;
-
-    this.isDeleteButtonDisabled$.next(false);
-  }
-
-  private onContentReady() {
-    this.isDeleteButtonDisabled$.next(true);
   }
 
   // HON-25726: Create delete item dialog service to handle this responsbility
@@ -158,15 +155,15 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
     const result = this.dialogService.customDialog(dialogOptions);
 
-    result.afterClosed$.subscribe((deleteConfirmed) => {
+    result.afterClosed$.pipe(withLatestFrom(this.selectedItemId$)).subscribe(([deleteConfirmed, selectedItemId]) => {
       if (deleteConfirmed) {
-        this.contentListGridFacade.itemDeleted(this.selectedListId, this.selectedItemId);
+        this.contentListGridFacade.itemDeleted(this.selectedListId, selectedItemId);
       }
     });
   }
 
   private refreshGrid() {
-    this.mepGrid?.dxGrid?.instance.refresh()
+    this.mepGrid?.dxGrid?.instance.refresh();
   }
 
   private toastOnOperationFailure(operations: {

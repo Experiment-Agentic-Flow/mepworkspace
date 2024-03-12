@@ -5,7 +5,7 @@
 import { InjectionToken } from "@angular/core";
 import { CircuitList, PanelList, ProjectList } from "libs/sysque/toolbelt/feature/src/lib/models/paneldata-info";
 import { Observable } from "rxjs";
-import { SelectedPanelDataItems } from  "libs/sysque/toolbelt/feature/src/lib/models/selected-panelData-items";
+import { SelectedPanelDataItem } from  "libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-items";
 
 
 export interface IPanelDataFacade{
@@ -17,7 +17,7 @@ export interface IPanelDataFacade{
     closeWindow(): Observable<boolean>;
     localStorageUpdate(key:string,value:string): unknown;
     localStorageGetItem(key:string):string;
-    applyPanelData(item:SelectedPanelDataItems): void;
+    applyPanelData(item:SelectedPanelDataItem): void;
 }
 
 export const PANEL_DATA_FACADE_TOKEN = new InjectionToken<IPanelDataFacade>('PANEL_DATA_FACADE_TOKEN');
