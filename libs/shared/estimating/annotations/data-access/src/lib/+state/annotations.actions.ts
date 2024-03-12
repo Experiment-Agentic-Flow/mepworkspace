@@ -34,6 +34,31 @@ export const saveNonTakeoffAnnotationsSuccess = createAction(
 
 export const saveNonTakeoffAnnotationsError = createAction('[Annotations] Save Non-Takeoff Annotations Error');
 
+export const setPendingAnnotationGroup = createAction(
+  '[Annotations] Set Pending Annotation Group',
+  (group: AnnotationGroup) => ({ group })
+);
+
+export const commitPendingAnnotationGroup = createAction(
+  '[Annotations] Commit Pending Annotation Group',
+  (group: AnnotationGroup) => ({ group })
+);
+
+export const commitPendingAnnotationGroupSuccess = createAction(
+  '[Annotations] Commit Pending Annotation Group Success',
+  (group: AnnotationGroup) => ({ group })
+);
+
+export const commitPendingAnnotationGroupError = createAction(
+  '[Annotations] Commit Pending Annotation Group Error',
+  (error: any) => ({ error })
+);
+
+export const discardPendingAnnotationGroup = createAction(
+  '[Annotations] Discard Pending Annotation Group',
+  (groupId: string) => ({ groupId })
+);
+
 export const annotationsError = createAction('[Annotations] Annotations Error');
 
 export const loadDrawingAnnotations = createAction('[Annotations] Load Drawing Annotations', (payload: string) => ({
@@ -445,6 +470,10 @@ const allAnnotationActions = union({
   saveAnnotationGroups,
   saveAnnotationGroupsSuccess,
   saveAnnotationGroupsError,
+  setPendingAnnotationGroup,
+  commitPendingAnnotationGroup,
+  commitPendingAnnotationGroupSuccess,
+  discardPendingAnnotationGroup,
   splitSaveAnnotationGroups,
   splitSaveAnnotationGroupsSuccess,
   mergeSaveAnnotationGroups,

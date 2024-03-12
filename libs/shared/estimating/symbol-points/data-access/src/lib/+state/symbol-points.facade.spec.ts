@@ -242,4 +242,17 @@ describe('SymbolPointsFacade', () => {
       expect(subject.activeContext()).toEqual({ type: SymbolPointContextType.none });
     });
   });
+
+  describe('createCompanySymbolPoint', () => {
+    it('should dispatch the action createCustomCompanySymbolPoint', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const action = SymbolPointsActions.createCustomCompanySymbolPoint({ name: 'test', svgSymbolContent: 'test' });
+      const subject = TestBed.inject(SymbolPointsFacade);
+
+      subject.createCompanySymbolPoint('test', 'test');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
 });

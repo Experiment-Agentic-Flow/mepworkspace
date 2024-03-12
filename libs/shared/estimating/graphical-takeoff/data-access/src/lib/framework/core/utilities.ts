@@ -652,7 +652,6 @@ export default class Utilities implements OnDestroy {
     if (obj.type === 'line') {
       const isDimensionLine = obj.groupType === 'dimensionLine';
       if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0) {
-        debugger;
         if (!obj.decorations) {
           const objectLengthFormatted = this.localizationUtilities.localizeNumber(obj.length);
           const lengthText = !obj.isIsometric ? objectLengthFormatted : obj.isoText;

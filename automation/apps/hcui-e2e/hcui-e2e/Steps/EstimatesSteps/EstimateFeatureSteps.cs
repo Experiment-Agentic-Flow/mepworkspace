@@ -107,7 +107,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Given(@"the estimator has created an estimate in a project")]
     public void GivenTheEstimatorHasCreatedAnEstimateInAProject()
     {
-      _projectHelper.CreateProject("ProjectTest");
+      _projectHelper.CreateProject("Project Name");
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate();
     }
@@ -196,6 +196,24 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void GivenTheEstimatorHasCreatedAProjectAndEstimateWithoutDrawings()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+    }
+
+    [Given(@"the estimator has created a project and NECA Normal estimate without drawings")]
+    public void GivenTheEstimatorHasCreatedAProjectAndNECANormalEstimateWithoutDrawings()
+    {
+      _commonHelper.CommonStepsTillNECANormalTakeOffWithoutDrawings();
+    }
+
+    [Given(@"the estimator has created a project and NECA Difficult estimate without drawings")]
+    public void GivenTheEstimatorHasCreatedAProjectAndNECADifficultEstimateWithoutDrawings()
+    {
+      _commonHelper.CommonStepsTillNECADifficultTakeOffWithoutDrawings();
+    }
+
+    [Given(@"the estimator has created a project and NECA Very Difficult estimate without drawings")]
+    public void GivenTheEstimatorHasCreatedAProjectAndNECAVeryDifficultEstimateWithoutDrawings()
+    {
+      _commonHelper.CommonStepsTillNECAVeryDifficultTakeOffWithoutDrawings();
     }
 
     [Given(@"the estimator created a project and template estimate")]
