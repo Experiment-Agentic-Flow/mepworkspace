@@ -9,18 +9,21 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { HcuiProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('HcuiAllEstimateGridComponent', () => {
   let component: HcuiAllEstimateGridComponent;
   let fixture: ComponentFixture<HcuiAllEstimateGridComponent>;
   let activatedRoute: ActivatedRoute;
+  let dialogServiceStub: MepDialogService;
 
   beforeEach(() => {
     const gridConfigFactoryStub = {
@@ -65,6 +68,16 @@ describe('HcuiAllEstimateGridComponent', () => {
     estimatesFacade.managedEstimate$ = of(null);
     estimatesFacade.selectedEstimateLoaded$ = of(false);
 
+    const projectsFacade = MockService(HcuiProjectsFacade);
+    spyOnAllFunctions(projectsFacade);
+    projectsFacade.hasDeletedProjectError$ = of(false);
+
+    dialogServiceStub = MockService(MepDialogService, {
+      customDialog: () => ({
+        afterClosed$: EMPTY,
+      }),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -95,6 +108,8 @@ describe('HcuiAllEstimateGridComponent', () => {
             },
           },
         },
+        { provide: HcuiProjectsFacade, useFactory: () => projectsFacade },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
     }).compileComponents();
   });
@@ -141,6 +156,15 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       expect(component.user).toEqual(expectedUserName);
     });
+
+    it('should call estimatesFacade.clearSelectedEstimate and projectsFacade.resetSelectedProject', () => {
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      const projectsFacade = TestBed.inject(HcuiProjectsFacade);
+      initComponent();
+      expect(projectsFacade.resetSelectedProject).toHaveBeenCalled();
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
+    });
+
   });
 
   it('allEstimates is empty and isDataLoaded is false when estimates are not loaded', () => {
@@ -188,7 +212,7 @@ describe('HcuiAllEstimateGridComponent', () => {
     expect(component.projectId).toEqual(NO_PROJECT);
     expect(component.isManageEstimatePopUpVisible).toBeTruthy();
   });
-  
+
   it('should provide a storage key for saving grid state that is unique to the user and all estimates grid', () => {
     const stateservice = TestBed.inject(StateService);
     stateservice.userId$ = of('user-id-1');
@@ -388,4 +412,25 @@ describe('HcuiAllEstimateGridComponent', () => {
       expect(estimatesFacade.getEstimateData).toHaveBeenCalledOnceWith(expectedEstimate.id);
     });
   });
+
+  it('should display estimate unavailable dialog when hasDeletedProjectError is true', () => {
+    const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+    spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+    const projectFacade: HcuiProjectsFacade = TestBed.inject(HcuiProjectsFacade);
+    projectFacade.hasDeletedProjectError$ = of(true);
+
+    initComponent();
+
+    expect(dialogService.customDialog).toHaveBeenCalledWith({
+      isCloseDisabled: false,
+      dialogHeight: 'auto',
+      dialogMinHeight: '120px',
+      title: 'mepEstimates.estimateUnavailable.title',
+      message: 'mepEstimates.estimateUnavailable.message',
+      primaryButtonText: 'mepEstimates.estimateUnavailable.okButtonMessage',
+      dialogWidth: '475px',
+      useInnerHTML:true
+    } as MEPDialogOptions);
+  });
+
 });
