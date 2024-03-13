@@ -10,6 +10,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { LibraryTakeoffSearchConfigFactory } from './library-takeoff-search-config.factory';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('LibraryTakeoffSearchConfigFactory ', () => {
   const libraryConfig = { providerKey: 'ItemLibrary' } as any;
@@ -49,7 +50,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.ElectricalUK)
+      .withArgs(TopazComponentProvider.ElectricalUK, LaborUnits.TrimbleLabor)
       .and.returnValue(of(componentConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
@@ -72,7 +73,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.MechanicalUK)
+      .withArgs(TopazComponentProvider.MechanicalUK, LaborUnits.TrimbleLabor)
       .and.returnValue(of(componentConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
@@ -87,10 +88,12 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const componentConfig = { provider: 'TopazComponent' } as any;
     const libraryConfig = { providerKey: 'ItemLibrary' } as any;
     const expectedConfigs = [componentConfig, libraryConfig];
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical, laborUnits: LaborUnits.NECANormal } as Estimate);
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.ElectricalNA)
+      .withArgs(TopazComponentProvider.ElectricalNA, LaborUnits.NECANormal)
       .and.returnValue(of(componentConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
@@ -124,14 +127,14 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const expectedConfigs = [componentConfig, libraryConfig];
 
     const estimateFacade = TestBed.inject(EstimatesFacade);
-    estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as any);
+    estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical, laborUnits: LaborUnits.MCAALabor } as any);
 
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureDevTopazDiscoveryNAMech$ = new BehaviorSubject(true);
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.MechanicalNA)
+      .withArgs(TopazComponentProvider.MechanicalNA, LaborUnits.MCAALabor)
       .and.returnValue(of(componentConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
