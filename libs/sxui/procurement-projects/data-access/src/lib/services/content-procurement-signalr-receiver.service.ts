@@ -24,7 +24,7 @@ export class ContentProcurementSignalrReceiverService {
   public signalRConnected$ = this.signalRConnectedSubject.asObservable();
 
   constructor(
-    private createBomSignalRService: ContentProcurementSignalrService
+    private signalRService: ContentProcurementSignalrService
   ) {
     this.createBomRequest$
     .pipe(filter((mySubscriptionId) => !!mySubscriptionId))
@@ -42,7 +42,7 @@ export class ContentProcurementSignalrReceiverService {
   public createHubConnection(mySubscriptionId: string) {
     this.subscriptionId = mySubscriptionId;
 
-    this.hubConnection = this.createBomSignalRService.createHubConnection(mySubscriptionId);
+    this.hubConnection = this.signalRService.createHubConnection(mySubscriptionId);
     this.hubConnection
       .start()
       .then(() => {
