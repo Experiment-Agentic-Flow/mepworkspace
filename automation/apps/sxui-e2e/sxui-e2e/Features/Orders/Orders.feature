@@ -33,7 +33,7 @@ Examples:
       | ProjectOwner   |
 
 
-Scenario: Delete Order from Projects page
+Scenario: Delete Order from mini-grid on Projects page
 Given the <user> has logged in
 When the user deletes an order
 Then the order is deleted

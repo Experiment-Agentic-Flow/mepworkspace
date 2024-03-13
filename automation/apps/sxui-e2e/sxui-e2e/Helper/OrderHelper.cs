@@ -147,6 +147,7 @@ namespace sxui_e2e.Helper
       _spinner.WaitForBackgroundSpinnerToBeInvisible();
       _orderDetailPage.WaitUntilTotalOrderCostVisible();
       _orderDetailPage.WaitUntilPurchaseOrderNumberVisible();
+      _orderDetailPage.WaitUntilItemFirstRowIsVisible();
       _waitHelper.PowerNap("large");
 
       if (ordertype == "manual")
@@ -227,7 +228,6 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickDeleteOrderButton();
       DeleteConfirmation();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 

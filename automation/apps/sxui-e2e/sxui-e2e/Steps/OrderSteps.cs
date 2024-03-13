@@ -6,6 +6,7 @@ using Newtonsoft.Json;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
+using sxui_e2e.TestData.ProjectData;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
@@ -31,6 +32,7 @@ namespace sxui_e2e.Steps
     private PricingHelper _pricingHelper;
     private PriceHelper _pricingSupporter;
     private ProjectFields _projectFields;
+    private ProjectDetailsData _projectDetailsData;
     private ProjectDetailsPage _projectDetailsPage;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
@@ -56,6 +58,7 @@ namespace sxui_e2e.Steps
       _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
       _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMData/BOMResults.json"))[0];
       _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
+      _projectDetailsData = JsonConvert.DeserializeObject<List<ProjectDetailsData>>(File.ReadAllText(@"TestData/ProjectData/ProjectDetailsData.json"))[0];
       _projectFields = _projectFieldsDataAll[0];
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
@@ -130,17 +133,16 @@ namespace sxui_e2e.Steps
     [Then(@"the order is deleted")]
     public void ThenTheOrderIsDeleted()
     {
-      _projectDetailsPage.ClickBomName();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _bomdetailPage.ClickCheckbox(0);
-      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
+      _bOMHelper.DeleteBOMFromProjectDeleteAllBomItems();
       Assert.Equal(_messages.NoDataMessage, _bomListPage.ReturnTextBomListNoDataElement());
       _bomListPage.ClickProjectNameBreadCrumb();
       _projectDetailsPage.WaitUntilCreateNewBomButtonIsVisible();
-      Assert.Equal("0", _projectDetailsPage.ReturnTotalOrders());
+      Assert.Equal(_projectDetailsData.NumberOfOrdersAfterDelete, _projectDetailsPage.ReturnTotalOrders());
       Assert.Equal(_messages.NoDataMessage, _projectDetailsPage.ReturnTextOrderGridNoData());
-      Assert.Equal("0", _projectDetailsPage.ReturnTotalBomsCount());
+      Assert.Equal(_projectDetailsData.NumberOfBomsAfterDelete, _projectDetailsPage.ReturnTotalBomsCount());
       Assert.Equal(_messages.NoDataMessage, _projectDetailsPage.ReturnTextBomGridContainerNoData());
+      _projectHelper.NavigateToProjects();
+      _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
     }
 
     [Then(@"the order is edited")]
@@ -214,17 +216,6 @@ namespace sxui_e2e.Steps
       _myQuotesOrdersPage.ClickOrderNumber();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _orderHelper.DeleteOrder();
-      _webDriverManager.WebDriver.Navigate().Refresh();
-    }
-
-    [When(@"the user deletes an order from MyQuotes & Orders")]
-    public void WhenTheUserDeletesAnOrderFromMyQuotesOrders()
-    {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title);
-      expectedOrder = _orderDetailPage.ReturnOrderNumber();
-      _orderHelper.SaveAndReopenOrder(expectedOrder);
-      _orderHelper.DeleteOrder();
-      _webDriverManager.WebDriver.Navigate().Refresh();
     }
 
 
