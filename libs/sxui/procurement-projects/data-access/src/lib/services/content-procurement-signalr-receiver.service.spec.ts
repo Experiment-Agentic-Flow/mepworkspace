@@ -1,13 +1,12 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HubConnection } from '@microsoft/signalr';
 import { MockService } from 'ng-mocks';
-import { CreateBomSignalRReceiverService } from './create-bom-signalr-receiver.service';
-import { CreateBomSignalrBuilderService } from './create-bom-signalr.service';
+import { ContentProcurementSignalrService } from './content-procurement-signalr.service';
+import { ContentProcurementSignalrReceiverService } from './content-procurement-signalr-receiver.service';
 
-describe('CreateBomSignalRReceiverService', () => {
-
+describe('ContentProcurementSignalRReceiverService', () => {
   beforeEach(() => {
-    const createBomSignalrBuilderServiceStub = MockService(CreateBomSignalrBuilderService, {
+    const contentProcurementSignalrServiceStub = MockService(ContentProcurementSignalrService, {
       createHubConnection: (groupId: string) =>
         <HubConnection>{
           start: () => {
@@ -24,17 +23,17 @@ describe('CreateBomSignalRReceiverService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        CreateBomSignalRReceiverService,
+        ContentProcurementSignalrReceiverService,
         {
-          provide: CreateBomSignalrBuilderService,
-          useFactory: () => createBomSignalrBuilderServiceStub,
+          provide: ContentProcurementSignalrService,
+          useFactory: () => contentProcurementSignalrServiceStub,
         },
       ],
     });
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(CreateBomSignalRReceiverService);
+    const subject = TestBed.inject(ContentProcurementSignalrReceiverService);
     expect(subject).toBeTruthy();
   });
 
@@ -52,8 +51,8 @@ describe('CreateBomSignalRReceiverService', () => {
         on: (methodName: string, newMethod: (...args: any[]) => void) => {},
       };
       hubConnectionOnSpy = spyOn(hubConnection, 'on');
-      const bomDefinitionSignalrBuilderService = TestBed.inject(CreateBomSignalrBuilderService);
-      spyOn(bomDefinitionSignalrBuilderService, 'createHubConnection')
+      const signalrService = TestBed.inject(ContentProcurementSignalrService);
+      spyOn(signalrService, 'createHubConnection')
         .withArgs('1')
         .and.returnValue(hubConnection)
         .withArgs('2')
@@ -69,9 +68,9 @@ describe('CreateBomSignalRReceiverService', () => {
 
     describe('Create Bom', () => {
 
-        ['BomDefinitionCompleted', 'BomDefinitionFailed', 'BomDefinitionProgressUpdated'].forEach((event) => {
+        ['BomDefinitionCompleted', 'BomDefinitionFailed', 'BomDefinitionProgressUpdated', 'DeleteOrderCompleted'].forEach((event) => {
           it(`should emit event data for ${event}`, fakeAsync(() => {
-            const subject = TestBed.inject(CreateBomSignalRReceiverService);
+            const subject = TestBed.inject(ContentProcurementSignalrReceiverService);
             let emit: string;
             subject.createBomRequest.next('1');
             subject.createBomFailed$.subscribe((bomStatus) => {
@@ -86,7 +85,7 @@ describe('CreateBomSignalRReceiverService', () => {
         });
 
         it(`should emit undefined as BOM status when there is a problem on hub connection`, fakeAsync(() => {
-          const subject = TestBed.inject(CreateBomSignalRReceiverService);
+          const subject = TestBed.inject(ContentProcurementSignalrReceiverService);
           let emitSuccess: string;
           let emitFailed: string;
           subject.createBomFailed$.subscribe((failed) => {
@@ -103,7 +102,7 @@ describe('CreateBomSignalRReceiverService', () => {
   });
 
   describe('Stop hub Connection', () => {
-    let createBomSignalRReceiverService: CreateBomSignalRReceiverService;
+    let signalrReceiverService: ContentProcurementSignalrReceiverService;
     let hubConnection: HubConnection;
 
     beforeEach(fakeAsync(() => {
@@ -117,23 +116,23 @@ describe('CreateBomSignalRReceiverService', () => {
         off: (methodName: string) => {},
         on: (methodName: string, newMethod: (...args: any[]) => void) => {},
       };
-      const createBomSignalrBuilderService = TestBed.inject(CreateBomSignalrBuilderService);
-      spyOn(createBomSignalrBuilderService, 'createHubConnection')
+      const signalrService = TestBed.inject(ContentProcurementSignalrService);
+      spyOn(signalrService, 'createHubConnection')
         .withArgs('1')
         .and.returnValue(hubConnection)
         .withArgs('2')
         .and.returnValue(<HubConnection>{ ...hubConnection });
       spyOn(hubConnection, 'off');
       spyOn(hubConnection, 'stop');
-      createBomSignalRReceiverService = TestBed.inject(CreateBomSignalRReceiverService);
-      createBomSignalRReceiverService.createBomRequest$.subscribe();
+      signalrReceiverService = TestBed.inject(ContentProcurementSignalrReceiverService);
+      signalrReceiverService.createBomRequest$.subscribe();
 
-      createBomSignalRReceiverService.createBomRequest.next('1');
+      signalrReceiverService.createBomRequest.next('1');
       tick();
     }));
 
     it('should stop previous hub connection when correlation id removed', fakeAsync(() => {
-      createBomSignalRReceiverService.createBomRequest.next(undefined);
+      signalrReceiverService.createBomRequest.next(undefined);
       tick();
 
       expect(hubConnection.stop).toHaveBeenCalled();
@@ -141,10 +140,10 @@ describe('CreateBomSignalRReceiverService', () => {
 
     it('should clear previous status when correlation id removed', fakeAsync(() => {
       let emit: string;
-      createBomSignalRReceiverService.createBomRequest$.subscribe((bomId) => {
+      signalrReceiverService.createBomRequest$.subscribe((bomId) => {
         emit = bomId;
       });
-      createBomSignalRReceiverService.createBomRequest.next(undefined);
+      signalrReceiverService.createBomRequest.next(undefined);
       tick();
 
       expect(emit).toBeUndefined();

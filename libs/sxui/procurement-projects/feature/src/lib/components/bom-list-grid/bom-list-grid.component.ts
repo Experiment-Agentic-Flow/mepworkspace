@@ -9,7 +9,7 @@ import {
   MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Component, ComponentRef, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { ContentProcurementSignalrReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -63,7 +63,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     public projectsFacade: SxuiProjectsFacade,
     private toastService: MepToastService,
     private router: Router,
-    private signalRService: CreateBomSignalRReceiverService,
+    private signalRService: ContentProcurementSignalrReceiverService,
     private ordersFacade: OrdersFacade
   ) { }
 

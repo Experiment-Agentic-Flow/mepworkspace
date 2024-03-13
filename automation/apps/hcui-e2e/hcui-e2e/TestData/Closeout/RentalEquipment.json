@@ -1,0 +1,41 @@
+[
+  //Add a new rental item
+  {
+    "Equipment": "Mixer",
+    "Quantity": "2",
+    "RentalLength": "10",
+    "RateType": "Days",
+    "RentalRate": "12.50",
+    "Tax": "3",
+    "Overhead": "5",
+    "Markup": "7.50",
+    "EquipCostInFooter": "$250.00",
+    "TotalCostInFooter": "$290.65"
+  },
+  //Final pricing page for added Rental Equipment
+  {
+    "ProjectTotal": "$290.65"
+  },
+  //Edit a rental item
+  {
+    "Equipment": "Electric Saw",
+    "Quantity": "3",
+    "RentalLength": "20",
+    "RateType": "Weeks",
+    "RentalRate": "16.45",
+    "Tax": "6",
+    "Overhead": "10.80",
+    "Markup": "5",
+    "EquipCostInFooter": "$987.00",
+    "TotalCostInFooter": "$1,217.17"
+  },
+  //Final Pricing page shows edited price
+  {
+    "ProjectTotal": "$1,217.17"
+  },
+  //Final Pricing page - deleted item
+  {
+    "ProjectTotal": "$0.00",
+    "TotalCostInFooter": "$0.00"
+  }
+]

@@ -8,8 +8,8 @@ namespace hcui_e2e.Steps.NavigationSteps
   [Binding]
   public class NavigateToCloseoutSteps
   {
-    private NavigationMenuPage _navigationMenuPage;
     private NavigationHelper _navigationHelper;
+    private NavigationMenuPage _navigationMenuPage;
 
     public NavigateToCloseoutSteps(NavigationMenuPage navigationMenuPage, NavigationHelper navigationHelper)
     {
@@ -17,17 +17,17 @@ namespace hcui_e2e.Steps.NavigationSteps
       _navigationHelper = navigationHelper;
     }
 
-    [When(@"the estimator clicks on Closeout link")]
-    public void WhenTheEstimatorClicksOnCloseoutLink()
-    {
-      _navigationMenuPage.ClickCloseoutLink();
-    }
-
     [Then(@"closeout page is displayed")]
     public void ThenCloseoutPageIsDisplayed()
     {
       _navigationMenuPage.ClickLabourLink();
-      Assert.Equal(_navigationHelper.GetExpectedUrl("/estimate-closeout/labor"),_navigationHelper.GetCurrentUrl());
+      Assert.Equal(_navigationHelper.GetExpectedUrl("/estimate-closeout/labor"), _navigationHelper.GetCurrentUrl());
+    }
+
+    [When(@"the estimator clicks on Closeout link")]
+    public void WhenTheEstimatorClicksOnCloseoutLink()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
     }
   }
 }
