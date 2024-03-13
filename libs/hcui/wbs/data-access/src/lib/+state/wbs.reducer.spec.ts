@@ -131,6 +131,25 @@ describe('Wbs Reducer', () => {
     });
   });
 
+  describe('loadTagsForCategorySuccess', () => {
+    it('should load tagsForCategory with loadTagsForCategorySuccess action payload', () => {
+      const tags: WbsNode[] = [
+        <any>{
+          forestId: 'testForestId',
+          treeId: 'testTreeId',
+          nodeName: 'testNodeName',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        },
+      ];
+
+      const action = WbsActions.loadTagsForCategorySuccess({ tags: [...tags] });
+      const newState = wbsReducer(initialState, action);
+
+      expect(newState.tagsForCategory).toEqual(tags);
+    });
+  });
+
   it('createNode action should clear lastCreatedNode', () => {
     const initialState: WbsState = <any>{ activeNodes: [], lastCreatedNode: { id: 'id', treeid: 'tree123' } };
     const action = WbsActions.createNode(<any>{});
@@ -584,7 +603,7 @@ describe('Wbs Reducer', () => {
     const initialState: WbsState = {
       selectedCategory: null,
     } as any;
-    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3'};
+    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'forestId'};
 
     const action = WbsActions.categorySelected({ category: expectedSelectedCategory });
     const newState = wbsReducer(initialState, action);

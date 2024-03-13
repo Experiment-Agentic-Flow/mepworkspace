@@ -53,6 +53,7 @@ describe('Wbs Selectors', () => {
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
         selectedCategory: <any>{},
+        tagsForCategory: [],
       },
     };
   });
@@ -213,6 +214,19 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual(true);
   });
 
+  it('getTagsForCategory should return the tagsForCategory from state', () => {
+    const expectedTagsForCategory = [
+      { id: '1', treeId: 'id', forestId: 'forestId', nodeName: 'testNode', deleted: false, isDefaultNodeCopy: false }
+    ];
+    const storeState = {
+      workBreakdownStructures: { tagsForCategory: expectedTagsForCategory },
+    };
+
+    const result = wbsQuery.getTagsForCategory(storeState);
+
+    expect(result).toEqual(expectedTagsForCategory);
+  });
+
   it('getSelectedNodesExtended should return if the nodes are loaded', () => {
     const result = wbsQuery.getSelectedNodesExtended(storeState);
     expect(result).toEqual([]);
@@ -315,7 +329,7 @@ describe('Wbs Selectors', () => {
   });
 
   it('getSelectedCategory should return the selectedCategory from state', () => {
-    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3' };
+    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'forestId' };
     const storeState = {
       workBreakdownStructures: { selectedCategory: expectedSelectedCategory },
     };
