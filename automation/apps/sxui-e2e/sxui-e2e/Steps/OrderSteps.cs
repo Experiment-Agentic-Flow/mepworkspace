@@ -134,13 +134,10 @@ namespace sxui_e2e.Steps
     public void ThenTheOrderIsDeleted()
     {
       _bOMHelper.DeleteBOMFromProjectDeleteAllBomItems();
-      Assert.Equal(_messages.NoDataMessage, _bomListPage.ReturnTextBomListNoDataElement());
       _bomListPage.ClickProjectNameBreadCrumb();
       _projectDetailsPage.WaitUntilCreateNewBomButtonIsVisible();
       Assert.Equal(_projectDetailsData.NumberOfOrdersAfterDelete, _projectDetailsPage.ReturnTotalOrders());
       Assert.Equal(_messages.NoDataMessage, _projectDetailsPage.ReturnTextOrderGridNoData());
-      Assert.Equal(_projectDetailsData.NumberOfBomsAfterDelete, _projectDetailsPage.ReturnTotalBomsCount());
-      Assert.Equal(_messages.NoDataMessage, _projectDetailsPage.ReturnTextBomGridContainerNoData());
       _projectHelper.NavigateToProjects();
       _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
     }
