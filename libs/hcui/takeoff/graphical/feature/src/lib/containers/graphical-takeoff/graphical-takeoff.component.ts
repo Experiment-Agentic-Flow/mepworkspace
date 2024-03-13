@@ -674,7 +674,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.splitComponent.unit = 'pixel';
       this.bottomPanelSplitSize = this.defaultCollapsedBottomPanelSplitPixel;
       this.isSplitDisabled = true;
-      this.setAutocountSnackbarHeight(this.bottomPanelSplitSize, false);
+      this.setAutocountSnackbarBottom(this.bottomPanelSplitSize, false);
     }
   }
 
@@ -690,21 +690,22 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     const previousSplitSize = this.localStorageService.get<number>(this.splitSizeStorageKey);
     this.canvasSplitSize = previousSplitSize ? 100 - previousSplitSize : this.defaultCanvasSplit;
     this.bottomPanelSplitSize = previousSplitSize ? previousSplitSize : this.defaultBottomPanelSplit;
-    this.setAutocountSnackbarHeight(this.bottomPanelSplitSize, true);
+    this.setAutocountSnackbarBottom(this.bottomPanelSplitSize, true);
   }
 
   onDragEnd(e: { sizes: number[] }) {
     this.localStorageService.set(this.splitSizeStorageKey, e.sizes[1]);
-    this.setAutocountSnackbarHeight(e.sizes[1], true)
+    this.setAutocountSnackbarBottom(e.sizes[1], true)
   }
 
-  private setAutocountSnackbarHeight(value: number, convertFromPercentage: boolean) {
+  setAutocountSnackbarBottom(value: number, convertFromPercentage: boolean) {
     if (convertFromPercentage) {
       value = (value / 100) * this.host.nativeElement.offsetHeight;
     }
 
+    //Move the snackbar up 15px to allow for the split bar dragger
     value = value + 15;
-    this.host.nativeElement.style.setProperty('--split-panel-height', value + "px");
+    this.host.nativeElement.style.setProperty('--snackbar-bottom', value + "px");
   }
 
   private setTakeoffTool(estimateLineItemId: string, measureType: ItemMeasureType, itemDescription: string) {
