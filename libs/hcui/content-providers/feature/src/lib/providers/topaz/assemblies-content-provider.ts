@@ -17,16 +17,16 @@ import {
 } from '@hcworkspace/shared/content/provider/model';
 import { StateService } from '../../application-services/state.service';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesContentProvider implements ContentProvider<Assembly> {
   providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
-  isNECAFeatureFlag = false;
+  private laborUnits: LaborUnits;
 
   constructor(private assemblySearchService: AssemblySearchService, private stateService: StateService) {
-    this.stateService.featureNECALabor$.pipe(takeUntilDestroyed()).subscribe((result) => {
-      this.isNECAFeatureFlag = result;
-    });
+    this.stateService.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
   }
 
   getContentDetails(assemblyId: string) {
@@ -102,7 +102,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
-          laborValues: this.isNECAFeatureFlag ? component.labor?.laborValues : {},
+          laborValues: component.labor?.laborValues,
           catalog: Catalog.Assemblies,
           assemblyItemFrequency: component.frequency,
         }
@@ -126,6 +126,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
   }
 
   private setLaborHours(component) {
+    let laborValues = component.labor?.laborValues;
     let laborHours = 0;
 
     if (component.accubid?.labor) {
@@ -135,9 +136,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
       laborHours = component.labor.value;
     }
 
-    if (!this.isNECAFeatureFlag) return laborHours;
-
-    return laborHours;
+    return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 
   private setMeasureType(component): string {

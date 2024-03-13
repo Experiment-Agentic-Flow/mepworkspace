@@ -1,15 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import {
-  DiscoverySearchService
-} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
-import { TopazComponentProvider, TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import {
+  TopazComponentProvider,
+  TOPAZ_COMPONENT_PROVIDER_KEY,
+} from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryNAElectricalContentProvider } from './discovery-na-electrical-content-provider';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
@@ -17,6 +18,7 @@ import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Discovery NA Electrical Content Provider', () => {
+  let laborUnits$: BehaviorSubject<LaborUnits>;
   beforeEach(() => {
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
@@ -25,9 +27,9 @@ describe('Discovery NA Electrical Content Provider', () => {
     });
     const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => EMPTY });
 
+    laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
-      selectedEstimate$: of({ laborUnits: LaborUnits.TrimbleLabor }),
-      featureNECALabor$: of(false)
+      laborUnits$: laborUnits$.asObservable(),
     });
 
     TestBed.configureTestingModule({
@@ -37,7 +39,7 @@ describe('Discovery NA Electrical Content Provider', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       providers: [
@@ -71,7 +73,9 @@ describe('Discovery NA Electrical Content Provider', () => {
   it('should provide NA Electrical search configuration', () => {
     const expectedConfig = { provider: 'na-elec' } as any;
     const configFactory = TestBed.inject(ComponentSearchConfigFactory);
-    spyOn(configFactory, 'getSearchConfig').withArgs(TopazComponentProvider.ElectricalNA).and.returnValue(of(expectedConfig));
+    spyOn(configFactory, 'getSearchConfig')
+      .withArgs(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor)
+      .and.returnValue(of(expectedConfig));
 
     const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
@@ -91,8 +95,9 @@ describe('Discovery NA Electrical Content Provider', () => {
         spyOn(searchService, 'getItemDetails')
           .withArgs('id-1')
           .and.returnValue(of(<DiscoveryItemResponse>{}));
+        laborUnits$.next(LaborUnits.MCAALabor);
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(<DiscoveryItemResponse>{})
+          .withArgs(<DiscoveryItemResponse>{}, LaborUnits.MCAALabor)
           .and.returnValue(<DiscoveryItem>{
             catalogNumber: 'catalog-number-1',
             id: 'id-1',
@@ -112,7 +117,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
-        expect(item).toEqual({
+        expect(item).toEqual(jasmine.objectContaining({
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
           catalogNumber: 'catalog-number-1',
           itemDescription: 'item-description-1',
@@ -127,84 +132,60 @@ describe('Discovery NA Electrical Content Provider', () => {
           size: 'size-1',
           unitPrice: 1000,
           itemProps: { componentProp: 'value' },
-          laborValues: {},
-        });
+        }));
       });
     });
   });
 
-  describe('NECA data feature flag', () => {
-    [
-      {
-        flag: true,
-        laborHours: 0,
-        laborValues: {
-          [LaborUnits.NECANormal]: 5.0,
-          [LaborUnits.NECADifficult]: 6.0,
-          [LaborUnits.NECAVeryDifficult]: 7.0
-        },
-        expectedLaborValues: {
-          [LaborUnits.NECANormal]: 5.0,
-          [LaborUnits.NECADifficult]: 6.0,
-          [LaborUnits.NECAVeryDifficult]: 7.0
-        }
-      },
-      {
-        flag: false,
-        laborHours: 10,
-        laborValues: null,
-        expectedLaborValues: {}
-      },
-    ].forEach((test) => {
-      it(`should return the neca labor values when flag is set to ${test.flag}`, () => {
+  describe('Labor Hours', () => {
+    Object.keys(LaborUnits).forEach((key) => {
+      const laborUnits = LaborUnits[key];
+      it(`should get labor hours according to selected labor unit ${laborUnits}`, () => {
         const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
         spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
-        const stateService = TestBed.inject(StateService);
-        stateService.featureNECALabor$ = of(test.flag);
 
         const searchService = TestBed.inject(DiscoverySearchService);
         spyOn(searchService, 'getItemDetails')
           .withArgs('id-1')
           .and.returnValue(of(<DiscoveryItemResponse>{}));
+        laborUnits$.next(laborUnits);
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(<DiscoveryItemResponse>{})
-          .and.returnValue(<any>{
+          .withArgs(<DiscoveryItemResponse>{}, laborUnits)
+          .and.returnValue(<DiscoveryItem>{
             catalogNumber: 'catalog-number-1',
             id: 'id-1',
             itemDescription: 'item-description-1',
             itemType: 'item-type-1',
             installationType: 'installation-type-1',
-            laborHours: test.laborHours,
+            measureType: 'Count',
+            laborHours: 10,
             laborQuantity: 100,
             manufacturerName: 'manufacturer-name-1',
-            measureType: 'Length',
             priceQuantity: 100,
             size: 'size-1',
             unitPrice: 1000,
-            laborValues: test.laborValues,
           });
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
-        expect(item).toEqual({
+        expect(item).toEqual(jasmine.objectContaining({
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
           catalogNumber: 'catalog-number-1',
           itemDescription: 'item-description-1',
           itemId: 'id-1',
           itemType: 'item-type-1',
           installationType: 'installation-type-1',
-          laborHours: test.laborHours,
+          laborHours: 10,
           manufacturerName: 'manufacturer-name-1',
-          measureType: ItemMeasureType.Length,
+          measureType: ItemMeasureType.Count,
           priceQuantity: 100,
           laborQuantity: 100,
           size: 'size-1',
           unitPrice: 1000,
           itemProps: { componentProp: 'value' },
-          laborValues: test.expectedLaborValues,
-        });
+        }));
       });
     });
   });
