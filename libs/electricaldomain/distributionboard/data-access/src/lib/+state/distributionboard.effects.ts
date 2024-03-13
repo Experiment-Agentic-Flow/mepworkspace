@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of, map } from 'rxjs';
+import { switchMap, catchError, of, map, withLatestFrom } from 'rxjs';
 import * as DistributionBoardActions from './distributionboard.actions';
 import { DistributionBoardService } from '../services/distributionboard.services';
 import { DistributionBoardEntity } from './distributionboard.models';
@@ -68,6 +68,18 @@ export class DistributionBoardEffects {
           )
         }
       )
+    )
+  );
+
+  callDbActionsUpdateDbOptions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributionBoardActions.setDiversityMode),
+      withLatestFrom(this.facade$.projectId$),
+      withLatestFrom(this.facade$.dbId$),
+      withLatestFrom(this.facade$.distributionBoard$),
+      switchMap(([[[action, projectId], dbId], distributionBoard]) => [
+        DistributionBoardActions.updateDbOptions({ projectId: projectId!, dbId: dbId!, distributionBoard: distributionBoard! }),
+      ])
     )
   );
 }

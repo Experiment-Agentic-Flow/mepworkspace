@@ -124,6 +124,10 @@ const contentListManagementReducer = createReducer(
       isSpinnerVisible: false,
     };
   }),
+  on(ContentListManagementActions.listAddedDuplicateNameFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
   on(ContentListManagementActions.listAddedFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
@@ -169,6 +173,10 @@ const contentListManagementReducer = createReducer(
       isSpinnerVisible: false,
     };
   }),
+  on(ContentListManagementActions.listRenamedDuplicateNameFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
   on(ContentListManagementActions.listRenamedFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,

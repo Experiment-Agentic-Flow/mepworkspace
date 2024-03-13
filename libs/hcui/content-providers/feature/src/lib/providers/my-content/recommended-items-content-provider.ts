@@ -35,6 +35,11 @@ export class RecommendedItemsContentProvider implements ContentProvider {
                 beginYourSearchTextMessage: ""
               },
             },
+            filterComponent: {
+              componentConfig: {
+                heading: this.translocoService.translate(`${featureScopeName}.recommendedItems.unlinkedAnnotations`),
+              },
+            },
           },
         };
       });
