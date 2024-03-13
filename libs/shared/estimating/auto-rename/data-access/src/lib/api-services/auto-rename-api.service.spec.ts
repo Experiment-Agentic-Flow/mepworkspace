@@ -92,6 +92,7 @@ describe('AutoRenameApiService', () => {
   describe('isAutoRenameSnapshotPanelOpen$', () => {
     it('should provide the snapshot selection panel open from state', () => {
       const store = TestBed.inject(MockStore);
+      
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === AutoRenameSelectors.getIsSnapshotSelectionPanelOpen) {
           return of(true);
