@@ -38,14 +38,6 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _commonHelper = commonHelper;
     }
 
-    [Given(@"the estimator navigates to Final Pricing page")]
-    public void GivenTheEstimatorNavigatesToFinalPricingPage()
-    {
-      _commonHelper.CommonStepsToNavigateToCloseout();
-      _navigationMenuPage.ClickFinalPricingLink();
-      _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
-    }
-
     [Then(@"deleted item price should not be shown in the Final Pricing page")]
     public void ThenDeletedItemPriceShouldNotBeShownInTheFinalPricingPage()
     {
@@ -139,6 +131,14 @@ namespace hcui_e2e.Steps.CloseoutSteps
       WhenTheEstimatorAddsANewRentalEquipment();
       _rentalEquipmentHelper.EditARentalEquipment(closeoutDataList[2]);
       _waitHelper.PowerNap("large");
+    }
+
+    [When(@"the estimator navigates to Final Pricing page")]
+    public void WhenTheEstimatorNavigatesToFinalPricingPage()
+    {
+      _commonHelper.CommonStepsToNavigateToCloseout();
+      _navigationMenuPage.ClickFinalPricingLink();
+      _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
   }
 }

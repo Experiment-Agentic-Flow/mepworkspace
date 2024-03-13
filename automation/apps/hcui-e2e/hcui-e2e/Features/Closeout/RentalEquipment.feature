@@ -34,8 +34,8 @@ Scenario: Delete an item from Rental Equipment grid
 
 Scenario: Final Pricing returns back to Rental Equipment page
  Given the estimator for <regionIndustry> has logged in
- And the estimator navigates to Final Pricing page 
- When the estimator clicks view text within the Rental Equipment section
+ When the estimator navigates to Final Pricing page 
+ And the estimator clicks view text within the Rental Equipment section
  Then navigate back to the Rental Equipment page 
 
   Examples:
