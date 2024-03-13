@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
-import { CreateBomSignalrBuilderService } from './create-bom-signalr.service';
 import { PROCUREMENT_MANAGER_SIGNALR_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
+import { ContentProcurementSignalrService } from './content-procurement-signalr.service';
 
-describe('CreateBomSignalrBuilderService', () => {
+describe('ContentProcurementSignalrService', () => {
   beforeEach(() => {
     const hubConnectionBuilderStub = <HubConnectionBuilder>{
       build: () => <HubConnection>{},
@@ -12,7 +12,7 @@ describe('CreateBomSignalrBuilderService', () => {
     };
     TestBed.configureTestingModule({
       providers: [
-        CreateBomSignalrBuilderService,
+        ContentProcurementSignalrService,
         { provide: PROCUREMENT_MANAGER_SIGNALR_BASE_URI, useValue: '' },
         {
           provide: HubConnectionBuilder,
@@ -23,12 +23,12 @@ describe('CreateBomSignalrBuilderService', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(CreateBomSignalrBuilderService);
+    const subject = TestBed.inject(ContentProcurementSignalrService);
     expect(subject).toBeDefined();
   });
 
   describe('Signalr connection', () => {
-    let subject: CreateBomSignalrBuilderService;
+    let subject: ContentProcurementSignalrService;
     let hubConnection: HubConnection;
     let hubConnectionBuilder: HubConnectionBuilder;
     let result: HubConnection;
@@ -44,7 +44,7 @@ describe('CreateBomSignalrBuilderService', () => {
       spyOn(hubConnectionBuilder, 'withUrl').and.returnValue(hubConnectionBuilder);
       spyOn(hubConnectionBuilder, 'configureLogging').and.returnValue(hubConnectionBuilder);
       spyOn(hubConnectionBuilder, 'build').and.returnValue(hubConnection);
-      subject = TestBed.inject(CreateBomSignalrBuilderService);
+      subject = TestBed.inject(ContentProcurementSignalrService);
       result = subject.createHubConnection('group-id-1');
     });
 
@@ -53,7 +53,7 @@ describe('CreateBomSignalrBuilderService', () => {
     });
 
     it('should configure signalr connection string with group id', () => {
-      expect(hubConnectionBuilder.withUrl as any).toHaveBeenCalledWith('contentPricingSignalrURI/bomdefinitionsignalrhub?groupId=group-id-1');
+      expect(hubConnectionBuilder.withUrl as any).toHaveBeenCalledWith('contentPricingSignalrURI/contentprocurementsignalrhub?groupId=group-id-1');
     });
 
     it('should configure logging as information loglevel', () => {
