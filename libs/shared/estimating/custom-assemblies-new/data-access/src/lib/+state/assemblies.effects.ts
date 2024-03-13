@@ -343,6 +343,11 @@ export class AssembliesEffects {
             listId: selectedList.id
           };
 
+          //No item changes -> edit only assembly
+          if(itemRequests.length === 0) {
+            return of(AssembliesActions.saveAssemblyEditAssembly({ replaceAssemblyRequest: replaceAssemblyRequest}));
+          }
+
           //TODO - Don't use POST bulk if there are no changes
           return forkJoin([
             // Add error handling in order to prevent unsubscribing from the forkJoin
@@ -376,7 +381,7 @@ export class AssembliesEffects {
                   created: new Date(editAssemblyResponse.created), //TODO handle parsing with correct format
                   modified: new Date(editAssemblyResponse.modified)
                 };
-                return of(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({assembly}));
+                return of(AssembliesActions.saveAssemblySuccess({assembly: assembly, itemsResponse: undefined}));
               } 
 
               this.toastService.success(
@@ -436,6 +441,35 @@ export class AssembliesEffects {
             })
           );
         }
+      })
+    )
+  );
+
+  saveAssemblyEditAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.saveAssemblyEditAssembly),
+      withLatestFrom(
+        this.assembliesFacade.selectedAssembly$,
+      ),
+      switchMap(([action, selectedAssembly]) => {
+        return this.assembliesService.editAssembly(selectedAssembly.id, action.replaceAssemblyRequest).pipe(
+          switchMap((editAssemblyResponse) => {
+            this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly'));
+            const assembly: Assembly = {
+              id: selectedAssembly.id,
+              description: action.replaceAssemblyRequest.description,
+              created: new Date(editAssemblyResponse.created), //TODO handle parsing with correct format
+              modified: new Date(editAssemblyResponse.modified)
+            };
+            return of(AssembliesActions.saveAssemblyEditAssemblySucces({ assembly: assembly }));
+          }),
+          catchError((error) => {
+            this.toastService.error(
+              this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly')
+            );
+            return of(AssembliesActions.saveAssemblyFailure({ error }));
+          })
+        );
       })
     )
   );

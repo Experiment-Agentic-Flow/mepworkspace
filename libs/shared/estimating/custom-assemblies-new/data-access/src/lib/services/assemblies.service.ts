@@ -9,7 +9,6 @@ import {
   AssemblyResponse,
   CreateAssemblyRequest,
   CreateAssemblyResponse,
-  CreatedItemResponse,
   ItemsRequest,
   ItemsResponse,
   PageResponse,

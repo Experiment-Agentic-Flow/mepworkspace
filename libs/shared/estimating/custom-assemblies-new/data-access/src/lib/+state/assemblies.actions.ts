@@ -92,6 +92,8 @@ export const saveAssembly = createAction('[Assemblies_new] Save Assembly', props
 
 export const saveAssemblySuccess = createAction('[Assemblies_new] Save Assembly Success', props<{ assembly: Assembly, itemsResponse: ItemsResponse }>());
 export const saveAssemblyFailure = createAction('[Assemblies_new] Save Assembly Failure', props<{ error: any }>());
+export const saveAssemblyEditAssembly = createAction('[Assemblies_new] Save Assembly Edit Assembly', props<{ replaceAssemblyRequest: ReplaceAssemblyRequest }>());
+export const saveAssemblyEditAssemblySucces = createAction('[Assemblies_new] Save Assembly Edit Assembly Success', props<{ assembly: Assembly }>());
 export const saveAssemblyItemsSuccessEditAssemblyFailure = createAction('[Assemblies_new] Save Assembly Items Success Edit Assembly Failure', props<{ itemsResponse: ItemsResponse }>());
 export const saveAssemblyEditAssemblySuccessItemsFailure = createAction('[Assemblies_new] Save Assembly Edit Assembly Success Items Failure', props<{ assembly: Assembly }>());
 

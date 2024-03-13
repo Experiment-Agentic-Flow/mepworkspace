@@ -5,7 +5,6 @@ import {
   ListCategories,
   ListStatusMode,
   SplitterConfig,
-  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
@@ -267,7 +266,7 @@ const assembliesReducer = createReducer(
     topazItems: [],
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
+  on(AssembliesActions.loadAssemblyItemsSuccess, (state) => ({
     ...state,
     isSpinnerVisible: false,
   })),
@@ -386,20 +385,23 @@ const assembliesReducer = createReducer(
       isEditingAssemblyItem: isEditingAssemblyItems,
     };
   }),
-  on(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure, (state, action) => {
-    let currentAssemblies = [...state.assemblies];
-    currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
+  on(
+    AssembliesActions.saveAssemblyEditAssemblySucces,
+    AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure,
+    (state, action) => {
+      let currentAssemblies = [...state.assemblies];
+      currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
+      currentAssemblies = [action.assembly, ...currentAssemblies];
 
-    currentAssemblies = [action.assembly, ...currentAssemblies];
-
-    return {
-      ...state,
-      selectedAssembly: action.assembly,
-      assemblies: currentAssemblies,
-      isSpinnerVisible: false,
-      isSavingAssembly: false,
-    };
-  }),
+      return {
+        ...state,
+        selectedAssembly: action.assembly,
+        assemblies: currentAssemblies,
+        isSpinnerVisible: false,
+        isSavingAssembly: false,
+      };
+    }
+  ),
   on(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure, (state, action) => {
     let currentAssemblyItems = [...state.assemblyItems];
     if (action.itemsResponse.createdItems) {
@@ -427,7 +429,7 @@ const assembliesReducer = createReducer(
     isSpinnerVisible: false,
   })),
   on(AssembliesActions.saveAssemblySuccess, (state, action) => {
-    //Save both assembly and assembly items
+    // Save both assembly and assembly items
     let currentAssemblies = [...state.assemblies];
     currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
     currentAssemblies = [action.assembly, ...currentAssemblies];
@@ -446,10 +448,10 @@ const assembliesReducer = createReducer(
       selectedAssembly: action.assembly,
       assemblies: currentAssemblies,
       assemblyItems: currentAssemblyItems,
-      trackingAssemblyItems: currentAssemblyItems, //Reset tracking assembly items
+      trackingAssemblyItems: currentAssemblyItems, // Reset tracking assembly items
       isSpinnerVisible: false,
       isSavingAssembly: false,
-    }
+    };
   }),
   on(AssembliesActions.moveAssembly, (state) => ({
     ...state,
