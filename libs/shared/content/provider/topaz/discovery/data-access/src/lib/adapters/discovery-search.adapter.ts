@@ -18,6 +18,7 @@ import {
   ProductClassification,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 export class DiscoverySearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
@@ -30,7 +31,8 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     private discoverySearchService: DiscoverySearchService,
     private toastService: MepToastService,
     private providerFilters: Array<DiscoveryPropertyFilter>,
-    public resultFilters: Array<{ filterProperty: string; filterHeading: string }>
+    public resultFilters: Array<{ filterProperty: string; filterHeading: string }>,
+    private laborUnits: LaborUnits
   ) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
@@ -55,7 +57,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
           const discoverySearchResults: PagedSearchResults = {
             totalCount: response.totalItems,
             data: response.items.map((item) => ({
-              ...discoveryItemMapper.mapToDiscoveryItem(item),
+              ...discoveryItemMapper.mapToDiscoveryItem(item, this.laborUnits),
             })),
           };
 

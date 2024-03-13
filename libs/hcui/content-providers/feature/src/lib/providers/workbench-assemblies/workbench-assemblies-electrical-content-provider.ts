@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { catchError, map, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of, throwError } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
@@ -10,7 +10,7 @@ import {
   DiscriminatorIndustry,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyComponent, LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import {
@@ -25,14 +25,13 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class WorkbenchAssembliesElectricalContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   contentSearchConfig: ContentSearchProviderConfig;
-  isAlive: boolean;
-  isNECAFeatureFlag = false;
-  laborUnits: LaborUnits;
+  private laborUnits: LaborUnits;
 
   constructor(
     private searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
@@ -40,15 +39,9 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
     private translocoService: TranslocoService,
     private stateService: StateService,   
     private toastService: MepToastService
-  ) {
-    this.isAlive = true;     
-    
-    this.stateService.featureNECALabor$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
-      this.isNECAFeatureFlag = result;
-    });    
-    
-    this.stateService.selectedEstimate$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
-      this.laborUnits = result?.laborUnits;
+  ) { 
+    this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
+      this.laborUnits = laborUnits;
     });    
 
     this.searchConfigFactory
@@ -143,7 +136,7 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
-          laborValues: this.isNECAFeatureFlag ? component.labor?.laborValues : {},          
+          laborValues: component.labor?.laborValues,          
           catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           assemblyItemFrequency: component.frequency,
         }
@@ -176,9 +169,6 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
     if (component.labor?.value) {
       laborHours = component.labor.value;
     }
-
-    if (!this.isNECAFeatureFlag)
-      return laborHours;
 
     return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
