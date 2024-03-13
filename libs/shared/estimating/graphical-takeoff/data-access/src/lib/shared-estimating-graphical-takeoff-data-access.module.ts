@@ -1,10 +1,13 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { StoreModule } from '@ngrx/store';
+import { NgModule } from '@angular/core';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
-import * as fromSharedGraphicalTakeoff from './+state/shared-graphical-takeoff.reducer';
+import { StoreModule } from '@ngrx/store';
 import { SharedGraphicalTakeoffEffects } from './+state/shared-graphical-takeoff.effects';
 import { SharedGraphicalTakeoffFacade } from './+state/shared-graphical-takeoff.facade';
+import * as fromSharedGraphicalTakeoff from './+state/shared-graphical-takeoff.reducer';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -14,7 +17,16 @@ import { SharedGraphicalTakeoffFacade } from './+state/shared-graphical-takeoff.
       fromSharedGraphicalTakeoff.sharedGraphicalTakeoffReducer
     ),
     EffectsModule.forFeature([SharedGraphicalTakeoffEffects]),
+    TranslocoModule,
+    TranslocoLocaleModule,
   ],
-  providers: [SharedGraphicalTakeoffFacade],
+  providers: [
+    SharedGraphicalTakeoffFacade,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class SharedEstimatingGraphicalTakeoffDataAccessModule {}

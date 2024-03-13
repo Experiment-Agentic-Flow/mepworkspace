@@ -13,5 +13,9 @@
     "duplicateDrawingName": "Veuillez entrer un nom de dessin unique",
     "cancel": "Annuler",
     "save": "Enregistrer"
+  },
+  "projectsWithoutConnect": {
+    "title": "Ajouter une image",
+    "addImageWithoutConnectMessage": "Afin d'ajouter des images au dessin, vous devez associer ce travail à un projet Trimble Connect."
   }
 }

@@ -17,7 +17,7 @@ import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util
   providers: [AssemblyItemsFacade],
 })
 export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
-  @Input() inEditMode = false;
+  @Input() inEditOrLinkingMode = false;
   selectedCustomItems: EstimateLineItem[] = [];
   isAlive = true;
   isSpinnerVisible = false;
@@ -87,7 +87,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
       this.isSpinnerVisible = true;
       const content = e.data[0] as any;
       const catalog = e.providerKey;
-      this.assemblyItemsFacade.libraryItemAdded(content.id, catalog, this.inEditMode);
+      this.assemblyItemsFacade.libraryItemAdded(content.id, catalog, this.inEditOrLinkingMode);
       this.toastService.success(
         this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
       );
@@ -103,7 +103,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
       const content = e.data[0] as any;
       const itemId = this.isFavoritesNewUXEnabled ? content?.sourceIdentifier : content?.sourceId; // Not source.id, source.sourceId is the id of the item the favorite references
       const catalog = content?.source; // The catalog of the favorite item
-      this.assemblyItemsFacade.favoriteItemAdded(itemId, catalog, this.inEditMode);
+      this.assemblyItemsFacade.favoriteItemAdded(itemId, catalog, this.inEditOrLinkingMode);
       this.toastService.success(
         this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
       );
@@ -116,7 +116,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   addCustomItemToAssembly() {
     if (this.selectedCustomItems.length) {
       const assemblyCustomItem = this.assemblyMapper.mapLineItemToAssemblyItem(this.selectedCustomItems[0]);
-      this.assemblyItemsFacade.customItemAdded(assemblyCustomItem, this.inEditMode);
+      this.assemblyItemsFacade.customItemAdded(assemblyCustomItem, this.inEditOrLinkingMode);
     }
     this.toastService.success(
       this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')

@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
+import { TRIMBLE_NOTIFICATIONS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { RetryRunner } from '@hcworkspace/shared/utilities/retry-strategy';
 import {
   HttpTransportType,
@@ -10,7 +11,6 @@ import {
 import { Subject } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 
 enum SIGNALR_COMMANDS {
   conversionError = 'conversion.error',
@@ -37,7 +37,10 @@ export class TrimbleNotificationsService {
 
   readonly retryRunner = new RetryRunner('connect to Trimble.Notifications', 20, [1000, 1000, 2000, 3000, 5000]);
 
-  constructor(private drawingsConfig: DrawingsDataAccessConfig, private stateService: StateService) {}
+  constructor(
+    @Inject(TRIMBLE_NOTIFICATIONS_BASE_URI) private trimbleNotificationsBaseURI,
+    private stateService: StateService
+  ) {}
 
   startConnection() {
     this.stateService.sessionToken$
@@ -73,7 +76,7 @@ export class TrimbleNotificationsService {
     }
 
     this.connection = new signalR.HubConnectionBuilder()
-      .withUrl(`${this.drawingsConfig.trimbleNotificationsURI}/notification?userId=${userId}&authToken=${authToken}`, {
+      .withUrl(`${this.trimbleNotificationsBaseURI}/notification?userId=${userId}&authToken=${authToken}`, {
         skipNegotiation: true,
         transport: HttpTransportType.WebSockets,
       })

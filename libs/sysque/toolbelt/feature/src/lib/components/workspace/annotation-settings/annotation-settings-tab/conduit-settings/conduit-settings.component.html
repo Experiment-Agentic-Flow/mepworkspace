@@ -1,6 +1,8 @@
 <div class="conduit-settings-container">
-    <sysque-options-line [sysqueOption]="options"></sysque-options-line>
+    <sysque-options-line [sysqueOption]="options" (switchClicked)="onSwitchClicked($event)">
+    </sysque-options-line>
     <div class="image-container">
-        <img src="{{imageUrl}}" alt="image" class="image" />
+        <canvas id="conduit-settings-canvas" class="canvas">
+        </canvas>
     </div>
 </div>

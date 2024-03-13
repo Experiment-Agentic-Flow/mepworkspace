@@ -466,6 +466,28 @@ export class ToolsProvider {
     };
   }
 
+  get customSymbolPoint(): CanvasCommand {
+    const id = 'canvasToolCustomSymbolPoint';
+    return {
+      id: id,
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      invisible: true,
+      tool: {
+        name: TOOLS.patternSearch,
+        isAddition: false,
+        groupId: '',
+        hoverCursor: 'default',
+        secondarySearchArea: null,
+        source: id,
+      },
+      enabled: true,
+      active: false,
+    };
+  }
+
   get autoRenameDrawing(): CanvasCommand {
     const id = 'canvasToolAutoRenameDrawing';
     return {
@@ -618,9 +640,9 @@ export class ToolsProvider {
   get addImage(): CanvasCommand {
     return {
       id: 'canvasAddImage',
-      type: TOOL_TYPE.drawing,
+      type: TOOL_TYPE.annotation,
       command: COMMAND.addImage,
-      category: TOOL_CATEGORY.drawing,
+      category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('canvas.addImage'),
       svgIcon: this.assetPath('add-image.svg'),

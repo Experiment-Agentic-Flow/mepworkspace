@@ -24,7 +24,8 @@ describe('ToolsService', () => {
       enableAreaTool$: of(true),
       enableAutoCountTool$: of(true),
       enableAddersElevation$: of(true),
-      enableAddImageTool$: of(true),
+      enableAddImageTool$: EMPTY,
+      enableTrimbleConnectProjects$: EMPTY,
       canvasSettings$: EMPTY,
       enableDebugTool$: EMPTY,
       selectedDrawing$: EMPTY,
@@ -40,8 +41,8 @@ describe('ToolsService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -117,6 +118,34 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
 
       expect(tools).not.toContain(toolsProvider.linkedViewAnnotation);
+    });
+
+    it('should include add image tool if feature flag for image is on and user has access to Projects Feature', () => {
+      stateService.enableAddImageTool$ = of(true);
+      stateService.enableTrimbleConnectProjects$ = of(true);
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
+      expect(tools).toContain(toolsProvider.addImage);
+    });
+
+    it('should not include add image tool if feature flag for image is on and user has not access to Projects Feature', () => {
+      stateService.enableAddImageTool$ = of(true);
+      stateService.enableTrimbleConnectProjects$ = of(false);
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.addImage);
+    });
+
+    it('should not include add image tool if feature flag for image is off and user has access to Projects Feature', () => {
+      stateService.enableAddImageTool$ = of(false);
+      stateService.enableTrimbleConnectProjects$ = of(true);
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.addImage);
+    });
+
+    it('should not include add image tool if feature flag is off and user has not access to Projects Feature', () => {
+      stateService.enableAddImageTool$ = of(false);
+      stateService.enableTrimbleConnectProjects$ = of(false);
+      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.addImage);
     });
   });
 
@@ -415,18 +444,6 @@ describe('ToolsService', () => {
     it('should include rename drawing tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).toContain(toolsProvider.manualRenameCurrentDrawing);
-    });
-
-    it('should include add image tool if feature flag is on', () => {
-      stateService.enableAddImageTool$ = of(true);
-      const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).toContain(toolsProvider.downloadActiveDrawing);
-    });
-
-    it('should not include add image tool if feature flag is off', () => {
-      stateService.enableAddImageTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).toContain(toolsProvider.downloadActiveDrawing);
     });
 
     it('should include download active drawing tool', () => {

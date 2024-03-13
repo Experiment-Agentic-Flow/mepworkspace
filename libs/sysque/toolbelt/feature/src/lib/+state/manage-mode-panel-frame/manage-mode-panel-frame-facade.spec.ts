@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { ManageModePanelFrameFacade } from './manage-mode-panel-frame-facade';
 import { Store } from '@ngrx/store';
@@ -11,20 +15,39 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { InitializeSystemInfo, sendPopupRoutingAction } from '../toolbelt.actions';
 import { selectSystemInfo } from '../tool-belt.selector';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { GlobalConstants } from '../../constants/global-constants';
+import { PastedItemsInfo } from '../../models/pasted-items-info';
 
 describe('ManageModePanelFrameFacade', () => {
   let facade: ManageModePanelFrameFacade;
   let store: Store;
-  let localStorageService: LocalStorageService;
-  let backendService: BackendService;
+  let localStorageService :LocalStorageService = <LocalStorageService><unknown>{
+    updateDispatchLocalStorage: jest.fn()
+}
+  let backendService = <BackendService><unknown>{
+    messageHandler: {
+      sendRequest: jest.fn(),
+    },
+  };
   let stateManager: SystemStateManager;
+
+  const item: Item = {    description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',    sizeRange: 'Test Size Range',
+  serviceColor: 'Test Service Color',    shape: 'Test Shape',    serviceType: 'Test Service Type',    leadLength: '5',    bendRadius: '2',    id: '123',    isDefault: false,    image: '',
+  isDisabled: false,    tooltipItems: [],    lengthTooltip: '10',    name: 'Test Name',    fittingType: 'Elbow',    category: 'Test Category',    unit: '',    spacing: '',    distFromFittings: '',
+  distFromCouplings: '',    distFromBeam: '',    diameter: '',    depth: '',    width: '',    errorRodLength: '',    errorHangerColor: '',    rodDiameter: '',    noOverride: false,
+  tooltipVisible: true,    itemType: '',    isEditViewSettings: false,    isHanger: '',    isSysQueConnectOn: false,    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: ''  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         ManageModePanelFrameFacade,
         { provide: Store, useValue: { dispatch: jest.fn() } },
-        { provide: LocalStorageService, useValue: { updateStorage: jest.fn() } },
+        { provide: LocalStorageService, useValue: { 
+          updateStorage: jest.fn(),
+          updateDispatchLocalStorage: jest.fn(),
+          getStorage: jest.fn(),
+          localStorageUpdate$: of('test') 
+        }},
         { provide: BackendService, useValue: { messageHandler: { sendRequest: jest.fn() } } },
         { provide: SystemStateManager, useValue: { 
           selectSystemsForDestination: jest.fn().mockReturnValue(of([])),
@@ -40,6 +63,11 @@ describe('ManageModePanelFrameFacade', () => {
           saveChanges: jest.fn(),
           resetFittingMode: jest.fn(),
           resetManageMode: jest.fn(),
+          executePasteItemsAction: jest.fn(),
+          CheckIfClearanceTypeMatchForBothSystems: jest.fn(),
+          checkIfAlreadyExistsInDestination: jest.fn(),
+          getReplaceItemsUpdate: jest.fn(),
+          getLocalStorageUpdateForCopiedItems: jest.fn(),
         } },
       ],
     });
@@ -136,8 +164,9 @@ describe('ManageModePanelFrameFacade', () => {
   it('should update localStorage when updateLocalStorage is called', () => {
     const key = 'testKey';
     const value = 'testValue';
+    jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
     facade.updateLocalStorage(key, value);
-    expect(localStorageService.updateStorage).toHaveBeenCalledWith(key, value);
+    expect(localStorageService.updateDispatchLocalStorage).toHaveBeenCalled();
   });
   
   it('should dispatch sendPopupRoutingAction when sendPopupRoutingAction is called', () => {
@@ -213,7 +242,6 @@ describe('ManageModePanelFrameFacade', () => {
     });
   });
 
-
   it('should update system list', (done) => {
     const mockSourceState: SysqueElectricalState = new SysqueElectricalState();
     const mockDestinationState: SysqueElectricalState = new SysqueElectricalState();
@@ -260,4 +288,118 @@ describe('ManageModePanelFrameFacade', () => {
     expect(sendRequestSpy).not.toHaveBeenCalled();
   
   });
+
+  it('should send request in backend service when getFittings is called', () => {
+    const result: Item = {
+      description: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const mockResult: Item[] = [result];
+    const systemName: string = 'system';
+    const categoryName: string = 'category';
+    const spy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(mockResult);
+
+    const expectedResult: Item[] = facade.getFittings(systemName, categoryName);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    expect(expectedResult).toEqual(mockResult);
   });
+
+  it('should return the localStorageUpdate$ observable', () => {
+    const localStorageUpdateValue = 'testValue';
+    const localStorageUpdate$ = of(localStorageUpdateValue);
+    jest.spyOn(facade, 'getLocalStorageUpdate').mockReturnValue(localStorageUpdate$);
+
+    const result$ = facade.getLocalStorageUpdate();
+
+    expect(result$).toEqual(localStorageUpdate$);
+  });
+
+  it('should execute paste fitting action', () => {
+    const replaceFitting: PastedItemsInfo[] = [];
+    backendService.messageHandler.sendRequest = jest.fn();
+  
+    facade.executePasteItemsAction(replaceFitting);
+  
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.LogicToExecuteForPasteItems, [replaceFitting]);
+  });
+
+  it('should check clearance type', () => {
+    const srcSystem = 'sourceSystem';
+    const destSystem = 'destinationSystem';
+    const result = facade.CheckIfClearanceTypeMatchForBothSystems(srcSystem, destSystem);
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [srcSystem, destSystem]);
+    expect(result).toBeFalsy();
+  });
+
+  it('should check if fitting already exists in destination', () => {
+    const pastedItemInfo: PastedItemsInfo[] = [{ srcSystemName: 'sourceSystem', destSystemName: 'DestSystem', category: 'Sourcecategory', copiedItem:item, isDuplicate: false, isReplace: false, isReplaceAll: false, isCancel: false }];
+    const fittingStatus: PastedItemsInfo[] = [];
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(fittingStatus);
+
+    const result = facade.checkForDuplicateItemsInDestination(pastedItemInfo);
+
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [pastedItemInfo]);
+    expect(result).toEqual(fittingStatus);
+  });
+
+  it('should return the replaceFittingUpdate from localStorage', () => {
+    const replaceFittingUpdate: PastedItemsInfo[] = [];
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(replaceFittingUpdate);
+  
+    const result = facade.getReplaceItemsUpdate();
+  
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate);
+    expect(result).toEqual(replaceFittingUpdate);
+  });
+
+  it('should get the local storage update for copied fitting', () => {
+    const expectedFittings: Item[] = []; 
+  
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedFittings);
+  
+    const result = facade.getLocalStorageUpdateForCopiedItems();
+  
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems);
+    expect(result).toEqual(expectedFittings);
+  });
+});

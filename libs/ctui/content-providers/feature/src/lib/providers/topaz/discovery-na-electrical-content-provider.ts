@@ -12,6 +12,7 @@ import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../aplication-services/state.service';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
 import { ModelSourcesTemplateComponent } from '../../templates/model-sources-template.component';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({ providedIn: CtuiContentProvidersFeatureModule })
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
@@ -25,7 +26,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
     private stateService: StateService
   ) {
     this.topazComponentSearchConfigFactory
-      .getSearchConfig(TopazComponentProvider.ElectricalNA)
+      .getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor)
       .pipe(withLatestFrom(this.stateService.access3DViewer$))
       .subscribe(([config, access3DViewer]) => {
         if (access3DViewer) {
@@ -49,7 +50,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   getContentDetails(itemId: string) {
     return this.discoverySearchService.getItemDetails(itemId).pipe(
       map((response) => {
-        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response);
+        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response, LaborUnits.TrimbleLabor);
         const item: ContentItem = {
           itemDescription: discoveryItem.itemDescription,
           size: discoveryItem.size,

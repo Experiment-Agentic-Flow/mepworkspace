@@ -10,7 +10,7 @@ import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import {
-  CreateBomSignalRReceiverService,
+  ContentProcurementSignalrReceiverService,
   SxuiProjectsActions,
   SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
@@ -119,7 +119,7 @@ describe('BomListGridComponent', () => {
       ordersBreadcrumbs$: EMPTY,
     });
 
-    const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
+    const signalRServiceStub = MockService(ContentProcurementSignalrReceiverService, {
       createBomRequest$: EMPTY,
       createBomSuccess$: EMPTY,
       createBomFailed$: EMPTY
@@ -187,7 +187,7 @@ describe('BomListGridComponent', () => {
         { provide: MepDialogService, useFactory: () => mepDialogServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        { provide: CreateBomSignalRReceiverService, useFactory: () => signalRServiceStub },
+        { provide: ContentProcurementSignalrReceiverService, useFactory: () => signalRServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
       ],
     }).compileComponents();
@@ -218,7 +218,7 @@ describe('BomListGridComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'addNewBreadcrumb');
 
-      fixture = TestBed.createComponent(BomListGridComponent);      
+      fixture = TestBed.createComponent(BomListGridComponent);
 
       fixture.detectChanges();
 
@@ -232,7 +232,7 @@ describe('BomListGridComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'setOrdersBreadcrumbs');
 
-      fixture = TestBed.createComponent(BomListGridComponent);      
+      fixture = TestBed.createComponent(BomListGridComponent);
 
       fixture.detectChanges();
 
@@ -577,15 +577,14 @@ describe('BomListGridComponent', () => {
   });
 
   describe('bomImportStarted$ subscription', () => {
-
-      let signalR: CreateBomSignalRReceiverService;
+      let signalR: ContentProcurementSignalrReceiverService;
       let translocoService: TranslocoService;
       let toastService: MepToastService;
       let projectsFacade: SxuiProjectsFacade;
       let bomImportStartedSubject = new Subject<boolean>();
 
     beforeEach(() => {
-      signalR = TestBed.inject(CreateBomSignalRReceiverService);
+      signalR = TestBed.inject(ContentProcurementSignalrReceiverService);
       translocoService = TestBed.inject(TranslocoService);
       toastService = TestBed.inject(MepToastService);
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
@@ -804,7 +803,7 @@ describe('BomListGridComponent', () => {
       expect(component.displayDeleteDialog).toBeTruthy();
       expect(component.deleteBomDialogProperties.isBomDeleteAllowed).toBeTruthy();
       expect(component.deleteBomDialogProperties.title).toEqual('Delete BOM');
-      expect(component.deleteBomDialogProperties.isMainButtonRed).toBeFalsy();
+      expect(component.deleteBomDialogProperties.isMainButtonRed).toBeTruthy();
     }));
 
     it('should call loadBomLinesByBomId on loadAllBomLines call only ones', fakeAsync(() => {

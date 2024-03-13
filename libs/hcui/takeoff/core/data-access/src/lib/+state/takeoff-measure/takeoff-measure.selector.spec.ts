@@ -42,7 +42,8 @@ describe('Takeoff Measure Selectors', () => {
         length: 0,
         measureType: ItemMeasureType.Count,
         isInEditMode: false,
-        isLinked: false
+        isLinked: false,
+        isInLinkingMode: false,
       } as TakeoffMeasureState);
     });
   });
@@ -62,6 +63,16 @@ describe('Takeoff Measure Selectors', () => {
       measureState.isInEditMode = true;
 
       const result = TakeoffMeasureQuery.getIsInEditMode(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('getIsInLinkingMode', () => {
+    it('should return the takeoff measure linking mode flag', () => {
+      measureState.isInLinkingMode = true;
+
+      const result = TakeoffMeasureQuery.getIsInLinkingMode(storeState);
 
       expect(result).toEqual(true);
     });

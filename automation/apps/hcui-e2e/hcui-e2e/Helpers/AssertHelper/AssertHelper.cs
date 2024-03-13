@@ -5,7 +5,10 @@ using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
+using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
+using System.IO;
 using Xunit;
 using static hcui_e2e.Hooks.RegionHooks;
 
@@ -19,6 +22,7 @@ namespace hcui_e2e.Helpers.AssertHelper
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
+    private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
 
     public AssertHelper(AuditTrailPage auditTrailPage, ProjectHelper projectHelper, SummaryPage summaryPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
@@ -141,10 +145,18 @@ namespace hcui_e2e.Helpers.AssertHelper
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void AssertEstimateGrid(string estimateName,string estimateId,CreateEstimateDataModel estimateGridData, int estimateIndex)
+    public void AssertAllEstimatesGrid(CreateEstimateDataModel estimateGridData, int estimateIndex)
     {
-      Assert.NotEqual(estimateName, _estimatesPage.ReturnTextForEstimateName(estimateIndex));
-      Assert.NotEqual(estimateId, _estimatesPage.ReturnTextForEstimateId(estimateIndex));
+      Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(estimateIndex));
+      Assert.Equal(projectFields.Name, _estimatesPage.ReturnTextForProjectName(estimateIndex));
+      Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
+      Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(estimateIndex));
+    }
+
+    public void AssertEstimateGrid(CreateEstimateDataModel estimateGridData, int estimateIndex)
+    {
+      Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(estimateIndex));
+      Assert.Equal(estimateGridData.EstimateId + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateId(estimateIndex));
       Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
       Assert.Equal(estimateGridData.Industry, _estimatesPage.ReturnTextForEstimateIndustry(estimateIndex));
       Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(estimateIndex));

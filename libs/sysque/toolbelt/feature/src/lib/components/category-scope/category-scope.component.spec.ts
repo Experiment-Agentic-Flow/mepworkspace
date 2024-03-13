@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
 import { DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
@@ -6,113 +10,70 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { BehaviorSubject } from 'rxjs';
+import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-codes';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import { GlobalConstants } from '../../constants/global-constants';
+import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
+import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
   let fixture: ComponentFixture<CategoryScopeComponent>;
-
   const mockCategoryScopeFacade = {
     tooltipMouseEnter: jest.fn(),
     getLocalStorageUpdate: jest.fn().mockReturnValue(new BehaviorSubject<string>('test')),
     updateMenuItems: jest.fn(),
     menuItemsUpdate: jest.fn().mockReturnValue([{ text: 'Copy' }, { text: 'Duplicate' }]),
-    onContextMenuItemClick: jest.fn(),
+    getFittings: jest.fn().mockReturnValue([]),
     downloadFitting: jest.fn(),
+    setRemoveDefaultFitting: jest.fn().mockReturnValue(FittingDefaultReturnCodes.SetAsDefault),
+    getTooltipItemInfo: jest.fn().mockReturnValue([]),
+    getLocalStorageUpdateForManageDest: jest.fn(),
+    enableDisableFitting: jest.fn().mockReturnValue(FittingEnableDisableReturnCodes.Enable),
+    getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
+    updateLocalStorage: jest.fn().mockReturnValue([]),
+    deleteItem: jest.fn().mockRejectedValue(DeleteItemReturnCodes.Success),
   };
 
-  const fittingItem1: Item = {
-    description: 'Test Description',
-    angle: '45',
-    connectors: '2',
-    displayPosition: 'Test Position',
-    manufacturer: 'Test Manufacturer',
-    sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
-    shape: 'Test Shape',
-    serviceType: 'Test Service Type',
-    leadLength: '5',
-    bendRadius: '2',
-    id: '123',
-    isDefault: false,
-    image: '',
-    isEnabled: false,
-    tooltipItems: [],
-    lengthTooltip: '10',
-    name: 'Test Name',
-    fittingType: 'Elbow',
-    category: 'Test Category',
-    unit: '',
-    spacing: '',
-    distFromFittings: '',
-    distFromCouplings: '',
-    distFromBeam: '',
-    diameter: '',
-    depth: '',
-    width: '',
-    errorRodLength: '',
-    errorHangerColor: '',
-    rodDiameter: '',
-    noOverride: false,
-    tooltipVisible: true,
-    itemType: '',
-    isEditViewSettings: false,
-    isHanger: '',
-    isSysQueConnectOn: false,
-    offSetType: '',
-    bendType: ''
-  };
+  const fittingItem1: Item = {    description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',    serviceColor: 'Test Service Color',    shape: 'Test Shape',    serviceType: 'Test Service Type',    leadLength: '5',    bendRadius: '2',
+    id: '123',    isDefault: false,    image: '',    isDisabled: false,    tooltipItems: [],    lengthTooltip: '10',    name: 'Test Name',    fittingType: 'Elbow',    category: 'Test Category',
+    unit: '',    spacing: '',    distFromFittings: '',    distFromCouplings: '',    distFromBeam: '',    diameter: '',    depth: '',    width: '',    errorRodLength: '',
+    errorHangerColor: '',    rodDiameter: '',    noOverride: false,    tooltipVisible: true,    itemType: '',    isEditViewSettings: false,    isHanger: '',    isSysQueConnectOn: false,
+    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: '',  };
 
   const fittingItem2: Item = {
-    description: 'Test Description',
-    angle: '45',
-    connectors: '2',
-    displayPosition: 'Test Position',
-    manufacturer: 'Test Manufacturer',
-    sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
-    shape: 'Test Shape',
-    serviceType: 'Test Service Type',
-    leadLength: '5',
-    bendRadius: '2',
-    id: '123',
-    isDefault: false,
-    image: '',
-    isEnabled: false,
-    tooltipItems: [],
-    lengthTooltip: '10',
-    name: 'Test Name',
-    fittingType: 'Elbow',
-    category: 'Test Category',
-    unit: '',
-    spacing: '',
-    distFromFittings: '',
-    distFromCouplings: '',
-    distFromBeam: '',
-    diameter: '',
-    depth: '',
-    width: '',
-    errorRodLength: '',
-    errorHangerColor: '',
-    rodDiameter: '',
-    noOverride: false,
-    tooltipVisible: false,
-    itemType: '',
-    isEditViewSettings: false,
-    isHanger: '',
-    isSysQueConnectOn: false,
-    offSetType: '',
-    bendType: ''
-  };
+    description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',    shape: 'Test Shape',    serviceType: 'Test Service Type',    leadLength: '5',    bendRadius: '2',    id: '123',    isDefault: false,
+    image: '',    isDisabled: false,    tooltipItems: [],    lengthTooltip: '10',    name: 'Test Name',    fittingType: 'Elbow',    category: 'Test Category',    unit: '',
+    spacing: '',    distFromFittings: '',    distFromCouplings: '',    distFromBeam: '',    diameter: '',    depth: '',    width: '',    errorRodLength: '',    errorHangerColor: '',
+    rodDiameter: '',    noOverride: false,    tooltipVisible: false,    itemType: '',    isEditViewSettings: false,    isHanger: '',    isSysQueConnectOn: false,
+    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: '',  };
+  const item: Item = {
+    displayPosition: 'testPosition',    description: '',    id: '',    isDefault: false,    defaultFor: '',    position: '',    image: '',    isDisabled: false,    tooltipItems: [],
+    specId: '',    name: '',    fittingType: '',    connectors: '',    shape: '',    lengthTooltip: '',    manufacturer: '',    sizeRange: '',    serviceType: '',    serviceColor: '',
+    bendRadius: '',    leadLength: '',    angle: '',    category: '',    unit: '',    spacing: '',    distFromFittings: '',    distFromCouplings: '',    distFromBeam: '',
+    diameter: '',    depth: '',    width: '',    errorRodLength: '',    errorHangerColor: '',    rodDiameter: '',    noOverride: false,    itemType: '',    isEditViewSettings: false,
+    isHanger: '',    isSysQueConnectOn: false,    offSetType: '',    bendType: '',  };
+
+  let event: MouseEvent;
+  let contextMenu: DxContextMenuComponent;
+  let selectBoxContainer: { nativeElement: { contains: jest.Mock } };
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CategoryScopeComponent,],
+      declarations: [CategoryScopeComponent],
       imports: [DxSelectBoxModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade },
-      ],
+      providers: [{ provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CategoryScopeComponent);
@@ -137,15 +98,31 @@ describe('CategoryScopeComponent', () => {
   it('should close all context menus on document click', () => {
     const contextMenu1 = { visible: true };
     const contextMenu2 = { visible: true };
-  
+
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
-  
-    component.contextMenus = contextMenus;    
+
+    component.contextMenus = contextMenus;
     component.fittingsList = [fittingItem1];
-  
+
     component.onDocumentClick(new MouseEvent('click'));
-  
+
+    expect(contextMenu1.visible).toBe(false);
+    expect(contextMenu2.visible).toBe(false);
+  });
+
+  it('should close all context menus on document click', () => {
+    const contextMenu1 = { visible: true };
+    const contextMenu2 = { visible: true };
+
+    const contextMenus = new QueryList<DxContextMenuComponent>();
+    contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
+
+    component.contextMenus = contextMenus;
+    component.fittingsList = [fittingItem1];
+    component.dxSelectBox.opened = true;
+    component.onDocumentClick(new MouseEvent('click'));
+
     expect(contextMenu1.visible).toBe(false);
     expect(contextMenu2.visible).toBe(false);
   });
@@ -153,40 +130,38 @@ describe('CategoryScopeComponent', () => {
   it('should close all other context menus on context menu showing', () => {
     const contextMenu1 = { visible: true };
     const contextMenu2 = { visible: true };
-  
+
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
-  
+
     component.contextMenus = contextMenus;
-  
+
     component.onContextMenuShowing({ component: contextMenu1 });
-  
+
     expect(contextMenu1.visible).toBe(true);
     expect(contextMenu2.visible).toBe(false);
   });
 
-  it('should show tooltip for the specified fitting item', () => {
-    const index = 0;
-    const spy = jest.spyOn(mockCategoryScopeFacade, 'getLocalStorageUpdate');
+  it('should set tooltipVisible to false for all fittings except at index i', () => {
+    const i = 1;
     component.fittingsList = [fittingItem1, fittingItem2];
 
-    component.tooltipMouseEnter(index);
-  
-    expect(spy).toHaveBeenCalled();
-    expect(component.fittingsList[index].tooltipVisible).toBe(true);
+    component.tooltipMouseEnter(i);
+
+    expect(component.fittingsList[0].tooltipVisible).toBe(false);
+    expect(component.fittingsList[1].tooltipVisible).toBe(false); // because tooltipVisible will be set to true after 500ms
   });
-  
-  it('should hide tooltip for other fitting items', () => {
-    const index = 0;
-    const spy = jest.spyOn(mockCategoryScopeFacade, 'getLocalStorageUpdate');
-   
+
+  it('should set tooltipVisible to true for the fitting at index i after 1000ms', () => {
+    const i = 1;
     component.fittingsList = [fittingItem1, fittingItem2];
-    
-    component.tooltipMouseEnter(index);
-  
-    expect(spy).toHaveBeenCalled();
-    expect(component.fittingsList[0].tooltipVisible).toBe(true);
-    expect(component.fittingsList[1].tooltipVisible).toBe(false);
+    component.showTooltip = true;
+
+    component.tooltipMouseEnter(i);
+    jest.advanceTimersByTime(1000);
+
+    expect(component.fittingsList[0].tooltipVisible).toBe(false);
+    expect(component.fittingsList[1].tooltipVisible).toBe(true);
   });
 
   it('should hide tooltip for the specified fitting item on mouse leave', () => {
@@ -199,12 +174,12 @@ describe('CategoryScopeComponent', () => {
     };
     const index = 0;
     component.fittingsList = [fittingItem1, fittingItem2];
-  
+
     component.tooltipMouseLeave(event, index);
-  
+
     expect(component.fittingsList[index].tooltipVisible).toBe(true);
   });
-  
+
   it('should hide tooltip for all fitting items except the specified one on mouse leave', () => {
     const event = {
       relatedTarget: {
@@ -215,53 +190,25 @@ describe('CategoryScopeComponent', () => {
     };
     const index = 0;
     component.fittingsList = [fittingItem1, fittingItem2];
-  
+
     component.tooltipMouseLeave(event, index);
-  
+
     expect(component.fittingsList[0].tooltipVisible).toBe(false);
     expect(component.fittingsList[1].tooltipVisible).toBe(false);
   });
 
-  it('should add "Copy" and "Duplicate" to defaultItems', () => {
+  it('should add "Copy" and "Duplicate" to defaultItems for key Dockable', () => {
+    component.key = 'sp';
     component.isMenuUpdated = false;
-    const item = {
-      itemType: "ElectricalTypeItems",
+    const item: Item = {
+      itemType: 'ElectricalTypeItems',
       isSysQueConnectOn: false,
-    };
-    component.updateMenuItems(item);
-
-    expect(component.defaultItems).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ text: 'Copy' }),
-        expect.objectContaining({ text: 'Duplicate' })
-      ])
-    );
-  });
-
-  it('should add "Copy" to defaultItems', () => {
-    component.isMenuUpdated = false;
-    const item = {
-      itemType: "AddDefaultItem",
-      isSysQueConnectOn: false,
-      Shape: "Conduit"
-    };
-    component.updateMenuItems(item);
-
-    expect(component.defaultItems).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ text: 'Copy' })
-      ])
-    );
-  });
-
-  it('should call onContextMenuItemClick method for Download latest fitting case', () => {
-    const item : Item = {
-      description: 'test description',
+      description: '',
       id: '',
       isDefault: false,
       displayPosition: '',
       image: '',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -288,20 +235,487 @@ describe('CategoryScopeComponent', () => {
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
-      itemType: '',
       isEditViewSettings: false,
       isHanger: '',
-      isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
-    }; 
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: '',
+    };
+    component.updateMenuItems(item);
+
+    expect(component.defaultItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Duplicate' }),
+      ])
+    );
+  });
+
+  it('should add "Copy" to defaultItems for key AddFittings', () => {
+    component.key = 'adf';
+    component.isMenuUpdated = false;
+    const item: Item = {
+      itemType: 'AddDefaultItem',
+      isSysQueConnectOn: false,
+      shape: 'Conduit',
+      description: '',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: '',
+    };
+    component.updateMenuItems(item);
+
+    expect(component.defaultItems).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
+  });
+
+  it('should add "Copy" and "Duplicate" to defaultItems for key ManageMode', () => {
+    component.key = 'src';
+    component.isMenuUpdated = false;
+    const item: Item = {
+      itemType: 'ElectricalTypeItems',
+      isSysQueConnectOn: false,
+      description: '',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: '',
+    };
+    component.updateMenuItems(item);
+
+    expect(component.defaultItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Duplicate' }),
+      ])
+    );
+  });
+
+  it('should not add any value', () => {
+    component.defaultItems = [];
+    component.isMenuUpdated = true;
+    const item: Item = null;
+
+    component.updateMenuItems(item);
+
+    expect(component.defaultItems.length).toBe(0);
+  });
+
+  it('should call onContextMenuItemClick method for Download latest fitting case', () => {
     const i: number = 1;
     const $event = { itemData: { text: 'Download Latest Fitting' } };
 
-    component.onContextMenuItemClick($event, item, i);
+    component.onContextMenuItemClick($event, fittingItem1, i);
 
     expect(component.alertType).toBe(AlertType.Info);
-    expect(component.loadingMessage).toBe(item.description);
+    expect(component.loadingMessage).toBe(fittingItem1.description);
+  });
+
+  it('should handle "set as default"', () => {
+    component.fittingsList = [fittingItem1];
+    component.fittingsList = [fittingItem1];
+    component.key = 'src';
+    const event = { itemData: { text: GlobalConstants.SetAsDefault } };
+    const index = 0;
+    const spy1 = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
+    const spy2 = jest.spyOn(component, 'updateManageDest');
+    jest.spyOn(component, 'setRemoveDefaultLogic');
+    jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(component.setRemoveDefaultLogic).toHaveBeenCalledWith(event, fittingItem1, index);
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalled();
+  });
+
+  it('should handle "remove default"', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.RemoveDefault } };
+    const index = 0;
+    jest.spyOn(component, 'setRemoveDefaultLogic');
+    jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(component.setRemoveDefaultLogic).toHaveBeenCalledWith(event, fittingItem1, index);
+  });
+
+  it('should handle SetRemoveDefaultStatesReturnCodes.SetAsDefault or SetRemoveDefaultStatesReturnCodes.RemoveAsDefault', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.SetAsDefault } };
+    const index = 0;
+    jest
+      .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
+      .mockReturnValue(FittingDefaultReturnCodes.SetAsDefault);
+    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue([fittingItem1]);
+    jest.spyOn(component, 'casesSetOrRemoveDefault');
+    jest.spyOn(component, 'updateItemsList');
+
+    component.setRemoveDefaultLogic(event, fittingItem1, index);
+
+    expect(component.casesSetOrRemoveDefault).toHaveBeenCalled();
+  });
+
+  it('should handle SetRemoveDefaultStatesReturnCodes.NotAvailable', () => {
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.SetAsDefault } };
+    const index = 0;
+    jest
+      .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
+      .mockReturnValue(FittingDefaultReturnCodes.NotAvailable);
+    jest.spyOn(component, 'caseNotAvailableDefault');
+
+    component.setRemoveDefaultLogic(event, fittingItem1, index);
+
+    expect(component.caseNotAvailableDefault).toHaveBeenCalled();
+  });
+
+  it('should handle SetRemoveDefaultStatesReturnCodes.NoSystemDef', () => {
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.SetAsDefault } };
+    const index = 0;
+    jest
+      .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
+      .mockReturnValue(FittingDefaultReturnCodes.NoSystemDef);
+    jest.spyOn(component, 'caseNoSystemDefDefault');
+
+    component.setRemoveDefaultLogic(event, fittingItem1, index);
+
+    expect(component.caseNoSystemDefDefault).toHaveBeenCalled();
+  });
+
+  it('should handle SetRemoveDefaultStatesReturnCodes.Error', () => {
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.SetAsDefault } };
+    const index = 0;
+    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(FittingDefaultReturnCodes.Error);
+    jest.spyOn(component, 'caseErrorDefault');
+
+    component.setRemoveDefaultLogic(event, fittingItem1, index);
+
+    expect(component.caseErrorDefault).toHaveBeenCalled();
+  });
+
+  it('should handle "delete"', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Delete } };
+    const index = 0;
+    jest.spyOn(component, 'deleteItemlogic');
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(component.deleteItemlogic).toHaveBeenCalled();
+  });
+
+  it('should show dialog for delete', () => {
+    const itemName: string = 'Test Name';
+
+    component.deleteItemlogic(itemName);
+
+    expect(component.isError).toBeTruthy();
+    expect(component.dialogBody).toBe(GlobalConstants.BodyForDeleteFitting);
+    expect(component.dialogTitle).toBe(GlobalConstants.TitleForDeleteFitting);
+    expect(component.buttonOkOrYes).toBe('YES');
+    expect(component.isButtonNoDisabled).toBeFalsy();
+    expect(component.rightClickOption).toBe(GlobalConstants.Delete);
+    expect(component.itemName).toBe(itemName);
+  });
+
+  it('should handle option YES for delete with parameters null', () => {
+    component.itemName = null;
+    component.selectedSystem = null;
+    component.defaultCategory = null;
+    jest.spyOn(component, 'caseErrorDelete'); 
+
+    component.deleteItemYes();
+
+    expect(component.caseErrorDelete).toHaveBeenCalled();
+  });
+
+  it('should handle option YES for delete with parameters not null', () => {
+    component.itemName = "Test Name";
+    component.selectedSystem = "Test System";
+    component.defaultCategory = "Test Category";
+    component.rightClickOption = GlobalConstants.Delete;
+    jest.spyOn(component, 'responsesOfDelete'); 
+    const spy = jest.spyOn(component, 'updateManageDest');
+
+    component.deleteItemYes();
+
+    expect(component.rightClickOption).toBe('');
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should handle DeleteItemReturnCodes.Success', () => {
+    component.isError = true;
+    component.buttonOkOrYes = 'YES';
+    component.rightClickOption = GlobalConstants.Delete;
+    component.itemName = "Test Name";
+    component.defaultCategory = "Test Category";
+    component.defaultCategory = "Test Category";
+    const spy = jest.spyOn(component, 'updateItemsList');
+
+    component.responsesOfDelete(DeleteItemReturnCodes.Success);
+
+    expect(spy).toHaveBeenCalled();
+    expect(component.isError).toBeFalsy();
+  });
+
+  it('should handle DeleteItemReturnCodes.NotAvailable', () => {
+    component.buttonOkOrYes = 'YES';
+    component.rightClickOption = GlobalConstants.Delete;
+    component.itemName = "Test Name";
+    component.defaultCategory = "Test Category";
+    component.defaultCategory = "Test Category";
+    const spy = jest.spyOn(component, 'caseNotAvailableDelete');
+
+    component.responsesOfDelete(DeleteItemReturnCodes.NotAvailable);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should handle DeleteItemReturnCodes.Error', () => {
+    component.buttonOkOrYes = 'YES';
+    component.rightClickOption = GlobalConstants.Delete;
+    component.itemName = "Test Name";
+    component.defaultCategory = "Test Category";
+    component.defaultCategory = "Test Category";
+    const spy = jest.spyOn(component, 'caseErrorDelete');
+
+    component.responsesOfDelete(DeleteItemReturnCodes.Error);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set isMenuUpdated to false when onDocumentRightClick is called', () => {
+    const mockEvent = new MouseEvent('contextmenu');
+
+    component.onDocumentRightClick(mockEvent);
+
+    expect(component.isMenuUpdated).toBeFalsy();
+  });
+
+  it('should set isError to false when button is OK', () => {
+    component.buttonOkOrYes = 'OK';
+    component.onOkClick();
+
+    expect(component.isError).toBeFalsy();
+  });
+
+  it('should update manade dest if key is "src"', () => {
+    component.key = 'src';
+    const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
+
+    component.updateManageDest();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call deleteFittingYes when button is YES and option Delete', () => {
+    component.buttonOkOrYes = 'YES';
+    component.rightClickOption = GlobalConstants.Delete;
+    const spy = jest.spyOn(component, 'deleteItemYes');
+
+    component.onOkClick();
+
+    expect(component.isButtonNoDisabled).toBeTruthy();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set isError to false and isButtonNoDisabled to true when onNoClick is clicked', () => {
+    component.onNoClick();
+
+    expect(component.isError).toBeFalsy();
+    expect(component.isButtonNoDisabled).toBeTruthy();
+  });
+
+  it('should set dialogTitle and dialogBody when setErrorDialogMessages is called', () => {
+    component.setErrorDialogMessages();
+
+    expect(component.dialogTitle).toBe('Unable to download latest fitting');
+    expect(component.dialogBody).toBe('Unable to download latest fitting. Please contact administrator');
+  });
+
+  it('should set tooltip when updateTootltip is called', () => {
+    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue([fittingItem1]);
+    jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([
+      { header: 'FittingType', value: fittingItem1.fittingType, valueAsArray: [] },
+      { header: 'Angle', value: fittingItem1.angle, valueAsArray: [] },
+      { header: 'Connectors', value: fittingItem1.connectors, valueAsArray: [] },
+      { header: 'Position', value: fittingItem1.displayPosition, valueAsArray: [] },
+      { header: 'Manufacturer', value: fittingItem1.manufacturer, valueAsArray: [] },
+      { header: 'Sizes', value: fittingItem1.sizeRange, valueAsArray: [] },
+      { header: 'Shape', value: fittingItem1.shape, valueAsArray: [] },
+      { header: 'Length', value: fittingItem1.lengthTooltip, valueAsArray: [] },
+      { header: 'Service Type', value: fittingItem1.serviceType, valueAsArray: [] },
+      { header: 'Service Color', value: fittingItem1.serviceColor, valueAsArray: [] },
+      { header: 'Lead Length', value: fittingItem1.leadLength, valueAsArray: [] },
+      { header: 'Bend Radius', value: fittingItem1.bendRadius, valueAsArray: [] },
+    ]);
+    component.fittingsList = [fittingItem1];
+    const itemDescription = 'Test Description';
+    const i = 0;
+
+    component.updateTootltip(itemDescription, i);
+
+    expect(component.fittingsList[i].tooltipItems.length).toBeGreaterThan(0);
+  });
+
+  it('should handle "enable"', () => {
+    component.fittingsList = [fittingItem1];
+    component.fittingsList = [fittingItem1];
+    component.key = 'src';
+    const event = { itemData: { text: GlobalConstants.Enable } };
+    const index = 0;
+    const spy1 = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
+    const spy2 = jest.spyOn(component, 'updateManageDest');
+    jest.spyOn(component, 'enableDisableFittingLogic');
+    jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(component.enableDisableFittingLogic).toHaveBeenCalledWith(event, fittingItem1, index);
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalled();
+  });
+
+  it('should handle "disable"', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Disable } };
+    const index = 0;
+    jest.spyOn(component, 'enableDisableFittingLogic');
+    jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(component.enableDisableFittingLogic).toHaveBeenCalledWith(event, fittingItem1, index);
+  });
+
+  it('should handle FittingEnableDisableReturnCodes.SetAsDefault or FittingEnableDisableReturnCodes.RemoveAsDefault', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Enable } };
+    const index = 0;
+    jest
+      .spyOn(component.categoryFacade, 'enableDisableFitting')
+      .mockReturnValue(FittingEnableDisableReturnCodes.Enable);
+    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue([fittingItem1]);
+    jest.spyOn(component, 'casesEnableOrDisable');
+    jest.spyOn(component, 'updateItemsList');
+
+    component.enableDisableFittingLogic(event, fittingItem1, index);
+
+    expect(component.casesEnableOrDisable).toHaveBeenCalled();
+  });
+
+  it('should handle FittingEnableDisableReturnCodes.NoSystemDef', () => {
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Enable } };
+    const index = 0;
+    jest
+      .spyOn(component.categoryFacade, 'enableDisableFitting')
+      .mockReturnValue(FittingEnableDisableReturnCodes.NoSystemDef);
+    jest.spyOn(component, 'caseNoSystemDefEnableDisable');
+
+    component.enableDisableFittingLogic(event, fittingItem1, index);
+
+    expect(component.caseNoSystemDefEnableDisable).toHaveBeenCalled();
+  });
+
+  it('should handle FittingEnableDisableReturnCodes.Error', () => {
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Enable } };
+    const index = 0;
+    jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(FittingEnableDisableReturnCodes.Error);
+    jest.spyOn(component, 'caseErrorEnableDisable');
+
+    component.enableDisableFittingLogic(event, fittingItem1, index);
+
+    expect(component.caseErrorEnableDisable).toHaveBeenCalled();
   });
 
   //#region manage mode styling tests
@@ -316,9 +730,8 @@ describe('CategoryScopeComponent', () => {
     //assert default values because Jest doesn't seem to be able to get the computed styles
     const width = window.getComputedStyle(element.nativeElement).width;
     expect(width).toEqual('');
-     const height = window.getComputedStyle(element.nativeElement).height;
+    const height = window.getComputedStyle(element.nativeElement).height;
     expect(height).toEqual('');
-
   });
   it('should not have the category-container-manage-mode class when not in manage mode', () => {
     component.manageMode = false;
@@ -382,28 +795,56 @@ describe('CategoryScopeComponent', () => {
     const maxHeight = window.getComputedStyle(element.nativeElement).maxHeight;
     expect(maxHeight).toEqual('');
     const height = window.getComputedStyle(element.nativeElement).height;
-    expect(height).toEqual('');
+    expect(height).toEqual('80vh');
     const width = window.getComputedStyle(element.nativeElement).width;
     expect(width).toEqual('');
     const minHeight = window.getComputedStyle(element.nativeElement).minHeight;
     expect(minHeight).toEqual('');
   });
 
-  it('should not have the mds-btn-img-manage-mode class when not in manage mode', () => {
-    component.manageMode = false;
-    fixture.detectChanges();
-    const element = fixture.debugElement.query(By.css('.mds-btn-img'));
-    expect(element).toBeTruthy();
-    const className = element.nativeElement.className;
-    expect(className).toContain('mds-btn-img');
-    expect(className).not.toContain('mds-btn-img-manage-mode');
-    //assert default values because Jest doesn't seem to be able to get the computed styles
-    const width = window.getComputedStyle(element.nativeElement).width;
-    expect(width).toEqual('');
-    const height = window.getComputedStyle(element.nativeElement).height;
-    expect(height).toEqual('');
-    const position = window.getComputedStyle(element.nativeElement).position;
-    expect(position).toEqual('');
+  it('should update the localStorage with the updated copiedFitting array', () => {
+    // Arrange
+    const value = 'copy';
+    const imgElement = document.createElement('img');
+    imgElement.id = 's_testPosition-src';
+    const divElement = document.createElement('div');
+    divElement.id = 's_testPosition-src-d';
+    document.body.appendChild(imgElement);
+    document.body.appendChild(divElement);
+    const localStorageUpdateSpy = jest.spyOn(component.categoryFacade, 'updateLocalStorage');
+
+    // Act
+    component.setStyle(value, item);
+
+    // Assert
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.CopiedItems, component.copiedItemNameList);
   });
-    //#endregion manage mode styling tests
+
+  it('should add the fitting displayPosition to copiedFitting array and update styles when value is "copy"', () => {
+    // Arrange
+    const value = 'copy';
+    component.copiedItemNameList = [];
+   
+    const imgElement = document.createElement('img');
+    imgElement.id = 's_testPosition-src';
+    const divElement = document.createElement('div');
+    divElement.id = 's_testPosition-src-d';
+    document.body.appendChild(imgElement);
+    document.body.appendChild(divElement);
+    const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
+    // Act
+    component.setStyle(value, item);
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should reset style and call ifReplace if cancel is false', () => {
+    const fitting = mockCategoryScopeFacade.getLocalStorageUpdateForCopiedItems();
+    const replaceItemSpy = jest.spyOn(component, 'replaceItems');
+
+    component.resetStyle(fittingItem1, false);
+
+    expect(replaceItemSpy).toHaveBeenCalledWith(fitting);
+  });
 });

@@ -1,0 +1,21 @@
+{
+  "applyChanges": "Wijzigingen toepassen",
+  "search": "Zoeken",
+  "noDataFound": "Geen data gevonden",
+  "symbolPointsUpdated": "Symbolen bijgewerkt",
+  "symbolPointsCouldNotBeUpdated": "Symbolen konden niet worden bijgewerkt",
+  "customSymbolPointCreated": "Aangepaste symbool is succesvol aangemaakt",
+  "customSymbolPointCreationFailed": "Het maken van een aangepast symbool is mislukt",
+  "companySymbols": "Bedrijfssymbolen",
+  "defaultSymbols": "Standaardsymbolen",
+  "manageCustomSymbolPoint": "Aangepaste symbol",
+  "selectPointStyle": "Puntstijl selecteren",
+  "nameLabel": "Naam",
+  "enterName": "Naam invoeren",
+  "nameRequired": "Naam is vereist",
+  "duplicateName": "Voer een unieke naam in",
+  "toast": {
+    "drawCustomSymbolPointToastContent": "Teken een rechthoek rond het grafische gebied dat u wilt gebruiken om een ​​aangepast symbool te maken",
+    "cancelButton": "Annuleren"
+  }
+}

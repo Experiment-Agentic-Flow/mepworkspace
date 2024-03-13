@@ -24,9 +24,9 @@ describe('PricingStatusService', () => {
               resolve();
             });
           },
-          stop: () => {},
-          off: (methodName: string) => {},
-          on: (methodName: string, newMethod: (...args: any[]) => void) => {},
+          stop: () => { },
+          off: (methodName: string) => { },
+          on: (methodName: string, newMethod: (...args: any[]) => void) => { },
         },
     });
 
@@ -60,9 +60,9 @@ describe('PricingStatusService', () => {
             resolve();
           });
         },
-        stop: () => {},
-        off: (methodName: string) => {},
-        on: (methodName: string, newMethod: (...args: any[]) => void) => {},
+        stop: () => { },
+        off: (methodName: string) => { },
+        on: (methodName: string, newMethod: (...args: any[]) => void) => { },
       };
       hubConnectionOnSpy = spyOn(hubConnection, 'on');
       const distributorPricingSignalrBuilderService = TestBed.inject(DistributorPricingSignalrBuilderService);
@@ -85,24 +85,51 @@ describe('PricingStatusService', () => {
         it(`should emit '${key}' as pricing status`, fakeAsync(() => {
           const subject = TestBed.inject(PricingStatusService);
           let emit: PricingStatuses;
-          subject.pricingStatuses$.subscribe((pricingStatus) => {
+          let param: any;
+          console.log(subject.pricingStatuses$);
+          subject.pricingStatuses$.subscribe(([pricingStatus, arg]) => {
             emit = pricingStatus;
+            param = arg;
           });
           pricingRequestIdSubject.next('1');
           tick();
 
           hubConnectionOnSpy.calls
-            .allArgs()
-            .find((args) => args[0] === key)[1]();
+          .allArgs()
+          .find((args) => args[0] === key)[1]();
 
           expect(emit).toEqual(key);
+          expect(param).toBeUndefined();
         }));
       });
 
-      it(`should emit undefned as pricing status when there is a problem on hub connection`, fakeAsync(() => {
+      it(`should emit DistributorPricesReceivedProgressUpdated with arg`, fakeAsync(() => {
+        const testParam = 123;
         const subject = TestBed.inject(PricingStatusService);
         let emit: PricingStatuses;
-        subject.pricingStatuses$.subscribe((pricingStatus) => {
+        let param: any;
+        console.log(subject.pricingStatuses$);
+        subject.pricingStatuses$.subscribe(([pricingStatus, arg]) => {
+          emit = pricingStatus;
+          param = arg;
+        });
+
+        pricingRequestIdSubject.next('1');
+        tick();
+
+        hubConnectionOnSpy.calls.allArgs()
+          .find((args) => {
+            return args[0] === PricingStatuses.DistributorPricesReceivedProgressUpdated
+          })[1](testParam);
+
+        expect(emit).toEqual(PricingStatuses.DistributorPricesReceivedProgressUpdated);
+        expect(param).toEqual(testParam);
+      }));
+
+      it(`should emit undefined as pricing status when there is a problem on hub connection`, fakeAsync(() => {
+        const subject = TestBed.inject(PricingStatusService);
+        let emit: PricingStatuses;
+        subject.pricingStatuses$.subscribe(([pricingStatus, arg]) => {
           emit = pricingStatus;
         });
 
@@ -142,9 +169,9 @@ describe('PricingStatusService', () => {
             resolve();
           });
         },
-        stop: () => {},
-        off: (methodName: string) => {},
-        on: (methodName: string, newMethod: (...args: any[]) => void) => {},
+        stop: () => { },
+        off: (methodName: string) => { },
+        on: (methodName: string, newMethod: (...args: any[]) => void) => { },
       };
       const distributorPricingSignalrBuilderService = TestBed.inject(DistributorPricingSignalrBuilderService);
       spyOn(distributorPricingSignalrBuilderService, 'createHubConnection')
@@ -170,7 +197,7 @@ describe('PricingStatusService', () => {
 
     it('should clear previous status when correlation id removed', fakeAsync(() => {
       let emit: PricingStatuses;
-      pricingStatusService.pricingStatuses$.subscribe((pricingStatus) => {
+      pricingStatusService.pricingStatuses$.subscribe(([pricingStatus, arg]) => {
         emit = pricingStatus;
       });
       pricingRequestIdSubject.next(undefined);

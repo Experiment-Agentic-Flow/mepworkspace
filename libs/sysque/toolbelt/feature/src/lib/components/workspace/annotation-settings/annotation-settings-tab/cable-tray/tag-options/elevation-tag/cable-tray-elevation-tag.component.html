@@ -3,36 +3,45 @@
         [label]="placementLabel" 
         [placeholder]="placementPlaceholder" 
         [selectedValue]="placementSelectedValue"
-        [data]="placementItems">
+        [data]="placementItems"
+        (valueChanged)="onPlacementValueChanged($event)">
     </sysque-dropdown-options-line>
     <div class="offset-container">
         <sysque-number-box-options-line 
             [label]="offsetLabel" 
             [numberBoxItems]="offsetItems"
-            [showSpinButtons]="showOffsetSpinButtons">
+            [showSpinButtons]="showOffsetSpinButtons"
+            (valueChanged)="onOffsetValueChanged($event)">
         </sysque-number-box-options-line>
     </div>
     <div class="h-line"></div>
     <sysque-radio-button-options-line 
         [label]="occurrenceLabel" 
-        [radioGroupItems]="occurrenceItems">
+        [radioGroupItems]="occurrenceItems"
+        (valueChanged)="onOccurrenceValueChanged($event)">
     </sysque-radio-button-options-line>
     <div class="h-line"></div>
     <sysque-check-box-options-line 
         [label]="propertiesLabel" 
-        [checkboxItems]="propertiesItems">    
+        [value]="propertiesSelectedValue"
+        [checkboxItems]="propertiesItems"
+        (valueChanged)="onPropertiesValueChanged($event)">    
     </sysque-check-box-options-line>
     <div class="h-line"></div>
     <sysque-number-box-options-line 
         [label]="ignoreStraightsLabel" 
         [numberBoxItems]="ignoreStraightsItems"
-        [showSpinButtons]="ignoreStraightsSpinButtons">
+        [showSpinButtons]="ignoreStraightsSpinButtons"
+        (valueChanged)="onIgnoreStraightValueChanged($event)">
     </sysque-number-box-options-line>
     <div class="h-line"></div>
     <div class="location1-options-line">
         <sysque-location-options-line
              [label]="locationLabel"
-             [placeholder]="locationPlaceholder">
+             [placeholder]="locationPlaceholder"
+             [locationPath]="locationPath"
+             (valueChanged)="onLocationValueChanged($event)"
+             (getPath)="getTagLocationPath()">
         </sysque-location-options-line>
     </div>
 </div>

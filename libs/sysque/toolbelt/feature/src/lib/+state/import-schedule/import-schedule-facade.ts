@@ -10,13 +10,14 @@ import { BrowseClick, ChangeDialogHeight, ImportScheduleClick } from "./import-s
 import { selectFileName } from "./import-schedule-selector";
 import { IImportScheduleFacade } from "../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade";
 import { Injectable } from "@angular/core";
+import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 
 @Injectable({
     providedIn: 'root'
 })
 export class ImportScheduleFacade implements IImportScheduleFacade{
-    constructor(private store: Store<ImportScheduleState>, private readonly receiveMessageService: ReceiveMessageHandler){
-        this.receiveMessageService.registerController(new ImportScheduleReceiveController());
+    constructor(private store: Store<ImportScheduleState>, private readonly receiveMessageService: ReceiveMessageHandler, private localStorage: LocalStorageService){
+        this.receiveMessageService.registerController(new ImportScheduleReceiveController(localStorage));
     }
 
     importSchedule(scheduleName: string){

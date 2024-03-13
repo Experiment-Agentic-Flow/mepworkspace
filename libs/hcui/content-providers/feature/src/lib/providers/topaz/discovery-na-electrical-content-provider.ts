@@ -8,39 +8,43 @@ import {
   TopazComponentProvider,
   TOPAZ_COMPONENT_PROVIDER_KEY,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { map, takeWhile } from 'rxjs/operators';
+import { map, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 import { StateService } from '../../application-services/state.service';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
-  providerName = "Trade Service"
+  providerName = 'Trade Service';
   contentSearchConfig: ContentSearchProviderConfig;
-  isAlive: boolean;
-  isNECAFeatureFlag = false;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
     private componentPropertyMapper: ComponentPropertyMapper,
-    private stateService: StateService,
+    private stateService: StateService
   ) {
-    this.isAlive = true;
-    this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((config) => {
-      this.contentSearchConfig = config;
-    });
-    this.stateService.featureNECALabor$.pipe(takeWhile(() => this.isAlive))
-    .subscribe((result) => {
-      this.isNECAFeatureFlag = result;
-    });
+    this.stateService.laborUnits$
+      .pipe(
+        switchMap((laborUnits) => {
+          return this.topazComponentSearchConfigFactory.getSearchConfig(
+            TopazComponentProvider.ElectricalNA,
+            laborUnits
+          );
+        })
+      )
+      .subscribe((config) => {
+        this.contentSearchConfig = config;
+      });
   }
 
   getContentDetails(itemId: string) {
     return this.discoverySearchService.getItemDetails(itemId).pipe(
-      map((response) => {
-        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response);
-        
+      withLatestFrom(this.stateService.laborUnits$),
+      map(([discoveryItemResponse, laborUnits]) => {
+        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, laborUnits);
+
         const item: ContentItem = {
           itemDescription: discoveryItem.itemDescription,
           size: discoveryItem.size,
@@ -51,10 +55,11 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           manufacturerName: discoveryItem.manufacturerName,
           catalogNumber: discoveryItem.catalogNumber,
           itemType: discoveryItem.itemType,
+          installationType: discoveryItem.installationType,
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-          laborValues: this.isNECAFeatureFlag ? discoveryItem.laborValues : {},
+          laborValues: discoveryItem.laborValues,
           itemProps: this.componentPropertyMapper.mapDiscoveryItemToComponent(discoveryItem) || {},
         };
 

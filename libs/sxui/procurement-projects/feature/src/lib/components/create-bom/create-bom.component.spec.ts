@@ -3,12 +3,10 @@ import { FormBuilder } from '@angular/forms';
 import { DialogRef } from '@ngneat/dialog';
 /* tslint:disable:no-unused-variable */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { CreateBomComponent } from './create-bom.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { EMPTY, Subject, of } from 'rxjs';
-import { MockService } from 'ng-mocks';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { Subject, of } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateBomDefinitionRequest, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';

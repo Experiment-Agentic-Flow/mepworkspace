@@ -1,8 +1,14 @@
+//TODO UI-UX THIS IS NOT USED NOW, WILL BE DELETED UNTIL RELEASE IF NOT USED UNTIL THEN
+
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import { SpecificationSettingsInfo } from '../../models/specification-settings';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ISpecificationSettingsFacade, SPECIFICATION_SETTINGS_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/specification-settings-facade-interface';
 import { SpecificationStates } from '../../models/specification-states';
+import { GlobalConstants } from '../../constants/global-constants';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { ProjectRecords } from '../../models/project-records';
 
 @Component({
   selector: 'sysque-circuit-parameter-container',
@@ -30,7 +36,7 @@ export class CircuitParameterContainerComponent implements OnInit {
   showConduitFilter = false;
   showContainmentFilter = false;
   showPanelCircuitFilter = false;
-  projects = ['project1', 'project2', 'project3'];
+  projects: string[] = [];
 
   constructor(@Inject(SPECIFICATION_SETTINGS_FACADE_TOKEN) private specFacade: ISpecificationSettingsFacade) {
     this.menuState.set(SpecificationStates.Circuits, true);
@@ -41,8 +47,10 @@ export class CircuitParameterContainerComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    window.addEventListener('storage', this.storageEventListener.bind(this));
     this.specFacade.showWindow();
     this.showAlert('This is a warning message', AlertType.Warning);
+    this.getProjectList();
   }
 
   showAlert(message: string, alertType: string) {
@@ -91,8 +99,27 @@ export class CircuitParameterContainerComponent implements OnInit {
     }
   }
 
-  onAddProject() {
+  getProjectList() {
+    this.projects = [];
+    this.specFacade.getProjectsList().subscribe((projectList: ProjectRecords[]) => {
+      console.log('projectList', projectList);
+      projectList.forEach((project) => {
+        this.projects.push(project.project_Name);
+      });
+    });
+  }
 
+  onAddProject() {
+    let sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.ADD_NEW_PROJECT_DIALOG);
+    this.specFacade.onAddProjectClick(sysquePopupConfig.width, sysquePopupConfig.height);
+  }
+
+  storageEventListener(event: StorageEvent){
+    if(event && event.key === GlobalConstants.PROJECT_CREATION_SUCCESS){
+      this.getProjectList();
+      this.specFacade.updateProjectList();
+    }
   }
 }
 
@@ -114,3 +141,4 @@ export class Customer {
 
   Fax: string;
 }
+

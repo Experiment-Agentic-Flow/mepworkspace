@@ -1,5 +1,4 @@
 using MEP.automation.core;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.Estimates
@@ -12,6 +11,7 @@ namespace hcui_e2e.Pages.Estimates
 
     #region By Elements
 
+    private By _byAllEstimatesMenu = By.Id("menuAllEstimates");
     private By _byCancelDeleteButton = By.Id("modalCancel");
     private By _byCreateEstimateButton = By.Id("createEstimate");
     private By _byCreateEstimateFromProjectsPage = By.Id("createEstimateFromProjectsPage");
@@ -25,12 +25,26 @@ namespace hcui_e2e.Pages.Estimates
     private By _byFilterEstimatesTextbox = By.CssSelector(".dx-texteditor-input");
     private By _byNoEstimatesTextDisplayed = By.Id("noItemsMessage");
     private By _byPopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
+    private By _byProjectName = By.CssSelector("[data-test-field='projectName']");
     private By _byYesDeleteButton = By.Id("modalSubmit");
     private By _byEstimateIndustry = By.CssSelector("[data-test-field='industry']");
     private By _byEstimateSubmitDateTime = By.CssSelector("[data-test-field='dueDate']");
+
     #endregion By Elements
 
     #region Methods
+
+    public void ClickAllEstimatesLink()
+    {
+      try
+      {
+        ActionsHelper.Click(_byAllEstimatesMenu);
+      }
+      catch (System.Exception)
+      {
+        ActionsHelper.Click(_byAllEstimatesMenu);
+      }
+    }
 
     public void ClickCancelDeleteButton() => ActionsHelper.Click(_byCancelDeleteButton);
 
@@ -66,6 +80,8 @@ namespace hcui_e2e.Pages.Estimates
 
     public string EstimateNameDisplayedValue() => ActionsHelper.ReturnText(_byEstimateName);
 
+    public void IsAllEstimatesMenuVisible() => WaitHelper.WaitUntilElementIsVisible(_byAllEstimatesMenu);
+
     public bool IsCreateEstimateButtonDisplayed() => ActionsHelper.IsElementVisible(_byCreateEstimateButton);
 
     public void IsCreateEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateEstimateButton);
@@ -79,17 +95,25 @@ namespace hcui_e2e.Pages.Estimates
     public void IsEstimatesMenuVisible() => WaitHelper.WaitUntilElementIsVisible(_byEstimatesMenu);
 
     public void IsEstimatesPageVisible() => WaitHelper.WaitUntilElementIsClickable(_byCreateEstimateButton);
+
     public bool IsNoEstimatesTextDisplayed() => ActionsHelper.IsElementDisplayed(_byNoEstimatesTextDisplayed);
 
     public string ReturnTextForEstimateId(int index) => ActionsHelper.ReturnText(_byEstimateId, index: index);
 
     public string ReturnTextForEstimateName(int index) => ActionsHelper.ReturnText(_byEstimateName, index: index);
 
+    public string ReturnTextForProjectName(int index) => ActionsHelper.ReturnText(_byProjectName, index: index);
+
     public string ReturnTextForEstimateStatus(int index) => ActionsHelper.ReturnText(_byEstimateStatus, index: index);
+
     public string ReturnTextForEstimateIndustry(int index) => ActionsHelper.ReturnText(_byEstimateIndustry, index: index);
+
     public string ReturnTextForEstimateSubmitDateTime(int index) => ActionsHelper.ReturnText(_byEstimateSubmitDateTime, index: index);
 
+    public void WaitUntilCreateEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateEstimateButton);
+
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
+
     #endregion Methods
   }
 }

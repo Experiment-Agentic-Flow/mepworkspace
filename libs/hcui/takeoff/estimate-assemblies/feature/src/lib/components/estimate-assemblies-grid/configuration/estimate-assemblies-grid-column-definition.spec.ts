@@ -75,7 +75,7 @@ describe('EstimateAssembliesGridColumnDefinition', () => {
 
               asyncRules.forEach((asyncRule) => {
                 const functionName = testData.expected.asyncValidationFunctions[asyncRuleCount];
-                const functionSpy = jasmine.createSpy(functionName).and.returnValue(of({}));
+                const functionSpy = jest.fn().mockReturnValue(of({}));
                 estimateAssemblyValidationService[functionName] = functionSpy;
 
                 const ruleData = testData.expected.asyncValidationRuleData[asyncRuleCount];
@@ -131,7 +131,7 @@ describe('EstimateAssembliesGridColumnDefinition', () => {
 
         asyncRules.forEach((asyncRule) => {
           const functionName = testData.expected.asyncValidationFunctions[asyncRuleCount];
-          const functionSpy = jasmine.createSpy(functionName).and.returnValue(of({}));
+          const functionSpy = jest.fn().mockReturnValue(of({}));
           estimateAssemblyValidationService[functionName] = functionSpy;
 
           const ruleData = testData.expected.asyncValidationRuleData[asyncRuleCount];

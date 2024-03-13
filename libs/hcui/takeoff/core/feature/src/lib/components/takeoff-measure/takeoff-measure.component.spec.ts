@@ -23,9 +23,11 @@ describe('TakeoffMeasureComponent', () => {
   const updateTakeoffCountSubject$ = new Subject<{ quantity: number }>();
   const updateTakeoffLengthSubject$ = new Subject<{ quantity: number }>();
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const mockTakeoffMeasureFacade = MockService(TakeoffMeasureFacade, {
       takeoffMeasure$: EMPTY,
+      isInEditMode$: EMPTY,
+      isInLinkingMode$: EMPTY,
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
       isTakeoffMeasureReadOnly$: of(false),
@@ -34,16 +36,17 @@ describe('TakeoffMeasureComponent', () => {
       updateTakeoffLength$: updateTakeoffLengthSubject$.asObservable(),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        FormsModule, ReactiveFormsModule
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [
         TakeoffMeasureComponent,
@@ -52,9 +55,7 @@ describe('TakeoffMeasureComponent', () => {
         MockComponent(NgSelectComponent),
         NgOptionStub,
       ],
-      providers: [
-        { provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade },
-      ],
+      providers: [{ provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade }],
     })
       .overrideComponent(TakeoffMeasureComponent, {
         set: {
@@ -67,7 +68,7 @@ describe('TakeoffMeasureComponent', () => {
         },
       })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {});
 
@@ -97,12 +98,69 @@ describe('TakeoffMeasureComponent', () => {
     expect(spyAddControl).toHaveBeenCalledWith('takeoffMeasure', component.measureForm);
   });
 
+  describe('updateFormValuesOnStateChange', () => {
+    it('should set errors to null if the form is valid and not in edit mode', () => {
+      const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      const takeoffSubject = new Subject<ActiveTakeoff>();
+      mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
+      mockTakeoffMeasureFacade.isInEditMode$ = of(false);
+
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+
+      fixture.detectChanges();
+
+      spyOn(component.measureForm, 'setErrors');
+      takeoffSubject.next(<any>{ measureType: ItemMeasureType.Length, count: 5, length: 5 });
+
+      expect(component.measureForm.setErrors).toHaveBeenCalledWith(null);
+    });
+
+    it('should not set errors to null if the form is not valid and not in edit mode', () => {
+      const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      const takeoffSubject = new Subject<ActiveTakeoff>();
+      mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
+      mockTakeoffMeasureFacade.isInEditMode$ = of(false);
+
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+
+      fixture.detectChanges();
+
+      spyOn(component.measureForm, 'setErrors');
+      takeoffSubject.next(<any>{ measureType: ItemMeasureType.Length });
+
+      expect(component.measureForm.setErrors).not.toHaveBeenCalled();
+    });
+
+    it('should not set errors to null if the form is valid and in edit mode', () => {
+      const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      const takeoffSubject = new Subject<ActiveTakeoff>();
+      mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
+      mockTakeoffMeasureFacade.isInEditMode$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+
+      fixture.detectChanges();
+
+      spyOn(component.measureForm, 'setErrors');
+      takeoffSubject.next(<any>{ measureType: ItemMeasureType.Length, count: 5, length: 5 });
+
+      expect(component.measureForm.setErrors).not.toHaveBeenCalled();
+    });
+  });
+
   describe('Measure Type Control', () => {
     describe('Value Changes', () => {
       it('should update the form value when state changes, without emitting a value change event', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffSubject = new Subject<ActiveTakeoff>();
         mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
+        mockTakeoffMeasureFacade.isInEditMode$ = of(true);
 
         const fixture = TestBed.createComponent(TakeoffMeasureComponent);
         const component = fixture.componentInstance;
@@ -334,6 +392,7 @@ describe('TakeoffMeasureComponent', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffSubject = new Subject<ActiveTakeoff>();
         mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
+        mockTakeoffMeasureFacade.isInEditMode$ = of(true);
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -348,6 +407,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should ignore count updates received via the command stream when the current measure type is Length', () => {
         const measureFacade = TestBed.inject(TakeoffMeasureFacade);
         measureFacade.takeoffMeasure$ = of({ measureType: ItemMeasureType.Length } as any);
+        measureFacade.isInEditMode$ = of(true);
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -486,36 +546,30 @@ describe('TakeoffMeasureComponent', () => {
         });
       });
     });
-
-    describe('Is Not Editable', () => {
+    describe('Is not Editable', () => {
       [
-        { editMode: false, readOnly: false, noteditable: false },
-        { editMode: false, readOnly: true, noteditable: false },
-        { editMode: true, readOnly: false, noteditable: false },
-        { editMode: true, readOnly: true, noteditable: true },
-      ].forEach((testCase) => {
-        it('should make the count control not editable when the measure is in edit mode and is readonly', () => {
-          const isTakeoffMeasureReadOnly = new Subject<boolean>();
+        { isTakeoffMeasureReadOnly: true, inEditMode: true, inLinkingMode: true, expected: true },
+        { isTakeoffMeasureReadOnly: true, inEditMode: false, inLinkingMode: true, expected: true },
+        { isTakeoffMeasureReadOnly: true, inEditMode: false, inLinkingMode: false, expected: false },
+        { isTakeoffMeasureReadOnly: false, inEditMode: true, inLinkingMode: true, expected: false },
+      ].forEach((test) => {
+        it(`should make the count control ${test.expected ? 'not' : ''} editable when the takeoff is ${
+          !test.isTakeoffMeasureReadOnly ? 'not' : ''
+        } readonly 
+          and in edit mode is ${test.inEditMode} and inLinkingMode is ${test.inLinkingMode} `, () => {
           const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-          mockTakeoffMeasureFacade.isTakeoffMeasureReadOnly$ = isTakeoffMeasureReadOnly.asObservable();
-
-          const isInEditMode = new Subject<boolean>();
-          mockTakeoffMeasureFacade.isInEditMode$ = isInEditMode.asObservable();
+          mockTakeoffMeasureFacade.isInEditMode$ = of(test.inEditMode);
+          mockTakeoffMeasureFacade.isInLinkingMode$ = of(test.inLinkingMode);
+          mockTakeoffMeasureFacade.isTakeoffMeasureReadOnly$ = of(test.isTakeoffMeasureReadOnly);
 
           const fixture = setupFixture().fixture;
-          fixture.detectChanges();
-
-          // Act
-          isTakeoffMeasureReadOnly.next(testCase.readOnly);
-          fixture.detectChanges();
-          isInEditMode.next(testCase.editMode);
           fixture.detectChanges();
 
           // Assert
           const countInput = fixture.debugElement
             .query(By.css(`[data-test-input='count']`))
             .injector.get(DxNumberBoxComponent);
-          expect(countInput.disabled).toBe(testCase.noteditable);
+          expect(countInput.disabled).toBe(test.expected);
         });
       });
     });
@@ -608,6 +662,7 @@ describe('TakeoffMeasureComponent', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffSubject = new Subject<ActiveTakeoff>();
         mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
+        mockTakeoffMeasureFacade.isInEditMode$ = of(true);
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -623,6 +678,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should ignore length updates received via the command stream when the current measure type is Count', () => {
         const measureFacade = TestBed.inject(TakeoffMeasureFacade);
         measureFacade.takeoffMeasure$ = of({ measureType: ItemMeasureType.Count } as any);
+        measureFacade.isInEditMode$ = of(true);
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -636,6 +692,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should ignore length updates received via the command stream when the length field is disabled', async () => {
         const measureFacade = TestBed.inject(TakeoffMeasureFacade);
         measureFacade.takeoffMeasure$ = of({ measureType: ItemMeasureType.Length } as any);
+        measureFacade.isInEditMode$ = of(true);
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -785,10 +842,10 @@ describe('TakeoffMeasureComponent', () => {
     });
   });
 
-  it('ngAfterViewInit shoud be focus Count input when isFocused is true', fakeAsync(()=>{
+  it('ngAfterViewInit shoud be focus Count input when isFocused is true', fakeAsync(() => {
     const fixture = TestBed.createComponent(TakeoffMeasureComponent);
     const component = fixture.componentInstance;
-    component.isFocused =true;
+    component.isFocused = true;
     component.takeoffForm = new FormGroup({});
     component.countInput = <any>{ instance: { focus() {} } };
     const countFocusSpy = spyOn(component.countInput.instance, 'focus');

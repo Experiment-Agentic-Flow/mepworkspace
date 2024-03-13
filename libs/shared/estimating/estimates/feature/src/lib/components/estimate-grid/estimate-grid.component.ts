@@ -158,8 +158,6 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
 
   private onRowDblClick = (e) => {
     const estimate = e.data as Estimate;
-
-    this.estimatesFacade.selectEstimate(estimate.id);
     this.rowDoubleClickEvent.emit(estimate);
   };
 
@@ -200,7 +198,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
       )
     );
   }
-  
+
   private setToolbarItems() {
     this.toolbarItems = [
       createToolbarItem({

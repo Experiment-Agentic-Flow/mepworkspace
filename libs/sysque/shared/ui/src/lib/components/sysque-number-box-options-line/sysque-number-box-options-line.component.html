@@ -9,7 +9,7 @@
                 [value]="item.value"
                 [showSpinButtons]="showSpinButtons"
                 [format]="item.unit"
-              >
+                (onValueChanged)="onValueChanged($event.value, item.label)">
                 <dxi-button name="spins"></dxi-button>
               </dx-number-box>
             </div>

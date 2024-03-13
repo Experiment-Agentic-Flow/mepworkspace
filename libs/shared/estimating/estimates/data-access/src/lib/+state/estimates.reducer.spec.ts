@@ -39,6 +39,7 @@ describe('Estimates Reducer', () => {
       dueDate: dueDate,
       createdDate: new Date(),
       laborUnits: laborUnits,
+      availableLaborUnits: [],
       priceUpdateAvailable: null,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
@@ -76,11 +77,11 @@ describe('Estimates Reducer', () => {
       );
 
       const oldState = {
-         ...initialState,
-         loadedEstimates: [
-          estimate
-        ]
-      };
+        ...initialState,
+        loadedEstimates: [
+         estimate
+       ]
+     };
 
       delete oldState.allEstimatesInfo;
 
@@ -668,7 +669,7 @@ describe('Estimates Reducer', () => {
     const state = {
       loadedEstimates: [
         { id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour },
-        { id: 'id2', name: 'estimate2', laborUnits: LaborUnits.CHLabour },
+        { id: 'id2', name: 'estimate2', laborUnits: LaborUnits.UKLabour },
       ],
       allEstimatesInfo: [
         { id: 'id1', name: 'estimate1', projectId: 'project-id' },
@@ -676,7 +677,7 @@ describe('Estimates Reducer', () => {
       ],
     };
 
-    const oldEstimates = [{ id: 'id2', name: 'estimate2', laborUnits: LaborUnits.CHLabour }];
+    const oldEstimates = [{ id: 'id2', name: 'estimate2', laborUnits: LaborUnits.UKLabour }];
     const oldEstimatesInfo = [{ id: 'id2', name: 'estimate2', projectId: 'project-id' }];
 
     const result = reducer(<any>state, EstimateActions.deleteEstimateSuccess({ id: 'id1' }));

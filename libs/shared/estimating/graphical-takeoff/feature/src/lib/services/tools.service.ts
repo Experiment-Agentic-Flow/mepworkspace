@@ -4,6 +4,7 @@ import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
+import { combineLatest } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -23,9 +24,11 @@ export class ToolsService implements OnDestroy {
     stateService.enableAreaTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAreaTool) => {
       this.enableAreaTool = enableAreaTool;
     });
-    stateService.enableAddImageTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAddImageTool) => {
-      this.enableAddImageTool = enableAddImageTool;
-    });
+    combineLatest([stateService.enableAddImageTool$, stateService.enableTrimbleConnectProjects$])
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([enableAddImageTool, enableTrimbleConnectProjects]) => {
+        this.enableAddImageTool = enableAddImageTool && enableTrimbleConnectProjects;
+      });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
     });
@@ -67,6 +70,10 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.dimensionAnnotation);
 
     !detached && tools.push(this.toolsProvider.linkedViewAnnotation);
+
+    if (this.enableAddImageTool) {
+      tools.push(this.toolsProvider.addImage);
+    }
 
     return tools;
   }
@@ -185,9 +192,6 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.renameCurrentDrawing);
     tools.push(this.toolsProvider.manualRenameCurrentDrawing);
     tools.push(this.toolsProvider.measurementSummary);
-    if(this.enableAddImageTool){
-      tools.push(this.toolsProvider.addImage);
-    }
     tools.push(this.toolsProvider.downloadActiveDrawing);
 
     return tools;

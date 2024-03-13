@@ -21,10 +21,14 @@ describe('LibraryTakeoffReducer', () => {
   });
 
   describe('contentSelected', () => {
-    [LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent].forEach((testCaseAction) => {
+    [
+      LibraryTakeoffAction.contentSelected, 
+      LibraryTakeoffAction.takeoffLibraryContent, 
+      LibraryTakeoffAction.takeoffRecommendedLibraryContent
+    ].forEach((testCaseAction) => {
       it('should set the catalog the content originates from', () => {
         const contentCatalog = 'catalog';
-        const result = libraryTakeoffReducer(state, testCaseAction({ catalog: contentCatalog, itemId: '' }));
+        const result = libraryTakeoffReducer(state, testCaseAction({ catalog: contentCatalog, itemId: '', annotationGroup: {} as any}));
 
         expect(result.contentCatalog).toEqual(contentCatalog);
       });
@@ -75,6 +79,16 @@ describe('LibraryTakeoffReducer', () => {
       );
 
       expect(result.itemSize).toEqual('1x1');
+    });
+
+    it('should set the installation type', () => {
+      const installationType = 'type';
+      const result = libraryTakeoffReducer(
+        state,
+        LibraryTakeoffAction.contentDetailsLoaded({ content: { installationType: installationType } } as any)
+      );
+
+      expect(result.installationType).toEqual(installationType);
     });
   });
 

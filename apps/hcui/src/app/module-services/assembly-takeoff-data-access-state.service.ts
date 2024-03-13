@@ -7,14 +7,11 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 @Injectable({ providedIn: 'root' })
 export class AssemblyTakeoffDataAccessStateService extends AssemblyTakeoffDataAccessStateServiceInterface {
   assembliesContentProviders$: Observable<ContentProvider[]>;
-  favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   libraryContentProviders$: Observable<ContentProvider[]>;
-  allContentProviders$: Observable<ContentProvider[]>;
 
   constructor(private contentProviderFactory: ContentProviderFactory) {
     super();
     this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
-    this.favoriteItemsContentProviders$ = this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$;
     this.libraryContentProviders$ = this.contentProviderFactory.libraryContentProviders$;
   }
 }

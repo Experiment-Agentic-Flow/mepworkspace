@@ -57,6 +57,9 @@ export class ProjectSummaryComponent implements OnInit {
     else if (component.Discriminator === "Load"){
       this.router.navigate(['/load/' + this.projectId + '/' + component.Id]);
     }
+    else if (component.Discriminator === "DistributionBoard"){
+      this.router.navigate(['/db/' + this.projectId + '/' + component.Id]);
+    }
   }
 
   refresh(): void{
