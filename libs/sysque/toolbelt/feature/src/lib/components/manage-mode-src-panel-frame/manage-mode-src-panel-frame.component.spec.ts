@@ -177,6 +177,7 @@ describe('ManageModePanelFrameComponent', () => {
       { label: GlobalConstants.AddCategory, disabled: false }, 
       { label: GlobalConstants.RemoveCategory, disabled: true }, 
       { label: GlobalConstants.RenameCategory, disabled: true }, 
+      { divider : true, disabled: true },
       { label: GlobalConstants.CopyCategoryToSystem, disabled: true }
     ];
     const menuItems = [
