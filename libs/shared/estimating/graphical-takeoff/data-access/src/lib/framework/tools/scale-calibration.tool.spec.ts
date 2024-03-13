@@ -187,6 +187,20 @@ describe('CalibrateScaleTool', () => {
       expect(line.setCoords).toHaveBeenCalled();
       expect(canvas.requestRenderAll).toHaveBeenCalled();
     });
+
+    it('should do nothing if run did not started', () => {
+      (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
+      (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
+
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+
+      tool.cleanupCalibration();
+
+      expect(() => {
+        tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      }).not.toThrow();
+    });
   });
 
   describe('onObjectModified', () => {
