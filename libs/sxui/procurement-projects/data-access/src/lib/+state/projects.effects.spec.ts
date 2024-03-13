@@ -32,8 +32,7 @@ import {
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
-import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
-import { ProcurementProjectsService } from "@hcworkspace/sxui/procurement-projects/data-access";
+import { ContentProcurementSignalrReceiverService, ProcurementProjectsService } from "@hcworkspace/sxui/procurement-projects/data-access";
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -215,7 +214,7 @@ describe('ProjectsEffects', () => {
         { provide: JobContentsConfig, useValue: {}},
         { provide: DistributorIntegrationService, useFactory: () => MockService(DistributorIntegrationService) },
         { provide: ContractorIntegrationService, useFactory: () => MockService(ContractorIntegrationService) },
-        { provide: CreateBomSignalRReceiverService, useFactory: () => MockService(CreateBomSignalRReceiverService)},
+        { provide: ContentProcurementSignalrReceiverService, useFactory: () => MockService(ContentProcurementSignalrReceiverService)},
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacadeStub },
         {
@@ -380,7 +379,7 @@ describe('ProjectsEffects', () => {
   describe('Create Bom Definition', () => {
     it('should set cost code in metadata when present in request', () => {
       const bomService = TestBed.inject(BomService);
-      const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
+      const signalRService = TestBed.inject(ContentProcurementSignalrReceiverService);
       mockMetaDataResonse.costCode = 'Cost Code';
 
       bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(of(mockUploadResponse));
@@ -413,7 +412,7 @@ describe('ProjectsEffects', () => {
 
     it('should GET the file upload url, POST the bom definition, and PATCH the file upload', () => {
       const bomService = TestBed.inject(BomService);
-      const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
+      const signalRService = TestBed.inject(ContentProcurementSignalrReceiverService);
 
       bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(of(mockUploadResponse));
       signalRService.createBomRequest = new BehaviorSubject<string>('');
@@ -446,7 +445,7 @@ describe('ProjectsEffects', () => {
 
     it('should fail on the uploadBomFile operation', () => {
       const bomService = TestBed.inject(BomService);
-      const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
+      const signalRService = TestBed.inject(ContentProcurementSignalrReceiverService);
 
       const httpErrorResponse = new HttpErrorResponse({
         error: 'Simulated error',
@@ -485,7 +484,7 @@ describe('ProjectsEffects', () => {
 
     it('should GET the file upload url, then fail', () => {
       const bomService = TestBed.inject(BomService);
-      const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
+      const signalRService = TestBed.inject(ContentProcurementSignalrReceiverService);
 
       const httpErrorResponse = new HttpErrorResponse({
         error: 'Simulated error',
@@ -524,7 +523,7 @@ describe('ProjectsEffects', () => {
 
     it('should retry to GET bomFileUploadData when first attempt failed', fakeAsync(() => {
       const bomService = TestBed.inject(BomService);
-      const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
+      const signalRService = TestBed.inject(ContentProcurementSignalrReceiverService);
 
       bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(throwError(new TimeoutError()));
       signalRService.createBomRequest = new BehaviorSubject<string>('');

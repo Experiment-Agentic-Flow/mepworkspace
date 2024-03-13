@@ -8,8 +8,8 @@ export * from './lib/sxui-procurement-projects-data-access.module';
 export * from './lib/services/bom.service';
 export * from './lib/services/procurement-projects.service'
 export * from './lib/services/procurement-projects.service';
-export * from './lib/services/create-bom-signalr.service';
-export * from './lib/services/create-bom-signalr-receiver.service';
+export * from './lib/services/content-procurement-signalr.service';
+export * from './lib/services/content-procurement-signalr-receiver.service';
 export * from './lib/config/job-contents.config'
 export * from './lib/services/contractor-integration.service';
 
