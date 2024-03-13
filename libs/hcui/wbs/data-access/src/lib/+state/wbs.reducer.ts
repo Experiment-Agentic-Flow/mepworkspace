@@ -15,13 +15,14 @@ export interface WbsState {
   deletedNodes: WbsNode[];
   nodesLoaded: boolean;
   selectedNodesExtended: WbsNodeExtended[];
+  tagsForCategory: WbsNode[];
 
   //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
   additionalTreesToCreate: { treeId: string; treeName: string }[];
   isWbsUpdateInProgress: boolean;
   defaultNodeCopies: WbsNode[]; //this list contains both deleted and active default node copies
-  selectedCategory: { id: string; name: string; treeName: string; };
+  selectedCategory: { id: string; name: string; treeName: string; forestId: string };
 }
 
 export interface WbsPartialState {
@@ -36,6 +37,7 @@ export const initialState: WbsState = {
   deletedNodes: [],
   nodesLoaded: false,
   selectedNodesExtended: [],
+  tagsForCategory: [],
   lastCreatedNode: null,
   additionalTreesToCreate: [],
   isWbsUpdateInProgress: false,
@@ -66,10 +68,7 @@ export const reducer = createReducer(
     activeNodes: [],
     deletedNodes: [],
   })),
-  on(WbsActions.setSelectedNodesExtended, (state, action) => ({
-    ...state,
-    selectedNodesExtended: cloneDeep(action.wbsNodesExtended),
-  })),
+
   on(WbsActions.loadNodesSuccess, (state, action) => {
     //activeNodes contains only customer nodes and default nodes that have not been copied and marked as deleted
     const activeNodes = action.payload.filter(
@@ -90,6 +89,24 @@ export const reducer = createReducer(
       defaultNodeCopies: defaultNodeCopies,
     };
   }),
+
+  on(WbsActions.loadTagsForCategory, (state, action) => ({
+    ...state,
+    tagsForCategory: []
+  })),
+
+  on(WbsActions.loadTagsForCategorySuccess, (state, action) => {
+    return {
+      ...state,
+      tagsForCategory: action.tags
+    };
+  }),
+
+  on(WbsActions.setSelectedNodesExtended, (state, action) => ({
+    ...state,
+    selectedNodesExtended: cloneDeep(action.wbsNodesExtended),
+  })),
+
   on(WbsActions.createNode, (state) => ({
     ...state,
     lastCreatedNode: null,

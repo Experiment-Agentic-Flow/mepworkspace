@@ -21,6 +21,7 @@ export class WbsFacade {
   isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
+  tagsForCategory$ = this.store.select(wbsQuery.getTagsForCategory);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
   selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
@@ -59,6 +60,10 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.loadNodes({ treesInformation: treesInformation }));
   }
 
+  loadTagsForCategory(categoryInfo: { forestId: string; treeId: string; deletedTags: boolean }) {
+    return this.store.dispatch(WbsActions.loadTagsForCategory({ categoryInfo: categoryInfo }));
+  }
+
   createNode(wbsNode: WbsNode) {
     this.store.dispatch(WbsActions.createNode({ node: wbsNode }));
   }
@@ -67,7 +72,7 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: wbsNodesExtended }));
   }
 
-  setSelectedCategory(selectedCategory: { id: string; name: string; treeName: string; }) {
+  setSelectedCategory(selectedCategory: { id: string; name: string; treeName: string; forestId: string }) {
     this.store.dispatch(WbsActions.categorySelected({ category: selectedCategory }));
   }
 }
