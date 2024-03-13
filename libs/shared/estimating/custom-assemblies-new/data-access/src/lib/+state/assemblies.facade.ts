@@ -92,6 +92,10 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
   }
 
+  searchForItems(assemblyItems: AssemblyItemUi[]) {
+    this.store.dispatch(AssembliesActions.searchForItems({ assemblyItems }));
+  }
+
   addAssemblyItem(assemblyItem: AssemblyItemUi) {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem }));
   }
@@ -106,10 +110,6 @@ export class AssembliesFacade {
 
   updateAssemblyItem(id: string, quantity: number) {
     this.store.dispatch(AssembliesActions.updateAssemblyItem({ id, quantity }));
-  }
-
-  searchForItems(assemblyItems: AssemblyItemUi[]) {
-    this.store.dispatch(AssembliesActions.searchForItems({ assemblyItems }));
   }
 
   moveAssembly(assemblyId: string, moveRequest: ReplaceAssemblyRequest) {

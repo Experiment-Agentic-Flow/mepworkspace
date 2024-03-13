@@ -286,6 +286,80 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
   });
 
+  it('addAssemblyItem should dispatch addAssemblyItem action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const assemblyItem: AssemblyItemUi = 
+      { 
+        id: '1', 
+        itemDescription: 'Item 1',
+        sourceId: 'sourceId1',
+        source: 'source1',
+        calculationBase: CalculationBaseType.Count,
+        quantity: 1,
+        frequency: 2,
+        size: 'small',
+        price: 10,
+        labor: 5,
+        priceUnit: 2,
+        laborUnit: 1,
+        hasMateria3DImage: true
+      };
+
+    subject.addAssemblyItem(assemblyItem);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({assemblyItem: assemblyItem}));
+  });
+
+  it('searchForItems should dispatch searchForItems action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const assemblyItems: AssemblyItemUi[] =[ 
+      { 
+        id: '1', 
+        itemDescription: 'Item 1',
+        sourceId: 'sourceId1',
+        source: 'source1',
+        calculationBase: CalculationBaseType.Count,
+        quantity: 1,
+        frequency: 2,
+        size: 'small',
+        price: 10,
+        labor: 5,
+        priceUnit: 2,
+        laborUnit: 1,
+        hasMateria3DImage: true
+      }
+    ];
+
+    subject.searchForItems(assemblyItems);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.searchForItems({assemblyItems: assemblyItems}));
+  });
+
+  it('updateAssemblyItems should dispatch updateAssemblyItems action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const assemblyItems: AssemblyItemUi[] =[ 
+      { 
+        id: '1', 
+        itemDescription: 'Item 1',
+        sourceId: 'sourceId1',
+        source: 'source1',
+        calculationBase: CalculationBaseType.Count,
+        quantity: 1,
+        frequency: 2,
+        size: 'small',
+        price: 10,
+        labor: 5,
+        priceUnit: 2,
+        laborUnit: 1,
+        hasMateria3DImage: true
+      }
+    ];
+
+    subject.updateAssemblyItems(assemblyItems);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItems({assemblyItems: assemblyItems}));
+  });
+
   describe('deleteAssemblyItem', () => {
     it('should dispatch an action to delete assembly item', () => {
       const subject = TestBed.inject(AssembliesFacade);

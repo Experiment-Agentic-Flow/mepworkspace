@@ -16,7 +16,8 @@ import {
   ItemsResponse,
   ReplaceAssemblyResponse,
   ItemRequest,
-  MeasureType
+  MeasureType,
+  CreateAssemblyResponse
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -954,10 +955,16 @@ describe('AssembliesEffects', () => {
       created: new Date().toISOString(),
       modified: new Date().toISOString()
     };
+    const createResponse: CreateAssemblyResponse = {
+      assemblyId: '456',
+      created: new Date().toISOString(),
+      modified: new Date().toISOString(),
+    };
     const createdItem = {
       index: 0,
       itemId: '345'
     };
+
     const saveItemsResponse: ItemsResponse = { createdItems: [createdItem] }
     const selectedList = { id: '123', description: 'List' } as ContentList
     const selectedAssembly = { id: '456', description: 'Assembly' } as Assembly;
@@ -1226,6 +1233,118 @@ describe('AssembliesEffects', () => {
         );
         expect(serviceSaveAssemblyItemsSpy).toHaveBeenCalledWith(itemsRequest);
         expect(serviceEditAssemblySpy).toHaveBeenCalledWith(selectedAssembly.id, replaceAssemblyRequest);
+        expect(toastSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it('should dispatch saveAssemblySuccess action when both requests succeed and assembly is new', () => {
+      assembliesFacade.selectedAssembly$ = of(undefined);
+
+      const createAssemblyRequest = {
+        description: 'New Assembly',
+        listId: selectedList.id,
+      };
+
+      const serviceStub = TestBed.inject(AssembliesService);
+      const serviceCreateAssemblySpy = jest.spyOn(serviceStub, 'createAssembly').mockReturnValue(of(createResponse));
+      const serviceSaveAssemblyItemsSpy = jest.spyOn(serviceStub, 'saveAssemblyItems').mockReturnValue(of(saveItemsResponse));
+
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'success');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      const itemRequest: ItemRequest = {
+        itemId: assemblyItemUi.id,
+        operation: 'update',
+        Item: {
+          quantity: 5,
+          sourceId: undefined,
+          source: undefined,
+          calculationBase: undefined,
+          frequency: undefined
+        }
+      }
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, Items: [itemRequest] };
+
+      const editAssemblyResponse = {
+        assemblyId: selectedAssembly.id,
+        description: 'New Assembly',
+        created: new Date(),
+        modified: new Date()
+      };
+
+      const assemblyItemsUi: AssemblyItemUi[] = [assemblyItemUi];
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.saveAssembly({
+          name: 'New Assembly',
+          assemblyItems: assemblyItemsUi,
+        }),
+      });
+
+      const expectedAction = AssembliesActions.saveAssemblySuccess({
+        assembly: {
+          id: editAssemblyResponse.assemblyId,
+          description: editAssemblyResponse.description,
+          created: expect.any(Date),
+          modified: expect.any(Date),
+        },
+        itemsResponse: saveItemsResponse,
+      });
+
+      expect(subject.saveAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.saveAssembly$).toBeObservable(
+          hot('-a', { a: expectedAction })
+        );
+        expect(serviceSaveAssemblyItemsSpy).toHaveBeenCalledWith(itemsRequest);
+        expect(serviceCreateAssemblySpy).toHaveBeenCalledWith(createAssemblyRequest);
+        expect(toastSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it('should dispatch saveAssemblyFailure action when create assembly fails', () => {
+      assembliesFacade.selectedAssembly$ = of(undefined);
+
+      const errorResponse = new HttpErrorResponse({
+        error: '400 error',
+        status: 400,
+        statusText: 'Validation Error',
+      });
+      const serviceErrorResponse = cold('#', null, errorResponse);
+      
+      const serviceStub = TestBed.inject(AssembliesService);
+      const serviceCreateAssemblySpy = jest.spyOn(serviceStub, 'createAssembly').mockReturnValue(serviceErrorResponse);
+
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      const assemblyItemsUi: AssemblyItemUi[] = [assemblyItemUi];
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.saveAssembly({
+          name: 'New Assembly',
+          assemblyItems: assemblyItemsUi,
+        }),
+      });
+
+      const errorMessage = 'Error saving assembly and assembly items';
+      const expectedAction = AssembliesActions.saveAssemblyFailure(
+        { error: new Error(errorMessage) }
+      );
+
+      const createAssemblyRequest = {
+        description: 'New Assembly',
+        listId: selectedList.id,
+      };
+
+      expect(subject.saveAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.saveAssembly$).toBeObservable(
+          hot('-a', { a: expectedAction })
+        );
+        expect(serviceCreateAssemblySpy).toHaveBeenCalledWith(createAssemblyRequest);
         expect(toastSpy).toHaveBeenCalledTimes(1);
       });
     });
