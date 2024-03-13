@@ -34,6 +34,10 @@ export class ComponentCalculationDictionary implements IComponentCalculationDict
   [index: string]: object;
 }
 
+export class NetworkCalculationDictionary implements INetworkCalculationDictionary{
+  [index: string]: NetworkCalculation;
+}
+
 export interface NetworkCalculation {
   ComponentCalculations: IComponentCalculationDictionary;
   Messages: CalculationMessage[]

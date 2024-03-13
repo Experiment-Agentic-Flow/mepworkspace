@@ -23,6 +23,14 @@ export const createProject = createAction('[Create Project] Trigger', props<{nam
 export const createProjectSuccess = createAction('[Create Project] Success', props<{projectId: string}>());
 export const createProjectFailure = createAction('[Create Project] Failure', props<{error: any}>());
 
+export const createConnection = createAction('[Create Connection] Trigger', props<{projectId: string, component1Id: string, component1ConnectorId: string, component2Id: string, component2ConnectorId: string}>());
+export const createConnectionSuccess = createAction('[Create Connection] Success', props<{projectId: string}>());
+export const createConnectionFailure = createAction('[Create Connection] Failure', props<{error: any}>());
+
+export const deleteConnection = createAction('[Delete Connection] Trigger', props<{projectId: string, component1Id: string, component1ConnectorId: string, component2Id: string, component2ConnectorId: string}>());
+export const deleteConnectionSuccess = createAction('[Delete Connection] Success', props<{projectId: string}>());
+export const deleteConnectionFailure = createAction('[Delete Connection] Failure', props<{error: any}>());
+
 export const requestCalculate = createAction('[Request Calculate] Trigger', props<{projectId: string, networkIds: string[]}>());
 export const requestCalculateSuccess = createAction('[Request Calculate] Success', props<{response: string}>());
 export const requestCalculateFailure = createAction('[Request Calculate] Failure', props<{error: any}>());

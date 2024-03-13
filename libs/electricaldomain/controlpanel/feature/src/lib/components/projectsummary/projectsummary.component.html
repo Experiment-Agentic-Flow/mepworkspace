@@ -7,37 +7,12 @@
 <button (click)="refresh()">Refresh</button>
 <button (click)="requestCalculation()">Request Calculation</button>
 <a [routerLink]="['/singlelinediagram',projectId]">Single Line Diagram</a>
-
-<h4>Components</h4>
-<table>
-    <tr>
-        <th>Name</th>
-        <th>Type</th>
-        <th>Id</th>
-        <th></th>
-        <th></th>
-        <th></th>
-    </tr>
-    <tr>
-        <td></td>
-        <td>
             <select #addComponentType>
                 <option selected value="Supply">Supply</option>
                 <option value="Cable">Cable</option>
                 <option value="DistributionBoard">Distribution Board</option>
                 <option value="Load">Load</option>
-            </select>    
-        </td>
-        <td></td>
-        <td></td>
-        <td><button (click)="add(addComponentType.value)">Add</button></td>
-    </tr>
-    <tr *ngFor="let component of components$ | async">
-        <td>{{component.Name}}</td>
-        <td>{{component.Discriminator}}</td>
-        <td>{{component.Id}}</td>
-        <td><button (click)="navigateTo(component)">Edit</button></td>
-        <td><button (click)="delete(component)">Delete</button></td>
-        <td><button (click)="seeCalcs(component)">Calculations</button></td>
-    </tr>
-</table>
+            </select>
+            <button (click)="add(addComponentType.value)">Add</button>
+
+<mep-networksummary *ngFor="let network of networks$ | async" [network]="network" [projectId]="projectId"></mep-networksummary>

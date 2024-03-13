@@ -71,6 +71,34 @@ export class ProjectEffects {
     )
   );
 
+  createConnection$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.createConnection),
+      switchMap((action) => {
+        return this.createEventService.createConnection(action.projectId, action.component1Id, action.component1ConnectorId, action.component2Id, action.component2ConnectorId).pipe(
+          map((response: string) =>
+            ProjectActions.createConnectionSuccess({ projectId: action.projectId })
+          ),
+          catchError((error) => of(ProjectActions.createConnectionFailure({ error })))
+        );
+      })
+    )
+  );
+
+  deleteConnection$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.deleteConnection),
+      switchMap((action) => {
+        return this.createEventService.deleteConnection(action.projectId, action.component1Id, action.component1ConnectorId, action.component2Id, action.component2ConnectorId).pipe(
+          map((response: string) =>
+            ProjectActions.deleteConnectionSuccess({ projectId: action.projectId })
+          ),
+          catchError((error) => of(ProjectActions.deleteConnectionFailure({ error })))
+        );
+      })
+    )
+  );
+
   createProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectActions.createProject),

@@ -109,4 +109,30 @@ export class CreateEventService {
         let url = `${this.env.createEvent_URI}/RequestCalculate`;
         return this.httpClient.post(url, body);
     }
+
+    createConnection(projectId: string, component1Id: string, component1ConnectorId: string, component2Id: string, component2ConnectorId: string): Observable<any> {
+        let body = {
+            projectId: projectId,
+            component1Id: component1Id,
+            component1ConnectorId: component1ConnectorId,
+            component2Id: component2Id,
+            component2ConnectorId: component2ConnectorId
+        };
+
+        let url = `${this.env.createEvent_URI}/ConnectComponents`;
+        return this.httpClient.post(url, body);
+    }
+
+    deleteConnection(projectId: string, component1Id: string, component1ConnectorId: string, component2Id: string, component2ConnectorId: string): Observable<any> {
+        let body = {
+            projectId: projectId,
+            component1Id: component1Id,
+            component1ConnectorId: component1ConnectorId,
+            component2Id: component2Id,
+            component2ConnectorId: component2ConnectorId
+        };
+
+        let url = `${this.env.createEvent_URI}/DisconnectComponents`;
+        return this.httpClient.post(url, body);
+    }
 }
