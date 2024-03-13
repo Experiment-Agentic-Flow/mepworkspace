@@ -3,7 +3,7 @@ import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signal
 import { PROCUREMENT_MANAGER_SIGNALR_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 @Injectable({providedIn: 'root'})
-export class CreateBomSignalrBuilderService {
+export class ContentProcurementSignalrService {
   private readonly keepAliveIntervalInMilliseconds = 1200000;
   private readonly serverTimeoutInMilliseconds = 1200000;
 
@@ -14,7 +14,7 @@ export class CreateBomSignalrBuilderService {
 
   createHubConnection(groupId: string): HubConnection {
     const hubConnection = this.hubConnectionBuilder
-      .withUrl(`${this.procurementManagerSignalRBaseUri}/bomdefinitionsignalrhub?groupId=${groupId}`)
+      .withUrl(`${this.procurementManagerSignalRBaseUri}/contentprocurementsignalrhub?groupId=${groupId}`)
       .configureLogging(LogLevel.Information)
       .build();
     hubConnection.serverTimeoutInMilliseconds = this.serverTimeoutInMilliseconds;

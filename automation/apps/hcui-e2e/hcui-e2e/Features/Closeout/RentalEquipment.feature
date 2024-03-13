@@ -1,0 +1,44 @@
+Feature: Rental Equipment
+
+	Tests to verify Closeout- Rental Equipment
+
+  Scenario:Add Rental Equipment in Closeout
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator adds a new Rental Equipment
+  Then the footer is updated to show the total price
+  And Final Pricing page shows the Rental Equipment details
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Edit a Rental Equipment item 
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator edits an item within the Rental Equipment page 
+  Then the footer should show the new edited total price
+  And Final Pricing page shows the edited Rental Equipment price
+
+ Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Delete an item from Rental Equipment grid
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator clicks the delete icon for a Rental Equipment item 
+  Then the item should be deleted from grid with footer price updated
+  And deleted item price should not be shown in the Final Pricing page 
+
+   Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Final Pricing returns back to Rental Equipment page
+ Given the estimator for <regionIndustry> has logged in
+ When the estimator navigates to Final Pricing page 
+ And the estimator clicks view text within the Rental Equipment section
+ Then navigate back to the Rental Equipment page 
+
+  Examples:
+  | regionIndustry |
+  | USElec         |
+
