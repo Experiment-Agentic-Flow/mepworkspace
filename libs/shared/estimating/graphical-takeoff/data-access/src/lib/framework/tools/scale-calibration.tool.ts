@@ -115,6 +115,7 @@ export class ScaleCalibrationTool extends AnnotationTool {
     this.line = null;
     this.circle = null;
     this.circle2 = null;
+    this.runStarted = false;
     ActiveCanvas.calibratingScale = false;
 
     super.resetToolState();
