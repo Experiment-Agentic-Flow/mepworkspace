@@ -4,8 +4,10 @@ import { NetworkSummaryComponent } from './networksummary.component';
 import { StoreModule } from '@ngrx/store';
 import { RouterModule } from '@angular/router';
 import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
+import { NetworkSummary } from '../projectsummary/projectsummary.component';
+import { By } from '@angular/platform-browser';
 
-describe('ProjectSummaryComponent', () => {
+describe('NetworkSummaryComponent', () => {
   let component: NetworkSummaryComponent;
   let fixture: ComponentFixture<NetworkSummaryComponent>;
 
@@ -16,8 +18,16 @@ describe('ProjectSummaryComponent', () => {
       providers: [ProjectFacade]
     }).compileComponents();
 
+  });
+
+  beforeEach(() => {
     fixture = TestBed.createComponent(NetworkSummaryComponent);
     component = fixture.componentInstance;
+    const expectedNetwork = new NetworkSummary();
+    expectedNetwork.Components = [];
+    expectedNetwork.Connections = [];
+    component.network = expectedNetwork;
+
     fixture.detectChanges();
   });
 
