@@ -8,6 +8,7 @@ import { supplyConfig } from './module-configs/supply-data-access.config';
 import { projectConfig } from './module-configs/controlpanel-data-access.config';
 import { cableConfig } from './module-configs/cable-data-access.config';
 import { loadConfig } from './module-configs/load-data-access.config';
+import { singlelinediagramConfig } from './module-configs/singlelinediagram-data-access.config';
 import { dbConfig } from './module-configs/db-data-access.config';
 import {
   ElectricaldomainSupplyDataAccessModule,
@@ -26,6 +27,7 @@ import { ElectricaldomainCableDataAccessModule } from '@hcworkspace/electricaldo
 import { ElectricaldomainLoadDataAccessModule } from '@hcworkspace/electricaldomain/load/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ElectricaldomainSinglelinediagramDataAccessModule } from '../../../../libs/electricaldomain/singlelinediagram/data-access/src/lib/electricaldomain-singlelinediagram-data-access.module';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
@@ -42,6 +44,7 @@ import { ElectricaldomainDistributionBoardDataAccessModule } from '@hcworkspace/
      ElectricaldomainControlpanelDataAccessModule.forRoot(projectConfig),
      ElectricaldomainCableDataAccessModule.forRoot(cableConfig),
      ElectricaldomainLoadDataAccessModule.forRoot(loadConfig),
+     ElectricaldomainSinglelinediagramDataAccessModule.forRoot(singlelinediagramConfig),
      ElectricaldomainDistributionBoardDataAccessModule.forRoot(dbConfig),
      StoreModule.forRoot(reducers, {
        metaReducers,

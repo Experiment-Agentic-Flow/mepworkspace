@@ -334,7 +334,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     estimatesFacade = MockService(EstimatesFacade, {
       selectedSubJob$: EMPTY,
-      isEstimateLinkedToProject$: EMPTY,
     });
 
     toastService = MockService(MepToastService);
@@ -417,7 +416,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(RenameDrawingComponent),
         MockComponent(SymbolPointCreateComponent),
         MockComponent(AddImageComponent),
-        MockComponent(AddImageWithoutConnectComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -2149,8 +2147,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
       });
 
-      it('should set isOpenFilesBrowser = true when the command is addImage and the estimate is linked to a project', () => {
-        estimatesFacade.isEstimateLinkedToProject$ = of(true);
+      it('should set isOpenAddImage = true when the command is addImage', () => {
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.addImage,
@@ -2159,21 +2156,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         createComponent();
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(component.isOpenFilesBrowser).toBe(true);
-        expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).not.toHaveBeenCalled();
-      });
-
-      it('should call toggleAddImageWithoutConnectPop with true when the command is addImage and the estimate is not linked to a project', () => {
-        estimatesFacade.isEstimateLinkedToProject$ = of(false);
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.addImage,
-        };
-
-        createComponent();
-        component.onToolSelected(dummyCanvasCommand);
-
-        expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).toHaveBeenCalledWith(true);
+        expect(component.isOpenAddImage).toBe(true);
       });
     });
 
@@ -3913,16 +3896,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onCloseAddImageNoProjectPopup', () => {
-    it('should toggleAddImageNoProjectPopup with false', () => {
-      createComponent();
-
-      component.onCloseAddImageNoProjectPopup();
-
-      expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).toHaveBeenCalledWith(false);
-    });
-  });
-
   describe('closeFilterAndViewsPanel', () => {
     it(`should set isFilterAndViewsPanelOpen to false and
     deselect both the view and filters icon on the drawing toolbar`, () => {
@@ -4047,7 +4020,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(component.isMultiPageRunDrawingChanged).toBeFalsy();
     });
-    
+
     describe('drawing changed', () => {
       it('should call closeFilterAndViewsPanel for physical drawings if filter and views panel is open', () => {
         createComponent();

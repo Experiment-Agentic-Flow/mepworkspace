@@ -146,6 +146,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.resetOnTakeoffFinished();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
+    this.onTakeOffToolbarAuditTrail();
 
     this.stateService.userId$
       .pipe(
@@ -207,7 +208,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         return isAssembliesTakeoffEnabled && featureSaveEditedAssembly;
       })
     );
-    this.showRecommendedTakeoff$ = this.stateService.featureRecommendedTakeoff$;
+
+    this.showRecommendedTakeoff$ = combineLatest([
+      this.stateService.selectedEstimate$,
+      this.stateService.featureRecommendedTakeoff$,
+    ]).pipe(
+      filter(([selectedEstimate, _]) => Boolean(selectedEstimate)),
+      map(([selectedEstimate, featureRecommendedTakeoff]) => {
+        return selectedEstimate.industry === DiscriminatorIndustry.Electrical && featureRecommendedTakeoff;
+      })
+    );
 
     this.stateService.featureSaveEditedAssembly$
       .pipe(take(1))
@@ -397,12 +407,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
-    combineLatest([this.stateService.currentAnnotationLinkedQty$,this.coreTakeoffFacade.isInLinkingMode$]).pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([qty,inLinkingMode]) => {
+    combineLatest([this.stateService.currentAnnotationLinkedQty$, this.coreTakeoffFacade.isInLinkingMode$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([qty, inLinkingMode]) => {
         if (!inLinkingMode) {
           this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
         }
-    });
+      });
   }
 
   private handleDrawingChanged() {
@@ -413,16 +424,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$)
       )
       .subscribe(([selectedDrawing, isTakeoffPanelOpen]) => {
-        if (isTakeoffPanelOpen) {
-          this.takeoffPanelFacade.takeoffPanelCancelled();
-        }
-
         this.activeDrawing = selectedDrawing;
+
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
 
-        if (this.activeBottomPanel !== TakeoffBottomPanelType.AuditTrail) {
-          this.onTakeOffToolbarAuditTrail();
-          this.activeToolbarItem = ToolbarOptions.AuditTrail;
+        if (isTakeoffPanelOpen) {
+          this.takeoffPanelFacade.takeoffPanelCancelled();
         }
 
         if (this.isScaleSet || !selectedDrawing.isDigitalDrawing) {
@@ -629,7 +636,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   openAndEnableBottomPanel() {
-    if (!this.isScaleSet && this.activeDrawing.isDigitalDrawing) {        
+    if (!this.isScaleSet && this.activeDrawing.isDigitalDrawing) {
       return;
     }
 

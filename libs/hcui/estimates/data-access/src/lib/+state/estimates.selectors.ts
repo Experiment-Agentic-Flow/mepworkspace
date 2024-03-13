@@ -26,6 +26,8 @@ const getDuplicateEstimateInformation = createSelector(getEstimatesState, (state
 
 const getManagedEstimate = createSelector(getEstimatesState, (state) => state.managedEstimate);
 
+const getManagedEstimatePageFrom = createSelector(getEstimatesState, (state) => state.managedEstimatePageFrom);
+
 export const hcuiEstimatesQuery = {
   getEstimatesForProjectStatus,
   getHasEstimatesWithoutAProject,
@@ -33,5 +35,6 @@ export const hcuiEstimatesQuery = {
   getPendingEstimate,
   getPendingEstimateMode,
   getDuplicateEstimateInformation,
-  getManagedEstimate
+  getManagedEstimate,
+  getManagedEstimatePageFrom
 };
