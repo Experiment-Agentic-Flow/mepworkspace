@@ -62,7 +62,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.categoryMenuItems = [
       { label: GlobalConstants.AddCategory, disabled: false }, 
       { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
-      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' }, 
+      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' },
+      { divider : true, disabled: true }, 
       { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' }
     ];
   }
@@ -78,7 +79,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.categoryMenuItems = [
       { label: GlobalConstants.AddCategory, disabled: false }, 
       { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
-      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' }, 
+      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' },
+      { divider : true, disabled: true }, 
       { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' }
     ];
     this.clearFittingsAndCategories();
