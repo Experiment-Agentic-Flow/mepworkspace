@@ -25,7 +25,7 @@ import { Router } from '@angular/router';
 })
 export class CompanyWbsComponent {
   gridOptions: MEPGridOptions;
-  wbsList: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[];
+  wbsList: { id: string; name: string; treeName: string; forestId:string; industry: DiscriminatorIndustry }[];
 
   constructor(
     private wbsCategoryGridConfig: WbsCategoryGridConfig,
@@ -52,6 +52,7 @@ export class CompanyWbsComponent {
         id: wbs.id,
         name: this.translocoService.translate('workBreakdownStructure.treeNames.' + wbs.treeName),
         treeName: wbs.treeName,
+        forestId: wbs.forestId,
         industry: wbs.industry
       })));
 
@@ -75,7 +76,7 @@ export class CompanyWbsComponent {
     });
   }
 
-  openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; }) {
+  openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; forestId: string }) {
     this.wbsFacade.setSelectedCategory(wbsCategory);
     this.router.navigate(['/mycontent/companywbs/', wbsCategory.name]);
   }
