@@ -12,6 +12,7 @@ import {
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DiscoveryNAMechanicalContentProvider } from './discovery-na-mechanical-content-provider';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Discovery NA Mechanical Content Provider', () => {
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
@@ -52,6 +53,7 @@ describe('Discovery NA Mechanical Content Provider', () => {
     const subject = TestBed.inject(DiscoveryNAMechanicalContentProvider);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);
+    expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.MechanicalNA, LaborUnits.TrimbleLabor);
   });
 
   it('should be called with TopazComponentProvider.MechanicalNA search configuration', () => {
@@ -59,7 +61,7 @@ describe('Discovery NA Mechanical Content Provider', () => {
 
     TestBed.inject(DiscoveryNAMechanicalContentProvider);
 
-    expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.MechanicalNA);
+    expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.MechanicalNA, LaborUnits.TrimbleLabor);
   });
 
   describe('Content Details', () => {
@@ -105,6 +107,7 @@ describe('Discovery NA Mechanical Content Provider', () => {
           size: 'size-1',
           unitPrice: 1000,
         });
+        expect(discoveryItemMapper.mapToDiscoveryItem).toHaveBeenCalledWith(expect.any(Object), LaborUnits.TrimbleLabor);
       });
     });
   });

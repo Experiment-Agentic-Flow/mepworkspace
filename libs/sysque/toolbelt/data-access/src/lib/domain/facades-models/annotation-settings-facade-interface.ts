@@ -3,7 +3,7 @@
  */
 
 import { InjectionToken } from "@angular/core";
-import { Annotation, AnnotationSettings, DisplayUnit } from "libs/sysque/toolbelt/feature/src/lib/models/annotation-settings";
+import { Annotation, AnnotationSettings, AnnotationSettingsTabType, CurrentSelectionResult, DisplayUnit, TagsState } from "libs/sysque/toolbelt/feature/src/lib/models/annotation-settings";
 import { Observable } from "rxjs";
 
 export interface IAnnotationSettingsFacade {
@@ -12,11 +12,15 @@ export interface IAnnotationSettingsFacade {
     getDisplayUnits(): void;
     getDisplayUnitsFromStore(): Observable<DisplayUnit>;
     getTagLocationPath(): Observable<string>;
+    isCurrentSelectionValid(): Observable<CurrentSelectionResult>;
+    getCurrentSelectionResult(): Observable<CurrentSelectionResult>;
+    applyData(selectedTab: AnnotationSettingsTabType): void;
 
     updateStorage(key: string, value: any): void;
     getConduitSettingsDataFromXml(): Annotation[];
     getCableTrayDataFromXml(): Annotation[];
     getActivePropertyByTagName(name: string, items: Annotation[]): boolean;
+    getTagsStateFromStorageByTabName(tabName: string): TagsState
     setDefaultSelectionToStorageByTabNameAndAnnotationName(currentXmlAnnotation: Annotation, tabName: string, annotationName: string, selectionName: string): void;
     getTagDataFromXmlByTabNameAndAnnotationName(tabName: string, tagName: string): Annotation;
     getTagDataFromLocalStorageByTagName(tagName: string): Annotation;
@@ -31,6 +35,8 @@ export interface IAnnotationSettingsFacade {
     setIgnoreStraightsValueToStorage(dataObjName: string, value: number): void;
     setTagPathValueToStorage(dataObjName: string, value: string): void;
     setFittingTagPathValueToStorage(dataObjName: string, value: string): void;
+
+    loadImageByTabAndState(tabName: string, tagState: TagsState, data: Annotation[] ): void;
 }
 
 export const ANNOTATION_SETTINGS_FACADE_TOKEN = new InjectionToken<IAnnotationSettingsFacade>('ANNOTATION_SETTINGS_FACADE_TOKEN');

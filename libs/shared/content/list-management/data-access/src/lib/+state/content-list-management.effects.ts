@@ -1,30 +1,28 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ContentListManagementActions from './content-list-management.actions';
 import * as ContentListSelectors from './content-list-management.selectors';
-import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { Observable, forkJoin, of, race, throwError } from 'rxjs';
 import { ContentListManagementService } from '../services/content-list-management.service';
 import { Store } from '@ngrx/store';
 import { ErrorMessage, UpdateListResponse } from '@hcworkspace/shared/content/list-management/model';
-import { CONTENT_LIST_ITEM_RESOLVER, ContentListItemResolver } from '@hcworkspace/shared/content/list-management/model';
-import { contentListManagementQuery } from './content-list-management.selectors';
-import { ScopeService } from '../services/scope.service';
-
+import { ContentListQuery } from './content-list-management.selectors';
+import { ListItemResolverProvider } from '../..';
+// HON-25727: Split into dedicated list / list items effects
 @Injectable()
 export class ContentListManagementEffects {
   constructor(
     private readonly actions$: Actions,
     private store: Store,
     private contentListManagementService: ContentListManagementService,
-    private scopeService: ScopeService,
-    @Inject(CONTENT_LIST_ITEM_RESOLVER) private itemResolvers: ContentListItemResolver[]
+    private itemResolverProvider: ListItemResolverProvider
   ) {}
 
   addItemToList$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.itemResolveSuccess),
-      withLatestFrom(this.store.select(contentListManagementQuery.getSelectedList)),
+      withLatestFrom(this.store.select(ContentListQuery.getSelectedList)),
       concatMap(([action, selectedList]) => {
         return this.contentListManagementService.addItemToList(selectedList.id, action.item).pipe(
           map((item) => {
@@ -42,13 +40,7 @@ export class ContentListManagementEffects {
     this.actions$.pipe(
       ofType(ContentListManagementActions.itemSelectedToAdd),
       switchMap((action) => {
-        const resolver = this.itemResolvers.find((p) => p.scope === this.scopeService.scope);
-        if (!resolver) {
-          throwError(
-            `Item resolver for current scope '${this.scopeService.scope}' was not found. A resolver must be registered using the token: CONTENT_LIST_ITEM_RESOLVER`
-          );
-        }
-        return resolver.resolveItem(action.itemProvider, action.itemId);
+        return this.itemResolverProvider.getCurrentResolver().resolveSearchItem(action.itemProvider, action.itemId);
       }),
       map((item) => {
         return !item
@@ -80,9 +72,7 @@ export class ContentListManagementEffects {
   loadLists$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.loadLists),
-      withLatestFrom(
-        this.store.select(ContentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory)
-      ),
+      withLatestFrom(this.store.select(ContentListSelectors.ContentListQuery.getContentListTreeStatesByCategory)),
       switchMap(([action, contentListTreeStatesByCategory]) => {
         const loadListsCalls: Observable<any>[] = [];
         loadListsCalls.push(this.contentListManagementService.loadLists(action.categories));
@@ -115,7 +105,7 @@ export class ContentListManagementEffects {
   listExpanded$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.listExpanded),
-      withLatestFrom(this.store.select(ContentListSelectors.contentListManagementQuery.getCategories)),
+      withLatestFrom(this.store.select(ContentListSelectors.ContentListQuery.getCategories)),
       switchMap(([action, categories]) =>
         race(
           this.existingCategoryEffectsCancelled$,
@@ -146,7 +136,10 @@ export class ContentListManagementEffects {
                 list: list,
               });
             }),
-            catchError(() => {
+            catchError((error) => {
+              if (error.status === 409) {
+                return of(ContentListManagementActions.listAddedDuplicateNameFailure());
+              }
               return of(ContentListManagementActions.listAddedFailure());
             })
           )
@@ -210,7 +203,11 @@ export class ContentListManagementEffects {
                 newDescription: action.newDescription,
               });
             }),
-            catchError(() => {
+            catchError((serviceError) => {
+              const errorResponse = serviceError.error as UpdateListResponse;
+              if (errorResponse?.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
+                return of(ContentListManagementActions.listRenamedDuplicateNameFailure());
+              }
               return of(ContentListManagementActions.listRenamedFailure());
             })
           )
@@ -222,7 +219,7 @@ export class ContentListManagementEffects {
   listsReloaded$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.listDeletedSuccess, ContentListManagementActions.listMovedSuccess),
-      withLatestFrom(this.store.select(ContentListSelectors.contentListManagementQuery.getCategories)),
+      withLatestFrom(this.store.select(ContentListSelectors.ContentListQuery.getCategories)),
       switchMap(([_, categories]) =>
         race(
           this.existingCategoryEffectsCancelled$,

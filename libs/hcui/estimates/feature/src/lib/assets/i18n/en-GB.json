@@ -15,6 +15,7 @@
     "systems": "Systems",
     "closeoutInfo": "Tender information",
     "laborUnits": "Labour Units",
+    "disabledLaborUnitsTooltip": "Labour Units for an estimate cannot currently be changed",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labour units due to expired MCAA token. Click",
@@ -110,5 +111,5 @@
   "requiredProject": "Project is required",
   "createNewProject": "Create New Project",
   "allEstimates": "All Estimates",
-  "projectWithoutAccess":"Project without access"
+  "notInvitedToProject":"Not Invited to Project"
 }

@@ -249,7 +249,7 @@ describe('ContentListManagement Reducer', () => {
   });
 
   describe('listDeletedSuccess', () => {
-    it('should set selectedList to undefined if selectedList is deleted', () => {
+    it('should clear the selectedList when the selectedList is deleted', () => {
       const lists = [
         {
           id: '1',
@@ -533,11 +533,35 @@ describe('ContentListManagement Reducer', () => {
     });
   });
 
+  describe('listRenamedDuplicateNameFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, ContentListManagementActions.listRenamedDuplicateNameFailure());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
   describe('listAddedFailure', () => {
     it('should set isSpinnerVisible to false', () => {
       const state = Object.freeze({ ...initialState });
 
       const newState = reducer(state, ContentListManagementActions.listAddedFailure());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('listAddedDuplicateNameFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = reducer(state, ContentListManagementActions.listAddedDuplicateNameFailure());
       expect(newState).toEqual({
         ...state,
         isSpinnerVisible: false,

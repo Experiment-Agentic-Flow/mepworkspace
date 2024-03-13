@@ -1,6 +1,7 @@
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -12,10 +13,8 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
-  profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '39ae41e4-03ef-45b0-bf58-367f9f69db1d',
-  distributorFilesURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-file',
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   //extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects', // http://localhost:35663/extendedprojects
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
@@ -27,15 +26,12 @@ export const environment: IEnvironment = {
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',
-  procurementOrderURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/procurementorder',
-  contractorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
-  //procurementOrderURI: 'http://localhost:52104/procurementorder',
   productId: '0e02177b-bae3-4303-979b-75eb23dd91d4',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   region: 'NA',
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:

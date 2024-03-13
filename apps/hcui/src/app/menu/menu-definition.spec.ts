@@ -369,7 +369,7 @@ describe('Service: MenuDefinition', () => {
 
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.companyWBS();
-    expect(data.link).toEqual('/companywbs');
+    expect(data.link).toEqual('/mycontent/companywbs');
     expect(data.icon).toEqual('icon-submenu.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuCompanyWBS');

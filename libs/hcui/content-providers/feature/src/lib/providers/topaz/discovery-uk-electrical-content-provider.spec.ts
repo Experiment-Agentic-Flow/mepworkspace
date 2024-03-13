@@ -10,12 +10,15 @@ import {
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryUKElectricalContentProvider } from './discovery-uk-electrical-content-provider';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { StateService } from '../../application-services/state.service';
 
 describe('Discovery Uk Electrical Content Provider', () => {
+  let laborUnits$: BehaviorSubject<LaborUnits>;
   beforeEach(() => {
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
@@ -23,6 +26,10 @@ describe('Discovery Uk Electrical Content Provider', () => {
       },
     });
     const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => EMPTY });
+    laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
+    const stateServiceStub = MockService(StateService, {
+      laborUnits$: laborUnits$.asObservable(),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -30,8 +37,8 @@ describe('Discovery Uk Electrical Content Provider', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -45,6 +52,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
           },
           multi: true,
         },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -65,7 +73,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
     const expectedConfig = { provider: 'uk-elec' } as any;
     const configFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.ElectricalUK)
+      .withArgs(TopazComponentProvider.ElectricalUK, LaborUnits.TrimbleLabor)
       .and.returnValue(of(expectedConfig));
 
     const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
@@ -81,13 +89,14 @@ describe('Discovery Uk Electrical Content Provider', () => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
         const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
         spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
-        
+
         const searchService = TestBed.inject(DiscoverySearchService);
         spyOn(searchService, 'getItemDetails')
           .withArgs('id-1')
           .and.returnValue(of(<DiscoveryItemResponse>{}));
+          laborUnits$.next(LaborUnits.NECANormal);
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(<DiscoveryItemResponse>{})
+          .withArgs(<DiscoveryItemResponse>{}, LaborUnits.NECANormal)
           .and.returnValue(<DiscoveryItem>{
             catalogNumber: 'catalog-number-1',
             id: 'id-1',
@@ -107,7 +116,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
-        expect(item).toEqual({
+        expect(item).toEqual(jasmine.objectContaining({
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
           catalogNumber: 'catalog-number-1',
           itemDescription: 'item-description-1',
@@ -121,8 +130,61 @@ describe('Discovery Uk Electrical Content Provider', () => {
           laborQuantity: 100,
           size: 'size-1',
           unitPrice: 1000,
-          itemProps: { componentProp: 'value' }
-        });
+          itemProps: { componentProp: 'value' },
+        }));
+      });
+    });
+  });
+
+  describe('Labor Hours', () => {
+    Object.keys(LaborUnits).forEach((key) => {
+      const laborUnits = LaborUnits[key];
+      it(`should get labor hours according to selected labor unit ${laborUnits}`, () => {
+        const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+        spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
+
+        const searchService = TestBed.inject(DiscoverySearchService);
+        spyOn(searchService, 'getItemDetails')
+          .withArgs('id-1')
+          .and.returnValue(of(<DiscoveryItemResponse>{}));
+        laborUnits$.next(laborUnits);
+        spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
+          .withArgs(<DiscoveryItemResponse>{}, laborUnits)
+          .and.returnValue(<DiscoveryItem>{
+            catalogNumber: 'catalog-number-1',
+            id: 'id-1',
+            itemDescription: 'item-description-1',
+            itemType: 'item-type-1',
+            installationType: 'installation-type-1',
+            measureType: 'Count',
+            laborHours: 10,
+            laborQuantity: 100,
+            manufacturerName: 'manufacturer-name-1',
+            priceQuantity: 100,
+            size: 'size-1',
+            unitPrice: 1000,
+          });
+        const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
+
+        let item: ContentItem;
+        subject.getContentDetails('id-1').subscribe((content) => (item = content));
+
+        expect(item).toEqual(jasmine.objectContaining({
+          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+          catalogNumber: 'catalog-number-1',
+          itemDescription: 'item-description-1',
+          itemId: 'id-1',
+          itemType: 'item-type-1',
+          installationType: 'installation-type-1',
+          laborHours: 10,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: ItemMeasureType.Count,
+          priceQuantity: 100,
+          laborQuantity: 100,
+          size: 'size-1',
+          unitPrice: 1000,
+          itemProps: { componentProp: 'value' },
+        }));
       });
     });
   });

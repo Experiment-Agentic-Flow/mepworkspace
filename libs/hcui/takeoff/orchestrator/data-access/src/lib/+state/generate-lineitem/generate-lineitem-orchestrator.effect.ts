@@ -6,7 +6,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { zip } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
-import { map, switchMap, withLatestFrom, take } from 'rxjs/operators';
+import { map, switchMap, take } from 'rxjs/operators';
 import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../application-services/state.service';
 import { generateLineItem } from '../takeoff-orchestrator.actions';
 import { mapToEstimateLineItem } from '@hcworkspace/hcui/takeoff/orchestrator/util';
@@ -87,10 +87,21 @@ export class GenerateLineItemOrchestratorEffects {
             else if (estimateLineItem.annotationGroupId) {
               const annotationGroupCopy: AnnotationGroup<TakeoffAnnotation> = cloneDeep(annotationGroup);
               annotationGroupCopy.description = estimateLineItem.itemDescription;
-
+              
+              //Sets the estimateLineItemId when it has been linked to annotations during takeoff
+              let inLinkingMode = false;
+              if (!annotationGroupCopy.estimateLineItemId){
+                annotationGroupCopy.estimateLineItemId = estimateLineItem.id;
+                annotationGroupCopy.annotations.forEach(annotation => {
+                  (annotation as TakeoffAnnotation).takeoffId = estimateLineItem.id;
+                });
+                inLinkingMode = true;
+              }
+            
               return TakeoffOrchestratorAction.createLineItemsAnnotations({
                 lineItems: [estimateLineItem],
                 annotationGroup: annotationGroupCopy,
+                inLinkingMode: inLinkingMode
               });
             }
 

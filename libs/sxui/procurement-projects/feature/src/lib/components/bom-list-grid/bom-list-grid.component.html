@@ -8,7 +8,7 @@
       mepSpinnerPosition="centre"
       mepSpinnerSize="large">
     </mep-grid>
-    <footer class="bom-footer" *ngIf="isBomImportLoading" id="bomGridFooter">
+    <footer class="{{defaultConfiguration ? 'bom-footer' : 'bom-footer-custom-height'}}" *ngIf="isBomImportLoading" id="bomGridFooter">
       <div
       [mepSpinner]="isBomImportLoading"
       mepSpinnerSize="small"

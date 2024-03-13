@@ -1,14 +1,14 @@
-using liveCount_e2e.TestData.Circle;
+using liveCount_e2e.TestData.AreaAnnotationData;
+using liveCount_e2e.TestData.CircleData;
+using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.Dimension;
-using liveCount_e2e.TestData.LinkedArea;
-using liveCount_e2e.TestData.UnlinkedArea;
-using MEP.automation.graphicalTakeoff.Pages;
-using Xunit;
-using MEP.automation.drawingUpload.Helper;
-using MEP.automation.quantityTakeoff.Configs;
-using System.Collections.Generic;
 using liveCount_e2e.TestData.LinkedLength.MoveLinkedLength;
 using MEP.automation.core.Helpers;
+using MEP.automation.drawingUpload.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.quantityTakeoff.Configs;
+using System.Collections.Generic;
+using Xunit;
 
 namespace liveCount_e2e.Helper
 {
@@ -44,6 +44,17 @@ namespace liveCount_e2e.Helper
 
     #endregion Constructor
 
+    public void AnnotationTypeAssertHelper(CommonAnnotationData commonAnnotationData)
+    {
+      Assert.Equal(commonAnnotationData.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+    }
+
+    public void AreaAssertHelper(AreaAnnotationData areaAnnotationData)
+    {
+      Assert.Equal(areaAnnotationData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(areaAnnotationData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+    }
+
     public void AssertTakeoffQuantitiesAreEqual(Dictionary<Quantity, decimal> expected, Dictionary<Quantity, decimal> actual)
     {
       Assert.Equal(expected.Count, actual.Count);
@@ -69,7 +80,23 @@ namespace liveCount_e2e.Helper
       Assert.Equal(expectedDrawingsNames, _drawingsHelper.ReturnTextActualDrawingNames());
     }
 
-    public void CircleAssertHelper(CircleAreaPerimeter scaleChangeData)
+    public void CanvasAnnotationLinkStateHelper(CommonAnnotationData commonAnnotationData)
+    {
+      Assert.Equal(commonAnnotationData.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+    }
+
+    public void CanvasStylePropertiesAssertHelper(CommonAnnotationData commonAnnotationData)
+    {
+      Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(commonAnnotationData.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
+      Assert.Equal(commonAnnotationData.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
+      Assert.Equal(commonAnnotationData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
+      Assert.Equal(commonAnnotationData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
+      Assert.Equal(commonAnnotationData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
+    }
+
+    public void CircleAssertHelper(CircleData scaleChangeData)
     {
       _waitHelper.PowerNap("large");
       Assert.Equal(scaleChangeData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
@@ -91,69 +118,9 @@ namespace liveCount_e2e.Helper
       Assert.Equal(dimensionData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
     }
 
-    public void LinkedAreaAssertHelper(LinkedAreaData linkedAreaData, string area = null, string movedAnnotationArea = null, string perimeter = null, string movedAnnotationPerimeter = null)
-    {
-      Assert.Equal(linkedAreaData.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(linkedAreaData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(linkedAreaData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(linkedAreaData.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(linkedAreaData.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(linkedAreaData.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(linkedAreaData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(linkedAreaData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(linkedAreaData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-
-      if (!string.IsNullOrWhiteSpace(area))
-      {
-        Assert.Equal(area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      }
-      if (!string.IsNullOrWhiteSpace(movedAnnotationArea))
-      {
-        Assert.Equal(movedAnnotationArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      }
-      if (!string.IsNullOrWhiteSpace(perimeter))
-      {
-        Assert.Equal(perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-      }
-      if (!string.IsNullOrWhiteSpace(movedAnnotationPerimeter))
-      {
-        Assert.Equal(movedAnnotationPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-      }
-    }
-
     public void MovedLinkedLengthAssertHelper(MoveLinkedLengthData moveLinkedLengthData)
     {
       Assert.Equal(moveLinkedLengthData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-    }
-
-    public void UnlinkedAreaAssertHelper(UnlinkedAreaData unlinkedAreaData, string area = null, string movedAnnotationArea = null, string perimeter = null, string movedAnnotationPerimeter = null)
-    {
-      Assert.Equal(unlinkedAreaData.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(unlinkedAreaData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(unlinkedAreaData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(unlinkedAreaData.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(unlinkedAreaData.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(unlinkedAreaData.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(unlinkedAreaData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(unlinkedAreaData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(unlinkedAreaData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-
-      if (!string.IsNullOrWhiteSpace(area))
-      {
-        Assert.Equal(area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      }
-      if (!string.IsNullOrWhiteSpace(movedAnnotationArea))
-      {
-        Assert.Equal(movedAnnotationArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      }
-      if (!string.IsNullOrWhiteSpace(perimeter))
-      {
-        Assert.Equal(perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-      }
-      if (!string.IsNullOrWhiteSpace(movedAnnotationPerimeter))
-      {
-        Assert.Equal(movedAnnotationPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-      }
     }
   }
 }

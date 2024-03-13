@@ -3,7 +3,7 @@
 
     <div class="content-container">
         <div class="tab-container">
-            <sysque-annotation-settings-tab #child></sysque-annotation-settings-tab>
+            <sysque-annotation-settings-tab #child (validationResult)="handleValidationResult($event)"></sysque-annotation-settings-tab>
         </div>
         <div class="bottom-container">
             <div class="alert-container">
@@ -13,7 +13,7 @@
             <dx-button id="discard-button" class="discard-button" text="{{data.discardButtonName}}"
                 (onClick)="discard()" [disabled]="isDiscardButtonDisabled">
             </dx-button>
-            <dx-button id="apply-button" class="apply-button" text="{{data.applyButtonName}}" (onClick)="apply()"
+            <dx-button id="apply-button" class="apply-button" text="{{buttonName}}" (onClick)="apply()"
                 [disabled]="isApplyButtonDisabled">
             </dx-button>
         </div>

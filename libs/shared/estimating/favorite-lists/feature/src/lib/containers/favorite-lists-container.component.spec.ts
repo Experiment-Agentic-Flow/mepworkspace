@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { FavoriteListsContainerComponent } from './favorite-lists-container.component';
+import { By } from '@angular/platform-browser';
+import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
+import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { MockComponent, MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { MockComponent, MockService } from 'ng-mocks';
-import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
-import { By } from '@angular/platform-browser';
 import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-items-grid-column-definition';
+import { FavoriteListsContainerComponent } from './favorite-lists-container.component';
 
 describe('FavoriteListsContainerComponent', () => {
   let component: FavoriteListsContainerComponent;
@@ -56,7 +56,13 @@ describe('FavoriteListsContainerComponent', () => {
   });
 
   describe('Content list configuration', () => {
-    it('should configure the list categories based on the region', () => {
+    const contentListContainerQuery = () => {
+      return fixture.debugElement
+        .query(By.directive(ContentListContainerComponent))
+        .injector.get(ContentListContainerComponent);
+    };
+
+    it('should set the list categories based on the feature scope identifier and current region', () => {
       const applicationSettings = new ApplicationSettings();
       applicationSettings.region = 'NA' as Region;
       const stateService = TestBed.inject(StateService);
@@ -64,41 +70,48 @@ describe('FavoriteListsContainerComponent', () => {
 
       initComponent();
 
-      const contentListContainer = fixture.debugElement
-        .query(By.directive(ContentListContainerComponent))
-        .injector.get(ContentListContainerComponent);
+      const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.categories).toEqual(['Favorites', 'NA']);
+      expect(contentListContainer.options.categories).toEqual(['Estimating:Favorites', 'NA']);
     });
 
-    it('should configure the add item options with search configurations for available industries', () => {
-      const applicationSettings = new ApplicationSettings();
-      applicationSettings.region = 'NA' as Region;
-      const stateService = TestBed.inject(StateService);
-      stateService.applicationSettings$ = of(applicationSettings);
-
+    it('should enable the add item option with search configuration', () => {
       const expectedContentSearchConfigs = [{ providerName: 'providerName' } as ContentSearchProviderConfig];
+      const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'getSearchConfigs').and.returnValue(of(expectedContentSearchConfigs));
 
       initComponent();
 
-      const contentListContainer = fixture.debugElement
-        .query(By.directive(ContentListContainerComponent))
-        .injector.get(ContentListContainerComponent);
+      const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.addListItemOptions).toEqual({
-        searchConfigs: expectedContentSearchConfigs,
-      });
+      expect(contentListContainer.options.listItemOptions).toEqual(
+        jasmine.objectContaining({
+          isAddItemToListEnabled: true,
+          searchConfigs: expectedContentSearchConfigs,
+        })
+      );
     });
 
-    it('should configure the column options with the columns from the grid column definition', () => {
+    it('should disable the create item option', () => {
       initComponent();
 
-      const contentListContainer = fixture.debugElement
-        .query(By.directive(ContentListContainerComponent))
-        .injector.get(ContentListContainerComponent);
+      const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.columnOptions).toEqual([{ caption: 'caption', dataField: 'dataField' }]);
+      expect(contentListContainer.options.listItemOptions).toEqual(
+        jasmine.objectContaining({
+          isCreateItemEnabled: false,
+        })
+      );
+    });
+
+    it('should provide column options with the columns from the grid column definition', () => {
+      initComponent();
+
+      const contentListContainer = contentListContainerQuery()
+
+      expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([
+        { caption: 'caption', dataField: 'dataField' },
+      ]);
     });
   });
 });

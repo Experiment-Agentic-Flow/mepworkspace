@@ -65,6 +65,10 @@ import {
   EditProjectAddressPopupComponent
 } from "./components/project-details/project-details-addresses/edit-project-address-popup/edit-project-address-popup.component";
 import {SharedMepCivicAddressModule} from "@hcworkspace/shared/user-interface/mep-civic-address";
+import { MatMenuModule } from '@angular/material/menu';
+import { AllBomsGridComponent } from './components/all-boms-grid/all-boms-grid.component';
+import { CopyItemsDialogComponent } from './components/copy-items-dialog/copy-items-dialog.component';
+import { AddNewBomComponent } from './components/add-new-bom/add-new-bom.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -140,7 +144,8 @@ export const projectRoutes: Route[] = [
     SharedUserInterfaceMepAlternateDialogModule,
     SxuiOrdersFeatureModule,
     DxDateBoxModule,
-    SharedMepCivicAddressModule
+    SharedMepCivicAddressModule,
+    MatMenuModule
   ],
   declarations: [
     ProjectsComponent,
@@ -155,6 +160,8 @@ export const projectRoutes: Route[] = [
     MyBomsComponent,
     BomComponent,
     BomItemGridComponent,
+    AllBomsGridComponent,
+    AddNewBomComponent,
     AssignProjectPopupComponent,
     ManageProcurementProjectComponent,
     BomComponentIdGroupingTemplateComponent,
@@ -163,6 +170,7 @@ export const projectRoutes: Route[] = [
     BomSupplierGroupingTemplateComponent,
     CreateBomComponent,
     EditBomLineDialogComponent,
+    CopyItemsDialogComponent,
     ItemDescriptionCellTemplateComponent,
     BomCellTemplateComponent,
     ProjectNameCellTemplateComponent

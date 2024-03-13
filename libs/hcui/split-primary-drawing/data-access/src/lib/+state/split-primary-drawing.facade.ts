@@ -19,14 +19,12 @@ export class SplitPrimaryDrawingFacade {
   deleteTakeoffFailed$: Observable<{ annotationGroupId: string }>;
   deleteTakeoffCompleted$: Observable<void>;
   cancelTakeoffFromSplitTakeoff$: Observable<void>;
-
   broadcastedSelectAnnotationByEstimateLineItemId$: Observable<{
     payload: {
       selectedLineItemId: string;
     };
   }>;
   takeoffQuantityCleared$: Observable<void>;
-
   selectedLineItemToBeLinked$: Observable<{
     payload: {
       selectedLineItemId: string;
@@ -34,7 +32,6 @@ export class SplitPrimaryDrawingFacade {
       lineItemType: AnnotationGroupType;
     };
   }>;
-
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
   activeTakeoff$ = this.store.select(primaryDrawingQuery.getActiveTakeoff);
 

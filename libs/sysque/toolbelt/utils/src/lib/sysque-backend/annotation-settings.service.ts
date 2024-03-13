@@ -7,7 +7,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { Observable, of } from "rxjs";
 import { LocalStorageService } from "../local-storage/local-storage.service";
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
-import { Annotation, AnnotationSettings, DisplayUnit, TagsState } from '../../../../feature/src/lib/models/annotation-settings';
+import { Annotation, AnnotationSettings, AnnotationSettingsTabType, CurrentSelectionResult, DisplayUnit, TagsState } from '../../../../feature/src/lib/models/annotation-settings';
 
 
 @Injectable({
@@ -37,6 +37,16 @@ export class AnnotationSettingsService {
         const result = this.messageHandler.sendRequest(GlobalConstants.GET_TAG_LOCATION_PATH_METHOD_NAME) as string;
         return of(result);
 
+    }
+
+    isCurrentSelectionValid(): Observable<CurrentSelectionResult> {
+        const result = this.messageHandler.sendRequest(GlobalConstants.IS_CURRENT_SELECTION_VALID_METHOD_NAME) as CurrentSelectionResult;
+        return of(result);
+    }
+
+    applyData(selectedTab: AnnotationSettingsTabType): Observable<string> {
+        this.messageHandler.sendRequest(GlobalConstants.APPLY_DATA_METHOD_NAME, [selectedTab]);
+        return of('OK');
     }
 
     getCableTrayDataFromXml(): Annotation[] {
@@ -214,6 +224,14 @@ export class AnnotationSettingsService {
         }
     }
 
+    getTagsStateFromStorageByTabName(tabName: string): TagsState {
+        if (tabName === '') {
+            return new TagsState();
+        }
+        return tabName === GlobalConstants.CABLE_TRAY_TAB_NAME ? this.localStorageService.getStorage(GlobalConstants.CABLE_TRAY_TAGS_STATE) as TagsState
+            : this.localStorageService.getStorage(GlobalConstants.CONDUIT_SETTINGS_TAGS_STATE) as TagsState;
+    
+    }
 
     setActiveInStorageBySelection(selectionName: string, value: string): void {
         // Step 1: Fetch the object from local storage

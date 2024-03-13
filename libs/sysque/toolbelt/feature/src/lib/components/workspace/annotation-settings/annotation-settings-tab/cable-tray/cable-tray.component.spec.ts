@@ -94,7 +94,9 @@ describe('CableTrayComponent', () => {
     setActiveValueToLocalStorageByTabNameAndTagName : jest.fn(),
     getOccurrencePropertyByName : jest.fn().mockReturnValue(true),
     getPropertiesPropertyByName : jest.fn().mockReturnValue(true),
-    setDefaultSelectionToStorageByTabNameAndAnnotationName : jest.fn()
+    setDefaultSelectionToStorageByTabNameAndAnnotationName : jest.fn(),
+    getTagsStateFromStorageByTabName : jest.fn(),
+    loadImageByTabAndState : jest.fn()
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({

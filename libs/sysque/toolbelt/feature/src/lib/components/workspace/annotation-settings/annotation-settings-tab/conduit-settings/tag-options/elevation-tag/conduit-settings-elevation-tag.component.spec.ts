@@ -62,7 +62,9 @@ describe('ConduitSettingsElevationTagComponent', () => {
     setIgnoreStraightsValueToStorage: jest.fn(),
     setTagPathValueToStorage: jest.fn(),
     setFittingTagPathValueToStorage: jest.fn(),
-    getTagLocationPath: jest.fn().mockReturnValue(of('test'))
+    getTagLocationPath: jest.fn().mockReturnValue(of('test')),
+    getTagsStateFromStorageByTabName: jest.fn(),
+    loadImageByTabAndState: jest.fn()
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -91,7 +93,7 @@ describe('ConduitSettingsElevationTagComponent', () => {
   });
 
   it('should have a value location placeholder', () => {
-    expect(component.locationPlaceholder).toBe("test");
+    expect(component.locationPlaceholder).toBe("C:\\ProgramData\\Building Data\\Support");
   });
 
   it('should have a value offset label', () => {

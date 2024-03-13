@@ -64,14 +64,16 @@ describe('AnnotationClipboard', () => {
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
+    spyOn(navigator.clipboard, 'writeText');
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -553,6 +555,26 @@ describe('AnnotationClipboard', () => {
           expect(obj.type).toEqual('line');
         }
       });
+    });
+
+    it('should write in the clipboard', () => {
+      const polygon = { groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon };
+      const circle = {
+        groupType: AnnotationsConstants.GROUP_TYPE.polygonCircle,
+        type: AnnotationsConstants.GROUP_TYPE.polygonCircle,
+        polygon: Object.assign(spyResult.activeObject, polygon),
+        clone: function (cloneCallback) {
+          cloneCallback(Object.assign({}, this));
+        },
+        left: 5,
+        top: 5,
+      };
+      spyResult.activeObject = circle;
+      spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
+
+      annotationClipboard.copy();
+
+      expect(navigator.clipboard.writeText).toHaveBeenCalled();
     });
   });
 

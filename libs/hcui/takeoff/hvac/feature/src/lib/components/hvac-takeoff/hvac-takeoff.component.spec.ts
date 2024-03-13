@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -14,7 +14,7 @@ import { HvacTakeoffPanelComponent } from '../hvac-takeoff-panel/hvac-takeoff-pa
 import { HvacTakeoffComponent } from './hvac-takeoff.component';
 
 describe('HvacTakeoffComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const stateServiceStub = MockService(TakeoffHvacFeatureStateServiceInterface, {
       hvacContentProviders$: of(<any>[{ id: '1', contentSearchConfig: { providerKey: 'hvac' } }]),
     });
@@ -28,7 +28,7 @@ describe('HvacTakeoffComponent', () => {
 
     const hvacTakeoffFacade = MockService(HvacTakeoffFacade);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -49,7 +49,7 @@ describe('HvacTakeoffComponent', () => {
         { provide: HvacTakeoffFacade, useFactory: () => hvacTakeoffFacade },
       ],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(HvacTakeoffComponent);

@@ -76,7 +76,7 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
       this.loadData(this.sizeDataFromXml);
 
       //there wasn't a selection yet so we need to save the default selection to the local storage in order to set each property when the user start to make a selection
-      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(this.cableTraySizeDataSelection, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME,
+      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(this.sizeDataFromXml, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME,
         GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
     }
   }
@@ -88,7 +88,7 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
 
     //Offset items initialization from xml file
     let unit = DisplayUnit.Metric;
-    this. getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
+    this.getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
       unit = data;
     });
 
@@ -116,21 +116,30 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
     ];
 
     //Location initialization from xml file
-    this.locationPlaceholder = data.tagPath;
+    this.locationPath = data.tagPath;
 
+    //load image and labels
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [data]);
   }
 
   onPlacementValueChanged(item: string) {
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item);
+    //load image and labels
+    this.loadImage();
   }
 
   onOffsetValueChanged(item: { label: string, value: number }) {
     this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item.label, item.value);
+    //load image and labels
+    this.loadImage();
   }
 
   onOccurrenceValueChanged(label: string) {
     this.propertiesSelectedValue = label;
     this.annotationSettingsFacade.setOccurrenceValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, label);
+    //load image and labels
+    this.loadImage();
   }
 
   onPropertiesValueChanged(item: SysqueCheckBoxVM) {
@@ -158,5 +167,11 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
     if (this.selectedPathSubscription) {
       this.selectedPathSubscription.unsubscribe();
     }
+  }
+
+  loadImage(){
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
   }
 }

@@ -114,6 +114,9 @@ describe('EditRelationshipDialog', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
+      const contactSelectViewChildSpyObj = jasmine.createSpyObj('ContactSelectComponent', ['validateSelectedContacts']);
+      component.contactSelectComponent = contactSelectViewChildSpyObj;
+
       const contacts = [{ email: 'test@mail.com'}, {email: 'test1@mail.com'}];
 
       component.emailControl.setValue(['test2@gmail.com']);
@@ -135,13 +138,17 @@ describe('EditRelationshipDialog', () => {
 
       expect(component.deletedContacts.map(val => val.email)).toEqual(['test2@gmail.com']);
       expect(component.newContacts).toEqual([]);
+      expect(component.isDisabled).toBeFalsy();
     });
 
     [ null, undefined, 'test.com' ].forEach((value) => {
-      it('should set isDisabled to true when one or more emails are invalid', () => {
+      it('should set isDisabled to true when one or more emails are invalid and no one email was deleted', () => {
         const fixture = TestBed.createComponent(EditRelationshipComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
+
+        const contactSelectViewChildSpyObj = jasmine.createSpyObj('ContactSelectComponent', ['validateSelectedContacts']);
+        component.contactSelectComponent = contactSelectViewChildSpyObj;
 
         const contacts = [{ email: value}];
 
@@ -153,7 +160,7 @@ describe('EditRelationshipDialog', () => {
       });
     });
 
-    it('should set isDisabled to false when no one email', () => {
+    it('should set isDisabled to true when no one email was added/deleted', () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -162,7 +169,7 @@ describe('EditRelationshipDialog', () => {
       component.emailControl.setValue([]);
       component.onSelectedContactsChange([]);
 
-      expect(component.isDisabled).toBeFalsy();
+      expect(component.isDisabled).toBeTruthy();
     });
   });
 

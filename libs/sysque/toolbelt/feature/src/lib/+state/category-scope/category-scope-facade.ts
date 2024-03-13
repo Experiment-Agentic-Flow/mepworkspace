@@ -12,9 +12,10 @@ import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { GlobalConstants } from "../../constants/global-constants";
-import { MenuItemsFittingsConfig } from "../../models/menu-items-fittings-config";
+import { MenuItemProperties } from "../../models/menu-item-properties";
 import { FittingDefaultReturnCodes } from "../../models/fitting-default-return-codes";
 import { FittingEnableDisableReturnCodes } from "../../models/fitting-enable-disable-return-codes";
+import { DeleteItemReturnCodes } from "../../models/delete-item-return-codes";
 
 @Injectable({
     providedIn: 'root'
@@ -24,6 +25,10 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
     getLocalStorageUpdate(): BehaviorSubject<string> {
         return this.localStorageService.localStorageUpdate$;
+    }
+    
+    updateLocalStorage(key:string,value:any): void {
+         this.localStorageService.updateStorage(key, value);
     }
 
     menuItemsUpdate(item: Item, defaultCategory: string, windowName: string): any{
@@ -42,15 +47,23 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
     }
 
-    setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes{
-        return this.backendService.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
+    setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes{
+        return this.backendService.setRemoveDefaultFitting(menuItemFitting, isDefault);
     }
 
     getLocalStorageUpdateForManageDest(): void {
         this.localStorageService.localStorageUpdate$.next(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
     }
 
-    enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): FittingEnableDisableReturnCodes{
-        return this.backendService.enableDisableFitting(menuItemFitting, itemName);
+    enableDisableFitting(menuItemFitting: MenuItemProperties): FittingEnableDisableReturnCodes{
+        return this.backendService.enableDisableFitting(menuItemFitting);
+    }
+
+    getLocalStorageUpdateForCopiedItems(): string[] {
+       return this.localStorageService.getStorage(GlobalConstants.CopiedItems);
+    }
+
+    deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes{
+        return this.backendService.deleteItem(menuItemProperties);
     }
 }
