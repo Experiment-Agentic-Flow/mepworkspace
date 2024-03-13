@@ -4,8 +4,5 @@
   "sourceRoot": "libs/shared/estimating/auto-rename/api/src",
   "prefix": "mep",
   "tags": ["scope:estimating", "type:api"],
-  "projectType": "library",
-  "targets": {
-    
-  }
+  "projectType": "library"
 }
