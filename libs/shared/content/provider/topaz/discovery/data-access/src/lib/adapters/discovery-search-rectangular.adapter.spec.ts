@@ -15,6 +15,7 @@ import {
 import { PagedSearchParams } from '@hcworkspace/shared/content/unified-search/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('DiscoverySearchRectangularAdapter', () => {
   let searchOptions: DiscoverySearchFilter;
@@ -32,7 +33,7 @@ describe('DiscoverySearchRectangularAdapter', () => {
       filters: [
         {
           property: 'ContinentCode',
-          values: ['NS'], 
+          values: ['NS'],
         },
         {
           property: 'Shape',
@@ -117,22 +118,24 @@ describe('DiscoverySearchRectangularAdapter', () => {
         };
         const discoverySearchService = TestBed.inject(DiscoverySearchService);
         spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchResponse));
-        spyOn(discoveryItemMapper, 'mapToDiscoveryItem').withArgs(searchResponse.items[0]).and.returnValue({
-          catalogNumber: 'catalog-number-1',
-          id: 'component-id-1',
-          itemDescription: 'description-1',
-          itemType: 'class-1',
-          installationType: 'installation-type-1',
-          laborHours: 1000,
-          laborQuantity: 0,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: 'measure-type-1',
-          size: 'component-name-1',
-          priceQuantity: 0,
-          unitPrice: 1000,
-          modelSources: [],
-          laborValues: {}
-        });
+        spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
+          .withArgs(searchResponse.items[0], LaborUnits.TrimbleLabor)
+          .and.returnValue({
+            catalogNumber: 'catalog-number-1',
+            id: 'component-id-1',
+            itemDescription: 'description-1',
+            itemType: 'class-1',
+            installationType: 'installation-type-1',
+            laborHours: 1000,
+            laborQuantity: 0,
+            manufacturerName: 'manufacturer-name-1',
+            measureType: 'measure-type-1',
+            size: 'component-name-1',
+            priceQuantity: 0,
+            unitPrice: 1000,
+            modelSources: [],
+            laborValues: {},
+          });
 
         const subject = TestBed.inject(DiscoverySearchRectangularAdapter);
         const emits = [];
@@ -160,7 +163,7 @@ describe('DiscoverySearchRectangularAdapter', () => {
             priceQuantity: 0,
             unitPrice: 1000,
             modelSources: [],
-            laborValues: {}
+            laborValues: {},
           },
         ]);
       });
@@ -204,7 +207,7 @@ describe('DiscoverySearchRectangularAdapter', () => {
         };
         const discoverySearchService = TestBed.inject(DiscoverySearchService);
         spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchReponse));
-        spyOn(discoveryItemMapper, 'mapToDiscoveryItem').withArgs(searchReponse.items[0]).and.returnValue({
+        spyOn(discoveryItemMapper, 'mapToDiscoveryItem').withArgs(searchReponse.items[0], LaborUnits.TrimbleLabor).and.returnValue({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
           itemDescription: 'description-1',
@@ -218,7 +221,7 @@ describe('DiscoverySearchRectangularAdapter', () => {
           priceQuantity: 100,
           unitPrice: 1000,
           modelSources: [],
-          laborValues: {}
+          laborValues: {},
         });
 
         const subject = TestBed.inject(DiscoverySearchRectangularAdapter);
@@ -247,7 +250,7 @@ describe('DiscoverySearchRectangularAdapter', () => {
             priceQuantity: 100,
             unitPrice: 1000,
             modelSources: [],
-            laborValues: {}
+            laborValues: {},
           },
         ]);
       });
