@@ -11,7 +11,7 @@ import {
   UserResolverService,
   AllEstimatesComponent,
   AllEstimatesResolverService,
-  DeletedProjectResolverService,
+  DeletedProjectGuard,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
@@ -347,7 +347,7 @@ const appRoutes: Routes = [
   {
     path: 'estimate-takeoff',
     children: estimateTakeoffRoutes(menuType),
-    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -361,20 +361,20 @@ const appRoutes: Routes = [
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
+      deletedProjectGuard: { redirectTo: 'all-estimates' },
       menuType: menuType.estimates,
     },
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
       AssembliesTakeoffResolver,
-      DeletedProjectResolverService,
     },
   },
   {
     path: 'graphical-takeoff',
     loadChildren: () =>
       import('@hcworkspace/takeoff/graphical/feature').then((m) => m.HcuiTakeoffGraphicalFeatureModule),
-    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -388,6 +388,7 @@ const appRoutes: Routes = [
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
+      deletedProjectGuard: { redirectTo: 'all-estimates' },
       menuType: menuType.estimates,
       menuItemIds: ['menuGraphicalTakeoff'],
     },
@@ -395,7 +396,6 @@ const appRoutes: Routes = [
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
       AssembliesTakeoffResolver,
-      DeletedProjectResolverService,
     },
   },
   {

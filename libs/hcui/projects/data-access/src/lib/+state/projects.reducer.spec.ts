@@ -1,7 +1,7 @@
-import * as HcuiProjectsActions from './projects.actions';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { HcuiProjectsState, reducer } from './projects.reducer';
+import * as HcuiProjectsActions from './projects.actions';
 
 describe('Projects Reducer', () => {
   describe('CreateProjectFromEstimateCreationSuccess ', () => {
@@ -48,15 +48,15 @@ describe('Projects Reducer', () => {
   });
 
   describe('getProject ', () => {
-    it('should set isProjectDeleted on false', () => {
+    it('should set hasProjectDeletedError on false', () => {
       const initialState = {
-        isProjectDeleted: true,
+        hasProjectDeletedError: true,
       } as HcuiProjectsState;
 
       const action = ProjectsActions.getProject('id');
       const newState = reducer(initialState, action);
 
-      expect(newState.isProjectDeleted).toBeFalse();
+      expect(newState.hasProjectDeletedError).toBeFalse();
     });
   });
 
@@ -86,32 +86,15 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('setProjectDeletedError ', () => {
-    [true, false].forEach((isProjectDeleted) => {
-      it(`should set isProjectDeleted on  ${isProjectDeleted}`, () => {
-        const initialState = {
-          isProjectDeleted: !isProjectDeleted,
-        } as HcuiProjectsState;
-
-        const action = HcuiProjectsActions.setProjectDeletedError(isProjectDeleted);
-        const newState = reducer(initialState, action);
-
-        expect(newState.isProjectDeleted).toBe(isProjectDeleted);
-      });
-    });
-  });
-
   describe('resetSelectedProject ', () => {
-    it('should set isProjectDeleted and hasProjectDeletedError on false', () => {
+    it('should set hasProjectDeletedError on false', () => {
       const initialState = {
-        isProjectDeleted: true,
         hasProjectDeletedError: true,
       } as HcuiProjectsState;
 
       const action = ProjectsActions.resetSelectedProject();
       const newState = reducer(initialState, action);
 
-      expect(newState.isProjectDeleted).toBeFalse();
       expect(newState.hasProjectDeletedError).toBeFalse();
     });
   });
