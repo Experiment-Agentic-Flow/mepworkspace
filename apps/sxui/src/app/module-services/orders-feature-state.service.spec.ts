@@ -9,7 +9,10 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { hot } from 'jasmine-marbles/es6';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import {
+  ContentProcurementSignalrReceiverService,
+  SxuiProjectsFacade,
+} from '@hcworkspace/sxui/procurement-projects/data-access';
 import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('Service: OrdersFeatureStateService', () => {
@@ -35,11 +38,17 @@ describe('Service: OrdersFeatureStateService', () => {
       relationships$: EMPTY,
       contacts$: EMPTY,
       loadRelationships: () => {},
-      loadContacts:() => {}
+      loadContacts: () => {},
+    });
+
+    const signalRStub = MockService(ContentProcurementSignalrReceiverService, {
+      deleteOrderCompleted$: EMPTY,
+      createHubConnection: () => {},
+      stopExistingHubConnection: () => {},
     });
 
     const sxuiProjectsFacade = MockService(SxuiProjectsFacade, {
-      loadErpRegistrations: () => {}
+      loadErpRegistrations: () => {},
     });
 
     TestBed.configureTestingModule({
@@ -50,7 +59,8 @@ describe('Service: OrdersFeatureStateService', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
-        { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacade }
+        { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacade },
+        { provide: ContentProcurementSignalrReceiverService, useFactory: () => signalRStub },
       ],
     });
   });
@@ -152,8 +162,8 @@ describe('Service: OrdersFeatureStateService', () => {
       const subject = TestBed.inject(OrdersFeatureStateService);
       subject.getProject('1234');
 
-       expect(projectsFacade.getProject).toHaveBeenCalled();
-    })
+      expect(projectsFacade.getProject).toHaveBeenCalled();
+    });
   });
 
   describe('relationships$', () => {
@@ -166,19 +176,19 @@ describe('Service: OrdersFeatureStateService', () => {
             distributor: {
               id: 'distributor-1',
               name: 'distributor-1',
-              relationshipId: '1'
-            }
+              relationshipId: '1',
+            },
           },
           {
             id: '2',
             distributor: {
               id: 'distributor-2',
               name: 'distributor-2',
-              relationshipId: '2'
-            }
-          }
-        ]
-     } as any;
+              relationshipId: '2',
+            },
+          },
+        ],
+      } as any;
 
       distributorManagementFacade.relationships$ = of(relationships);
 
@@ -210,10 +220,10 @@ describe('Service: OrdersFeatureStateService', () => {
           {
             id: '1',
             relationshipId: 'relationshipId',
-            email: "test@gmail.com"
-          }
-        ]
-     } as any;
+            email: 'test@gmail.com',
+          },
+        ],
+      } as any;
 
       distributorManagementFacade.contacts$ = of(contacts);
 
@@ -245,8 +255,8 @@ describe('Service: OrdersFeatureStateService', () => {
       const subject = TestBed.inject(OrdersFeatureStateService);
       subject.loadRelationships(1, 25, RelationshipStatus.Approved);
 
-       expect(distributorManagementFacade.loadRelationships).toHaveBeenCalled();
-    })
+      expect(distributorManagementFacade.loadRelationships).toHaveBeenCalled();
+    });
   });
 
   describe('loadContacts', () => {
@@ -257,8 +267,8 @@ describe('Service: OrdersFeatureStateService', () => {
       const subject = TestBed.inject(OrdersFeatureStateService);
       subject.loadContacts(1, 25, 'distributor-id');
 
-       expect(distributorManagementFacade.loadContacts).toHaveBeenCalled();
-    })
+      expect(distributorManagementFacade.loadContacts).toHaveBeenCalled();
+    });
   });
 
   describe('loadErpRegistrations', () => {
@@ -269,8 +279,8 @@ describe('Service: OrdersFeatureStateService', () => {
       const subject = TestBed.inject(OrdersFeatureStateService);
       subject.loadErpRegistrations('1234', 'queryType');
 
-       expect(sxuiProjectsFacade.loadErpRegistrations).toHaveBeenCalled();
-    })
+      expect(sxuiProjectsFacade.loadErpRegistrations).toHaveBeenCalled();
+    });
   });
 
   describe('updateBomLine', () => {
@@ -279,10 +289,49 @@ describe('Service: OrdersFeatureStateService', () => {
       spyOn(sxuiProjectsFacade, 'updateBomLine');
 
       const subject = TestBed.inject(OrdersFeatureStateService);
-      const operations =  [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[];
+      const operations = [{ op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[];
       subject.updateBomLine('bom-id', operations);
 
-       expect(sxuiProjectsFacade.updateBomLine).toHaveBeenCalled();
-    })
+      expect(sxuiProjectsFacade.updateBomLine).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteOrderCompleted$', () => {
+    [true, false].forEach((value) => {
+      it(`should provide value (${value}) for deleteOrderCompleted$ selector`, () => {
+        const signalR = TestBed.inject(ContentProcurementSignalrReceiverService);
+        signalR.deleteOrderCompleted$ = of(value);
+
+        const emits = [];
+        const subject = TestBed.inject(OrdersFeatureStateService);
+
+        subject.deleteOrderCompleted$.subscribe((e) => emits.push(e));
+        expect(emits[0]).toEqual(value);
+      });
+    });
+  });
+
+  describe('createHubConnection', () => {
+    it('should create hub connection used by signalR', () => {
+      const signalR = TestBed.inject(ContentProcurementSignalrReceiverService);
+      spyOn(signalR, 'createHubConnection');
+
+      const subject = TestBed.inject(OrdersFeatureStateService);
+      subject.createHubConnection('1234');
+
+      expect(signalR.createHubConnection).toHaveBeenCalledWith('1234');
+    });
+  });
+
+  describe('stopExistingHubConnection', () => {
+    it('should stob existing hub connection used by signalR', () => {
+      const signalR = TestBed.inject(ContentProcurementSignalrReceiverService);
+      spyOn(signalR, 'stopExistingHubConnection');
+
+      const subject = TestBed.inject(OrdersFeatureStateService);
+      subject.stopExistingHubConnection('1234');
+
+      expect(signalR.stopExistingHubConnection).toHaveBeenCalledWith('1234');
+    });
   });
 });

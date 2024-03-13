@@ -117,10 +117,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         this.isMCAAValid = result;
       });
 
-    this.isFeatureNECALabor$.pipe(takeWhile(() => this.isAlive))
-      .subscribe((result) => {
-        this.isNECAFeatureFlag = result;
-      });
+    this.isFeatureNECALabor$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
+      this.isNECAFeatureFlag = result;
+    });
 
     this.createNewProjectOption = <any>{
       name: this.translocoService.translateObject('mepEstimates.createNewProject'),
@@ -238,7 +237,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     if (this.isUkLicense) {
       this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.MetricScale);
-      this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
+      this.currentLaborUnit = LaborUnits.TrimbleLabor;
     } else {
       if (!this.currentMeasuringUnit && this.region === Discriminator.US) {
         this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.UsScale);
@@ -260,7 +259,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
       if (this.lastDuplicateEstimateId) {
         this.selectedEstimateForCopy = <any>{
-          id: this.lastDuplicateEstimateId
+          id: this.lastDuplicateEstimateId,
         };
       } else {
         this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
@@ -286,7 +285,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.mapViewModelToFormFields();
     }
 
-    this.isUkLicense ? (this.allowedLaborUnits = []) : this.setAllowedLaborUnits(this.currentIndustry?.type, this.isNewEstimate);
+    this.isUkLicense
+      ? (this.allowedLaborUnits = [])
+      : this.setAllowedLaborUnits(this.currentIndustry?.type, this.isNewEstimate);
   }
 
   onShown() {
@@ -367,7 +368,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       const isProjectWithoutAccess: boolean =
         !userProject && this.selectedProjectId && this.selectedProjectId !== NO_PROJECT;
 
-
       if (isProjectWithoutAccess) {
         const projectWithoutAccess: Partial<ProjectResponse> = {
           id: this.selectedProjectId,
@@ -407,10 +407,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.mapFormFieldsToViewModel();
     let isTemplateEstimateSelected = this.selectedEstimateForCopy != null && this.selectedEstimateForCopy.id != null;
 
-    if (
-      this.featureDuplicateEstimate &&
-      isTemplateEstimateSelected && this.isNewEstimate
-    ) {
+    if (this.featureDuplicateEstimate && isTemplateEstimateSelected && this.isNewEstimate) {
       this.handleCreateEstimateFromTemplate();
     } else {
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
@@ -429,14 +426,19 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       } else if (this.isEstimateFromAllEstimatesPage) {
         this.estimateFacade.editEstimateFromAllEstimatesPage(this.estimateViewModel);
       } else {
-        let removeFromActiveEstimates = this.projectId != this.estimateViewModel.projectId && this.projectId != NO_PROJECT;
+        let removeFromActiveEstimates =
+          this.projectId != this.estimateViewModel.projectId && this.projectId != NO_PROJECT;
         this.estimateFacade.editEstimate(this.estimateViewModel, removeFromActiveEstimates);
       }
     }
   }
 
   isNECALabor(laborUnit: LaborUnits) {
-    return laborUnit === LaborUnits.NECANormal || laborUnit === LaborUnits.NECADifficult || laborUnit === LaborUnits.NECAVeryDifficult;
+    return (
+      laborUnit === LaborUnits.NECANormal ||
+      laborUnit === LaborUnits.NECADifficult ||
+      laborUnit === LaborUnits.NECAVeryDifficult
+    );
   }
 
   isEstimateDataFormInvalid(): boolean {
@@ -449,11 +451,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       }
     } else {
       const existing = this.estimateViewModel.laborUnits;
-      if (
-        existing !== LaborUnits.MCAALabor &&
-        this.currentLaborUnit === LaborUnits.MCAALabor &&
-        !this.isMCAAValid
-      ) {
+      if (existing !== LaborUnits.MCAALabor && this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid) {
         return true;
       }
     }
@@ -470,7 +468,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         }
       }
 
-      if (laborUnit === LaborUnits.UKLabour || laborUnit === LaborUnits.CHLabour) {
+      if (laborUnit === LaborUnits.UKLabour) {
         return false;
       }
 

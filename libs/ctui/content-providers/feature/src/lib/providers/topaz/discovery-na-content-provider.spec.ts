@@ -4,10 +4,14 @@ import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/top
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
-import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import {
+  TOPAZ_COMPONENT_PROVIDER_KEY,
+  TopazComponentProvider,
+} from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DiscoveryNAContentProvider } from './discovery-na-content-provider';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Discovery NA Content Provider', () => {
   beforeEach(() => {
@@ -48,6 +52,7 @@ describe('Discovery NA Content Provider', () => {
     const subject = TestBed.inject(DiscoveryNAContentProvider);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);
+    expect(configFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.NA, LaborUnits.TrimbleLabor);
   });
 
   describe('Content Details', () => {
@@ -56,22 +61,21 @@ describe('Discovery NA Content Provider', () => {
       { measureType: 'Length', measureTypeEnum: ItemMeasureType.Length },
     ].forEach((measureType) => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
-
         const searchService = TestBed.inject(DiscoverySearchService);
         jest.spyOn(searchService, 'getItemDetails').mockReturnValue(of(<DiscoveryItemResponse>{}));
         jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue(<DiscoveryItem>{
-            catalogNumber: 'catalog-number-1',
-            id: 'id-1',
-            itemDescription: 'item-description-1',
-            itemType: 'item-type-1',
-            laborHours: 10,
-            laborQuantity: 100,
-            manufacturerName: 'manufacturer-name-1',
-            measureType: measureType.measureType,
-            priceQuantity: 100,
-            size: 'size-1',
-            unitPrice: 1000,
-          });
+          catalogNumber: 'catalog-number-1',
+          id: 'id-1',
+          itemDescription: 'item-description-1',
+          itemType: 'item-type-1',
+          laborHours: 10,
+          laborQuantity: 100,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: measureType.measureType,
+          priceQuantity: 100,
+          size: 'size-1',
+          unitPrice: 1000,
+        });
         const subject = TestBed.inject(DiscoveryNAContentProvider);
 
         let item: ContentItem;
@@ -92,6 +96,7 @@ describe('Discovery NA Content Provider', () => {
           unitPrice: 1000,
           laborValues: {},
         });
+        expect(discoveryItemMapper.mapToDiscoveryItem).toHaveBeenCalledWith(expect.any(Object), LaborUnits.TrimbleLabor);
       });
     });
   });
