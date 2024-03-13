@@ -6,10 +6,11 @@ import { EMPTY, of, throwError } from 'rxjs';
 
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { StateService } from '../../../application-services/state.service';
 
 import { DrawingsRenameReviewGridConfig } from './configuration/drawings-rename-review-grid.config';
 import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid.component';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('DrawingsRenameReviewGridComponent', () => {
   beforeEach(async () => {
@@ -29,9 +30,12 @@ describe('DrawingsRenameReviewGridComponent', () => {
       selectedRenameDrawings$: EMPTY,
     });
 
-    const stateServiceStub = MockService(StateService, {
-      checkDrawingNameExistence: () => EMPTY,
-      estimateId$: of('estimate-id'),
+    const drawingsApi = MockService(DrawingsApi, {
+      checkDrawingNameExists: () => EMPTY,
+    });
+
+    const estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId$: of('estimate-id'),
     });
 
     await TestBed.configureTestingModule({
@@ -46,8 +50,12 @@ describe('DrawingsRenameReviewGridComponent', () => {
           useFactory: () => drawingsRenameReviewPopupFacadeStub,
         },
         {
-          provide: StateService,
-          useFactory: () => stateServiceStub,
+          provide: DrawingsApi,
+          useFactory: () => drawingsApi,
+        },
+        {
+          provide: EstimatesApi,
+          useFactory: () => estimatesApi,
         },
       ],
     })
@@ -593,8 +601,8 @@ describe('DrawingsRenameReviewGridComponent', () => {
   describe('Extension Methods', () => {
     describe('Unique Drawing Name Validator', () => {
       it('should return null if name is unique', (done) => {
-        const stateService = TestBed.inject(StateService);
-        spyOn(stateService, 'checkDrawingNameExistence').and.returnValue(of(false));
+        const drawingApi = TestBed.inject(DrawingsApi);
+        spyOn(drawingApi, 'checkDrawingNameExists').and.returnValue(of(false));
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {
@@ -632,8 +640,8 @@ describe('DrawingsRenameReviewGridComponent', () => {
       });
 
       it('should return error if name is found in auto rename results', (done) => {
-        const stateService = TestBed.inject(StateService);
-        spyOn(stateService, 'checkDrawingNameExistence').and.returnValue(of(false));
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        spyOn(drawingsApi, 'checkDrawingNameExists').and.returnValue(of(false));
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {
@@ -671,8 +679,8 @@ describe('DrawingsRenameReviewGridComponent', () => {
       });
 
       it('should return error if name is found in auto rename results', (done) => {
-        const stateService = TestBed.inject(StateService);
-        spyOn(stateService, 'checkDrawingNameExistence').and.returnValue(of(true));
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        spyOn(drawingsApi, 'checkDrawingNameExists').and.returnValue(of(true));
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {
@@ -710,8 +718,8 @@ describe('DrawingsRenameReviewGridComponent', () => {
       });
 
       it('should handle service error', (done) => {
-        const stateService = TestBed.inject(StateService);
-        spyOn(stateService, 'checkDrawingNameExistence').and.returnValue(throwError('Service error'));
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        spyOn(drawingsApi, 'checkDrawingNameExists').and.returnValue(throwError('Service error'));
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {

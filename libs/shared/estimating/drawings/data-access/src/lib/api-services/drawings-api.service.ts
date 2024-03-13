@@ -2,10 +2,10 @@ import { Injectable } from '@angular/core';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Store } from '@ngrx/store';
-import { Observable, map, switchMap, withLatestFrom } from 'rxjs';
-import { drawingsQuery } from '../+state/drawings.selectors';
+import { Observable, map, switchMap } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingsService } from '../services/drawings.service';
+import { DrawingsFacade } from '../+state/drawings.facade';
 
 /**
  * `DrawingsApiService`
@@ -20,18 +20,19 @@ import { DrawingsService } from '../services/drawings.service';
 export class DrawingsApiService implements DrawingsApi {
   readonly allDrawings$: Observable<Drawing[]>;
 
-  constructor(private store: Store, private estimatesApi: EstimatesApi, private drawingsService: DrawingsService) {
-    this.allDrawings$ = this.store.select(drawingsQuery.getAllDrawings).pipe(
-      withLatestFrom(this.estimatesApi.selectedEstimateId$),
-      map(([drawings, selectedEstimateId]) => {
-        return drawings.filter((drawing) => drawing.estimateId === selectedEstimateId);
-      })
-    );
+  constructor(
+    private drawingsFacade: DrawingsFacade,
+    private estimatesApi: EstimatesApi,
+    private drawingsService: DrawingsService
+  ) {
+    this.allDrawings$ = this.drawingsFacade.allDrawings$;
   }
 
   checkDrawingNameExists(drawingName: string): Observable<boolean> {
-    return this.estimatesApi.selectedEstimateId$.pipe(switchMap((selectedEstimateId) => {
+    return this.estimatesApi.selectedEstimateId$.pipe(
+      switchMap((selectedEstimateId) => {
         return this.drawingsService.drawingNameExists(selectedEstimateId, drawingName);
-    }));
+      })
+    );
   }
 }

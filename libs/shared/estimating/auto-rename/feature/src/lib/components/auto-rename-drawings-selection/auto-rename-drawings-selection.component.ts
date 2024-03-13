@@ -1,6 +1,6 @@
-import { Component, OnDestroy } from '@angular/core';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
-import { map, mergeMap, take, takeUntil, toArray } from 'rxjs/operators';
+import { Component } from '@angular/core';
+import { Observable, combineLatest } from 'rxjs';
+import { map, take } from 'rxjs/operators';
 
 import { AutoRenameDrawingsSelectionFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
