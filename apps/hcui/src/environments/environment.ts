@@ -137,9 +137,6 @@ export const environment: IEnvironment = {
   get logoutUrl() {
     return 'https://stage.id.trimblecloud.com/oauth/logout';
   },
-  get mcaaWebLemURI() {
-    return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
-  },
   get myTrimbleURI() {
     return 'https://sit.my.trimblecloud.com';
   },
