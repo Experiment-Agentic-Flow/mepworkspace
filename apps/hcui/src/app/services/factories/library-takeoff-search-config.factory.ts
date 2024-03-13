@@ -9,6 +9,7 @@ import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-p
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { combineLatest, forkJoin, Observable } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({
   providedIn: 'root',
@@ -28,26 +29,28 @@ export class LibraryTakeoffSearchConfigFactory {
     this.searchProviderConfigs$ = combineLatest([
       this.estimatesFacade.selectedEstimate$.pipe(
         filter((estimate) => !!estimate),
-        map((estimate) => estimate.industry)
+        map((estimate) => ({ industry: estimate.industry, laborUnits: estimate.laborUnits }))
       ),
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
     ]).pipe(
-      switchMap(([industry, isUKLicense, isTopazDiscoveryNAMechEnabled]) => {
+      switchMap(([{ industry, laborUnits }, isUKLicense, isTopazDiscoveryNAMechEnabled]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         if (isUKLicense) {
           if (industry === DiscriminatorIndustry.Electrical) {
-            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
+            configs.push(
+              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK, LaborUnits.TrimbleLabor)
+            );
           }
           if (industry === DiscriminatorIndustry.Mechanical) {
-            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK));
+            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK, LaborUnits.TrimbleLabor));
           }
         } else {
           if (industry === DiscriminatorIndustry.Electrical) {
-            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA));
+            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA, laborUnits));
           } else {
             if (isTopazDiscoveryNAMechEnabled) {
-              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
+              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA, laborUnits));
             } else {
               configs.push(this.buildingDataSearchConfigFactory.getSearchConfig());
             }

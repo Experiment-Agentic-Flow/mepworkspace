@@ -11,6 +11,7 @@ import {
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { DiscoverySearchFilter } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({ providedIn: SharedContentProviderTopazDiscoveryDataAccessModule })
 export class DiscoverySearchRectangularAdapter implements ContentSearchAdapter {
@@ -46,7 +47,7 @@ export class DiscoverySearchRectangularAdapter implements ContentSearchAdapter {
           const discoverySearchResults: PagedSearchResults = {
             totalCount: response.totalItems,
             data: response.items.map((item) => ({
-              ...discoveryItemMapper.mapToDiscoveryItem(item),
+              ...discoveryItemMapper.mapToDiscoveryItem(item, LaborUnits.TrimbleLabor),
             })),
           };
 

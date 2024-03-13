@@ -10,7 +10,7 @@ import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
 import { DistributorIntegrationService } from '../services/distributor-integration.service';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
-import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
+import { ContentProcurementSignalrReceiverService } from '../services/content-procurement-signalr-receiver.service';
 import { ProfilesService } from 'libs/shared/platform/projects/data-access/src/lib/services/profiles.service';
 import { CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -333,7 +333,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     private bomService: BomService,
     private distributorIntegrationService: DistributorIntegrationService,
     private contractorIntegrationService: ContractorIntegrationService,
-    public signalRService: CreateBomSignalRReceiverService
+    public signalRService: ContentProcurementSignalrReceiverService
   ) {
     super(actions$, toastService, translocoService, projectsService, profilesService, projectsFacade);
   }
