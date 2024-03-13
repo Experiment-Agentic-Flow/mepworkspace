@@ -2,8 +2,15 @@
  * Interface for the 'Load' data
  */
 
-import { BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, Regulation,
-  SelectionOptions} from "../../../../../common/data-access/src/lib/common.models";
+import {
+  BooleanOptions,
+  EarthFaultDisconnectionTime,
+  EarthFaultDisconnectionTimeOptions,
+  NumberOptions,
+  Phase,
+  Regulation,
+  SelectionOptions,
+} from '../../../../../common/data-access/src/lib/common.models';
 
 export interface LoadEntity {
   currentState?: ViewLoad | null;
@@ -37,6 +44,7 @@ export interface LoadOptions {
   disconnection?: EarthFaultDisconnectionTimeOptions;
   regulation?: Regulation;
   diversity?: DiversityOptions;
+  truePowerOptions?: TruePowerOptions;
   cableSizing?: CableSizingOptions;
   voltageDrop?: VoltageDropOptions;
   nonEditableProperties: string[];
@@ -81,7 +89,7 @@ export interface LoadType {
   // Only applicable in European regulations
   // Only applicable for certain load type ids
   socketUsedUnderSupervision: boolean;
-  
+
   // Identifies whether the socket is not in a dwelling and has a documented risk assessment
   // person and a documented risk assessment is provided.
   // Sometimes this property is named "SocketSupervised"
@@ -125,7 +133,7 @@ export interface LoadTypeOptions {
   //  - Houses in Multiple Occupation
   //  - Purpose built accommodation
   //  - Care Homes
-  // Only applicable for certain load type ids  
+  // Only applicable for certain load type ids
   installedInLocationWhichRequiresAfdd: BooleanOptions;
 
   // Options to specify whether the socket is identified for use with a particular item of equipment.
@@ -189,6 +197,12 @@ export interface DiversityOptions {
   calculatedDiversityFactor: number;
 }
 
+export interface TruePowerOptions extends NumberOptions {
+  voltage: number;
+  calculatedTruePower: number;
+  phaseCount: number;
+}
+
 export interface CableSizingOptions {
   maxCableSize: SelectionOptions<number | null>;
   isConnectedToCable: boolean;
@@ -197,15 +211,63 @@ export interface CableSizingOptions {
 }
 
 export interface VoltageDropOptions {
-  limitPercentage: NumberOptions;
+  
+  // Options specify whether to use the global voltage drop limit.
   useGlobalLimit: BooleanOptions;
+
+  // Flag to determine whether the load is fed by a supply.
+  isFedBySupply: boolean;
+
+  //
+  // "When Voltage Drop Limit type is Specific Limit" region
+  //
+  
+  // Options to specify the voltage drop limit (when not using global value).
+  limitPercentage: NumberOptions;
+  
+  // Options to specify the local minimum voltage.
+  localMinVoltage: NumberOptions;
+
+  // The Secondary V1 Actual of the supply.
+  supplySecondaryV1Actual: number
+
+  //
+  // "When Voltage Drop Limit type is Global Limit" region
+  //
+
+  // Options specify the voltage drop limit from the global voltage drop settings.
+  limitVoltDropApplied: NumberOptions;
+
+  // Options specify the wiring system length.
+  wiringSystemLength: NumberOptions;
+
+  // Options specify the extra allowance from the global voltage drop settings.
+  extraAllowance: NumberOptions;
+
+  // Options specify the total voltage drop allowance from the global voltage drop settings.
+  totalAllowance: NumberOptions;
+
+  // Id of the supply that feeds the load.
+  supplyId: string | null;
+
+  // The voltage drop limit from the global voltage drop settings.
+  limitVoltDropAppliedValue: number | null;
+
+  // The wiring system length.
+  wiringSystemLengthValue: number | null;
+
+  // The extra allowance from the global voltage drop settings.
+  extraAllowanceValue: number | null;
+
+  // The total voltage drop allowance from the global voltage drop settings.
+  totalAllowanceValue: number | null;
 }
 
 export interface CalculatedValues {
   // Specify whether 30mA RCD is required or may not be required.
   // True if 30mA RCD is required; False if 30mA RCD may not be required; Null if the value could not be calculated.
   is30mARcdRequired?: boolean | null;
-  
+
   // Specify whether AFDD is required or may not be required.
   // True if AFDD is required; False if AFDD may not be required; Null if the value could not be calculated.
   isAfddRequired?: boolean | null;
@@ -260,4 +322,32 @@ export interface GetIsAfddRequiredRequest extends LoadTypeBaseRequest {
   //  - Care Homes
   // Only applicable for certain load type ids
   installedInLocationWhichRequiresAfdd: boolean;
+}
+
+export interface CalculateTruePowerRequest {
+  // The current value (measured in A).
+  current: number;
+
+  // The power factor value.
+  powerFactor: number;
+
+  // The nominal voltage value (measured in V).
+  nominalVoltage: number;
+
+  // The phase value.
+  phase: Phase;
+}
+
+export interface CalculateCurrentRequest {
+  // The true power value (measured in W).
+  truePower: number;
+
+  // The power factor value.
+  powerFactor: number;
+
+  // The nominal voltage value (measured in V).
+  nominalVoltage: number;
+
+  // The phase value.
+  phase: Phase;
 }

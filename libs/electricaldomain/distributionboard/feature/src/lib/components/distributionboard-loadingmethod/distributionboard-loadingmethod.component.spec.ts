@@ -1,16 +1,36 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DistributionboardLoadingMethodComponent } from './distributionboard-loadingmethod.component';
+import { DistributionBoardLoadingMethodComponent } from './distributionboard-loadingmethod.component';
+import { StoreModule } from '@ngrx/store';
+import { DistributionBoardFacade, DiversityMode } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { of } from 'rxjs';
 
-describe('DistributionboardConnectionComponent', () => {
-  let component: DistributionboardLoadingMethodComponent;
-  let fixture: ComponentFixture<DistributionboardLoadingMethodComponent>;
+describe('DistributionboardLoadingMethodComponent', () => {
+  let component: DistributionBoardLoadingMethodComponent;
+  let fixture: ComponentFixture<DistributionBoardLoadingMethodComponent>;
 
   beforeEach(async () => {
+    const dbFacadeStub = <any>{
+      get diversity$(){
+        return of({
+          diversityMode: DiversityMode.Manual
+        });
+      },
+      get diversityOptions$(){
+        return of({
+          available: false,
+          diversityMode:{
+            available: false
+          }
+        });
+      }
+    };
+
     await TestBed.configureTestingModule({
-      imports: [DistributionboardLoadingMethodComponent],
+      imports: [DistributionBoardLoadingMethodComponent, StoreModule.forRoot({})],
+      providers: [ { provide: DistributionBoardFacade, useFactory: () => dbFacadeStub } ]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DistributionboardLoadingMethodComponent);
+    fixture = TestBed.createComponent(DistributionBoardLoadingMethodComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

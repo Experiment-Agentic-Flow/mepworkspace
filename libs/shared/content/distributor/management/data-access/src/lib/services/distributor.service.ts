@@ -1,18 +1,14 @@
 import { Inject, Injectable } from "@angular/core";
-import { DistributorConfig } from "../config/distributor.config";
 import { HttpClient } from "@angular/common/http";
 import { Paginated, SearchedDistributor } from "@hcworkspace/shared/content/distributor/management/model";
 import { Observable } from "rxjs";
+import { DISTRIBUTOR_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DistributorService {
-  private distributorURI: string;
-
-  constructor(@Inject(DistributorConfig) config, private httpClient: HttpClient) {
-    this.distributorURI = config.distributorURI;
-  }
+  constructor(@Inject(DISTRIBUTOR_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
 
   searchDistributors(
     countryCode: string,
@@ -30,7 +26,7 @@ export class DistributorService {
     queryParams.push(`PageNumber=${pageNumber}`);
     queryParams.push(`PageSize=${pageSize}`);
 
-    const url = `${this.distributorURI}/v1/distributors/locations?${queryParams.join('&')}`;
+    const url = `${this.baseUri}/v1/distributors/locations?${queryParams.join('&')}`;
     return this.httpClient.get<Paginated<SearchedDistributor>>(url);
   }
 }

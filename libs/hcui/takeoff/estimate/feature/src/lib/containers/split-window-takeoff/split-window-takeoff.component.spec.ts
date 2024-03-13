@@ -132,6 +132,19 @@ describe('SplitWindowTakeoffComponent', () => {
       });
     });
 
+    [
+      { featureSaveEditedAssemblyValue: true, expectedResult: true },
+      { featureSaveEditedAssemblyValue: false, expectedResult: false },
+    ].forEach(({ featureSaveEditedAssemblyValue, expectedResult }) => {
+      it('should set showEstimateAssembliesTakeoff$', () => {
+        stateService.featureSaveEditedAssembly$ = of(featureSaveEditedAssemblyValue);
+
+        component.ngOnInit();
+
+        expect(component.isSaveEditedAssembliesEnabled).toBe(expectedResult);
+      });
+    });
+
     it('should set estimate id and user id', () => {
       stateService.selectedEstimateId$ = of('test_id');
       stateService.userId$ = of('test_id');

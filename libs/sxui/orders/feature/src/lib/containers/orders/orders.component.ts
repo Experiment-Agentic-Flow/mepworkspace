@@ -600,20 +600,31 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private deleteOrder(selectedOrderId: string, nextSelectionOrderId: string) {
     this.isBusy = true;
+
+    if(nextSelectionOrderId === undefined) {
+      this.stateService.createHubConnection(selectedOrderId);
+    }
+
     this.ordersFacade.deleteOrder(selectedOrderId);
 
     this.ordersFacade.isDeleteOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.isBusy = false;
-      this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteSuccess': 'deleteOrderSuccess'}`))
       if (!!nextSelectionOrderId) {
         this.ordersFacade.orderSelected(nextSelectionOrderId);
       } else {
-        this.navigateToPreviousPage();
+        this.stateService.deleteOrderCompleted$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((_) => {
+          this.isBusy = false;
+          this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteSuccess': 'deleteOrderSuccess'}`))
+          
+          this.navigateToPreviousPage();
+          this.stateService.stopExistingHubConnection(selectedOrderId);
+        });
       }
     });
 
     this.ordersFacade.isDeleteOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
+      this.stateService.stopExistingHubConnection(selectedOrderId);
+
       this.toastService.error(this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteFailure': 'deleteOrderFailure'}`))
     });
   }

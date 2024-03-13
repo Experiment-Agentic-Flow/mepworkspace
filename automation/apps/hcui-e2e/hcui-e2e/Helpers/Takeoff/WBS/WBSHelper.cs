@@ -21,10 +21,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
       {
         DeleteAllWBSTags();
-        _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
-        _wbsComboAndSliderPage.ClickWbsDropDownList();
-        _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-        _wbsComboAndSliderPage.ClickManageWbsButton();
+        _wbsComboAndSliderPage.ClickEmptyAddWbsTag();
       }
       else
       {
@@ -67,6 +64,8 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
           continue;
         }
       }
+      _wbsComboAndSliderPage.WaitForCloseManageWbsPanelToBeVisible();
+      _wbsComboAndSliderPage.CloseManageWbsPanel();
     }
 
     public bool IsNoWBSTagDisplayedInCombo()

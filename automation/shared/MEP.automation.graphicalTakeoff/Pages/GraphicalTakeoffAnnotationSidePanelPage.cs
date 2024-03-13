@@ -17,9 +17,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _annotationPropertiesSidePanel = By.Id("style-title");
-    private By _byAnnotationDetailsSidePanel = By.XPath("//mep-annotation-properties//mep-slider-panel[@id='annotationPropertiesSlider']/div[3]");
     private By _byAdderValueField = By.Id("editAdderElevation");
     private By _byAnnotationContent = By.Id("annotation-content");
+    private By _byAnnotationDetailsSidePanel = By.XPath("//mep-annotation-properties//mep-slider-panel[@id='annotationPropertiesSlider']/div[3]");
+
+    // temporary code for investigate the problem of failed tests that use shortcut keys
+    private By _byAnnotationFlyout = By.Id("annotation-flyout");
+
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.CssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value");
@@ -54,8 +58,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
     private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
 
-    // temporary code for investigate the problem of failed tests that use shortcut keys
-    private By _byAnnotationFlyout = By.Id("annotation-flyout");
     #endregion By Locators
 
     #region Methods
@@ -63,7 +65,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickColorPicker(int index) => ActionsHelper.Click(_byColorPicker, index: index);
     public void ClickIncludeInCheckBox() => ActionsHelper.Click(_byIncludeInCheckBox);
 
-    public void ClickLinePatternDropdown() => ActionsHelper.Click(_byLinePatternDropdown, 1);
+    public void ClickLinePatternDropdown() => ActionsHelper.Click(_byLinePatternDropdown, 0);
     public void ClickSaveAsNewStyleButton() => ActionsHelper.Click(_bySaveAsNewStyleButton);
     public void ClickSaveStyleChangesButton() => ActionsHelper.Click(_bySaveStyleChangesButton);
     public void ClickSpecificLinePatternInDropdown(string linePattern) => ActionsHelper.ClickOnEqualText(_byLinePatternComboBox, linePattern);
@@ -151,6 +153,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.SendKeys(_byAdderValueField, verticalValue);
     }
 
+    // temporary code for investigate the problem of failed tests that use shortcut keys
+    public void WaitForFlyoutText(string text)
+=> WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationFlyout, text);
+
     public void WaitForIncludeInCheckBoxToBeVisible() => ActionsHelper.IsElementVisible(_byIncludeInCheckBox);
 
     /// <summary>
@@ -159,8 +165,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     /// </summary>
     public void WaitForTotalLengthText(string totalLengthWithUom) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationContent, $"Total Length: {totalLengthWithUom}");
 
-    // temporary code for investigate the problem of failed tests that use shortcut keys    public void WaitForFlyoutText(string text)
-      => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationFlyout, text);
     #endregion Methods
   }
 }

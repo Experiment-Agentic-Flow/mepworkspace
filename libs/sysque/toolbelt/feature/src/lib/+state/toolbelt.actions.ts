@@ -8,6 +8,7 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { PanelDetails } from '../models/panel-detail';
 import { BooleanObject } from '../models/boolean-object';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { ProjectRecords } from '../models/project-records';
 
 export const InitializeToolbeltAccordionGroups = createAction(ToolbeltActionsNames.InitializeToolbeltAccordionGroups());
 
@@ -21,6 +22,13 @@ export const InitializeSystemInfo = createAction(ToolbeltActionsNames.Initialize
 export const InitializeSystemInfoSuccess = createAction(
   ToolbeltActionsNames.InitializeSystemInfoSuccess(),
   props<{ systemInfo: SystemInfo[] }>()
+);
+
+export const GetProjectsList = createAction(ToolbeltActionsNames.GetProjectsList());
+
+export const GetProjectsListSuccess = createAction(
+  ToolbeltActionsNames.GetProjectsListSuccess(),
+  props<{ projectList: ProjectRecords[] }>()
 );
 
 export const UpdateSystemInfo = createAction(ToolbeltActionsNames.UpdateSystemInfo());
@@ -58,6 +66,13 @@ export const sendPopupRoutingActionSuccess = createAction(
   ToolbeltActionsNames.sendPopupRoutingActionSuccess(),
   props<{ response: string }>()
 );
+
+export const onAddProjectClickAction = createAction(
+  ToolbeltActionsNames.onAddProjectClickAction(),
+  props<{ width: number; height: number }>()
+);
+
+export const onAddProjectClickActionSuccess = createAction( ToolbeltActionsNames.onAddProjectClickActionSuccess() );
 
 export const sendClosePopupAction = createAction(ToolbeltActionsNames.sendClosePopupAction());
 
@@ -197,4 +212,11 @@ export const CheckInvalidShortcuts = createAction(
 export const CheckInvalidShortcutsSuccess = createAction(
   ToolbeltActionsNames.checkInvalidShortcutsSuccess(),
   props<{ invalidShortcut: ElectricalSettingsReturnCodes }>()
+);
+
+export const GetConfigurationLocation = createAction(ToolbeltActionsNames.getConfigurationLocation());
+
+export const GetConfigurationLocationSuccess = createAction(
+  ToolbeltActionsNames.getConfigurationLocationSuccess(),
+  props<{ configurationLocation: string }>()
 );

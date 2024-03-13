@@ -55,36 +55,67 @@ describe('ContentListManagementService', () => {
   });
 
   describe('checkListExists', () => {
-    it('should call the specified URI with selected description', () => {
+    it('should make a GET request to the listexists endpoint using the configured base URI', () => {
       const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
-
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ContentListManagementService);
-      const emits = [];
-      subject.checkListExists('Electrical').subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(
-        `${listManagementURI}/contentlist/lists/listexists?description=Electrical`
-      );
-      testRequest.flush({ data: {} });
 
-      expect(testRequest.request.method).toEqual('GET');
+      subject.checkListExists('-', []).subscribe();
+
+      const testRequest = httpTestingController.expectOne(
+        (req) => req.method === 'GET' && req.url.startsWith(`${listManagementURI}/contentlist/lists/listexists`)
+      );
+      testRequest.flush({});
+
       expect(testRequest.request.body).toBeNull();
     });
 
-    it('should call the specified URI with selected description and parentId', () => {
-      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
-
+    it('should send the specified description as a query paramter', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ContentListManagementService);
-      const emits = [];
-      subject.checkListExists('Electrical', 'id').subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(
-        `${listManagementURI}/contentlist/lists/listexists?description=Electrical&parentId=id`
-      );
-      testRequest.flush({ data: {} });
 
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.body).toBeNull();
+      const description = 'Electrical';
+      subject.checkListExists(description, []).subscribe();
+
+      const testRequest = httpTestingController.expectOne((req) => req.params.get('description') === description);
+      testRequest.flush({});
+    });
+
+    it('should send the specified parentId as a query paramter', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+
+      const parentId = 'parent-123';
+      subject.checkListExists('-', [], parentId).subscribe();
+
+      const testRequest = httpTestingController.expectOne((req) => req.params.get('parentId') === parentId);
+      testRequest.flush({});
+    });
+
+    it('should send all the specified categories as query parameters', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+
+      const categories = ['CategoryA', 'CategoryB'];
+      subject.checkListExists('-', categories).subscribe();
+
+      const testRequest = httpTestingController.expectOne((req) => {
+        return categories.every((category) => req.params.getAll('categories').includes(category));
+      });
+      testRequest.flush({});
+    });
+
+    it('should return the result of the check', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+
+      const emits = [];
+      subject.checkListExists('-', []).subscribe((exists) => emits.push(exists));
+
+      const testRequest = httpTestingController.expectOne((req) => req.method === 'GET');
+      testRequest.flush(true);
+
+      expect(emits[0]).toBe(true);
     });
   });
 
@@ -228,6 +259,30 @@ describe('ContentListManagementService', () => {
 
       expect(testRequest.request.method).toEqual('PATCH');
       expect(testRequest.request.body).toEqual([{ op: 'replace', path: '/description', value: 'newDescription' }]);
+    });
+  });
+
+  describe('getItem', () => {
+    it('should call the specified URI with selected itemId', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+
+      const item = {
+        description: 'item-description',
+        sourceIdentifier: 'item-id',
+        itemProps: { prop: 'item-prop' },
+        source: 'source',
+        sourceName: 'source-name',
+      };
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.getItem('itemId').subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/items/itemId`);
+      testRequest.flush(item);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(emits[0]).toEqual(item);
     });
   });
 });

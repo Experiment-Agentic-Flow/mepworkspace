@@ -34,12 +34,16 @@ const getSelectedEstimateProjectId = createSelector(getSelectedEstimate, (estima
   if (!estimate) {
     return undefined;
   }
-  
+
   if (!estimate.projectId) {
     return NO_PROJECT;
   }
 
   return estimate.projectId;
+});
+
+const isEstimateLinkedToProject = createSelector(getSelectedEstimate, (estimate) => {
+  return Boolean(estimate?.projectId && estimate.projectId !== NO_PROJECT);
 });
 
 const getSelectedEstimatePhysicalDrawings = createSelector(getSelectedEstimate, (estimate) => {
@@ -131,6 +135,7 @@ export const estimatesQuery = {
   getSelectedId,
   getSelectedEstimate,
   getSelectedEstimateProjectId,
+  isEstimateLinkedToProject,
   getSelectedEstimatePhysicalDrawings,
   getSelectedEstimateMeasurementSystem,
   getIsSelectedEstimateImperial,

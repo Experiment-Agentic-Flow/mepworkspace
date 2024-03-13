@@ -423,6 +423,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         return this.showPricingUpdateCellNotification(cell);
 
       case this.summaryGridColumnDefinition.labor.dataField:
+        if(cell.data.laborManuallyChanged) {
+          return this.showLaborCellNotification();
+        }
         return this.showMissingValueCellNotification(cell);
 
       case this.summaryGridColumnDefinition.netPrice.dataField: {
@@ -463,6 +466,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       iconMode: 'image',
       iconImageUrl: './assets/images/net-price-cell-notification.svg',
       tooltip: this.translocoService.translateObject('newSummary.notifications.summaryNetPriceTooltip'),
+      visible: true,
+    });
+  }
+
+  private showLaborCellNotification() {
+    return createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: './assets/images/net-price-cell-notification.svg',
+      tooltip: this.translocoService.translateObject('newSummary.notifications.summaryUserLaborTooltip'),
       visible: true,
     });
   }

@@ -1,15 +1,26 @@
 {
   "applyChanges": "Apply Changes",
   "search": "Search",
-  "noDataFound": "No data found",
   "symbolPointsUpdated": "Symbol points updated",
   "symbolPointsCouldNotBeUpdated": "Symbol points could not be updated",
+  "customSymbolPointCreated": "Custom symbol successfully created",
+  "customSymbolPointCreationFailed": "Custom symbol creation failed",
   "companySymbols": "Company Symbols",
   "defaultSymbols": "Default Symbols",
   "manageCustomSymbolPoint": "Custom Symbol",
   "selectPointStyle": "Select Point Style",
+  "cancelButton": "Cancel",
+  "createSymbolButton": "Create Symbol",
+  "createSymbolTitle": "Custom Symbol",
+  "previewLabel": "Preview",
+  "nameLabel": "Name",
+  "enterName": "Enter Name",
+  "nameRequired": "Name is required",
+  "duplicateName": "Please enter a unique name",
   "toast": {
     "drawCustomSymbolPointToastContent": "Draw a rectangle around the graphical area you wish to use to create a custom symbol",
     "cancelButton": "Cancel"
-  }
+  },
+  "noCompanySymbolsAddedMessage": "No company symbols have been added",
+  "createCustomSymbolsFromTakeoffPageMessage": "You can create custom symbols from the Takeoff page."
 }

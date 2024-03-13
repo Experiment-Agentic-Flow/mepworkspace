@@ -2,10 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
-import { FabricExtensionsMepCanvas } from './fabric.extensions.mep-canvas';
 import { FabricExtensionsAnnotationOutline } from './fabric.extensions.annotation-outline';
 import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled';
+import { FabricExtensionsConnectImage } from './fabric.extensions.connect-image';
 import { FabricExtensionsLinkedView } from './fabric.extensions.linked-view';
+import { FabricExtensionsMepCanvas } from './fabric.extensions.mep-canvas';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
 import { FabricExtensionsRect } from './fabric.extensions.rect';
@@ -15,10 +16,11 @@ import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
 
 describe('FabricExtensionsService', () => {
   let fabricExtensionsActiveSelection: FabricExtensionsActiveSelection;
-  let fabricExtensionsMepCanvas: FabricExtensionsMepCanvas;
   let fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline;
   let fabricExtensionsCircleStyled: FabricExtensionsCircleStyled;
+  let fabricExtensionsConnectImage: FabricExtensionsConnectImage;
   let fabricExtensionsLinkedView: FabricExtensionsLinkedView;
+  let fabricExtensionsMepCanvas: FabricExtensionsMepCanvas;
   let fabricExtensionsRect: FabricExtensionsRect;
   let fabricExtensionsService: FabricExtensionsService;
 
@@ -34,6 +36,9 @@ describe('FabricExtensionsService', () => {
 
     fabricExtensionsCircleStyled = MockService(FabricExtensionsCircleStyled);
     spyOnAllFunctions(fabricExtensionsCircleStyled);
+
+    fabricExtensionsConnectImage = MockService(FabricExtensionsConnectImage);
+    spyOnAllFunctions(fabricExtensionsConnectImage);
 
     fabricExtensionsAnnotationOutline = MockService(FabricExtensionsAnnotationOutline);
     spyOnAllFunctions(fabricExtensionsAnnotationOutline);
@@ -53,6 +58,7 @@ describe('FabricExtensionsService', () => {
         { provide: FabricExtensionsMepCanvas, useValue: fabricExtensionsMepCanvas },
         { provide: FabricExtensionsAnnotationOutline, useValue: fabricExtensionsAnnotationOutline },
         { provide: FabricExtensionsCircleStyled, useValue: fabricExtensionsCircleStyled },
+        { provide: FabricExtensionsConnectImage, useValue: fabricExtensionsConnectImage },
         { provide: FabricExtensionsLinkedView, useValue: fabricExtensionsLinkedView },
         { provide: FabricExtensionsRect, useValue: fabricExtensionsRect },
       ],
@@ -78,6 +84,11 @@ describe('FabricExtensionsService', () => {
     it('should initialize FabricExtensionsCircleStyled', () => {
       fabricExtensionsService.initialize();
       expect(fabricExtensionsCircleStyled.initializeExtension).toHaveBeenCalledWith();
+    });
+
+    it('should initialize FabricExtensionsConnectImage', () => {
+      fabricExtensionsService.initialize();
+      expect(fabricExtensionsConnectImage.initialize).toHaveBeenCalledWith();
     });
 
     it('should initialize FabricExtensionsObject', () => {
@@ -109,7 +120,7 @@ describe('FabricExtensionsService', () => {
       fabricExtensionsService.initialize();
       expect(fabricExtensionsLinkedView.initialize).toHaveBeenCalledWith();
     });
-    
+
     it('should initialize FabricExtensionsRect', () => {
       fabricExtensionsRect.initializeExtension();
       expect(fabricExtensionsRect.initializeExtension).toHaveBeenCalledWith();

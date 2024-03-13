@@ -15,8 +15,12 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectSystemComponent implements OnInit, OnDestroy {
-  
+
   @Input() systemInfo$: Observable<SystemInfo[]>;
+  @Input() selectedSystem: string;
+  @Input() panelName: string;
+  @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
+
   disabled = false;
   key = "name";
   showClearButton = false;
@@ -25,10 +29,9 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   width = "323px";
   height = "30px";
   className = "select-system-box"
-  @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
   isManageModeSubscription: Subscription;
-  @Input()selectedSystem: string;
   systemState: SystemState;
+
   constructor(@Inject(SELECT_SYSTEM_FACADE_TOKEN) private selectSystemFacade: ISelectSystemFacade, private zone: NgZone) { }
 
   ngOnInit(): void {
@@ -36,9 +39,28 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
     this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.width = data ? "490px" : "323px";
     });
+
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
     this.systemState = this.selectSystemFacade.getSystemState();
     this.selectedSystem = this.systemState?.selectedSystem ?? "";
+    this.setWidth();
+  }
+
+  setWidth() {
+    switch (this.panelName) {
+      case "addFittingPanel":
+        this.width = "323px";
+        break;
+      case "manageModePanel":
+        this.width = "490px";
+        break;
+      case "systemPanel":
+        this.width = "-webkit-fill-available";
+        break;
+      default:
+        this.width = "323px";
+        break;
+    }
   }
 
   onValueChanged(e: any) {
@@ -67,7 +89,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
         this.systemInfo$ = of(data);
       });
     }
-
+    
     if (event.key === GlobalConstants.SYSTEM_CREATION_SUCCESS) {
       this.systemInfo$ = this.selectSystemFacade.selectSystemInfo();
     }

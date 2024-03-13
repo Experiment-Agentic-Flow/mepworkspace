@@ -6,7 +6,8 @@
             <div class="dx-field-value">
               <dx-check-box
                 [value]="item.isChecked"
-                text="{{item.label}}">
+                text="{{item.label}}"
+                (onValueChanged)="onValueChanged($event.value, item.label)">
               </dx-check-box>
             </div>
           </div>

@@ -113,6 +113,11 @@ export const setSelectedNodesExtended = createAction(
   props<{ wbsNodesExtended: WbsNodeExtended[] }>()
 );
 
+export const categorySelected = createAction(
+  '[Wbs] Category Selected',
+  props<{ category: { id: string; name: string; treeName: string; } }>()
+);
+
 const wbsActions = union({
   bulkUpdateNodes,
   bulkUpdateNodesSuccess,
@@ -141,6 +146,7 @@ const wbsActions = union({
   bulkUpdateDefaultNodesSuccess,
   noDefaultNodeToUpdate,
   setSelectedNodesExtended,
+  categorySelected
 });
 
 export type WbsActionsUnion = typeof wbsActions;

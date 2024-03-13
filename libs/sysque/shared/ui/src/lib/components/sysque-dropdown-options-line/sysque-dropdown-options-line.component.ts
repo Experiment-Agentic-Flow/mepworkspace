@@ -14,9 +14,9 @@ export class SysqueDropdownOptionsLineComponent {
   @Input() width: string;
   @Input() height: string;
   @Input() selectedValue: string;
-  @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() valueChanged: EventEmitter<string> = new EventEmitter<string>();
   
-  onValueChanged($event: any) {
+  onValueChanged($event: string) {
     this.valueChanged.emit($event);
   }
 

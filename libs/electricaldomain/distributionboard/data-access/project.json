@@ -2,7 +2,7 @@
   "name": "electricaldomain-distributionboard-data-access",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/electricaldomain/distributionboard/data-access/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "tags": ["scope:electricaldomain", "type:data-access"],
   "projectType": "library",
   "targets": {

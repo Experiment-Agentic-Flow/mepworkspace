@@ -64,6 +64,7 @@ import {
   SharedUserInterfaceMepAppliedResultFilterModule
 } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { ContractorListGridResolverService } from './services/contractor-list-grid-resolver.service';
+import { SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
 
 export const manageContractorsFeatureRoutes: Route[] = [
   {
@@ -104,7 +105,8 @@ export const manageContractorsFeatureRoutes: Route[] = [
     DxDataGridModule,
     SxuiUtilsCommonModule,
     SharedUserInterfaceMepSpinnerModule,
-    SharedUserInterfaceMepAppliedResultFilterModule
+    SharedUserInterfaceMepAppliedResultFilterModule,
+    SxuiManageContractorsDataAccessModule
   ],
   declarations: [
     ContractorsListGridComponent,

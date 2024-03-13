@@ -1,3 +1,4 @@
+import { AssemblyTakeoffPanelComponent } from './../../../../../../../assemblies/feature/src/lib/components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateAssembliesTakeoffContainerFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
@@ -19,13 +20,13 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
       isDisplayTakeoffEstimateAssemblyPanel: false,
     };
     estimateAssembliesTakeoffContainerFacade = MockService(EstimateAssembliesTakeoffContainerFacade);
-    spyOnAllFunctions(estimateAssembliesTakeoffContainerFacade);
     estimateAssembliesTakeoffContainerFacade.isDisplayTakeoffEstimateAssemblyPanel$ = of(false);
 
     TestBed.configureTestingModule({
       declarations: [
         EstimateAssembliesTakeoffContainerComponent,
         MockComponent(EstimateAssembliesGridComponent),
+        MockComponent(AssemblyTakeoffPanelComponent)
       ],
       providers: [],
     }).compileComponents();
@@ -43,23 +44,10 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
 
   describe('onTakeoffContentSelected', () => {
     it('should call takeoffContentSelected from estimateAssembliesTakeoffFacade with selected estimate line item', () => {
+      jest.spyOn(estimateAssembliesTakeoffContainerFacade, 'takeoffContentSelected');
       const estimateLineItem = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
       component.onTakeoffContentSelected(estimateLineItem);
       expect(estimateAssembliesTakeoffContainerFacade.takeoffContentSelected).toHaveBeenCalledWith(estimateLineItem);
     });
   });
-
-  // it('should display estimateAssembliesTakeoffPanel when isDisplayTakeoffEstimateAssemblyPanel is true', () => {
-  //   estimateAssembliesTakeoffContainerFacade.isDisplayTakeoffEstimateAssemblyPanel$ = of(true);
-  //   const fixture = TestBed.createComponent(EstimateAssembliesTakeoffContainerComponent);
-  //   component = fixture.componentInstance;
-
-  //   fixture.detectChanges();
-
-  //   const estimateAssembliesTakeoffPanelComponent = fixture.debugElement
-  //     .query(By.directive(EstimateAssembliesTakeoffPanelComponent))
-  //     .injector.get(EstimateAssembliesTakeoffPanelComponent);
-
-  //   expect(estimateAssembliesTakeoffPanelComponent).not.toBeNull();
-  // });
 });
