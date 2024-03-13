@@ -1,0 +1,11 @@
+{
+  "name": "shared-estimating-auto-rename-api",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/auto-rename/api/src",
+  "prefix": "mep",
+  "tags": ["scope:estimating", "type:api"],
+  "projectType": "library",
+  "targets": {
+    
+  }
+}
