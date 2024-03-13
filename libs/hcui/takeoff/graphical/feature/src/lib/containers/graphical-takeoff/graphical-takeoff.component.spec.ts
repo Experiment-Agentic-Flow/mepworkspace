@@ -55,6 +55,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ElementRef } from '@angular/core';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -73,6 +74,7 @@ describe('GraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let toolsProvider: ToolsProvider;
   let takeoffPanelFacade: TakeoffPanelFacade;
+  let mockElementRef: any;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -100,6 +102,8 @@ describe('GraphicalTakeoffComponent', () => {
       isInLinkingMode$: EMPTY,
     });
 
+    mockElementRef = new ElementRef(null);
+        
     stateService = MockService(StateService, {
       selectedEstimate$: of(<any>{ industry: undefined }),
       currentAnnotation$: of(<any>{ id: '12345' }),
@@ -265,6 +269,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: TakeoffAutomaticFittingService, useValue: takeoffAutomaticFittingService },
+        { provide: ElementRef, useValue: mockElementRef },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -430,6 +435,47 @@ describe('GraphicalTakeoffComponent', () => {
         expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, '12345');
         expect(takeoffAutomaticFittingService.clearSolutions).toHaveBeenCalled();
       }));
+    });
+
+    describe('setAutocountSnackbarBottom', () => {
+      it('closeAndDisableBottomPanel should call setAutocountSnackbarBottom with the default collapsed bottom panel height', () => {
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
+        fixture.detectChanges();
+
+        component.closeAndDisableBottomPanel();
+
+        expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(46,false);
+      });
+
+      it('applyLatestSplitSize should call setAutocountSnackbarBottom with the panel height from local storage as a percentage', () => {
+        const localStorageService = TestBed.inject(LocalStorageService);
+        spyOn(localStorageService, 'get').and.returnValue(50);
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
+        fixture.detectChanges();
+
+        component.ngOnInit();
+
+        expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(50,true);
+      });
+
+      it('onDragEnd should call setAutocountSnackbarBottom with the size from the splitter control as a percentage', () => {
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
+        fixture.detectChanges();
+
+        const event = {
+          sizes: [32, 68]
+        }
+
+        component.onDragEnd(event);
+
+        expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(68,true);
+      });
     });
 
     describe('takeoffStarted$', () => {
