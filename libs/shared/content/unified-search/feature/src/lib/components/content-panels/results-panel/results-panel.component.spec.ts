@@ -755,6 +755,50 @@ describe('ResultsPanelComponent', () => {
     });
   });
 
+  
+  describe('filterCategoriesMatch', () => {
+    const testCases: { fc1: SearchFilterCategory[], fc2: SearchFilterCategory[], result: boolean}[] = [
+      { 
+        fc1: undefined,
+        fc2: undefined,
+        result: true
+      },
+      { 
+        fc1: [],
+        fc2: undefined,
+        result: false
+      },
+      { 
+        fc1: undefined,
+        fc2: [],
+        result: false
+      },
+      { 
+        fc1: [],
+        fc2: [],
+        result: true
+      },
+      { 
+        fc1: [ { filterHeading: "test1"} as SearchFilterCategory],
+        fc2: [ { filterHeading: "test2"} as SearchFilterCategory],
+        result: false
+      },      
+      { 
+        fc1: [ { filterHeading: "test1"} as SearchFilterCategory],
+        fc2: [ { filterHeading: "test1"} as SearchFilterCategory],
+        result: true
+      },      
+    ];
+
+    testCases.forEach(testCase => {
+      it('should test filterCategoriesMatch', () => {
+        const fixture = TestBed.createComponent(ResultsPanelComponent);
+        fixture.detectChanges();
+        expect(fixture.componentInstance.filterCategoriesMatch(testCase.fc1, testCase.fc2)).toBe(testCase.result);
+      });
+    });
+  });
+
   describe('searchFilterFacade: selectedFilterCategories$ sets filterCategoryHasBeenSelected', () => {
     const testCases: { selectedFilterCategories: SearchFilterCategory[], enableSelectedItemHasNoResultsImage: boolean,filterCategoryHasBeenSelected: boolean }[] = [
       { 
