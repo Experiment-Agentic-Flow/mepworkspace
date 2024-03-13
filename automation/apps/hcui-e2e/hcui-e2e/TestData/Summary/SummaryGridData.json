@@ -325,13 +325,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "40.00",
-    "Price": "292.00",
-    "DiscountMultiplier": "1.000",
-    "NetPrice": "292.00",
+    "Price": "0.00",
+    "DiscountMultiplier": "",
+    "NetPrice": "0.00",
     "Labor": "0.000",
-    "PriceUnit": "100",
+    "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "116.80",
+    "TotalPrice": "0.00",
     "TotalLabor": "0.000"
   },
   {
