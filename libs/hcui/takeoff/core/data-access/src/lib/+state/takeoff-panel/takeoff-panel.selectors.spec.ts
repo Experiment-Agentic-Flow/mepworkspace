@@ -61,11 +61,40 @@ describe('Takeoff Panel Selectors', () => {
     });
   });
 
+  describe('getIsTakeoffPanelOpenForLinking ', () => {
+    [
+      {isInLinkingMode: false, isTakeoffPanelOpen: false, expected: false},
+      {isInLinkingMode: true, isTakeoffPanelOpen: false, expected: false},
+      {isInLinkingMode: false, isTakeoffPanelOpen: true, expected: false},
+      {isInLinkingMode: true, isTakeoffPanelOpen: true, expected: true},
+    ].forEach((test) => {
+      it(`should return the ${test.expected} if the takeoff panel is ${test.isTakeoffPanelOpen ? 'open' : 'closed'} 
+        and ${test.isInLinkingMode ? "" : 'not'} in linking mode`, () => {
+        panelState.isInLinkingMode = test.isInLinkingMode;
+        panelState.isTakeoffPanelOpen = test.isTakeoffPanelOpen;
+
+        const result = TakeoffPanelQuery.getIsTakeoffPanelOpenForLinking(storeState);
+
+        expect(result).toEqual(test.expected);
+      });
+    });
+  });
+
   describe('getIsTakeoffPanelBusy', () => {
     it('should return the current state value', () => {
       panelState.isTakeoffPanelBusy = true;
 
       const result = TakeoffPanelQuery.getIsTakeoffPanelBusy(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('getIsInLinkingMode', () => {
+    it('should return the current state value', () => {
+      panelState.isInLinkingMode = true;
+
+      const result = TakeoffPanelQuery.getIsInLinkingMode(storeState);
 
       expect(result).toEqual(true);
     });

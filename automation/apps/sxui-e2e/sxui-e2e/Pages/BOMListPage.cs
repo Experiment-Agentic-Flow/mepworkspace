@@ -11,85 +11,70 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    private By _byAssignToProjectDropDownIcon = By.Id("dropDownAssignToProject");
-    private By _byAssignToProjectDropDownItem = By.CssSelector(".project-item");
-    private By _byBOM = By.CssSelector("[data-test-field='name']");
-    private By _byBOMDelete = By.Id("deleteContainer");
-    private By _byBOMDescription = By.Id("bomDescription");
-    private By _byBOMFirstRow = By.CssSelector("tbody[role= 'presentation'] > tr.dx-data-row");
-    private By _byBOMFormatDropDownIcon = By.Id("dropDownBomFormat");
-    private By _byBOMFormatDropDownItem = By.CssSelector(".bom-format-item");
-    private By _byBomListNoDataElement = By.CssSelector("div.dx-empty > span");
-    private By _byBOMName = By.Id("bomName");
-    private By _byBreadcrumbBOM = By.Id("bom");
-    private By _byBreadcrumbBOMList = By.Id("bomList");
-    private By _byCancelButton = By.Id("cancelButton");
-    private By _byCostCodeDropDownIcon = By.Id("dropDownCostCode");
-    private By _byCostCodeDropDownItem = By.CssSelector(".cost-code-item");
-    private By _byCreateBOMButton = By.Id("createButton");
-    private By _byCreateBOMPopUp = By.Id("createBomContainer");
-    private By _byCreatedByHeader = By.CssSelector("[data-test-header='createdByName']");
-    private By _byCreateNewBOMButton = By.Id("createNewBom");
-    private By _byDateCreatedHeader = By.CssSelector("[data-test-header='createdDate']");
-    private By _byDateLastUpdatedHeader = By.CssSelector("[data-test-header='lastUpdatedDate']");
-    private By _byDescriptionHeader = By.CssSelector("[data-test-header='description']");
-    private By _byDropZone = By.CssSelector(".dx-fileuploader-input");
-    private By _byModalDelete = By.Id("modalSubmit");
-    private By _byNameHeader = By.CssSelector("[data-test-header='name']");
-    private By _byProjectName = By.Id("projectName");
-    private By _byProjectNameHeader = By.CssSelector("[data-test-header='projectName']");
-    private By _bySourceTypeHeader = By.CssSelector("[data-test-header='applicationName']");
-    private By _byToastSuccessElement = By.CssSelector(".dx-toast-success");
+    private By _assignToProjectDropDownIcon = By.Id("dropDownAssignToProject");
+    private By _assignToProjectDropDownItem = By.CssSelector(".project-item");
+    private By _bOMDelete = By.Id("deleteContainer");
+    private By _bOMDescription = By.Id("bomDescription");
+    private By _bOMFirstRow = By.CssSelector("tbody[role= 'presentation'] > tr.dx-data-row");
+    private By _bOMFormatDropDownIcon = By.Id("dropDownBomFormat");
+    private By _bOMFormatDropDownItem = By.CssSelector(".bom-format-item");
+    private By _bomListNoDataElement = By.CssSelector("div.dx-empty > span");
+    private By _bOMName = By.Id("bomName");
+    private By _breadcrumbBOM = By.Id("bom");
+    private By _breadcrumbBOMList = By.Id("bomList");
+    private By _costCodeDropDownIcon = By.Id("dropDownCostCode");
+    private By _costCodeDropDownItem = By.CssSelector(".cost-code-item");
+    private By _createBOMButton = By.Id("createButton");
+    private By _createBOMPopUp = By.Id("createBomContainer");
+    private By _dropZone = By.CssSelector(".dx-fileuploader-input");
+    private By _modalDelete = By.Id("btnDeleteBom");
+    private By _projectName = By.Id("projectName");
 
     #endregion By Locators
 
     #region Methods
 
-    public void ClickBOMCancelButton() => ActionsHelper.Click(_byCancelButton);
-    public void ClickBOMDeleteButton() => ActionsHelper.Click(_byBOMDelete);
-    public void ClickBOMFirstRow() => ActionsHelper.Click(_byBOMFirstRow);
-    public void ClickBreadcrumbBOMElement() => ActionsHelper.Click(_byBreadcrumbBOM);
-    public void ClickConfirmBomDeleteButton() => ActionsHelper.Click(_byModalDelete);
-    public void ClickCreateBOMButton() => ActionsHelper.Click(_byCreateBOMButton);
-    public void ClickCreateNewBOMButton() => ActionsHelper.Click(_byCreateNewBOMButton);
-    public void ClickProjectNameBreadCrumb() => ActionsHelper.Click(_byProjectName);
-    public void DoubleClickFirstBOM() => ActionsHelper.DoubleClick(_byBOM);
+    public void ClickBOMDeleteButton() => ActionsHelper.Click(_bOMDelete);
+
+    public void ClickBOMFirstRow() => ActionsHelper.Click(_bOMFirstRow);
+
+    public void ClickBreadcrumbBOMElement() => ActionsHelper.Click(_breadcrumbBOM);
+
+    public void ClickConfirmBomDeleteButton() => ActionsHelper.Click(_modalDelete);
+
+    public void ClickCreateBOMButton() => ActionsHelper.Click(_createBOMButton);
+
+    public void ClickProjectNameBreadCrumb() => ActionsHelper.Click(_projectName);
+
     public void EnterAssignToProject(string project)
     {
-      ActionsHelper.Click(_byAssignToProjectDropDownIcon);
-      ActionsHelper.ClickOnEqualText(_byAssignToProjectDropDownItem, project);
+      ActionsHelper.Click(_assignToProjectDropDownIcon);
+      ActionsHelper.ClickOnEqualText(_assignToProjectDropDownItem, project);
     }
 
-    public void EnterBOMDescription(string description) => ActionsHelper.SendKeys(_byBOMDescription, description);
+    public void EnterBOMDescription(string description) => ActionsHelper.SendKeys(_bOMDescription, description);
 
     public void EnterBOMFormat(string format)
     {
-      ActionsHelper.Click(_byBOMFormatDropDownIcon);
-      ActionsHelper.ClickOnEqualText(_byBOMFormatDropDownItem, format);
+      ActionsHelper.Click(_bOMFormatDropDownIcon);
+      ActionsHelper.ClickOnEqualText(_bOMFormatDropDownItem, format);
     }
 
-    public void EnterBOMName(string BOM) => ActionsHelper.SendKeys(_byBOMName, BOM);
+    public void EnterBOMName(string BOM) => ActionsHelper.SendKeys(_bOMName, BOM);
 
     public void EnterCostCode(string costcode)
     {
-      ActionsHelper.Click(_byCostCodeDropDownIcon);
-      ActionsHelper.ClickOnEqualText(_byCostCodeDropDownItem, costcode);
+      ActionsHelper.Click(_costCodeDropDownIcon);
+      ActionsHelper.ClickOnEqualText(_costCodeDropDownItem, costcode);
     }
 
-    public string ReturnCreatedByHeader() => ActionsHelper.ReturnText(_byCreatedByHeader);
-    public string ReturnDateCreatedHeader() => ActionsHelper.ReturnText(_byDateCreatedHeader);
-    public string ReturnDateLastUpdatedHeader() => ActionsHelper.ReturnText(_byDateLastUpdatedHeader);
-    public string ReturnDescriptionHeader() => ActionsHelper.ReturnText(_byDescriptionHeader);
-    public string ReturnNameHeader() => ActionsHelper.ReturnText(_byNameHeader);
-    public string ReturnProjectName() => ActionsHelper.ReturnText(_byProjectName);
-    public string ReturnProjectNameHeader() => ActionsHelper.ReturnText(_byProjectNameHeader);
-    public string ReturnSourceTypeHeader() => ActionsHelper.ReturnText(_bySourceTypeHeader);
-    public string ReturnTextBomListNoDataElement() => ActionsHelper.ReturnText(_byBomListNoDataElement);
-    public void UploadFile(string folder, string fileName) => ActionsHelper.UploadFile(_byDropZone, folder, fileName);
-    public void WaitUntilBreadcrumbBOMListIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byBreadcrumbBOMList);
-    public void WaitUntilCreateBOMPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateBOMPopUp);
-    public void WaitUntilToastPopupIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byToastSuccessElement);
-    public void WaitUntilToastPopupIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccessElement);
+    public string ReturnTextBomListNoDataElement() => ActionsHelper.ReturnText(_bomListNoDataElement);
+
+    public void UploadFile(string folder, string fileName) => ActionsHelper.UploadFile(_dropZone, folder, fileName);
+
+    public void WaitUntilBreadcrumbBOMListIsVisible() => WaitHelper.WaitUntilElementIsVisible(_breadcrumbBOMList);
+
+    public void WaitUntilCreateBOMPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_createBOMPopUp);
 
     #endregion Methods
   }

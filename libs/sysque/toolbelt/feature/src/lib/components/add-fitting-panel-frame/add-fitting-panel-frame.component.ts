@@ -20,6 +20,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   isPanelSystem = true;
   system: string = '';
   menuItems: any[];
+  categoryMenuItems: any[];
   isContextMenuVisible: boolean = this.system != '';
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingsList$: Observable<Item[]>;
@@ -32,101 +33,160 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   systemInfo$: Observable<SystemInfo[]>;
   fittingsList: Item[]=[];
 
-
   constructor(
-            @Inject(ADD_FITTING_PANEL_FRAME_FACADE_TOKEN) private facade: IAddFittingPanelFrameFacade, private cdr: ChangeDetectorRef) {
+            @Inject(ADD_FITTING_PANEL_FRAME_FACADE_TOKEN) public facade: IAddFittingPanelFrameFacade, private cdr: ChangeDetectorRef) {
   }
+
   ngAfterViewInit(): void {
-   this.addFittingState = this.facade.getAddFittingState();
+    this.addFittingState = this.facade.getAddFittingState();
     this.system = this.addFittingState.selectedSystem;
+    this.defaultCategory = this.addFittingState.selectedCategory;
     this.menuItems = [
-      { label: 'Create System', disabled: false },
-      { label: 'Rename System', disabled: this.system === '' },
-      { label: 'Remove System', disabled: this.system === '' },
+      { label: GlobalConstants.CreateSystem, disabled: false },
+      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
+      { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
+    ];
+    this.categoryMenuItems = [
+      { label: GlobalConstants.AddCategory, disabled: false }, 
+      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
+      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' }
     ];
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.fittingsList$ = of(this.addFittingState.fittingList)
     this.categoryList$ = of(this.addFittingState.categoryList)
-    this.fittingsList = this.addFittingState.fittingList;
-
+    this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
+    this.fittingsList$ = of(this.fittingsList);
   }
 
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    this.system = this.addFittingState.selectedSystem;
     this.menuItems = [
-      { label: 'Create System', disabled: false },
-      { label: 'Rename System', disabled: this.system === '' },
-      { label: 'Remove System', disabled: this.system === '' },
+      { label: GlobalConstants.CreateSystem, disabled: false },
+      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
+      { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
     ];
-    this.systemInfo$ = of(this.addFittingState.systemList);
-    this.fittingsList$ = of(this.addFittingState.fittingList)
-    this.categoryList$ = of(this.addFittingState.categoryList)
-    this.fittingsList = this.addFittingState.fittingList;
+    this.categoryMenuItems = [
+      { label: GlobalConstants.AddCategory, disabled: false }, 
+      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
+      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' }
+    ];
+    this.systemInfo$ = undefined;
+    this.fittingsList$ = undefined;
+    this.categoryList$ = undefined;
+    this.fittingsList = undefined;
+    this.system=undefined;
+    this.defaultCategory = undefined;
   }
-
-
-
  
   onValueChanged(e: any) {
-    if(e.value === undefined) return;
-      this.addFittingState.selectedSystem = e.value;
-      this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
+    if (e.value === undefined || e.event === undefined) return;
+
+    this.addFittingState.selectedSystem = e.value;
+    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
-    this.categoryList$ =this.facade.notifyGetCategoryListAction(e.value as string);
-    this.categoryList$.subscribe(categories => {
-      this.addFittingState.categoryList = categories;
-    });
+
+    this.clearFittingsAndCategories();
+    this.initializeSystem(e.value);
+    this.updateMenuItems();
+    this.retrieveCategories(e.value as string);
     this.setDefaultCategoryAndFittingList();
 
+  }
+
+  private initializeSystem(selectedSystem: any) {
+    this.showAddFittingBtn = true;
+    this.system = selectedSystem;
+    this.addFittingState.selectedSystem = selectedSystem;
+    this.updateState();
+  }
+
+  private updateMenuItems() {
+    this.menuItems[1].disabled = this.system === '';
+    this.menuItems[2].disabled = this.system === '';
+  }
+
+  private retrieveCategories(selectedSystem: string) {
+    this.categoryList$ = this.facade.notifyGetCategoryListAction(selectedSystem);
+    this.categoryList$.subscribe((categories) => {
+      this.addFittingState.categoryList = categories;
+    });
+    this.updateState();
+  }
+
+  clearFittingsAndCategories() {
+    this.fittingsList$ = of([]);
+    this.fittingsList = [];
+    this.categoryList$ = of([]);
   }
 
   setDefaultCategoryAndFittingList(){
     this.categoryList$.subscribe(categories => {
       if (categories && categories.length > 0) {
         this.defaultCategory = categories[0].tabName;
-        this.addFittingState.selectedCategory =  this.defaultCategory
+        this.addFittingState.selectedCategory =  this.defaultCategory;
       }
-    });
-  }
 
-  onCategoryChanged(e: any) {
-    if(e.value === undefined) return;
-    this.addFittingState.selectedCategory = e.value;
-    this.fittingsList$ = of([]);
-    this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, e.value))
-    this.addFittingState.selectedCategory = e.value;
+    });
+    this.fittingsList$ = of(this.facade.getFittings(this.addFittingState.selectedSystem, this.addFittingState.selectedCategory));
     this.addFittingState.fittingList = [];
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
         item.tooltipItems = this.facade.getTooltipItemInfo(item);
         this.addFittingState.fittingList.push(item);
       });
+      this.fittingsList = this.addFittingState.fittingList;
     });
-    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
+    this.updateState();
+  }
+
+  updateState() {
+    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState)
+ }
+
+  onCategoryChanged(e: any) {
+    if(e.value === undefined || e.event === undefined) return;
+    this.fittingsList$ = of([]);
+    this.fittingsList = [];
+    const result = this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, e.value);
+    this.addFittingState.fittingList = result;
+    this.fittingsList = result;
+    this.fittingsList$ = of(result);
+    this.addFittingState.selectedCategory = e.value;
+    this.updateState();
   }
 
   handleContextMenuItem(item: string) {
     this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
-      case 'Create System':
+      case GlobalConstants.CreateSystem:
         createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(GlobalConstants.CREATE_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
 
-      case 'Rename System':
+      case GlobalConstants.RenameSystem:
         createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
        this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
 
-      case 'Remove System':
+      case GlobalConstants.RemoveSystem:
         createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
 
       default:
+        break;
+    }
+  }
+
+  handleCategoryContextMenuItem(item: string){
+    switch (item) {
+      case GlobalConstants.AddCategory:
+        break;
+      case GlobalConstants.RemoveCategory:
+        break;
+      case GlobalConstants.RenameCategory:
         break;
     }
   }
@@ -150,11 +210,12 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   }
 
   storageEventListener(event: StorageEvent) {
-   const systemActions = [GlobalConstants.SYSTEM_CREATION_SUCCESS, GlobalConstants.SYSTEM_DELETED_SUCCESS, GlobalConstants.SYSTEM_RENAMED_SUCCESS];
+    const systemActions = [GlobalConstants.SYSTEM_CREATION_SUCCESS, GlobalConstants.SYSTEM_DELETED_SUCCESS, GlobalConstants.SYSTEM_RENAMED_SUCCESS];
 
-   if(event.key === GlobalConstants.ADD_FITTING_SYSTEM_STATE){
-    const data = JSON.parse(event.newValue);
-    this.addFittingState = data;
+    if(event.key === GlobalConstants.ADD_FITTING_SYSTEM_STATE){
+      const data = JSON.parse(event.newValue);
+      this.addFittingState = data;
+      this.cdr.detectChanges();
     }
 
     if (event &&  systemActions.includes(event.key)) {
@@ -167,7 +228,5 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       this.fittingsList$ = of([]);
       this.fittingsList = []; 
     }
-
   }
-
 }

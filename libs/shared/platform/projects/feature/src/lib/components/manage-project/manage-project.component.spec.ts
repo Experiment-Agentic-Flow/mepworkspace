@@ -1,4 +1,4 @@
-import { SimpleChange, getDebugNode } from '@angular/core';
+import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -16,9 +16,9 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxDateBoxComponent, DxPopupComponent } from 'devextreme-angular';
+import { DxDateBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
-import { EMPTY, Subject, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
 import { ManageProjectComponent } from './manage-project.component';
@@ -218,7 +218,11 @@ describe('ManageProjectComponent', () => {
   describe('onShown()', () => {
     it('should (re)set project form submitted status to false', () => {
       createComponent();
-      component.projectNameInput = { nativeElement: { focus() {} } };
+      component.projectNameInput = {
+        nativeElement: {
+          focus() {},
+        },
+      };
       component.isFormSubmitted = true;
 
       component.onShown();
@@ -279,7 +283,9 @@ describe('ManageProjectComponent', () => {
         it('should not load user data or set edit values', () => {
           createComponent(() => {
             component.isNewProject = true;
-            component.emailInput = <any>{ reset() {} };
+            component.emailInput = <any>{
+              reset() {},
+            };
             spyOn(component, 'setEditValues');
           });
 
@@ -292,7 +298,9 @@ describe('ManageProjectComponent', () => {
         it('should call clearForm', () => {
           createComponent(() => {
             component.isNewProject = true;
-            component.emailInput = <any>{ reset() {} };
+            component.emailInput = <any>{
+              reset() {},
+            };
             spyOn(component, 'clearForm');
           });
 
@@ -306,7 +314,9 @@ describe('ManageProjectComponent', () => {
           createComponent(() => {
             component.isNewProject = true;
             component.newProjectName = 'My New Project';
-            component.emailInput = <any>{ reset() {} };
+            component.emailInput = <any>{
+              reset() {},
+            };
             spyOn(component, 'clearForm');
           });
 
@@ -335,7 +345,9 @@ describe('ManageProjectComponent', () => {
   describe('clearForm', () => {
     it('should reset projectForm', () => {
       createComponent();
-      component.emailInput = <any>{ reset() {} };
+      component.emailInput = <any>{
+        reset() {},
+      };
 
       component.clearForm();
       fixture.detectChanges();
@@ -346,8 +358,14 @@ describe('ManageProjectComponent', () => {
     it('should reset addressForm and tabIndex', () => {
       createComponent();
       component.isProjectAddressVisible = true;
-      component.civicAddressComponent = { civicAddressForm: <any>{ reset() {} } } as any;
-      component.emailInput = <any>{ reset() {} };
+      component.civicAddressComponent = {
+        civicAddressForm: <any>{
+          reset() {},
+        },
+      } as any;
+      component.emailInput = <any>{
+        reset() {},
+      };
 
       component.clearForm();
       fixture.detectChanges();
@@ -368,7 +386,9 @@ describe('ManageProjectComponent', () => {
 
     it('should clear selectedProjectUsers', () => {
       createComponent();
-      component.emailInput = <any>{ reset() {} };
+      component.emailInput = <any>{
+        reset() {},
+      };
       component.selectedProjectUsers = ['a', 'b'] as any;
 
       component.clearForm();
@@ -517,7 +537,9 @@ describe('ManageProjectComponent', () => {
 
       createComponent();
       component.isNewProject = true;
-      component.emailInput = <any>{ reset() {} };
+      component.emailInput = <any>{
+        reset() {},
+      };
 
       const getProjectSpy = spyOn(manageProjectService, 'getProjectFromForm').and.returnValue(mockProject);
       const addUserSpy = spyOn(component, 'getUsersToAdd').and.returnValue(mockUsersToAdd);
@@ -582,10 +604,60 @@ describe('ManageProjectComponent', () => {
       expect(projectsFacade.editProject).toHaveBeenCalledWith(expectedSaveConfig);
     });
 
+    it('should get the data from the project form then call editProject. isNewProject=false&licenseId="mockId', () => {
+      const mockProject = {
+        id: 'testId',
+        name: 'testName',
+        description: 'testDescription',
+        startDate: 'testStartDate',
+        endDate: 'testEndDate',
+        licenseId: 'mockId',
+      };
+      const mockUsersToAdd = <any>[{ email: 'test@com', role: 'USER' }];
+      const mockUsersToRemove = <any>[{ email: 'test2@com', role: 'USER' }];
+      projectForm = <any>{
+        invalid: false,
+        reset() {},
+      };
+      createComponent();
+      component.isNewProject = false;
+      component.selectedProject = {
+        id: 'testId',
+        name: 'testName',
+        description: 'testDescription',
+        startDate: 'testStartDate',
+        endDate: 'testEndDate',
+        currentUserRole: 'TEST_ADMIN',
+      } as ProjectModel;
+
+      const manageProjectService = TestBed.inject(ManageProjectService);
+      const getProjectSpy = spyOn(manageProjectService, 'getProjectFromForm').and.returnValue(mockProject);
+      const addUserSpy = spyOn(component, 'getUsersToAdd').and.returnValue(mockUsersToAdd);
+      const removeUserSpy = spyOn(component, 'getUsersToRemove').and.returnValue(mockUsersToRemove);
+      spyOn(component, 'closePopUp').and.returnValue();
+
+      const expectedSaveConfig: SaveProjectConfig = {
+        project: mockProject,
+        usersToAdd: mockUsersToAdd,
+        usersToRemove: mockUsersToRemove,
+        currentUserRole: 'TEST_ADMIN',
+      };
+
+      component.onUpdateEvent();
+
+      expect(getProjectSpy).toHaveBeenCalled();
+      expect(addUserSpy).toHaveBeenCalledWith(false);
+      expect(removeUserSpy).toHaveBeenCalled();
+      expect(projectsFacade.editProject).toHaveBeenCalledWith(expectedSaveConfig);
+    });
+
     describe('handle submit result: project status success or error', () => {
       it('should hide spinner, close popup and set form submitted to true if project status is edit project success', () => {
         spyOn(manageProjectService, 'getProjectFromForm');
-        projectForm = <any>{ invalid: false, reset() {} };
+        projectForm = <any>{
+          invalid: false,
+          reset() {},
+        };
         createComponent();
         spyOn(component, 'getUsersToAdd');
         spyOn(component, 'getUsersToRemove');
@@ -608,7 +680,10 @@ describe('ManageProjectComponent', () => {
 
       it('should hide spinner, close popup and emit the created project id and set form submitted to true if project status is create project success', () => {
         spyOn(manageProjectService, 'getProjectFromForm');
-        projectForm = <any>{ invalid: false, reset() {} };
+        projectForm = <any>{
+          invalid: false,
+          reset() {},
+        };
         projectsFacade.selectedProjectId$ = of('selected-project-id');
         createComponent();
         spyOn(component, 'getUsersToAdd');
@@ -633,7 +708,10 @@ describe('ManageProjectComponent', () => {
       [ProjectStatus.CreateProjectFailed, ProjectStatus.EditProjectFailed].forEach((projStatus) => {
         it(`should hide spinner but leave popup open and form status unsubmitted if project status is ${ProjectStatus[projStatus]}`, () => {
           spyOn(manageProjectService, 'getProjectFromForm');
-          projectForm = <any>{ invalid: false, reset() {} };
+          projectForm = <any>{
+            invalid: false,
+            reset() {},
+          };
           createComponent();
           spyOn(component, 'getUsersToAdd');
           spyOn(component, 'getUsersToRemove');
@@ -657,7 +735,10 @@ describe('ManageProjectComponent', () => {
 
       it(`should NOT hide spinner or close popup or set form submitted value if project status is not a sucess or failed status`, () => {
         spyOn(manageProjectService, 'getProjectFromForm');
-        projectForm = <any>{ invalid: false, reset() {} };
+        projectForm = <any>{
+          invalid: false,
+          reset() {},
+        };
         createComponent();
         spyOn(component, 'getUsersToAdd');
         spyOn(component, 'getUsersToRemove');
@@ -950,7 +1031,9 @@ describe('ManageProjectComponent', () => {
   describe('closePopUp()', () => {
     it('closePopup should emit and reset form', () => {
       createComponent();
-      component.emailInput = <any>{ reset() {} };
+      component.emailInput = <any>{
+        reset() {},
+      };
       component.selectedProjectUsers = <any>['blah@aol.com'];
 
       spyOn(component.emailInput, 'reset');
@@ -966,7 +1049,9 @@ describe('ManageProjectComponent', () => {
 
     it('should emit with the arguments when arguments are passed', () => {
       createComponent();
-      component.emailInput = <any>{ reset() {} };
+      component.emailInput = <any>{
+        reset() {},
+      };
       component.selectedProjectUsers = <any>['blah@aol.com'];
       const args = { createdProjectId: 'created-project-id' };
 
@@ -993,7 +1078,9 @@ describe('ManageProjectComponent', () => {
 
     it('should be called when the popup is hidden', () => {
       createComponent();
-      component.emailInput = <any>{ reset() {} };
+      component.emailInput = <any>{
+        reset() {},
+      };
       component.selectedProjectUsers = <any>['blah@aol.com'];
 
       spyOn(component.emailInput, 'reset');

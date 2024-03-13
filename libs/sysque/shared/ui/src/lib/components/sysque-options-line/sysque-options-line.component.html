@@ -2,9 +2,9 @@
     <div *ngFor="let item of items" class="expander-item">
         <div class="header">
             <div class="left-content">
-                <head class="expender-title">
-                    {{item.title}}
-                </head>
+                <title class="expender-title">
+                   {{item.title}}
+                </title>
             </div>
 
             <div class="right-content">
@@ -15,7 +15,7 @@
                         </div>
 
                         <label class="switch">
-                            <input type="checkbox" [(ngModel)]="item.enabled" />
+                            <input type="checkbox" (click)="onSwitchClick(item)" [(ngModel)]="item.enabled"/>
                             <span class="slider"></span>
                         </label>
                     </div>

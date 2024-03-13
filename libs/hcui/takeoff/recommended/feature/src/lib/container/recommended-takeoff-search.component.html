@@ -1,8 +1,13 @@
 <div id="recommendedTakeoffContainer">
-    <mep-takeoff-search 
-        id="recommendedTakeoffSearch" 
+    <mep-takeoff-search
+        id="recommendedTakeoffSearch"
         data-test="recommendedTakeoffSearch"
-        [providerConfigs]="providerConfigs$ | async" 
+        [providerConfigs]="providerConfigs$ | async"
+        (takeoffClicked)="onTakeoffClicked($event)"
         >
     </mep-takeoff-search>
+
+    <mep-library-takeoff-panel *ngIf="showLibraryTakeoffPanel"></mep-library-takeoff-panel>
+    <mep-assembly-takeoff-panel *ngIf="showAssemblyTakeoffPanel"> </mep-assembly-takeoff-panel>
+    <mep-custom-items-takeoff-panel *ngIf="showCustomTakeoffPanel"> </mep-custom-items-takeoff-panel>
 </div>

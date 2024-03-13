@@ -1,16 +1,15 @@
 {
   "newFileList": {
     "projectIsEmpty": {
-      "title": "[There's nothing here]",
-      "messageBeforeLink": "[You can use the upload tab or go to the ]",
-      "messageLink": "[Document Manager]",
-      "messageAfterLink": " [to add files and folders.]"
+      "title": "Er is hier niets",
+      "messageBeforeLink": "U kunt het tabblad Upload gebruiken of naar de",
+      "messageLink": "Documentmanager",
+      "messageAfterLink": " om bestanden en mappen toe te voegen."
     }
   },
   "uploadImagesToConnect": {
-    "acceptedImageTypes": "[Only PNG, JPG or JPEG files can be uploaded.]",
     "toast": {
-      "getOrCreateImageFolderError": "[Image(s) could not be uploaded to the LiveCount Images folder in the current Trimble Connect project. Please try again.]"
+      "getOrCreateImageFolderError": "Afbeelding(en) konden niet worden geüpload naar de map \"Images\" in het huidige Trimble Connect project. Probeer het opnieuw."
     }
   }
 }

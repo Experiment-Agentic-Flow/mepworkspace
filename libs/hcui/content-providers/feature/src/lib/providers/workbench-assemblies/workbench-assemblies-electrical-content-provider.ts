@@ -7,6 +7,7 @@ import {
   AssemblyType,
   ContentItem,
   ContentProvider,
+  DiscriminatorIndustry,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
@@ -14,7 +15,6 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
-  WorkbenchAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import {
   AssemblyLibrarySearchAdapter,
@@ -22,20 +22,30 @@ import {
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { StateService } from '../../application-services/state.service';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class WorkbenchAssembliesElectricalContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   contentSearchConfig: ContentSearchProviderConfig;
+  private laborUnits: LaborUnits;
 
   constructor(
     private searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private translocoService: TranslocoService,
+    private stateService: StateService,   
     private toastService: MepToastService
-  ) {
+  ) { 
+    this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
+      this.laborUnits = laborUnits;
+    });    
+
     this.searchConfigFactory
-      .getSearchConfig(WorkbenchAssembliesProvider.Electrical)
+      .getSearchConfig(DiscriminatorIndustry.Electrical)
       .subscribe((config) => {
         this.contentSearchConfig = config;
       });
@@ -47,14 +57,14 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
       switchMap((assembly) => {
         //Only take cached version if it has components, as not the full details are contained in the search results
         if (assembly?.components?.length > 0) {
-          return of(cloneDeep(assembly));
+          return this.assemblyLibrarySearchService.loadAssemblyComponentDetails(cloneDeep(assembly));
         }
         return this.assemblyLibrarySearchService.getAssemblyDetails(assemblyId);
       }),
       withLatestFrom(of(true)),
       map(([assembly]) => {
         const item: ContentItem = {
-          assemblyType: assembly.assemblyType,
+          assemblyType: assembly.assemblyType as AssemblyType,
           itemId: assembly.assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,
@@ -126,6 +136,7 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
+          laborValues: component.labor?.laborValues,          
           catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           assemblyItemFrequency: component.frequency,
         }
@@ -149,14 +160,17 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
   }
 
   private setLaborHours(component) {
+    let laborValues = component.labor?.laborValues;
     let laborHours = 0;
+
     if (component.accubid?.labor) {
       laborHours = component.accubid.labor;
     }
     if (component.labor?.value) {
       laborHours = component.labor.value;
     }
-    return laborHours;
+
+    return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 
   private setMeasureType(component): string {

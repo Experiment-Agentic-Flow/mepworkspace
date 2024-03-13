@@ -37,7 +37,8 @@
     "priceReceivingHeader": "Running Pricing",
     "priceReceivingMessage": "Getting supplier pricing may take a few minutes",
     "updatingPricingHeader": "Updating Pricing",
-    "updatingPricingMessage": "Updating item supplier and price from your selection"
+    "updatingPricingMessage": "Updating item supplier and price from your selection",
+    "complete": "Complete"
   },
   "priceResults": "Pricing Results",
   "notAlternate": "Items without alternates",

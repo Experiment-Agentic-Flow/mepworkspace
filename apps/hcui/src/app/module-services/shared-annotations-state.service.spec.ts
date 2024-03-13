@@ -7,7 +7,6 @@ import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
@@ -46,8 +45,6 @@ describe('SharedAnnotationStateService', () => {
     allDrawings$: of(),
     allLayers$: of(),
     selectedDrawingIds$: of(),
-    pendingConversions$: of(),
-    conversionResults$: of(),
     drawingsListFilterText$: of(),
     loadAll() {},
     selectDrawing() {},
@@ -106,8 +103,8 @@ describe('SharedAnnotationStateService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -328,20 +325,6 @@ describe('SharedAnnotationStateService', () => {
       subject.updateCounts('_test_', counts);
 
       expect(facadeSpy).toHaveBeenCalledWith('_test_', counts);
-    });
-  });
-
-  describe('createLinkedView', () => {
-    it('Should call viewsFacade.createLinkedView', () => {
-      const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
-      spyOn(viewsFacade, 'createLinkedView');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-      subject.createLinkedView(<any>{ id: 'opening_link' }, <any>{ id: 'closing_link' });
-
-      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith(
-        { id: 'opening_link' } as View,
-        { id: 'closing_link' } as View
-      );
     });
   });
 

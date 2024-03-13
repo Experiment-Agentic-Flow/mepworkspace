@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { BuildingDataSearchConfigFactory } from '@hcworkspace/hcui/content-provider/building-data/feature';
-import { ItemLibrarySearchConfigFactory } from '@hcworkspace/hcui/content-provider/item-library/feature';
+import { ItemLibrarySearchConfigFactory as ItemLibrarySearchConfigFactoryOld } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
@@ -10,6 +10,8 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { LibraryTakeoffSearchConfigFactory } from './library-takeoff-search-config.factory';
+import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('LibraryTakeoffSearchConfigFactory ', () => {
   const libraryConfig = { providerKey: 'ItemLibrary' } as any;
@@ -20,12 +22,16 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const estimateFacade = MockService(EstimatesFacade, {
       selectedEstimate$: new BehaviorSubject({ industry: DiscriminatorIndustry.Electrical } as any),
     });
+    const itemLibrarySearchConfigFactoryOld = MockService(ItemLibrarySearchConfigFactoryOld, {
+      getSearchConfig: () => of(libraryConfig),
+    });
     const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
       getSearchConfig: () => of(libraryConfig),
     });
     const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
       featureDevTopazDiscoveryNAMech$: new BehaviorSubject(false),
+      featureItemLibraryNew$: new BehaviorSubject(false),
     });
 
     TestBed.configureTestingModule({
@@ -34,6 +40,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
         { provide: BuildingDataSearchConfigFactory, useFactory: () => buildingDataSearchConfigFactory },
         { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
         { provide: EstimatesFacade, useFactory: () => estimateFacade },
+        { provide: ItemLibrarySearchConfigFactoryOld, useFactory: () => itemLibrarySearchConfigFactoryOld },
         { provide: ItemLibrarySearchConfigFactory, useFactory: () => itemLibrarySearchConfigFactory },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
@@ -49,7 +56,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.ElectricalUK)
+      .withArgs(TopazComponentProvider.ElectricalUK, LaborUnits.TrimbleLabor)
       .and.returnValue(of(componentConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
@@ -72,7 +79,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.MechanicalUK)
+      .withArgs(TopazComponentProvider.MechanicalUK, LaborUnits.TrimbleLabor)
       .and.returnValue(of(componentConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
@@ -87,10 +94,12 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const componentConfig = { provider: 'TopazComponent' } as any;
     const libraryConfig = { providerKey: 'ItemLibrary' } as any;
     const expectedConfigs = [componentConfig, libraryConfig];
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical, laborUnits: LaborUnits.NECANormal } as Estimate);
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.ElectricalNA)
+      .withArgs(TopazComponentProvider.ElectricalNA, LaborUnits.NECANormal)
       .and.returnValue(of(componentConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
@@ -124,15 +133,36 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const expectedConfigs = [componentConfig, libraryConfig];
 
     const estimateFacade = TestBed.inject(EstimatesFacade);
-    estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as any);
+    estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical, laborUnits: LaborUnits.MCAALabor } as any);
 
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureDevTopazDiscoveryNAMech$ = new BehaviorSubject(true);
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.MechanicalNA)
+      .withArgs(TopazComponentProvider.MechanicalNA, LaborUnits.MCAALabor)
       .and.returnValue(of(componentConfig));
+
+    const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
+    let actualConfigs: ContentSearchProviderConfig[];
+    subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
+
+    expect(actualConfigs.length).toEqual(2);
+    expect(actualConfigs).toEqual(expectedConfigs);
+  });
+
+  it('should provide Item Library and Building Data configuration when the license is NA and the estimate industry is Mechanical and the Item Library New flag is enabled', () => {
+    const buildingDataConfig = { provider: 'Building Data' } as any;
+    const expectedConfigs = [buildingDataConfig, libraryConfig];
+
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical, region: 'US' } as any);
+
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureItemLibraryNew$ = new BehaviorSubject(true);
+
+    const buildingDataSearchConfigFactory = TestBed.inject(BuildingDataSearchConfigFactory);
+    spyOn(buildingDataSearchConfigFactory, 'getSearchConfig').and.returnValue(of(buildingDataConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
     let actualConfigs: ContentSearchProviderConfig[];

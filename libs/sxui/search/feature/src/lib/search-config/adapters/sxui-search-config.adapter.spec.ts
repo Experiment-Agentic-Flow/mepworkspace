@@ -4,25 +4,16 @@ import {
   DiscoverySearchAdapter,
   DiscoverySearchAdapterFactory,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import {
-  ProviderScope,
-  TranslocoService,
-  TranslocoTestingModule,
-  TRANSLOCO_SCOPE,
-} from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
-import {SxuiColumnFactory} from "../columns/column.factory";
-import {
-  ResultFilterFactory
-} from "@hcworkspace/shared/estimating/content-provider/topaz-component/feature";
-import {
-  SourceFilterFactory
-} from "@hcworkspace/shared/estimating/content-provider/topaz-component/feature";
-import {SxSearchConfigFactoryAdapter} from "./sxui-search-config.adapter";
-import {TopazComponentProvider} from "@hcworkspace/shared/estimating/content-provider/topaz-component/model";
-import {featureScopeName} from "../../transloco.scope";
-
+import { SxuiColumnFactory } from '../columns/column.factory';
+import { ResultFilterFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
+import { SourceFilterFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
+import { SxSearchConfigFactoryAdapter } from './sxui-search-config.adapter';
+import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { featureScopeName } from '../../transloco.scope';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('SxuiSearchConfigFactoryAdapter', () => {
   beforeEach(() => {
@@ -44,8 +35,8 @@ describe('SxuiSearchConfigFactoryAdapter', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -76,7 +67,13 @@ describe('SxuiSearchConfigFactoryAdapter', () => {
         },
       ].forEach((testCase) => {
         it(`should return configuration with an adapter configured with result filters for provider: ${testCase.provider}`, () => {
-          const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, [], testCase.expectedFilters);
+          const expectedAdapter = new DiscoverySearchAdapter(
+            undefined,
+            undefined,
+            [],
+            testCase.expectedFilters,
+            LaborUnits.TrimbleLabor
+          );
 
           const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
           spyOn(searchAdapterFactory, 'createAdapter')
@@ -113,7 +110,13 @@ describe('SxuiSearchConfigFactoryAdapter', () => {
         },
       ].forEach((testCase) => {
         it(`should return configuration with an adapter configured with source filters for provider: ${testCase.provider}`, () => {
-          const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, testCase.expectedFilters, []);
+          const expectedAdapter = new DiscoverySearchAdapter(
+            undefined,
+            undefined,
+            testCase.expectedFilters,
+            [],
+            LaborUnits.TrimbleLabor
+          );
 
           const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
           spyOn(searchAdapterFactory, 'createAdapter')

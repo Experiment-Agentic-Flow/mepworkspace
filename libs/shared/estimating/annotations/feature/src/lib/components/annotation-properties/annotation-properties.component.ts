@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, OnInit, TemplateRef } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject, combineLatest } from 'rxjs';
@@ -33,17 +33,21 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
     distinctUntilChanged()
   );
 
-  showSourceName$ = combineLatest([this.annotationsFacade.selectedAnnotationGroup$, this.stateService.featureRecommendedProducts$]).pipe(
+  showSourceName$ = combineLatest([
+    this.annotationsFacade.selectedAnnotationGroup$,
+    this.stateService.featureRecommendedProducts$,
+  ]).pipe(
     map(([annotationGroup, featureRecommendedProducts]) => {
       return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]) && featureRecommendedProducts;
     })
   );
 
   constructor(
-    private annotationsFacade: AnnotationsFacade, 
-    private translocoService: TranslocoService,
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationsFacade: AnnotationsFacade,
     private stateService: StateService,
-    private annotationObjectInfo: AnnotationObjectInfo) {}
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit() {
     this.annotationsFacade.isAnnotationDetailsPanelPinned$
@@ -59,13 +63,12 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
         // We are removing the message to the user in case panel is pinned and no annotation is selected
         this.showNoSelectedAnnotationMessage = false;
 
-        const selectedAnnotationGroupExists =
-          annotationGroup && annotationGroup.annotations[0]?.groupType !== AnnotationGroupType.linkedView;
+        const groupSupportsPanel = this.annotationGroupSupportsPanel(annotationGroup);
 
         // When pin state is false, we are showing the panel based on the fact an annotation is selected or not
         if (!pinState) {
-          this.annotationsFacade.toggleAnnotationDetailsPanel(selectedAnnotationGroupExists);
-          return selectedAnnotationGroupExists;
+          this.annotationsFacade.toggleAnnotationDetailsPanel(groupSupportsPanel);
+          return groupSupportsPanel;
         }
 
         // If the pin state is true, and panel is already closed, we don't open it anymore
@@ -74,13 +77,20 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
         }
 
         // In this case, the panel is pinned, open and no annotation is selected, therefore we inform the user he should select one
-        if (!selectedAnnotationGroupExists) {
+        if (!groupSupportsPanel) {
           this.showNoSelectedAnnotationMessage = true;
         }
 
         // Pin state is true, the panel is already open, therefore the panel will still be open
         return true;
       })
+    );
+  }
+
+  private annotationGroupSupportsPanel(annotationGroup: AnnotationGroup) {
+    const groupType = annotationGroup?.annotations[0]?.groupType;
+    return Boolean(
+      groupType && groupType !== AnnotationGroupType.linkedView && groupType !== AnnotationGroupType.image
     );
   }
 

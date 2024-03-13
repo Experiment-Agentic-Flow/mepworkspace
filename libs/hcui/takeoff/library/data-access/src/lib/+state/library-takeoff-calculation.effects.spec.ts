@@ -89,6 +89,92 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
     });
 
+    describe('On pricingLoaded action', () => {
+      it(`should return the total price when the count is greater than 0`, () => {
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{count: 35});
+        
+        // Act
+        actions$.next(CoreTakeoffAction.pricingLoaded({ price: 10.32, priceQuantity: 5 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        // Assert
+        const emits = [];
+        effect.pricingLoaded$.subscribe((action) => emits.push(action));
+        expect(emits).toEqual([CoreTakeoffAction.priceTotalCalculated({ priceTotal: 72.24 })]);
+      });
+
+      it(`should return the total price when the length is greater than 0`, () => {
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{length: 35});
+        
+        // Act
+        actions$.next(CoreTakeoffAction.pricingLoaded({ price: 10.32, priceQuantity: 5 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        // Assert
+        const emits = [];
+        effect.pricingLoaded$.subscribe((action) => emits.push(action));
+        expect(emits).toEqual([CoreTakeoffAction.priceTotalCalculated({ priceTotal: 72.24 })]);
+      });
+
+      it('should ignore if count and length is 0', () => {
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{count: 0, length: 0});
+        
+        // Act
+        actions$.next(CoreTakeoffAction.pricingLoaded({ price: 10.32, priceQuantity: 5 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+        // Assert
+        const emits = [];
+        effect.pricingLoaded$.subscribe((action) => emits.push(action));
+        expect(emits.length).toEqual(0);
+      });
+    });
+
+    describe('On laborLoaded action', () => {
+      it(`should return the total labor when the count is greater than 0`, () => {
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{count: 35});
+        
+        // Act
+        actions$.next(CoreTakeoffAction.laborLoaded({ labor: 10.32, laborQuantity: 5 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        // Assert
+        const emits = [];
+        effect.laborLoaded$.subscribe((action) => emits.push(action));
+        expect(emits).toEqual([CoreTakeoffAction.laborTotalCalculated({ laborTotal: 72.24 })]);
+      });
+
+      it(`should return the total labor when the length is greater than 0`, () => {
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{length: 35});
+        
+        // Act
+        actions$.next(CoreTakeoffAction.laborLoaded({ labor: 10.32, laborQuantity: 5 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        // Assert
+        const emits = [];
+        effect.laborLoaded$.subscribe((action) => emits.push(action));
+        expect(emits).toEqual([CoreTakeoffAction.laborTotalCalculated({ laborTotal: 72.24 })]);
+      });
+
+      it('should ignore if count and length is 0', () => {
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{count: 0, length: 0});
+        
+        // Act
+        actions$.next(CoreTakeoffAction.laborLoaded({ labor: 10.32, laborQuantity: 5 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+        // Assert
+        const emits = [];
+        effect.laborLoaded$.subscribe((action) => emits.push(action));
+        expect(emits.length).toEqual(0);
+      });
+    });
+
     describe('On takeoffLengthChanged action', () => {
       it('should take the updated quantity, calulate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);

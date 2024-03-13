@@ -353,7 +353,6 @@ describe('EstimateGridComponent', () => {
       component.gridOptions.onRowDblClick({ data: estimate } as any);
 
       expect(rowDoubleClickEventSpy).toHaveBeenCalledWith(estimate);
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
     });
   });
 

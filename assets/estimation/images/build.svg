@@ -6,6 +6,6 @@
     <mask id="build-b" fill="#fff">
       <use xlink:href="#build-a"/>
     </mask>
-    <use style="fill: var(--fill);" fill="#595868" fill-rule="nonzero" xlink:href="#build-a"/>
+    <use style="fill: var(--fill, #fff);" fill="#595868" fill-rule="nonzero" xlink:href="#build-a"/>
   </g>
 </svg>

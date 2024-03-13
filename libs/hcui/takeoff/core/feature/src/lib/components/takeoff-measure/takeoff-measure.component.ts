@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -45,7 +45,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
   readonly measureTypes: { displayName: string; value: ItemMeasureType }[];
 
   isMeasureReadOnly$: Observable<boolean>;
-  measureIsNotEditable$: Observable<boolean>;  
+  measureIsNotEditable$: Observable<boolean>;
 
   constructor(private takeoffMeasureFacade: TakeoffMeasureFacade, private formBuilder: FormBuilder) {
     this.measureTypes = Object.entries(ItemMeasureType).map(([key, value]) => ({ displayName: key, value }));
@@ -83,10 +83,14 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
       takeUntil(this.unsubscribe$)
     );
 
-    this.measureIsNotEditable$ = 
-    combineLatest([this.takeoffMeasureFacade.isInEditMode$, this.takeoffMeasureFacade.isTakeoffMeasureReadOnly$]).pipe(      
-      takeUntil(this.unsubscribe$),
-      map(([isInEditMode, isTakeoffMeasureReadOnly]) => isInEditMode === true && isTakeoffMeasureReadOnly === true));
+    this.measureIsNotEditable$ = combineLatest([
+      this.takeoffMeasureFacade.isInEditMode$,
+      this.takeoffMeasureFacade.isTakeoffMeasureReadOnly$,
+      this.takeoffMeasureFacade.isInLinkingMode$
+    ]).pipe(map(([isInEditMode, isTakeoffMeasureReadOnly, isInLinkingMode]) => {
+      return isTakeoffMeasureReadOnly && (isInEditMode || isInLinkingMode);
+    }));
+
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -170,12 +174,19 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
       .pipe(
         filter((measure) => !!measure),
         distinctUntilChanged(),
+        withLatestFrom(this.takeoffMeasureFacade.isInEditMode$),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((measure) => {
+      .subscribe(([measure, isInEditMode]) => {
         this.measureForm.controls.measureType.setValue(measure.measureType, this.withoutEmit);
         this.measureForm.controls.count.setValue(measure.count, this.withoutEmit);
         this.measureForm.controls.length.setValue(measure.length, this.withoutEmit);
+
+        //Allow for when the values are set from state, and emit is false
+        //Allow for when editing the save changes is disabled before changes are made
+        if (this.measureForm.status === 'VALID' && !isInEditMode){
+          this.measureForm.setErrors(null);
+        }
       });
   }
 

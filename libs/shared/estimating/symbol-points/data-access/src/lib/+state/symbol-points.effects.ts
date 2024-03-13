@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import {
   CompanySymbolPointsIds,
   DefaultSymbolPointIds,
+  SymbolPoint,
   SymbolPointIds,
+  SymbolPointResponse,
   SymbolPoints,
 } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -104,6 +106,24 @@ export class SymbolPointsEffects {
               return of(SymbolPointsActions.saveCompanySelectedSymbolPointIdsFailure());
             })
           );
+      })
+    )
+  );
+
+  createCustomSymbolPoint$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SymbolPointsActions.createCustomCompanySymbolPoint),
+      switchMap((payload) => {
+        return this.symbolPointsService.createCompanySymbolPoint(payload.name, payload.svgSymbolContent).pipe(
+          map((symbolPointResponse: SymbolPointResponse) => {
+            this.toastService.success(this.translocoService.translate('symbolPoints.customSymbolPointCreated'));
+            return SymbolPointsActions.createCustomCompanySymbolPointSuccess({ symbolPoint: symbolPointResponse.data });
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('symbolPoints.customSymbolPointCreationFailed'));
+            return of(SymbolPointsActions.createCustomCompanySymbolPointFailure());
+          })
+        );
       })
     )
   );

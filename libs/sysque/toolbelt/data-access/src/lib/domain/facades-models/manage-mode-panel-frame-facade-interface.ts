@@ -1,20 +1,30 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Item } from '../item';
 import { TabDescription } from '../tab-description';
 import { SystemInfo } from '../system-info';
 import { SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
+import { TooltipItem } from '../tooltip-item';
+import { PastedItemsInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/pasted-items-info';
 
 export interface IManageModePanelFrameFacade {
 
   selectSystemsForDestination(): Observable<SystemInfo[]>;
+
   selectSystemsForSource(): Observable<SystemInfo[]>;
+
   selectFittingForDestination(): Observable<Item[]>;
+
   selectFittingForSource(): Observable<Item[]>;
 
   getDockedState(): SysqueElectricalState;
 
   selectSystems(): Observable<SystemInfo[]>;
+
   updateSystemList(): void;
 
   getAddFittingState(): SysqueElectricalState;
@@ -31,7 +41,6 @@ export interface IManageModePanelFrameFacade {
 
   notifyGetCategoryListAction(systemName: string): Observable<TabDescription[]>;
 
-
   updateLocalStorage(key: string, value: any): any;
 
   sendPopupRoutingAction(route: string, width: number, height: number): any;
@@ -43,8 +52,24 @@ export interface IManageModePanelFrameFacade {
   resetManageState(): void;
 
   resetDockedState(): void;
+
+  getTooltipItemInfo(fittingItem: Item): TooltipItem[];
+
+  getFittings(systemName: string, categoryName: string): Item[];
+
+  getLocalStorageUpdate(): Observable<string>;
+
+  getLocalStorageUpdateForCopiedItems(): Item[];
+
+  getReplaceItemsUpdate(): PastedItemsInfo[];
+
+  executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
+
+  CheckIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean;
+
+  checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[];
+
+  getLocalStorageForDuplicateKeyStatus(): boolean;
 }
 
-export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>(
-  'MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN'
-);
+export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>('MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN');

@@ -1,15 +1,14 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
+import { CONVERSION_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { switchMap, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
-
 @Injectable({
   providedIn: 'root',
 })
 export class TrimbleConversionService {
   constructor(
-    private drawingsConfig: DrawingsDataAccessConfig,
+    @Inject(CONVERSION_BASE_URI) private conversionBaseUri,
     private httpClient: HttpClient,
     private stateService: StateService
   ) {}
@@ -33,7 +32,7 @@ export class TrimbleConversionService {
 
   getNewUploads(count: number) {
     return this.httpClient.get<{ uploadUrl: string; drawingId: string }[]>(
-      `${this.drawingsConfig.trimbleConversionURI}/convert/upload?count=${count}`
+      `${this.conversionBaseUri}/convert/upload?count=${count}`
     );
   }
 
@@ -54,7 +53,7 @@ export class TrimbleConversionService {
           dpi: 150,
           userId,
         };
-        return this.httpClient.post(`${this.drawingsConfig.trimbleConversionURI}/convert/begin`, data);
+        return this.httpClient.post(`${this.conversionBaseUri}/convert/begin`, data);
       })
     );
   }

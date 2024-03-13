@@ -25,10 +25,6 @@ export interface DrawingsState {
   error?: any; // last none error (if any)
   busy?: boolean;
 
-  // Conversion Serverless
-  pendingConversions: UploadRequestResponse[];
-  conversionResults: ConversionResult[];
-
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
   idsOfDrawingsWithAnnotations: string[];
   isDrawingSwapComplete: boolean;
@@ -49,11 +45,6 @@ export const initialState: DrawingsState = {
   loaded: false,
   scales: [],
   selectedDrawingScaleId: null,
-
-  // Conversion Serverless
-  pendingConversions: [],
-  conversionResults: [],
-
   selectedDrawingIds: [],
   busy: false,
   idsOfDrawingsWithAnnotations: [],
@@ -508,49 +499,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
 
-    // Conversion Serverless
-    case DrawingsActionTypes.RequestUploadDrawingBatch: {
-      state = {
-        ...state,
-        pendingConversions: [],
-        conversionResults: [],
-      };
-      break;
-    }
-
-    case DrawingsActionTypes.UploadDrawing: {
-      state = {
-        ...state,
-        pendingConversions: action.response,
-      };
-      break;
-    }
-
-    case DrawingsActionTypes.UploadDrawingSuccess: {
-      const results = action.uploadedList;
-      const updatedConversions: UploadRequestResponse[] = [];
-
-      results.forEach((file) => {
-        for (const prop in state.pendingConversions) {
-          if (Object.prototype.hasOwnProperty.call(state.pendingConversions, prop)) {
-            if (state.pendingConversions[prop].sharedUploadUrl === file.url) {
-              const updated = state.pendingConversions[prop];
-              if (file.ok) {
-                updated.uploaded = true;
-                updatedConversions.push(updated);
-              }
-            }
-          }
-        }
-      });
-
-      state = {
-        ...state,
-        pendingConversions: updatedConversions,
-      };
-      break;
-    }
-
     case DrawingsActionTypes.SetDrawingHasAnnotations: {
       const idsOfDrawingsWithAnnotations = state.idsOfDrawingsWithAnnotations
         ? [...state.idsOfDrawingsWithAnnotations]
@@ -598,54 +546,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
           idsOfDrawingsWithAnnotations,
         };
       }
-      break;
-    }
-
-    case DrawingsActionTypes.QueryUploadedDrawingsSuccess: {
-      const pages: Page[] = action.drawingUploadStatus;
-      if (!pages || pages.length === 0) {
-        return state;
-      }
-
-      const page = pages[0];
-      const conversionId = page.conversionId;
-
-      const isConversionDone = pages.length === page.expectedPages;
-      const conversionDoneTime = isConversionDone ? getConversionFinishedTime(pages) : undefined;
-      const totalConversionSeconds = isConversionDone
-        ? getTotalTimeSeconds(new Date(page.uploaded), new Date(conversionDoneTime))
-        : -1;
-
-      const conversionResult: ConversionResult = {
-        conversionId: page.conversionId,
-        converted: isConversionDone,
-        drawingId: page.drawingId,
-        estimateId: page.estimateId,
-        expectedPageCount: page.expectedPages,
-        fileName: page.fileName,
-        id: page.conversionId,
-        modified: conversionDoneTime,
-        pageCount: pages.length,
-        pages: sortPagesByPageNumber(pages),
-        started: page.uploaded,
-        storageName: page.storageName,
-        totalConversionSeconds: totalConversionSeconds,
-        userId: page.userId,
-      };
-
-      const conversionResults = cloneDeep(state.conversionResults);
-      const index = conversionResults?.findIndex((c) => c.conversionId === conversionId);
-
-      if (index === -1) {
-        conversionResults.push(conversionResult);
-      } else {
-        conversionResults[index] = conversionResult;
-      }
-
-      state = {
-        ...state,
-        conversionResults: conversionResults,
-      };
       break;
     }
 
@@ -741,18 +641,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
   }
   return state;
-}
-
-function getConversionFinishedTime(pages: Page[]) {
-  return pages.map((x) => x.modified).sort((m1, m2) => (m1 < m2 ? 1 : -1))[0];
-}
-
-function sortPagesByPageNumber(pages: Page[]) {
-  return pages.sort((page1, page2) => (page1.pageNumber > page2.pageNumber ? 1 : -1));
-}
-
-function getTotalTimeSeconds(uploaded: Date, finished: Date) {
-  return (finished.getTime() - uploaded.getTime()) / 1000;
 }
 
 /*This function is used to maintain the stacks for historical previous and next drawings

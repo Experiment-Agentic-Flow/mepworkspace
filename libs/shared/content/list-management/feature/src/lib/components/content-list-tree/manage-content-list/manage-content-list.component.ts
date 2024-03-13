@@ -1,32 +1,61 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
-import { take } from 'rxjs/operators';
+import { ManageContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 
 @Component({
   selector: 'mep-manage-content-list',
   templateUrl: './manage-content-list.component.html',
   styleUrls: ['./manage-content-list.component.scss'],
+  providers: [ManageContentListFacade],
 })
 export class ManageContentListComponent implements OnInit {
   @Input() isEditModeEnabled: boolean;
-  @Input() isPopupVisible: boolean;
   @Input() selectedList: ContentList;
   @Output() closePopup: EventEmitter<boolean> = new EventEmitter();
-  @Output() addList: EventEmitter<any> = new EventEmitter();
-  @Output() editList: EventEmitter<any> = new EventEmitter();
+  @Output() listAdded: EventEmitter<listAddedEvent> = new EventEmitter();
+  @Output() listEdited: EventEmitter<listEditedEvent> = new EventEmitter();
 
-  manageListForm: FormGroup;
+  manageListForm = this.formBuilder.group({
+    listDescription: ['', { validators: [Validators.required, this.emptyNameValidator] }],
+    addTopLevelList: [false],
+  });
   isSubmitted = false;
 
-  constructor(private formBuilder: FormBuilder, private contentListManagementService: ContentListManagementService) {}
+  constructor(private formBuilder: FormBuilder, private manageContentListFacade: ManageContentListFacade) {
+    this.manageContentListFacade.isListNotUnique$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.manageListForm.controls.listDescription.setErrors({ listExists: true });
+    });
+  }
 
   ngOnInit(): void {
-    this.manageListForm = this.formBuilder.group({
-      listDescription: ['', { validators: [Validators.required, this.emptyNameValidator] }],
-      addTopLevelList: [''],
-    });
+    const description = this.isEditModeEnabled ? this.selectedList.description : '';
+    this.manageListForm.controls.listDescription.setValue(description);
+  }
+
+  onSubmit(): void {
+    this.isSubmitted = true;
+
+    if (this.manageListForm.invalid) {
+      return;
+    }
+
+    if (this.isEditModeEnabled) {
+      this.editSelectedList();
+    } else {
+      this.addNewList();
+    }
+  }
+
+  onAddTopLevelListChange(): void {
+    this.manageListForm.controls.listDescription.setErrors(null);
+  }
+
+  onClosedPopup() {
+    this.isSubmitted = false;
+    this.manageListForm.reset();
+    this.closePopup.emit();
   }
 
   private emptyNameValidator(control: AbstractControl) {
@@ -39,68 +68,20 @@ export class ManageContentListComponent implements OnInit {
     return null;
   }
 
-  private getEditModeSelectedListParentId(): string | undefined {
-    return this.selectedList?.parentId;
-  }
-
-  private getAddModeSelectedListId(): string | undefined {
-    return this.manageListForm.get('addTopLevelList').value ? undefined : this.selectedList?.id;
-  }
-
-  private checkListExists() {
-    const listId = this.isEditModeEnabled ? this.getEditModeSelectedListParentId() : this.getAddModeSelectedListId();
-    const listDescriptionValue = this.manageListForm.get('listDescription').value;
-
-    this.contentListManagementService
-      .checkListExists(listDescriptionValue, listId)
-      .pipe(take(1))
-      .subscribe((exists) => {
-        const listDescriptionControl = this.manageListForm.get('listDescription');
-
-        exists ? listDescriptionControl.setErrors({ listExits: true }) : this.submitRequest();
-      });
-  }
-
   private addNewList() {
     const newListData = {
-      parentId: this.manageListForm.get('addTopLevelList').value ? null : this.selectedList?.id,
-      description: this.manageListForm.get('listDescription').value.trim(),
-    } as ContentList;
+      isRootList: this.manageListForm.controls.addTopLevelList.value,
+      description: this.manageListForm.controls.listDescription.value.trim(),
+    } as listAddedEvent;
 
-    this.addList.emit(newListData);
-    this.onClosedPopup();
+    this.listAdded.emit(newListData);
   }
 
   private editSelectedList() {
     const editListData = {
-      id: this.selectedList.id,
-      description: this.manageListForm.get('listDescription').value.trim(),
-    } as ContentList;
+      description: this.manageListForm.controls.listDescription.value.trim(),
+    } as listEditedEvent;
 
-    this.editList.emit(editListData);
-    this.onClosedPopup();
-  }
-
-  onSubmit(): void {
-    this.isSubmitted = true;
-    if (this.manageListForm.valid) {
-      this.checkListExists();
-    }
-  }
-
-  private submitRequest() {
-    this.isEditModeEnabled ? this.editSelectedList() : this.addNewList();
-  }
-
-  onClosedPopup() {
-    this.isSubmitted = false;
-    this.manageListForm.reset();
-    this.closePopup.emit();
-  }
-
-  onPopupShown() {
-    if (this.isEditModeEnabled) {
-      this.manageListForm.get('listDescription').setValue(this.selectedList?.description);
-    }
+    this.listEdited.emit(editListData);
   }
 }

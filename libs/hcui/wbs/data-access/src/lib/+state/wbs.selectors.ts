@@ -82,6 +82,8 @@ const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopi
 //WBS progress
 const getIsWbsUpdateInProgress = createSelector(getWbsState, (state) => state.isWbsUpdateInProgress);
 
+const getSelectedCategory = createSelector(getWbsState, (state) => state.selectedCategory);
+
 export const wbsQuery = {
   getAllWbsReferenceData,
   getWbsReferenceDataTree,
@@ -98,4 +100,5 @@ export const wbsQuery = {
   getIsWbsUpdateInProgress,
   getTreeIdColors,
   getSelectedNodesExtended,
+  getSelectedCategory
 };

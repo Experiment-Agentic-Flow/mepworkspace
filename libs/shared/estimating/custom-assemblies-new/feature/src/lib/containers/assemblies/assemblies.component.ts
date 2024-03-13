@@ -7,13 +7,13 @@ import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ListCategories, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
-import { FolderTreeComponent } from '../../components/folder-tree/folder-tree.component';
+import { ListTreeComponent } from '../../components/list-tree/list-tree.component';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeFactory } from '../../transloco.scope';
 
@@ -23,7 +23,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   styleUrls: ['./assemblies.component.scss'],
   standalone: true,
   imports: [
-    FolderTreeComponent,
+    ListTreeComponent,
     AssembliesGridComponent,
     SharedEstimatingUserInterfaceIndustryToolbarModule,
     AngularSplitModule,
@@ -42,8 +42,10 @@ export class AssembliesComponent {
   config: SplitterConfig;
 
   availableIndustries: DiscriminatorIndustry[] = [];
-  rootFolders: AssemblyFolder[];
+  selectedCategories: string[];
   selectedIndustry: DiscriminatorIndustry;
+  selectedRegion: string;
+  categories: ListCategories;
 
   constructor(
     private stateService: StateService,
@@ -51,9 +53,9 @@ export class AssembliesComponent {
     private assembliesFacade: AssembliesFacade
   ) {
 
-    combineLatest([this.stateService.applicationSettings$, this.assembliesFacade.rootFolders$, this.assembliesFacade.selectedRootFolderId$])
+    combineLatest([this.stateService.applicationSettings$])
       .pipe(takeUntilDestroyed())
-      .subscribe(([settings, rootFolders, selectedRootFolderId]) => {
+      .subscribe(([settings]) => {
         const regionsIndustries = this.stateService.supportedRegionIndustries;
         this.availableIndustries = this.regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
           regionsIndustries,
@@ -61,9 +63,16 @@ export class AssembliesComponent {
           settings.selectedIndustries
         );
 
-        this.rootFolders = rootFolders;
+        this.selectedRegion = settings.region;
+        this.selectedIndustry = this.availableIndustries[0];
 
-        this.setSelectedIndustry(rootFolders, selectedRootFolderId, this.availableIndustries);
+        const categories : ListCategories = {
+          rootIdentifier: 'Assemblies',
+          region: settings.region
+        }; // TODO - to be removed when the industries are removed
+
+        this.categories = categories;
+        this.setSelectedCategories(categories);
     });
 
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
@@ -76,43 +85,17 @@ export class AssembliesComponent {
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 
-  onIndustryTabClicked(selectedIndustry: DiscriminatorIndustry){
-    this.setRootFolderId(selectedIndustry);
+  onIndustryTabClicked(selectedIndustry: DiscriminatorIndustry){ //TODO - to be removed when the UI is updated to remove the industries
+    this.selectedIndustry = selectedIndustry;
+
+    const categories : ListCategories = {
+      rootIdentifier: 'Assemblies',
+      region: this.selectedRegion
+    };
+    this.setSelectedCategories(categories);
   }
 
-  private setSelectedIndustry(rootFolders: AssemblyFolder[], selectedRootFolderId: string, availableIndustries: DiscriminatorIndustry[]) {
-    const availableFolder = this.rootFolders.find(folder =>
-      folder.id === selectedRootFolderId && this.availableIndustries.includes(folder.folderName as DiscriminatorIndustry)
-    );
-    if(!!availableFolder === false) {
-      selectedRootFolderId = null;
-    }
-
-    if(selectedRootFolderId) {
-      this.updateSelectedIndustry(selectedRootFolderId);
-      this.selectedIndustry = rootFolders.find(rf => rf.id === selectedRootFolderId).folderName as DiscriminatorIndustry;
-    } else {
-      const defaultFolder = rootFolders.find(rf => rf.folderName as DiscriminatorIndustry === availableIndustries[0]);
-      this.updateSelectedIndustry(defaultFolder.id);
-      this.selectedIndustry = defaultFolder.folderName as DiscriminatorIndustry;  
-    }
-    this.setRootFolderId(this.selectedIndustry);
-  }
-
-  private updateSelectedIndustry(selectedRootFolderId: string) {
-    if (selectedRootFolderId) {
-      const selectedIndustry = this.rootFolders.find((item) => item.id === selectedRootFolderId).folderName as DiscriminatorIndustry;
-      const isSelectedIndustryAvailable = this.availableIndustries.includes(selectedIndustry);
-      if (isSelectedIndustryAvailable) {
-        this.selectedIndustry = selectedIndustry;
-      }
-    }
-  }
-
-  private setRootFolderId(selectedIndustry: DiscriminatorIndustry) {
-    const industryFolderId = this.rootFolders.find(
-      (folder) => folder.folderName.toLowerCase() === selectedIndustry.toLowerCase()
-    ).id;
-    this.assembliesFacade.setRootFolderId(industryFolderId);
+  private setSelectedCategories(categories: ListCategories) {
+    this.assembliesFacade.setSelectedCategories(categories);
   }
 }

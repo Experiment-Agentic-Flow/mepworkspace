@@ -21,6 +21,10 @@ export enum SymbolPointsActionTypes {
   saveCompanySelectedSymbolPointIds = '[Symbol Points] Save Company Selected Symbol Points Ids',
   saveCompanySelectedSymbolPointIdsSuccess = '[Symbol Points] Save Company Selected Symbol Points Ids Success',
   saveCompanySelectedSymbolPointIdsFailure = '[Symbol Points] Save Company Selected Symbol Points Ids Failure',
+
+  createCustomCompanySymbolPoint = '[Symbol Points] Create Custom Company Symbol Point',
+  createCustomCompanySymbolPointSuccess = '[Symbol Points] Create Custom Company Symbol Point Success',
+  createCustomCompanySymbolPointFailure = '[Symbol Points] Create Custom Company Symbol Point Failure',
 }
 
 export const loadSymbolPoints = createAction(SymbolPointsActionTypes.loadSymbolPoints);
@@ -81,3 +85,18 @@ export const saveCompanySelectedSymbolPointIdsSuccess = createAction(
 export const saveCompanySelectedSymbolPointIdsFailure = createAction(
   SymbolPointsActionTypes.saveCompanySelectedSymbolPointIdsFailure
 );
+
+export const createCustomCompanySymbolPoint = createAction(
+  SymbolPointsActionTypes.createCustomCompanySymbolPoint,
+  props<{ name: string; svgSymbolContent: string }>()
+);
+
+export const createCustomCompanySymbolPointSuccess = createAction(
+  SymbolPointsActionTypes.createCustomCompanySymbolPointSuccess,
+  props<{ symbolPoint: SymbolPoint }>()
+);
+
+export const createCustomCompanySymbolPointFailure = createAction(
+  SymbolPointsActionTypes.createCustomCompanySymbolPointFailure
+);
+

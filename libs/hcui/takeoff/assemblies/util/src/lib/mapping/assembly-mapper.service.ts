@@ -34,7 +34,7 @@ export class AssemblyMapperService {
       itemType: assemblyItemContent.itemType,
       laborHours: assemblyItemContent.laborHours,
       laborQuantity: assemblyItemContent.laborQuantity,
-      laborValues: {},
+      laborValues: assemblyItemContent.laborValues,
       manufacturer: assemblyItemContent.manufacturerName,
       material: assemblyItemContent.materialName,
       measureType: assemblyItemContent.measureType,
@@ -90,6 +90,7 @@ export class AssemblyMapperService {
       itemId: assemblyItem.itemId,
       itemType: assemblyItem.itemType,
       labor: assemblyItem.laborHours,
+      laborValues: assemblyItem.laborValues,
       laborQuantity: assemblyItem.laborQuantity,
       manufacturer: assemblyItem.manufacturer,
       material: assemblyItem.material,
@@ -104,7 +105,7 @@ export class AssemblyMapperService {
   };
 
 
-  mapEstimateLineItemToAssembly(item: EstimateLineItem, content: EstimateLineItem[]): Assembly {
+  mapEstimateLineItemToAssembly(item: Partial<EstimateLineItem>, content: EstimateLineItem[]): Assembly {
     return {
       id: item.id,
       assemblyType: item.assemblyType,

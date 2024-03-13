@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
+  AssembliesContentProvider,
   AssembliesNAContentProvider,
   AssembliesUKElectricalContentProvider,
   AssembliesUKMechanicalContentProvider,
@@ -13,8 +14,9 @@ import {
   DiscoveryUKElectricalContentProvider,
   DiscoveryUKMechanicalContentProvider,
   FavoritesContentProvider,
-  ItemLibraryContentProvider,
+  ItemLibraryContentProvider as ItemLibraryContentProviderOld,
   RecommendedItemsContentProvider,
+  WorkbenchAssembliesContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
   WorkbenchAssembliesMechanicalContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
@@ -30,6 +32,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { Observable, Subject, combineLatest, of } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import * as env from '../../../environments/environment';
+import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 
 @Injectable({
   providedIn: 'root',
@@ -57,6 +60,7 @@ export class ContentProviderFactory {
     private discoveryNAMechanicalProvider: DiscoveryNAMechanicalContentProvider,
     private dicoveryUKElectricalProvider: DiscoveryUKElectricalContentProvider,
     private discoveryUKMechanicalProvider: DiscoveryUKMechanicalContentProvider,
+    private itemLibraryProviderOld: ItemLibraryContentProviderOld,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private favoritesContentProvider: FavoritesContentProvider,
     private itemManagerFacade: ItemManagerFacade,
@@ -70,7 +74,9 @@ export class ContentProviderFactory {
     private hvacRoundProvider: DiscoveryHvacRoundProvider,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
     private assembliesFacade: AssembliesFacade,
-    private recommendedItemsContentProvider: RecommendedItemsContentProvider
+    private recommendedItemsContentProvider: RecommendedItemsContentProvider,
+    private assembliesContentProvider: AssembliesContentProvider,
+    private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
     this.recommendedItemsContentProviders$ = of([this.recommendedItemsContentProvider]);
@@ -85,34 +91,43 @@ export class ContentProviderFactory {
     this.libraryTakeoffProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
+      this.licenseFacade.featureItemLibraryNew$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(
-        ([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate]: [
-          boolean,
-          boolean,
-          Estimate
-        ]) => {
-          return this.getContentProviders(
-            isUKLicense,
-            isTopazDiscoveryNAMechEnabled,
-            selectedEstimate.industry,
-            false
-          );
-        }
-      )
+      map(([isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate]: [boolean, boolean, boolean, Estimate]) => {
+        return this.getContentProviders(isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate.industry, false);
+      })
     );
 
     this.assembliesContentProviders$ = combineLatest([
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
+      this.licenseFacade.license$.pipe(
+        filter((license) => !!license),
+        map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)
+      ),
+      this.licenseFacade.featureDevFavouritesNewUX$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([customerRegion, isRootFoldersLoaded, selectedEstimate]) => {
-        return this.getAssembliesContentProviders(customerRegion, isRootFoldersLoaded, selectedEstimate.industry);
-      })
+      map(
+        ([
+          customerRegion,
+          isRootFoldersLoaded,
+          selectedEstimate,
+          isWorkbenchAssembliesEnabled,
+          isFavoritesNewUXEnabled,
+        ]) => {
+          return this.getAssembliesContentProviders(
+            customerRegion,
+            isRootFoldersLoaded,
+            selectedEstimate.industry,
+            isWorkbenchAssembliesEnabled,
+            isFavoritesNewUXEnabled
+          );
+        }
+      )
     );
 
     this.takeoffAssemblyFavoritesContentProviders$ = of([this.assemblyFavoritesContentProvider]);
@@ -120,13 +135,15 @@ export class ContentProviderFactory {
     this.favoriteItemsContentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
+      this.licenseFacade.featureItemLibraryNew$,
       this.itemManagerFacade.selectedFavorite$.pipe(filter((selectedFavourite) => !!selectedFavourite)),
       this.licenseFacade.featureImproveFavorites$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
       //anything over 6 observables in a combine latest needs to be typed
       map(
-        ([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedFavorite, isImproveFavoritesEnabled]: [
+        ([isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedFavorite, isImproveFavoritesEnabled]: [
+          boolean,
           boolean,
           boolean,
           FavoriteViewModel,
@@ -135,6 +152,7 @@ export class ContentProviderFactory {
           return this.getContentProviders(
             isUKLicense,
             isTopazDiscoveryNAMechEnabled,
+            isItemLibraryNew,
             selectedFavorite.industry,
             !isImproveFavoritesEnabled
           );
@@ -145,50 +163,32 @@ export class ContentProviderFactory {
     this.libraryContentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
+      this.licenseFacade.featureItemLibraryNew$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(
-        ([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate]: [
-          boolean,
-          boolean,
-          Estimate
-        ]) => {
-          return this.getContentProviders(
-            isUKLicense,
-            isTopazDiscoveryNAMechEnabled,
-            selectedEstimate.industry,
-            false
-          );
-        }
-      )
+      map(([isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate]: [boolean, boolean, boolean, Estimate]) => {
+        return this.getContentProviders(isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate.industry, false);
+      })
     );
 
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
+      this.licenseFacade.featureItemLibraryNew$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(
-        ([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate]: [
-          boolean,
-          boolean,
-          Estimate
-        ]) => {
-          return this.getContentProviders(
-            isUKLicense,
-            isTopazDiscoveryNAMechEnabled,
-            selectedEstimate.industry
-          );
-        }
-      )
+      map(([isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate]: [boolean, boolean, boolean, Estimate]) => {
+        return this.getContentProviders(isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate.industry);
+      })
     );
   }
 
   private getContentProviders(
     isUKLicense: boolean,
     isTopazDiscoveryNAMechEnabled: boolean,
+    isItemLibraryNew: boolean,
     industry: DiscriminatorIndustry,
     includeAssemblies = true
   ) {
@@ -226,45 +226,61 @@ export class ContentProviderFactory {
       }
     }
 
-    contentProviders.push(this.itemLibraryProvider);
+    contentProviders.push(isItemLibraryNew ? this.itemLibraryProvider : this.itemLibraryProviderOld);
     return contentProviders;
   }
 
   private getAssembliesContentProviders(
     customerRegion: string,
     isRootFoldersLoaded: boolean,
-    estimateIndustry: DiscriminatorIndustry
+    estimateIndustry: DiscriminatorIndustry,
+    isWorkbenchAssembliesEnabled: boolean,
+    isFavoritesNewUXEnabled: boolean
   ) {
     const contentProviders: ContentProvider[] = [];
     const regionsIndustries = env.environment.workbenchRegionsIndustries;
-    if (
-      estimateIndustry === DiscriminatorIndustry.Electrical &&
-      (customerRegion === Discriminator.US || customerRegion === Discriminator.CA)
-    ) {
-      contentProviders.push(this.assembliesNAProvider);
+
+    if (isFavoritesNewUXEnabled) {
+      contentProviders.push(this.assembliesContentProvider);
+    } else {
+      if (
+        estimateIndustry === DiscriminatorIndustry.Electrical &&
+        (customerRegion === Discriminator.US || customerRegion === Discriminator.CA)
+      ) {
+        contentProviders.push(this.assembliesNAProvider);
+      }
+
+      if (customerRegion === Discriminator.UK) {
+        if (estimateIndustry === DiscriminatorIndustry.Electrical) {
+          contentProviders.push(this.assembliesUKElectricalProvider);
+        } else if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
+          contentProviders.push(this.assembliesUKMechanicalProvider);
+        }
+      }
     }
 
-    if (customerRegion === Discriminator.UK) {
-      if (estimateIndustry === DiscriminatorIndustry.Electrical) {
-        contentProviders.push(this.assembliesUKElectricalProvider);
-      } else if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
-        contentProviders.push(this.assembliesUKMechanicalProvider);
+    if (isWorkbenchAssembliesEnabled) {
+      if (isFavoritesNewUXEnabled) {
+        contentProviders.push(this.workbenchAssembliesContentProvider);
+      } else {
+        if (
+          isRootFoldersLoaded &&
+          this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+            regionsIndustries,
+            customerRegion,
+            [estimateIndustry]
+          )
+        ) {
+          if (estimateIndustry === DiscriminatorIndustry.Electrical) {
+            contentProviders.push(this.workbenchAssembliesElectricalContentProvider);
+          }
+          if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
+            contentProviders.push(this.workbenchAssembliesMechanicalContentProvider);
+          }
+        }
       }
     }
 
-    if (
-      isRootFoldersLoaded &&
-      this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustries, customerRegion, [
-        estimateIndustry,
-      ])
-    ) {
-      if (estimateIndustry === DiscriminatorIndustry.Electrical) {
-        contentProviders.push(this.workbenchAssembliesElectricalContentProvider);
-      }
-      if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
-        contentProviders.push(this.workbenchAssembliesMechanicalContentProvider);
-      }
-    }
     return contentProviders;
   }
 

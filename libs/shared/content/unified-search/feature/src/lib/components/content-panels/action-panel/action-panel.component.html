@@ -29,21 +29,10 @@
     >
       {{ selectedSearchResultsCount }} {{ t('itemsSelected') }}
     </div>
-    <div id="add-search-item-container">
+    <div id="addSearchItemContainer">
       <button
         type="button"
-        id="link-search-item"
-        class="theme-button-primary action-item"
-        (click)="linkToTakeoffClicked()"
-        [ngClass]="{ 'btn-disabled': !(enableAddSearchItemButton$ | async) }"
-        [disabled]="!(enableAddSearchItemButton$ | async)"
-        *ngIf="options?.linkSearchItem.isVisible"
-      >
-      {{ t('linkToTakeoff') }}
-    </button>
-      <button
-        type="button"
-        id="add-search-item"
+        id="buttonAddItem"
         class="theme-button-primary action-item"
         (click)="addSearchItemClicked()"
         [ngClass]="{ 'btn-disabled': !(enableAddSearchItemButton$ | async) }"
@@ -55,7 +44,7 @@
 
       <dx-tooltip
         *ngIf="options?.addSearchItem.isTooltipVisible"
-        target="#add-search-item-container"
+        target="#addSearchItemContainer"
         position="bottom"
         showEvent="dxhoverstart"
         hideEvent="dxhoverend"
@@ -67,7 +56,7 @@
       </dx-tooltip>
     </div>
     <button
-      id="create-new-item"
+      id="buttonCreateNewItem"
       class="t-button specialty-color action-item"
       (click)="createNewItemClicked()"
       *ngIf="options?.createNewItem.isVisible"

@@ -1,13 +1,17 @@
 import { AssembliesConfig } from '../config/assemblies.config';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { map } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { map, mergeMap } from 'rxjs/operators';
+import { Observable, forkJoin, of } from 'rxjs';
 import {
   Assembly,
-  AssemblyFolder,
-  AssemblyFolderResponse,
+  AssemblyItem,
+  AssemblyResponse,
+  CreateAssemblyRequest,
+  CreateAssemblyResponse,
+  PageResponse,
+  ReplaceAssemblyRequest,
+  ReplaceAssemblyResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 @Injectable({
@@ -16,141 +20,121 @@ import {
 export class AssembliesService {
   constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) {}
 
-  createFolderStructure(): Observable<AssemblyFolder[]> {
-    const subFolders = this.getIndustriesSubFolders();
-    return this.httpClient
-      .post<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/create-structure`, { subFolders })
-      .pipe(
-        map((items) => {
-          const newItems = items.map((assemblyFolder) =>
-            this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder, null)
-          );
-          return newItems;
-        })
-      );
+
+  private getAssemblies(listId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyResponse>> {
+    return this.httpClient.get<PageResponse<AssemblyResponse>>(`${this.assembliesConfig.assemblyURI}/assemblies?listId=${listId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
-  getRootFolders(): Observable<AssemblyFolder[]> {
-    const subFolders = this.getIndustriesSubFolders();
+  getAllAssemblies(listId: string): Observable<AssemblyResponse[]> {
+    const pageNumber = 1;
+    // call getassemblies for first page to get the total pages number
+    return this.getAssemblies(listId, pageNumber).pipe(
+      mergeMap((firstAssembliesPage) => {
 
-    let params = new HttpParams();
-    subFolders.forEach((subfolder) => {
-      params = params.append('SubFolders', subfolder);
-    });
+        if (!firstAssembliesPage || firstAssembliesPage.totalItems == 0) {
+          return of([]);
+        }
 
-    return this.httpClient
-      .get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/root-folders`, { params })
-      .pipe(
-        map((items) => {
-          let newItems: AssemblyFolder[] = [];
-          if (items) {
-            newItems = items.map((assemblyFolder) =>
-              this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder, null)
-            );
-          }
-          return newItems;
-        })
-      );
-  }
+        // if it is only one page for this request then return the firts page response
+        if (firstAssembliesPage.totalPages === 1) {
+          return of([firstAssembliesPage]);
+        }
 
-  private getIndustriesSubFolders(): string[] {
-    return [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC];
-  }
+        const assembliesRequests = [];
 
-  getFoldersByParentId(parentId: string): Observable<AssemblyFolder[]> {
-    return this.httpClient.get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/${parentId}`).pipe(
-      map((items) => {
-        const newItems = items.map((assemblyFolder) =>
-          this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder, parentId)
-        );
-        return newItems;
+        for (let page = 2; page <= firstAssembliesPage.totalPages; page++) {
+          assembliesRequests.push(this.getAssemblies(listId, page));
+        }
+
+        //combine all requests together, including the first page result
+        return forkJoin([of(firstAssembliesPage), ...assembliesRequests]) //TODO - deprecated
+      }),
+
+      // extractItemsFromPages method checks if are duplicates in responses
+      // we can have duplicates if other assemblies are added, updated or deleted in the same time, that will influence the page items resulted.
+      // For example if we have pageSize=2 and items: assembly1, assembly2 and assembly3 and someone will add assembly0 while we try get the second page assembly, assembly2 will be duplicated. 
+      map((pageResponses: PageResponse<AssemblyResponse>[]) => {
+        const duplicateValidationMethod = (assembly1: AssemblyResponse, assembly2: AssemblyResponse) => {
+          return assembly1.id === assembly2.id;
+        }
+
+        return this.extractItemsFromPages(pageResponses, duplicateValidationMethod)
       })
     );
   }
 
-  mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder: AssemblyFolderResponse, parentId?: string): AssemblyFolder {
-    return {
-      id: assemblyFolder.id,
-      parentId: parentId ? parentId : null,
-      path: assemblyFolder.path,
-      folderName: assemblyFolder.name,
-      hasItems: true,
-    } as AssemblyFolder;
+  private getItems(assemblyId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyItem>> {
+    return this.httpClient.get<PageResponse<AssemblyItem>>(`${this.assembliesConfig.assemblyURI}/assemblies?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
-  getAssemblies(folderId: string) {
-    return this.httpClient.get<Assembly[]>(`${this.assembliesConfig.assetURI}/files/folder/${folderId}`);
+  getAllItems(assemblyId: string): Observable<AssemblyItem[]> {
+    // TODO
+    return of([]);
+
+    // const pageNumber = 1;
+    // // call getassemblies for first page to get the total pages number
+    // return this.getItems(assemblyId, pageNumber).pipe(
+    //   mergeMap((firstItemsPage) => {
+
+    //     if (!firstItemsPage || firstItemsPage.totalItems == 0) {
+    //       return of([]);
+    //     }
+
+    //     // if it is only one page for this request then return the firts page response
+    //     if (firstItemsPage.totalPages === 1) {
+    //       return of([firstItemsPage]);
+    //     }
+
+    //     const assembliesRequests = [];
+
+    //     for (let page = 2; page <= firstItemsPage.totalPages; page++) {
+    //       assembliesRequests.push(this.getAssemblies(assemblyId, page));
+    //     }
+
+    //     //combine all requests together, including the first page result
+    //     return forkJoin([of(firstItemsPage), ...assembliesRequests]) //TODO - deprecated
+    //   }),
+
+    //   // extractItemsFromPages method checks if are duplicates in responses
+    //   // we can have duplicates if other assemblies are added, updated or deleted in the same time, that will influence the page items resulted.
+    //   // For example if we have pageSize=2 and items: assembly1, assembly2 and assembly3 and someone will add assembly0 while we try get the second page assembly, assembly2 will be duplicated. 
+    //   map((pageResponses: PageResponse<AssemblyItem>[]) => {
+    //     const duplicateValidationMethod = (item1: AssemblyItem, item2: AssemblyItem) => {
+    //       return item1.id === item2.id;
+    //     }
+
+    //     return this.extractItemsFromPages(pageResponses, duplicateValidationMethod)
+    //   })
+    // );
   }
 
-  deleteAssembly(fileId: string) {
-    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/files/${fileId}`);
-  }
-
-  duplicateAssembly(fileId: string) {
-    return this.httpClient
-      .post<Assembly>(`${this.assembliesConfig.assetURI}/files/duplicate`, {
-        fileId: fileId,
-      })
-      .pipe(
-        map((item) => {
-          return item;
+  private extractItemsFromPages<T extends AssemblyResponse | AssemblyItem>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
+    let itemsList: T[] = [];
+    pageResponses.forEach((itemsPage: PageResponse<T>) => {
+      if (itemsPage.items && itemsPage.itemCount > 0) {
+        itemsPage.items.forEach((currentItem: T) => {
+          let duplicateIndex = itemsList.findIndex(item =>
+            duplicateValidation(item, currentItem))
+          if (duplicateIndex != -1) {
+            itemsList[duplicateIndex] = currentItem;
+          } else {
+            itemsList.push(currentItem);
+          }
         })
-      );
-  }
-
-  deleteAssembliesFolder(folderId: string) {
-    return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/folders?folderId=${folderId}`);
-  }
-
-  addNewFolder(folderName: string, parentFolderId: string) {
-    return this.httpClient
-      .post<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders`, {
-        folderName,
-        parentFolderId,
-      })
-      .pipe(
-        map((item) => {
-          const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, parentFolderId);
-          return newItem;
-        })
-      );
-  }
-
-  editFolder(id: string, folderName: string, parentFolderId: string) {
-    return this.httpClient
-      .put<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders/rename`, {
-        id,
-        folderName,
-        parentFolderId,
-      })
-      .pipe(
-        map((item) => {
-          const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, parentFolderId);
-          return newItem;
-        })
-      );
-  }
-
-  moveAssembly(assemblyId: string, destinationFolderId: string) {
-    return this.httpClient.put<number>(`${this.assembliesConfig.assetURI}/files`, {
-      fileId: assemblyId,
-      parentFolderId: destinationFolderId,
+      }
     });
+    return itemsList;
   }
 
-  //folder name needed for validating name uniqueness in the destination folder
-  moveFolder(folderId: string, folderName: string, destinationFolderId: string) {
-    return this.httpClient
-      .put<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders/move`, {
-        folderName: folderName,
-        id: folderId,
-        parentId: destinationFolderId,
-      })
-      .pipe(
-        map((item) => {
-          const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, destinationFolderId);
-          return newItem;
-        })
-      );
+  createAssembly(request: CreateAssemblyRequest) : Observable<CreateAssemblyResponse> {
+    return this.httpClient.post<CreateAssemblyResponse>(`${this.assembliesConfig.assemblyURI}/assemblies`, request);
+  }
+
+  editAssembly(assemblyId: string, request: ReplaceAssemblyRequest) : Observable<ReplaceAssemblyResponse> {
+    return this.httpClient.put<ReplaceAssemblyResponse>(`${this.assembliesConfig.assemblyURI}/assemblies/${assemblyId}`, request);
+  }
+
+  deleteAssembly(assemblyId: string) {
+    return this.httpClient.delete<any>(`${this.assembliesConfig.assemblyURI}/assemblies/${assemblyId}`);
   }
 }

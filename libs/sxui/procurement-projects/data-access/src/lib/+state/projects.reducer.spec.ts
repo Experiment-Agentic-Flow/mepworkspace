@@ -215,17 +215,31 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('Selected bom lines ', () => {
+  describe('Selected bom lines', () => {
     it('should set selectedBomLines object on selectedBomLines acction', () => {
       const initialState = {
-        selectedBom: undefined,
+        selectedBomLines: undefined,
       };
 
-      const selectedBomLines = ['id-1', 'id-2'] as string[];
+      const selectedBomLines = [mockBomLine] as BomLineResponse[];
       const action = SxuiProjectsActions.selectedBomLines({ selectedBomLines: selectedBomLines });
       const result = reducer(initialState as any, action);
 
       expect(result.selectedBomLines).toEqual(selectedBomLines);
+    });
+  });
+
+  describe('Selected boms', () => {
+    it('should set selectedBoms object on selectedBoms acction', () => {
+      const initialState = {
+        selectedBoms: undefined,
+      };
+
+      const selectedBoms = [mockBom1] as BomModel[];
+      const action = SxuiProjectsActions.selectedBoms({ selectedBoms: selectedBoms });
+      const result = reducer(initialState as any, action);
+
+      expect(result.selectedBoms).toEqual(selectedBoms);
     });
   });
 

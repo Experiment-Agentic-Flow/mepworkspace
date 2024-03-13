@@ -72,6 +72,14 @@ describe('RecommendedItemsContentProvider', () => {
 
         expect(subject.contentSearchConfig.searchAdapter).toBe(mockSearchAdapter);
       });
+
+      it('should configure the filter heading', () => {
+        const subject = TestBed.inject(RecommendedItemsContentProvider);
+        
+        expect(subject.contentSearchConfig.components.filterComponent.componentConfig.heading).toBe(
+          'contentProviders.recommendedItems.unlinkedAnnotations'
+        );
+      });
     });
   });
 
