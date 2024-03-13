@@ -42,7 +42,7 @@ namespace sxui_e2e.Pages
     private By _byItemInputQuantity = By.Id("inputQuantity");
     private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byItemRowSelector = By.CssSelector(".row-selector.read-only-cell[role='gridcell']");
-    private By _byOrderItemsFirstRowFirstColumn = By.CssSelector("[data-test-row='0'][ data-test-field='componentName']");
+    private By _byItemsGridDescription = By.CssSelector("[data-test-field='componentName']");
     private By _byOrderNumber = By.Id("purchaseOrderNumber");
     private By _byOrderStatus = By.Id("selectedStatus");
     private By _byRequiredDateInput = By.Id("inputRequiredByDate");
@@ -168,7 +168,7 @@ namespace sxui_e2e.Pages
     public void WaitUntilItemDeleteDisabledVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDeleteDisabled);
 
     public void WaitUntilItemQuantityVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemQuantity);
-    public void WaitUntilItemFirstRowIsVisible() => WaitHelper.WaitUntilElementIsClickable(_byOrderItemsFirstRowFirstColumn);
+    public void WaitUntilItemDescriptionIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemsGridDescription);
     public void WaitUntilPurchaseOrderNumberVisible() => WaitHelper.WaitUntilElementIsVisible(_byOrderNumber);
 
     public void WaitUntilRowSelectedVisible() => WaitHelper.WaitUntilElementIsVisible(_byRowSelected);
