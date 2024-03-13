@@ -8,7 +8,6 @@ describe('Projects Selectors', () => {
     state = {
       projects: {
         hasProjectDeletedError: true,
-        isProjectDeleted: false,
       },
     } as unknown as HcuiProjectsState;
   });
@@ -17,13 +16,6 @@ describe('Projects Selectors', () => {
     it('should return the hasProjectDeletedError value from the state', () => {
       const result = projectsQuery.getHasProjectDeletedError(state);
       expect(result).toBe(true);
-    });
-  });
-
-  describe('getIsProjectDeleted', () => {
-    it('should return the isProjectDeleted value from the state', () => {
-      const result = projectsQuery.getIsProjectDeleted(state);
-      expect(result).toBe(false);
     });
   });
 });

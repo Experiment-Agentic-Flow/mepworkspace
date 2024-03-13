@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { HcuiProjectsFacade } from './projects.facade';
-import { ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import * as HcuiProjectsActions from './projects.actions';
-import { projectsQuery } from './projects.selectors';
+import { ReplaySubject } from 'rxjs';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { projectsQuery } from './projects.selectors';
+import { HcuiProjectsFacade } from './projects.facade';
 
 describe('ProjectsFacade', () => {
   let store: MockStore;
@@ -44,24 +43,5 @@ describe('ProjectsFacade', () => {
 
       expect(emits[0]).toEqual(hasProjectDeletedError);
     });
-  });
-
-  [true, false].forEach((isProjectDeleted) => {
-    it('isProjectDeleted$ should return isProjectDeleted', () => {
-      store.overrideSelector(projectsQuery.getIsProjectDeleted, isProjectDeleted);
-
-      const emits = [];
-      projectsFacade.isProjectDeleted$.subscribe((result) => emits.push(result));
-
-      expect(emits[0]).toEqual(isProjectDeleted);
-    });
-  });
-
-  it('setProjectDeletedError should dispatch a setProjectDeletedError action', () => {
-    store.dispatch = jasmine.createSpy('dispatch');
-
-    projectsFacade.setProjectDeletedError(true);
-
-    expect(store.dispatch).toHaveBeenCalledWith(HcuiProjectsActions.setProjectDeletedError(true));
   });
 });

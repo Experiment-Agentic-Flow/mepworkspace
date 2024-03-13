@@ -18,7 +18,6 @@ export const defaultDialogOptions: MEPDialogOptions = {
   dialogHeight: 'auto',
   dialogMinHeight: '120px',
   dialogWidth: 'auto',
-  useInnerHTML :false,
 };
 
 export const createDialogOptions = (item?: Partial<MEPDialogOptions>): MEPDialogOptions => {
@@ -31,7 +30,6 @@ export const defaultDeleteConfirmationDialog: MEPDialogOptions = createDialogOpt
   message: null,
   primaryButtonText: 'yesDelete',
   secondaryButtonText: 'cancelButton',
-  useInnerHTML :false,
 });
 
 export const defaultQuitEditingConfirmationDialog: MEPDialogOptions = createDialogOptions({
@@ -39,7 +37,6 @@ export const defaultQuitEditingConfirmationDialog: MEPDialogOptions = createDial
   message: 'warningQuit',
   primaryButtonText: 'yesQuit',
   secondaryButtonText: 'keepEditing',
-  useInnerHTML :false,
 });
 
 export const defaultQuitCreatingConfirmationDialog: MEPDialogOptions = createDialogOptions({
@@ -47,7 +44,6 @@ export const defaultQuitCreatingConfirmationDialog: MEPDialogOptions = createDia
   message: 'warningQuit',
   primaryButtonText: 'yesQuit',
   secondaryButtonText: 'keepCreating',
-  useInnerHTML :false,
 });
 
 export const defaultCancelWarningConfirmationDialog: MEPDialogOptions = createDialogOptions({
@@ -55,5 +51,4 @@ export const defaultCancelWarningConfirmationDialog: MEPDialogOptions = createDi
   message: 'cancelWarningMessage',
   primaryButtonText: 'yesCancel',
   secondaryButtonText: 'no',
-  useInnerHTML :false,
 });

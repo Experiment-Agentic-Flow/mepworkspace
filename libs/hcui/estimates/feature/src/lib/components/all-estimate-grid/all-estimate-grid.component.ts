@@ -2,17 +2,17 @@ import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import cloneDeep from 'lodash/cloneDeep';
+import { filter, take, withLatestFrom } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { filter, take, withLatestFrom } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
-import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { HcuiProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { TranslocoService } from '@ngneat/transloco';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { StateService } from '../../application-services/state.service';
+import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
@@ -32,6 +32,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   user: string;
   projectId: string;
   selectedEstimateId: string;
+  hasProjectDeletedError = false;
 
   constructor(
     private gridConfig: AllEstimateGridConfig,
@@ -87,12 +88,13 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       });
     this.user = this.route.snapshot.data['user'];
 
-    this.projectsFacade.isProjectDeleted$
+    this.projectsFacade.hasProjectDeletedError$
       .pipe(
-        filter((isProjectDeleted) => isProjectDeleted === true),
+        filter((hasProjectDeletedError) => hasProjectDeletedError === true),
         takeUntilDestroyed(this.destroy)
       )
       .subscribe((_) => {
+        this.hasProjectDeletedError = true;
         this.showEstimateUnavailableDialog();
       });
   }
@@ -120,9 +122,13 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   }
 
   onRowDblClick(estimate: HcuiEstimateViewModel) {
-    this.selectedEstimateId = estimate.id;
-    this.projectsFacade.setProjectDeletedError(false);
-    this.estimatesFacade.getEstimateData(estimate.id);
+    const isEstimateUnavailableReopened = this.selectedEstimateId === estimate.id && this.hasProjectDeletedError;
+    if (isEstimateUnavailableReopened) {
+      this.showEstimateUnavailableDialog();
+    } else {
+      this.selectedEstimateId = estimate.id;
+      this.estimatesFacade.getEstimateData(estimate.id);
+    }
   }
 
   private showEstimateUnavailableDialog() {
