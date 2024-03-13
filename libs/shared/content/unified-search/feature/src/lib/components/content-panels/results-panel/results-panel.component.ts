@@ -66,8 +66,8 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       return true;
     }
 
-    const text1 = fcs1.map(fc => fc.filterHeading).join('\t');
-    const text2 = fcs2.map(fc => fc.filterHeading).join('\t');
+    const text1 = fcs1.map(fc => fc.id).join('\t');
+    const text2 = fcs2.map(fc => fc.id).join('\t');
 
     return text1 === text2;
   }
