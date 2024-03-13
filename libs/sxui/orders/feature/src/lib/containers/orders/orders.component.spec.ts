@@ -219,8 +219,11 @@ describe('OrdersComponent', () => {
     const stateServiceStub = MockService(StateService, {
       selectedCustomer$: EMPTY,
       selectedProject$: EMPTY,
+      deleteOrderCompleted$: EMPTY,
       loadErpRegistrations: () => {},
       updateBomLine: () => {},
+      createHubConnection: () => {},
+      stopExistingHubConnection: () => {}
     });
 
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
@@ -492,19 +495,30 @@ describe('OrdersComponent', () => {
 
         describe('Delete Order/Quote Success', () => {
           let isDeleteOrderSuccessSubject;
+          let deleteOrderCompletedSubject;
+          let stateService: StateService;
 
           beforeEach(() => {
             isDeleteOrderSuccessSubject = new Subject();
+            deleteOrderCompletedSubject = new Subject();
             const ordersFacade = TestBed.inject(OrdersFacade);
+            stateService = TestBed.inject(StateService);
+
             ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccessSubject.asObservable();
+            ordersFacade.orderIds$ = of(['1']);
+            stateService.deleteOrderCompleted$ = deleteOrderCompletedSubject.asObservable();
           });
 
-          it('should stop the busy spinner when order/quote is successfully deleted', () => {
+          it('should stop the busy spinner and the hubConnection when order/quote is successfully deleted', () => {
             initComponent();
+
+            const createHubSpy = spyOn(stateService, 'createHubConnection');
+            const stopHubSpy = spyOn(stateService, 'stopExistingHubConnection');
 
             // Act
             component.deleteFromOrderDetailsPage();
             isDeleteOrderSuccessSubject.next();
+            deleteOrderCompletedSubject.next();
             fixture.detectChanges();
 
             // Assert
@@ -512,6 +526,8 @@ describe('OrdersComponent', () => {
               .query(By.directive(SpinnerDirective))
               .injector.get(SpinnerDirective);
             expect(busySpinner.mepSpinner).toBeFalsy();
+            expect(createHubSpy).toHaveBeenCalled();
+            expect(stopHubSpy).toHaveBeenCalled();
           });
 
           [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
@@ -525,6 +541,7 @@ describe('OrdersComponent', () => {
               component.deleteFromOrderDetailsPage();
               component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
               isDeleteOrderSuccessSubject.next();
+              deleteOrderCompletedSubject.next();
 
               // Assert
               expect(toastService.success).toHaveBeenCalledWith(`Delete ${phaseType} Success`);
@@ -543,11 +560,14 @@ describe('OrdersComponent', () => {
 
           it('should stop the busy spinner when order/quote deletion failed', () => {
             initComponent();
+            
             component.isBusy = true;
             fixture.detectChanges();
 
             // Act
             component.deleteFromOrderDetailsPage();
+            const stateService = TestBed.inject(StateService);
+            const stopHubSpy = spyOn(stateService, 'stopExistingHubConnection');
             isDeleteOrderFailureSubject.next();
             fixture.detectChanges();
 
@@ -556,6 +576,7 @@ describe('OrdersComponent', () => {
               .query(By.directive(SpinnerDirective))
               .injector.get(SpinnerDirective);
             expect(busySpinner.mepSpinner).toBeFalsy();
+            expect(stopHubSpy).toHaveBeenCalled();
           });
 
           [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
@@ -581,15 +602,23 @@ describe('OrdersComponent', () => {
         let orderIdsSubject: Subject<string[]>;
         let orderSubject: Subject<OrderResponse>;
         let deleteSuccessSubject: Subject<void>;
+        let deleteOrderCompletedSubject: Subject<boolean>;
 
         beforeEach(() => {
           orderIdsSubject = new Subject();
           orderSubject = new Subject();
           deleteSuccessSubject = new Subject();
+          deleteOrderCompletedSubject = new Subject();
           const ordersFacade = TestBed.inject(OrdersFacade);
+          const stateService = TestBed.inject(StateService);
+
           ordersFacade.orderIds$ = orderIdsSubject.asObservable();
           ordersFacade.order$ = orderSubject.asObservable();
           ordersFacade.isDeleteOrderSuccess$ = deleteSuccessSubject as Observable<any>;
+          stateService.deleteOrderCompleted$ = deleteOrderCompletedSubject.asObservable();
+
+          spyOn(stateService, 'createHubConnection');
+          spyOn(stateService, 'stopExistingHubConnection');
 
           const dialogService = TestBed.inject(MepDialogService);
           dialogService.customDialog = jasmine.createSpy('customDialog').and.returnValue({ afterClosed$: of(true) });
@@ -611,6 +640,7 @@ describe('OrdersComponent', () => {
             // Act
             component.deleteFromOrderDetailsPage();
             deleteSuccessSubject.next();
+            deleteOrderCompletedSubject.next(true);
 
             expect(ordersFacade.orderSelected).toHaveBeenCalledWith(nextSelectionOrderId);
           });
@@ -627,6 +657,7 @@ describe('OrdersComponent', () => {
 
           component.deleteFromOrderDetailsPage();
           deleteSuccessSubject.next();
+          deleteOrderCompletedSubject.next(true);
 
           expect(location.back).toHaveBeenCalled();
         });
