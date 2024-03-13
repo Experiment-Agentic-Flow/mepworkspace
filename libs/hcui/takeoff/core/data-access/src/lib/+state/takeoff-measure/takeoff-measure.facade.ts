@@ -19,6 +19,8 @@ export class TakeoffMeasureFacade {
   updateTakeoffCount$: Observable<{ quantity: number }>;
   updateTakeoffLength$: Observable<{ quantity: number }>;
   isInEditMode$: Observable<boolean>;
+  isInLinkingMode$: Observable<boolean>;
+  measureIsNotEditable$: Observable<boolean>;
 
   constructor(private store: Store<any>, actions$: Actions) {
     this.takeoffMeasure$ = this.store.select(TakeoffMeasureQuery.getTakeoffMeasureDetails);
@@ -26,6 +28,7 @@ export class TakeoffMeasureFacade {
     this.updateTakeoffCount$ = actions$.pipe(ofType(TakeoffAction.updateTakeoffCount));
     this.updateTakeoffLength$ = actions$.pipe(ofType(TakeoffAction.updateTakeoffLength));
     this.isInEditMode$ = this.store.select(TakeoffMeasureQuery.getIsInEditMode);
+    this.isInLinkingMode$ = this.store.select(TakeoffMeasureQuery.getIsInLinkingMode);
   }
 
   countUpdated(count: number) {

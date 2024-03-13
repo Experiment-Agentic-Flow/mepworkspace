@@ -10,8 +10,6 @@ import { ViewsConfig } from '../config/views.config';
 export class ViewsService {
   constructor(@Inject(ViewsConfig) private env: ViewsConfig, private httpClient: HttpClient) {}
 
-  dummyDataViews: View[] = [];
-
   getViewsForEstimate(estimateId: string): Observable<any> {
     return this.httpClient.get<View[]>(this.env.viewsURI + '/' + estimateId);
   }
@@ -22,13 +20,6 @@ export class ViewsService {
 
   createPinnedView(view): Observable<any> {
     return this.httpClient.post<View>(this.env.viewsURI + '/pinned', view);
-  }
-
-  createLinkedView(openingLinkView, closingLinkView): Observable<any> {
-    return this.httpClient.post<View>(this.env.viewsURI + '/linked', {
-      openingLink: openingLinkView,
-      closingLink: closingLinkView,
-    });
   }
 
   deletePinnedView(view): Observable<any> {

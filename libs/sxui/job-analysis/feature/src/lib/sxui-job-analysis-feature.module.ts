@@ -38,6 +38,9 @@ import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/con
 import { AltItemsCustomCellTemplateComponent } from './search-config/templates/alt-items-custom-cell-template.component';
 import { SharedUserInterfaceMepSpinnerModule } from "@hcworkspace/shared/user-interface/mep-spinner";
 import { PriceRequestDetailsListResolverService } from "./services/price-request-details-list-resolver.service";
+import {
+  SharedUserInterfaceMepAppliedResultFilterModule
+} from "@hcworkspace/shared/user-interface/mep-applied-result-filter";
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
@@ -66,6 +69,7 @@ export const JobAnalysisFeatureRoute: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepAppliedResultFilterModule,
     DxButtonModule,
     SharedUserInterfaceMepChipsModule,
     DxDataGridModule,

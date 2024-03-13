@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 import { BackendService } from './backend.service';
 import { BuildingDataApiService } from '../sysque-apis/building-data-api.service';
@@ -15,8 +19,8 @@ export class CurateSearchService {
   constructor(
     private backendService: BackendService,
     private buildDataApiService: BuildingDataApiService,
-    private localStorageService:LocalStorageService
-  ) { }
+    private localStorageService: LocalStorageService
+  ) {}
 
   getCurateSearchOption(): Observable<any> {
     const groups$ = this.backendService.getCurateGroups();
@@ -83,9 +87,8 @@ export class CurateSearchService {
       while (true) {
         var isFirstIteration = page <= 0;
         resetIndex = page <= 0 ? resetIndex : false;
-        const result = await this.buildDataApiService.GetFittingDataByQuery(query, resultcount, resetIndex, isFirstIteration);
+        const result = await this.buildDataApiService.GetFittingDataByQuery(query, resultcount, isFirstIteration);
         for (const doc of result) {
-         
           if (doc.base64Image !== null || doc.base64Image !== undefined) {
             const resultInfo = await this.getResultInformation(doc);
             if (resultInfo) {
@@ -105,13 +108,11 @@ export class CurateSearchService {
 
         page++;
       }
-      if(queryIndex == queries.length - 1){
+      if (queryIndex == queries.length - 1) {
         this.localStorageService.updateStorage('resultLength', 100);
         this.localStorageService.updateStorage('resultState', true);
-
       }
     });
-
     return resultInformation;
   }
 
@@ -125,13 +126,16 @@ export class CurateSearchService {
     const resultInfo: ResultInformation = new ResultInformation();
 
     if ([Discipline.Electrical, Discipline.Hangers, Discipline.CableTray].includes(discipline)) {
+      let path: string = fittingData.catalogLocation;
       resultInfo.ManufacturerResult = fittingData.manufacturerName;
       resultInfo.NameResult = fittingData.sysQueLongDescription;
-      resultInfo.Path = `data:image/png;base64,${fittingData.base64Image}`;
+      resultInfo.Path = path.substring(1);
+      resultInfo.ImagePath = `data:image/png;base64,${fittingData.base64Image}`;
+      resultInfo.Image = fittingData.base64Image;
       resultInfo.Discipline = discipline;
       resultInfo.FittingId = fittingData.fittingEntryID;
       resultInfo.FittingIdNumber = fittingData.fittingIDNumber;
-      const sizes = await this.buildDataApiService.getSizeData(fittingData.fittingEntryID)
+      const sizes = await this.buildDataApiService.getSizeData(fittingData.fittingEntryID);
       resultInfo.sizes = this.getDataSource(sizes);
       return resultInfo;
     } else {
@@ -141,16 +145,17 @@ export class CurateSearchService {
 
   getDataSource(sizes: string[]) {
     const items: any[] = [];
-    sizes.forEach(i => {
-      items.push({ "text": i });
+    sizes.forEach((i) => {
+      items.push({ text: i });
     });
-    const dataSource = [{
-      text: 'Add to System',
-    },
-    {
-      text: 'Sizes',
-      items: items
-    }
+    const dataSource = [
+      {
+        text: 'Add to System',
+      },
+      {
+        text: 'Sizes',
+        items: items,
+      },
     ];
     return dataSource;
   }
@@ -176,20 +181,19 @@ export class CurateSearchService {
     return disciplineMap.get(productDisciplineId) || Discipline.None;
   }
 
-
   getFittingSizes(documents: ResultInformation[]): Promise<ResultInformation[]> {
     documents.forEach(async (doc) => {
       this.buildDataApiService.getSizeData(doc.FittingId).then((data) => {
         doc.sizes = data;
-
-      })
+      });
     });
-    return Promise.all(documents);
 
+    return Promise.all(documents);
   }
 
   getResultInformationFromTreeViewFolderItems(treeViewItems: FittingTreeView[]): Promise<ResultInformation[]> {
     let items: any[] = [];
+
     for (let index = 0; index < treeViewItems?.length; index++) {
       const item = treeViewItems[index];
       let itemResultInformation = this.convertTreeViewItemToResultInformation(item);
@@ -202,14 +206,14 @@ export class CurateSearchService {
     let resultInformation = new ResultInformation();
     resultInformation.ManufacturerResult = treeViewItem.manufacturerName;
     resultInformation.NameResult = treeViewItem.text;
-    resultInformation.Path = 'data:image/png;base64,' + treeViewItem.image;
+    resultInformation.ImagePath = 'data:image/png;base64,' + treeViewItem.image;
+    resultInformation.Image = treeViewItem.image;
     resultInformation.Discipline = Discipline.None;
     resultInformation.FittingId = treeViewItem.fittingEntryID;
     resultInformation.FittingIdNumber = treeViewItem.fittingIDNumber;
-    const sizes = treeViewItem.fittingEntryID == 0 ? [] : await this.buildDataApiService.getSizeData(treeViewItem.fittingEntryID);
+    const sizes =
+      treeViewItem.fittingEntryID == 0 ? [] : await this.buildDataApiService.getSizeData(treeViewItem.fittingEntryID);
     resultInformation.sizes = this.getDataSource(sizes);
-    console.log(resultInformation);
     return resultInformation;
   }
-
 }

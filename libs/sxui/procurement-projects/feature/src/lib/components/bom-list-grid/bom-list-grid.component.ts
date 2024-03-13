@@ -9,7 +9,7 @@ import {
   MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Component, ComponentRef, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { ContentProcurementSignalrReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -63,7 +63,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     public projectsFacade: SxuiProjectsFacade,
     private toastService: MepToastService,
     private router: Router,
-    private signalRService: CreateBomSignalRReceiverService,
+    private signalRService: ContentProcurementSignalrReceiverService,
     private ordersFacade: OrdersFacade
   ) { }
 
@@ -268,8 +268,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
             title: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomTitle`),
             isBomDeleteAllowed: true,
             message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBom&LinkedMessage`, { bomName: this.selectedBom.name }),
-            buttonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBom&Linked`),
-            secondaryButtonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.cancel`),
+            buttonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.yesDelete`),
+            secondaryButtonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.noCancel`),
             isMainButtonRed: true
           }
           this.displayDeleteDialog = true;
@@ -280,9 +280,9 @@ export class BomListGridComponent implements OnInit, OnDestroy {
             title: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomTitle`),
             isBomDeleteAllowed: true,
             message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomPermanently`, { bomName: this.selectedBom.name }),
-            buttonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomTitle`),
-            secondaryButtonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.cancel`),
-            isMainButtonRed: false
+            buttonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.yesDelete`),
+            secondaryButtonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.noCancel`),
+            isMainButtonRed: true
           }
           this.displayDeleteDialog = true;
           break;

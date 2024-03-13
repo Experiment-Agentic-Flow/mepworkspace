@@ -1,0 +1,25 @@
+[
+  {
+    // 0 - Basic Draw
+    "area": "53.97 ft",
+    "perimeter": "29.87 ft"
+  },
+
+  {
+    // 1 - Basic Draw
+    "area": "136.02 m",
+    "perimeter": "47.41 m"
+  },
+
+  {
+    // 2 - Move Annotation
+    "area": "62.19 ft",
+    "perimeter": "31.93 ft"
+  },
+
+  {
+    // 3 - Move Annotation
+    "area": "156.72 m",
+    "perimeter": "50.69 m"
+  }
+]

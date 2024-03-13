@@ -9,7 +9,7 @@ import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('CustomItemsTakeoffSearchFacade', () => {
   let store: MockStore<CustomItemsTakeoffPartialState>;
-  
+
   const mockLineItem: EstimateLineItem = {
     id: '345667',
     catalog: Catalog.Luckins,
@@ -43,7 +43,7 @@ describe('CustomItemsTakeoffSearchFacade', () => {
       imports: [],
       providers: [CustomItemsTakeoffSearchFacade, provideMockStore({})],
     });
-    
+
     store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffPartialState>;
   });
 
@@ -74,7 +74,7 @@ describe('CustomItemsTakeoffSearchFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(customItemsTakeoffSearchActions.createCustomItem());
     });
   });
-  
+
   describe('initiateReplaceItem', () => {
     it('should dispatch the initiateReplaceItem action', () => {
       const expected = mockLineItem;

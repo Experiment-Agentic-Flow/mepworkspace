@@ -1,0 +1,60 @@
+import { TestBed } from '@angular/core/testing';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { CompanyWbsBreadcrumbResolver } from './company-wbs-breadcrumb.resolver';
+import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+
+describe('CompanyWbsBreadcrumbResolver', () => {
+  beforeEach(() => {
+    const wbsFacadeStub: WbsFacade = <any>{
+      getRegionalWbsReferenceDataByTier() {},
+    };
+
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      providers: [{ provide: WbsFacade, useFactory: () => wbsFacadeStub }],
+    });
+  });
+
+  it('should be created', () => {
+    const service = TestBed.inject(CompanyWbsBreadcrumbResolver);
+    expect(service).toBeTruthy();
+  });
+
+  it('should return the breadcrumbs', () => {
+    const wbsFacade = TestBed.inject(WbsFacade);
+    wbsFacade.selectedCategory$ = of({ id: '1', name: 'Area', treeName: 'wbs3' });
+
+    const transloco = TestBed.inject(TranslocoService);
+    spyOn(transloco, 'translate').and.returnValues('Company Breadcrumb', 'Area');
+
+    const expectedBreadcrumbsData: BreadcrumbData[] = [
+      {
+        path: '/mycontent/companywbs',
+        name: 'Company Breadcrumb',
+      },
+      {
+        path: '/mycontent/companywbs',
+        name: 'Area',
+      },
+    ];
+
+    const service = TestBed.inject(CompanyWbsBreadcrumbResolver);
+
+    let result: any;
+    service.resolve().subscribe((res) => {
+      result = res;
+    });
+
+    expect(result).toEqual(expectedBreadcrumbsData);
+  });
+});

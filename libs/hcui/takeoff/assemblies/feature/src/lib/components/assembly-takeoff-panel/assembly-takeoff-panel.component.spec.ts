@@ -12,13 +12,18 @@ import {
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
+import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { fi } from 'date-fns/locale';
 
 describe('AssemblyTakeoffPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade, { takeoffCommitted: () => {} });
+  const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
+    isInLinkingMode$: EMPTY,
+  })
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -42,10 +47,8 @@ describe('AssemblyTakeoffPanelComponent', () => {
         MockComponent(AccordionComponent),
       ],
       providers: [
-        {
-          provide: AssemblyFacade,
-          useFactory: () => assemblyFacade,
-        },
+        { provide: AssemblyFacade, useFactory: () => assemblyFacade },
+        { provide: TakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
         {
           provide: TakeoffAssembliesFeatureStateServiceInterface,
           useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface),
@@ -69,6 +72,26 @@ describe('AssemblyTakeoffPanelComponent', () => {
     const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    [
+      true,
+      false
+    ].forEach((isInLinkingMode) => {
+      it('should set if in linking mode or not', () => {
+        let takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+        takeoffPanelFacade.isInLinkingMode$ = of(isInLinkingMode);
+        const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+        const component = fixture.componentInstance;
+        component.inLinkingMode = !isInLinkingMode;
+        fixture.detectChanges();
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(component.inLinkingMode).toEqual(isInLinkingMode);
+      });
+    })
   });
 
   it('should set a translated panel title', () => {

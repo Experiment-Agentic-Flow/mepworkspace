@@ -21,13 +21,14 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(),
-      featureDevEditAssemblyAfterTO$: of(true),      
+      featureDevEditAssemblyAfterTO$: of(true),
     };
 
     const columnDefinitionsStub = {
       catalogNumber: { dataField: 'catalogNumber', name: 'catalogNumber' },
       itemDescription: { dataField: 'itemDescription', name: 'itemDescription' },
       size: { dataField: 'sizeString', name: 'sizeString' },
+      installationType: { dataField: 'installationType', name: 'installationType'},
       manufacturer: { dataField: 'manufacturer', name: 'manufacturer' },
       workBreakdownExtendedColumns: [
         { dataField: 'wbs-extended-1', name: 'wbs-extended-1' },
@@ -71,6 +72,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       'catalogNumber',
       'itemDescription',
       'sizeString',
+      'installationType',
       'manufacturer',
       'wbs-extended-1',
       'wbs-extended-2',
@@ -101,16 +103,16 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translate');
     const expectedSourceFilterValues: CatalogTranslated[] = [
-      { 
-        key: Catalog.Custom, 
-        translation: translocoService.translate(`source.EstimateItems`) 
+      {
+        key: Catalog.Custom,
+        translation: translocoService.translate(`source.EstimateItems`)
       },
       {
         key: Catalog.ItemLibrary,
         translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
       {
-        key: Catalog.Luckins,
+        key: Catalog.TopazComponent,
         translation: translocoService.translate(`source.${Catalog.Luckins}`),
       },
       {
@@ -124,11 +126,11 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       {
         key: Catalog.CustomAssembly,
         translation: translocoService.translate(`source.EstimateAssemblies`),
-      },      
+      },
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailGridUkConfig);
-    config.isEditAssemblyAfterTOEnabled = true;    
+    config.isEditAssemblyAfterTOEnabled = true;
     const result = config.getSourceFilterValues();
 
     expect(result).toEqual(expectedSourceFilterValues);
@@ -137,16 +139,16 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translate');
     const expectedSourceFilterValues: CatalogTranslated[] = [
-      { 
-        key: Catalog.Custom, 
-        translation: translocoService.translate(`source.${Catalog.Custom}`) 
+      {
+        key: Catalog.Custom,
+        translation: translocoService.translate(`source.${Catalog.Custom}`)
       },
       {
         key: Catalog.ItemLibrary,
         translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
       {
-        key: Catalog.Luckins,
+        key: Catalog.TopazComponent,
         translation: translocoService.translate(`source.${Catalog.Luckins}`),
       },
       {
@@ -160,11 +162,11 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       {
         key: Catalog.CustomAssembly,
         translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),
-      },      
+      },
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailGridUkConfig);
-    config.isEditAssemblyAfterTOEnabled = false;    
+    config.isEditAssemblyAfterTOEnabled = false;
     const result = config.getSourceFilterValues();
 
     expect(result).toEqual(expectedSourceFilterValues);

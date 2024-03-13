@@ -37,6 +37,8 @@ export interface IAddFittingPanelFrameFacade{
 
     getTooltipItemInfo(fittingItem: Item): TooltipItem[];
 
+    getFittings(systemName: string, categoryName: string): Item[];
+
 }
 
 export const ADD_FITTING_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IAddFittingPanelFrameFacade>('ADD_FITTING_PANEL_FRAME_FACADE_TOKEN');

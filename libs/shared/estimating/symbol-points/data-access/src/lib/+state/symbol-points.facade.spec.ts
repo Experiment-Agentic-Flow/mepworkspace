@@ -7,6 +7,7 @@ import { StateService } from '../application-services/state.service';
 import * as SymbolPointsActions from './symbol-points.actions';
 import { SymbolPointsFacade } from './symbol-points.facade';
 import { symbolPointsQuery } from './symbol-points.selectors';
+import { SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 
 describe('SymbolPointsFacade', () => {
   let stateService: StateService;
@@ -234,14 +235,24 @@ describe('SymbolPointsFacade', () => {
     });
   });
 
-  describe('toggleManageSymbolPoints()', () => {
-    [true, false].forEach((value) => {
-      it(`shout set the value for manageSymbolPointsSignal = ${value}`, () => {
-        const subject = TestBed.inject(SymbolPointsFacade);
-        subject.toggleManageSymbolPoints(value);
+  describe('symbolPoint activeContext', () => {
+    it('shout set the initial value to none', () => {
+      const subject = TestBed.inject(SymbolPointsFacade);
 
-        expect(subject.manageSymbolPointsSignal()).toBe(value);
-      });
+      expect(subject.activeContext()).toEqual({ type: SymbolPointContextType.none });
+    });
+  });
+
+  describe('createCompanySymbolPoint', () => {
+    it('should dispatch the action createCustomCompanySymbolPoint', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const action = SymbolPointsActions.createCustomCompanySymbolPoint({ name: 'test', svgSymbolContent: 'test' });
+      const subject = TestBed.inject(SymbolPointsFacade);
+
+      subject.createCompanySymbolPoint('test', 'test');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
 });

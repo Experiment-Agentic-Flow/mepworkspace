@@ -1,24 +1,29 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { WorkbenchAssembliesElectricalContentProvider } from './workbench-assemblies-electrical-content-provider';
 
-import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import {
+  AssemblyType,
+  ContentItem,
+  DiscriminatorIndustry,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {
   AssemblyLibrarySearchAdapter,
   AssemblyLibrarySearchService,
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
-import {
-  WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
-  WorkbenchAssembliesProvider,
-} from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { StateService } from '../../application-services/state.service';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('WorkbenchAssembliesElectricalContentProvider', () => {
+  let laborUnits$: BehaviorSubject<LaborUnits>;
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = <any>{
       events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
@@ -38,8 +43,13 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
       },
     });
 
+    laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
+    const stateServiceStub = MockService(StateService, {
+      laborUnits$: laborUnits$.asObservable(),
+    });
+
     const workbenchAssembliesSearchConfigFactory = MockService(WorkbenchAssembliesSearchConfigFactory, {
-      getSearchConfig: (provider: WorkbenchAssembliesProvider) =>
+      getSearchConfig: () =>
         of({
           providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           providerName: 'Assembly Library',
@@ -55,8 +65,8 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -65,6 +75,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
         { provide: WorkbenchAssembliesSearchConfigFactory, useFactory: () => workbenchAssembliesSearchConfigFactory },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -85,7 +96,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
     const expectedConfig = { provider: 'na-elec' } as any;
     const configFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig')
-      .withArgs(WorkbenchAssembliesProvider.Electrical)
+      .withArgs(DiscriminatorIndustry.Electrical)
       .and.returnValue(of(expectedConfig));
 
     const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
@@ -194,6 +205,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
           ') from cachedLengthCountSearchResults if available',
         () => {
           const searchService = TestBed.inject(AssemblyLibrarySearchService);
+
           const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
             assemblyType: testCase.assemblyType,
             assemblyId: '42336',
@@ -208,6 +220,9 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
             ],
           };
 
+          searchService.loadAssemblyComponentDetails = jasmine
+            .createSpy('loadAssemblyComponentDetails')
+            .and.returnValue(of(lenghtCountAssemblyDetails));
           spyOn(searchService, 'getAssemblyDetails');
           const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
           (subject.contentSearchConfig.searchAdapter as AssemblyLibrarySearchAdapter).cachedLengthCountSearchResults = [
@@ -542,6 +557,21 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
           expected: { priceQuantity: 100, laborQuantity: 100, laborHours: 3.2, unitPrice: 50 },
           assemblyType: AssemblyType.LengthAndCount,
         },
+        {
+          component: { pricing: { list: 50, uomQuantity: 100 }, labor: { value: 3.2, uomQuantity: 1 } },
+          expected: { priceQuantity: 100, laborQuantity: 1, laborHours: 3.2, unitPrice: 50 },
+          assemblyType: 'Count',
+        },
+        {
+          component: { pricing: { list: 5, uomQuantity: 100 }, labor: { value: 14, uomQuantity: 1000 } },
+          expected: { priceQuantity: 100, laborQuantity: 1000, laborHours: 14, unitPrice: 5 },
+          assemblyType: 'Length',
+        },
+        {
+          component: { pricing: { list: 50, uomQuantity: 100 }, labor: { value: 3.2, uomQuantity: 100 } },
+          expected: { priceQuantity: 100, laborQuantity: 100, laborHours: 3.2, unitPrice: 50 },
+          assemblyType: 'Length & Count',
+        },
       ].forEach((testCase) => {
         it(`should map price and labor quantity with unit price and labor hours`, () => {
           const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
@@ -611,11 +641,14 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
             },
           ],
         };
-
+        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
         const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
         (subject.contentSearchConfig.searchAdapter as AssemblyLibrarySearchAdapter).cachedLengthCountSearchResults = [
           lenghtCountAssemblyDetails,
         ];
+        assemblyLibrarySearchService.loadAssemblyComponentDetails = jasmine
+          .createSpy('loadAssemblyComponentDetails')
+          .and.returnValue(of(lenghtCountAssemblyDetails));
 
         const emits = [];
         subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -645,13 +678,62 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
       const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       const emits = [];
       subject.getContentDetails(mockAssemblyId).subscribe(
-        (_) => { },
+        (_) => {},
         (error) => {
           emits.push(error);
-        });
+        }
+      );
       expect(emits[0]).toEqual(mockError);
       expect(toastService.error).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalledWith('takeoff.assemblyLibraryUnavailable');
+    });
+  });
+
+  describe('Labor Hours', () => {
+    let subject: WorkbenchAssembliesElectricalContentProvider;
+    beforeEach(() => {
+      subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      const assemblyDetails = <any>{
+        components: [
+          {
+            labor: {
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 1,
+                [LaborUnits.MCAALabor]: 2,
+                [LaborUnits.NECANormal]: 3,
+                [LaborUnits.NECADifficult]: 4,
+                [LaborUnits.NECAVeryDifficult]: 5,
+              } as LaborValues,
+            },
+            laborHours: 0,
+          },
+        ],
+      };
+      spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+    });
+
+    [
+      { laborUnits: LaborUnits.TrimbleLabor, expectedLaborHours: 1 },
+      { laborUnits: LaborUnits.MCAALabor, expectedLaborHours: 2 },
+      { laborUnits: LaborUnits.NECANormal, expectedLaborHours: 3 },
+      { laborUnits: LaborUnits.NECADifficult, expectedLaborHours: 4 },
+      { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborHours: 5 },
+    ].forEach((testCase) => {
+      it('should assign right labor hours for selected labor units', () => {
+        laborUnits$.next(testCase.laborUnits);
+
+        const emits: ContentItem[] = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(emits[0].children).toEqual(
+          jasmine.arrayContaining([
+            jasmine.objectContaining({
+              laborHours: testCase.expectedLaborHours,
+            }),
+          ])
+        );
+      });
     });
   });
 });

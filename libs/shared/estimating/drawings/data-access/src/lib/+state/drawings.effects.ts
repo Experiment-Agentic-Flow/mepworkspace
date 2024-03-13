@@ -70,16 +70,11 @@ import {
   NextDrawingSuccess,
   PreviousDrawing,
   PreviousDrawingSuccess,
-  QueryUploadedDrawings,
-  QueryUploadedDrawingsError,
-  QueryUploadedDrawingsSuccess,
   RefreshDrawings,
   RefreshDrawingsSuccess,
   ReplaceDrawingOverlay,
   ReplaceDrawingOverlayError,
   ReplaceDrawingOverlaySuccess,
-  RequestUploadDrawingBatch,
-  RequestUploadDrawingBatchError,
   RestoreDrawing,
   RestoreDrawingError,
   RestoreDrawingSuccess,
@@ -105,9 +100,6 @@ import {
   UpdateDrawingOverlay,
   UpdateDrawingOverlayError,
   UpdateDrawingOverlaySuccess,
-  UploadDrawing,
-  UploadDrawingError,
-  UploadDrawingSuccess,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 
@@ -481,53 +473,6 @@ export class DrawingsEffects implements OnInitEffects {
       withLatestFrom(this.stateService.selectedEstimateId$),
       map(([_action, selectedEstimateId]) => {
         return new RefreshDrawings(selectedEstimateId);
-      })
-    )
-  );
-
-  // Conversion Serverless
-
-  requestUploadDrawingBatch$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType<RequestUploadDrawingBatch>(DrawingsActionTypes.RequestUploadDrawingBatch),
-      concatMap((action) =>
-        this.drawingService.requestUploadDrawings(action.requests).pipe(
-          map((data) => new UploadDrawing(data, action.requests.files)),
-          catchError((error) => {
-            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-            return of(new RequestUploadDrawingBatchError(error));
-          })
-        )
-      )
-    )
-  );
-
-  uploadDrawing$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType<UploadDrawing>(DrawingsActionTypes.UploadDrawing),
-      concatMap((action) =>
-        this.drawingService.uploadDrawings(action.response, action.files).pipe(
-          map((data) => new UploadDrawingSuccess(data)),
-          catchError((error) => {
-            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-            return of(new UploadDrawingError(error));
-          })
-        )
-      )
-    )
-  );
-
-  queryUploadedDrawings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType<QueryUploadedDrawings>(DrawingsActionTypes.QueryUploadedDrawings),
-      concatMap((action) => {
-        return this.drawingService.queryUploadedDrawing(action.conversionId, action.estimateId).pipe(
-          map((data: Page[]) => new QueryUploadedDrawingsSuccess(data)),
-          catchError((error) => {
-            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-            return of(new QueryUploadedDrawingsError(error));
-          })
-        );
       })
     )
   );

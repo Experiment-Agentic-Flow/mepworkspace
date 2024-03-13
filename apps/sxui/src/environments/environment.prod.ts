@@ -1,6 +1,7 @@
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
+import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -12,10 +13,8 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
-  profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   consumerKey: 'f6995a2e-1804-4498-a435-67e368fd132b',
-  distributorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-integration/v3',
   extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   jobContentUrl: 'https://cloud.api.trimblecloud.com/estimation-mep/fileuploads/v1',
@@ -26,14 +25,12 @@ export const environment: IEnvironment = {
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',
-  procurementOrderURI: 'https://cloud.api.trimble.com/supplier-xchange/procurementorder',
-  contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
   productId: '034e1eb1-10c4-455a-a2fc-ed5fb532c84e',
   production: true,
   redirectUrl: 'https://supplierxchange.trimble.com/login',
   region: 'NA',
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_sxui_prod&response_type=code&redirect_uri=',
@@ -51,9 +48,5 @@ export const environment: IEnvironment = {
     showCurrencySymbol: true,
     showRelationsAdditionalColumns: true,
   },
-  relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
-  distributorURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor',
-  distributorFilesURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-file',
-  contractorURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor',
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
 };

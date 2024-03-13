@@ -8,6 +8,7 @@ import { AssembliesConfig } from './config/assemblies.config';
 import { AssembliesFacade } from './+state/assemblies.facade';
 import { AssembliesEffects } from './+state/assemblies.effects';
 import * as fromAssemblies from './+state/assemblies.reducer';
+import { ContentListManagerService } from './services/content-list-manager.service';
 
 @NgModule({
   imports: [
@@ -17,7 +18,11 @@ import * as fromAssemblies from './+state/assemblies.reducer';
     }),
     EffectsModule.forFeature([AssembliesEffects]),
   ],
-  providers: [AssembliesService, AssembliesFacade],
+  providers: [
+    AssembliesService, 
+    AssembliesFacade,
+    ContentListManagerService
+  ],
 })
 export class SharedAssembliesDataAccessModule {
   static forRoot(config: AssembliesConfig): ModuleWithProviders<SharedAssembliesDataAccessModule> {

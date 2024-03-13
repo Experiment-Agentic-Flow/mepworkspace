@@ -17,9 +17,10 @@ import {
   InitializeHangerSpecificationsSuccess, InitializeToolbeltAccordionGroups, InitializeToolbeltAccordionGroupsSuccess, sendClosePopupAction,
   sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess, getFittingsListAction, getFittingsListActionSuccess,
   UpdateSystemInfo, InitializeRootPath, initializeProjectList, initializeProjectListSuccess, initializeWireFillList, initializeWireFillListSuccess,
-  getProcessFittingStatus, getProcessFittingStatusSuccess, InitializePanelList, InitializePanelListSuccess,
-  getDockableCircuitList, getDockableCircuitListSuccess,  updateIsHangerNeeded,
-  updateIsHangerNeededSuccess, updateIsClearanceSuccess, updateIsClearance, updateOnlyFittingSuccess, updateOnlyFitting, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, checkPanelSystem, checkPanelSystemSuccess, GetHangerAndClearanceValues, GetHangerAndClearanceValuesSuccess,
+  getProcessFittingStatus, getProcessFittingStatusSuccess, InitializePanelList, InitializePanelListSuccess, getDockableCircuitList, getDockableCircuitListSuccess, 
+  updateIsHangerNeeded,updateIsHangerNeededSuccess, updateIsClearanceSuccess, updateIsClearance, updateOnlyFittingSuccess, updateOnlyFitting, CheckInvalidShortcuts, 
+  CheckInvalidShortcutsSuccess, checkPanelSystem, checkPanelSystemSuccess, GetHangerAndClearanceValues, GetHangerAndClearanceValuesSuccess, 
+  GetConfigurationLocationSuccess, GetConfigurationLocation, GetProjectsList, GetProjectsListSuccess, onAddProjectClickAction, onAddProjectClickActionSuccess,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
@@ -35,6 +36,8 @@ describe('ToolbeltEffects', () => {
   const curateSearchService = <CurateSearchService>{};
   const buildingDataApiService = <BuildingDataApiService>{};
 
+  backendService.onAddProjectClick = jest.fn(() => of('ok'));
+  
   dataInitializerService.InitializeToolbeltAccordionGroupsFromJson = jest.fn(() =>
     of([
       {
@@ -54,6 +57,15 @@ describe('ToolbeltEffects', () => {
         id: 'test',
         inVisibility: 'test',
       },
+    ])
+  );
+
+  backendService.getProjectsList = jest.fn(() => 
+    of([
+      {
+        project_Name: 'test',
+        id : '1'
+      }
     ])
   );
 
@@ -139,7 +151,7 @@ describe('ToolbeltEffects', () => {
         isDefault: false,
         displayPosition: 'test',
         image: 'test',
-        isEnabled: false,
+        isDisabled: false,
         connectors: 'test',
         shape: 'test',
         lengthTooltip: 'test',
@@ -158,6 +170,7 @@ describe('ToolbeltEffects', () => {
   backendService.sendPopupRouting = jest.fn(() => of('ok'));
   backendService.sendClosePopupAction = jest.fn(() => of('ok'));
   backendService.checkInvalidShortcutsOnOpening = jest.fn(() => of(ElectricalSettingsReturnCodes.Success));
+  backendService.getConfigurationLocation = jest.fn(() => of('test'));
 
   curateSearchService.getCurateSearchOption = jest.fn(() =>
     of({
@@ -276,6 +289,15 @@ describe('ToolbeltEffects', () => {
     });
   });
 
+  it('should populate project list', () => {
+    actions$ = of(GetProjectsList);
+    const spy = jest.spyOn(backendService, 'getProjectsList');
+    effects.GetProjectsList$.subscribe((res) => {
+      expect(res).toEqual(GetProjectsListSuccess ({ projectList: res.projectList }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('should update the systems', () => {
     actions$ = of(UpdateSystemInfo);
     const spy = jest.spyOn(dataInitializerService, 'UpdateSystemInfo');
@@ -299,6 +321,15 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(backendService, 'sendPopupRouting');
     effects.SendPopupRoutingAction$.subscribe((res) => {
       expect(res).toEqual(sendPopupRoutingActionSuccess({ response: res.response }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should send width and height for add project dialog', () => {
+    actions$ = of(onAddProjectClickAction);
+    const spy = jest.spyOn(backendService, 'onAddProjectClick');
+    effects.OnAddProjectClickAction$.subscribe((res) => {
+      expect(res).toEqual(onAddProjectClickActionSuccess());
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
@@ -434,6 +465,15 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(backendService, 'checkInvalidShortcutsOnOpening');
     effects.CheckInvalidShortcut$.subscribe((result) => {
       expect(result).toEqual(CheckInvalidShortcutsSuccess({ invalidShortcut: result.invalidShortcut }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should get configuration location', () => {
+    actions$ = of(GetConfigurationLocation);
+    const spy = jest.spyOn(backendService, 'getConfigurationLocation');
+    effects.GetConfigurationLocation$.subscribe((res) => {
+      expect(res).toEqual(GetConfigurationLocationSuccess({ configurationLocation: 'test' }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

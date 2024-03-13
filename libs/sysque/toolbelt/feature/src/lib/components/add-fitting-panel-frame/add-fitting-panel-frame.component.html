@@ -5,17 +5,22 @@
     'addFitting-mode':  true ,
   }"
 >
-  <div style="display: flex; height: 30px">
-    <sysque-select-system (valueChanged)="onValueChanged($event)" [systemInfo$]="systemInfo$" [selectedSystem]="addFittingState.selectedSystem"></sysque-select-system>
+  <div style="display: flex; height: 30px;">
+    <sysque-select-system 
+    (valueChanged)="onValueChanged($event)" 
+    [systemInfo$]="systemInfo$"
+    [selectedSystem]="addFittingState.selectedSystem"
+    [panelName]="'addFittingPanel'" 
+     ></sysque-select-system>
     <div class="group-context-menu">
       <div class="group-btn">
-        <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
+        <modus-button id="system-button" button-style="borderless" (click)="systemContextMenu.showContextMenu($event)">
           <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
         </modus-button>
       </div>
       <sysque-context-menu
-        #contextMenu
-        target="#modus-button"
+        #systemContextMenu
+        target="#system-button"
         (contextMenuItemSelected)="handleContextMenuItem($event)"
         [menuItems]="menuItems"
       ></sysque-context-menu>
@@ -23,21 +28,37 @@
   </div>
 
   <div style="display: flex; height: 30px" >
-    <sysque-select-category (valueChanged)="onCategoryChanged($event)" [categories$]="categoryList$" [selectedCategory]="addFittingState.selectedCategory"></sysque-select-category>
-    <div class="group-btn">
-      <modus-button button-style="borderless">
-        <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
-      </modus-button>
+    <sysque-select-category 
+      (valueChanged)="onCategoryChanged($event)" 
+      [categories$]="categoryList$" 
+      [selectedCategory]="addFittingState.selectedCategory"
+    ></sysque-select-category>
+    <div class="group-context-menu">
+      <div class="group-btn">
+        <modus-button id="category-button" button-style="borderless" (click)="categoryContextMenu.showContextMenu($event)">
+          <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
+        </modus-button>
+      </div>
+      <sysque-context-menu
+        #categoryContextMenu
+        target="#category-button"
+        (contextMenuItemSelected)="handleCategoryContextMenuItem($event)"
+        [menuItems]="categoryMenuItems"
+      ></sysque-context-menu>
     </div>
   </div>
+
   <ng-container style="height: 350px">
 
     <sysque-category-scope 
+      [key]="'adf'"
       [addFittingMode]="true"
+      [selectedSystem]="addFittingState.selectedSystem"
       [manageMode]="false"
       [categoryList$]="categoryList$"
-      [fittingsList]="fittingsList"
+      [fittingsList]="fittingsList$ | async"
       [defaultCategory]="addFittingState.selectedCategory"
+      [key]="'adf'"
       (categoryChanged)="onCategoryChanged($event)"
     >
     </sysque-category-scope>

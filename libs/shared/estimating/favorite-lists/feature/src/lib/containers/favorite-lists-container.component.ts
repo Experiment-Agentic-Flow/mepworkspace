@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map, switchMap } from 'rxjs/operators';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-items-grid-column-definition';
+import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 
 @Component({
   selector: 'mep-favorite-lists-container',
@@ -13,8 +14,6 @@ import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-
 })
 export class FavoriteListsContainerComponent {
   contentListOptions$: Observable<ContentListOptions>;
-
-  private scope = 'Favorites';
 
   constructor(
     private stateService: StateService,
@@ -26,12 +25,14 @@ export class FavoriteListsContainerComponent {
         return this.stateService.getSearchConfigs().pipe(
           map((searchConfigs) => {
             const options = createContentListOptions({
-              scope: this.scope,
-              categories: [this.scope, applicationSettings.region],
-              addListItemOptions: {
+              scope: FEATURE_SCOPE_IDENTIFIER,
+              categories: [FEATURE_SCOPE_IDENTIFIER, applicationSettings.region],
+              listItemOptions: {
+                isCreateItemEnabled: false,
+                isAddItemToListEnabled: true,
+                columnOptions: this.favoriteItemsGridColumnDefinition.getColumns(),
                 searchConfigs: searchConfigs,
               },
-              columnOptions: this.favoriteItemsGridColumnDefinition.getColumns(),
             });
             return options;
           })

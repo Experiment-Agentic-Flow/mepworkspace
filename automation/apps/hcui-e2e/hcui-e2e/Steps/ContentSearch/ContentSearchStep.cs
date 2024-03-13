@@ -56,6 +56,9 @@ namespace hcui_e2e.Steps.ContentSearch
     private EstimateLineItemData _naMechLengthBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[26];
     private EstimateLineItemData _naMechCountBasedMCAATradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[28];
     private EstimateLineItemData _naMechLengthBasedMCAATradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[29];
+    private EstimateLineItemData _naElecNECANormalCountBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[35];
+    private EstimateLineItemData _naElecNECADifficultCountBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[36];
+    private EstimateLineItemData _naElecNECAVeryDifficultCountBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[37];
     private EstimateAssembliesHelper _estimateAssembliesHelper;
     private EstimateItemsHelper _estimateItemsHelper;
     private EstimateLineItemData naElecdrilldownitem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[30];
@@ -113,6 +116,36 @@ namespace hcui_e2e.Steps.ContentSearch
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
       AssertHelper(_countBasedTradeServiceContent);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail Grid contains the count based NECA Normal Trade Service item")]
+    public void ThenTheAuditTrailGridContainsTheCountBasedNECANormalTradeServiceItem()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      AssertHelper(_naElecNECANormalCountBasedTradeServiceItem);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail Grid contains the count based NECA Difficult Trade Service item")]
+    public void ThenTheAuditTrailGridContainsTheCountBasedNECADifficultTradeServiceItem()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      AssertHelper(_naElecNECADifficultCountBasedTradeServiceItem);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail Grid contains the count based NECA Very Difficult Trade Service item")]
+    public void ThenTheAuditTrailGridContainsTheCountBasedNECAVeryDifficultTradeServiceItem()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      AssertHelper(_naElecNECAVeryDifficultCountBasedTradeServiceItem);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -404,6 +437,24 @@ namespace hcui_e2e.Steps.ContentSearch
       _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
     }
 
+    [When(@"the estimator searches for a count based NECA Normal Trade Service")]
+    public void WhenTheEstimatorSearchesForACountBasedNECANormalTradeService()
+    {
+      _tradeServiceHelper.SearchForContent(_naElecNECANormalCountBasedTradeServiceItem.Source, _naElecNECANormalCountBasedTradeServiceItem.CatalogNumber);
+    }
+
+    [When(@"the estimator searches for a count based NECA Difficult Trade Service")]
+    public void WhenTheEstimatorSearchesForACountBasedNECADifficultTradeService()
+    {
+      _tradeServiceHelper.SearchForContent(_naElecNECADifficultCountBasedTradeServiceItem.Source, _naElecNECADifficultCountBasedTradeServiceItem.CatalogNumber);
+    }
+
+    [When(@"the estimator searches for a count based NECA Very Difficult Trade Service")]
+    public void WhenTheEstimatorSearchesForACountBasedNECAVeryDifficultTradeService()
+    {
+      _tradeServiceHelper.SearchForContent(_naElecNECAVeryDifficultCountBasedTradeServiceItem.Source, _naElecNECAVeryDifficultCountBasedTradeServiceItem.CatalogNumber);
+    }
+
     [When(@"the estimator searches for length and count based assembly")]
     public void WhenTheEstimatorSearchesForLengthAndCountBasedAssembly()
     {
@@ -471,7 +522,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a Count only Assembly item in Fullscreen Takeoff")]
     public void GivenTheEstimatorTakeoffACountOnlyAssemblyItemInFullscreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen();
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInFullscreen();
     }
 
     [Given(@"the estimator takeoff a Length only Assembly item in Fullscreen Takeoff")]
@@ -483,13 +534,13 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a Length and Count Assembly item in Fullscreen Takeoff")]
     public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInFullscreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyItemInFullscreen();
+      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyInFullscreen();
     }
 
     [Given(@"the estimator takeoff a Count only Assembly item in Graphical Takeoff")]
     public void GivenTheEstimatorTakeoffACountOnlyAssemblyItemInGraphicalTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInGraphical();
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphical();
     }
 
     [Given(@"the estimator navigate to summary page after takeoff Count only Assembly items in Graphical Estimates")]
@@ -509,7 +560,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a Length and Count Assembly item in Graphical Takeoff")]
     public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInGraphicalTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphical();
+      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyInGraphical();
     }
 
     [Given(@"the estimator takeoff a Count based Trade Service item in Graphical Takeoff")]
@@ -527,7 +578,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a Count only Assembly item in Graphical Takeoff without Annotations")]
     public void GivenTheEstimatorTakeoffACountOnlyAssemblyItemInGraphicalTakeoffWithoutAnnotations()
     {
-      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInGraphicalWithoutAnnotations();
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphicalWithoutAnnotations();
     }
 
     [Given(@"the estimator takeoff a Length only Assembly item in Graphical Takeoff without Annotations")]
@@ -539,7 +590,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a Length and Count Assembly item in Graphical Takeoff without Annotations")]
     public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInGraphicalTakeoffWithoutAnnotations()
     {
-      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphicalWithoutAnnotations();
+      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyInGraphicalWithoutAnnotations();
     }
 
     [Given(@"the estimator takeoff a Length based Trade Service item in Graphical Takeoff without Annotations")]
@@ -619,6 +670,24 @@ namespace hcui_e2e.Steps.ContentSearch
     public void WhenTheEstimatorTakesOffTheNAMechLengthBasedTradeServiceContent()
     {
       _commonHelper.Takeoff(_naMechLengthBasedMCAATradeServiceItem, quantity, true, _scenarioRegionIndustry);
+    }
+
+    [When(@"the estimator takes off the count based NECA Normal Trade Service content")]
+    public void WhenTheEstimatorTakesOffTheCountBasedNECANormalTradeServiceContent()
+    {
+      _commonHelper.Takeoff(_naElecNECANormalCountBasedTradeServiceItem, quantity, true);
+    }
+
+    [When(@"the estimator takes off the count based NECA Difficult Trade Service content")]
+    public void WhenTheEstimatorTakesOffTheCountBasedNECADifficultTradeServiceContent()
+    {
+      _commonHelper.Takeoff(_naElecNECADifficultCountBasedTradeServiceItem, quantity, true);
+    }
+
+    [When(@"the estimator takes off the count based NECA Very Difficult Trade Service content")]
+    public void WhenTheEstimatorTakesOffTheCountBasedNECAVeryDifficultTradeServiceContent()
+    {
+      _commonHelper.Takeoff(_naElecNECAVeryDifficultCountBasedTradeServiceItem, quantity, true);
     }
 
     [When(@"the estimator take off the item")]

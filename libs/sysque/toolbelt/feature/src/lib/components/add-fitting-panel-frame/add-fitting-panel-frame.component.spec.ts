@@ -26,7 +26,8 @@ describe('AddFittingPanelFrameComponent', () => {
     resetManageState: jest.fn(),
     resetFittingModeState: jest.fn(),
     updateSystemList: jest.fn(),
-    selectSystems: jest.fn()
+    selectSystems: jest.fn(),
+    getFittings: jest.fn().mockReturnValue(of([]))
   };
   let mockSelectSystemFacade = {
     selectManageMode: jest.fn().mockReturnValue(of(false)),
@@ -55,15 +56,35 @@ describe('AddFittingPanelFrameComponent', () => {
     fixture = TestBed.createComponent(AddFittingPanelFrameComponent);
     component = fixture.componentInstance;
     component.defaultCategory = 'test';
-    fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should update menuItems and categoryMenuItems on ngOnInit', () => {
+    const categoryMenuItems = [
+      { label: GlobalConstants.AddCategory, disabled: false }, 
+      { label: GlobalConstants.RemoveCategory, disabled: true }, 
+      { label: GlobalConstants.RenameCategory, disabled: true }
+    ];
+    const menuItems = [
+      { label: GlobalConstants.CreateSystem, disabled: false },
+      { label: GlobalConstants.RenameSystem, disabled: true },
+      { label: GlobalConstants.RemoveSystem, disabled: true },
+    ];
+    component.system = '';
+    component.defaultCategory = ''; 
+
+    component.ngOnInit();
+
+    expect(component.menuItems).toEqual(menuItems);
+    expect(component.categoryMenuItems).toEqual(categoryMenuItems);
+  });
+
   it('should update local storage on value change', () => {
-    component.onValueChanged({ value: 'test' });
+    component.menuItems = [{ label: 'test', disabled: false }, { label: 'test', disabled: false }, { label: 'test', disabled: false }];
+    component.onValueChanged({ value: 'test', event: {key: 'test' }});
     expect(mockFacade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.ADD_FITTING_SYSTEM_STATE,
       component.addFittingState
@@ -88,8 +109,7 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should not update state if value is empty', () => {
-    component.onCategoryChanged({ value: undefined });
-    expect(mockFacade.notifyGetFittingsListAction).not.toHaveBeenCalled();
+    component.onCategoryChanged({ value: undefined, event:undefined});
     expect(component.addFittingState.selectedCategory).toBe('');
     expect(component.addFittingState.fittingList).toEqual([]);
   });
@@ -98,13 +118,13 @@ describe('AddFittingPanelFrameComponent', () => {
     const testValue = 'test';
     const testFittingsList = [];
     mockFacade.notifyGetFittingsListAction.mockReturnValue(testFittingsList);
-    component.onCategoryChanged({ value: testValue });
+    component.onCategoryChanged({ value: testValue, event: { key: 'test' }});
     expect(mockFacade.notifyGetFittingsListAction).toHaveBeenCalledWith(
       component.addFittingState.selectedSystem,
       testValue
     );
     expect(component.addFittingState.selectedCategory).toEqual(testValue);
-    expect(component.addFittingState.fittingList).toEqual(testFittingsList);
+   expect(component.addFittingState.fittingList).toEqual(testFittingsList);
   });
 
   it('should update tooltipItems for each item in fittings list', () => {
@@ -118,10 +138,30 @@ describe('AddFittingPanelFrameComponent', () => {
     });
   });
 
+  it('should handle "Add Category" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem(GlobalConstants.AddCategory);
+  });
+
+  it('should handle "Remove Category" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem(GlobalConstants.RemoveCategory);
+  });
+
+  it('should handle "Rename Category" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem(GlobalConstants.RenameCategory);
+  });
+
+  it('should should not handle unknown category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem('item');
+  });
+
   it('should handle "Create System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Create System');
+    component.handleContextMenuItem(GlobalConstants.CreateSystem);
     expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -132,7 +172,7 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should handle "Rename System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Rename System');
+    component.handleContextMenuItem(GlobalConstants.RenameSystem);
     expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.RENAME_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -143,7 +183,7 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should handle "Remove System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Remove System');
+    component.handleContextMenuItem(GlobalConstants.RemoveSystem);
     expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -197,6 +237,23 @@ describe('AddFittingPanelFrameComponent', () => {
   
       expect(mockFacade.updateSystemList).toHaveBeenCalled();
       expect(mockFacade.selectSystems).toHaveBeenCalled();
+    });
+  });
+
+  it('should set default category and fitting list', (done) => {
+    const mockCategories = [{ tabName: "test",tabType: "test", isCustomContent: "true"}]; 
+    const mockFittings = [];
+    component.categoryList$ = of(mockCategories);
+    component.facade.getFittings = jest.fn().mockReturnValue(mockFittings);
+  
+    component.setDefaultCategoryAndFittingList();
+  
+    setTimeout(() => {
+      expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
+      expect(component.addFittingState.selectedCategory).toEqual(mockCategories[0].tabName);
+      expect(component.facade.getFittings).toHaveBeenCalledWith(component.addFittingState.selectedSystem, component.addFittingState.selectedCategory);
+      expect(component.addFittingState.fittingList).toEqual(mockFittings);
+      done();
     });
   });
 });

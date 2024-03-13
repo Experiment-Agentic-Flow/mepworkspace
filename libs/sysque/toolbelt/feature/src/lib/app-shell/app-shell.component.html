@@ -1,4 +1,4 @@
-<div class="s-container">
+<div class="s-container" [ngStyle]="{'width.px': '100%', 'height.px': '100%'}">
   <div class="s-pannel-tools">
     <sysque-electrical-toolbelt [toolItems]="toolBeltItems$ | async"></sysque-electrical-toolbelt>
   </div>
@@ -49,6 +49,17 @@
     </dx-dialog>
   </div>
 
+  
+  <div *ngIf="msgPopupVisible" class="loading-overlay">
+    <dx-dialog>
+      <div class="dialog-content">
+        <p class="dialog-title">{{dialogTitle}}</p>
+        <p class="dialog-body">{{dialogBody}}</p>
+      </div>
+      <div class="button-grid">
+        <button class="button-yes-no" (click)="okClick()">OK</button>
+      </div>
+    </dx-dialog>
+  </div>
 </div>
 <div adPopupDirective></div>
-<sysque-msg-popup class="sysque-msgpopup" [(visible)]="msgPopupVisible" ></sysque-msg-popup>

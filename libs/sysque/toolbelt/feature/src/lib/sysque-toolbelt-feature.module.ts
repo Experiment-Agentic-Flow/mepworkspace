@@ -65,7 +65,7 @@ import { CableTrayComponent } from './components/workspace/annotation-settings/a
 import { ConduitSettingsComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/conduit-settings.component';
 import { DxProgressBarModule } from "devextreme-angular";
 import { AddFittingPanelFrameComponent } from './components/add-fitting-panel-frame/add-fitting-panel-frame.component';
-import { ManageModePanelFrameComponent } from './components/manage-mode-panel-frame/manage-mode-panel-frame.component';
+import { ManageModeSrcPanelFrameComponent } from './components/manage-mode-src-panel-frame/manage-mode-src-panel-frame.component';
 import { CircuitParameterContainerComponent } from './components/circuit-parameter-container/circuit-parameter-container.component';
 import { CircuitFilterComponent } from './components/circuit-parameter-container/circuit-filter/circuit-filter.component';
 import { ConduitFilterComponent } from './components/circuit-parameter-container/conduit-filter/conduit-filter.component';
@@ -80,6 +80,12 @@ import { ConduitSettingsElevationTagComponent } from './components/workspace/ann
 import { ConduitSettingsItemNumberTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/item-number-tag/conduit-settings-item-number-tag.component';
 import { ConduitSettingsSizeTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/size-tag/conduit-settings-size-tag.component';
 import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/spool-tag/conduit-settings-spool-tag.component';
+import { ManageModeDestPanelFrameComponent } from './components/manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
+import { AddFamilyInformation } from './components/add-family-information/add-family-information.component';
+import { AddFamilyInformationWithDiagram } from './components/add-family-information-with-diagram/add-family-information-with-diagram.component';
+import { SystemManagerComponent } from './components/system-manager/system-manager.component';
+import { SystemManagerRowTemplateComponent } from './components/system-manager/system-manager-row-template/system-manager-row-template.component';
+import { AddNewSpecificationComponent } from './components/add-new-specification/add-new-specification.component';
 
 @NgModule({
   imports: [
@@ -107,7 +113,8 @@ import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotat
     DxTooltipModule,
     DxTextBoxModule,
     DxProgressBarModule,
-    DxDataGridModule
+    DxDataGridModule,
+    DxListModule,
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -150,7 +157,8 @@ import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotat
     CableTrayComponent,
     ConduitSettingsComponent,
     AddFittingPanelFrameComponent,
-    ManageModePanelFrameComponent,
+    ManageModeSrcPanelFrameComponent,
+    ManageModeDestPanelFrameComponent,
     CableTrayElevationTagComponent,
     CableTrayItemNumberTagComponent,
     CableTraySizeTagComponent,
@@ -164,6 +172,11 @@ import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotat
     ConduitFilterComponent,
     ContainmentFilterComponent,
     PanelCircuitFilterComponent,
+    AddFamilyInformation,
+    AddFamilyInformationWithDiagram,
+    SystemManagerComponent,
+    SystemManagerRowTemplateComponent,
+    AddNewSpecificationComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -201,7 +214,8 @@ import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotat
     CableTrayComponent,
     ConduitSettingsComponent,
     AddFittingPanelFrameComponent,
-    ManageModePanelFrameComponent,
+    ManageModeSrcPanelFrameComponent,
+    ManageModeDestPanelFrameComponent,
     CableTrayElevationTagComponent,
     CableTrayItemNumberTagComponent,
     CableTraySizeTagComponent,
@@ -215,6 +229,11 @@ import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotat
     ConduitFilterComponent,
     ContainmentFilterComponent,
     PanelCircuitFilterComponent,
+    AddFamilyInformation,
+    AddFamilyInformationWithDiagram,
+    SystemManagerComponent,
+    SystemManagerRowTemplateComponent,
+    AddNewSpecificationComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

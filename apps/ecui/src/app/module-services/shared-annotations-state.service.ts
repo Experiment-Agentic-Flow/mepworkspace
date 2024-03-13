@@ -10,7 +10,6 @@ import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimat
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -94,7 +93,9 @@ export class SharedAnnotationStateService extends StateService {
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
-    this.featureRecommendedProducts$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RecommendedProducts));
+    this.featureRecommendedProducts$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_DEV_RecommendedProducts)
+    );
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );
@@ -119,10 +120,6 @@ export class SharedAnnotationStateService extends StateService {
 
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
     console.warn('debug message handler not implemented', message);
-  }
-
-  createLinkedView(openingLink: View, closingLink: View) {
-    this.viewsFacade.createLinkedView(openingLink, closingLink);
   }
 
   public loadViewsForEstimate(estimateId: any) {

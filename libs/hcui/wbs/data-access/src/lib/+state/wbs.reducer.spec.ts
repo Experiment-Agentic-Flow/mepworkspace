@@ -579,4 +579,16 @@ describe('Wbs Reducer', () => {
 
     expect(newState.selectedNodesExtended).toEqual(newNodesExtended);
   });
+
+  it('categorySelected action should set selectedCategory in state', () => {
+    const initialState: WbsState = {
+      selectedCategory: null,
+    } as any;
+    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3'};
+
+    const action = WbsActions.categorySelected({ category: expectedSelectedCategory });
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.selectedCategory).toEqual(expectedSelectedCategory);
+  });
 });

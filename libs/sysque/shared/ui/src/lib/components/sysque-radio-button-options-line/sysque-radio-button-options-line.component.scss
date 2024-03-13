@@ -2,7 +2,7 @@
 
 .radio-group-container {
     display: flex;
-    padding: 7px 47px;
+    padding: 5px 47px;
     flex-direction: row;
     align-items: center;
     align-self: stretch;
@@ -23,5 +23,10 @@
         align-items: center;
         width: -webkit-fill-available;
         margin-right: 8px;
+    }
+
+    ::ng-deep .dx-radiobutton-icon {
+        height: 20px;
+        width: 20px;
     }
 }

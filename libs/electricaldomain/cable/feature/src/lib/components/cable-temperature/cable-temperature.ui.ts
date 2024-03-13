@@ -7,13 +7,14 @@ import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { FormsModule } from '@angular/forms';
 import {OverrideButtonsComponent} from "@hcworkspace/electricaldomain/common/components/override-buttons";
+import { TranslocoDirective } from '@ngneat/transloco';
 
 defineCustomElements();
 
 @Component({
   selector: 'mep-cable-temperature-ui',
   standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent],
+  imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './cable-temperature.ui.html',
   styleUrls: ['./cable-temperature.ui.scss'],

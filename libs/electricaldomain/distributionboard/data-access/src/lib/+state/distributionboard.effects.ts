@@ -1,21 +1,85 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of } from 'rxjs';
-import * as DistributionboardActions from './distributionboard.actions';
-import * as DistributionboardFeature from './distributionboard.reducer';
+import { switchMap, catchError, of, map, withLatestFrom } from 'rxjs';
+import * as DistributionBoardActions from './distributionboard.actions';
+import { DistributionBoardService } from '../services/distributionboard.services';
+import { DistributionBoardEntity } from './distributionboard.models';
+import { ApplyResponse } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DistributionBoardFacade } from './distributionboard.facade';
 
 @Injectable()
-export class DistributionboardEffects {
+export class DistributionBoardEffects {
   private actions$ = inject(Actions);
+  private service$ = inject(DistributionBoardService);
+  private facade$ = inject(DistributionBoardFacade);
 
-  init$ = createEffect(() =>
+  getDbOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DistributionboardActions.initDistributionboard),
-      switchMap(() => of(DistributionboardActions.loadDistributionboardSuccess({ distributionboard: [] }))),
-      catchError((error) => {
-        console.error('Error', error);
-        return of(DistributionboardActions.loadDistributionboardFailure({ error }));
-      })
+      ofType(DistributionBoardActions.getDbOptions),
+      switchMap(
+        action => {
+          return this.service$.getDbOptions(action.projectId, action.dbId).pipe(
+            map(
+              (response: DistributionBoardEntity) => {
+                return DistributionBoardActions.getDbOptionsSuccess({
+                  projectId: action.projectId, dbId: action.dbId, distributionBoard: response
+                });
+              }
+            ),
+            catchError((error) => of(DistributionBoardActions.getDbOptionsFailure({ error })))
+          )
+        }
+      )
+    )
+  );
+
+  getDbOptionsWithCurrentState$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributionBoardActions.updateDbOptions),
+      switchMap(
+        action => {
+          return this.service$.getDbOptionsWithCurrentState(action.projectId, action.dbId, action.distributionBoard).pipe(
+            map(
+              (response: DistributionBoardEntity) => DistributionBoardActions.updateDbOptionsSuccess({ distributionBoard: response })
+            ),
+            catchError((error) => of(DistributionBoardActions.updateDbOptionsFailure({ error }))
+            )
+          )
+        }
+      )
+    )
+  );
+
+  applyCableChanges$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributionBoardActions.applyDbChanges),
+      switchMap(
+        action => {
+          return this.service$.applyDbChanges(action.projectId, action.dbId, action.distributionBoard).pipe(
+            map(
+              (response: ApplyResponse) => DistributionBoardActions.applyDbChangesSuccess({ applyResponse: response })
+            ),
+            catchError((error) => {
+              console.log(error);
+
+              return of(DistributionBoardActions.applyDbChangesFailure({ error }));
+            }
+            )
+          )
+        }
+      )
+    )
+  );
+
+  callDbActionsUpdateDbOptions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributionBoardActions.setDiversityMode),
+      withLatestFrom(this.facade$.projectId$),
+      withLatestFrom(this.facade$.dbId$),
+      withLatestFrom(this.facade$.distributionBoard$),
+      switchMap(([[[action, projectId], dbId], distributionBoard]) => [
+        DistributionBoardActions.updateDbOptions({ projectId: projectId!, dbId: dbId!, distributionBoard: distributionBoard! }),
+      ])
     )
   );
 }

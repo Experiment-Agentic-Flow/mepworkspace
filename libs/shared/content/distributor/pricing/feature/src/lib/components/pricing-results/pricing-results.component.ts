@@ -203,12 +203,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         showInColumn: distributor.distributorId,
         customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
       });
-
-      summaryConfig.totalItems.push({
-        column: distributor.distributorId,
-        summaryType: 'distributorPricesSum',
-        customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
-      });
     });
     return summaryConfig;
   }

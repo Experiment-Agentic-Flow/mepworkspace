@@ -66,6 +66,18 @@ describe('TakeoffMeasureReducer', () => {
       expect(result.isTakeoffMeasureReadOnly).toBeTrue();
     });
 
+    it('should leave the isTakeoffMeasureReadOnly flag as true when the the the overall takeoff quantity becomes 0 but in inLinkingMode', () => {
+      state.length = 0;
+      state.count = 100;
+      state.isTakeoffMeasureReadOnly = true;
+      state.isLinked = false;
+      state.isInEditMode = false;
+      state.isInLinkingMode = true;
+      const result = takeoffMeasureReducer(state, TakeoffMeasureAction.countUpdated({ count: 0 }));
+
+      expect(result.isTakeoffMeasureReadOnly).toBeTrue();
+    });
+
     it('should clear the isTakeoffMeasureReadOnly flag when the the the overall takeoff quantity becomes 0,in edit mode but not linked', () => {
       state.length = 0;
       state.count = 100;
@@ -144,6 +156,18 @@ describe('TakeoffMeasureReducer', () => {
       state.isTakeoffMeasureReadOnly = true;
       state.isLinked = true;
       state.isInEditMode = true;
+      const result = takeoffMeasureReducer(state, TakeoffMeasureAction.lengthUpdated({ length: 0 }));
+
+      expect(result.isTakeoffMeasureReadOnly).toBeTrue();
+    });
+
+    it('should leave the isTakeoffMeasureReadOnly flag as true when the the the overall takeoff quantity becomes 0 but in linking mode', () => {
+      state.count = 0;
+      state.length = 100;
+      state.isTakeoffMeasureReadOnly = true;
+      state.isLinked = false;
+      state.isInEditMode = false;
+      state.isInLinkingMode = true;
       const result = takeoffMeasureReducer(state, TakeoffMeasureAction.lengthUpdated({ length: 0 }));
 
       expect(result.isTakeoffMeasureReadOnly).toBeTrue();
@@ -265,6 +289,19 @@ describe('TakeoffMeasureReducer', () => {
       );
 
       let expectedResult = { ...initialMeasureState, isInEditMode: true };
+
+      expect(result).toEqual(jasmine.objectContaining(expectedResult));
+    });
+  });
+
+  describe('takeoffContentLoadingForLinking', () => {
+    it('should set is in linking mode', () => {
+      const result = takeoffMeasureReducer(
+        state,
+        CoreTakeoffAction.contentLoadingForLinking({ catalog: '', itemId: '' })
+      );
+
+      let expectedResult = { ...initialMeasureState, isInLinkingMode: true };
 
       expect(result).toEqual(jasmine.objectContaining(expectedResult));
     });

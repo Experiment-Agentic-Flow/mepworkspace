@@ -4,7 +4,7 @@ import { SharedDrawingsDataAccessModule } from './shared-drawings-data-access.mo
 describe('SharedDrawingsDataAccessModule', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedDrawingsDataAccessModule.forRoot(<any>{})],
+      imports: [SharedDrawingsDataAccessModule],
     }).compileComponents();
   });
 

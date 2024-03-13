@@ -13,6 +13,7 @@ import {
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Discovery NA Electrical Content Provider', () => {
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
@@ -69,6 +70,7 @@ describe('Discovery NA Electrical Content Provider', () => {
     const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);
+    expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor);
   });
 
   it('should provide configuration with 3D column when gave FF to access3DViewer', () => {
@@ -102,7 +104,7 @@ describe('Discovery NA Electrical Content Provider', () => {
 
     TestBed.inject(DiscoveryNAElectricalContentProvider);
 
-    expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.ElectricalNA);
+    expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor);
   });
 
   describe('Content Details', () => {
@@ -148,6 +150,7 @@ describe('Discovery NA Electrical Content Provider', () => {
           size: 'size-1',
           unitPrice: 1000,
         });
+        expect(discoveryItemMapper.mapToDiscoveryItem).toHaveBeenCalledWith(expect.any(Object), LaborUnits.TrimbleLabor);
       });
     });
   });

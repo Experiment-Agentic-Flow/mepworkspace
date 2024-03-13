@@ -70,7 +70,7 @@ import { SysqueNumberBoxOptionsLineComponent } from './components/sysque-number-
     SysqueNumberBoxOptionsLineComponent,
     SysqueRadioButtonOptionsLineComponent,
     SysqueCheckboxOptionsLineComponent,
-    SysqueLocationOptionsLineComponent,
+    SysqueLocationOptionsLineComponent
   ],
   exports: [
     SysQuePopupComponent,

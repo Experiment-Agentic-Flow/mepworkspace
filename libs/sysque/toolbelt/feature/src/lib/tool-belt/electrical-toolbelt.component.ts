@@ -1,5 +1,9 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Inject, Input, OnInit } from '@angular/core';
-import { ToolGroup } from '../models/tool-item-group';
+import { MenuItem, ToolGroup } from '../models/tool-item-group';
 import { RotationDirection } from '../models/rotation-direction';
 import { ShiftAction } from '../models/shift-action';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
@@ -11,7 +15,6 @@ import {
 } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
-import { BooleanInput } from '@angular/cdk/coercion';
 import { BooleanObject } from '../models/boolean-object';
 
 @Component({
@@ -34,7 +37,7 @@ export class ElectricalToolbeltComponent implements OnInit {
   processStatus$: Observable<BooleanObject>;
   dockedState = new SysqueElectricalState();
   selectedCategory: string = '';
-  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade) { }
+  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade) {}
 
   ngOnInit(): void {
     this.initializeProcessOnlyStatus();
@@ -65,6 +68,7 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
     });
   }
+
   emitRotationValue(value: number, direction: RotationDirection): void {
     this.rotationValue = value;
     this.rotationDirection = direction;
@@ -75,6 +79,9 @@ export class ElectricalToolbeltComponent implements OnInit {
   }
 
   showSysquePopup(event: any) {
+    if (this.isItemDisabled(event.itemData)) {
+      return;
+    }
     if (event.itemData.itemName === GlobalConstants.AddDataParameters) {
       const selectionExist = this.facade.sendRequest(GlobalConstants.SelectionExists);
       event.itemData.items.forEach((x: { disabled: boolean }) => (x.disabled = !selectionExist));
@@ -85,5 +92,23 @@ export class ElectricalToolbeltComponent implements OnInit {
     if (event.itemData.items == undefined || event.itemData.items.length == 0) {
       this.facade.sendPopupRoutingAction(event.itemData.itemName, sysquePopupConfig.width, sysquePopupConfig.height);
     }
+  }
+
+  isItemDisabled(item: MenuItem) {
+    let selectionExists = this.facade.sendRequest(GlobalConstants.SelectionExists);
+    let dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+  
+    if (['Convert System', 'Place Coupling', 'Apply Equipment Details'].includes(item.itemName)) {
+      let shouldBeDisabled = true;
+  
+      if (selectionExists && (item.itemName !== 'Apply Equipment Details' ? dockedState.selectedSystem : true)) {
+        shouldBeDisabled = false;
+      }
+  
+      item.disabled = shouldBeDisabled;
+      return shouldBeDisabled;
+    }
+  
+    return false;
   }
 }
