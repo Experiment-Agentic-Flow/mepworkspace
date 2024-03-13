@@ -113,10 +113,10 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       combineLatest([this.searchFilterFacade.filterCategories$, this.searchFilterFacade.isLoadingfilters$]).pipe(takeUntil(this.componentSubscriptionActive)).subscribe(([filterCategories, isLoading]) => {
         if (filterCategories) {
           this.filterCategoryHasBeenSelected = false;
+          component.showSelectedItemHasNoResultsImage = false;    
           component.showNothingToSearchForImage = filterCategories.length === 0 && ! isLoading;
           if (component.showNothingToSearchForImage) {
             component.showBeginYourSearchImage = false;    
-            component.showSelectedItemHasNoResultsImage = false;    
           }
         }
       });
