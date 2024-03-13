@@ -22,7 +22,8 @@ describe('WbsFacade', () => {
     additionalTreesToCreate: [],
     isWbsUpdateInProgress: false,
     defaultNodeCopies: [],
-    selectedCategory: undefined
+    selectedCategory: undefined,
+    tagsForCategory: [],
   };
 
   let store: MockStore<WbsPartialState>;
@@ -122,6 +123,17 @@ describe('WbsFacade', () => {
     subject.loadNodes(expectedPayload);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.loadNodes({ treesInformation: expectedPayload }));
+  });
+
+  it('loadTagsForCategory() should dispatch an loadTagsForCategory() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(WbsFacade);
+
+    const expectedPayload = { forestId: 'ForestTest', treeId: 'TreeTest', deletedTags: false };
+    subject.loadTagsForCategory(expectedPayload);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.loadTagsForCategory({ categoryInfo: expectedPayload }));
   });
 
   it('customerWbsNodes$ should return the nodes provided by selector from store', () => {
@@ -354,7 +366,7 @@ describe('WbsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(WbsFacade);
 
-    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3'};
+    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'forest1'};
 
     subject.setSelectedCategory(expectedSelectedCategory);
 
