@@ -38,7 +38,7 @@ describe('AddListItemComponent', () => {
   function setupFixture() {
     fixture = TestBed.createComponent(AddListItemComponent);
     component = fixture.componentInstance;
-    component.options = { searchConfigs: [] };
+    component.searchConfigs = [];
     return fixture;
   }
 
@@ -51,7 +51,7 @@ describe('AddListItemComponent', () => {
     it('should set the contentSearchOptions providers to the options searchConfigs', () => {
       setupFixture();
       const searchConfigs = [{ providerKey: 'provider' }] as ContentSearchProviderConfig[];
-      component.options = { searchConfigs };
+      component.searchConfigs = searchConfigs;
       component.isOpen = true;
 
       // Act

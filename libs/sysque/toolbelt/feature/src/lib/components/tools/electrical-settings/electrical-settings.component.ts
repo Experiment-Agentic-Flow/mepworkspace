@@ -77,7 +77,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     },
   ];
 
-  constructor(@Inject(ELECTRICAL_SETTINGS_FACADE_TOKEN) private electricalSettingsFacade: IElectricalSettingsFacade) {}
+  constructor(@Inject(ELECTRICAL_SETTINGS_FACADE_TOKEN) private electricalSettingsFacade: IElectricalSettingsFacade, private cdr:ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.electricalSettingsFacade.showWindow();
@@ -156,11 +156,21 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   }
 
   onFittingRotationChange(event: Event) {
-    this.fittingRotation = (event.target as HTMLInputElement).value;
+    const parsedValue = parseFloat((event.target as HTMLInputElement).value).toString();
+    if (parsedValue && parsedValue.split('.')[1]?.length <= 4) {
+      this.fittingRotation = parsedValue;
+    } else {
+      this.fittingRotation = null;
+    }
   }
 
   onConnectSizeChange(event: Event) {
-    this.connectSize = (event.target as HTMLInputElement).value;
+    const parsedValue = parseFloat((event.target as HTMLInputElement).value).toString();
+    if (parsedValue && parsedValue.split('.')[1]?.length <= 4) {
+      this.connectSize = parsedValue;
+    } else {
+      this.connectSize = null;
+    }
   }
 
   onImageDescritpionChanged(event: { value: string }) {

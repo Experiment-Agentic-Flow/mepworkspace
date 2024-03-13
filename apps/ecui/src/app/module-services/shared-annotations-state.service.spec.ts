@@ -8,21 +8,19 @@ import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles/es6';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
   const licenseFacadeStub = <any>{
-    featureFlagData$: of()
+    featureFlagData$: of(),
   };
 
   const estimatesFacadeStub = {
@@ -44,8 +42,6 @@ describe('SharedAnnotationStateService', () => {
     allDrawings$: of(),
     allLayers$: of(),
     selectedDrawingIds$: of(),
-    pendingConversions$: of(),
-    conversionResults$: of(),
     drawingsListFilterText$: of(),
     loadAll() {},
     selectDrawing() {},
@@ -102,8 +98,8 @@ describe('SharedAnnotationStateService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -156,7 +152,7 @@ describe('SharedAnnotationStateService', () => {
       expect(editDrawingScaleSpy).not.toHaveBeenCalled();
     });
   });
- 
+
   it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
     drawingFacadeStub.selectDrawing = () => {};
@@ -236,20 +232,6 @@ describe('SharedAnnotationStateService', () => {
       subject.updateCounts('_test_', counts);
 
       expect(facadeSpy).toHaveBeenCalledWith('_test_', counts);
-    });
-  });
-
-  describe('createLinkedView', () => {
-    it('Should call viewsFacade.createLinkedView', () => {
-      const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
-      spyOn(viewsFacade, 'createLinkedView');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-      subject.createLinkedView(<any>{ id: 'opening_link' }, <any>{ id: 'closing_link' });
-
-      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith(
-        { id: 'opening_link' } as View,
-        { id: 'closing_link' } as View
-      );
     });
   });
 

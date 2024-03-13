@@ -49,6 +49,7 @@ import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-t
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { featureScopeFactory } from './transloco.scope';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @NgModule({
   imports: [
@@ -61,6 +62,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedCanvasFrameworkFeatureModule,
     SharedDrawingsFeatureModule,
     TranslocoModule,
+    TranslocoLocaleModule,
     DxPopupModule,
     FeatureToggleModule,
     DxScrollViewModule,

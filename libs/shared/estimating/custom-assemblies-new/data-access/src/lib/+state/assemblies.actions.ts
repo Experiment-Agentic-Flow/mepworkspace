@@ -6,6 +6,7 @@ import {
   SplitterConfig,
   ListCategories,
   ReplaceAssemblyRequest,
+  CreateAssemblyRequest,
   ItemsResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { createAction, props } from '@ngrx/store';
@@ -170,7 +171,7 @@ export const deleteAssemblySuccess = createAction(
 );
 export const deleteAssemblyFailure = createAction('[Assemblies_new] Delete Assembly Failure');
 
-export const duplicateAssembly = createAction('[Assemblies_new] Duplicate Assembly', props<{ assemblyId: string }>());
+export const duplicateAssembly = createAction('[Assemblies_new] Duplicate Assembly', props<{ createAssemblyRequest: CreateAssemblyRequest }>());
 export const duplicateAssemblySuccess = createAction(
   '[Assemblies_new] Duplicate Assembly Success',
   props<{ assembly: Assembly }>()

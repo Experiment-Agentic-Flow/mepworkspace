@@ -31,21 +31,6 @@ export const environment = {
   estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem',
-  get drawingsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/drawings';
-  },
-  get drawingConvertServerlessURI() {
-    return 'https://dev-mepplatform.azure-api.net/conversionserverless';
-  },
-  get azureSignalRConnectionInfoURI() {
-    return 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection';
-  },
-  get trimbleConversionURI() {
-    return 'https://dev-services.trimbleplatform.ninja/conversion';
-  },
-  get trimbleNotificationsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/signalr';
-  },
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
@@ -53,9 +38,6 @@ export const environment = {
       drawingCompareFeatureCount: 5000,
       drawingCompareFeaturePercent: 40,
     };
-  },
-  get estimateDataURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatedata';
   },
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',

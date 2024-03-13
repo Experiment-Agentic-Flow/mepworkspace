@@ -94,7 +94,7 @@ export class ConduitSettingsSpoolTagComponent implements OnInit, OnDestroy {
 
     //Offset items initialization from xml file
     let unit = DisplayUnit.Metric;
-    this. getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
+    this.getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
       unit = data;
     });
 
@@ -121,23 +121,33 @@ export class ConduitSettingsSpoolTagComponent implements OnInit, OnDestroy {
     ];
 
     //Location initialization from xml file
-    this.locationPlaceholder = data.tagPath;
+    this.locationPath = data.tagPath;
 
     //Fitting Location initialization from xml file
-    this.fittingLocationPlaceholder = data.fittingTagPath;
+    this.fittingLocationPath = data.fittingTagPath;
+
+    //load image and labels
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, tagsState, [data]);
   }
 
   onPlacementValueChanged(item: string) {
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME, item);
+    //load image and labels
+    this.loadImage();
   }
 
   onOffsetValueChanged(item: { label: string, value: number }) {
     this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME, item.label, item.value);
+    //load image and labels
+    this.loadImage();
   }
 
   onOccurrenceValueChanged(item: SysqueCheckBoxVM) {
     this.propertiesSelectedValue = item.label;
     this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME, item.label, item.isChecked);
+    //load image and labels
+    this.loadImage();
   }
 
   onPropertiesValueChanged(item: SysqueCheckBoxVM) {
@@ -178,5 +188,11 @@ export class ConduitSettingsSpoolTagComponent implements OnInit, OnDestroy {
     if (this.selectedFittingsPathSubscription) {
       this.selectedFittingsPathSubscription.unsubscribe();
     }
+  }
+
+  loadImage() {
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME);
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, tagsState, [selectionData]);
   }
 }

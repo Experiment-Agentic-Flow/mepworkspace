@@ -1,5 +1,4 @@
 using hcui_e2e.Pages.Estimates;
-using hcui_e2e.TestData;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -26,9 +25,14 @@ namespace hcui_e2e.Helpers.Estimates
     private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[0];
     private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[1];
     private CreateEstimateDataModel _createMechanicalMCAAEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[2];
+    private CreateEstimateDataModel _createNECANormalEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[6];
+    private CreateEstimateDataModel _createNECADifficultEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[7];
+    private CreateEstimateDataModel _createNECAVeryDifficultEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[8];
     private CreateEstimateDataModel _createTemplateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[3];
     private AssertHelper.AssertHelper _assertHelper;
-    public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ScenarioContext scenarioContext, WaitHelper waitHelper, Spinners spinner, WebDriverManager webDriverManager, AssertHelper.AssertHelper assertHelper)
+    private ProjectHelper _projectHelper;
+
+    public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ProjectHelper projectHelper, ScenarioContext scenarioContext, WaitHelper waitHelper, Spinners spinner, WebDriverManager webDriverManager, AssertHelper.AssertHelper assertHelper)
     {
       _estimatePopUpPage = estimatePopUpPage;
       _estimatesPage = estimatesPage;
@@ -38,6 +42,7 @@ namespace hcui_e2e.Helpers.Estimates
       _spinner = spinner;
       _webDriverManager = webDriverManager;
       _assertHelper = assertHelper;
+      _projectHelper = projectHelper;
     }
 
     public string GetUrl() => _webDriverManager.WebDriver.Url;
@@ -59,6 +64,8 @@ namespace hcui_e2e.Helpers.Estimates
 
     public void CancelEstimateFromProjectPageNewProject()
     {
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _projectHelper.NavigateToProjects();
       _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createEstimateData);
       _estimatePopUpPage.SelectCreatNewProject();
@@ -93,8 +100,33 @@ namespace hcui_e2e.Helpers.Estimates
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    public void CreateNECANormalEstimate()
+    {
+      _estimatesPage.ClickCreateEstimateButton();
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createNECANormalEstimateData);
+      _estimatePopUpPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CreateNECADifficultEstimate()
+    {
+      _estimatesPage.ClickCreateEstimateButton();
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createNECADifficultEstimateData);
+      _estimatePopUpPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CreateNECAVeryDifficultEstimate()
+    {
+      _estimatesPage.ClickCreateEstimateButton();
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createNECAVeryDifficultEstimateData);
+      _estimatePopUpPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
     public void CreateEstimateFromProjectPageNewProject()
     {
+      _projectHelper.NavigateToProjects();
       _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createEstimateData);
       _estimatePopUpPage.SelectCreatNewProject();
@@ -129,6 +161,15 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatesPage.DoubleClickFirstEstimateDisplayed();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void NavigateToAllEstimates()
+    {
+      _estimatesPage.IsAllEstimatesMenuVisible();
+      _waitHelper.PowerNap();
+      _estimatesPage.ClickAllEstimatesLink();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _estimatesPage.IsEstimatesPageVisible();
     }
 
     public void NavigateToEstimates()
@@ -187,16 +228,22 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.SelectStatus(editEstimateData.Status);
       editEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(editEstimateData.BidDateTime);
-      if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
-      {
-        _estimatePopUpPage.SelectLaborUnits(editEstimateData.LaborUnits);
-        _estimatePopUpPage.SelectMeasurementUnits(editEstimateData.MeasurementUnits);
-      }
     }
+
     public void CreateTemplateEstimate()
     {
       _estimatesPage.ClickCreateEstimateButton();
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createTemplateEstimateData);
+      _estimatePopUpPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CreateTemplateEstimateFromProjectsPage()
+    {
+      _projectHelper.NavigateToProjects();
+      _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createTemplateEstimateData);
+      _estimatePopUpPage.SelectCreatNewProject();
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -210,6 +257,12 @@ namespace hcui_e2e.Helpers.Estimates
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    public void VerifyRowInAllEstimatesGrid(CreateEstimateDataModel estimateData, int rowIndex)
+    {
+      _estimatesPage.IsCreateEstimateButtonDisplayed();
+      _assertHelper.AssertAllEstimatesGrid(estimateData, rowIndex);
+    }
+
     public void VerifyRowInEstimateGrid(CreateEstimateDataModel estimateData)
     {
       NavigateToEstimates();
@@ -218,6 +271,7 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatesPage.IsCreateEstimateButtonDisplayed();
       _assertHelper.AssertEstimateGrid(estimateData, 0);
     }
+
     #endregion Private Methods
   }
 }

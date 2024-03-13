@@ -21,9 +21,24 @@ export interface ViewDistributionBoard {
   modelNo?: string;
   location?: string;
   noOfWays?: number;
+  diversity?: Diversity;
 }
 
 export interface DistributionBoardOptions {
   phase?: SelectionOptions<Phase>;
   noOfWays?: NumberOptions;
+  diversity?: DiversityOptions;
+}
+
+export interface Diversity {
+  diversityMode?: DiversityMode;
+}
+
+export interface DiversityOptions {
+  diversityMode?: SelectionOptions<DiversityMode>;
+}
+
+export enum DiversityMode {
+  Manual,
+  DefineLoad
 }

@@ -211,8 +211,56 @@ export interface CableSizingOptions {
 }
 
 export interface VoltageDropOptions {
-  limitPercentage: NumberOptions;
+  
+  // Options specify whether to use the global voltage drop limit.
   useGlobalLimit: BooleanOptions;
+
+  // Flag to determine whether the load is fed by a supply.
+  isFedBySupply: boolean;
+
+  //
+  // "When Voltage Drop Limit type is Specific Limit" region
+  //
+  
+  // Options to specify the voltage drop limit (when not using global value).
+  limitPercentage: NumberOptions;
+  
+  // Options to specify the local minimum voltage.
+  localMinVoltage: NumberOptions;
+
+  // The Secondary V1 Actual of the supply.
+  supplySecondaryV1Actual: number
+
+  //
+  // "When Voltage Drop Limit type is Global Limit" region
+  //
+
+  // Options specify the voltage drop limit from the global voltage drop settings.
+  limitVoltDropApplied: NumberOptions;
+
+  // Options specify the wiring system length.
+  wiringSystemLength: NumberOptions;
+
+  // Options specify the extra allowance from the global voltage drop settings.
+  extraAllowance: NumberOptions;
+
+  // Options specify the total voltage drop allowance from the global voltage drop settings.
+  totalAllowance: NumberOptions;
+
+  // Id of the supply that feeds the load.
+  supplyId: string | null;
+
+  // The voltage drop limit from the global voltage drop settings.
+  limitVoltDropAppliedValue: number | null;
+
+  // The wiring system length.
+  wiringSystemLengthValue: number | null;
+
+  // The extra allowance from the global voltage drop settings.
+  extraAllowanceValue: number | null;
+
+  // The total voltage drop allowance from the global voltage drop settings.
+  totalAllowanceValue: number | null;
 }
 
 export interface CalculatedValues {

@@ -1,3 +1,5 @@
+//TODO UI-UX THIS IS NOT USED NOW, WILL BE DELETED UNTIL RELEASE IF NOT USED UNTIL THEN
+
 import { Component } from '@angular/core';
 import { ContainmentsInfo } from '../../../models/containtment-info';
 
@@ -38,7 +40,7 @@ export class ContainmentFilterComponent {
     onFocusToOutEvent(e: any) {
         this.containmentTxtTo = e.target.value;
     }
-    saveConduit(e: any) {
+    saveContainment(e: any) {
         this.containmentList.push({
             containmentFrom: this.containmentTxtFrom,
             containmentTo: this.containmentTxtTo,

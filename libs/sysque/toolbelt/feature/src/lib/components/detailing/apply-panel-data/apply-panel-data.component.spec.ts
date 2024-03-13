@@ -25,6 +25,7 @@ describe('ApplyPanelDataComponent', () => {
     localStorageUpdate: jest.fn(),
     closeWindow: jest.fn().mockReturnValue(of(true)),
     applyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.Success)),
+    
   };
   const mockToolbeltFacade = {
     showWindow: jest.fn().mockReturnValue(of(true)),
@@ -45,12 +46,12 @@ describe('ApplyPanelDataComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ApplyPanelDataComponent);
     component = fixture.componentInstance;
-    component.circuitCheck = [];
+    component.checkCircuits = [];
     fixture.detectChanges();
   });
 
   afterEach(() => {
-    component.circuitCheck = [];
+    component.checkCircuits = [];
     fixture.destroy();
   });
 
@@ -88,11 +89,11 @@ describe('ApplyPanelDataComponent', () => {
     expect(component.height).toBe(alertHeight);
   });
 
-  it('should update project, reset panel, circuitCheck and isWarning flags, and call getPanelData', () => {
+  it('should update project, reset panel, checkCircuits and isWarning flags, and call getPanelData', () => {
     const event = { value: { projectName: 'project1' } };
     component.project = 'oldProject';
     component.panel = 'oldPanel';
-    component.circuitCheck = ['circuit2'];
+    component.checkCircuits = ['circuit2'];
     component.isWarning = true;
     const getPanelDataSpy = jest.spyOn(component, 'getPanelData');
 
@@ -100,15 +101,15 @@ describe('ApplyPanelDataComponent', () => {
 
     expect(component.project).toBe(event.value.projectName);
     expect(component.panel).toBe('');
-    expect(component.circuitCheck).toEqual([]);
+    expect(component.checkCircuits).toEqual([]);
     expect(component.isWarning).toBe(false);
     expect(getPanelDataSpy).toHaveBeenCalledWith(false);
   });
 
-  it('should update panel, reset circuitCheck and isWarning flags, and call getCircuitData and windowResize', () => {
+  it('should update panel, reset checkCircuits and isWarning flags, and call getCircuitData and windowResize', () => {
     const event = { value: { panelName: 'panel1' } };
     component.panel = 'oldPanel';
-    component.circuitCheck = ['circuit2'];
+    component.checkCircuits = ['circuit2'];
     component.circuitList = [
       { circuitName: 'circuit1', isSelected: true },
       { circuitName: 'circuit2', isSelected: false },
@@ -120,7 +121,7 @@ describe('ApplyPanelDataComponent', () => {
     component.onPanelValueChanged(event);
 
     expect(component.panel).toBe(event.value.panelName);
-    expect(component.circuitCheck).toEqual([]);
+    expect(component.checkCircuits).toEqual([]);
     expect(component.isWarning).toBe(false);
     expect(getCircuitDataSpy).toHaveBeenCalled();
     expect(windowResizeSpy).toHaveBeenCalledWith(450);
@@ -138,20 +139,20 @@ describe('ApplyPanelDataComponent', () => {
     expect(getCircuitDataSpy).toHaveBeenCalledWith('project1', 'panel1');
   });
 
-  it('should remove circuit from circuitCheck and disable apply button when circuit is unchecked', () => {
+  it('should remove circuit from checkCircuits and disable apply button when circuit is unchecked', () => {
     // Arrange
     component.isApplyButtonDisabled = false;
-    component.circuitCheck = ['circuit1', 'circuit2'];
+    component.checkCircuits = ['circuit1', 'circuit2'];
 
     // Act
     component.onValueChanged({ detail: false }, { circuitName: 'circuit1' });
 
     // Assert
-    expect(component.circuitCheck).toEqual(['circuit2']);
+    expect(component.checkCircuits).toEqual(['circuit2']);
     expect(component.isApplyButtonDisabled).toBe(false);
   });
 
-  it('should update circuitCheck and enable apply button when there are selected circuits', () => {
+  it('should update checkCircuits and enable apply button when there are selected circuits', () => {
     // Arrange
     component.isApplyButtonDisabled = true;
     component.circuitList = [
@@ -163,12 +164,12 @@ describe('ApplyPanelDataComponent', () => {
     component.onValueChanged({ detail: true }, { circuitName: 'circuit1' });
 
     // Assert
-    expect(component.circuitCheck).toEqual(['circuit1']);
+    expect(component.checkCircuits).toEqual(['circuit1']);
     expect(component.isApplyButtonDisabled).toBe(false);
   });
 
-  it('should update circuitCheck and enable apply button when there are selected circuits', () => {
-    component.circuitCheck = [];
+  it('should update checkCircuits and enable apply button when there are selected circuits', () => {
+    component.checkCircuits = [];
     component.circuitList = [
       { circuitName: 'circuit1', isSelected: true },
       { circuitName: 'circuit2', isSelected: false },
@@ -176,38 +177,38 @@ describe('ApplyPanelDataComponent', () => {
 
     component.updateCircuitCheckAndButtonStatus();
 
-    expect(component.circuitCheck).toEqual(['circuit1']);
+    expect(component.checkCircuits).toEqual(['circuit1']);
     expect(component.isApplyButtonDisabled).toBe(false);
   });
 
   it('should add circuit to circuitCheck and enable apply button if circuit is not present', () => {
-    component.circuitCheck = [];
+    component.checkCircuits = [];
     component.isApplyButtonDisabled = true;
     component.addCircuitIfNotPresent('circuit1');
 
-    expect(component.circuitCheck).toEqual(['circuit1']);
+    expect(component.checkCircuits).toEqual(['circuit1']);
     expect(component.isApplyButtonDisabled).toBe(false);
   });
 
-  it('should not add circuit to circuitCheck and enable apply button if circuit is already present', () => {
-    component.circuitCheck = ['circuit11'];
+  it('should not add circuit to checkCircuits and enable apply button if circuit is already present', () => {
+    component.checkCircuits = ['circuit11'];
     component.isApplyButtonDisabled = false;
     component.addCircuitIfNotPresent('circuit11');
 
-    expect(component.circuitCheck).toEqual(['circuit11']);
+    expect(component.checkCircuits).toEqual(['circuit11']);
     expect(component.isApplyButtonDisabled).toBe(false);
   });
 
-  it('should remove circuit from circuitCheck', () => {
-    component.circuitCheck = ['circuit1', 'circuit2'];
+  it('should remove circuit from checkCircuits', () => {
+    component.checkCircuits = ['circuit1', 'circuit2'];
 
     component.removeCircuit('circuit1');
 
-    expect(component.circuitCheck).toEqual(['circuit2']);
+    expect(component.checkCircuits).toEqual(['circuit2']);
   });
 
   it('should handle warning when saving data with no selected circuits', () => {
-    component.circuitCheck = [];
+    component.checkCircuits = [];
 
     component.saveData();
 
@@ -215,18 +216,19 @@ describe('ApplyPanelDataComponent', () => {
   });
 
   it('should populate selected circuits and prepare selected item when saving data', () => {
-    component.circuitCheck = ['circuit1', 'circuit2'];
+    component.checkCircuits = ['circuit1', 'circuit2'];
 
     component.saveData();
 
-    expect(component.selectedCircuit).toEqual([
+    expect(component.selectedCircuits).toEqual([
       { circuitName: 'circuit1', isSelected: true },
       { circuitName: 'circuit2', isSelected: true },
     ]);
     expect(component.selectedItem).toEqual({
       selectedProjectName: component.project,
       selectedPanelName: component.panel,
-      selectedCircuitLists: component.selectedCircuit,
+      selectedCircuitLists: component.selectedCircuits,
+      selectedSystemName: ''
     });
   });
 
@@ -244,21 +246,6 @@ describe('ApplyPanelDataComponent', () => {
     expect(showSysqueAlertSpy).not.toHaveBeenCalled();
   });
 
-  it('should handle storage event and show error alert when receiving error response', () => {
-    const event = new StorageEvent('storage', {
-      key: GlobalConstants.PANEL_DATA_RESPONSE,
-      newValue: JSON.stringify(PanelCircuitDataReturnCodes.Error),
-    });
-    const showSysqueAlertSpy = jest.spyOn(component, 'showSysqueAlert');
-
-    component.handleStorageEvent(event);
-
-    expect(showSysqueAlertSpy).toHaveBeenCalledWith(
-      'Connection to the internet is not detected and is required.Please Connect to the internet and Try Again.',
-      AlertType.Error
-    );
-  });
-
   it('should handle storage event and show warning alert when receiving no selection response', () => {
     const event = new StorageEvent('storage', {
       key: GlobalConstants.PANEL_DATA_RESPONSE,
@@ -268,10 +255,7 @@ describe('ApplyPanelDataComponent', () => {
 
     component.handleStorageEvent(event);
 
-    expect(showSysqueAlertSpy).toHaveBeenCalledWith(
-      'Please Select Fittings to Apply Panel/Circuit Data.',
-      AlertType.Warning
-    );
+    expect(showSysqueAlertSpy).toHaveBeenCalledWith(GlobalConstants.SelectFittingToApply, AlertType.Warning);
   });
   it('should handle storage event and show success alert when receiving success response', () => {
     // Arrange
@@ -279,7 +263,7 @@ describe('ApplyPanelDataComponent', () => {
       key: GlobalConstants.PANEL_DATA_RESPONSE,
       newValue: JSON.stringify(PanelCircuitDataReturnCodes.Success),
     });
-    const showSuccessAlertSpy = jest.spyOn(component, 'showSuccessAlert');
+    const showSuccessAlertSpy = jest.spyOn(component, 'showSysqueAlert');
   
     // Act
     component.handleStorageEvent(event);
@@ -293,10 +277,8 @@ describe('ApplyPanelDataComponent', () => {
 
     component.showAlert(response);
 
-    expect(component.componentAlertTitle).toBe('Structure Selection Required...');
-    expect(component.msgcontent).toBe('Please Select Some Structure.');
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, 'Structure Selection Required...');
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, 'Please Select Some Structure.');
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, GlobalConstants.SelectApplyPanelSelectionRequired);
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, GlobalConstants.SelectApplyPanelSelectionStructure);
   });
 
   it('should show selection mismatch alert when receiving selection mismatch response', () => {
@@ -305,13 +287,9 @@ describe('ApplyPanelDataComponent', () => {
 
     component.showAlert(response);
 
-    expect(component.componentAlertTitle).toBe('Selection Mismatch...');
-    expect(component.msgcontent).toBe('Please Select Conduits..and Try Again.');
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, 'Selection Mismatch...');
+   expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, GlobalConstants.SelectApplyPanelSelectionMismatch);
     expect(localStorageUpdateSpy).toHaveBeenCalledWith(
-      GlobalConstants.MSG_CONTENT,
-      'Please Select Conduits..and Try Again.'
-    );
+      GlobalConstants.MSG_CONTENT, GlobalConstants.SelectApplyPanelSelectConduit);
   });
 
   it('should validate apply selection and set visibility and validity based on response', () => {

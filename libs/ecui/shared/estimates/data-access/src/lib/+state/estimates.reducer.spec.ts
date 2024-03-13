@@ -20,6 +20,7 @@ describe('Estimates Reducer', () => {
     dueDate: Date,
     measurementSystem: MeasurementSystem,
     laborUnits: LaborUnits,
+    availableLaborUnits: LaborUnits[],
     priceUpdateAvailable: Boolean,
     datePriceUpdateAvailable: Date,
     physicalDrawings: PhysicalDrawing[],
@@ -47,6 +48,7 @@ describe('Estimates Reducer', () => {
     dueDate,
     measurementSystem,
     laborUnits,
+    availableLaborUnits,
     priceUpdateAvailable,
     datePriceUpdateAvailable,
     physicalDrawings,
@@ -74,7 +76,7 @@ describe('Estimates Reducer', () => {
   describe('Should check each actions', () => {
     it('should check load, add, update, delete, clear and all error', () => {
       //load
-      const estimates = [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])];
+      const estimates = [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])];
       const loadAction = new EstimatesLoaded(estimates);
       const loadResult: EstimatesState = estimatesReducer(initialEstimatesState, loadAction);
 
@@ -91,7 +93,7 @@ describe('Estimates Reducer', () => {
       expect(loadErrorResult.error.message).toBe('error');
 
       //create
-      const createAction = new EstimateCreated(createEstimate('3', 'test 2', 'DEF', new Date(), new Date(), 'something', false, '3', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []));
+      const createAction = new EstimateCreated(createEstimate('3', 'test 2', 'DEF', new Date(), new Date(), 'something', false, '3', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []));
       const createResult: EstimatesState = estimatesReducer(loadErrorResult, createAction);
 
       expect(createResult.createdEstimateId).toBe('3');
