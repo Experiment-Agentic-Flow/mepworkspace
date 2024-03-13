@@ -3,14 +3,14 @@
  */
 
 import { InjectionToken } from "@angular/core";
-import { CircuitList, PanelList, ProjectList } from "libs/sysque/toolbelt/feature/src/lib/models/paneldata-info";
+import { CircuitList } from "libs/sysque/toolbelt/feature/src/lib/models/paneldata-info";
 import { Observable } from "rxjs";
 import { SelectedPanelDataItem } from  "libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-items";
 
 
 export interface IPanelDataFacade{
-    initializeProjectData(): Observable<ProjectList[]>;
-    getPanelData(projectName: string,initialize:boolean): Observable<PanelList[]>;
+    initializeProjectData(): Observable<string[]>;
+    getPanelData(projectName: string,initialize:boolean): Observable<string[]>;
     getCircuitData(projectName: any, panelName: any): Observable<CircuitList[]>;
     validateSelection(): Observable<any>;
     windowResize(height:number): void;
