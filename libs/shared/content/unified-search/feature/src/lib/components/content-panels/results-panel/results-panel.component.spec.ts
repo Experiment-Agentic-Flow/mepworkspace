@@ -779,13 +779,13 @@ describe('ResultsPanelComponent', () => {
         result: true
       },
       { 
-        fc1: [ { filterHeading: "test1"} as SearchFilterCategory],
-        fc2: [ { filterHeading: "test2"} as SearchFilterCategory],
+        fc1: [ { id: "test1"} as SearchFilterCategory],
+        fc2: [ { id: "test2"} as SearchFilterCategory],
         result: false
       },      
       { 
-        fc1: [ { filterHeading: "test1"} as SearchFilterCategory],
-        fc2: [ { filterHeading: "test1"} as SearchFilterCategory],
+        fc1: [ { id: "test1"} as SearchFilterCategory],
+        fc2: [ { id: "test1"} as SearchFilterCategory],
         result: true
       },      
     ];
