@@ -17,6 +17,7 @@ import * as AutoRenameSelectors from '../+state/auto-rename.selectors';
  */
 @Injectable({ providedIn: 'root' })
 export class AutoRenameApiService implements AutoRenameApi {
+  
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   autoRenameCancelled$: Observable<void>;
   autoRenameCompleted$: Observable<void>;
