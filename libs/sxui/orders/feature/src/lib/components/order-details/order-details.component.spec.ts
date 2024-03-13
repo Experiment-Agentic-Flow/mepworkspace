@@ -306,6 +306,7 @@ describe('OrderDetailsComponent', () => {
     isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
 
     expect(component.tabs.length).toEqual(2);
+    expect(component['setupTabsCompleted']).toBeTrue();
   });
 
   [true, false].forEach((isQuote) =>
@@ -326,6 +327,7 @@ describe('OrderDetailsComponent', () => {
     component.tabs = getTabValues();
     fixture.detectChanges();
     isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
+    component.setupTabs();
 
     expect(component.tabs[0].label).toEqual(isQuote ? 'QUOTE DETAILS' : 'ORDER DETAILS');
   }));

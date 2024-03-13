@@ -10,8 +10,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import {
   AssembliesContentProvider,
-  DiscoveryNAContentProvider,
-  DiscoveryUKContentProvider,
+  TopazComponentContentProvider,
   ItemLibraryContentProvider,
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
@@ -21,13 +20,13 @@ import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { environment } from '../../environments/environment';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('FavoriteListsFeatureStateService', () => {
   const libraryConfig = { providerKey: 'ItemLibrary' } as any;
 
   beforeEach(() => {
-    const naContentProvider = MockService(DiscoveryNAContentProvider);
-    const ukContentProvider = MockService(DiscoveryUKContentProvider);
+    const topazComponentContentProvider = MockService(TopazComponentContentProvider);
     const itemLibraryProvider = MockService(ItemLibraryContentProvider);
     const assembliesContentProvider = MockService(AssembliesContentProvider);
     const workbenchAssembliesContentProvider = MockService(WorkbenchAssembliesContentProvider);
@@ -55,8 +54,7 @@ describe('FavoriteListsFeatureStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         FavoriteListsFeatureStateService,
-        { provide: DiscoveryNAContentProvider, useFactory: () => naContentProvider },
-        { provide: DiscoveryUKContentProvider, useFactory: () => ukContentProvider },
+        { provide: TopazComponentContentProvider, useFactory: () => topazComponentContentProvider },
         { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryProvider },
         { provide: AssembliesContentProvider, useFactory: () => assembliesContentProvider },
         { provide: WorkbenchAssembliesContentProvider, useFactory: () => workbenchAssembliesContentProvider },
@@ -112,8 +110,7 @@ describe('FavoriteListsFeatureStateService', () => {
   describe('componentProviders$', () => {
     it('should provide a list of all the available component providers', () => {
       const expectedProviders = [
-        TestBed.inject(DiscoveryNAContentProvider),
-        TestBed.inject(DiscoveryUKContentProvider),
+        TestBed.inject(TopazComponentContentProvider),
         TestBed.inject(ItemLibraryContentProvider),
       ];
 
@@ -141,7 +138,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
       spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.UK)
+        .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor)
         .and.returnValue(of(componentConfig));
       const topazAssembliesSearchConfigFactory = TestBed.inject(TopazAssembliesSearchConfigFactory);
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
@@ -168,7 +165,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
       spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA)
+        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
         .and.returnValue(of(componentConfig));
       const topazAssembliesSearchConfigFactory = TestBed.inject(TopazAssembliesSearchConfigFactory);
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
@@ -198,7 +195,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
       spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA)
+        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
         .and.returnValue(of(componentConfig));
       const topazAssembliesSearchConfigFactory = TestBed.inject(TopazAssembliesSearchConfigFactory);
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
@@ -237,7 +234,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
       spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA)
+        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
         .and.returnValue(of(componentConfig));
       const topazAssembliesSearchConfigFactory = TestBed.inject(TopazAssembliesSearchConfigFactory);
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')

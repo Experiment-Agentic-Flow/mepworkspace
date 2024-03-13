@@ -1,5 +1,5 @@
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { ViewsPartialState, initialState } from './views.reducer';
+import { ViewsPartialState } from './views.reducer';
 import { viewsQuery } from './views.selectors';
 
 describe('Views Selectors', () => {
@@ -19,7 +19,6 @@ describe('Views Selectors', () => {
         drawingId: 'drawing-1',
         userId: 'user-id',
         userName: 'user-name',
-        linkedViewId: null,
         annotationGroupId: null,
       },
       {
@@ -32,7 +31,6 @@ describe('Views Selectors', () => {
         drawingId: 'drawing-1',
         userId: 'user-id',
         userName: 'user-name',
-        linkedViewId: null,
         annotationGroupId: null,
       },
       {
@@ -45,7 +43,6 @@ describe('Views Selectors', () => {
         drawingId: 'drawing-1',
         userId: 'user-id',
         userName: 'user-name',
-        linkedViewId: null,
         annotationGroupId: null,
       },
     ];

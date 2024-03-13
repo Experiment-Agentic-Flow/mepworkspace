@@ -5,10 +5,11 @@ import { map, switchMap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 
 @Injectable()
 export class FavoritesListItemResolver implements ContentListItemResolver {
-  scope = 'Favorites';
+  scope = FEATURE_SCOPE_IDENTIFIER;
 
   constructor(private stateService: StateService) {}
 

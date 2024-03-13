@@ -183,6 +183,33 @@ namespace hcui_e2e.Helpers.Common
       _assemblyLibraryHelper.CreateAssemblyInEstimation(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _assemblyBuilderData.itemName);
     }
 
+    public void CommonStepsTillNECANormalTakeOffWithoutDrawings()
+    {
+      _projectHelper.NavigateToProjects();
+      _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateNECANormalEstimate();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+    }
+
+    public void CommonStepsTillNECADifficultTakeOffWithoutDrawings()
+    {
+      _projectHelper.NavigateToProjects();
+      _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateNECADifficultEstimate();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+    }
+
+    public void CommonStepsTillNECAVeryDifficultTakeOffWithoutDrawings()
+    {
+      _projectHelper.NavigateToProjects();
+      _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateNECAVeryDifficultEstimate();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+    }
+
     public void CommonStepsTillMCAATakeOffWithoutDrawings()
     {
       _userSettingsHelper.UpdateMCAAToken();
@@ -997,6 +1024,14 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.ClickFirstDataRowForGraphicalMyContent();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CommonStepsToNavigateToCloseout()
+    {
+      _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateEstimate();
+      _navigationMenuPage.ClickCloseoutLink();
     }
   }
 }

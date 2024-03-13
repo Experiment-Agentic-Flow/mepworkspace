@@ -1,7 +1,7 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.DefaultDrawingScales;
-using liveCount_e2e.TestData.UnlinkedLength.ScaleChange;
+using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.drawingUpload.Helper;
@@ -19,19 +19,30 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
   [Binding]
   internal class ScaleChangeUnlinkedLengthFeatureSteps
   {
-    #region Data
+    #region Canvas Coordinates Data
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
-    private ImperialLengthScaleChange imperialLengthScaleChange = JsonConvert.DeserializeObject<List<ImperialLengthScaleChange>>(File.ReadAllText(@"TestData/UnlinkedLength/ScaleChange/Imperial.json"))[0];
-    private DefaultDrawingScales imperialScales = scales[2];
-    private MetricLengthScaleChange metricLengthScaleChange = JsonConvert.DeserializeObject<List<MetricLengthScaleChange>>(File.ReadAllText(@"TestData/UnlinkedLength/ScaleChange/Metric.json"))[0];
-    private DefaultDrawingScales metricScales = scales[3];
     private CanvasCoordinates xy450CanvasCoordinates = coordinates[15];
     private CanvasCoordinates xy700CanvasCoordinates = coordinates[16];
     private CanvasCoordinates xy900CanvasCoordinates = coordinates[17];
 
-    #endregion Data
+    #endregion Canvas Coordinates Data
+
+    #region Drawing Scales Data
+
+    private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
+    private DefaultDrawingScales imperialScales = scales[2];
+    private DefaultDrawingScales metricScales = scales[3];
+
+    #endregion Drawing Scales Data
+
+    #region Length Data
+
+    private static List<LengthData> data = JsonConvert.DeserializeObject<List<LengthData>>(File.ReadAllText(@"TestData/LengthData/LengthData.json"));
+    private LengthData imperialLengthScaleChange = data[26];
+    private LengthData metricLengthScaleChange = data[27];
+
+    #endregion Length Data
 
     #region Private Variables
 

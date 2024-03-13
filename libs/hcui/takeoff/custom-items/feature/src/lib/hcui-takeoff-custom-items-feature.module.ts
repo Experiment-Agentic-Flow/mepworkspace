@@ -63,6 +63,6 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
       multi: true,
     },
   ],
-  exports: [CustomItemsTakeoffSearchComponent, CustomItemGridComponent],
+  exports: [CustomItemsTakeoffSearchComponent, CustomItemGridComponent, CustomItemsTakeoffPanelComponent],
 })
 export class HcuiTakeoffCustomItemsFeatureModule {}
