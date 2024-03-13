@@ -1,5 +1,9 @@
 @import '../../../../styles.scss';
 
+:root{
+  --split-panel-height: 5%;
+}
+
 #drawingCanvasContainer {
   overflow: hidden;
 }
@@ -8,7 +12,7 @@
 }
 
 ::ng-deep div.snackbar-container:has(#automateTakeoffSnackbar){
-  top: 160px;
+  bottom: var(--split-panel-height);
 }
 
 ::ng-deep .graphical-takeoff-dialog {

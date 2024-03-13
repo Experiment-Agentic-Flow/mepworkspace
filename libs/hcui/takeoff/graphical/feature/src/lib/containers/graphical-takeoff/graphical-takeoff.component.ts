@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 
 import { NavigationStart, Router } from '@angular/router';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -105,7 +105,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     private toolsProvider: ToolsProvider,
     private takeoffPanelFacade: TakeoffPanelFacade,
-    private takeoffAutomaticFittingService: TakeoffAutomaticFittingService
+    private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
+    private host: ElementRef
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -673,6 +674,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.splitComponent.unit = 'pixel';
       this.bottomPanelSplitSize = this.defaultCollapsedBottomPanelSplitPixel;
       this.isSplitDisabled = true;
+      this.setAutocountSnackbarHeight(this.bottomPanelSplitSize, false);
     }
   }
 
@@ -688,10 +690,21 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     const previousSplitSize = this.localStorageService.get<number>(this.splitSizeStorageKey);
     this.canvasSplitSize = previousSplitSize ? 100 - previousSplitSize : this.defaultCanvasSplit;
     this.bottomPanelSplitSize = previousSplitSize ? previousSplitSize : this.defaultBottomPanelSplit;
+    this.setAutocountSnackbarHeight(this.bottomPanelSplitSize, true);
   }
 
   onDragEnd(e: { sizes: number[] }) {
     this.localStorageService.set(this.splitSizeStorageKey, e.sizes[1]);
+    this.setAutocountSnackbarHeight(e.sizes[1], true)
+  }
+
+  private setAutocountSnackbarHeight(value: number, convertFromPercentage: boolean) {
+    if (convertFromPercentage) {
+      value = (value / 100) * this.host.nativeElement.offsetHeight;
+    }
+
+    value = value + 15;
+    this.host.nativeElement.style.setProperty('--split-panel-height', value + "px");
   }
 
   private setTakeoffTool(estimateLineItemId: string, measureType: ItemMeasureType, itemDescription: string) {
