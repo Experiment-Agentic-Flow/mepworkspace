@@ -152,6 +152,10 @@ describe('ResultContainerComponent', () => {
       FittingIdNumber: '123',
       Discipline: Discipline.Hangers,
     };
+    jest.spyOn(facade, 'getLocalStorageItem').mockReturnValue({
+      categoryList : [{ tabName: 'test', isCustomContent: 'true', tabType: 'custom' }],
+      selectedCategory : 'test'
+    });
 
     if (!component.addFittingState) {
       component.addFittingState = {} as SysqueElectricalState;

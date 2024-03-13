@@ -6,7 +6,7 @@ import { EMPTY, of } from 'rxjs';
 
 import * as ViewsActions from './views.actions';
 import { ViewsFacade } from './views.facade';
-import { VIEWS_FEATURE_KEY, ViewsState, initialState, reducer } from './views.reducer';
+import { ViewsState } from './views.reducer';
 import { viewsQuery } from './views.selectors';
 
 interface TestSchema {
@@ -30,7 +30,6 @@ describe('ViewsFacade', () => {
         drawingId: 'drawing-1',
         userId: 'user-id',
         userName: 'user-name',
-        linkedViewId: null,
         annotationGroupId: null,
       },
       {
@@ -43,7 +42,6 @@ describe('ViewsFacade', () => {
         drawingId: 'drawing-1',
         userId: 'user-id',
         userName: 'user-name',
-        linkedViewId: null,
         annotationGroupId: null,
       },
     ];
@@ -102,17 +100,6 @@ describe('ViewsFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(ViewsActions.createPinnedView({ view: testViews[0] }));
-  });
-
-  it('createLinkedView should dispatch a CreateLinkedView action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    const facade = new ViewsFacade(store);
-
-    facade.createLinkedView(testViews[0], testViews[1]);
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(ViewsActions.createLinkedView({ openingLink: testViews[0], closingLink: testViews[1] }));
   });
 
   it('deletePinnedView should dispatch a DeletePinnedView action', () => {

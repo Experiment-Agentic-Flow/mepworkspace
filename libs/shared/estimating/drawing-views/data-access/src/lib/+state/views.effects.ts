@@ -54,31 +54,6 @@ export class ViewsEffects {
     )
   );
 
-  saveLinkedView$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ViewsActions.createLinkedView),
-      withLatestFrom(this.stateService.userId$, this.stateService.userName$, this.stateService.customerId$),
-      switchMap(([payload, userId, userName, customerId]) => {
-        payload.openingLink.userId = userId;
-        payload.openingLink.userName = userName;
-        payload.openingLink.companyId = customerId;
-
-        payload.closingLink.userId = userId;
-        payload.closingLink.userName = userName;
-        payload.closingLink.companyId = customerId;
-
-        return this.viewsService.createLinkedView(payload.openingLink, payload.closingLink).pipe(
-          map((data) => {
-            return ViewsActions.createLinkedViewSuccess({ linkedViews: data });
-          }),
-          catchError(() => {
-            return of(ViewsActions.createLinkedViewFailure());
-          })
-        );
-      })
-    )
-  );
-
   deletePinnedView$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ViewsActions.deletePinnedView),
