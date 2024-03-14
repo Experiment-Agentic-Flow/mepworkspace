@@ -1267,6 +1267,7 @@ describe('AssembliesEffects', () => {
       assembliesFacade.selectedAssembly$ = of(undefined);
 
       const createAssemblyRequest = {
+        assemblyId: null,
         description: 'New Assembly',
         listId: selectedList.id,
       };
@@ -1293,7 +1294,7 @@ describe('AssembliesEffects', () => {
       }
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, Items: [itemRequest] };
 
-      const editAssemblyResponse = {
+      const createAssemblyResponse = {
         assemblyId: selectedAssembly.id,
         description: 'New Assembly',
         created: new Date(),
@@ -1311,8 +1312,8 @@ describe('AssembliesEffects', () => {
 
       const expectedAction = AssembliesActions.saveAssemblySuccess({
         assembly: {
-          id: editAssemblyResponse.assemblyId,
-          description: editAssemblyResponse.description,
+          id: createAssemblyResponse.assemblyId,
+          description: createAssemblyResponse.description,
           created: expect.any(Date),
           modified: expect.any(Date),
         },
@@ -1362,6 +1363,7 @@ describe('AssembliesEffects', () => {
       );
 
       const createAssemblyRequest = {
+        assemblyId: null,
         description: 'New Assembly',
         listId: selectedList.id,
       };

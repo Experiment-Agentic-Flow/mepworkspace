@@ -139,3 +139,4 @@ export class AssembliesService {
   saveAssemblyItems(request : ItemsRequest) : Observable<ItemsResponse> {
     return this.httpClient.post<ItemsResponse>(`${this.assembliesConfig.assemblyURI}/items/`, request);
   }
+}
