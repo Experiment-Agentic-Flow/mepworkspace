@@ -17,8 +17,8 @@ describe('ApplyPanelDataComponent', () => {
   let component: ApplyPanelDataComponent;
   let fixture: ComponentFixture<ApplyPanelDataComponent>;
   const mockPanelDataFacade = {
-    initializeProjectData: jest.fn().mockReturnValue(of([{ projectName: 'project1', id: 1 }])),
-    getPanelData: jest.fn().mockReturnValue(of([{ panelName: 'panel1', id: 1 }])),
+    initializeProjectData: jest.fn().mockReturnValue(of(['project1'])),
+    getPanelData: jest.fn().mockReturnValue(of(['panel1'])),
     getCircuitData: jest.fn().mockReturnValue(of([])),
     validateSelection: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.ValidSelection)),
     windowResize: jest.fn().mockReturnValue(of(500)),
@@ -90,7 +90,7 @@ describe('ApplyPanelDataComponent', () => {
   });
 
   it('should update project, reset panel, checkCircuits and isWarning flags, and call getPanelData', () => {
-    const event = { value: { projectName: 'project1' } };
+    const event = { value: 'project1'};
     component.project = 'oldProject';
     component.panel = 'oldPanel';
     component.checkCircuits = ['circuit2'];
@@ -99,7 +99,7 @@ describe('ApplyPanelDataComponent', () => {
 
     component.onProjectValueChanged(event);
 
-    expect(component.project).toBe(event.value.projectName);
+    expect(component.project).toBe(event.value);
     expect(component.panel).toBe('');
     expect(component.checkCircuits).toEqual([]);
     expect(component.isWarning).toBe(false);
@@ -107,7 +107,7 @@ describe('ApplyPanelDataComponent', () => {
   });
 
   it('should update panel, reset checkCircuits and isWarning flags, and call getCircuitData and windowResize', () => {
-    const event = { value: { panelName: 'panel1' } };
+    const event = { value: 'panel1' };
     component.panel = 'oldPanel';
     component.checkCircuits = ['circuit2'];
     component.circuitList = [
@@ -120,7 +120,7 @@ describe('ApplyPanelDataComponent', () => {
 
     component.onPanelValueChanged(event);
 
-    expect(component.panel).toBe(event.value.panelName);
+    expect(component.panel).toBe(event.value);
     expect(component.checkCircuits).toEqual([]);
     expect(component.isWarning).toBe(false);
     expect(getCircuitDataSpy).toHaveBeenCalled();

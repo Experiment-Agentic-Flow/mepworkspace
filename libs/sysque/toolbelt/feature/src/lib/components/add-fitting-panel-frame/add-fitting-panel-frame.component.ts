@@ -60,16 +60,6 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    this.menuItems = [
-      { label: GlobalConstants.CreateSystem, disabled: false },
-      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
-      { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
-    ];
-    this.categoryMenuItems = [
-      { label: GlobalConstants.AddCategory, disabled: false }, 
-      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
-      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' }
-    ];
     this.systemInfo$ = undefined;
     this.fittingsList$ = undefined;
     this.categoryList$ = undefined;
