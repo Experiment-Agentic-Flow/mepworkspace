@@ -194,7 +194,7 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
   }
 
   private checkIfNameExistsInEstimate(name: string): Observable<boolean> {
-    return this.drawingsApi.checkDrawingNameExists(this.estimateId, name);
+    return this.drawingsApi.checkDrawingNameExists(name);
   }
 
   ngOnDestroy(): void {
