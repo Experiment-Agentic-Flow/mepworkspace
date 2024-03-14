@@ -7,11 +7,10 @@ import { EMPTY, of, Subject } from 'rxjs';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
-  AssemblyItem,
+  AssemblyItemUi,
   AssemblyItemView,
   CalculationBaseType,
   MeasureType,
-  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
@@ -46,8 +45,7 @@ describe('AssemblyDetailsGridComponent', () => {
   beforeEach(async () => {
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.selectedList$ = of({ id: '', description: '' } as ContentList);
-    assembliesFacade.assemblyItems$ = new Subject<AssemblyItem[]>();
-    assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
+    assembliesFacade.assemblyItems$ = new Subject<AssemblyItemUi[]>();
     assembliesFacade.lists$ = of([]);
 
     assemblyItemsUpdateMonitor = MockService(AssemblyItemsUpdateMonitor);
@@ -179,7 +177,7 @@ describe('AssemblyDetailsGridComponent', () => {
           topazId: '12345677',
           base: CalculationBaseType.Count,
           quantity: { value: 1, oldValue: 1 },
-          itemDescription: 'desc',
+          itemDescription: 'description',
           labor: 1,
           price: 3,
           size: '1/2',
@@ -187,21 +185,15 @@ describe('AssemblyDetailsGridComponent', () => {
           hasMateria3DImage: true,
         },
       ] as AssemblyItemView[];
-      assembliesFacadeStub.assemblyItems$ = of([
-        { id: '1', topazId: '12345677', base: CalculationBaseType.Count, quantity: 1 } as AssemblyItem,
-      ]);
-      assembliesFacadeStub.topazItems$ = of([
-        {
-          id: '12345677',
-          itemDescription: 'desc',
-          size: '1/2',
-          labor: 1,
-          price: 3,
-          measureType: MeasureType.Count,
-          hasMateria3DImage: true,
-        } as TopazItem,
-      ]);
 
+      assembliesFacadeStub.assemblyItems$ = of([
+        {
+          id: '1', source: 'topaz', sourceId: '12345677',
+          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 1
+        } as AssemblyItemUi,
+      ]);
+     
       const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
       const component = fixture.componentInstance;
       const gridSetupStub = jest.spyOn(component, 'setupGridOptions');
@@ -211,46 +203,6 @@ describe('AssemblyDetailsGridComponent', () => {
 
       expect(gridSetupStub).toHaveBeenCalledTimes(1);
       expect(component.gridOptions.dataSource).toEqual(expectedAssemblies);
-    });
-
-    it('should NOT set dataSource without topazItems$', () => {
-      const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
-      assembliesFacadeStub.assemblyItems$ = of([
-        { id: '1', topazId: '12345677', base: CalculationBaseType.Count, quantity: 1 } as AssemblyItem,
-      ]);
-      assembliesFacadeStub.topazItems$ = of([]);
-
-      initComponent();
-
-      expect(component.gridOptions.dataSource).toEqual([]);
-    });
-
-    it('should reselect the dataGrid current selection', () => {
-      const expectedSelection = [{ data: 'Some' }];
-      const topazItems = new Subject<TopazItem[]>();
-      const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
-
-      assembliesFacadeStub.assemblyItems$ = of([
-        { id: '1', topazId: '12345677', base: CalculationBaseType.Count, quantity: 1 } as AssemblyItem,
-      ]);
-      assembliesFacadeStub.topazItems$ = topazItems;
-
-      initComponent();
-
-      component.mepGrid = {
-        dxGrid: {
-          instance: <any>{
-            selectRows: (param1: any[], param2: any) => Promise.resolve([]),
-          }
-        }
-      } as any;
-
-      jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
-      component.onSelectionChanged({ selectedRowsData: expectedSelection });
-
-      topazItems.next([{} as TopazItem]);
-
-      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenNthCalledWith(1, expectedSelection, true);
     });
 
     describe('Update status Assembly Items Grid', () => {
@@ -373,13 +325,39 @@ describe('AssemblyDetailsGridComponent', () => {
 
         component.onRowUpdated(event);
 
-        (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([
-          { id: '1', quantity: 1 } as AssemblyItem,
-        ] as AssemblyItem[]);
-        (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
+        (assembliesFacade.assemblyItems$ as Subject<AssemblyItemUi[]>).next([
+          { id: '1', quantity: 1 } as AssemblyItemUi,
+        ] as AssemblyItemUi[]);
 
         expect(component.gridOptions.dataSource).toEqual(expectedAssembly);
       });
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should reselect the dataGrid current selection', () => {
+      const expectedSelection = [{ data: 'Some' }];
+      const assemblyItems = new Subject<AssemblyItemUi[]>();
+      const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
+
+      assembliesFacadeStub.assemblyItems$ = assemblyItems;
+
+      initComponent();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: <any>{
+            selectRows: (param1: any[], param2: any) => Promise.resolve([]),
+          }
+        }
+      } as any;
+
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+      component.onSelectionChanged({ selectedRowsData: expectedSelection });
+
+      assemblyItems.next([{} as AssemblyItemUi]);
+
+      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenNthCalledWith(1, expectedSelection, true);
     });
   });
 
@@ -400,7 +378,7 @@ describe('AssemblyDetailsGridComponent', () => {
   describe('onSelectionChanged', () => {
     it('should provide empty tooltip of delete button when NO rows in grid', () => {
       initComponent();
-      (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([] as AssemblyItem[]);
+      (assembliesFacade.assemblyItems$ as Subject<AssemblyItemUi[]>).next([] as AssemblyItemUi[]);
 
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translateService, 'translate');
@@ -451,26 +429,6 @@ describe('AssemblyDetailsGridComponent', () => {
   });
 
   describe('onRowUpdated', () => {
-    it('should call assembliesFacade.updateAssemblyItemIn3D when row is updated', () => {
-      jest.spyOn(assembliesFacade, 'updateAssemblyItemIn3D');
-
-      initComponent();
-      const event = {
-        isValid: true,
-        data: {
-          id: '1',
-          measureType: MeasureType.Count,
-          quantity: {
-            oldValue: 10,
-            value: 11,
-          },
-        },
-      };
-
-      component.onRowUpdated(event);
-      expect(assembliesFacade.updateAssemblyItemIn3D).toHaveBeenCalledWith('1', MeasureType.Count, 11);
-    });
-
     it('should update quantity.oldValue with quantity.value on row updated event', () => {
       initComponent();
       const event = {
