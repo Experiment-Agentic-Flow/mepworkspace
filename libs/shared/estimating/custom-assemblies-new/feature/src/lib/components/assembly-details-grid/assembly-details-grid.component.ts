@@ -135,6 +135,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   private addNoDataText(event: any) {
+    //TODO - do we need this?
     if (this.assemblyItemViews.length != 0) {
       return;
     }
