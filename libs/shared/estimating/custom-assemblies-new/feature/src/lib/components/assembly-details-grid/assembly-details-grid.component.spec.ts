@@ -401,7 +401,6 @@ describe('AssemblyDetailsGridComponent', () => {
     it('should provide empty tooltip of delete button when NO rows in grid', () => {
       initComponent();
       (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([] as AssemblyItem[]);
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
 
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translateService, 'translate');
