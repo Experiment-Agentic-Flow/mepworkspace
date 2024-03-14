@@ -4,6 +4,9 @@ import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/
 import {
   Assembly,
   AssemblyListResponse,
+  CalculationBaseType,
+  CreateAssemblyRequest,
+  ItemsRequest,
   ReplaceAssemblyRequest,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
@@ -37,13 +40,13 @@ describe('AssembliesService', () => {
     ].forEach((scenario) => {
       it(`get All Assemblies - ${scenario.testDescription}`, async () => {
         const dummyListId = 'dummyListId';
-        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-        const service: AssembliesService = TestBed.inject(AssembliesService);
-        let emission = undefined;
-
         const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
         config.assemblyURI = 'http://assembly.service';
 
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: AssembliesService = TestBed.inject(AssembliesService);
+        let emission = undefined;
+        
         service.getAllAssemblies(dummyListId).subscribe((e) => emission = e);
 
         for (let i = 0; i < scenario.pageResponses.length; i++) {
@@ -75,6 +78,65 @@ describe('AssembliesService', () => {
       expect(request.request.method).toEqual('DELETE');
       expect(result.length).toEqual(1);
       expect(result[0]).toEqual('');
+    });
+  });
+
+  describe('saveAssemblyItems', () => {
+    it('should call save items', () => {
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.assemblyURI = 'http://customassemblies.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const itemRequest: ItemsRequest = {
+        assemblyId: 'assemblyId',
+        Items: [
+          {
+            operation: 'operation',
+            itemId: 'itemId',
+            Item: {
+              sourceId: 'source',
+              source: 'topaz',
+              calculationBase: CalculationBaseType.Length,
+              quantity: 1,
+              frequency: 1
+            }
+          }
+        ],
+      };
+      
+      const result = [];
+      assembliesService.saveAssemblyItems(itemRequest).subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://customassemblies.service/items/');
+      request.flush('');
+      expect(request.request.method).toEqual('POST');
+      expect(result.length).toEqual(1);
+    });
+  });
+
+  describe('createAssembly', () => {
+    it('should call create', () => {
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.assemblyURI = 'http://customassemblies.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const createRequest: CreateAssemblyRequest = {
+        assemblyId: 'assemblyId',
+        listId: 'dummyListId',
+        description: 'dummyDescription'
+      };
+      
+      const result = [];
+      assembliesService.createAssembly(createRequest).subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://customassemblies.service/assemblies');
+      request.flush('');
+      expect(request.request.method).toEqual('POST');
+      expect(result.length).toEqual(1);
     });
   });
 
@@ -111,27 +173,23 @@ describe('AssembliesService', () => {
       AssembliesHelper.getAllItemsNoPagesScenario
     ].forEach((scenario) => {
       it(`get All Items - ${scenario.testDescription}`, async () => {
-        //TODO
-        expect(true);
+        const dummyAssemblyId = 'dummyAssemblyId';
+        const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+        config.assemblyURI = 'http://assembly.service';
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: AssembliesService = TestBed.inject(AssembliesService);
+        let emission = undefined;
 
-        // const dummyAssemblyId = 'dummyAssemblyId';
-        // const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-        // const service: AssembliesService = TestBed.inject(AssembliesService);
-        // let emission = undefined;
+        service.getAllItems(dummyAssemblyId).subscribe((e) => emission = e);
 
-        // const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
-        // config.assemblyURI = 'http://assembly.service';
+        for (let i = 0; i < scenario.pageResponses.length; i++) {
+          AssembliesHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.assemblyURI + `/items?assemblyId=${dummyAssemblyId}&pageNumber=${i + 1}&pageSize=100`, 'GET')
+        }
+        expect(emission.length).toEqual(scenario.expectedItems.length);
 
-        // service.getAllItems(dummyAssemblyId).subscribe((e) => emission = e);
-
-        // for (let i = 0; i < scenario.pageResponses.length; i++) {
-        //   AssembliesHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.assemblyURI + `/items?assemblyId=${dummyAssemblyId}&pageNumber=${i + 1}&pageSize=100`, 'GET')
-        // }
-        // expect(emission.length).toEqual(scenario.expectedItems.length);
-
-        // for (let i = 0; i < emission.length; i++) {
-        //   expect(emission[i]).toEqual(scenario.expectedItems[i]);
-        // }
+        for (let i = 0; i < emission.length; i++) {
+          expect(emission[i]).toEqual(scenario.expectedItems[i]);
+        }
       });
     });
   });
