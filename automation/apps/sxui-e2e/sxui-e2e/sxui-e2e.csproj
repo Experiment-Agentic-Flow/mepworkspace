@@ -29,7 +29,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\MEP.automation.navigation\MEP.automation.navigation.csproj" />
-    <ProjectReference Include="..\..\..\MEP.automation.suppliers\MEP.automation.suppliers.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.pricing\MEP.automation.pricing.csproj" />
