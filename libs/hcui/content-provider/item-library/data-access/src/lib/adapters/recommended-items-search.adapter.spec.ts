@@ -32,17 +32,23 @@ describe('RecommendedItemsSearchAdapter', () => {
   });
 
   it('should create', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimate$ = of(estimate);      
     const subject = TestBed.inject(RecommendedItemsSearchAdapter);
     expect(subject).toBeDefined();
   });
 
   it('should be configured to support category search', () => {
     const subject = TestBed.inject(RecommendedItemsSearchAdapter);
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimate$ = of(estimate);      
     expect(subject.filterCategoriesSupported).toEqual(true);
   });
 
   it('should be configured to perform client side paging', () => {
     const subject = TestBed.inject(RecommendedItemsSearchAdapter);
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimate$ = of(estimate);      
     expect(subject.paginationMode).toEqual('client');
   });
 
@@ -50,7 +56,7 @@ describe('RecommendedItemsSearchAdapter', () => {
     it('should be configured to NOT support keyword search', () => {
       const subject = TestBed.inject(RecommendedItemsSearchAdapter);
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$  = of(estimate);      
+      stateService.selectedEstimate$ = of(estimate);      
       expect(subject.keywordSearchSupported).toEqual(false);
     });
   });
@@ -59,7 +65,7 @@ describe('RecommendedItemsSearchAdapter', () => {
     it('should set the filterKey to the selected annotation group id then load recommended items', () => {
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$  = of(estimate);
+      stateService.selectedEstimate$ = of(estimate);
 
       spyOn(recommendedItemsSearchService, "getRecommendedTakeoffItems").and.returnValue(of([<any>{ description: 'Test item' }]));
       const subject = TestBed.inject(RecommendedItemsSearchAdapter);
@@ -78,7 +84,7 @@ describe('RecommendedItemsSearchAdapter', () => {
 
     it('should set the selectionInProgres flag to false when recommendedItems have loaded', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$  = of(estimate);
+      stateService.selectedEstimate$ = of(estimate);
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
       spyOn(recommendedItemsSearchService, "getRecommendedTakeoffItems").and.returnValue(of([<any>{ description: 'Test item' }]));
       const subject = TestBed.inject(RecommendedItemsSearchAdapter);
@@ -124,7 +130,7 @@ describe('RecommendedItemsSearchAdapter', () => {
       spyOn(canvasManager, "selectObjectsByGroupId");
       spyOn(ActiveCanvas.canvas, "discardActiveObject");
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$  = of(estimate);  
+      stateService.selectedEstimate$ = of(estimate);  
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
       spyOn(recommendedItemsSearchService, "getRecommendedTakeoffItems").and.returnValue(of([<any>{ description: 'Test item' }]));
       const subject = TestBed.inject(RecommendedItemsSearchAdapter);
@@ -148,7 +154,7 @@ describe('RecommendedItemsSearchAdapter', () => {
     ].forEach(test => {
       it('should return an empty list if no filters', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.selectedEstimate$  = of(estimate);  
+        stateService.selectedEstimate$ = of(estimate);  
         
         const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
         spyOn(recommendedItemsSearchService, "getRecommendedTakeoffItems").and.returnValue(of([<any>{ description: 'Test item' }]));
@@ -176,7 +182,7 @@ describe('RecommendedItemsSearchAdapter', () => {
       const mockAnnotationList = [mockAnotationViewModel1, mockAnotationViewModel2];
 
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$  = of(estimate);
+      stateService.selectedEstimate$ = of(estimate);
 
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
       const listsSpy = spyOn(recommendedItemsSearchService, 'getAnnotationSourceNames').and.returnValue(of(mockAnnotationList));
@@ -206,7 +212,7 @@ describe('RecommendedItemsSearchAdapter', () => {
   describe('loadFilterSubCategories()', () => {
     it('should return an empty list', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$  = of(estimate);
+      stateService.selectedEstimate$ = of(estimate);
             
       const subject = TestBed.inject(RecommendedItemsSearchAdapter);
       let emits = [];
