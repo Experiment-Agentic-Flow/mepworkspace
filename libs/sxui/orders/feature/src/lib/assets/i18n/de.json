@@ -17,6 +17,7 @@
   "deliveryPlaceholder": "Select delivery method",
   "pickup": "Pickup",
   "requiredDate": "Erforderlich-bis-Datum",
+  "needByDate": "Need by Date",
   "datePlaceholder": "TT.MM.JJJJ",
   "dateDisplayFormat": "dd.MM.yyyy",
   "cancel": "Abbrechen",

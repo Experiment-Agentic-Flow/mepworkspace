@@ -1,0 +1,80 @@
+<ng-container *ngIf="order">
+  <div class="order-details-card" id="orderDetailsCard" *transloco="let t; read: 'orders'">
+    <div class="order-details" id="orderDetails">
+      <h2 id="orderDetailsTitle">Order details</h2>
+      <div class="pair-wrapper fx-layout-row" id="orderDetailsPairWrapper">
+        <div class="pair fx-flex-15" id="purchaseOrder">
+          <div class="pair-label">{{ t('purchaseOrder') }}</div>
+          <div class="pair-value">{{ getValue(order.number) }}</div>
+        </div>
+        <div class="pair fx-flex-15" id="supplier">
+          <div class="pair-label">{{ t('supplier') }}</div>
+          <div class="pair-value">{{ getValue(order.supplierName) }}</div>
+        </div>
+        <div class="pair fx-flex-15" id="projectName">
+          <div class="pair-label">{{ t('projectName') }}</div>
+          <div class="pair-value">{{ getValue(order.projectName) }}</div>
+        </div>
+        <div class="pair fx-flex-15" id="bomName">
+          <div class="pair-label">{{ t('bomName') }}</div>
+          <div class="pair-value">{{ getValue(order.bomName) }}</div>
+        </div>
+        <div class="pair fx-flex-15" id="account">
+          <div class="pair-label">{{ t('account') }}</div>
+          <div class="pair-value">{{ getValue(order.accountNumber) }}</div>
+        </div>
+        <div class="pair fx-flex-15" id="vendorCode">
+          <div class="pair-label">{{ t('vendorCode') }}</div>
+          <div class="pair-value">{{ getValue(vendorCode) }}</div>
+        </div>
+        <div class="pair fx-flex-15" id="erpJobCode">
+          <div class="pair-label">{{ t('erpJobCode') }}</div>
+          <div class="pair-value">{{ getValue(erpJobCode) }}</div>
+        </div>
+        <div class="pair fx-flex-15" id="glCode">
+          <div class="pair-label">{{ t('glCode') }}</div>
+          <div class="pair-value">{{ getValue(order.erpSync.glCode) }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="delivery-details">
+      <div id="deliveryDetailsTitle">Delivery Details</div>
+      <div class="pair-wrapper fx-layout-row" id="deliveryDetailsPairWrapper">
+        <div class="pair fx-flex-35" id="shippingAddress">
+          <div class="pair-label">{{ t('shippingAddress') }}</div>
+          <div class="pair-value">
+            {{ getValue(order.delivery.address1) }}
+            {{ getValue(order.delivery.address2) }}
+            {{ getValue(order.delivery.city) }}
+            {{ getValue(order.delivery.stateProvince) }}
+            {{ getValue(order.delivery.postalCode) }}
+            {{ getValue(order.delivery.country) }}
+          </div>
+        </div>
+        <div class="pair fx-flex-35" id="billingAddress">
+          <div class="pair-label">{{ t('billingAddress') }}</div>
+          <div class="pair-value">
+            {{ getValue(order.billing.address1) }}
+            {{ getValue(order.billing.address2) }}
+            {{ getValue(order.billing.city) }}
+            {{ getValue(order.billing.stateProvince) }}
+            {{ getValue(order.billing.postalCode) }}
+            {{ getValue(order.billing.country) }}
+          </div>
+        </div>
+        <div class="pair fx-flex-15" id="needByDate">
+          <div class="pair-label">{{ t('needByDate') }}</div>
+          <div class="pair-value">
+            {{ getRequiredByDate(order.requiredByDate) }}
+          </div>
+        </div>
+        <div class="pair fx-flex-15" id="deliveryMethod">
+          <div class="pair-label">{{ t('deliveryMethod') }}</div>
+          <div class="pair-value">
+            {{ getValue(order.deliveryMethod) }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>

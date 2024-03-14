@@ -69,6 +69,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   confirmButtonDisabledStatus$: Observable<any>;
   convertButtonDisabledStatus$: Observable<any>;
   isOrderSaved: boolean;
+  isSubmitted: boolean;
 
   constructor(
     private translocoService: TranslocoService,
@@ -115,7 +116,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.stateService.selectedCustomer$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedCustomer) => {
       this.contractorName = selectedCustomer.accountName;
     });
-    
+
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
         filter(([order, _]) => !!order),
@@ -130,6 +131,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.isQuote = this.order.phaseType === PhaseTypeEnum.Quote;
         this.setupBreadCrumbs();
         this.setupToolbar();
+        this.isSubmitted = this.order.status.value === OrderStatusEnum.Submitted;
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
@@ -614,7 +616,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.stateService.deleteOrderCompleted$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((_) => {
           this.isBusy = false;
           this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteSuccess': 'deleteOrderSuccess'}`))
-          
+
           this.navigateToPreviousPage();
           this.stateService.stopExistingHubConnection(selectedOrderId);
         });

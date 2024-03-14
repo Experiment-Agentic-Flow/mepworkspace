@@ -43,6 +43,7 @@ import { ComponentNameCellTemplateComponent } from './components/order-items/tem
 import { MyQuotesOrdersResolver } from './services/my-quotes-orders-resolver.service';
 import { QuotesOrdersListResolver } from './services/quotes-orders-list-resolver.service';
 import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
+import { OrderDetailsCardComponent } from "./components/order-details-card/order-details-card.component";
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -102,6 +103,7 @@ export const ordersFeatureRoutes: Route[] = [
   declarations: [
     OrdersComponent,
     OrderDetailsComponent,
+    OrderDetailsCardComponent,
     OrderItemsComponent,
     OrderItemsCellTemplateComponent,
     OrderItemsResolutionCellTemplateComponent,
