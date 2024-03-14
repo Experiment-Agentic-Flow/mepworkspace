@@ -1,7 +1,7 @@
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import { HcuiProjectsState, reducer } from './projects.reducer';
 import * as HcuiProjectsActions from './projects.actions';
+import { HcuiProjectsState, reducer } from './projects.reducer';
 
 describe('Projects Reducer', () => {
   describe('CreateProjectFromEstimateCreationSuccess ', () => {
@@ -48,33 +48,33 @@ describe('Projects Reducer', () => {
   });
 
   describe('getProject ', () => {
-    it('should set hasProjectDeletedError on false', () => {
+    it('should set isProjectDeleted on false', () => {
       const initialState = {
-        hasProjectDeletedError: true,
+        isProjectDeleted: true,
       } as HcuiProjectsState;
 
       const action = ProjectsActions.getProject('id');
       const newState = reducer(initialState, action);
 
-      expect(newState.hasProjectDeletedError).toBeFalse();
+      expect(newState.isProjectDeleted).toBeFalse();
     });
   });
 
   describe('getProjectFailure ', () => {
-    it('should set hasProjectDeletedError on true if PROJECT_DELETED error is received when retrieving the project from Connect', () => {
+    it('should set isProjectDeleted on true if PROJECT_DELETED error is received when retrieving the project from Connect', () => {
       const initialState = {
-        hasProjectDeletedError: false,
+        isProjectDeleted: false,
       } as HcuiProjectsState;
 
       const action = ProjectsActions.getProjectFailure({ errorMessage: { error: { errorcode: 'PROJECT_DELETED' } } });
       const newState = reducer(initialState, action);
 
-      expect(newState.hasProjectDeletedError).toBeTrue();
+      expect(newState.isProjectDeleted).toBeTrue();
     });
 
-    it('should set hasProjectDeletedError on false if other error than PROJECT_DELETED is received when retrieving the project from Connect', () => {
+    it('should set isProjectDeleted on false if other error than PROJECT_DELETED is received when retrieving the project from Connect', () => {
       const initialState = {
-        hasProjectDeletedError: true,
+        isProjectDeleted: true,
       } as HcuiProjectsState;
 
       const action = ProjectsActions.getProjectFailure({
@@ -82,20 +82,20 @@ describe('Projects Reducer', () => {
       });
       const newState = reducer(initialState, action);
 
-      expect(newState.hasProjectDeletedError).toBeFalse();
+      expect(newState.isProjectDeleted).toBeFalse();
     });
   });
 
   describe('resetSelectedProject ', () => {
-    it('should set hasProjectDeletedError on false', () => {
+    it('should set isProjectDeleted on false', () => {
       const initialState = {
-        hasProjectDeletedError: true,
+        isProjectDeleted: true,
       } as HcuiProjectsState;
 
       const action = ProjectsActions.resetSelectedProject();
       const newState = reducer(initialState, action);
 
-      expect(newState.hasProjectDeletedError).toBeFalse();
+      expect(newState.isProjectDeleted).toBeFalse();
     });
   });
 });

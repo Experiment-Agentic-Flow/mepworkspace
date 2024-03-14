@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
+import { HcuiProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { HcuiProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { DeletedProjectGuard } from './deleted-project.guard';
 
 describe('DeletedProjectGuard', () => {
@@ -13,7 +13,7 @@ describe('DeletedProjectGuard', () => {
 
   beforeEach(() => {
     projectsFacade = MockService(HcuiProjectsFacade, {
-      hasProjectDeletedError$: EMPTY,
+      isProjectDeleted$: EMPTY,
     });
 
     const routerStub: Router = <any>{
@@ -51,7 +51,7 @@ describe('DeletedProjectGuard', () => {
         deletedProjectGuard: { redirectTo: 'all-estimates' },
       },
     };
-    projectsFacade.hasProjectDeletedError$ = of(true);
+    projectsFacade.isProjectDeleted$ = of(true);
 
     deletedProjectGuard.canActivate(next).subscribe((result) => emits.push(result));
 
@@ -66,7 +66,7 @@ describe('DeletedProjectGuard', () => {
         deletedProjectGuard: { redirectTo: 'all-estimates' },
       },
     };
-    projectsFacade.hasProjectDeletedError$ = of(false);
+    projectsFacade.isProjectDeleted$ = of(false);
 
     deletedProjectGuard.canActivate(next).subscribe((result) => emits.push(result));
 

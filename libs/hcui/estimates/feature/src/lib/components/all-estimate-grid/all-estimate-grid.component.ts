@@ -1,16 +1,15 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import cloneDeep from 'lodash/cloneDeep';
-import { filter, take, withLatestFrom } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import { HcuiProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import cloneDeep from 'lodash/cloneDeep';
+import { filter, take, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 
@@ -32,13 +31,12 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   user: string;
   projectId: string;
   selectedEstimateId: string;
-  hasProjectDeletedError = false;
+  isProjectDeleted = false;
 
   constructor(
     private gridConfig: AllEstimateGridConfig,
     private estimatesFacade: HcuiEstimatesFacade,
     private stateService: StateService,
-    private projectsFacade: HcuiProjectsFacade,
     private route: ActivatedRoute,
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService
@@ -55,7 +53,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
 
   ngOnInit(): void {
     this.estimatesFacade.clearSelectedEstimate();
-    this.projectsFacade.resetSelectedProject();
+    this.stateService.resetSelectedProject();
     this.estimatesFacade.allEstimatesInfo$
       .pipe(
         withLatestFrom(this.estimatesFacade.loaded$),
@@ -88,13 +86,13 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       });
     this.user = this.route.snapshot.data['user'];
 
-    this.projectsFacade.hasProjectDeletedError$
+    this.stateService.isProjectDeleted$
       .pipe(
-        filter((hasProjectDeletedError) => hasProjectDeletedError === true),
+        filter((isProjectDeleted) => isProjectDeleted === true),
         takeUntilDestroyed(this.destroy)
       )
       .subscribe((_) => {
-        this.hasProjectDeletedError = true;
+        this.isProjectDeleted = true;
         this.showEstimateUnavailableDialog();
       });
   }
@@ -122,7 +120,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   }
 
   onRowDblClick(estimate: HcuiEstimateViewModel) {
-    const isEstimateUnavailableReopened = this.selectedEstimateId === estimate.id && this.hasProjectDeletedError;
+    const isEstimateUnavailableReopened = this.selectedEstimateId === estimate.id && this.isProjectDeleted;
     if (isEstimateUnavailableReopened) {
       this.showEstimateUnavailableDialog();
     } else {

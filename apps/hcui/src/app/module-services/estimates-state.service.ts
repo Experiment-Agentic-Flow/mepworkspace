@@ -19,6 +19,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable, combineLatest } from 'rxjs';
 import { map, switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { HcuiProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
@@ -43,6 +44,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   userId$: Observable<string>;
   trimbleConnectLicenseId$: Observable<string>;
 	isProjectsLoaded$: Observable<boolean>;
+  isProjectDeleted$: Observable<boolean>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -52,12 +54,13 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     private wbsFacade: WbsFacade,
     private drawingFacade: DrawingsFacade,
     @Inject(ApplicationSettingsConfigService) appSettingsConfig: ApplicationSettingsConfig,
-    private projectsFacade: ProjectsFacade
+    private projectsFacade: ProjectsFacade,
+    private hcuiProjectsFacade: HcuiProjectsFacade
   ) {
     super();
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
-    this.featureNECALabor$ = licenseFacade.featureNECALabor$;    
+    this.featureNECALabor$ = licenseFacade.featureNECALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
     this.region$ = applicationSettingsFacade.region$;
@@ -72,6 +75,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
     this.isProjectsLoaded$ = this.projectsFacade.isLoaded$;
+    this.isProjectDeleted$ = this.hcuiProjectsFacade.isProjectDeleted$;
 
     this.estimateWbsReferenceTrees$ = combineLatest([this.region$, this.licenseFacade.featureProFixedWBS$]).pipe(
       takeWhile(() => this.alive),
@@ -95,6 +99,10 @@ export class EstimatesStateService extends StateService implements OnDestroy {
 
   loadCustomerProjects(){
     this.projectsFacade.loadCustomerProjects();
+  }
+
+  resetSelectedProject(){
+    this.projectsFacade.resetSelectedProject();
   }
 
   ngOnDestroy() {
