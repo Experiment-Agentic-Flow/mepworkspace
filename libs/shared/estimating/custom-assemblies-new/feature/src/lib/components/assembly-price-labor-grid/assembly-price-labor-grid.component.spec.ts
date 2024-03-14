@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { AssemblyItem, CalculationBaseType, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
@@ -24,7 +24,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
   } as MEPGridOptions;
   const activatedRouteMock = {
     paramMap: of({
-      get: () => {},
+      get: () => { },
     }),
   } as any;
 
@@ -63,7 +63,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
         { provide: ActivatedRoute, useValue: activatedRouteMock },
       ],
     }).compileComponents()
-    
+
     TestBed.overrideComponent(AssemblyPriceLaborGridComponent, {
       set: {
         imports: [],
@@ -103,39 +103,36 @@ describe('AssemblyPriceLaborGridComponent', () => {
       of([
         {
           id: '1',
-          topazId: '11',
-          base: CalculationBaseType.Count,
-          quantity: 5,
-        },
-      ])
-    );
-    jest.spyOn(assembliesFacade, 'topazItems$', 'get').mockReturnValue(
-      of([
-        {
-          id: '12',
-          itemDescription: 'description 1',
-          size: '1/2',
-          price: 5,
-          labor: 2,
-          priceUnit: 5,
-          laborUnit: 2,
-          measureType: MeasureType.Count,
-          hasMateria3DImage: true,
+          source: 'topaz',
+          sourceId: '11',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 20,
+          frequency: 1,
+          itemDescription: '',
+          size: '',
+          price: 2,
+          labor: 6,
+          priceUnit: 1,
+          laborUnit: 1,
+          hasMateria3DImage: false,
         },
         {
-          id: '11',
-          itemDescription: 'description 2',
-          size: '3/4',
-          price: 5,
-          labor: 2,
-          priceUnit: 5,
+          id: '2',
+          source: 'topaz',
+          sourceId: '11',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 6,
+          frequency: 1,
+          itemDescription: '',
+          size: '',
+          price: 3,
+          labor: 4,
+          priceUnit: 2,
           laborUnit: 2,
-          measureType: MeasureType.Count,
-          hasMateria3DImage: true,
-        },
+          hasMateria3DImage: false,
+        }
       ])
     );
-    const stateService: StateService = TestBed.inject(StateService);
 
     const calculatePriceAndLaborSpy = jest.spyOn(component, 'calculatePriceAndLabor');
     const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
@@ -153,85 +150,81 @@ describe('AssemblyPriceLaborGridComponent', () => {
     it('should calculate total price and labor per assembly unit', () => {
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
+          id: '1',
+          source: 'topaz',
+          sourceId: '11',
+          calculationBase: CalculationBaseType.Count,
           quantity: 5,
-          id: '11',
-          topazId: '11TopazId',
-        },
-        {
-          base: CalculationBaseType.Count,
-          quantity: 22,
-          id: '21',
-          topazId: '21TopazId',
-        },
-      ] as AssemblyItem[];
-
-      const topazItems = [
-        {
-          itemDescription: 'Item description 1',
-          size: '1/2',
+          frequency: 1,
+          itemDescription: '',
+          size: '',
           price: 250,
           labor: 12,
           priceUnit: 3,
           laborUnit: 4,
-          id: '11TopazId',
+          hasMateria3DImage: false,
         },
         {
-          itemDescription: 'Item description 2',
-          size: '3/4',
+          id: '2',
+          source: 'topaz',
+          sourceId: '11',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 10,
+          frequency: 1,
+          itemDescription: '',
+          size: '',
           price: 1500,
           labor: 225,
           priceUnit: 3,
           laborUnit: 4,
-          id: '21TopazId',
-        },
-      ] as TopazItem[];
-      initComponent();
-      const result = component.calculatePriceAndLabor(assemblyItems, topazItems);
+          hasMateria3DImage: false,
+        }
+      ];
 
-      expect(result[0].price.toFixed()).toEqual('11417');
-      expect(result[0].labor).toEqual(1252.5);
+      initComponent();
+      const result = component.calculatePriceAndLabor(assemblyItems);
+
+      expect(result[0].price.toFixed()).toEqual('5417');
+      expect(result[0].labor).toEqual(577.5);
     });
 
     it('should calculate total price and labor per assembly unit', () => {
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
+          id: '1',
+          source: 'topaz',
+          sourceId: '11',
+          calculationBase: CalculationBaseType.Count,
           quantity: 5,
-          id: '11',
-          topazId: '11TopazId',
-        },
-        {
-          base: CalculationBaseType.Count,
-          quantity: 22,
-          id: '21',
-          topazId: '21TopazId',
-        },
-      ] as AssemblyItem[];
-
-      const topazItems = [
-        {
-          itemDescription: 'Item description 1',
-          size: '1/2',
+          frequency: 1,
+          itemDescription: '',
+          size: '',
           price: 250,
           labor: 12,
           priceUnit: 2,
           laborUnit: 4,
-          id: '11TopazId',
+          hasMateria3DImage: false,
         },
         {
-          itemDescription: 'Item description 2',
-          size: '3/4',
+          id: '2',
+          source: 'topaz',
+          sourceId: '11',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 22,
+          frequency: 1,
+          itemDescription: '',
+          size: '',
           price: 1500,
           labor: 225,
           priceUnit: 3,
           laborUnit: 5,
-          id: '21TopazId',
-        },
-      ] as TopazItem[];
+          hasMateria3DImage: false,
+        }
+      ];
+
       initComponent();
 
-      const result = component.calculatePriceAndLabor(assemblyItems, topazItems);
+      const result = component.calculatePriceAndLabor(assemblyItems);
 
       expect(result[0].price).toEqual(11625);
       expect(result[0].labor).toEqual(1005);
@@ -240,37 +233,25 @@ describe('AssemblyPriceLaborGridComponent', () => {
     it('should map assembly items to topazItems before calculate total price and labor per assembly unit', () => {
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
+          id: '1',
+          source: 'topaz',
+          sourceId: '11',
+          calculationBase: CalculationBaseType.Count,
           quantity: 5,
-          id: '11',
-          topazId: '11TopazId',
-        },
-      ] as AssemblyItem[];
-
-      const topazItems = [
-        {
-          itemDescription: 'Item description 1',
-          size: '1/2',
+          frequency: 1,
+          itemDescription: '',
+          size: '',
           price: 250,
           labor: 12,
           priceUnit: 3,
           laborUnit: 4,
-          id: '11TopazId',
-        },
-        {
-          itemDescription: 'Item description 2',
-          size: '3/4',
-          price: 1500,
-          labor: 225,
-          priceUnit: 3,
-          laborUnit: 4,
-          id: '21TopazId',
-        },
-      ] as TopazItem[];
-      const isSplitPriceLaborEnabled = false;
+          hasMateria3DImage: false,
+        }
+      ];
+      
       initComponent();
 
-      const result = component.calculatePriceAndLabor(assemblyItems, topazItems);
+      const result = component.calculatePriceAndLabor(assemblyItems);
 
       expect(result[0].price.toFixed()).toEqual('417');
       expect(result[0].labor).toEqual(15);

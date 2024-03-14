@@ -76,7 +76,7 @@ export class AssemblyContentSearchComponent implements OnInit {
         id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
         sourceId: itemData0.id,
         source: 'topaz',
-        calculationBase: item.calculationBase === 'Count' ? CalculationBaseType.Count : CalculationBaseType.Length,
+        calculationBase: itemData0.measureType === 'Count' ? CalculationBaseType.Count : CalculationBaseType.Length,
         quantity: 1,
         frequency: 1,
         itemDescription: itemData0.itemDescription,
