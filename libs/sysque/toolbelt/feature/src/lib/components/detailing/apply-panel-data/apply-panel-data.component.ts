@@ -7,7 +7,7 @@ import { IPanelDataFacade, PANEL_DATA_FACADE_TOKEN, } from '../../../../../../da
 import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN, } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
-import { CircuitList, PanelList, ProjectList } from '../../../models/paneldata-info';
+import { CircuitList} from '../../../models/paneldata-info';
 import { SelectedPanelDataItem } from '../../../models/selected-panel-data-items';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
@@ -27,14 +27,14 @@ export class ApplyPanelDataComponent implements OnInit {
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
   @Output() close = new EventEmitter();
-  projectList: ProjectList[];
-  panelList: PanelList[];
+  projectList: string[];
+  panelList: string[];
   circuitList: CircuitList[];
   project: string = '';
   panel: string;
   isWarning: boolean = false;
-  project$: Observable<ProjectList[]>;
-  panel$: Observable<PanelList[]>;
+  project$: Observable<string[]>;
+  panel$: Observable<string[]>;
   circuit$: Observable<CircuitList[]>;
   validSelection$: Observable<any>;
   validSelectionSubscription: Subscription;
@@ -79,7 +79,7 @@ export class ApplyPanelDataComponent implements OnInit {
 
   private handleProjectList(): void {
     if (this.isProjectNameValid()) {
-      this.project = this.projectList[0].projectName;
+      this.project = this.projectList[0];
       this.removeProjectFromList();
       this.getPanelData(true);
     } else {
@@ -88,14 +88,14 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   private isProjectNameValid(): boolean {
-    const projectName = this.projectList[0]?.projectName;
+    const projectName = this.projectList[0];
     return this.projectList.length > 0 && projectName && projectName !== '' && projectName !== '--Select--';
   }
 
   private removeProjectFromList(): void {
-    const projectIndex = this.projectList.findIndex((project) => project.projectName === this.project);
+    const projectIndex = this.projectList.findIndex((project) => project === this.project);
     this.projectList.splice(projectIndex, 1);
-    this.projectIndex = this.projectList.findIndex((project) => project.projectName === this.project);
+    this.projectIndex = this.projectList.findIndex((project) => project === this.project);
   }
 
   private resetPanelData(): void {
@@ -190,7 +190,7 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   onProjectValueChanged(event: any) {
-    this.project = event.value.projectName;
+    this.project = event.value;
     this.panel = '';
     this.panelIndex = 0;
     this.checkCircuits = [];
@@ -199,7 +199,7 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   onPanelValueChanged(event: any) {
-    this.panel = event.value.panelName;
+    this.panel = event.value;
     this.checkCircuits = [];
     this.isWarning = false;
     if (this.panel != '--Select--' || this.panel == undefined || this.panel == null) {
@@ -229,18 +229,18 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   private isPanelNameValid(): boolean {
-    const panelName = this.panelList[0]?.panelName;
+    const panelName = this.panelList[0];
     return panelName && panelName !== '' && panelName !== '--Select--';
   }
 
   private setActivePanel(): void {
-    this.panel = this.panelList[0].panelName;
+    this.panel = this.panelList[0];
   }
 
   private removeActivePanelFromList(): void {
-    const panelIndex = this.panelList.findIndex((panel) => panel.panelName === this.panel);
+    const panelIndex = this.panelList.findIndex((panel) => panel === this.panel);
     this.panelList.splice(panelIndex, 1);
-    this.panelIndex = this.panelList.findIndex((panel) => panel.panelName === this.panel);
+    this.panelIndex = this.panelList.findIndex((panel) => panel === this.panel);
   }
 
   getCircuitData() {
