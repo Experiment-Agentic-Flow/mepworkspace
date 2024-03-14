@@ -59,9 +59,6 @@ const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.
 
 //WBS nodes
 const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded);
-
-const getTagsForCategory = createSelector(getWbsState, (state) => state.tagsForCategory);
-
 const getSelectedNodesExtended = createSelector(getWbsState, (state) => state.selectedNodesExtended);
 
 //getActiveNodes - returns the default nodes and customer nodes
@@ -86,6 +83,8 @@ const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopi
 const getIsWbsUpdateInProgress = createSelector(getWbsState, (state) => state.isWbsUpdateInProgress);
 
 const getSelectedCategory = createSelector(getWbsState, (state) => state.selectedCategory);
+const getCustomerTrees = createSelector(getWbsState, (state) => state.customerTrees);
+const getTagsForCategory = createSelector(getWbsState, (state) => state.tagsForCategory);
 
 export const wbsQuery = {
   getAllWbsReferenceData,
@@ -95,7 +94,6 @@ export const wbsQuery = {
   getForestId,
   getAdditionalTreesToCreate,
   getNodesLoaded,
-  getTagsForCategory,
   getActiveNodes,
   getLastCreatedNode,
   getDeletedNodes,
@@ -104,5 +102,7 @@ export const wbsQuery = {
   getIsWbsUpdateInProgress,
   getTreeIdColors,
   getSelectedNodesExtended,
-  getSelectedCategory
+  getSelectedCategory,
+  getCustomerTrees,
+  getTagsForCategory
 };

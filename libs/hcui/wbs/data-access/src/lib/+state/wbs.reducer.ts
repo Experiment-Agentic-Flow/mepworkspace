@@ -68,7 +68,10 @@ export const reducer = createReducer(
     activeNodes: [],
     deletedNodes: [],
   })),
-
+  on(WbsActions.setSelectedNodesExtended, (state, action) => ({
+    ...state,
+    selectedNodesExtended: cloneDeep(action.wbsNodesExtended),
+  })),
   on(WbsActions.loadNodesSuccess, (state, action) => {
     //activeNodes contains only customer nodes and default nodes that have not been copied and marked as deleted
     const activeNodes = action.payload.filter(
@@ -89,24 +92,6 @@ export const reducer = createReducer(
       defaultNodeCopies: defaultNodeCopies,
     };
   }),
-
-  on(WbsActions.loadTagsForCategory, (state, action) => ({
-    ...state,
-    tagsForCategory: []
-  })),
-
-  on(WbsActions.loadTagsForCategorySuccess, (state, action) => {
-    return {
-      ...state,
-      tagsForCategory: action.tags
-    };
-  }),
-
-  on(WbsActions.setSelectedNodesExtended, (state, action) => ({
-    ...state,
-    selectedNodesExtended: cloneDeep(action.wbsNodesExtended),
-  })),
-
   on(WbsActions.createNode, (state) => ({
     ...state,
     lastCreatedNode: null,
@@ -210,7 +195,17 @@ export const reducer = createReducer(
       ...state,
       selectedCategory: action.category
     }
-  })
+  }),
+  on(WbsActions.loadTagsForCategory, (state, action) => ({
+    ...state,
+    tagsForCategory: []
+  })),
+  on(WbsActions.loadTagsForCategorySuccess, (state, action) => {
+    return {
+      ...state,
+      tagsForCategory: action.tags
+    };
+  }),
 );
 
 export function wbsReducer(state: WbsState | undefined, action: Action) {
