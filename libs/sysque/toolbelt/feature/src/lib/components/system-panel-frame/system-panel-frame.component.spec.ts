@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Item } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/item';
 import {
   ISystemPanelFrameFacade,
@@ -14,6 +18,8 @@ import { DownloadFamiliesReturnCodes } from '../../models/download-families-retu
 import { RootPathSelectorComponent } from '../root-path-selector/root-path-selector.component';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { PanelDetails } from '../../models/panel-detail';
+import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
+import { CircuitList } from '../../models/paneldata-info';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
@@ -56,6 +62,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(false);
   facade.getFittings = jest.fn().mockReturnValue(of([]));
   facade.getConfigurationLocation = jest.fn();
+  facade.applyPanelData = jest.fn();
 
   beforeEach(async () => {
     event = new StorageEvent('storage');
@@ -685,5 +692,190 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.dockedState.selectedCategory).toBe('test');
     expect(component.showClearance).toBe(true);
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+  });
+
+  it('should set componentAlertTitle and msgContent when response is InValidSelection', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.InvalidSelection),
+    });
+    const expectedTitle = GlobalConstants.SelectDockableApplyPanelErrorTitle;
+    const expectedContent = GlobalConstants.SelectDockableApplyPanelErrorBody;
+
+    // Act
+    component.showAlertWindow(event);
+
+    // Assert
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
+  });
+
+  it('should set componentAlertTitle and msgContent when response is Success', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.Success),
+    });
+    const expectedTitle = GlobalConstants.SelectDockableApplyPanelApplied;
+    const expectedContent = GlobalConstants.SelectDockableApplyPanelAppliedBody;
+
+    // Act
+    component.showAlertWindow(event);
+
+    // Assert
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
+  });
+
+  it('should set componentAlertTitle and msgContent when response is CableTrayMismatch', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.CableTrayMismatch),
+    });
+    const expectedTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
+    const expectedContent = GlobalConstants.SelectApplyPanelSelectConduit;
+
+    // Act
+    component.showAlertWindow(event);
+
+    // Assert
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
+  });
+
+  it('should set componentAlertTitle and msgContent when response is ConduitMismatch', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.ConduitMismatch),
+    });
+    const expectedTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
+    const expectedContent = GlobalConstants.SelectDockableApplyPanelSelectCableBody;
+
+    // Act
+    component.showAlertWindow(event);
+
+    // Assert
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
+  });
+
+  it('should populate selectedCircuits based on dockedState checkBoxConfigs', () => {
+    // Arrange
+    const checkBoxConfigs = [
+      { label: 'Circuit 1', checked: true },
+      { label: 'Circuit 2', checked: false },
+      { label: 'Circuit 3', checked: true },
+    ];
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue({ checkBoxConfigs });
+
+    // Act
+    component.populateSelectedCircuits();
+
+    // Assert
+    expect(component.selectedCircuits).toEqual([
+      { circuitName: 'Circuit 1', isSelected: true },
+      { circuitName: 'Circuit 2', isSelected: false },
+      { circuitName: 'Circuit 3', isSelected: true },
+    ]);
+  });
+
+  it('should apply panel data', () => {
+    // Arrange
+    const populateSelectedCircuitsSpy = jest.spyOn(component, 'populateSelectedCircuits');
+    const applyPanelDataSpy = jest.spyOn(facade, 'applyPanelData');
+    const selectedProjectName = 'test project';
+    const selectedPanelName = 'test panel';
+    const selectedCircuitLists: CircuitList[] = [{ circuitName: 'Circuit 11', isSelected: true }];
+    const selectedSystemName = 'test system';
+    const checkBoxConfigs = [{ label: 'Circuit 11', checked: true }];
+    component.dockedState.projectAndPanelName = [selectedProjectName, selectedPanelName];
+    component.dockedState.checkBoxConfigs = checkBoxConfigs;
+    component.selectedCircuits = selectedCircuitLists;
+    component.dockedState.selectedSystem = selectedSystemName;
+
+    // Act
+    component.applyPanelData();
+
+    // Assert
+    expect(populateSelectedCircuitsSpy).toHaveBeenCalled();
+    expect(applyPanelDataSpy).toHaveBeenCalledWith({
+      selectedProjectName,
+      selectedPanelName,
+      selectedCircuitLists,
+      selectedSystemName,
+    });
+  });
+
+  it('should enable apply button when newValue is "true" and checkedCircuit length is greater than 0', () => {
+    // Arrange
+    const newValue = 'true';
+    component.checkedCircuit = [{ label: 'test', checked: true }];
+
+    // Act
+    component.enableApplyBtn(newValue);
+
+    // Assert
+    expect(component.disableApplyBtn).toBe(false);
+  });
+
+  it('should disable apply button when newValue is not "true" or checkedCircuit length is 0', () => {
+    // Arrange
+    const newValue = 'false';
+    component.checkedCircuit = [];
+
+    // Act
+    component.enableApplyBtn(newValue);
+
+    // Assert
+    expect(component.disableApplyBtn).toBe(true);
+  });
+
+  it('should remove unchecked item from checkedCircuit and disable Apply button if no items left', () => {
+    component.checkedCircuit = [
+      { label: 'test1', checked: true },
+      { label: 'test12', checked: true },
+    ];
+    //component.checkedCircuit = checkBoxConfigs;
+    const event = { checked: false, label: 'test1' };
+
+    component.getUpdatedCircuit(event);
+
+    expect(component.checkedCircuit).toEqual([{ label: 'test12', checked: true }]);
+    expect(component.disableApplyBtn).toBe(true);
+  });
+
+  it('should add checked item to checkedCircuit and enable Apply button if selection exists', () => {
+    const checkBoxConfigs = [
+      { label: 'test1', checked: true },
+      { label: 'test12', checked: true },
+    ];
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue({ checkBoxConfigs });
+    component.dockedState.checkBoxConfigs = [];
+    component.checkedCircuit = [];
+    const event = { checked: true, label: 'test1' };
+
+    component.getUpdatedCircuit(event);
+
+    expect(component.checkedCircuit).toEqual([{ label: 'test1', checked: true }]);
+    expect(component.disableApplyBtn).toBe(true);
+  });
+
+  it('should add checked item to checkedCircuit and disable Apply button if selection does not exist', () => {
+    const checkBoxConfigs = [
+      { label: 'test1', checked: true },
+      { label: 'test12', checked: true },
+    ];
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue({ checkBoxConfigs });
+
+    component.checkedCircuit = [];
+    const event = { checked: true, label: 'test1' };
+
+    component.getUpdatedCircuit(event);
+
+    expect(component.checkedCircuit).toEqual([{ label: 'test1', checked: true }]);
+    expect(component.disableApplyBtn).toBe(true);
   });
 });

@@ -12,6 +12,7 @@ import {
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DiscoveryUKElectricalContentProvider } from './discovery-uk-electrical-content-provider';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Discovery UK Electrical Content Provider', () => {
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
@@ -60,7 +61,7 @@ describe('Discovery UK Electrical Content Provider', () => {
 
     TestBed.inject(DiscoveryUKElectricalContentProvider);
 
-    expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.ElectricalUK);
+    expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.ElectricalUK, LaborUnits.TrimbleLabor);
   });
 
   describe('Content Details', () => {
@@ -106,6 +107,7 @@ describe('Discovery UK Electrical Content Provider', () => {
           size: 'size-1',
           unitPrice: 1000,
         });
+        expect(discoveryItemMapper.mapToDiscoveryItem).toHaveBeenCalledWith(expect.any(Object), LaborUnits.TrimbleLabor);
       });
     });
   });

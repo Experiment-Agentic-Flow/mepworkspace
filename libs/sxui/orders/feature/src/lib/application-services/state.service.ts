@@ -13,6 +13,7 @@ export abstract class StateService {
   abstract isDigitalOrdersEnabled$: Observable<boolean>;
   abstract relationships$: Observable<Paginated<RelationshipResponse>>;
   abstract contacts$: Observable<Paginated<ContactResponse>>;
+  abstract deleteOrderCompleted$: Observable<boolean>;
 
   abstract selectProject(projectId: string);
   abstract getProject(projectId: string);
@@ -20,4 +21,6 @@ export abstract class StateService {
   abstract loadContacts(pageNumber: number, pageSize: number, distributorId: string);
   abstract loadErpRegistrations(distributorId: string, queryType: string);
   abstract updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]);
+  abstract createHubConnection(mySubscriptionId: string);
+  abstract stopExistingHubConnection(mySubscriptionId: string);
 }

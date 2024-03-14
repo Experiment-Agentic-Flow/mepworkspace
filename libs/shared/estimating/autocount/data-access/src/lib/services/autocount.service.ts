@@ -11,7 +11,7 @@ import {
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
-import { throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -36,13 +36,17 @@ export class AutocountService {
     };
 
     if (data.height < 0 || data.width < 0) {
-      return throwError('Error invalid template height or width');
+      return throwError(() => 'Error invalid template height or width');
     }
 
     return this.httpClient.post(`${this.patternBaseUri}/pattern`, data);
   }
 
-  getPatternResults(url: string) {
+  getPatternResults(url: string): Observable<{ data: SearchResult[] }> {
+    if (!url) {
+      return of({ data: [] });
+    }
+
     return this.httpClient.post<{ data: SearchResult[] }>(`${this.patternBaseUri}/pattern/list`, {
       url: btoa(url),
     });

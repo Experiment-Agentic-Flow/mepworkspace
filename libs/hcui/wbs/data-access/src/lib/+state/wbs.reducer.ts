@@ -21,6 +21,7 @@ export interface WbsState {
   additionalTreesToCreate: { treeId: string; treeName: string }[];
   isWbsUpdateInProgress: boolean;
   defaultNodeCopies: WbsNode[]; //this list contains both deleted and active default node copies
+  selectedCategory: { id: string; name: string; treeName: string; };
 }
 
 export interface WbsPartialState {
@@ -39,6 +40,7 @@ export const initialState: WbsState = {
   additionalTreesToCreate: [],
   isWbsUpdateInProgress: false,
   defaultNodeCopies: [],
+  selectedCategory: undefined
 };
 
 export const reducer = createReducer(
@@ -186,6 +188,12 @@ export const reducer = createReducer(
       isWbsUpdateInProgress: false,
     };
   }),
+  on(WbsActions.categorySelected, (state, action) => {
+    return{
+      ...state,
+      selectedCategory: action.category
+    }
+  })
 );
 
 export function wbsReducer(state: WbsState | undefined, action: Action) {

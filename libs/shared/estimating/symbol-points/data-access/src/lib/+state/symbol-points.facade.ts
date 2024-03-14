@@ -62,4 +62,8 @@ export class SymbolPointsFacade {
       })
     );
   }
+
+  public createCompanySymbolPoint(name: string, svgSymbolContent: string) {
+    this.store.dispatch(symbolPointsActions.createCustomCompanySymbolPoint({ name, svgSymbolContent }));
+  }
 }

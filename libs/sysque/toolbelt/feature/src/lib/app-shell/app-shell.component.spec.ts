@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { DxAccordionComponent, DxTemplateDirective } from 'devextreme-angular';
@@ -127,16 +131,6 @@ describe('AppShellComponent', () => {
     expect(component.config).toBeTruthy();
   });
 
-  it('should handle storage event for PlaceCouplingResponse', () => {
-    component.facade.updateStorage(GlobalConstants.MSG_CONTENT, 'Please select at least one CableTray.');
-    const event = new StorageEvent('storage', {
-      key: GlobalConstants.MSG_TITLE,
-      newValue: JSON.stringify('Some value'),
-    });
-    component.handleStorageEvent(event);
-    expect(component.msgPopupContent).toEqual('Please select at least one CableTray.');
-  });
-
   it('should call onDoneAction on onDoneClick call', () => {
     const onDoneActionSpy = jest.spyOn(appShellFacade, 'onDoneAction');
 
@@ -217,5 +211,22 @@ describe('AppShellComponent', () => {
       sysquePopupConfig.height
     );
     expect(component.isInvalidShortcut).toBe(false);
+  });
+
+  it('should hide the message popup and clear the storage and dialog properties on okClick', () => {
+    // Arrange
+    component.msgPopupVisible = true;
+    component.dialogTitle = 'Some title';
+    component.dialogBody = 'Some content';
+
+    // Act
+    component.okClick();
+
+    // Assert
+    expect(component.msgPopupVisible).toBe(false);
+    expect(component.facade.updateStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, '');
+    expect(component.facade.updateStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, '');
+    expect(component.dialogTitle).toBe('');
+    expect(component.dialogBody).toBe('');
   });
 });

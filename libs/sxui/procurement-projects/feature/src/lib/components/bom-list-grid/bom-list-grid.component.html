@@ -8,14 +8,16 @@
       mepSpinnerPosition="centre"
       mepSpinnerSize="large">
     </mep-grid>
-    <footer class="bom-footer" *ngIf="isBomImportLoading" id="bomGridFooter">
-      <div
-      [mepSpinner]="isBomImportLoading"
-      mepSpinnerSize="small"
-      mepSpinnerPosition="centre"
-      [mepSpinnerText]="spinnerText">
-      </div>
-    </footer>
+    <div>
+      <footer class="bom-footer" *ngIf="isBomImportLoading" id="bomGridFooter">
+        <div
+        [mepSpinner]="isBomImportLoading"
+        mepSpinnerSize="small"
+        mepSpinnerPosition="centre"
+        [mepSpinnerText]="spinnerText">
+        </div>
+      </footer>
+    </div>
   </div>
 
   <dx-popup

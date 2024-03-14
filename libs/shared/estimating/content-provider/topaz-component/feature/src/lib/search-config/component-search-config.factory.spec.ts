@@ -18,6 +18,7 @@ import { ColumnFactory } from './columns/column.factory';
 import { ComponentSearchConfigFactory } from './component-search-config.factory';
 import { ResultFilterFactory } from './result-filters/results-filter.factory';
 import { SourceFilterFactory } from './source-filters/source-filter.factory';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('ComponentSearchConfigFactory', () => {
   beforeEach(() => {
@@ -54,78 +55,31 @@ describe('ComponentSearchConfigFactory', () => {
     });
   });
 
-  xdescribe('Provider Details', () => {
-    [
-      {
-        provider: TopazComponentProvider.ElectricalNA,
-        expectedName: 'name-a',
-      },
-      {
-        provider: TopazComponentProvider.ElectricalUK,
-        expectedName: 'name-b',
-      },
-      {
-        provider: TopazComponentProvider.MechanicalUK,
-        expectedName: 'name-c',
-      },
-    ].forEach((testCase) => {
-      it(`should return configuration that includes a translated name for the provider: ${testCase.provider} `, () => {
-        const validTranslationKey = `providers.${testCase.provider}`;
-        const transloco = TestBed.inject(TranslocoService);
-
-        spyOn(transloco, 'selectTranslate')
-          .withArgs(jasmine.anything(), jasmine.anything(), undefined)
-          .and.returnValue(of(''))
-          .withArgs(validTranslationKey, jasmine.anything(), undefined)
-          .and.returnValue(of(testCase.expectedName));
-
-        const subject = TestBed.inject(ComponentSearchConfigFactory);
-        let searchConfig: ContentSearchProviderConfig;
-        subject.getSearchConfig(testCase.provider).subscribe((result) => (searchConfig = result));
-
-        expect(searchConfig.providerName).toEqual(testCase.expectedName);
-      });
-    });
-
-    it('should return configuration with the provider key for NA Electrical', () => {
-      let searchConfig: ContentSearchProviderConfig;
-      const subject = TestBed.inject(ComponentSearchConfigFactory);
-      subject.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((result) => (searchConfig = result));
-
-      expect(searchConfig.providerKey).toEqual('TopazComponent');
-    });
-
-    it('should return configuration with the provider key for UK Electrical', () => {
-      let searchConfig: ContentSearchProviderConfig;
-      const subject = TestBed.inject(ComponentSearchConfigFactory);
-      subject.getSearchConfig(TopazComponentProvider.ElectricalUK).subscribe((result) => (searchConfig = result));
-
-      expect(searchConfig.providerKey).toEqual('TopazComponent');
-    });
-  });
-
   describe('Search Adapter', () => {
     describe('Result Filter Categories', () => {
       [
         {
           provider: TopazComponentProvider.ElectricalNA,
           expectedFilters: [{ filterProperty: 'filter-a', filterHeading: 'heading-a' }],
+          laborUnits: LaborUnits.TrimbleLabor,
         },
         {
           provider: TopazComponentProvider.ElectricalUK,
           expectedFilters: [{ filterProperty: 'filter-b', filterHeading: 'heading-b' }],
+          laborUnits: LaborUnits.MCAALabor,
         },
         {
           provider: TopazComponentProvider.MechanicalUK,
           expectedFilters: [{ filterProperty: 'filter-c', filterHeading: 'heading-c' }],
+          laborUnits: LaborUnits.NECANormal,
         },
       ].forEach((testCase) => {
         it(`should return configuration with an adapter configured with result filters for provider: ${testCase.provider}`, () => {
-          const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, [], testCase.expectedFilters);
+          const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, [], testCase.expectedFilters, testCase.laborUnits);
 
           const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
           spyOn(searchAdapterFactory, 'createAdapter')
-            .withArgs(jasmine.anything(), testCase.expectedFilters)
+            .withArgs(jasmine.anything(), testCase.expectedFilters, testCase.laborUnits)
             .and.returnValue(expectedAdapter);
 
           const resultFilterFactory = TestBed.inject(ResultFilterFactory);
@@ -135,7 +89,7 @@ describe('ComponentSearchConfigFactory', () => {
 
           const subject = TestBed.inject(ComponentSearchConfigFactory);
           let searchConfig: ContentSearchProviderConfig;
-          subject.getSearchConfig(testCase.provider).subscribe((result) => (searchConfig = result));
+          subject.getSearchConfig(testCase.provider, testCase.laborUnits).subscribe((result) => (searchConfig = result));
 
           expect(searchConfig.searchAdapter).toEqual(expectedAdapter);
         });
@@ -147,22 +101,25 @@ describe('ComponentSearchConfigFactory', () => {
         {
           provider: TopazComponentProvider.ElectricalNA,
           expectedFilters: [{ property: 'filter-property-a', values: ['property-value-a'] }],
+          laborUnits: LaborUnits.NECADifficult,
         },
         {
           provider: TopazComponentProvider.ElectricalUK,
           expectedFilters: [{ property: 'filter-property-b', values: ['property-value-b'] }],
+          laborUnits: LaborUnits.NECAVeryDifficult,
         },
         {
           provider: TopazComponentProvider.MechanicalUK,
           expectedFilters: [{ property: 'filter-property-c', values: ['property-value-c'] }],
+          laborUnits: LaborUnits.NECANormal,
         },
       ].forEach((testCase) => {
         it(`should return configuration with an adapter configured with source filters for provider: ${testCase.provider}`, () => {
-          const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, testCase.expectedFilters, []);
+          const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, testCase.expectedFilters, [], testCase.laborUnits);
 
           const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
           spyOn(searchAdapterFactory, 'createAdapter')
-            .withArgs(testCase.expectedFilters, jasmine.anything())
+            .withArgs(testCase.expectedFilters, jasmine.anything(), testCase.laborUnits)
             .and.returnValue(expectedAdapter);
 
           const sourceFilterFactory = TestBed.inject(SourceFilterFactory);
@@ -172,7 +129,7 @@ describe('ComponentSearchConfigFactory', () => {
 
           const subject = TestBed.inject(ComponentSearchConfigFactory);
           let searchConfig: ContentSearchProviderConfig;
-          subject.getSearchConfig(testCase.provider).subscribe((result) => (searchConfig = result));
+          subject.getSearchConfig(testCase.provider, testCase.laborUnits).subscribe((result) => (searchConfig = result));
 
           expect(searchConfig.searchAdapter).toEqual(expectedAdapter);
         });
@@ -188,7 +145,7 @@ describe('ComponentSearchConfigFactory', () => {
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ComponentSearchConfigFactory);
-      subject.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });
@@ -200,7 +157,7 @@ describe('ComponentSearchConfigFactory', () => {
     spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ComponentSearchConfigFactory);
-    subject.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe();
+    subject.getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor).subscribe();
 
     expect(translateSubject.observers.length).toBe(0);
   });
@@ -214,7 +171,7 @@ describe('ComponentSearchConfigFactory', () => {
     const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
 
     const subject = TestBed.inject(ComponentSearchConfigFactory);
-    subject.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe();
+    subject.getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor).subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
   });

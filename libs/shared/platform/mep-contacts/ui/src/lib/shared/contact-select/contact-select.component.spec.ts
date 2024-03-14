@@ -317,6 +317,7 @@ describe('ContactSelectComponent', () => {
 
     expect(spyContactsChanged).toHaveBeenCalledTimes(1);
     expect(spyContactsChanged).toHaveBeenCalledWith(clearInput);
+    expect(component.selectedContacts).toEqual([]);
   });
 
   using
@@ -839,23 +840,68 @@ describe('ContactSelectComponent', () => {
       }
     );
 
-  it('addTag should return a contact object which contains just an id and an email with identical values', () => {
-    const expectedContact: Contact = {
-      id: 'test@trimble.com',
-      email: 'test@trimble.com',
-      phoneNumber: '',
-      firstName: '',
-      lastName: '',
-      company: '',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    const emailOnlyContact: Contact = component.addTag('test@trimble.com');
-    expect(emailOnlyContact).toEqual(expectedContact);
+  describe('OnAddTag', () => {
+    it('should add tag when pressing comma key', () => {
+      const inputElement = { value: 'example@example.com' };
+      const event = new KeyboardEvent('keydown', { key: ',', bubbles: true });
+      spyOn(event, 'preventDefault');
+      Object.defineProperty(event, 'target', { value: inputElement });
+  
+      fixture.detectChanges();
+      component.onAddTag(event);
+  
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(component.selectedContacts.length).toBe(1);
+      expect(component.selectedContacts[0]).toEqual({ id: 'example@example.com', email: 'example@example.com' } as Contact); 
+    });
+
+    it('should add tag when pressing Enter key', () => {
+      const inputElement = { value: 'example@example.com' };
+      const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
+      spyOn(event, 'preventDefault');
+      Object.defineProperty(event, 'target', { value: inputElement });
+  
+      fixture.detectChanges();
+      component.onAddTag(event);
+  
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(component.selectedContacts.length).toBe(1);
+      expect(component.selectedContacts[0]).toEqual({ id: 'example@example.com', email: 'example@example.com' } as Contact);
+    });
+
+    it('should not add tag if input value is empty', () => {
+      const inputElement = { value: '' };
+      const event = new KeyboardEvent('keydown', { key: ',', bubbles: true });
+      spyOn(event, 'preventDefault');
+      Object.defineProperty(event, 'target', { value: inputElement });
+  
+      fixture.detectChanges();
+      component.onAddTag(event);
+  
+      expect(event.preventDefault).not.toHaveBeenCalled();
+      expect(component.selectedContacts.length).toBe(0);
+    });
+  });
+
+  describe('OnItemRemove', () => {
+    it('should remove the item from event', () => {
+      const event = {
+        value: {
+          id: '1'
+        }
+      } as any;
+
+      component.selectedContacts = [
+        { id: '1', email: 'email1@gmail.com' },
+        { id: '2', email: 'email2@gmail.com' }
+      ] as Contact[];
+
+      fixture.detectChanges();
+      component.onItemRemove(event);
+
+      expect(component.selectedContacts.length).toEqual(1);
+      expect(component.selectedContacts[0]).toEqual({ id: '2', email: 'email2@gmail.com' } as Contact);
+    });
   });
 
   describe('isRequired validation', () => {

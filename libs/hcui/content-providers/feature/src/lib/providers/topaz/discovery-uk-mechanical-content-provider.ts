@@ -8,29 +8,42 @@ import {
   TOPAZ_COMPONENT_PROVIDER_KEY,
   TopazComponentProvider,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { map } from 'rxjs/operators';
+import { map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: 'root' })
 export class DiscoveryUKMechanicalContentProvider implements ContentProvider {
   providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
-  providerName = "Luckins";
+  providerName = 'Luckins';
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
-    private componentPropertyMapper: ComponentPropertyMapper
+    private componentPropertyMapper: ComponentPropertyMapper,
+    private stateService: StateService
   ) {
-    this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK).subscribe((config) => {
-      this.contentSearchConfig = config;
-    });
+    this.stateService.laborUnits$
+      .pipe(
+        switchMap((laborUnits) => {
+          return this.topazComponentSearchConfigFactory.getSearchConfig(
+            TopazComponentProvider.MechanicalUK,
+            laborUnits
+          );
+        })
+      )
+      .subscribe((config) => {
+        this.contentSearchConfig = config;
+      });
   }
 
   getContentDetails(itemId: string) {
     return this.discoverySearchService.getItemDetails(itemId).pipe(
-      map((response) => {
-        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response);
+      withLatestFrom(this.stateService.laborUnits$),
+      map(([discoveryItemResponse, laborUnits]) => {
+        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, laborUnits);
         const item: ContentItem = {
           itemDescription: discoveryItem.itemDescription,
           size: discoveryItem.size,
@@ -45,6 +58,7 @@ export class DiscoveryUKMechanicalContentProvider implements ContentProvider {
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+          laborValues: discoveryItem.laborValues,
 
           itemProps: this.componentPropertyMapper.mapDiscoveryItemToComponent(discoveryItem) || {},
         };

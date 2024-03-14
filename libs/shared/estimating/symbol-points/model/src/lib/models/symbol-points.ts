@@ -13,6 +13,12 @@ export interface SymbolPoints {
   data: SymbolPoint[];
 }
 
+export interface SymbolPointResponse {
+  status: string;
+  message: string;
+  data: SymbolPoint;
+}
+
 export interface SymbolPointIds {
   status: string;
   message: string;
