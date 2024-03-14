@@ -1,4 +1,4 @@
-@ignore
+#@ignore
 
 # Ignoring this feature file because the related feature is still in development
 
@@ -6,7 +6,7 @@ Feature: NewItemLibrary
 
 Tests for ItemLibraryNewUX
 
-Scenario: Create an item
+Scenario: Create a list
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
   When the estimator creates a new list
@@ -46,3 +46,13 @@ Examples:
   | regionIndustry | MyContent          |
   | USElec         | Item Library       |
 
+
+  Scenario: Create an item
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  When the estimator choose to create an item
+  Then the item is created
+
+Examples:
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library       |
