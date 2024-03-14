@@ -290,6 +290,21 @@ describe('Projects Reducer', () => {
     });
   });
 
+  describe('setProjectWithoutAccess', () => {
+    it('should set the selectedProjectId with selectedProject', () => {
+      initialState.selectedProjectId = undefined;
+      initialState.selectedProject = undefined;
+
+      const expectedSelectedProject = { id: '123456', name: undefined, rootId: undefined, access: "NO_ACCESS" } as ProjectResponse;
+
+      const action = ProjectsActions.setProjectWithoutAccess('123456');
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.selectedProject).toEqual(expectedSelectedProject);
+      expect(newState.selectedProjectId).toEqual('123456');
+    });
+  });
+
   describe('loadUsersForProjectSuccess', () => {
     it('should set the selectedProjectUsers', () => {
       initialState.selectedProjectUsers = undefined;

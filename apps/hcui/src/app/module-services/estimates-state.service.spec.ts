@@ -55,6 +55,7 @@ describe('EstimatesStateService', () => {
         return EMPTY;
       },
       selectProject() {},
+      setProjectWithoutAccess() {},
       loadCustomerProjects() {},
     };
 
@@ -94,6 +95,16 @@ describe('EstimatesStateService', () => {
     stateService.setProjectId('test');
 
     expect(projectsFacade.selectProject).toHaveBeenCalledWith('test');
+  });
+
+  it('should select a project without access', () => {
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    const stateService = TestBed.inject(EstimatesStateService);
+    spyOn(projectsFacade, 'setProjectWithoutAccess');
+
+    stateService.setProjectWithoutAccess('test');
+
+    expect(projectsFacade.setProjectWithoutAccess).toHaveBeenCalledWith('test');
   });
 
   describe('estimateWbsTrees$', () => {

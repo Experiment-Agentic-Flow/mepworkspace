@@ -151,7 +151,6 @@ const projectsActions = union({
   getProject,
   getProjectSuccess,
   getProjectFailure,
-  // getProjectForbidden,
   createAddress,
   createAddressSuccess,
   createAddressFailure,
