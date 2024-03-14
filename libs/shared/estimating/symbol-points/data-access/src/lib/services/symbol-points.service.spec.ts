@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { SYMBOL_POINTS_BASE_URI } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 import { StoreModule } from '@ngrx/store';
 import { SymbolPointsService } from './symbol-points.service';
+import { SymbolPointResponse } from '@hcworkspace/shared/estimating/symbol-points/model';
 
 describe('SymbolPointsService', () => {
   let service: SymbolPointsService;
@@ -274,6 +275,37 @@ describe('SymbolPointsService', () => {
       expect(errors.length).toEqual(1);
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(`${symbolPointsBaseUri}/CompanySetting`);
+    });
+  });
+
+  describe('createCompanySymbolPoint', () => {
+    it('should call symbolPoint service and return a valid symbol point', () => {
+      const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const results = [];
+      const customSymbolPoint: SymbolPointResponse = {
+        status: 'success',
+        message: null,
+        data: {
+          isDefault: false,
+          id: 'custom-id-1',
+          name: 'Custom Test 1',
+          fileType: 'svg',
+          url: 'https://url.to.file',
+          tags: [],
+        },
+      };
+      service.createCompanySymbolPoint('Custom Test 1', 'content').subscribe((result) => {
+        results.push(result);
+      });
+      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}`);
+
+      testRequest.flush(customSymbolPoint);
+
+      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('PUT');
+      expect(testRequest.request.url).toEqual(`${symbolPointsBaseUri}`);
+      expect(results[0]).toEqual(customSymbolPoint);
     });
   });
 });

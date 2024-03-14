@@ -10,15 +10,16 @@ import {
   TOPAZ_COMPONENT_PROVIDER_KEY,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { DiscoveryNAMechanicalContentProvider } from './discovery-na-mechanical-content-provider';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Discovery NA Mechanical Content Provider', () => {
+  let laborUnits$: BehaviorSubject<LaborUnits>;
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
-  
+
   beforeEach(() => {
     componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
     spyOnAllFunctions(componentSearchConfigFactory);
@@ -29,14 +30,17 @@ describe('Discovery NA Mechanical Content Provider', () => {
       },
     });
 
-    const stateService = MockService(StateService, { selectedEstimate$: of({ laborUnits: LaborUnits.MCAALabor }) });
+    laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
+    const stateServiceStub = MockService(StateService, {
+      laborUnits$: laborUnits$.asObservable(),
+    });
 
     TestBed.configureTestingModule({
       providers: [
         DiscoveryNAMechanicalContentProvider,
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         { provide: ComponentSearchConfigFactory, useValue: componentSearchConfigFactory },
-        { provide: StateService, useFactory: () => stateService },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -67,7 +71,10 @@ describe('Discovery NA Mechanical Content Provider', () => {
 
     TestBed.inject(DiscoveryNAMechanicalContentProvider);
 
-    expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.MechanicalNA);
+    expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(
+      TopazComponentProvider.MechanicalNA,
+      LaborUnits.TrimbleLabor
+    );
   });
 
   describe('Content Details', () => {
@@ -85,7 +92,7 @@ describe('Discovery NA Mechanical Content Provider', () => {
           .withArgs('id-1')
           .and.returnValue(of(<DiscoveryItemResponse>{}));
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(<DiscoveryItemResponse>{})
+          .withArgs(<DiscoveryItemResponse>{}, LaborUnits.TrimbleLabor)
           .and.returnValue(<DiscoveryItem>{
             catalogNumber: 'catalog-number-1',
             id: 'id-1',
@@ -105,34 +112,32 @@ describe('Discovery NA Mechanical Content Provider', () => {
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
-        expect(item).toEqual({
-          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'item-description-1',
-          itemId: 'id-1',
-          itemType: 'item-type-1',
-          installationType: 'installation-type-1',
-          laborHours: 10,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: measureType.measureTypeEnum,
-          priceQuantity: 100,
-          laborQuantity: 100,
-          size: 'size-1',
-          unitPrice: 1000,
-          itemProps: { componentProp: 'value' },
-        });
+        expect(item).toEqual(
+          jasmine.objectContaining({
+            catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+            catalogNumber: 'catalog-number-1',
+            itemDescription: 'item-description-1',
+            itemId: 'id-1',
+            itemType: 'item-type-1',
+            installationType: 'installation-type-1',
+            laborHours: 10,
+            manufacturerName: 'manufacturer-name-1',
+            measureType: measureType.measureTypeEnum,
+            priceQuantity: 100,
+            laborQuantity: 100,
+            size: 'size-1',
+            unitPrice: 1000,
+            itemProps: { componentProp: 'value' },
+          })
+        );
       });
     });
+  });
 
-    [
-      { laborUnit: 'MCAA Labor', laborValue: 10 },
-      { laborUnit: 'Trimble Labor', laborValue: 7.5 },
-      { laborUnit: 'Other', laborValue: 10 },
-    ].forEach((testCase) => {
-      it(`should return the correctly mapped content item with labor hours ${testCase.laborValue} when labor unit is ${testCase.laborUnit}`, () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.selectedEstimate$ = of({ laborUnits: testCase.laborUnit as LaborUnits });
-
+  describe('Labor Hours', () => {
+    Object.keys(LaborUnits).forEach((key) => {
+      const laborUnits = LaborUnits[key];
+      it(`should get labor hours according to selected labor unit ${laborUnits}`, () => {
         (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
         const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
         spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
@@ -141,44 +146,44 @@ describe('Discovery NA Mechanical Content Provider', () => {
         spyOn(searchService, 'getItemDetails')
           .withArgs('id-1')
           .and.returnValue(of(<DiscoveryItemResponse>{}));
+        laborUnits$.next(laborUnits);
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(<DiscoveryItemResponse>{})
+          .withArgs(<DiscoveryItemResponse>{}, laborUnits)
           .and.returnValue(<DiscoveryItem>{
             catalogNumber: 'catalog-number-1',
             id: 'id-1',
             itemDescription: 'item-description-1',
             itemType: 'item-type-1',
             installationType: 'installation-type-1',
+            measureType: 'Count',
             laborHours: 10,
             laborQuantity: 100,
             manufacturerName: 'manufacturer-name-1',
-            measureType: 'Length',
             priceQuantity: 100,
             size: 'size-1',
             unitPrice: 1000,
           });
-
         const subject = TestBed.inject(DiscoveryNAMechanicalContentProvider);
 
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
-        expect(item).toEqual({
+        expect(item).toEqual(jasmine.objectContaining({
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
           catalogNumber: 'catalog-number-1',
           itemDescription: 'item-description-1',
           itemId: 'id-1',
           itemType: 'item-type-1',
           installationType: 'installation-type-1',
-          laborHours: testCase.laborValue,
+          laborHours: 10,
           manufacturerName: 'manufacturer-name-1',
-          measureType: ItemMeasureType.Length,
+          measureType: ItemMeasureType.Count,
           priceQuantity: 100,
           laborQuantity: 100,
           size: 'size-1',
           unitPrice: 1000,
           itemProps: { componentProp: 'value' },
-        });
+        }));
       });
     });
   });

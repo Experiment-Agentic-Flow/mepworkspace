@@ -10,6 +10,7 @@ import { CustomItemsTakeoffPartialState, CustomItemsTakeoffState } from './custo
 import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
 import * as CustomItemsTakeoffSelectors from './custom-items-takeoff.selectors';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CustomItemsTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -21,7 +22,7 @@ describe('CustomItemsTakeoffFacade', () => {
     isDisplayCreateCustomItemPanel: false,
     sizeDimensions: [],
   };
-  
+
   const mockLineItem: EstimateLineItem = {
     id: '345667',
     catalog: Catalog.Luckins,
@@ -125,5 +126,27 @@ describe('CustomItemsTakeoffFacade', () => {
 
     expect(emits[0]).toEqual(expected);
     expect(getContentSizeSpy).toHaveBeenCalled();
+  });
+
+  describe('takeoffRecommendedCustomItem', () => {
+    it('should dispatch the recommendedContentSelected action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const content = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
+      const annotationGroup = {
+        id: 'id',
+        annotations: [<Annotation>{ id: '111', type: 'circle' }],
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      
+      const annotationCount = annotationGroup?.annotations.length;
+      const subject = TestBed.inject(CustomItemsTakeoffFacade);
+      subject.takeoffRecommendedCustomItem(content, annotationCount);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.recommendedContentSelected({ content, annotationCount }));
+    });
   });
 });

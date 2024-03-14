@@ -123,6 +123,42 @@ Examples:
   | USElec         |
 
 @contentSearch
+Scenario: Search and Takeoff a count based NECA Normal Trade Service item in full screen
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created a project and NECA Normal estimate without drawings
+  When the estimator searches for a count based NECA Normal Trade Service
+  And the estimator takes off the count based NECA Normal Trade Service content
+  Then the Audit Trail Grid contains the count based NECA Normal Trade Service item
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+@contentSearch
+Scenario: Search and Takeoff a count based NECA Difficult Trade Service item in full screen
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created a project and NECA Difficult estimate without drawings
+  When the estimator searches for a count based NECA Difficult Trade Service
+  And the estimator takes off the count based NECA Difficult Trade Service content
+  Then the Audit Trail Grid contains the count based NECA Difficult Trade Service item
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+@contentSearch
+Scenario: Search and Takeoff a count based NECA Very Difficult Trade Service item in full screen
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created a project and NECA Very Difficult estimate without drawings
+  When the estimator searches for a count based NECA Very Difficult Trade Service
+  And the estimator takes off the count based NECA Very Difficult Trade Service content
+  Then the Audit Trail Grid contains the count based NECA Very Difficult Trade Service item
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+@contentSearch
 Scenario: Search and Takeoff NA Mech MCAA count based Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, MCAA estimate and clicks the takeoff without drawings button

@@ -43,6 +43,23 @@
   
   dx-context-menu-item:hover {
     background-color: #f0f0f0;
+  } 
+
+  .divider-item{
+    height: 10px;
+    margin-bottom: 5px;
+    margin-top: -5px;
+  }
+
+  .divider-item:hover {
+    cursor: default;
+    background-color: transparent;
+  }
+
+  .divider {
+    border-top: 1px solid #ccc;
+    padding-top: 10px;
+    height: 1px;
   }
 
   button {

@@ -8,8 +8,7 @@ export class View {
   name?: string;
   userId?: string;
   userName?: string;
-  linkedViewId?: string;
-  annotationGroupId?: string;
-  left?: number;
-  top?: number;
+  annotationGroupId?: string; // TODO: is this used or is it leftover from the removed linked view implementation?
+  left?: number; // TODO: is this used or is it leftover from the removed linked view implementation?
+  top?: number; // TODO: is this used or is it leftover from the removed linked view implementation?
 }

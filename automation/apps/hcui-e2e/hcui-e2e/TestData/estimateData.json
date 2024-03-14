@@ -53,5 +53,32 @@
     "Status": "Won",
     "Industry": "Electrical",
     "BidDateTime": ""
+  },
+  //Create a new Electrical - NECA Normal estimate
+  {
+    "EstimateName": "NECA Normal Estimate",
+    "EstimateId": "Estimate ID",
+    "LaborUnits": "NECA Normal",
+    "MeasurementUnits": "Imperial (feet, inches)",
+    "Status": "Draft",
+    "BidDateTime": ""
+  },
+  //Create a new Electrical - NECA Difficult estimate
+  {
+    "EstimateName": "NECA Difficult Estimate",
+    "EstimateId": "Estimate ID",
+    "LaborUnits": "NECA Difficult",
+    "MeasurementUnits": "Imperial (feet, inches)",
+    "Status": "Draft",
+    "BidDateTime": ""
+  },
+  //Create a new Electrical - NECA Very Difficult estimate
+  {
+    "EstimateName": "NECA Very Difficult Estimate",
+    "EstimateId": "Estimate ID",
+    "LaborUnits": "NECA Very Difficult",
+    "MeasurementUnits": "Imperial (feet, inches)",
+    "Status": "Draft",
+    "BidDateTime": ""
   }
 ]

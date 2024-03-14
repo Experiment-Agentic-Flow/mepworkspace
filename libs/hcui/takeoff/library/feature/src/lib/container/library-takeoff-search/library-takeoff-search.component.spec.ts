@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { LibraryTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
@@ -11,21 +11,21 @@ import { LibraryTakeoffPanelComponent } from '../../components/library-takeoff-p
 import { LibraryTakeoffSearchComponent } from './library-takeoff-search.component';
 
 describe('LibraryTakeoffSearchComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const stateServiceStub = MockService(HcuiTakeoffLibraryFeatureStateService, {
       searchProviderConfigs$: EMPTY,
     });
 
     const libraryTakeoffSearchFacade = MockService(LibraryTakeoffSearchFacade);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -33,13 +33,11 @@ describe('LibraryTakeoffSearchComponent', () => {
         MockComponent(TakeoffSearchComponent),
         MockComponent(LibraryTakeoffPanelComponent),
       ],
-      providers: [
-        { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub },
-      ],
+      providers: [{ provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub }],
     }).compileComponents();
 
     TestBed.overrideProvider(LibraryTakeoffSearchFacade, { useFactory: () => libraryTakeoffSearchFacade });
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(LibraryTakeoffSearchComponent);
@@ -77,8 +75,8 @@ describe('LibraryTakeoffSearchComponent', () => {
       const takeoffSearchComponent = fixture.debugElement
         .query(By.directive(TakeoffSearchComponent))
         .injector.get(TakeoffSearchComponent);
-      
-      takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id'}});
+
+      takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id' } });
 
       expect(searchFacade.contentSelected).toHaveBeenCalledWith('provider', 'item-id');
     });

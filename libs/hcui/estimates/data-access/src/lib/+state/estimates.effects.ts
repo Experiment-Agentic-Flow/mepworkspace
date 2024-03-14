@@ -212,6 +212,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
+  //TODO: this is a hack to edit estimate from the all estimates page. This HcuiEstimateActions.editEstimateFromAllEstimatesPage action should be removed in this refactor HON-25732
   editEstimateFromAllEstimatesPage$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.editEstimateFromAllEstimatesPage),

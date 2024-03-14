@@ -50,10 +50,7 @@ describe('AnnotationEffects', () => {
     ) {},
   };
 
-  const annotationsFacade = {
-    currentAnnotation$: of(<AnnotationGroup>{}),
-    selectedAnnotationGroup$: of(),
-  };
+  let annotationsFacade: AnnotationsFacade;
 
   const drawingFacadeStub = {
     isDrawingSwapComplete$: of(),
@@ -81,6 +78,12 @@ describe('AnnotationEffects', () => {
   };
 
   beforeEach(() => {
+    annotationsFacade = MockService(AnnotationsFacade, {
+      currentAnnotation$: of(<AnnotationGroup>{}),
+      selectedAnnotationGroup$: of(),
+      pendingAnnotationGroupsById$: of({}),
+    });
+
     annotationsService = MockService(AnnotationsService);
     measurementReportService = MockService(MeasurementReportService);
 
@@ -97,13 +100,15 @@ describe('AnnotationEffects', () => {
     spyOnAllFunctions(toastService);
 
     TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), 
+      imports: [
+        StoreModule.forRoot({}),
+        EffectsModule.forRoot([]),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -1296,6 +1301,32 @@ describe('AnnotationEffects', () => {
       );
     });
 
+    it('should emit setPendingAnnotationGroup if the group is found among pending by id', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'test-groupId',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        annotations: [<any>{ id: 'test' }],
+      };
+
+      annotationsFacade.pendingAnnotationGroupsById$ = of({
+        'test-groupId': { id: 'test-groupId' } as AnnotationGroup,
+      });
+
+      actions$ = hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotations(annotationGroup) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup');
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.saveNonTakeoffAnnotations$).toBeObservable(
+        hot('a', { a: AnnotationsActions.setPendingAnnotationGroup(annotationGroup) })
+      );
+      expect(serviceSpy).not.toHaveBeenCalled();
+      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+    });
+
     it('should call saveNonTakeoffAnnotationGroup() and dispatch saveNonTakeoffAnnotationsError when the service errors', fakeAsync(() => {
       const actionsSubject = new ReplaySubject<any>(1);
       actions$ = actionsSubject.asObservable();
@@ -1323,6 +1354,124 @@ describe('AnnotationEffects', () => {
       tick(8000);
       expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.failedToSaveAnnotations');
       expect(emittedAction).toEqual(AnnotationsActions.saveNonTakeoffAnnotationsError());
+    }));
+  });
+
+  describe('commitPendingAnnotationGroup$', () => {
+    it('should call saveNonTakeoffAnnotationGroup() and dispatch commitPendingAnnotationGroupSuccess action when service result is valid', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        annotations: [<any>{ id: 'test' }],
+      };
+
+      const expected = {
+        ...annotationGroup,
+        user: { id: '', name: '' },
+      };
+
+      actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroup(annotationGroup) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(of(null));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.commitPendingAnnotationGroup$).toBeObservable(
+        hot('a', { a: AnnotationsActions.commitPendingAnnotationGroupSuccess(expected) })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith(expected);
+      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+    });
+
+    it('should add current user info to the annotation data if no user info is present', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        annotations: [<any>{ id: 'test' }],
+      };
+
+      const expected = {
+        ...annotationGroup,
+        user: {
+          id: 'abc42',
+          name: 'weasley',
+        },
+      };
+
+      stateService = TestBed.inject(StateService);
+      stateService.userId$ = of('abc42');
+      stateService.userName$ = of('weasley');
+
+      actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroup(annotationGroup) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(of(null));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.commitPendingAnnotationGroup$).toBeObservable(
+        hot('a', { a: AnnotationsActions.commitPendingAnnotationGroupSuccess(expected) })
+      );
+    });
+
+    it('should NOT add current user info to the annotation data if user info is present', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        annotations: [<any>{ id: 'test' }],
+        user: {
+          id: 'def43',
+          name: 'potter',
+        },
+      };
+
+      stateService = TestBed.inject(StateService);
+      stateService.userId$ = of('abc42');
+      stateService.userName$ = of('weasley');
+
+      actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroup(annotationGroup) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(of(null));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.commitPendingAnnotationGroup$).toBeObservable(
+        hot('a', { a: AnnotationsActions.commitPendingAnnotationGroupSuccess(annotationGroup) })
+      );
+    });
+
+    it('should call saveNonTakeoffAnnotationGroup() and dispatch commitPendingAnnotationGroupError when the service errors', fakeAsync(() => {
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
+
+      const annotationGroup = <AnnotationGroup>{
+        id: 'test',
+        user: { id: '', name: '' },
+      };
+
+      annotationsService = TestBed.inject(AnnotationsService);
+      annotationsService.saveNonTakeoffAnnotationGroup = jasmine
+        .createSpy('saveNonTakeoffAnnotationGroup')
+        .and.callFake(() => {
+          return throwError('annotations-saved-failed');
+        });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      let emittedAction;
+      annotationsEffects.commitPendingAnnotationGroup$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      actionsSubject.next(AnnotationsActions.commitPendingAnnotationGroup(annotationGroup));
+
+      tick(8000);
+      expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.failedToSaveAnnotations');
+      expect(emittedAction).toEqual(AnnotationsActions.commitPendingAnnotationGroupError('annotations-saved-failed'));
     }));
   });
 
