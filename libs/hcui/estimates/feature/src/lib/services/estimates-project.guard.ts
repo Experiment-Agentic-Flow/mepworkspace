@@ -4,14 +4,12 @@ import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { Observable, of } from 'rxjs';
 import { switchMap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable()
 export class EstimatesProjectGuard {
   constructor(private router: Router,
     private stateService: StateService,
-    private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade) { }
 
   buildTree(url: string): Observable<UrlTree> {
@@ -21,22 +19,21 @@ export class EstimatesProjectGuard {
 
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     return this.stateService.allUserProjects$.pipe(
-      withLatestFrom(this.stateService.selectedProjectId$,
-        this.estimatesFacade.allEstimatesInfo$,
-        this.estimatesFacade.selectedEstimateId$,
+      withLatestFrom(
+        this.stateService.selectedProject$,
         this.licenseFacade.featureDevEstimatesLandingPage$
       ),
-      switchMap(([allProjects, selectedProjectId, allEstimatesInfo, selectedEstimateId, isEstimatesLandingPageEnabled]) => {
-        const projectId = next.params?.projectId ?? selectedProjectId;
+      switchMap(([allProjects, selectedProject, isEstimatesLandingPageEnabled]) => {
+        const projectId = next.params?.projectId ?? selectedProject.id;
 
         if (projectId === NO_PROJECT) {
           return of(true);
         }
 
         if (isEstimatesLandingPageEnabled) {
-          const selectedProject = projectId ? allProjects.find((x) => x.id && x.id === projectId) : undefined;
-          const selectedEstimate = allEstimatesInfo.find((x) => x.id === selectedEstimateId);
-          if (selectedProject || selectedEstimate) {
+          const selectedUserProject = projectId ? allProjects.find((x) => x.id && x.id === projectId) : undefined;
+        
+          if (selectedUserProject || selectedProject.access === 'NO_ACCESS' ) {
             return of(true);
           } else {
             return this.buildTree('');
@@ -47,9 +44,9 @@ export class EstimatesProjectGuard {
             return this.buildTree('projects');
           }
 
-          const selectedProject = projectId ? allProjects.find((x) => x.id && x.id === projectId) : undefined;
+          const selectedUserProject = projectId ? allProjects.find((x) => x.id && x.id === projectId) : undefined;
 
-          return selectedProject === undefined ? this.buildTree('projects') : of(true);
+          return selectedUserProject === undefined ? this.buildTree('projects') : of(true);
         }
       }));
   }
