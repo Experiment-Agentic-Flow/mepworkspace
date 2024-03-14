@@ -18,7 +18,15 @@
       "beginYourSearch": {
         "title": "Starten Sie Ihre Suche",
         "message": "Starten Sie Ihre Suche, indem Sie die Kategorien durchsuchen oder einen Suchbegriff eingeben"
-      }
+      },
+      "nothingToSearchFor": {
+        "title": "[Nothing to Search for]",
+        "message": "[There is nothing to search for since there are no search categories]"
+      },
+      "selectedItemHasNoResults": {
+        "title": "[No Items Found]",
+        "message": "[The selected search category has no results]"
+      }          
     },
     "resultFilterPanel": {
       "applyFilters": "Filter anwenden",

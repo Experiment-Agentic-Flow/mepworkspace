@@ -1,19 +1,18 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { SearchInfographicComponent } from './search-infographic.component';
 
-import { BeginYourSearchComponent } from './begin-your-search.component';
-
-describe('BeginYourSearchComponent', () => {
-  let component: BeginYourSearchComponent;
-  let fixture: ComponentFixture<BeginYourSearchComponent>;
+describe('SearchInfographicComponent', () => {
+  let component: SearchInfographicComponent;
+  let fixture: ComponentFixture<SearchInfographicComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [BeginYourSearchComponent],
+      declarations: [SearchInfographicComponent],
     }).compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(BeginYourSearchComponent);
+    fixture = TestBed.createComponent(SearchInfographicComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
