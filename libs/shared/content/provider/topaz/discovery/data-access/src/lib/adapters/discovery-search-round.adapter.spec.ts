@@ -15,6 +15,7 @@ import {
 import { PagedSearchParams } from '@hcworkspace/shared/content/unified-search/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('DiscoverySearchRoundAdapter', () => {
   let searchOptions: DiscoverySearchFilter;
@@ -121,7 +122,7 @@ describe('DiscoverySearchRoundAdapter', () => {
         };
         const discoverySearchService = TestBed.inject(DiscoverySearchService);
         spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchResponse));
-        spyOn(discoveryItemMapper, 'mapToDiscoveryItem').withArgs(searchResponse.items[0]).and.returnValue({
+        spyOn(discoveryItemMapper, 'mapToDiscoveryItem').withArgs(searchResponse.items[0], LaborUnits.TrimbleLabor).and.returnValue({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
           itemDescription: 'description-1',

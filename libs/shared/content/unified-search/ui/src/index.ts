@@ -20,3 +20,4 @@ export * from './lib/models/result-filter-category';
 export * from './lib/models/applied-result-filter-panel-component';
 export * from './lib/models/applied-result-filter';
 export * from './lib/models/applied-result-filter-component-config';
+export * from './lib/models/filter-component-config';

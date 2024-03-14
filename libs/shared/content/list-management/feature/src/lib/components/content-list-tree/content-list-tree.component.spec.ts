@@ -7,7 +7,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { featureScopeName } from '../../transloco.scope';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ManageContentListComponent } from './manage-content-list/manage-content-list.component';
@@ -30,6 +30,7 @@ describe('ContentListTreeComponent', () => {
     contentListTreeFacade.expandedListIds$ = new Subject<string[]>();
     contentListTreeFacade.isSpinnerVisible$ = new Subject<boolean>();
     contentListTreeFacade.listAddedSuccess$ = EMPTY;
+    contentListTreeFacade.listAddedFailure$ = EMPTY;
     contentListTreeFacade.listDeletedSuccess$ = EMPTY;
     contentListTreeFacade.listDeletedFailure$ = EMPTY;
     contentListTreeFacade.listMovedSuccess$ = EMPTY;
@@ -830,16 +831,32 @@ describe('ContentListTreeComponent', () => {
   });
 
   describe('onListAdded', () => {
-    it('should call contentListTreeFacade listAdded', () => {
+    it('should add the list as a root list', () => {
+      contentListTreeFacade.selectedList$ = of({} as ContentList);
       jest.spyOn(contentListTreeFacade, 'listAdded');
       initComponent();
 
       const expectedList = {
-        id: '1234',
-        description: 'test1',
+        description: 'description-1',
+        parentId: null,
       } as ContentList;
 
-      component.onListAdded(expectedList);
+      component.onListAdded({ description: 'description-1', isRootList: true });
+
+      expect(contentListTreeFacade.listAdded).toHaveBeenCalledWith(component.categories, expectedList);
+    });
+
+    it('should add the list under some other list', () => {
+      contentListTreeFacade.selectedList$ = of({ id: 'id-1' } as ContentList);
+      jest.spyOn(contentListTreeFacade, 'listAdded');
+      initComponent();
+
+      const expectedList = {
+        description: 'description-1',
+        parentId: 'id-1',
+      } as ContentList;
+
+      component.onListAdded({ description: 'description-1', isRootList: false });
 
       expect(contentListTreeFacade.listAdded).toHaveBeenCalledWith(component.categories, expectedList);
     });
@@ -862,33 +879,61 @@ describe('ContentListTreeComponent', () => {
       initComponent();
 
       const expectedList = {
-        id: '1234',
-        description: 'test1',
-      } as ContentList;
+        description: 'description-1',
+        isRootList: false,
+      } as listAddedEvent;
 
       component.onListAdded(expectedList);
 
       expect(toastService.success).toHaveBeenCalledWith('success');
     });
+
+    it('should show error toast when failure on adding list ', () => {
+      const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      contentListTreeFacade.listAddedFailure$ = of({} as any);
+
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        if (key === `${featureScopeName}.contentListsTree.listCreatedFailure`) {
+          return 'error';
+        }
+
+        return '' as any;
+      });
+
+      initComponent();
+
+      const expectedList = {
+        description: 'description-1',
+        isRootList: false,
+      } as listAddedEvent;
+
+      component.onListAdded(expectedList);
+
+      expect(toastService.error).toHaveBeenCalledWith('error');
+    });
   });
 
   describe('onListEdited', () => {
     it('should call contentListTreeFacade listRenamed', () => {
+      contentListTreeFacade.selectedList$ = of({ id: 'id-1' } as ContentList);
       jest.spyOn(contentListTreeFacade, 'listRenamed');
       initComponent();
 
       const expectedList = {
-        id: '1234',
-        description: 'test1',
-      } as ContentList;
+        description: 'description-1',
+      } as listEditedEvent;
 
       component.onListEdited(expectedList);
 
-      expect(contentListTreeFacade.listRenamed).toHaveBeenCalledWith(expectedList.id, expectedList.description);
+      expect(contentListTreeFacade.listRenamed).toHaveBeenCalledWith('id-1', expectedList.description);
     });
 
     it('should show success toast when a list has been renamed with success', () => {
       const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      contentListTreeFacade.selectedList$ = of({id: 'id-1'} as ContentList);
       contentListTreeFacade.listRenamedSuccess$ = of({} as any);
 
       const toastService = TestBed.inject(MepToastService);
@@ -905,9 +950,8 @@ describe('ContentListTreeComponent', () => {
       initComponent();
 
       const expectedList = {
-        id: '1234',
         description: 'test1',
-      } as ContentList;
+      } as listEditedEvent;
 
       component.onListEdited(expectedList);
 
@@ -916,6 +960,7 @@ describe('ContentListTreeComponent', () => {
 
     it('should show error toast when a list has not been renamed', () => {
       const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      contentListTreeFacade.selectedList$ = of({id: 'id-1'} as ContentList);
       contentListTreeFacade.listRenamedFailure$ = of({} as any);
 
       const toastService = TestBed.inject(MepToastService);
@@ -932,9 +977,8 @@ describe('ContentListTreeComponent', () => {
       initComponent();
 
       const expectedList = {
-        id: '1234',
         description: 'test1',
-      } as ContentList;
+      } as listEditedEvent;
 
       component.onListEdited(expectedList);
 

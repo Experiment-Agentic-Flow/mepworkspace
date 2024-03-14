@@ -70,5 +70,14 @@
     "Description": "This is a test BOM",
     "Folder": "TestData/BOMImportFiles",
     "FileName": "Excel_Model_Nine_Items.xlsx"
+  },
+  {
+    "ItemLesserQuantity": "78",
+    "ItemGreaterQuantity": "2445",
+    "Format": "Accubid Classic",
+    "CostCode": "Sort Code 3",
+    "Description": "This is a test BOM",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Accubid_Classic_Four_Items.csv"
   }
 ]

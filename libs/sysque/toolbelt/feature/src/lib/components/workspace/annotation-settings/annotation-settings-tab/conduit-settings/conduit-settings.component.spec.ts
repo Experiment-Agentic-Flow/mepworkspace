@@ -96,7 +96,9 @@ describe('ConduitSettingsComponent', () => {
     setActiveValueToLocalStorageByTabNameAndTagName : jest.fn(),
     getOccurrencePropertyByName : jest.fn().mockReturnValue(true),
     getPropertiesPropertyByName : jest.fn().mockReturnValue(true),
-    setDefaultSelectionToStorageByTabNameAndAnnotationName : jest.fn()
+    setDefaultSelectionToStorageByTabNameAndAnnotationName : jest.fn(),
+    getTagsStateFromStorageByTabName : jest.fn().mockReturnValue({sizeTag: true, elevationTag: true, itemNumberTag: true, spoolTag: true}),
+    loadImageByTabAndState : jest.fn()
   };
 
   beforeEach(async () => {
