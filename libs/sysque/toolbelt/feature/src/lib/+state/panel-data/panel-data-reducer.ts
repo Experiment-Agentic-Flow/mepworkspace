@@ -3,7 +3,7 @@
  */
 
 import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
-import { CircuitList, PanelList, ProjectList } from '../../models/paneldata-info';
+import { CircuitList } from '../../models/paneldata-info';
 import { InitializeProjectDataSuccess,InitializePanelDataSuccess,InitializeCircuitDataSuccess, ValidatePanelCircuitDataSuccess,
   ChangeApplyPanelDialogSize, ApplyPanelDataSuccess} from './panel-data-actions';
 import { createReducer, on } from '@ngrx/store';
@@ -11,8 +11,8 @@ import { createReducer, on } from '@ngrx/store';
 export const ApplyPanelDataKey = 'ApplyPanelData';
 
 export interface ApplyPanelDataState {
-  projectList: ProjectList[];
-  panelList: PanelList[];
+  projectList: string[];
+  panelList: string[];
   circuitList: CircuitList[];
   validSelection: PanelCircuitDataReturnCodes;
   height: number;
