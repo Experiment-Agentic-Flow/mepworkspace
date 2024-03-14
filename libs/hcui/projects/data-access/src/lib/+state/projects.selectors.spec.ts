@@ -7,13 +7,13 @@ describe('Projects Selectors', () => {
   beforeEach(() => {
     state = {
       projects: {
-        hasProjectDeletedError: true,
+        isProjectDeleted: true,
       },
     } as unknown as HcuiProjectsState;
   });
 
   describe('getHasProjectDeletedError', () => {
-    it('should return the hasProjectDeletedError value from the state', () => {
+    it('should return the isProjectDeleted value from the state', () => {
       const result = projectsQuery.getHasProjectDeletedError(state);
       expect(result).toBe(true);
     });

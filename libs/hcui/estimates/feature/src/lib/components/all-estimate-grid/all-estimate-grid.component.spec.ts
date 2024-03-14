@@ -2,18 +2,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
-import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import { HcuiProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
@@ -25,7 +24,6 @@ describe('HcuiAllEstimateGridComponent', () => {
   let activatedRoute: ActivatedRoute;
   let dialogServiceStub: MepDialogService;
   let estimatesFacade: HcuiEstimatesFacade;
-  let projectsFacade: HcuiProjectsFacade;
   let stateService: StateService;
 
   beforeEach(() => {
@@ -60,8 +58,10 @@ describe('HcuiAllEstimateGridComponent', () => {
     activatedRoute = MockService(ActivatedRoute);
 
     stateService = MockService(StateService);
+    stateService.resetSelectedProject = () => {};
     spyOnAllFunctions(stateService);
     stateService.userId$ = of('test');
+    stateService.isProjectDeleted$ = of(false);
 
     estimatesFacade = MockService(HcuiEstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
@@ -72,10 +72,6 @@ describe('HcuiAllEstimateGridComponent', () => {
     estimatesFacade.managedEstimate$ = of(null);
     estimatesFacade.selectedEstimateId$ = of(null);
     estimatesFacade.selectedEstimateLoaded$ = of(false);
-
-    projectsFacade = MockService(HcuiProjectsFacade);
-    spyOnAllFunctions(projectsFacade);
-    projectsFacade.hasProjectDeletedError$ = of(false);
 
     dialogServiceStub = MockService(MepDialogService, {
       customDialog: () => ({
@@ -113,7 +109,6 @@ describe('HcuiAllEstimateGridComponent', () => {
             },
           },
         },
-        { provide: HcuiProjectsFacade, useFactory: () => projectsFacade },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
       ],
     }).compileComponents();
@@ -140,7 +135,7 @@ describe('HcuiAllEstimateGridComponent', () => {
     it('should clear the selected project', () => {
       initComponent();
 
-      expect(projectsFacade.resetSelectedProject).toHaveBeenCalledTimes(1);
+      expect(stateService.resetSelectedProject).toHaveBeenCalledTimes(1);
     });
 
     it('should set allEstimates from HcuiEstimatesFacade and isDataLoaded on true if are loaded', () => {
@@ -383,10 +378,10 @@ describe('HcuiAllEstimateGridComponent', () => {
     );
   });
 
-  describe('hasProjectDeletedError$', () => {
+  describe('isProjectDeleted$', () => {
     it('should show estimate unavailable dialog when the user tries to open an estimate whose project has been deleted in Connect', () => {
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsFacade.hasProjectDeletedError$ = of(true);
+      stateService.isProjectDeleted$ = of(true);
 
       initComponent();
 
@@ -400,17 +395,17 @@ describe('HcuiAllEstimateGridComponent', () => {
         dialogWidth: '475px',
         useInnerHTML: true,
       } as MEPDialogOptions);
-      expect(component.hasProjectDeletedError).toBeTrue();
+      expect(component.isProjectDeleted).toBeTrue();
     });
 
     it('should not show estimate unavailable dialog when the user tries to open an estimate with valid project in Connect', () => {
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsFacade.hasProjectDeletedError$ = of(false);
+      stateService.isProjectDeleted$ = of(false);
 
       initComponent();
 
       expect(dialogServiceStub.customDialog).not.toHaveBeenCalled();
-      expect(component.hasProjectDeletedError).toBeFalse();
+      expect(component.isProjectDeleted).toBeFalse();
     });
   });
 
@@ -420,7 +415,7 @@ describe('HcuiAllEstimateGridComponent', () => {
         id: '123587',
       } as HcuiEstimateViewModel;
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsFacade.hasProjectDeletedError$ = of(true);
+      stateService.isProjectDeleted$ = of(true);
       initComponent();
       component.selectedEstimateId = estimate.id;
 

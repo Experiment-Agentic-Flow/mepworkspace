@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { ReplaySubject } from 'rxjs';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
-import { projectsQuery } from './projects.selectors';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ReplaySubject } from 'rxjs';
 import { HcuiProjectsFacade } from './projects.facade';
+import { projectsQuery } from './projects.selectors';
 
 describe('ProjectsFacade', () => {
   let store: MockStore;
@@ -34,14 +34,14 @@ describe('ProjectsFacade', () => {
     expect(projectsFacade).toBeTruthy();
   });
 
-  [true, false].forEach((hasProjectDeletedError) => {
-    it('hasProjectDeletedError$ should return hasProjectDeletedError', () => {
-      store.overrideSelector(projectsQuery.getHasProjectDeletedError, hasProjectDeletedError);
+  [true, false].forEach((isProjectDeleted) => {
+    it('isProjectDeleted$ should return isProjectDeleted', () => {
+      store.overrideSelector(projectsQuery.getHasProjectDeletedError, isProjectDeleted);
 
       const emits = [];
-      projectsFacade.hasProjectDeletedError$.subscribe((result) => emits.push(result));
+      projectsFacade.isProjectDeleted$.subscribe((result) => emits.push(result));
 
-      expect(emits[0]).toEqual(hasProjectDeletedError);
+      expect(emits[0]).toEqual(isProjectDeleted);
     });
   });
 });
