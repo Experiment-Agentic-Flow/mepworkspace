@@ -20,7 +20,7 @@ describe('AllEstimatesComponent', () => {
   let estimateFacadeStub: Partial<HcuiEstimatesFacade>;
   let stateServiceStub: Partial<StateService>;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     estimateFacadeStub = { 
       disconnectDuplicateEstimateHub() {},
       duplicateEstimateHubConnection: () => {},
@@ -56,9 +56,7 @@ describe('AllEstimatesComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
-  });
-
-  beforeEach(() => {
+    
     spyOnAllFunctions(stateServiceStub);
     spyOnAllFunctions(estimateFacadeStub);
     fixture = TestBed.createComponent(AllEstimatesComponent);
