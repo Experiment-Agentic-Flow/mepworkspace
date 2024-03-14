@@ -13,5 +13,5 @@ export abstract class DrawingsApi {
   /**
    * Checks if a drawing with the specified name already exists for the currently selected estimate
    */
-  abstract checkDrawingNameExists(estimateId: string, drawingName: string): Observable<boolean>;
+  abstract checkDrawingNameExists(drawingName: string): Observable<boolean>;
 }
