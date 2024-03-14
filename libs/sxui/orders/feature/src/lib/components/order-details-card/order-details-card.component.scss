@@ -1,0 +1,64 @@
+@import 'trimbleThemes/core/colors.scss';
+@import 'trimbleThemes/theme.scss';
+
+.order-details-card {
+  padding: 16px;
+
+  .order-details {
+    padding: 16px 16px 0;
+    .pair-wrapper {
+      border-bottom: 1px solid $col_neutral_gray_1;
+    }
+  }
+
+  .delivery-details {
+    padding: 16px;
+
+    #deliveryDetailsTitle {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 24px;
+      letter-spacing: 0.15px;
+      padding-bottom: 12px;
+    }
+  }
+
+  .order-details, .delivery-details {
+    background-color: $col_neutral_white;
+
+    .pair-wrapper {
+      padding-bottom: 16px;
+
+      .pair {
+        vertical-align: top;
+
+        &:not(:last-child) {
+          margin-right: 48px;
+        }
+
+        &-label {
+          color: $col_neutral_gray_6;
+          font-size: 12px;
+          font-weight: 700;
+          line-height: 18px;
+          letter-spacing: 0.15px;
+        }
+
+        &-value {
+          font-size: 14px;
+          font-weight: 700;
+          line-height: 24px;
+          letter-spacing: 0.15px;
+        }
+      }
+
+      .fx-flex-15 {
+        @include fx-flex-width(15%);
+      }
+
+      .fx-flex-35 {
+        @include fx-flex-width(35%);
+      }
+    }
+  }
+}
