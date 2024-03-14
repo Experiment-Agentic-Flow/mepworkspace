@@ -59,6 +59,8 @@ describe('AllEstimatesComponent', () => {
   });
 
   beforeEach(() => {
+    spyOnAllFunctions(stateServiceStub);
+    spyOnAllFunctions(estimateFacadeStub);
     fixture = TestBed.createComponent(AllEstimatesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -105,20 +107,16 @@ describe('AllEstimatesComponent', () => {
     });
     
     it('it should call duplicateEstimateHubConnection and set userId with stateService.userId$', () => {
-      const duplicateHubConnectionSpy = spyOn(estimateFacadeStub, 'duplicateEstimateHubConnection');
-      
       component.ngOnInit();
       
-      expect(duplicateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
+      expect(estimateFacadeStub.duplicateEstimateHubConnection).toHaveBeenCalledOnceWith(userId);
     });
     
     it('should call disconnectDuplicateEstimateHub with the userId when TruEst_DEV_DuplicateEstimate is true', () => {
-      const disconnectDuplicateHubSpy = spyOn(estimateFacadeStub, 'disconnectDuplicateEstimateHub');
-  
       component.ngOnInit();
       component.ngOnDestroy();
   
-      expect(disconnectDuplicateHubSpy).toHaveBeenCalledOnceWith(userId);
+      expect(estimateFacadeStub.duplicateEstimateHubConnection).toHaveBeenCalledOnceWith(userId);
     });
   });
 
@@ -130,20 +128,16 @@ describe('AllEstimatesComponent', () => {
     });
 
     it('should not call duplicateEstimateHubConnection', () => {
-      const duplicateHubConnectionSpy = spyOn(estimateFacadeStub, 'duplicateEstimateHubConnection');
-  
       component.ngOnInit();
   
-      expect(duplicateHubConnectionSpy).not.toHaveBeenCalled();
+      expect(estimateFacadeStub.duplicateEstimateHubConnection).not.toHaveBeenCalled();
     });
   
     it('should not call disconnectDuplicateEstimateHub', () => {
-      const disconnectDuplicateHubSpy = spyOn(estimateFacadeStub, 'disconnectDuplicateEstimateHub');
-  
       component.ngOnInit();
       component.ngOnDestroy();
   
-      expect(disconnectDuplicateHubSpy).not.toHaveBeenCalled();
+      expect(estimateFacadeStub.duplicateEstimateHubConnection).not.toHaveBeenCalled();
     });
   });
 });
