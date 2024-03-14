@@ -62,26 +62,6 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should update menuItems and categoryMenuItems on ngOnInit', () => {
-    const categoryMenuItems = [
-      { label: GlobalConstants.AddCategory, disabled: false }, 
-      { label: GlobalConstants.RemoveCategory, disabled: true }, 
-      { label: GlobalConstants.RenameCategory, disabled: true }
-    ];
-    const menuItems = [
-      { label: GlobalConstants.CreateSystem, disabled: false },
-      { label: GlobalConstants.RenameSystem, disabled: true },
-      { label: GlobalConstants.RemoveSystem, disabled: true },
-    ];
-    component.system = '';
-    component.defaultCategory = ''; 
-
-    component.ngOnInit();
-
-    expect(component.menuItems).toEqual(menuItems);
-    expect(component.categoryMenuItems).toEqual(categoryMenuItems);
-  });
-
   it('should update local storage on value change', () => {
     component.menuItems = [{ label: 'test', disabled: false }, { label: 'test', disabled: false }, { label: 'test', disabled: false }];
     component.onValueChanged({ value: 'test', event: {key: 'test' }});

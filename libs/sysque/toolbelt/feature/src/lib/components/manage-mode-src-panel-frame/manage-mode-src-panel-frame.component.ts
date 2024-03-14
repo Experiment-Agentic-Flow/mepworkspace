@@ -71,18 +71,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
     this.state = this.facade.getManageModeSourceState();
-    this.menuItems = [
-      { label: GlobalConstants.CreateSystem, disabled: false },
-      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
-      { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
-    ];
-    this.categoryMenuItems = [
-      { label: GlobalConstants.AddCategory, disabled: false }, 
-      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
-      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' },
-      { divider : true, disabled: true }, 
-      { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' }
-    ];
     this.clearFittingsAndCategories();
     this.systemInfo$ = of(this.state.systemList);
     this.fittingsList$ = undefined;
