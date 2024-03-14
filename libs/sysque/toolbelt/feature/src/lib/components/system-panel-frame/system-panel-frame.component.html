@@ -98,10 +98,17 @@
         [needToShow]="showClearance"
       ></sysque-cable-tray-system>
 
-      <div class="apply-container" *ngIf="showAddFittingBtn">
-        <div class="apply-section">Apply to Selection</div>
+       <div class="apply-container" *ngIf="isPanelSystem">
+        <dx-button
+        class="button-apply apply-section"
+        text="Apply to Selection"
+        (onClick)="applyPanelData()"
+        [disabled]="disableApplyBtn"
+      ></dx-button>
       </div>
-
+      
+      <div class="v-line" *ngIf="isPanelSystem"></div>
+     
       <sysque-category-scope
         [key]="'sp'"
         *ngIf="showAddFittingBtn"

@@ -31,16 +31,13 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   systemInfo$: Observable<SystemInfo[]>;
   state: SysqueElectricalState = new SysqueElectricalState();
   system: string = '';
-  menuItems: any[] = [
-    { label: 'Create System', disabled: false },
-    { label: 'Rename System', disabled: this.system === '' },
-    { label: 'Remove System', disabled: this.system === '' },
-  ];
+  defaultCategory: string;
+  menuItems: any[];
+  categoryMenuItems: any[];
   destinationMenuItems: any[] = [{ text: 'Paste' }];
   isContextMenuVisible: boolean = this.system != '';
   fittingsList: Item[];
   tooltipItems: TooltipItem[] = [];
-  defaultCategory: string;
   stateSystemInfo$: Observable<SystemInfo[]>;
   stateCategoryList$: Observable<TabDescription[]>;
   stateFittingsList$: Observable<Item[]>;
@@ -57,16 +54,23 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.defaultCategory = this.state.selectedCategory;
     this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
     this.fittingsList$ = of(this.fittingsList);
+    this.menuItems = [
+      { label: GlobalConstants.CreateSystem, disabled: false },
+      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
+      { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
+    ];
+    this.categoryMenuItems = [
+      { label: GlobalConstants.AddCategory, disabled: false }, 
+      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
+      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' },
+      { divider : true, disabled: true }, 
+      { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' }
+    ];
   }
 
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
     this.state = this.facade.getManageModeSourceState();
-    this.menuItems = [
-      { label: 'Create System', disabled: false },
-      { label: 'Rename System', disabled: this.system === '' },
-      { label: 'Remove System', disabled: this.system === '' },
-    ];
     this.clearFittingsAndCategories();
     this.systemInfo$ = of(this.state.systemList);
     this.fittingsList$ = undefined;
@@ -184,7 +188,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.facade.updateLocalStorage('scope', scope);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
-      case 'Create System':
+      case GlobalConstants.CreateSystem:
         createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
           GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
@@ -193,7 +197,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
         );
         break;
 
-      case 'Rename System':
+      case GlobalConstants.RenameSystem:
         createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
           GlobalConstants.RENAME_SYSTEM_NAME_DIALOG,
@@ -202,7 +206,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
         );
         break;
 
-      case 'Remove System':
+      case GlobalConstants.RemoveSystem:
         createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
           GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
@@ -213,6 +217,19 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
 
       default:
         break;
+    }
+  }
+
+  handleCategoryContextMenuItem(item: string){
+    switch (item) {
+      case GlobalConstants.AddCategory:
+        break;
+      case GlobalConstants.RemoveCategory:
+        break;
+      case GlobalConstants.RenameCategory:
+        break;
+      case GlobalConstants.CopyCategoryToSystem:
+        break
     }
   }
 

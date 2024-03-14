@@ -1,4 +1,5 @@
 export * from './lib/shared-content-list-management-data-access.module';
+export * from './lib/+state/list-item/content-list-item.facade';
 export * from './lib/+state/add-list-item.facade';
 export * from './lib/+state/content-list-tree.facade';
 export * from './lib/+state/content-list-grid.facade';
@@ -8,3 +9,4 @@ export * from './lib/services/scope.service';
 export * from './lib/services/list-item-resolver-provider.service';
 export * from './lib/adapters/list-management-search-adapter.factory';
 export * from './lib/adapters/list-management-search.adapter';
+export * from './lib/+state/manage-content-list.facade';

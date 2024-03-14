@@ -53,6 +53,8 @@ export class GlobalConstants {
     public static PANEL_LIST: string = "panelList";
     public static PROJECT_LIST: string = "projectList";
     public static SCOPE: string = "scope";
+    public static ELEMENT_SELECTION_STATUS: string = "ElementSelectionStatus";
+    public static DOCKABLE_PANEL_DATA_RESPONSE: string = 'dockableApplyPanelDataResponse';
 
     //#region Annotation Settings data
     
@@ -231,6 +233,7 @@ export class GlobalConstants {
     public static DownloadFitting: string = 'DownloadFitting'
     public static SetRemoveDefaultFitting: string = 'SetRemoveDefaultFitting'
     public static EnableDisableFitting: string = 'EnableDisableFitting'
+    public static DeleteItem: string = 'DeleteItem'
     public static CheckInvalidShortcuts: string = 'CheckInvalidShortcuts'
     public static GetConfigurationLocation: string = 'GetConfigurationLocationPath'
     public static OnApplyPreferencesClick: string = 'OnApplyPreferencesClick'
@@ -259,6 +262,7 @@ export class GlobalConstants {
     public static GetProjectsList: string = 'GetProjectsList'
     public static AddProject: string = 'AddProject'
     public static OnAddProjectClick: string = 'OnAddProjectClick'
+    public static ApplyPanelData: string = 'ApplyPanelData'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -277,6 +281,14 @@ export class GlobalConstants {
     public static Copy : string = 'copy';
     public static Enable: string = 'enable';
     public static Disable: string = 'disable';
+    public static Delete: string = 'delete';
+    public static CreateSystem: string = "Create System"
+    public static RenameSystem: string = "Rename System"
+    public static RemoveSystem: string = "Remove System"
+    public static AddCategory: string = "Add Category"
+    public static RemoveCategory: string = "Remove Category"
+    public static RenameCategory: string = "Rename Category"
+    public static CopyCategoryToSystem: string = "Copy Category to System"
 
     //keys for copy fittings
 
@@ -297,13 +309,27 @@ export class GlobalConstants {
     public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
     public static TitleForDisableEnablePosition: string = 'Enable/disable position';
     public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
+    public static SelectApplyPanelSelectionRequired: string = 'Structure Selection Required';
+    public static SelectApplyPanelSelectionMismatch: string = 'Selection mismatch';
+    public static SelectApplyPanelSelectionStructure: string = 'Please select some structure.';
+    public static SelectApplyPanelSelectConduit: string = 'Please select conduits and try again.';
+    public static SelectApplyPanelSuccessfully: string = 'Panel/Circuit Data successfully applied.';
+    public static SelectDockableApplyPanelErrorTitle: string = 'Panel/Circuit Data failed';
+    public static SelectDockableApplyPanelErrorBody: string ='Invalid fittings selection to Apply Panel/Circuit Data';
+    public static SelectDockableApplyPanelApplied: string = 'Panel/Circuit Data applied';
+    public static SelectDockableApplyPanelAppliedBody: string = 'Panel/Circuit Data applied for fitting(s) successfully.';
+    public static SelectDockableApplyPanelSelectCableBody: string = 'Please select cable trays only and try again.';
     public static CustomContentFitting='Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
     public static BothSelectedSystemSame: string = 'Fittings are copied from selected system. Please paste in another system.';
     public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
     public static DoReplaceExistingItem: string = "'already exists. Do you want to replace?";
     public static SelectFittingToApply: string = 'Please select fittings to Apply Panel/Circuit Data.';
-    public static SuccessfullyApplied: string = 'Panel/Circuit Data successfully applied.';
     public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
+    public static TitleForDeleteFitting: string = 'Delete Process';
+    public static TitleForUnableDelete: string = "At least one ";
+    public static BodyForDeleteFitting: string = 'Do you want to delete?';
+    public static BodyForUnableDelete: string = "Can't delete ";
+    public static BodyForErrorDelete: string = 'Error encountered while deleting. Please try again.';
 }
 
 // map between routing and the dialog name

@@ -102,6 +102,15 @@ describe('AutocountService', () => {
       });
       req.flush({ data: [testSearch] });
     });
+
+    it('should return empty array without making a request if the url is null', (done) => {
+      autocountService.getPatternResults(null).subscribe((result) => {
+        expect(result).toEqual({ data: [] });
+        done();
+      });
+
+      httpTestingController.expectNone(`${patternBaseUri}/pattern/list`);
+    });
   });
 
   describe('deletePatternSearchResult', () => {

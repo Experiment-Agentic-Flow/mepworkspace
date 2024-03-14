@@ -1,68 +1,86 @@
 @import '../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 .toolbelt-container {
-    @media screen and (max-height: 800px) {
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        font-size: 5px !important;
-        padding-top: 1px; 
-        padding-bottom: 1px; 
-        ::ng-deep .dx-accordion-item-body {
-            overflow: hidden;
-            font-size: 14px;
-            padding-bottom: 12px;
-            padding-top: 0px;
-        }
+  @media screen and (max-height: 800px) {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-size: 5px !important;
+    padding-top: 1px;
+    padding-bottom: 1px;
+    ::ng-deep .dx-accordion-item-body {
+      overflow: hidden;
+      font-size: 14px;
+      padding-bottom: 12px;
+      padding-top: 0px;
     }
+  }
+  background-color: #f3f3f3;
+
+  .list-container {
+    margin-top: 5px;
     background-color: #f3f3f3;
+  }
 
-    .list-container {
-        margin-top: 5px;
-        background-color: #f3f3f3;
-    }
+  .toolbelt-list-header {
+    display: flex;
+  }
 
-    .toolbelt-list-header {
-        display: flex;
-    }
+  .title-label {
+    color: #252a2e;
+    font-size: 10px;
+    font-family: $primary-font;
+    font-weight: bold;
+    word-wrap: break-word;
+  }
 
-    .title-label {
-        color: #252A2E;
-        font-size: 10px;
-        font-family: $primary-font;
-        font-weight: bold;
-        word-wrap: break-word
-    }
+  .toolbelt-menu-item > div {
+    color: rgb(0, 0, 0);
+    font-size: 12px;
+    font-family: $primary-font;
+    font-weight: 400;
+    word-wrap: break-word;
+    margin-left: 10px !important;
+  }
 
-    .toolbelt-menu-item>div {
-        color: rgb(0, 0, 0);
-        font-size: 12px;
-        font-family: $primary-font;
-        font-weight: 400;
-        word-wrap: break-word;
-        margin-left: 10px !important;
-        margin-top: 0px !important;
-    }
+  .disable > div {
+    font-size: 12px;
+    font-family: $primary-font;
+    font-weight: 400;
+    word-wrap: break-word;
+    margin-left: 10px !important;
+    color: #999999; 
+    cursor: default !important;
+  }
 
-    ::ng-deep .dx-accordion-item-title::before {
-        float: right;
-        margin-right: 10px;
-        font-size: 14px;
-    }
+  ::ng-deep .dx-menu-base .dx-menu-items-container{
+      cursor: default !important;  
+  }
 
-    ::ng-deep .dx-accordion-item {
-        overflow: hidden;
-        border: none;
-        border-top-color: #ddd;
-    }
+  ::ng-deep .dx-menu-base .dx-menu-items-container .dx-state-focused{
+    cursor: default !important;  
+    background-color: transparent;
+}
 
-    ::ng-deep .dx-accordion {
-        background-color: #f3f3f3;
-        color: #333;
-    }
+  ::ng-deep .dx-accordion-item-title::before {
+    float: right;
+    margin-right: 10px;
+    font-size: 14px;
+  }
 
-::ng-deep .dx-accordion-item-title {
+  ::ng-deep .dx-accordion-item {
+    overflow: hidden;
+    border: none;
+    border-top-color: #ddd;
+  }
+
+  ::ng-deep .dx-accordion {
+    background-color: #f3f3f3;
+    color: #333;
+  }
+
+  ::ng-deep .dx-accordion-item-title {
     font-family: $primary-font;
     padding: 0px 5px;
     font-size: 16px;
-}
+  }
 }

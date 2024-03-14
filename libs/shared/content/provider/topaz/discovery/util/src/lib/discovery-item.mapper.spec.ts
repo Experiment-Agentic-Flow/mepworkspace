@@ -1,7 +1,20 @@
-import { Contributor, DiscoveryAttributes, DiscoveryContributor, DiscoveryItemResponse, DiscoveryProduct, DiscoveryReference, NECAData } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import {
+  Contributor,
+  DiscoveryAttributes,
+  DiscoveryContributor,
+  DiscoveryItemResponse,
+  DiscoveryProduct,
+  DiscoveryReference,
+  NECAData,
+} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from './discovery-item.mapper';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { LaborData, LaborValues, LengthCountAssemblyComponent, PricingData } from '@hcworkspace/shared/content/provider/model';
+import {
+  LaborData,
+  LaborValues,
+  LengthCountAssemblyComponent,
+  PricingData,
+} from '@hcworkspace/shared/content/provider/model';
 
 describe('Discovery Item Mapper', () => {
   const getMockComponent = (contributors: Contributor[]) => {
@@ -40,7 +53,7 @@ describe('Discovery Item Mapper', () => {
       labor: {
         rates: [{ type: 'com', value: 0.58 }],
         uomQuantity: 1,
-      }
+      },
     };
   };
 
@@ -83,7 +96,7 @@ describe('Discovery Item Mapper', () => {
       ],
     };
 
-    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
       jasmine.objectContaining({
         catalogNumber: 'catalog-number-1',
         id: 'component-id-1',
@@ -120,7 +133,7 @@ describe('Discovery Item Mapper', () => {
       contributors: undefined,
     };
 
-    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
       jasmine.objectContaining({
         catalogNumber: 'catalog-number-1',
         id: 'component-id-1',
@@ -186,7 +199,7 @@ describe('Discovery Item Mapper', () => {
         ],
       };
 
-      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
@@ -220,31 +233,34 @@ describe('Discovery Item Mapper', () => {
                 difficultRate: 3.0,
                 veryDifficultRate: 4.0,
                 uomQuantity: 100,
-                uom: 'C', 
+                uom: 'C',
               },
             } as NECAData,
           ],
           product: {},
           references: {},
         } as DiscoveryItemResponse;
-        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
-          jasmine.objectContaining({ 
-            laborValues: { [LaborUnits.NECANormal]: 2.0, [LaborUnits.NECADifficult]: 3.0, [LaborUnits.NECAVeryDifficult]: 4.0 },
-        })
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
+          jasmine.objectContaining({
+            laborValues: {
+              [LaborUnits.NECANormal]: 2.0,
+              [LaborUnits.NECADifficult]: 3.0,
+              [LaborUnits.NECAVeryDifficult]: 4.0,
+            },
+          })
         );
       });
 
       it('should not save the NECA labor values to a laborValues object if Neca labor doesnt exists', () => {
         const discoveryItemResponse = {
           attributes: {},
-          contributors: [        
-          ],
+          contributors: [],
           product: {},
           references: {},
         } as DiscoveryItemResponse;
-        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
-          jasmine.objectContaining({ 
-            laborValues: {},             
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
+          jasmine.objectContaining({
+            laborValues: {},
           })
         );
       });
@@ -269,18 +285,18 @@ describe('Discovery Item Mapper', () => {
           product: {},
           references: {},
         } as DiscoveryItemResponse;
-        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
-          jasmine.objectContaining({ 
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
+          jasmine.objectContaining({
             laborHours: 0.15,
-            laborValues: { [LaborUnits.TrimbleLabor]: 0.15 }, 
-            laborQuantity: 100, 
-            unitPrice: 20, 
-            priceQuantity: 100 
+            laborValues: { [LaborUnits.TrimbleLabor]: 0.15 },
+            laborQuantity: 100,
+            unitPrice: 20,
+            priceQuantity: 100,
           })
         );
       });
 
-      it('should map the price values when exist and set labor undefined when labor is missing', () => {
+      it('should map the price values when exist and set labor 0 when labor is missing', () => {
         const discoveryItemResponse = {
           attributes: {},
           contributors: [
@@ -296,8 +312,8 @@ describe('Discovery Item Mapper', () => {
           product: {},
           references: {},
         } as DiscoveryItemResponse;
-        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
-          jasmine.objectContaining({ laborHours: undefined, laborQuantity: 100, unitPrice: 20, priceQuantity: 100 })
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
+          jasmine.objectContaining({ laborHours: 0, laborQuantity: 100, unitPrice: 20, priceQuantity: 100 })
         );
       });
 
@@ -308,8 +324,14 @@ describe('Discovery Item Mapper', () => {
           product: {},
           references: {},
         } as DiscoveryItemResponse;
-        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
-          jasmine.objectContaining({ laborHours: undefined, laborQuantity: 1, unitPrice: undefined, priceQuantity: 1, laborValues: {} })
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
+          jasmine.objectContaining({
+            laborHours: undefined,
+            laborQuantity: 1,
+            unitPrice: undefined,
+            priceQuantity: 1,
+            laborValues: {},
+          })
         );
       });
     });
@@ -318,10 +340,10 @@ describe('Discovery Item Mapper', () => {
       it('should map the mcaa labor values', () => {
         const discoveryItemResponse = <DiscoveryItemResponse>getMockComponent([Contributor.MCAA]);
         const expected = getMockMcaaContributorInfo();
-  
-        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.MCAALabor)).toEqual(
           jasmine.objectContaining({
-            laborHours: expected.labor.rates.find(r => r.type === 'com').value,
+            laborHours: expected.labor.rates.find((r) => r.type === 'com').value,
             laborQuantity: expected.labor.uomQuantity,
           })
         );
@@ -330,21 +352,22 @@ describe('Discovery Item Mapper', () => {
       it('should save the MCAA labor value to the laborValues property when a value exists', () => {
         const discoveryItemResponse = <DiscoveryItemResponse>getMockComponent([Contributor.MCAA]);
         const expected = getMockMcaaContributorInfo();
-  
-        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+
+        const mcaaLabor = expected.labor.rates.find((r) => r.type === 'com').value;
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.MCAALabor)).toEqual(
           jasmine.objectContaining({
-            laborValues: { [LaborUnits.MCAALabor]: expected.labor.rates.find(r => r.type === 'com').value }
+            laborValues: { [LaborUnits.MCAALabor]: mcaaLabor, [LaborUnits.TrimbleLabor]: mcaaLabor * 0.75 },
           })
         );
       });
 
       it('should NOT save the MCAA labor value to the laborValues property when a value does not exists', () => {
         const discoveryItemResponse = <DiscoveryItemResponse>getMockComponent([Contributor.MCAA]);
-        discoveryItemResponse.contributors.find(c => c.provider === Contributor.MCAA).labor = null;
-  
-        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+        discoveryItemResponse.contributors.find((c) => c.provider === Contributor.MCAA).labor = null;
+
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.MCAALabor)).toEqual(
           jasmine.objectContaining({
-            laborValues: { }
+            laborValues: {},
           })
         );
       });
@@ -386,8 +409,8 @@ describe('Discovery Item Mapper', () => {
             },
           ],
         };
-  
-        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
           jasmine.objectContaining({
             catalogNumber: 'catalog-number-1',
             id: 'component-id-1',
@@ -403,7 +426,7 @@ describe('Discovery Item Mapper', () => {
           })
         );
       });
-  
+
       it('should default the labor unit to be the same as the price unit when the labor unit is missing and no labor exists', () => {
         const discoveryItemResponse = <DiscoveryItemResponse>{
           componentId: 'component-id-1',
@@ -441,8 +464,8 @@ describe('Discovery Item Mapper', () => {
             },
           ],
         };
-  
-        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
           jasmine.objectContaining({
             catalogNumber: 'catalog-number-1',
             id: 'component-id-1',
@@ -457,7 +480,7 @@ describe('Discovery Item Mapper', () => {
           })
         );
       });
-  
+
       it('should default both the price and labor to 1 when neither a price / labor unit exist', () => {
         const discoveryItemResponse = <DiscoveryItemResponse>{
           componentId: 'component-id-1',
@@ -495,8 +518,8 @@ describe('Discovery Item Mapper', () => {
             },
           ],
         };
-  
-        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
           jasmine.objectContaining({
             catalogNumber: 'catalog-number-1',
             id: 'component-id-1',
@@ -542,7 +565,7 @@ describe('Discovery Item Mapper', () => {
         ],
       };
 
-      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
@@ -588,7 +611,7 @@ describe('Discovery Item Mapper', () => {
         ],
       };
 
-      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
@@ -637,7 +660,9 @@ describe('Discovery Item Mapper', () => {
         ],
       };
 
-      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse).modelSources).toContain('buildingData');
+      expect(
+        discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor).modelSources
+      ).toContain('buildingData');
     });
 
     it("should add 'materia' as a source if data has a contributor with provider 'materia'", () => {
@@ -669,23 +694,36 @@ describe('Discovery Item Mapper', () => {
         ],
       };
 
-      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse).modelSources).toContain('materia');
+      expect(
+        discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor).modelSources
+      ).toContain('materia');
     });
   });
 
   describe('laborHoursFromLaborValue', () => {
     it('should laborHoursFromLaborValue', () => {
       const defaultValue = 10;
-      const laborValues: LaborValues = { [LaborUnits.NECANormal]: 1, [LaborUnits.NECADifficult]: 2, [LaborUnits.NECAVeryDifficult]: 3};
+      const laborValues: LaborValues = {
+        [LaborUnits.NECANormal]: 1,
+        [LaborUnits.NECADifficult]: 2,
+        [LaborUnits.NECAVeryDifficult]: 3,
+      };
 
-      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECANormal)).not.toBe(defaultValue);
-      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECADifficult)).not.toBe(defaultValue);
-      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECAVeryDifficult)).not.toBe(defaultValue);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECANormal)).not.toBe(
+        defaultValue
+      );
+      expect(
+        discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECADifficult)
+      ).not.toBe(defaultValue);
+      expect(
+        discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECAVeryDifficult)
+      ).not.toBe(defaultValue);
       expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.TrimbleLabor)).toBe(0);
-      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, undefined, LaborUnits.NECANormal)).toBe(defaultValue);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, undefined, LaborUnits.NECANormal)).toBe(
+        defaultValue
+      );
     });
   });
-
 
   describe('mapFromDiscoveryItemResponse', () => {
     it('should throw an error if item details is null', () => {
@@ -693,7 +731,6 @@ describe('Discovery Item Mapper', () => {
     });
 
     it('should map netPrice, pricePerUnit, currency, and priceQuantity to the pricing field', () => {
-
       const result = discoveryItemMapper.mapFromDiscoveryItemResponse(
         {
           componentId: 'test1',
@@ -744,7 +781,7 @@ describe('Discovery Item Mapper', () => {
         provider: 'accubid',
         value: 123,
         uomQuantity: 789,
-        laborValues: expectedLaborValues
+        laborValues: expectedLaborValues,
       });
     });
 
@@ -805,7 +842,7 @@ describe('Discovery Item Mapper', () => {
           provider: 'accubid',
           value: 123,
           uomQuantity: 789,
-          laborValues: expectedLaborValues
+          laborValues: expectedLaborValues,
         } as LaborData,
       };
 
@@ -814,5 +851,4 @@ describe('Discovery Item Mapper', () => {
       expect(result).toEqual(expectedResult);
     });
   });
-
 });

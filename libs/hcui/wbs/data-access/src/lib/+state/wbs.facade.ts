@@ -23,6 +23,7 @@ export class WbsFacade {
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
   selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
+  selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
 
   constructor(private store: Store<WbsPartialState>) {}
 
@@ -64,5 +65,9 @@ export class WbsFacade {
 
   setSelectedNodesExtended(wbsNodesExtended: WbsNodeExtended[]) {
     this.store.dispatch(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: wbsNodesExtended }));
+  }
+
+  setSelectedCategory(selectedCategory: { id: string; name: string; treeName: string; }) {
+    this.store.dispatch(WbsActions.categorySelected({ category: selectedCategory }));
   }
 }

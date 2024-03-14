@@ -60,6 +60,7 @@ export class OrderDetailsComponent implements OnInit {
   isDeliveryActive: boolean = false;
 
   private unsubscribe$ = new Subject<void>();
+  private setupTabsCompleted: boolean = false;
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   emailToSupplierCheck: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -193,7 +194,10 @@ export class OrderDetailsComponent implements OnInit {
           { emitEvent: false }
         );
         this.setupToolbar();
-        this.setupTabs();
+        if (!this.setupTabsCompleted) {
+          this.setupTabs();
+          this.setupTabsCompleted = true;
+        }
 
         this.deliveryMethods=[
             this.translocoService.translate('orders.delivery'),
@@ -234,7 +238,7 @@ export class OrderDetailsComponent implements OnInit {
           this.isStatusDisabled = true;
         }
 
-        if(response.orderResponse.supplierName !== undefined) {
+        if(response.orderResponse.supplierName) {
           this.stateService.loadContacts(1, 100, response.orderResponse.supplierId);
         }
       });

@@ -60,7 +60,7 @@ export class ResultContainerFacade implements IResultContainerFacade {
     return this.localStorageService.localStorageUpdate$;
   }
 
-  getLocalStorageItem(key: string): string {
+  getLocalStorageItem(key: string): any {
     return this.localStorageService.getStorage(key);
   }
 

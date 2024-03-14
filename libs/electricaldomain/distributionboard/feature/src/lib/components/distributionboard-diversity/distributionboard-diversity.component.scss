@@ -1,0 +1,9 @@
+@import '../distributionboard-details/distributionboard-details.component.scss';
+
+.diversitymode-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    align-self: stretch;
+}

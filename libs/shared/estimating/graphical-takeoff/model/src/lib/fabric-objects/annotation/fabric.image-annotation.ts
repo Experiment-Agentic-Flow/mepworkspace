@@ -13,6 +13,7 @@ declare global {
       readonly type: AnnotationType.connectImage;
       readonly groupType: AnnotationGroupType.image;
       connectFileId: string;
+      _hasNoImage: boolean;
 
       static fromObject(object: any, callback?: any, forceAsync?: any): ConnectImage;
     }
