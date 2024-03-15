@@ -1,20 +1,24 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { createAction, props } from '@ngrx/store';
 import { ApplyPanelDataActionsNames } from './panel-data-action-name';
-import { CircuitList, PanelList, ProjectList } from '../../models/paneldata-info';
-import { SelectedPanelDataItems } from '../../models/selected-panelData-items';
+import { CircuitList} from '../../models/paneldata-info';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
 
 export const InitializeProjectData = createAction(ApplyPanelDataActionsNames.InitializeProjectData());
 
 export const InitializeProjectDataSuccess = createAction(
   ApplyPanelDataActionsNames.InitializeProjectDataSuccess(),
-  props<{ projectList: ProjectList[] }>()
+  props<{ projectList: string[] }>()
 );
 
 export const InitializePanelData = createAction(ApplyPanelDataActionsNames.InitializePanelData(), 
 props<{ projectName: string,initialize:boolean }>());
 export const InitializePanelDataSuccess = createAction(
   ApplyPanelDataActionsNames.InitializePanelDataSuccess(),
-  props<{ panelList: PanelList[] }>()
+  props<{ panelList: string[] }>()
 );
 
 export const InitializeCircuitData = createAction(ApplyPanelDataActionsNames.InitializeCircuitData(),
@@ -42,7 +46,7 @@ export const ChangeApplyPanelDialogSizeSuccess = createAction(
 
 export const ApplyPanelData = createAction(
   ApplyPanelDataActionsNames.ApplyPanelDataClick(),
-  props<{ item:SelectedPanelDataItems }>()
+  props<{ item:SelectedPanelDataItem }>()
 );
 
 export const ApplyPanelDataSuccess = createAction(

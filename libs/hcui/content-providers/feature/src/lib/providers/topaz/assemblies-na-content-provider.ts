@@ -29,17 +29,14 @@ export class AssembliesNAContentProvider implements ContentProvider {
   providerKey = Catalog.Assemblies;
   contentSearchConfig: ContentSearchProviderConfig;
   assemblySearchAdapter: AssemblySearchAdapter;
-  isAlive: boolean;
-  isNECAFeatureFlag = false;
-  laborUnits: LaborUnits;
+  private laborUnits: LaborUnits;
 
   constructor(
     private assemblySearchService: AssemblySearchService,
     private assemblySearchAdapterFactory: AssemblySearchAdapterFactory,
     private translocoService: TranslocoService,
-    private stateService: StateService   
+    private stateService: StateService
   ) {
-    this.isAlive = true;    
     this.assemblySearchAdapter = this.assemblySearchAdapterFactory.createAdapter([
       {
         property: 'Continent',
@@ -51,13 +48,9 @@ export class AssembliesNAContentProvider implements ContentProvider {
       },
     ]);
 
-    this.stateService.featureNECALabor$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
-      this.isNECAFeatureFlag = result;
+    this.stateService.laborUnits$.subscribe((laborUnits) => {
+      this.laborUnits = laborUnits;
     });
-
-    this.stateService.selectedEstimate$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
-      this.laborUnits = result?.laborUnits;
-    });    
 
     this.translocoService.events$
       .pipe(
@@ -161,7 +154,7 @@ export class AssembliesNAContentProvider implements ContentProvider {
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
-          laborValues: this.isNECAFeatureFlag ? component.labor?.laborValues : {},
+          laborValues: component.labor?.laborValues,
           catalog: Catalog.Assemblies,
           assemblyItemFrequency: component.frequency,
         }
@@ -203,9 +196,6 @@ export class AssembliesNAContentProvider implements ContentProvider {
     if (component.labor?.value) {
       laborHours = component.labor.value;
     }
-
-    if ( ! this.isNECAFeatureFlag)
-      return laborHours;
 
     return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }

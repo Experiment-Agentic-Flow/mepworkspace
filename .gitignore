@@ -79,6 +79,7 @@ automation/apps/*/LivingDoc.html
 **/testreports/**/*
 
 **/tmp/nx/**/*
+.nx/cache
 
 htmlReport.html
 screenshots

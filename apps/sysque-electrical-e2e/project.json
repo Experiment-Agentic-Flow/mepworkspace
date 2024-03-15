@@ -3,11 +3,5 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/sysque-electrical-e2e/src",
   "projectType": "application",
-  "lint": {
-    "executor": "@angular-eslint/builder:lint",
-    "options": {
-      "lintFilePatterns": ["apps/sysque-electrical-e2e/**/*.ts", "apps/sysque-electrical-e2e/**/*.html"]
-    }
-  },
   "tags": []
 }

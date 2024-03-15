@@ -165,6 +165,27 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
     });
 
+    describe('On CoreTakeoffAction.pricingLoaded action', () => {
+      it('should calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
+          pricing: {
+            price: 10,
+            priceQuantity: 5,
+          },
+          length: 2,
+        });
+        actions$.next(CoreTakeoffAction.pricingLoaded);
+        const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateTotalPriceOnPricingChange$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([CoreTakeoffAction.priceTotalCalculated({ priceTotal: 4 })]);
+      });
+    });
+
     describe('calculateTotalPrice', () => {
       it('should return the calculated price to two decimal places if price, quantity AND priceQuantity are greater than 0', () => {
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
@@ -295,6 +316,26 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
 
         expect(emits).toEqual([CoreTakeoffAction.laborTotalCalculated({ laborTotal: 72.24 })]);
       });
+    });
+
+    it('should recalculate the total labor when loaded and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacade.activeTakeoff$ = of({
+        catalog: '',
+        labor: {
+          labor: 10.32,
+          laborQuantity: 5,
+        },
+        count: 35,
+      } as ActiveTakeoff);
+
+      actions$.next(CoreTakeoffAction.laborLoaded);
+      const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
+
+      const emits = [];
+      effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+      expect(emits).toEqual([CoreTakeoffAction.laborTotalCalculated({ laborTotal: 72.24 })]);
     });
 
     it('should ignore count changes made for non customItems takeoff content', () => {

@@ -15,7 +15,6 @@ import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-ne
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
   const mockCategories: ListCategories = {
-    region: 'dummyRegion',
     rootIdentifier: 'dummyRootIdentifier',
   };
 
@@ -42,7 +41,6 @@ describe('Assemblies Reducer', () => {
   describe('setSelectedCategories', () => {
     it('should set the categories to the selection', () => {
       const categories : ListCategories = {
-        region: 'DummyRegion',
         rootIdentifier: 'DummyRootIdentifier'
       };
       const setSelectedCategoriesAction = AssembliesActions.setSelectedCategories({categories});
@@ -1457,7 +1455,13 @@ describe('Assemblies Reducer', () => {
       initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
 
-      const duplicateAssemblyAction = AssembliesActions.duplicateAssembly({ assemblyId: '123' });
+      const createAssemblyRequest = {
+        description: 'description',
+        listId: 'listId',
+        assemblyId: 'assemblyId',
+      };
+
+      const duplicateAssemblyAction = AssembliesActions.duplicateAssembly({ createAssemblyRequest });
 
       const newState = reducer(state, duplicateAssemblyAction);
       expect(newState).toEqual({

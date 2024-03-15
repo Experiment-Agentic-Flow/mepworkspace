@@ -5,6 +5,7 @@ import { DxTreeListComponent } from 'devextreme-angular';
 import { ISearchFilterPanelComponent } from '../../models/filter-panel-component';
 import { FilterCategory } from '../../models/filter-category';
 import { Node } from 'devextreme/ui/tree_list';
+import { FilterComponentConfig } from '../../models/filter-component-config';
 
 @Component({
   selector: 'mep-content-search-filter-tree',
@@ -14,6 +15,8 @@ import { Node } from 'devextreme/ui/tree_list';
 export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
   private filterCategories: FilterCategory[] = [];
   @ViewChild(DxTreeListComponent) treeList: DxTreeListComponent;
+
+  @Input() config: FilterComponentConfig;
   @Input() set filters(value: FilterCategory[]) {
     this.filterCategories = value;
     this.buildStore();

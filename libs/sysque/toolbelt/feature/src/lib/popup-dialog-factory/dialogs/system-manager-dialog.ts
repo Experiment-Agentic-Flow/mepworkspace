@@ -15,7 +15,7 @@ export class SystemManagerDialog implements PopupDialog {
         sysquePopupConfig.dragEnabled = true;
         sysquePopupConfig.visible = true;
         sysquePopupConfig.width = 875;
-        sysquePopupConfig.height = 895;
+        sysquePopupConfig.height = 920;
         sysquePopupConfig.componentTitle = "";
         sysquePopupConfig.hideOnOutsideClick = false;
         sysquePopupConfig.showCloseButton = true;

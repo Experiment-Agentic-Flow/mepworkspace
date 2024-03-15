@@ -6,6 +6,7 @@ import { ContentListTreeFacade } from './content-list-tree.facade';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
+import * as ContentListAction from './content-list-management.actions';
 
 describe('ContentListTreeFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -33,9 +34,7 @@ describe('ContentListTreeFacade', () => {
 
     subject.loadLists(categories);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ContentListManagementActions.loadLists({ categories: categories })
-    );
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListManagementActions.loadLists({ categories: categories }));
   });
 
   it('listSelected should dispatch listSelected action', () => {
@@ -68,9 +67,7 @@ describe('ContentListTreeFacade', () => {
 
     subject.listExpanded(listId);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ContentListManagementActions.listExpanded({listId})
-    );
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListManagementActions.listExpanded({ listId }));
   });
 
   it('listAdded should dispatch listAdded action', () => {
@@ -133,5 +130,20 @@ describe('ContentListTreeFacade', () => {
         newDescription: newDescription,
       })
     );
+  });
+
+  describe('listAddedFailure$', () => {
+    it(`should indicate error when action list added failure emitted`, () => {
+      const subject = TestBed.inject(ContentListTreeFacade);
+      const emits = [];
+
+      subject.listAddedFailure$.subscribe((emit) => emits.push(emit));
+
+      // Act
+      actions$.next(ContentListAction.listAddedFailure());
+
+      // Assert
+      expect(emits.length).toEqual(1);
+    });
   });
 });
