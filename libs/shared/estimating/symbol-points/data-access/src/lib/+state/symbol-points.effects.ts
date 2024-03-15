@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import {
   CompanySymbolPointsIds,
   DefaultSymbolPointIds,
-  SymbolPoint,
   SymbolPointIds,
   SymbolPointResponse,
   SymbolPoints,
@@ -11,9 +10,10 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { SymbolPointsService } from '../services/symbol-points.service';
 import * as SymbolPointsActions from './symbol-points.actions';
+import { SymbolPointsFacade } from './symbol-points.facade';
 
 @Injectable()
 export class SymbolPointsEffects {
@@ -128,10 +128,31 @@ export class SymbolPointsEffects {
     )
   );
 
+  //save selected custom company symbol point after creating with success
+  saveSelectedCustomCompanySymbolPointAfterCreating$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SymbolPointsActions.createCustomCompanySymbolPointSuccess),
+      withLatestFrom(this.symbolPointsFacade.selectedCompanySymbolPointIds$),
+      switchMap(([action, selectedCompanySymbolPointIds]) => {
+        const newSelectedCompanySymbolPointIds = [...selectedCompanySymbolPointIds, action.symbolPoint.id];
+
+        return this.symbolPointsService.saveCompanySelectedSymbolPointIds(newSelectedCompanySymbolPointIds, false).pipe(
+          map((savedCompanySymbolPointIds: CompanySymbolPointsIds) => {
+            return SymbolPointsActions.saveCompanySelectedSymbolPointIdsSuccess(savedCompanySymbolPointIds.data);
+          }),
+          catchError(() => {
+            return of(SymbolPointsActions.saveCompanySelectedSymbolPointIdsFailure());
+          })
+        );
+      })
+    )
+  );
+
   constructor(
     private actions$: Actions,
-    private toastService: ToastService,
+    private symbolPointsFacade: SymbolPointsFacade,
     private symbolPointsService: SymbolPointsService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private toastService: ToastService
   ) {}
 }
