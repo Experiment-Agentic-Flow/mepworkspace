@@ -2,7 +2,6 @@ import { Component, Input, ViewChild, Inject } from '@angular/core';
 import { DxScrollViewComponent } from 'devextreme-angular';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { SYSQUE_TOOLTIP_FACADE_TOKEN, ISysqueTooltipFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/sysque-tooltip-facade-interface';
-//import { chroma } from 'chroma-js';
 
 @Component({
   selector: 'sysque-tooltip',
