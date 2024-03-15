@@ -11,13 +11,12 @@ describe('TooltipItemInfo', () => {
 
   it('should return tooltipItems for electrical item FieldFabConduit', () => {
     const tooltipItems: TooltipItem[] = [
-      { header: 'Name', value: 'Name', valueAsArray: [] },
       { header: 'Connectors', value: 'Connectors', valueAsArray: [] },
       { header: 'Shape', value: 'FieldFabConduit', valueAsArray: [] },
       { header: 'Length', value: 'Length', valueAsArray: [] },
       { header: 'Manufacturer', value: 'Manufacturer', valueAsArray: [] },
-      { header: 'Size Range', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] },
-      { header: 'Bend Radius', value: '5, 10, 15', valueAsArray: ['5', ' 10', ' 15'] },
+      { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] },
+      { header: 'Bend Radii', value: '5, 10, 15', valueAsArray: ['5', ' 10', ' 15'] },
       { header: 'Lead Length', value: '5, 10, 15', valueAsArray: ['5', ' 10', ' 15'] },
       { header: 'Service Type', value: 'ServiceType', valueAsArray: [] },
       { header: 'Service Color', value: 'ServiceColor', valueAsArray: [] }
@@ -79,7 +78,7 @@ describe('TooltipItemInfo', () => {
       { header: 'Position', value: '1', valueAsArray: [] },
       { header: 'Shape', value: 'FieldFabConduit', valueAsArray: [] },
       { header: 'Manufacturer', value: 'Manufacturer', valueAsArray: [] },
-      { header: 'Size Range', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] }
+      { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] }
     ];
     const item: Item = {
       itemType: 'AddDefaultItems',
@@ -132,12 +131,11 @@ describe('TooltipItemInfo', () => {
 
   it('should return tooltipItems for electrical item Cable Tray', () => {
     const tooltipItems: TooltipItem[] = [
-      { header: 'Name', value: 'Name', valueAsArray: [] },
       { header: 'Connectors', value: 'Connectors', valueAsArray: [] },
       { header: 'Shape', value: 'CableTray', valueAsArray: [] },
       { header: 'Length', value: 'Length', valueAsArray: [] },
       { header: 'Manufacturer', value: 'Manufacturer', valueAsArray: [] },
-      { header: 'Size Range', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] },
+      { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] },
       { header: 'Service Type', value: 'ServiceType', valueAsArray: [] },
       { header: 'Service Color', value: 'ServiceColor', valueAsArray: [] }
     ];
@@ -198,7 +196,7 @@ describe('TooltipItemInfo', () => {
       { header: 'TeeType', value: 'BendType', valueAsArray: [] },
       { header: 'Shape', value: 'FieldFabConduit', valueAsArray: [] },
       { header: 'Manufacturer', value: 'Manufacturer', valueAsArray: [] },
-      { header: 'Size Range', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] }
+      { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] }
     ];
     const item: Item = {
       itemType: 'AddDefaultItems',

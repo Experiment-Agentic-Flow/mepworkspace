@@ -30,8 +30,8 @@ export class TooltipItemInfo {
   getTooltipForFieldFab(item: Item): void{
     this.getPrimaryTooltipsForElectrical(item);
     this.tooltipItems.push(
-      { header: 'Size Range', value: item.sizeRange, valueAsArray: this.arrangeSizesTooltip(item.sizeRange) },
-      { header: 'Bend Radius', value: item.bendRadius, valueAsArray: this.arrangeSizesTooltip(item.bendRadius) },
+      { header: 'Sizes', value: item.sizeRange, valueAsArray: this.arrangeSizesTooltip(item.sizeRange) },
+      { header: 'Bend Radii', value: item.bendRadius, valueAsArray: this.arrangeSizesTooltip(item.bendRadius) },
       { header: 'Lead Length', value: item.leadLength, valueAsArray: this.arrangeSizesTooltip(item.leadLength) }
     );
     this.getServiceTypeTooltips(item.serviceType, item.serviceColor);
@@ -39,7 +39,7 @@ export class TooltipItemInfo {
 
   getTooltipForCableTrayOrConduit(item: Item): void{
     this.getPrimaryTooltipsForElectrical(item);
-    this.tooltipItems.push({ header: 'Size Range', value: item.sizeRange, valueAsArray: this.arrangeSizesTooltip(item.sizeRange) });
+    this.tooltipItems.push({ header: 'Sizes', value: item.sizeRange, valueAsArray: this.arrangeSizesTooltip(item.sizeRange) });
     this.getServiceTypeTooltips(item.serviceType, item.serviceColor);
   }
 
@@ -72,7 +72,7 @@ export class TooltipItemInfo {
     this.tooltipItems.push(
       { header: 'Shape', value: item.shape, valueAsArray: [] },
       { header: 'Manufacturer', value: item.manufacturer, valueAsArray: [] },
-      { header: 'Size Range', value: item.sizeRange, valueAsArray: this.arrangeSizesTooltip(item.sizeRange) }
+      { header: 'Sizes', value: item.sizeRange, valueAsArray: this.arrangeSizesTooltip(item.sizeRange) }
     );
   }
 
@@ -91,7 +91,6 @@ export class TooltipItemInfo {
 
   getPrimaryTooltipsForElectrical(item: Item): void {
     this.tooltipItems.push(
-      { header: 'Name', value: item.name, valueAsArray: [] },
       { header: 'Connectors', value: item.connectors, valueAsArray: [] },
       { header: 'Shape', value: item.shape, valueAsArray: [] },
       { header: 'Length', value: item.lengthTooltip, valueAsArray: [] },

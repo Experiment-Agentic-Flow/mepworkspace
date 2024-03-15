@@ -33,7 +33,7 @@ describe('SysqueTooltipComponent', () => {
 
   it('should have tooltipItems input property', () => {
     const tooltipItems: TooltipItem[] = [
-      { header: 'Size Range', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] }
+      { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] }
     ];
     component.tooltipItems = tooltipItems;
     expect(component.tooltipItems).toEqual(tooltipItems);
@@ -108,8 +108,8 @@ describe('SysqueTooltipComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should get html content for Size Range', () => {
-    const tooltipItem: TooltipItem = { header: 'Size Range', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] };
+  it('should get html content for Sizes', () => {
+    const tooltipItem: TooltipItem = { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] };
 
     const result = component.getHtmlContent(tooltipItem);
 
