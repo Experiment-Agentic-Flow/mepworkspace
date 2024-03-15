@@ -53,7 +53,7 @@ export interface IManageModePanelFrameFacade {
 
   resetDockedState(): void;
 
-  getTooltipItemInfo(fittingItem: Item): TooltipItem[];
+  getTooltipItemInfo(item: Item, selectedCategory: string): TooltipItem[];
 
   getFittings(systemName: string, categoryName: string): Item[];
 

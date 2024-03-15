@@ -1,12 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueTooltipComponent } from './sysque-tooltip.component';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
-import { SYSQUE_TOOLTIP_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/sysque-tooltip-facade-interface';
-import { of } from 'rxjs';
+import { ISysqueTooltipFacade, SYSQUE_TOOLTIP_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/sysque-tooltip-facade-interface';
+import { BehaviorSubject, of } from 'rxjs';
+import { DxScrollViewComponent } from 'devextreme-angular';
 
 describe('SysqueTooltipComponent', () => {
   let component: SysqueTooltipComponent;
   let fixture: ComponentFixture<SysqueTooltipComponent>;
+  let tooltipFacade: ISysqueTooltipFacade;
+  tooltipFacade = {} as ISysqueTooltipFacade;
+  tooltipFacade.getLocalStorageUpdate = jest.fn().mockReturnValue(of('tooltipenter'));
 
   const mockSysqueTooltipFacade = {
     getLocalStorageUpdate: jest.fn().mockReturnValue(of('tooltipenter'))
@@ -14,7 +18,7 @@ describe('SysqueTooltipComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SysqueTooltipComponent],
+      declarations: [SysqueTooltipComponent, DxScrollViewComponent],
       providers: [
         { provide: SYSQUE_TOOLTIP_FACADE_TOKEN, useValue: mockSysqueTooltipFacade },
       ],
@@ -29,7 +33,7 @@ describe('SysqueTooltipComponent', () => {
 
   it('should have tooltipItems input property', () => {
     const tooltipItems: TooltipItem[] = [
-      { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] }
+      { header: 'Size Range', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] }
     ];
     component.tooltipItems = tooltipItems;
     expect(component.tooltipItems).toEqual(tooltipItems);
@@ -47,80 +51,17 @@ describe('SysqueTooltipComponent', () => {
     expect(component.hide).toEqual(hide);
   });
 
-  it('should check if tooltipItems is not null, undefined, or empty', () => {
+  it('should scroll to top when tooltipenter is received', () => {
     // Arrange
-    const tooltipItems: TooltipItem[] = [
-      { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] }
-    ];
-    component.tooltipItems = tooltipItems;
+    const scrollViewInstanceSpy = jest.spyOn(component.scrollView.instance, 'scrollTo');
+    const subject = new BehaviorSubject<string>('tooltipenter');
+    jest.spyOn(tooltipFacade, 'getLocalStorageUpdate').mockReturnValue(subject);
 
-    //Act
+    // Act
     component.ngOnInit();
 
     // Assert
-    const result = component.tooltipItems !== null && component.tooltipItems !== undefined
-    expect(result).toBe(true);
-  });
-
-  it('should check if tooltipItems is not null, array length', () => {
-    // Arrange
-    const tooltipItems: TooltipItem[] = [
-      { header: 'Sizes', value: '10, 20, 30', valueAsArray: [] },
-      { header: 'Lead Length', value: '5, 10, 15', valueAsArray: [] },
-      { header: 'Bend Radius', value: '2, 4, 6', valueAsArray: [] },
-      { header: 'Description', value: 'Test Description', valueAsArray: [] },
-      { header: 'Service Color', value: '#FF0000', valueAsArray: [] }
-    ];
-    component.tooltipItems = tooltipItems;
-
-    //Act
-    component.ngOnInit();
-
-    // Assert
-    const result = component.tooltipItems !== null && component.tooltipItems.length
-    expect(result).toBe(5);
-    expect(component.tooltipItems[0].valueAsArray.length = 3);
-    expect(component.tooltipItems[1].valueAsArray.length = 3);
-    expect(component.tooltipItems[2].valueAsArray.length = 3);
-    expect(component.tooltipItems[3].valueAsArray.length = 0);
-    expect(component.tooltipItems[4].valueAsArray.length = 0);
-  });
-
-  it('should call ngOnInit and set valueAsArray for size-related headers with non-empty value', () => {
-    const tooltipItems = [
-      { header: 'Sizes', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] },
-      { header: 'Lead Length', value: '5, 10, 15', valueAsArray: ['5', ' 10', ' 15'] },
-      { header: 'Bend Radius', value: '2, 4, 6', valueAsArray: ['2', ' 4', ' 6'] }
-    ];
-    component.tooltipItems = tooltipItems;
-    fixture.detectChanges();
-    expect(component.tooltipItems[0].valueAsArray).toEqual(['10', ' 20', ' 30']);
-    expect(component.tooltipItems[1].valueAsArray).toEqual(['5', ' 10', ' 15']);
-    expect(component.tooltipItems[2].valueAsArray).toEqual(['2', ' 4', ' 6']);
-  });
-
-  it('should call ngOnInit and not set valueAsArray for size-related headers with empty value', () => {
-    const tooltipItems: TooltipItem[] = [
-      { header: 'Sizes', value: '', valueAsArray: undefined },
-      { header: 'Lead Length', value: '', valueAsArray: undefined },
-      { header: 'Bend Radius', value: '', valueAsArray: undefined },
-    ];
-    component.tooltipItems = tooltipItems;
-    fixture.detectChanges();
-    expect(component.tooltipItems[0].valueAsArray).toBeUndefined();
-    expect(component.tooltipItems[1].valueAsArray).toBeUndefined();
-    expect(component.tooltipItems[2].valueAsArray).toBeUndefined();
-  });
-
-  it('should call ngOnInit and not set valueAsArray for non-size-related headers', () => {
-    const tooltipItems: TooltipItem[] = [
-      { header: 'Description', value: 'Lorem ipsum dolor sit amet', valueAsArray: undefined },
-      { header: 'Service Color', value: '#FF0000', valueAsArray: undefined },
-    ];
-    component.tooltipItems = tooltipItems;
-    fixture.detectChanges();
-    expect(component.tooltipItems[0].valueAsArray).toBeUndefined();
-    expect(component.tooltipItems[1].valueAsArray).toBeUndefined();
+    expect(scrollViewInstanceSpy).toHaveBeenCalledWith(0);
   });
 
   it('should return true when tooltipItem has header "Service Color" and value is not empty', () => {
@@ -165,5 +106,29 @@ describe('SysqueTooltipComponent', () => {
 
     // Assert
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should get html content for Size Range', () => {
+    const tooltipItem: TooltipItem = { header: 'Size Range', value: '10, 20, 30', valueAsArray: ['10', ' 20', ' 30'] };
+
+    const result = component.getHtmlContent(tooltipItem);
+
+    expect(result).toEqual({ templateName: 'size', data: ['10', ' 20', ' 30'] });
+  });
+
+  it('should get html content for Service Color', () => {
+    const tooltipItem: TooltipItem = { header: 'Service Color', value: 'color', valueAsArray: [] };
+
+    const result = component.getHtmlContent(tooltipItem);
+
+    expect(result).toEqual({ templateName: 'color', data: 'color' });
+  });
+
+  it('should get html content for other', () => {
+    const tooltipItem: TooltipItem = { header: 'Shape', value: 'shape', valueAsArray: [] };
+
+    const result = component.getHtmlContent(tooltipItem);
+
+    expect(result).toEqual({ templateName: 'default', data: ['shape'] });
   });
 });
