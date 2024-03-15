@@ -27,7 +27,7 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authentic
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { CompanyWbsBreadcrumbResolver } from './services/company-wbs-breadcrumb.resolver';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
-import { CompanyWbsTagsResolverService } from './services/company-wbs-tags-resolver.service';
+import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';
 
 export const wbsFeatureRoutes: Route[] = [
   {
@@ -66,7 +66,7 @@ export const wbsFeatureRoutes: Route[] = [
       },
     },
     resolve: {
-      CompanyWbsTagsResolverService,
+      CompanyWbsTagsResolver,
       breadcrumbData: CompanyWbsBreadcrumbResolver,
     },
   },

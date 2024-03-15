@@ -1,25 +1,24 @@
-import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { Injectable } from '@angular/core';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
-import { combineLatest, merge, of, switchMap, take, throwError } from 'rxjs';
+import { combineLatest, take, switchMap, of, throwError, merge } from 'rxjs';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({
   providedIn: 'root',
 })
-export class CompanyWbsTagsResolverService {
-  constructor(private wbsFacade: WbsFacade, private actions$: Actions) { }
+export class CompanyWbsTagsResolver {
+  constructor(private wbsFacade: WbsFacade, private actions$: Actions) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot) {
-
-    combineLatest([this.wbsFacade.selectedCategory$, this.wbsFacade.customerForestId$])
+    combineLatest([this.wbsFacade.selectedCategory$])
       .pipe(take(1))
-      .subscribe(([categoryInfo, customerForest]) => {
+      .subscribe(([categoryInfo]) => {
         this.wbsFacade.loadTagsForCategory({
-          forestId: customerForest,
-          treeId: categoryInfo.id, // "09714595-f3c2-463d-b0c5-5748477ad857",
-          deletedTags: false
+          forestId: categoryInfo.forestId,
+          treeId: categoryInfo.id,
+          deletedTags: false,
         });
       });
 
