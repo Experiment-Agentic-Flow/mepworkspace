@@ -70,7 +70,6 @@ export const environment: IEnvironment = {
   lmpURI: 'https://meplicensing.trimble.com',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
-  mcaaWebLemURI: 'https://euservices.trimbleplatform.com/mcaaweblems',
   myTrimbleURI: 'https://my.trimble.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',

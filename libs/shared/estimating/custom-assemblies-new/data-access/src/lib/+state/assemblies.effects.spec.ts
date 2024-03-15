@@ -44,7 +44,6 @@ describe('AssembliesEffects', () => {
   };
 
   const mockCategories : ListCategories = {
-    region: 'dummyRegion',
     rootIdentifier: 'dummyRootIdentifier',
   };
 

@@ -49,7 +49,6 @@ export interface IEnvironment {
   readonly lmpURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
-  readonly mcaaWebLemURI: string;
   readonly myTrimbleURI: string;
   readonly organizerURI: string;
   readonly scalesURI: string;
@@ -132,7 +131,6 @@ export class IEnvironmentTest implements IEnvironment {
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;
-  mcaaWebLemURI = null;
   myTrimbleURI = null;
   organizerURI = null;
   scalesURI = null;

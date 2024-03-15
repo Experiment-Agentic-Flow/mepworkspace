@@ -20,4 +20,6 @@ export interface ISearchResultsPanelComponent {
   enableColumnFilter: boolean;
   enableMultiSelect: boolean;
   showBeginYourSearchImage: boolean;
+  showNothingToSearchForImage: boolean;
+  showSelectedItemHasNoResultsImage: boolean;
 }
