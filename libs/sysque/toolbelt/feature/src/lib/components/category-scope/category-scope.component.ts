@@ -196,7 +196,7 @@ export class CategoryScopeComponent {
     for (let index = 0; index < this.fittings.length; index++) {
       if (this.fittings[index].description === itemDescription) {
         this.fittingsList[i] = this.fittings[index];
-        this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
+        this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i], this.defaultCategory);
       }
     }
   }
@@ -253,7 +253,7 @@ export class CategoryScopeComponent {
   updateItemsList() {
     this.fittingsList = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
     for (let index = 0; index < this.fittingsList.length; index++) {
-      this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[index]);
+      this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[index], this.defaultCategory);
     }
   }
 

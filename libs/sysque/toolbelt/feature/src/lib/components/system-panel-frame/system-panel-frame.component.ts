@@ -110,7 +110,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.fittingsList$ = this.facade.selectFitting();
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item);
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
         this.fittingsList.push(item);
         this.dockedState.fittingList.push(item);
       });

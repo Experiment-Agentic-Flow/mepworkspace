@@ -51,7 +51,7 @@
       <sysque-tooltip
         *ngIf="showTooltip"
         target="#s_{{ item.displayPosition }}-{{ key }}"
-        [tooltipItems]="categoryFacade.getTooltipItemInfo(item)"
+        [tooltipItems]="categoryFacade.getTooltipItemInfo(item, defaultCategory)"
         [fittingName]="item.description"
         [hide]="item.tooltipVisible"
       >
