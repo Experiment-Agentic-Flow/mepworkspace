@@ -47,7 +47,7 @@ export class AssembliesService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([[of(firstAssembliesPage), ...assembliesRequests]]) 
+        return forkJoin([of(firstAssembliesPage), ...assembliesRequests]); 
       }),
 
       // extractItemsFromPages method checks if are duplicates in responses
@@ -85,7 +85,7 @@ export class AssembliesService {
         const itemsRequests = [];
 
         for (let page = 2; page <= firstItemsPage.totalPages; page++) {
-          itemsRequests.push(this.getItems(assemblyId, pageNumber));
+          itemsRequests.push(this.getItems(assemblyId, page));
         }
 
         //combine all requests together, including the first page result
