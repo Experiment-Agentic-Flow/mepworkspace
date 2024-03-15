@@ -23,7 +23,6 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   isSearching$: Observable<boolean>;
   isComponentBusy = false;
   filterCategoryHasBeenSelected = false; // true when one of the left panel list entries gets selected
-  filterCategories: SearchFilterCategory[] = undefined;
 
   private componentSubscriptionActive = new Subject<void>();
   private readonly unsubscribe = new Subject<void>();
@@ -55,22 +54,6 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     this.isSearching$ = this.searchFacade.isSearching$;
   }
 
-  filterCategoriesMatch(fcs1: SearchFilterCategory[], fcs2: SearchFilterCategory[]) {
-    if (!fcs1 || !fcs2) {
-      if (!fcs1 && fcs2)
-        return false;
-
-      if (fcs1 && !fcs2)
-        return false;
-
-      return true;
-    }
-
-    const text1 = fcs1.map(fc => fc.id).join('\t');
-    const text2 = fcs2.map(fc => fc.id).join('\t');
-
-    return text1 === text2;
-  }
 
   bindComponentInputs = (component: ISearchResultsPanelComponent) => {
     combineLatest([
@@ -130,14 +113,10 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     if (component.config?.enableNothingToSearchForImage) {
       combineLatest([this.searchFilterFacade.filterCategories$, this.searchFilterFacade.isLoadingfilters$]).pipe(takeUntil(this.componentSubscriptionActive)).subscribe(([filterCategories, isLoading]) => {
         if (filterCategories) {
-          const changed = ! this.filterCategoriesMatch(this.filterCategories, filterCategories);
-          this.filterCategories = filterCategories;
-          if (changed) {
-            this.filterCategoryHasBeenSelected = false;
-            component.showSelectedItemHasNoResultsImage = false;    
-            component.showNothingToSearchForImage = filterCategories.length === 0 && ! isLoading;
-            component.showBeginYourSearchImage = ! component.showNothingToSearchForImage;
-          }
+          this.filterCategoryHasBeenSelected = false;
+          component.showSelectedItemHasNoResultsImage = false;    
+          component.showNothingToSearchForImage = filterCategories.length === 0 && ! isLoading;
+          component.showBeginYourSearchImage = ! component.showNothingToSearchForImage;
         }
       });
     }
