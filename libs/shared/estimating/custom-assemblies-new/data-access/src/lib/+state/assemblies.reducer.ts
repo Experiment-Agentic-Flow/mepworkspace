@@ -404,7 +404,7 @@ const assembliesReducer = createReducer(
   ),
   on(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure, (state, action) => {
     let currentAssemblyItems = [...state.assemblyItems];
-    if (action.itemsResponse.createdItems) {
+    if (action.itemsResponse.createdItems) { //TODO - do we need this if
       action.itemsResponse.createdItems.forEach((responseItem) => {
         currentAssemblyItems[responseItem.index] = {
           ...currentAssemblyItems[responseItem.index],
@@ -435,7 +435,7 @@ const assembliesReducer = createReducer(
     currentAssemblies = [action.assembly, ...currentAssemblies];
 
     let currentAssemblyItems = [...state.assemblyItems];
-    if (action.itemsResponse.createdItems) {
+    if (action.itemsResponse.createdItems) { //TODO - do we need this if ?
       action.itemsResponse.createdItems.forEach((responseItem) => {
         currentAssemblyItems[responseItem.index] = {
           ...currentAssemblyItems[responseItem.index],

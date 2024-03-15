@@ -776,6 +776,113 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+  describe('saveAssemblyEditAssemblySucces', () => {
+    it('should set assembly and flags to false', () => {
+      initialState.isSpinnerVisible = true;
+      initialState.isSavingAssembly = true;
+      const assemblies = [
+        { id: '11', description: 'Dimmer Assembly' },
+        { id: '2345', description: 'Pipe Assembly' },
+      ] as Assembly[];
+
+      initialState.assemblies = assemblies;
+      const state = Object.freeze({ ...initialState });
+
+      const assembly = {
+        id: '11',
+        description: 'New Assembly Description',
+      } as Assembly;
+
+      const action = AssembliesActions.saveAssemblyEditAssemblySucces({ assembly });
+      const newState = reducer(state, action);
+
+      const expectedAssemblies = [
+        { id: '11', description: 'New Assembly Description' },
+        { id: '2345', description: 'Pipe Assembly' },
+      ];
+
+      expect(newState).toEqual({
+        ...state,
+        selectedAssembly: assembly,
+        assemblies: expectedAssemblies,
+        isSpinnerVisible: false,
+        isSavingAssembly: false,
+      });
+    });
+  });
+
+  describe('saveAssemblyEditAssemblySuccessItemsFailure', () => {
+    it('should set assembly and flags to false', () => {
+      initialState.isSpinnerVisible = true;
+      initialState.isSavingAssembly = true;
+      const assemblies = [
+        { id: '11', description: 'Dimmer Assembly' },
+        { id: '2345', description: 'Pipe Assembly' },
+      ] as Assembly[];
+
+      initialState.assemblies = assemblies;
+      const state = Object.freeze({ ...initialState });
+
+      const assembly = {
+        id: '11',
+        description: 'New Assembly Description',
+      } as Assembly;
+
+      const action = AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({ assembly });
+      const newState = reducer(state, action);
+
+      const expectedAssemblies = [
+        { id: '11', description: 'New Assembly Description' },
+        { id: '2345', description: 'Pipe Assembly' },
+      ];
+
+      expect(newState).toEqual({
+        ...state,
+        selectedAssembly: assembly,
+        assemblies: expectedAssemblies,
+        isSpinnerVisible: false,
+        isSavingAssembly: false,
+      });
+    });
+  });
+
+  describe('saveAssemblyItemsSuccessEditAssemblyFailure', () => {
+    it('should set the correct ids for assembly items', () => {
+      initialState.isSpinnerVisible = true;
+      initialState.isSavingAssembly = true;
+      const assemblyItems = [
+        { itemDescription: 'Pipe 1' },
+        { itemDescription: 'Pipe 2' },
+      ] as AssemblyItemUi[];
+
+      initialState.assemblyItems = assemblyItems;
+      const state = Object.freeze({ ...initialState });
+
+      const itemsResponse = {
+        createdItems: [
+          { index: 0, itemId: '11' },
+          { index: 1, itemId: '2345' }
+        ]
+      } as ItemsResponse;
+
+      const action = AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure({ itemsResponse });
+      const newState = reducer(state, action);
+
+      const expectedAssemblyItems = [
+        { id: '11', itemDescription: 'Pipe 1' },
+        { id: '2345', itemDescription: 'Pipe 2' },
+      ];
+
+      expect(newState).toEqual({
+        ...state,
+        assemblyItems: expectedAssemblyItems,
+        trackingAssemblyItems: expectedAssemblyItems, 
+        isSpinnerVisible: false,
+        isSavingAssembly: false,
+      });
+    });
+  });
+
   describe('moveAssembly', () => {
     it('should set isSpinnerVisible to true', () => {
       initialState.isSpinnerVisible = false;

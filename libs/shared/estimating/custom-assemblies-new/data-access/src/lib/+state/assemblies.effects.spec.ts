@@ -1263,6 +1263,33 @@ describe('AssembliesEffects', () => {
       });
     });
 
+    it('should dispatch saveAssemblyEditAssembly when there are no item changes', () => {
+      const subject = TestBed.inject(AssembliesEffects);
+      const replaceAssemblyRequest: ReplaceAssemblyRequest = {
+        description: 'New Assembly',
+        listId: selectedList.id,
+      };
+
+      const assemblyItemsUi: AssemblyItemUi[] = [];
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.saveAssembly({
+          name: 'New Assembly',
+          assemblyItems: assemblyItemsUi,
+        }),
+      });
+
+      const expectedAction = AssembliesActions.saveAssemblyEditAssembly({
+        replaceAssemblyRequest
+      });
+
+      expect(subject.saveAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.saveAssembly$).toBeObservable(
+          hot('-a', { a: expectedAction })
+        );
+      });
+    });
+
     it('should dispatch saveAssemblySuccess action when both requests succeed and assembly is new', () => {
       assembliesFacade.selectedAssembly$ = of(undefined);
 
