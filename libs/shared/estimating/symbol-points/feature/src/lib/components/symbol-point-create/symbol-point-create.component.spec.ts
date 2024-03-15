@@ -22,8 +22,6 @@ class UniqueItemNameStubDirective {
 }
 
 describe('SymbolPointCreateComponent', () => {
-  let component: SymbolPointCreateComponent;
-  let fixture: ComponentFixture<SymbolPointCreateComponent>;
   let symbolPointsFacade: SymbolPointsFacade;
   let imageService: ImageService;
   let imageToSvgConverter: ImageToSvgConverter;
@@ -56,9 +54,10 @@ describe('SymbolPointCreateComponent', () => {
         { provide: ImageToSvgConverter, useValue: imageToSvgConverter },
       ],
     });
-
-    symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
   });
+
+  let component: SymbolPointCreateComponent;
+  let fixture: ComponentFixture<SymbolPointCreateComponent>;
 
   function createComponent() {
     fixture = TestBed.createComponent(SymbolPointCreateComponent);
@@ -110,13 +109,15 @@ describe('SymbolPointCreateComponent', () => {
     it('should call set on activeContext with type none when cancel is called', () => {
       createComponent();
 
-      jest.spyOn(symbolPointsFacade.activeContext, 'set');
       jest.spyOn(component.symbolPointCreateForm, 'reset');
 
       component.cancel();
 
-      expect(symbolPointsFacade.activeContext.set).toHaveBeenCalledWith({ type: SymbolPointContextType.none });
+      expect(symbolPointsFacade.activeContext().type).toBe(SymbolPointContextType.none);
+      fixture.detectChanges();
+      expect(component.submitted).toBeFalsy();
       expect(component.symbolPointCreateForm.reset).toHaveBeenCalled();
+      expect(component.svgSymbolContent).toBeUndefined();
     });
   });
 
@@ -133,7 +134,12 @@ describe('SymbolPointCreateComponent', () => {
       component.onCreateSymbolPoint();
 
       expect(symbolPointsFacade.createCompanySymbolPoint).toHaveBeenCalledWith('test-symbol', 'test-svg');
+
+      expect(symbolPointsFacade.activeContext().type).toBe(SymbolPointContextType.none);
+      fixture.detectChanges();
+      expect(component.submitted).toBeFalsy();
       expect(component.symbolPointCreateForm.reset).toHaveBeenCalled();
+      expect(component.svgSymbolContent).toBeUndefined();
     });
 
     it('should not call createCompanySymbolPoint on symbolPointsFacade when the form is invalid', () => {
