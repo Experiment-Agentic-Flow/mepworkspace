@@ -55,26 +55,15 @@ export class NetworkSummaryComponent implements OnInit {
   }
 
   delete(component: ViewComponent): void{
-    if (component.Id != null){
+    if (component.Id !== null){
       this.store.dispatch(deleteComponent({projectId: this.projectId!, componentId: component.Id}));
     }
-  }
-
-  seeCalcs(component: ViewComponent): void{
-    const compCalcs = this.network?.NetworkCalculation?.ComponentCalculations;
-
-     if (component.Id != null && compCalcs !== undefined && compCalcs[component.Id] !== undefined){
-       alert(JSON.stringify(compCalcs[component.Id]));
-     }
-     else{
-      alert("no calcs available");
-     }
   }
 
   calcsText(component: ViewComponent): string{
     const compCalcs = this.network?.NetworkCalculation?.ComponentCalculations;
 
-     if (component.Id != null && compCalcs !== undefined && compCalcs[component.Id] !== undefined){
+     if (component.Id !== null && component.Id !== undefined && compCalcs !== undefined && compCalcs[component.Id] !== undefined){
        return JSON.stringify(compCalcs[component.Id], null, 4);
      }
      else{
