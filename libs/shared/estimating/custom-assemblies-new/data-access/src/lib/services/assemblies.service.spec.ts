@@ -40,13 +40,13 @@ describe('AssembliesService', () => {
     ].forEach((scenario) => {
       it(`get All Assemblies - ${scenario.testDescription}`, async () => {
         const dummyListId = 'dummyListId';
-        const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
-        config.assemblyURI = 'http://assembly.service';
-
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
         const service: AssembliesService = TestBed.inject(AssembliesService);
         let emission = undefined;
-        
+
+        const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+        config.assemblyURI = 'http://assembly.service';
+
         service.getAllAssemblies(dummyListId).subscribe((e) => emission = e);
 
         for (let i = 0; i < scenario.pageResponses.length; i++) {
@@ -81,7 +81,7 @@ describe('AssembliesService', () => {
     });
   });
 
-  describe('`saveAss`emblyItems', () => {
+  describe('saveAssemblyItems', () => {
     it('should call save items', () => {
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
       config.assemblyURI = 'http://customassemblies.service';
@@ -174,11 +174,12 @@ describe('AssembliesService', () => {
     ].forEach((scenario) => {
       it(`get All Items - ${scenario.testDescription}`, async () => {
         const dummyAssemblyId = 'dummyAssemblyId';
-        const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
-        config.assemblyURI = 'http://assembly.service';
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
         const service: AssembliesService = TestBed.inject(AssembliesService);
         let emission = undefined;
+
+        const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+        config.assemblyURI = 'http://assembly.service';
 
         service.getAllItems(dummyAssemblyId).subscribe((e) => emission = e);
 
