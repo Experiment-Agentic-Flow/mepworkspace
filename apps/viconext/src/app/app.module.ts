@@ -92,7 +92,6 @@ import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { annotationsConfig } from './module-configs/annotations.config';
-import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { layersConfig } from './module-configs/layers.config';
 import { loggerConfig } from './module-configs/logger.config';
@@ -181,7 +180,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     SharedLegacyUiModule,
     SharedAutocountDataAccessModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
-    SharedPlatformApplicationSettingsGroupDataAccessModule.forRoot(applicationSettingsGroupConfig),
+    SharedPlatformApplicationSettingsGroupDataAccessModule,
     LivecountMepGridViewsDataAccessModule,
     LivecountMepGridViewsFeatureModule,
   ],

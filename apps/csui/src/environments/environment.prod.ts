@@ -6,7 +6,6 @@ export const environment: IEnvironment = {
   ampURI: 'https://ecom-prd.trimblepaas.com/account ',
   applicationHome: 'home',
   applicationId: 'csui',
-  applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   aptrinsicKey: '',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',

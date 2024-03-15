@@ -141,7 +141,6 @@ import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { annotationsConfig } from './module-configs/annotations.config';
-import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { connectViewerConfig } from './module-configs/connect-viewer.config';
@@ -274,7 +273,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
     QuantityTakeoffFeatureModule,
     ConnectViewerFeatureModule.forRoot(connectViewerConfig),
-    SharedPlatformApplicationSettingsGroupDataAccessModule.forRoot(applicationSettingsGroupConfig),
+    SharedPlatformApplicationSettingsGroupDataAccessModule,
     LivecountMepGridViewsDataAccessModule,
     LivecountMepGridViewsFeatureModule,
   ],

@@ -5,7 +5,6 @@ import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-licens
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
   readonly applicationId: string;
-  readonly applicationSettingsURI: string;
   readonly applicationHome: string;
   readonly aptrinsicKey: string;
   readonly assetURI: string;
@@ -40,7 +39,6 @@ export interface IEnvironment {
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
   applicationId = null;
-  applicationSettingsURI = null;
   applicationHome = null;
   aptrinsicKey = null;
   assetURI = null;
