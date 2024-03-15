@@ -45,3 +45,12 @@ export const parallelCables = createSelector(getCableState, (state: CableState) 
 
 export const isApplyEnabled = createSelector(getCableState, (state: CableState) => state.isApplyEnabled);
 export const isApplying = createSelector(getCableState, (state: CableState) => state.isApplying);
+
+export const groupedNoInGroup = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.noInGroup);
+export const groupedNoInGroupOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.noInGroup);
+export const groupedIsSimultaneousLoad = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.isSimultaneousOverload);
+export const groupedIsSimultaneousLoadOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.isSimultaneousOverload);
+export const groupingArrangement = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.groupingArrangement);
+export const groupingArrangementOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.groupingArrangement);
+export const groupedNoOfSupports = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.noOfSupports);
+export const groupedNoOfSupportsOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.noOfSupports);

@@ -23,7 +23,7 @@
                 </div>
             </div>
             <modus-checkbox class="grouping-checkbox" label="Spaced more than two cable diameter (grouping not applied)" #isSpacedMoreThanTwo
-                checked="parallelCables.setting.isSpacedMoreThanTwo"
+                checked="parallelCables.setting.isSpacedMoreThanTwo" *ngIf="parallelCables.opts.isSpacedMoreThanTwo.available"
                 (checkboxClick)="onUpdateIsSpacedMoreThanTwo(isSpacedMoreThanTwo.checked)"></modus-checkbox>
         </div>
     </ng-container>

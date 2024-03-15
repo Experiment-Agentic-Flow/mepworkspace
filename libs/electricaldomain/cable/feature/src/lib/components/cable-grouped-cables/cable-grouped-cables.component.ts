@@ -1,0 +1,67 @@
+import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Observable } from 'rxjs';
+import { CableFacade, GroupedCablesSettings, GroupedCablesSettingsOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { BooleanOptions, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+
+@Component({
+  selector: 'mep-cable-grouped-cables',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './cable-grouped-cables.component.html',
+  styleUrls: ['./cable-grouped-cables.component.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+})
+export class CableGroupedCablesComponent {
+  // groupedCables$: Observable<GroupedCablesSettings | undefined>;
+  // groupedCablesOptions$: Observable<GroupedCablesSettingsOptions | undefined>;
+  groupedNoInGroup$: Observable<number | undefined>;
+  groupedNoInGroupOpts$: Observable<NumberOptions | undefined>;
+  groupedIsSimulataneousOverload$: Observable<boolean | undefined>;
+  groupedIsSimulataneousOverloadOpts$: Observable<BooleanOptions | undefined>;
+  isGrpdCablesValid: boolean;
+
+  constructor(private cableFacade: CableFacade) {
+    this.groupedNoInGroup$ = cableFacade.groupedNoInGroup$;
+    this.groupedNoInGroupOpts$ = cableFacade.groupedNoInGroupOpts$;
+    this.groupedIsSimulataneousOverload$ = cableFacade.groupedIsLiableToSimLoad$;
+    this.groupedIsSimulataneousOverloadOpts$ = cableFacade.groupedIsLiableToSimLoadOpts$;
+    this.isGrpdCablesValid = true;
+
+  }
+
+  onRemoveGrpdCable(noInGroup: number, opts: NumberOptions): void {
+    var noInGroupInt = parseInt(noInGroup.toString());
+    if (this.checkNoInGroupValid(noInGroupInt - 1, opts)) {
+      this.cableFacade.updateNoInGroup(noInGroupInt - 1);
+    }
+    this.isGrpdCablesValid = true; //Set the IsValid property to true to prevent error when the limit is exceeded.
+  }
+
+  onAddGrpdCable(noInGroup: number, opts: NumberOptions): void {
+    var noInGroupInt = parseInt(noInGroup.toString());
+    if (this.checkNoInGroupValid(noInGroupInt + 1, opts)) {
+      this.cableFacade.updateNoInGroup(noInGroupInt + 1);
+    }
+    this.isGrpdCablesValid = true; //Set the IsValid property to true to prevent error when the limit is exceeded.
+  }
+
+  checkNoInGroupValid(noInGroup: number, opts: NumberOptions): boolean {
+    this.isGrpdCablesValid = isNumberValid(noInGroup, opts);
+    return this.isGrpdCablesValid;
+  }
+
+  onUpdateGrpdCable(noInGroup: number, opts: NumberOptions): void {
+    var noInGroupInt = parseInt(noInGroup.toString());
+    console.log("Updated integer value: ", noInGroupInt);
+    if (this.checkNoInGroupValid(noInGroupInt + 1, opts)) {
+      this.cableFacade.updateNoInGroup(noInGroupInt + 1);
+    }
+  }
+
+  onUpdateIsSimultaneousOverload(isChecked: boolean): void {
+    this.cableFacade.updateIsSimLoad(isChecked);
+  }
+}
