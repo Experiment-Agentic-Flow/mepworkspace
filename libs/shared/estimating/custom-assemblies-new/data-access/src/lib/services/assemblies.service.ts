@@ -4,7 +4,6 @@ import { Inject, Injectable } from '@angular/core';
 import { map, mergeMap } from 'rxjs/operators';
 import { Observable, forkJoin, of } from 'rxjs';
 import {
-  Assembly,
   AssemblyItemUi,
   AssemblyResponse,
   CreateAssemblyRequest,
@@ -70,7 +69,7 @@ export class AssembliesService {
 
   getAllItems(assemblyId: string): Observable<AssemblyItemUi[]> {
     const pageNumber = 1;
-    // call getassemblies for first page to get the total pages number
+    // call getItems for first page to get the total pages number
     return this.getItems(assemblyId, pageNumber).pipe(
       mergeMap((firstItemsPage) => {
 
@@ -83,14 +82,14 @@ export class AssembliesService {
           return of([firstItemsPage]);
         }
 
-        const assembliesRequests = [];
+        const itemsRequests = [];
 
         for (let page = 2; page <= firstItemsPage.totalPages; page++) {
-          assembliesRequests.push(this.getAssemblies(assemblyId, page));
+          itemsRequests.push(this.getItems(assemblyId, pageNumber));
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstItemsPage), ...assembliesRequests]) //TODO - deprecated
+        return forkJoin([of(firstItemsPage), ...itemsRequests]) //TODO - deprecated
       }),
 
       // extractItemsFromPages method checks if are duplicates in responses
