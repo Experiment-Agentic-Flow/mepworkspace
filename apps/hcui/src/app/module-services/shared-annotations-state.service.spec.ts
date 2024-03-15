@@ -273,7 +273,7 @@ describe('SharedAnnotationStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_DEV_RecommendedProducts: value } });
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_DEV_ShowSourceName: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.featureShowSourceName$).toBeObservable(hot('a', { a: value }));
       })
