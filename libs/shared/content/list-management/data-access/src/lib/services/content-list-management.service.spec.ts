@@ -110,7 +110,7 @@ describe('ContentListManagementService', () => {
       const subject = TestBed.inject(ContentListManagementService);
 
       const emits = [];
-      subject.checkListExists('-', []).subscribe(exists => emits.push(exists));
+      subject.checkListExists('-', []).subscribe((exists) => emits.push(exists));
 
       const testRequest = httpTestingController.expectOne((req) => req.method === 'GET');
       testRequest.flush(true);
@@ -259,6 +259,30 @@ describe('ContentListManagementService', () => {
 
       expect(testRequest.request.method).toEqual('PATCH');
       expect(testRequest.request.body).toEqual([{ op: 'replace', path: '/description', value: 'newDescription' }]);
+    });
+  });
+
+  describe('getItem', () => {
+    it('should call the specified URI with selected itemId', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+
+      const item = {
+        description: 'item-description',
+        sourceIdentifier: 'item-id',
+        itemProps: { prop: 'item-prop' },
+        source: 'source',
+        sourceName: 'source-name',
+      };
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.getItem('itemId').subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/items/itemId`);
+      testRequest.flush(item);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(emits[0]).toEqual(item);
     });
   });
 });

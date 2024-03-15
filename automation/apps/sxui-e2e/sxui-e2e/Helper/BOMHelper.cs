@@ -112,6 +112,14 @@ namespace sxui_e2e.Helper
       DeleteBomFromBomList();
     }
 
+    public void DeleteBOMFromProjectDeleteAllBomItems()
+    {
+      _projectDetailPage.ClickBomName();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _bomDetailPage.ClickCheckbox(0);
+      DeleteBomByDeleteAllBomItems();
+    }
+
     public void DeleteFirstItemFromBOM()
     {
       // de-selects the first checkbox(Select All), which is already selected from previous steps

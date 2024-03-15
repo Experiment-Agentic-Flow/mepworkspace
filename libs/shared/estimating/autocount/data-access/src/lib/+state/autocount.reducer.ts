@@ -61,7 +61,7 @@ export interface AutocountPartialState {
 export const initialState: AutocountState = {
   activeContext: { type: AutocountContextType.None },
   activeDrawingUrl: null,
-  activeDrawingSearches: null,
+  activeDrawingSearches: [],
   deletedSearchIds: [],
   deletedSubSearchIds: [],
 
@@ -481,10 +481,6 @@ export function autocountReducer(state: AutocountState | undefined, action: Acti
 }
 
 export function findSearch(primarySearches: SearchResult[], id: string) {
-  if (!primarySearches) {
-    return {};
-  }
-
   const searchIndex = primarySearches.findIndex((search) => search.searchId === id);
   if (searchIndex >= 0) {
     return { search: primarySearches[searchIndex], searchIndex };
