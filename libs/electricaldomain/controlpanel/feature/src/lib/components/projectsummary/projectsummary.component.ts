@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ProjectFacade, Project, initializeProject, deleteComponent, ViewComponent, addComponent, requestCalculate, initializeProjectCalculation, ComponentCalculationDictionary, IComponentCalculationDictionary, Connection, INetworkCalculationDictionary, NetworkCalculationDictionary, NetworkCalculation } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject, Subscription } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 @Component({
@@ -9,7 +9,7 @@ import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/com
   templateUrl: './projectsummary.component.html',
   styleUrls: ['./projectsummary.component.scss'],
 })
-export class ProjectSummaryComponent implements OnInit {
+export class ProjectSummaryComponent implements OnInit, OnDestroy {
   constructor(private projectFacade: ProjectFacade,private readonly store: Store<Project>,
     private route: ActivatedRoute, private readonly router: Router) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
@@ -22,6 +22,10 @@ export class ProjectSummaryComponent implements OnInit {
     this.networkCalculations$ = new BehaviorSubject(new NetworkCalculationDictionary());
     this.networks$ = of([]);
   }
+  ngOnDestroy(): void {
+    this.fetchedProjectSubscription?.unsubscribe();
+    this.fetchedNetworkCalculationSubscription?.unsubscribe();
+  }
 
   public projectId: string;
   isLoaded$: Observable<boolean>;
@@ -32,6 +36,8 @@ export class ProjectSummaryComponent implements OnInit {
   projectName$: Observable<string>;
   projectRegulation$: Observable<string>;
   networks$: Observable<NetworkSummary[]>;
+  fetchedProjectSubscription: Subscription | undefined;
+  fetchedNetworkCalculationSubscription: Subscription | undefined;
 
   ngOnInit(): void {
     this.route.params.subscribe(routeParams => {
@@ -45,14 +51,14 @@ export class ProjectSummaryComponent implements OnInit {
   initializeProject(prjId: string): void {
     this.store.dispatch(initializeProject({projectId: prjId}));
     this.store.dispatch(initializeProjectCalculation({projectId: prjId}));
-    this.projectFacade.fetchedProject$.pipe().subscribe((project => {
+    this.fetchedProjectSubscription = this.projectFacade.fetchedProject$.pipe().subscribe((project => {
       if(project !== null && project !== undefined){
         this.projectName$ = of(project.Name ?? '');
         this.projectRegulation$ = of(Regulation[project.Regulation!]);
         
         const components : ViewComponent[] = [];
         var connections: Connection[] = [];
-        if (project != undefined){
+        if (project !== undefined){
           Object.entries(project.Components).forEach(([key, value]) => components.push(value as ViewComponent));
           connections = project.Connections ?? [];
         }
@@ -61,7 +67,7 @@ export class ProjectSummaryComponent implements OnInit {
         this.initializeNetworks();
       }
     }));
-    this.projectFacade.fetchedNetworkCalculations$.pipe().subscribe((calcs => {
+    this.fetchedNetworkCalculationSubscription = this.projectFacade.fetchedNetworkCalculations$.pipe().subscribe((calcs => {
       if (calcs !== null && calcs !== undefined){
         this.networkCalculations$.next(calcs);
         this.initializeNetworks();
@@ -138,22 +144,22 @@ export class NetworkSummary{
       let network1 = NetworkSummary.findContainingNetwork(result, component1.Id!);
       let network2 = NetworkSummary.findContainingNetwork(result, component2.Id!);
       
-      if (network1 == undefined && network2 == undefined){
+      if (network1 === undefined && network2 === undefined){
         let network = new NetworkSummary();
         network.addComponent(component1);
         network.addComponent(component2);
         network.addConnection(connection);
         result.push(network);
       }
-      else if (network1 != undefined && network2 == undefined){
+      else if (network1 !== undefined && network2 === undefined){
         network1.addComponent(component2);
         network1.addConnection(connection);
       }
-      else if (network1 == undefined && network2 != undefined){
+      else if (network1 === undefined && network2 !== undefined){
         network2.addComponent(component1);
         network2.addConnection(connection);
       }
-      else if (network1 != undefined && network2 != undefined){
+      else if (network1 !== undefined && network2 !== undefined){
         network1.appendNetwork(network2);
         network1.addConnection(connection);
         let i = result.indexOf(network2);
@@ -164,7 +170,7 @@ export class NetworkSummary{
     });
 
     components.forEach(component => {
-      if (NetworkSummary.findContainingNetwork(result, component.Id!) == undefined){
+      if (NetworkSummary.findContainingNetwork(result, component.Id!) === undefined){
         let network = new NetworkSummary();
         network.addComponent(component);
         result.push(network);
