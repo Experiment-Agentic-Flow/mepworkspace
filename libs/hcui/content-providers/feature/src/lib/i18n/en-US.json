@@ -62,12 +62,12 @@
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
     "source": "Source",
-    "unlinkedAnnotations": "Unlinked Annotations",
     "beginYourSearchTextTitle": "Select an Annotation",
     "beginYourSearchTextMessage": "Select an annotation to show the items recommended for the selected annotation",
     "nothingToSearchForTextTitle": "No Recommended Items Found",
     "nothingToSearchForTextMessage": "To show recommended items here, make sure to upload a drawing and review the results in the Auto Count first.",
     "selectedItemHasNoResultsTextTitle": "No Recommended Items Found",
-    "selectedItemHasNoResultsTextMessage": "Manually link the annotation to an item in your Audit Trail to get recommended items for next time."
+    "selectedItemHasNoResultsTextMessage": "Manually link the annotation to an item in your Audit Trail to get recommended items for next time.",
+    "unlinkedAnnotations": "Unlinked Annotations"
   }
 }
