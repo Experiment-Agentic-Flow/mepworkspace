@@ -81,7 +81,7 @@ describe('AssembliesService', () => {
     });
   });
 
-  describe('saveAssemblyItems', () => {
+  describe('`saveAss`emblyItems', () => {
     it('should call save items', () => {
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
       config.assemblyURI = 'http://customassemblies.service';
