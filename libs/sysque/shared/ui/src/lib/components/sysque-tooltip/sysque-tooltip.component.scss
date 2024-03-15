@@ -7,7 +7,6 @@
 
 ::ng-deep .dx-tooltip-wrapper .dx-overlay-content {
     text-align: left !important;
-    /*border: 1px solid $col_valid_blue;*/
 }
 
 .tooltipLayout {
@@ -67,13 +66,11 @@
     color: var(--light-fill-color-text-secondary, rgba(0, 0, 0, 0.61));
     text-overflow: ellipsis;
 
-    /* Caption */
     font-family: $primary-font;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
     line-height: 20px;
-    /* 133.333% */
 }
 
 .fitItem {
@@ -82,14 +79,15 @@
     font-feature-settings: 'init' on, 'fina' on;
     text-wrap: wrap;
     inline-size: 260px;
+    flex-grow: 1;
+    min-height: 18px;
+    padding-bottom: 10px;
 
-    /* Body Strong */
     font-family: $primary-font;
     font-size: 14px;
     font-style: normal;
     font-weight: 600;
     line-height: 20px;
-    /* 142.857% */
 }
 
 .darkGraySpace{
@@ -99,4 +97,8 @@
 
 .preSpace{
     white-space: pre;
+}
+
+.firstLine{
+    margin-left: 3.5px;
 }

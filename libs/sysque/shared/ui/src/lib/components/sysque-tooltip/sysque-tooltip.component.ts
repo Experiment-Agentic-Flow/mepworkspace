@@ -31,9 +31,9 @@ export class SysqueTooltipComponent {
   }
 
   getHtmlContent(tooltipItem: TooltipItem): any {
-    const isSizesHeader = tooltipItem.header === 'Size Range';
+    const isSizesHeader = tooltipItem.header === 'Sizes';
     const isLeadLengthHeader = tooltipItem.header === 'Lead Length';
-    const isBendRadiusHeader = tooltipItem.header === 'Bend Radius';
+    const isBendRadiusHeader = tooltipItem.header === 'Bend Radii';
     const hasNonEmptyValue = tooltipItem.value !== null && tooltipItem.value !== '';
     const isSizeRelatedHeader = isSizesHeader || isLeadLengthHeader || isBendRadiusHeader;
     if (isSizeRelatedHeader && hasNonEmptyValue) {
