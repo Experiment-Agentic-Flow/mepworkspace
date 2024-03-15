@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
-import { CableConfig, CableEuroClassification, CableLength, InstallationMethod, ReducedNeutral } from './cable.models';
+import { CableConfig, CableEuroClassification, CableLength, GroupingArrangement, InstallationMethod, ReducedNeutral } from './cable.models';
 import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -63,6 +63,18 @@ export class CableFacade {
   thermalInsulation$ = this.store.pipe(select(CableSelectors.thermalInsulation));
 
   parallelCables$ = this.store.pipe(select(CableSelectors.parallelCables));
+
+  groupedNoInGroup$ = this.store.pipe(select(CableSelectors.groupedNoInGroup));
+  groupedNoInGroupOpts$ = this.store.pipe(select(CableSelectors.groupedNoInGroupOpts));
+
+  groupedIsLiableToSimLoad$ = this.store.pipe(select(CableSelectors.groupedIsSimultaneousLoad));
+  groupedIsLiableToSimLoadOpts$ = this.store.pipe(select(CableSelectors.groupedIsSimultaneousLoadOpts));
+
+  groupingArrangement$ = this.store.pipe(select(CableSelectors.groupingArrangement));
+  groupingArrangementOpts$ = this.store.pipe(select(CableSelectors.groupingArrangementOpts));
+
+  groupedNoOfSupports$ = this.store.pipe(select(CableSelectors.groupedNoOfSupports));
+  groupedNoOfSupportsOpts$ = this.store.pipe(select(CableSelectors.groupedNoOfSupportsOpts));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
@@ -166,5 +178,13 @@ export class CableFacade {
   updateParallelCable(noInParallel: number ){ this.store.dispatch(CableActions.setNoInParallel({noInParallel})) }
 
   updateSpacedMoreThanTwo(isSpacedMoreThanTwo: boolean): void { this.store.dispatch(CableActions.setIsSpacedMoreThanTwo({ isSpacedMoreThanTwo })) }
+
+  updateNoInGroup(noInGroup: number) : void { this.store.dispatch(CableActions.setNoGroupedCircuits({noGroupedCircuits: noInGroup}))};
+
+  updateIsSimLoad(isSimLoad: boolean) : void { this.store.dispatch(CableActions.setLiableToSimOverload({isLiableToSimOverload: isSimLoad}))};
+
+  updateGrpArrangement(grpArrangement: GroupingArrangement) : void { this.store.dispatch(CableActions.setGroupingArrangement({groupingArrangement: grpArrangement}))};
+
+  updateNoOfSupports(noOfSupports: number) : void { this.store.dispatch(CableActions.setNoOfSupports({noOfSupports}))};
 
 }
