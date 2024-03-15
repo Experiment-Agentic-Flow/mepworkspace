@@ -6,6 +6,7 @@ import { PRICING_MANAGER_HOST_OVERRIDE_URI, PRICING_MANAGER_SIGNALR_HOST_OVERRID
 import { DISTRIBUTOR_INTEGRATION_BASE_URI } from '@hcworkspace/sxui/procurement-projects/tokens';
 import { CONTRACTOR_BASE_URI, DISTRIBUTOR_FILE_BASE_URI } from '@hcworkspace/sxui/manage-contractors/tokens';
 import { PROCUREMENT_ORDER_BASE_URI } from '@hcworkspace/sxui/orders/tokens';
+import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/application-settings/tokens';
 
 @NgModule({
   providers: [
@@ -21,7 +22,8 @@ import { PROCUREMENT_ORDER_BASE_URI } from '@hcworkspace/sxui/orders/tokens';
     //{ provide: CONTRACTOR_BASE_URI, useValue: 'http://localhost:19035' },
     //{ provide: CONTRACTOR_INTEGRATION_BASE_URI, useValue: 'https://localhost:5001'},
     //{ provide: PROCUREMENT_ORDER_BASE_URI, useValue: 'http://localhost:52104' },
-    //{ provide: DISTRIBUTOR_FILE_BASE_URI, useValue: 'https://localhost:2592' }
+    //{ provide: DISTRIBUTOR_FILE_BASE_URI, useValue: 'https://localhost:2592' },
+    //{ provide: APPLICATION_SETTINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:50009/applicationsettings' },
   ],
 })
 export class AppEndpointModule {}

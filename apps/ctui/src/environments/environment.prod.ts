@@ -8,7 +8,6 @@ import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regio
 export const environment: IEnvironment = {
   applicationHome: 'assemblies',
   applicationId: 'craft-table',
-  applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   aptrinsicKey: 'AP-DWFABTWVGCBM-2',
   assetURI: 'https://services.trimbleplatform.com/asset',
   assemblyURI: 'https://services.trimbleplatform.com/assemblyservices',
