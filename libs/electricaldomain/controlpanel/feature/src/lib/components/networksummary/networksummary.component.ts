@@ -56,7 +56,7 @@ export class NetworkSummaryComponent implements OnInit {
 
   delete(component: ViewComponent): void{
     if (component.Id !== null){
-      this.store.dispatch(deleteComponent({projectId: this.projectId!, componentId: component.Id}));
+      this.store.dispatch(deleteComponent({projectId: this.projectId!, componentId: component.Id!}));
     }
   }
 
