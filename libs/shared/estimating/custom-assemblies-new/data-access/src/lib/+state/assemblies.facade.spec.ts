@@ -40,7 +40,6 @@ describe('AssembliesFacade', () => {
   };
 
   const mockCategories: ListCategories = {
-    region: 'dummyRegion',
     rootIdentifier: 'dummyRootIdentifier',
   };
 
@@ -471,11 +470,16 @@ describe('AssembliesFacade', () => {
 
   it('duplicateAssembly should dispatch duplicateAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
-    const expectedId = '123456';
 
-    subject.duplicateAssembly(expectedId);
+    const createAssemblyRequest = {
+      description: 'description',
+      listId: 'listId',
+      assemblyId: 'assemblyId',
+    };
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.duplicateAssembly({ assemblyId: '123456' }));
+    subject.duplicateAssembly(createAssemblyRequest);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.duplicateAssembly({ createAssemblyRequest }));
   });
 
   describe('saveSplitterConfiguration', () => {

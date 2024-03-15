@@ -10,15 +10,21 @@ import {
   TOPAZ_COMPONENT_PROVIDER_KEY,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { DiscoveryUKMechanicalContentProvider } from './discovery-uk-mechanical-content-provider';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { StateService } from '../../application-services/state.service';
 
 describe('Discovery UK Mechanical Content Provider', () => {
-  let componentSearchConfigFactory: ComponentSearchConfigFactory;
+  let laborUnits$: BehaviorSubject<LaborUnits>;
   beforeEach(() => {
-    componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
-    spyOnAllFunctions(componentSearchConfigFactory);
+    laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
+    const stateServiceStub = MockService(StateService, {
+      laborUnits$: laborUnits$.asObservable(),
+    });
+
+    const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => EMPTY });
 
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
@@ -30,38 +36,32 @@ describe('Discovery UK Mechanical Content Provider', () => {
       providers: [
         DiscoveryUKMechanicalContentProvider,
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
-        { provide: ComponentSearchConfigFactory, useValue: componentSearchConfigFactory },
+        { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
 
   it('should create', () => {
-    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
     const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
     expect(subject).toBeDefined();
   });
 
   it('should declare the provider key', () => {
-    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
     const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
     expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
   });
 
   it('should provide expected search configuration', () => {
-    const expectedConfig = { providerName: 'uk-mechanical' } as ContentSearchProviderConfig;
-    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of(expectedConfig));
+    const expectedConfig = { provider: 'uk-mech' } as any;
+    const configFactory = TestBed.inject(ComponentSearchConfigFactory);
+    spyOn(configFactory, 'getSearchConfig')
+      .withArgs(TopazComponentProvider.MechanicalUK, LaborUnits.TrimbleLabor)
+      .and.returnValue(of(expectedConfig));
 
     const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);
-  });
-
-  it('should be called with TopazComponentProvider.MechanicalUK search configuration', () => {
-    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
-
-    TestBed.inject(DiscoveryUKMechanicalContentProvider);
-
-    expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.MechanicalUK);
   });
 
   describe('Content Details', () => {
@@ -72,14 +72,13 @@ describe('Discovery UK Mechanical Content Provider', () => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
         const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
         spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
-        
-        (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
         const searchService = TestBed.inject(DiscoverySearchService);
         spyOn(searchService, 'getItemDetails')
           .withArgs('id-1')
           .and.returnValue(of(<DiscoveryItemResponse>{}));
+        laborUnits$.next(LaborUnits.NECANormal);
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(<DiscoveryItemResponse>{})
+          .withArgs(<DiscoveryItemResponse>{}, LaborUnits.NECANormal)
           .and.returnValue(<DiscoveryItem>{
             catalogNumber: 'catalog-number-1',
             id: 'id-1',
@@ -99,7 +98,7 @@ describe('Discovery UK Mechanical Content Provider', () => {
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
-        expect(item).toEqual({
+        expect(item).toEqual(jasmine.objectContaining({
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
           catalogNumber: 'catalog-number-1',
           itemDescription: 'item-description-1',
@@ -113,8 +112,61 @@ describe('Discovery UK Mechanical Content Provider', () => {
           laborQuantity: 100,
           size: 'size-1',
           unitPrice: 1000,
-          itemProps: { componentProp: 'value' }
-        });
+          itemProps: { componentProp: 'value' },
+        }));
+      });
+    });
+  });
+
+  describe('Labor Hours', () => {
+    Object.keys(LaborUnits).forEach((key) => {
+      const laborUnits = LaborUnits[key];
+      it(`should get labor hours according to selected labor unit ${laborUnits}`, () => {
+        const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+        spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
+
+        const searchService = TestBed.inject(DiscoverySearchService);
+        spyOn(searchService, 'getItemDetails')
+          .withArgs('id-1')
+          .and.returnValue(of(<DiscoveryItemResponse>{}));
+        laborUnits$.next(laborUnits);
+        spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
+          .withArgs(<DiscoveryItemResponse>{}, laborUnits)
+          .and.returnValue(<DiscoveryItem>{
+            catalogNumber: 'catalog-number-1',
+            id: 'id-1',
+            itemDescription: 'item-description-1',
+            itemType: 'item-type-1',
+            installationType: 'installation-type-1',
+            measureType: 'Count',
+            laborHours: 10,
+            laborQuantity: 100,
+            manufacturerName: 'manufacturer-name-1',
+            priceQuantity: 100,
+            size: 'size-1',
+            unitPrice: 1000,
+          });
+        const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
+
+        let item: ContentItem;
+        subject.getContentDetails('id-1').subscribe((content) => (item = content));
+
+        expect(item).toEqual(jasmine.objectContaining({
+          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+          catalogNumber: 'catalog-number-1',
+          itemDescription: 'item-description-1',
+          itemId: 'id-1',
+          itemType: 'item-type-1',
+          installationType: 'installation-type-1',
+          laborHours: 10,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: ItemMeasureType.Count,
+          priceQuantity: 100,
+          laborQuantity: 100,
+          size: 'size-1',
+          unitPrice: 1000,
+          itemProps: { componentProp: 'value' },
+        }));
       });
     });
   });

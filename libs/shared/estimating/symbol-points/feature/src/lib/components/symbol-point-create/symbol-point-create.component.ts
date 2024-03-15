@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, effect } from '@angular/core';
-import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { Component, effect } from '@angular/core';
+import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { ImageService } from '@hcworkspace/shared/utilities/image';
+import { SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { ImageService, ImageToSvgConverter } from '@hcworkspace/shared/utilities/image';
 
 @Component({
   selector: 'mep-symbol-point-create',
@@ -10,12 +10,24 @@ import { ImageService } from '@hcworkspace/shared/utilities/image';
   styleUrls: ['./symbol-point-create.component.scss'],
 })
 export class SymbolPointCreateComponent {
-  imgDataURL: string;
+  svgSymbolContent: string;
   SymbolPointContextType = SymbolPointContextType;
   symbolPointContext = this.symbolPointsFacade.activeContext;
+  allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
 
-  constructor(private imageService: ImageService, private symbolPointsFacade: SymbolPointsFacade) {
-    effect(() => {
+  symbolPointCreateForm: FormGroup;
+  submitted = false;
+
+  constructor(
+    private imageService: ImageService,
+    private imageToSvgConverter: ImageToSvgConverter,
+    private symbolPointsFacade: SymbolPointsFacade
+  ) {
+    effect(async () => {
+      this.svgSymbolContent = undefined;
+      this.submitted = false;
+      this.symbolPointCreateForm.reset();
+
       const context = this.symbolPointContext();
       if (context.type === SymbolPointContextType.defining) {
         const areaForCropping = {
@@ -25,14 +37,40 @@ export class SymbolPointCreateComponent {
           y: context.area.patternY,
         };
 
-        this.imageService.getCroppedImageDataURLs([areaForCropping], context.sourcePngUrl, 0).then((result) => {
-          this.imgDataURL = result[0];
-        });
+        const imageData = await this.imageService.getCroppedImageData(areaForCropping, context.sourcePngUrl, 0, 0);
+        const svgImage = await this.imageToSvgConverter.imageDataToSvg(imageData);
+        this.svgSymbolContent = svgImage;
       }
     });
+
+    this.setupSymbolPointsForm();
+  }
+
+  setupSymbolPointsForm() {
+    this.symbolPointCreateForm = new FormGroup({
+      symbolName: new FormControl('', Validators.required),
+    });
+  }
+
+  onCreateSymbolPoint() {
+    this.submitted = true;
+
+    if (this.symbolPointCreateForm.invalid || !this.svgSymbolContent) {
+      return;
+    }
+
+    this.symbolPointsFacade.createCompanySymbolPoint(
+      this.symbolPointCreateForm.value.symbolName,
+      this.svgSymbolContent
+    );
+    this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
   }
 
   cancel() {
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
+  }
+
+  get formControls(): { [key: string]: AbstractControl } {
+    return this.symbolPointCreateForm.controls;
   }
 }

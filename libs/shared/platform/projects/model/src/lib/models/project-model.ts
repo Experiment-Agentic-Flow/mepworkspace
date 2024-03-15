@@ -1,3 +1,5 @@
+import { License } from './license';
+
 export class ProjectModel {
   id: string;
   name: string;
@@ -6,4 +8,5 @@ export class ProjectModel {
   endDate: string;
   licenseId: string;
   currentUserRole?: string;
+  license?: License;
 }

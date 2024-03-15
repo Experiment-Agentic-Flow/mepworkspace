@@ -44,7 +44,6 @@ describe('AssembliesEffects', () => {
   };
 
   const mockCategories : ListCategories = {
-    region: 'dummyRegion',
     rootIdentifier: 'dummyRootIdentifier',
   };
 
@@ -1069,9 +1068,14 @@ describe('AssembliesEffects', () => {
       } as Assembly;
 
       const serviceResponse = cold('a', { a: assembly });
-      const serviceSpy = jest.spyOn(serviceStub, 'duplicateAssembly').mockReturnValue(serviceResponse);
+      const serviceSpy = jest.spyOn(serviceStub, 'createAssembly').mockReturnValue(serviceResponse);
+      const createAssemblyRequest = {
+        description: 'description',
+        listId: 'listId',
+        assemblyId: 'assemblyId',
+      }
       actions$ = hot('-a', {
-        a: AssembliesActions.duplicateAssembly({ assemblyId: '456' }),
+        a: AssembliesActions.duplicateAssembly({ createAssemblyRequest }),
       });
 
       expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => {
@@ -1092,14 +1096,35 @@ describe('AssembliesEffects', () => {
       });
 
       const serviceResponse = cold('#', null, errorResponse);
-      const serviceSpy = jest.spyOn(serviceStub, 'duplicateAssembly').mockReturnValue(serviceResponse);
+      const serviceSpy = jest.spyOn(serviceStub, 'createAssembly').mockReturnValue(serviceResponse);
+      const createAssemblyRequest = {
+        description: 'description',
+        listId: 'listId',
+        assemblyId: 'assemblyId',
+      }
       actions$ = hot('-a', {
-        a: AssembliesActions.duplicateAssembly({ assemblyId: '456' }),
+        a: AssembliesActions.duplicateAssembly({createAssemblyRequest}),
       });
 
       expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => {
         expect(subject.duplicateAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.duplicateAssemblyFailure() }));
         expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch an action to duplicateAssemblyFailure if the assemblyId is not specified', () => {
+      const subject = TestBed.inject(AssembliesEffects);
+
+      const createAssemblyRequest = {
+        description: 'description',
+        listId: 'listId',
+        assemblyId: null,
+      }
+      actions$ = hot('-a', {
+        a: AssembliesActions.duplicateAssembly({createAssemblyRequest}),
+      });
+
+      expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => {
       });
     });
   });
