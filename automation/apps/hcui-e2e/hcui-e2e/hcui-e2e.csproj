@@ -109,6 +109,9 @@
     <None Update="TestData\EditAuditTrail.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\EstimateData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\GraphicalTakeOff\CustomAssembly.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
