@@ -1,4 +1,4 @@
-namespace MEP.automation.pricing.TestData
+namespace MEP.automation.pricing.Helpers
 {
   public class PricingFields
   {
