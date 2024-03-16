@@ -109,7 +109,7 @@
     <None Update="TestData\EditAuditTrail.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\EstimateData.json">
+    <None Update="TestData\EstimatesData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\GraphicalTakeOff\CustomAssembly.json">
