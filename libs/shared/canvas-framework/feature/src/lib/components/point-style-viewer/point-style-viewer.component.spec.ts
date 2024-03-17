@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PointStyleRenderer } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { PointStyleRenderer, SvgRenderer } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MockService } from 'ng-mocks';
 import { PointStyleViewerComponent } from './point-style-viewer.component';
 
@@ -9,6 +9,7 @@ describe('PointStyleViewerComponent', () => {
   let canvasElement: HTMLCanvasElement;
 
   let pointStyleRenderer: PointStyleRenderer;
+  let svgRenderer: SvgRenderer;
 
   beforeEach(async () => {
     component = undefined;
@@ -18,12 +19,18 @@ describe('PointStyleViewerComponent', () => {
     pointStyleRenderer = MockService(PointStyleRenderer);
     spyOnAllFunctions(pointStyleRenderer);
 
+    svgRenderer = MockService(SvgRenderer);
+    spyOnAllFunctions(svgRenderer);
+
     spyOn(window, 'requestAnimationFrame').and.callFake((func) => func(undefined) as any);
 
     await TestBed.configureTestingModule({
       declarations: [PointStyleViewerComponent],
 
-      providers: [{ provide: PointStyleRenderer, useValue: pointStyleRenderer }],
+      providers: [
+        { provide: PointStyleRenderer, useValue: pointStyleRenderer },
+        { provide: SvgRenderer, useValue: svgRenderer },
+      ],
     }).compileComponents();
   });
 
@@ -31,6 +38,7 @@ describe('PointStyleViewerComponent', () => {
     options: {
       circleStyle?: string;
       symbolPointId?: string;
+      svgContent?: string;
       fill?: string;
       strokeColor?: string;
       strokeWidth?: number;
@@ -61,13 +69,13 @@ describe('PointStyleViewerComponent', () => {
     expect(canvasElement.height).toBe(44);
   });
 
-  it('should set given canvas width and height', function () {
+  it('should set given canvas width and height', () => {
     createComponent({ width: 22, height: 33 });
     expect(canvasElement.width).toBe(22);
     expect(canvasElement.height).toBe(33);
   });
 
-  it('should render (happy)', function () {
+  it('should render circle styled (happy)', () => {
     createComponent({
       circleStyle: 'symbolPoint',
       symbolPointId: 'sp-id',
@@ -75,6 +83,7 @@ describe('PointStyleViewerComponent', () => {
       height: 33,
     });
 
+    expect(svgRenderer.renderFromString).not.toHaveBeenCalled();
     expect(pointStyleRenderer.render).toHaveBeenCalled();
     let args = (pointStyleRenderer.render as jasmine.Spy).calls.mostRecent().args;
     expect(args[0].ctx).toBe(canvasElement.getContext('2d'));
@@ -105,7 +114,7 @@ describe('PointStyleViewerComponent', () => {
     expect(args[1].stroke.width).toBeCloseTo(0.9, 1);
   });
 
-  it('should render (given stroke width)', function () {
+  it('should render circle styled (given stroke width)', () => {
     createComponent({
       circleStyle: 'symbolPoint',
       symbolPointId: 'sp-id',
@@ -114,13 +123,14 @@ describe('PointStyleViewerComponent', () => {
       strokeWidth: 7,
     });
 
+    expect(svgRenderer.renderFromString).not.toHaveBeenCalled();
     expect(pointStyleRenderer.render).toHaveBeenCalled();
     const args = (pointStyleRenderer.render as jasmine.Spy).calls.mostRecent().args;
     expect(args[1].size).toBeCloseTo(14.8, 1);
     expect(args[1].stroke.width).toBeCloseTo(5.2, 1);
   });
 
-  it('should render (given stroke width and radius)', function () {
+  it('should render circle styled (given stroke width and radius)', () => {
     createComponent({
       circleStyle: 'symbolPoint',
       symbolPointId: 'sp-id',
@@ -130,9 +140,29 @@ describe('PointStyleViewerComponent', () => {
       radius: 4,
     });
 
+    expect(svgRenderer.renderFromString).not.toHaveBeenCalled();
     expect(pointStyleRenderer.render).toHaveBeenCalled();
     const args = (pointStyleRenderer.render as jasmine.Spy).calls.mostRecent().args;
     expect(args[1].size).toBeCloseTo(13.3, 1);
     expect(args[1].stroke.width).toBeCloseTo(6.7, 1);
+  });
+
+  it('should render given svg content', () => {
+    createComponent({
+      svgContent: '<svg>test</svg>',
+      width: 222,
+      height: 333,
+    });
+
+    expect(pointStyleRenderer.render).not.toHaveBeenCalled();
+
+    expect(svgRenderer.setCanvasContext).toHaveBeenCalledWith(canvasElement.getContext('2d'));
+    expect(svgRenderer.setCanvasContext).toHaveBeenCalledBefore(svgRenderer.renderFromString);
+
+    let args = (svgRenderer.renderFromString as jasmine.Spy).calls.mostRecent().args;
+    expect(args[0]).toBe('<svg>test</svg>');
+    expect(args[1]).toBeCloseTo(219, 1);
+    expect(args[2]).toBe('black');
+    expect(args[3]).toBe('black');
   });
 });

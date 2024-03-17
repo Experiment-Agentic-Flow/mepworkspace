@@ -41,7 +41,6 @@ describe('ListTreeComponent', () => {
 
   const mockCategories = {
     rootIdentifier: 'rootIdentifier',
-    region: 'region',
   };
 
   beforeEach(() => {
