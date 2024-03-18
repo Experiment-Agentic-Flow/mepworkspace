@@ -25,7 +25,7 @@
         </div>
     </div>
 
-    <div *ngIf="diversity !== undefined && diversity.diversityMode !== null && diversity.diversityMode === 0">
+    <div *ngIf="diversity !== undefined && diversity.diversityMode !== null && diversity.diversityMode === 0 && phase !== undefined">
         <div class="common-nav-list-item" style="padding: 16px 0px 15px 0px;">
             <div class="modus-text-input" style="width: 100px; line-height: 30px;">
                 <label class="label-text-normal">Manual Diversity</label>
@@ -44,7 +44,7 @@
 
             <!--L2-->
             <div class="modus-text-input" style="width:170px;" *ngIf="phase === 2 || phase === 4"
-                [ngClass]="{'disabled' : diversity!.lockManualDiversity!}">
+                [ngClass]="{'disabled' : isDisableManualDiversity()}">
                 <div class="input-container medium"
                     [ngClass]="{'error' : checkIfManualDiversityValid(manualDiversityL2, diversityOptions!) === false }">
                     <input id="manualDiversity" inputmode="numeric" type="number" maxlength="10" name="manualDiversity"
@@ -56,7 +56,7 @@
 
             <!--L3-->
             <div class="modus-text-input" style="width:170px;" *ngIf="phase === 3 || phase === 4"
-                [ngClass]="{'disabled' : diversity!.lockManualDiversity!}">
+                [ngClass]="{'disabled' : isDisableManualDiversity()}">
                 <div class="input-container medium"
                     [ngClass]="{'error' : checkIfManualDiversityValid(manualDiversityL3, diversityOptions!) === false}">
                     <input id="manualDiversity" inputmode="numeric" type="number" maxlength="10" name="manualDiversity"
