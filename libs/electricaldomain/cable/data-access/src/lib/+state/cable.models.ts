@@ -228,6 +228,8 @@ export interface GroupedCablesSettings {
   isSimultaneousOverload: boolean;
   groupingArrangement?: GroupingArrangement;
   noOfSupports: number;
+  shouldOverrideCg: boolean;
+  overrideCg: number;
 }
 
 export enum GroupingArrangement {
@@ -361,6 +363,9 @@ export interface GroupedCablesSettingsOptions {
   thermoSettingCableWarningToolTip: string;
   groupingArrangement: SelectionOptions<GroupingArrangement>;
   noOfSupports: SelectionOptions<number>;
+  shouldOverrideCg: BooleanOptions;
+  overrideCg: NumberOptions;
+  calculatedCg: number | null;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.

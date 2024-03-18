@@ -76,6 +76,12 @@ export class CableFacade {
   groupedNoOfSupports$ = this.store.pipe(select(CableSelectors.groupedNoOfSupports));
   groupedNoOfSupportsOpts$ = this.store.pipe(select(CableSelectors.groupedNoOfSupportsOpts));
 
+  calculatedCg$ = this.store.pipe(select(CableSelectors.calculatedCg));
+  shouldOverrideCg$ = this.store.pipe(select(CableSelectors.shouldOverrideCg));
+  shouldOverrideCgOpts$ = this.store.pipe(select(CableSelectors.shouldOverrideCgOpts));
+  overrideCg$ = this.store.pipe(select(CableSelectors.overrideCg));
+  overrideCgOpts$ = this.store.pipe(select(CableSelectors.overrideCgOpts));
+
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
     console.log("Facade dispatching setCableTypeId with value:", typeId);
@@ -187,4 +193,7 @@ export class CableFacade {
 
   updateNoOfSupports(noOfSupports: number) : void { this.store.dispatch(CableActions.setNoOfSupports({noOfSupports}))};
 
+  updateShouldOverrideCg(shouldOverrideCg: boolean) : void { this.store.dispatch(CableActions.setShouldOverrideCg({shouldOverrideCg}))};
+
+  updateOverrideCg(overrideCg: number) : void { this.store.dispatch(CableActions.setOverrideCg({overrideCg}))};
 }

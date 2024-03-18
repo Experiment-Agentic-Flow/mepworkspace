@@ -54,3 +54,8 @@ export const groupingArrangement = createSelector(getCableState, (state: CableSt
 export const groupingArrangementOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.groupingArrangement);
 export const groupedNoOfSupports = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.noOfSupports);
 export const groupedNoOfSupportsOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.noOfSupports);
+export const calculatedCg = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.calculatedCg);
+export const shouldOverrideCg = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.shouldOverrideCg);
+export const shouldOverrideCgOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.shouldOverrideCg);
+export const overrideCg = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.overrideCg);
+export const overrideCgOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.overrideCg);
