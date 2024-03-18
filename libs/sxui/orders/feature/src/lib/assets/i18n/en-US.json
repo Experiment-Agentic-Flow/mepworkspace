@@ -108,6 +108,8 @@
     "quoteSubtitle": "The supplier has changes to your requested quote.",
     "sendToERP": "Sync to ERP",
     "acceptAllChanges": "Accept All Changes",
+    "manufacturerName": "Manufacturer",
+    "partNumber": "Part Number",
     "itemDescription": "Description",
     "size": "Size",
     "price": "Total Price ($)",

@@ -3,7 +3,7 @@
 
     <div class="order-items-heading fx-layout-align-space-between-center">
       <div class="order-items-title">
-        Items on Order (14)
+        {{ t('orderTitle') }} ({{ orderLines?.length }})
       </div>
       <div class="order-items-erp-sync">
         <div class="action-item" #sendToERPButton>

@@ -9,20 +9,17 @@ import { combineLatest, Observable, Subject } from "rxjs";
 import { StateService } from "@hcworkspace/sxui/orders/feature";
 import { map, takeUntil } from "rxjs/operators";
 import { OrderService, OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
-import {
-  createScrollOptions,
-  MEPGridOptions
-} from "@hcworkspace/shared/user-interface/mep-grid";
-import { OrderItemsGridConfig } from "../order-items/configuration/order-items-grid.config";
-import { OrderItemsGridColumnDefinitions } from "../order-items/configuration/order-items-grid-column-definition";
+import { MEPGridOptions } from "@hcworkspace/shared/user-interface/mep-grid";
 import cloneDeep from 'lodash/cloneDeep';
 import { OrdersTranslocoLoadService } from "../../orders-transloco-load.service";
+import { OrderItemsCardGridConfig } from "./configuration/order-items-card-grid.config";
+import { OrderItemsCardGridColumnDefinitions } from "./configuration/order-items-card-grid-column-definition";
 
 @Component({
   selector: 'mep-sxui-order-items-card',
   templateUrl: './order-items-card.component.html',
   styleUrls: ['./order-items-card.component.scss'],
-  providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
+  providers: [OrderItemsCardGridConfig, OrderItemsCardGridColumnDefinitions],
 })
 export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
 
@@ -38,9 +35,9 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
 
   constructor(private stateService: StateService,
               private ordersFacade: OrdersFacade,
-              private gridConfig: OrderItemsGridConfig,
+              private gridConfig: OrderItemsCardGridConfig,
               private ordersTranslocoLoadService: OrdersTranslocoLoadService,
-              private orderSerice: OrderService) {
+              private orderService: OrderService) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
 
@@ -73,7 +70,7 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
         this.orderLines = cloneDeep(result.items?.filter((orderLine) => !orderLine.isDeleted));
 
         for (let index = 2; index <= result?.totalPages; index++) {
-          this.orderSerice
+          this.orderService
             .getOrderLinesByOrderId(this.order?.id)
             .pipe(
               map(
@@ -115,13 +112,14 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
 
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
-    this.gridOptions.height = '500px';
-    this.gridOptions.selection.showRowSelector = true;
-    this.gridOptions.width = '100%';
-    this.gridOptions.scrolling = createScrollOptions({
-      showScrollbar: 'onHover',
-      mode: 'virtual',
-      rowRenderingMode: 'virtual',
-    });
+    this.gridOptions.wordWrapEnabled = true;
+    this.gridOptions.remoteOperations = false;
+    this.gridOptions.allowColumnResizing = true;
+    this.gridOptions.allowColumnReordering = false;
+    this.gridOptions.rowAlternationEnabled = false;
+    this.gridOptions.showBorders = true;
+    this.gridOptions.showColumnLines = true;
+    this.gridOptions.columnAutoWidth = true;
+    this.gridOptions.editing.allowUpdating = false;
   }
 }
