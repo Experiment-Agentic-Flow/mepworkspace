@@ -261,6 +261,10 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.searchForItems),
       switchMap((action) => {
+        //Prevent making a request 
+        if(action.assemblyItems.length === 0) {
+          return of(AssembliesActions.addAssemblyItems({assemblyItems: []}));
+        }
         //TODO - Add support for non-topaz, create a fork join to get all the items
         const topazItemIds = action.assemblyItems.map((item) => item.sourceId);
         return this.stateService.getItemsDetails(topazItemIds).pipe(
@@ -334,7 +338,7 @@ export class AssembliesEffects {
         this.assembliesFacade.trackingAssemblyItems$
       ),
       switchMap(([action, selectedList, selectedAssembly, trackingAssemblyItems]) => {
-        if (selectedAssembly) {
+        if (selectedAssembly) { //TODO - check if this can be split into more effects
           let itemRequests = computeItemRequests(action.assemblyItems, trackingAssemblyItems);
           let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, Items: itemRequests }
 
@@ -408,9 +412,6 @@ export class AssembliesEffects {
           };
           return this.assembliesService.createAssembly(createAssemblyRequest).pipe(
             switchMap((createAssemblyResponse) => {
-              this.toastService.success(
-                this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
-              );
               const assembly: Assembly = {
                 id: createAssemblyResponse.assemblyId,
                 description: createAssemblyRequest.description,
@@ -423,6 +424,9 @@ export class AssembliesEffects {
 
               return this.assembliesService.saveAssemblyItems(itemsRequest).pipe(
                 switchMap((saveItemsResponse) => {
+                  this.toastService.success(
+                    this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
+                  );
                   return of(AssembliesActions.saveAssemblySuccess(
                     { assembly: assembly, itemsResponse: saveItemsResponse }));
                 }),
@@ -430,7 +434,7 @@ export class AssembliesEffects {
                   this.toastService.error(
                     this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly')
                   );
-                  return of(AssembliesActions.saveAssemblyFailure(error));
+                  return of(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({assembly}));
                 })
               );
             }),
