@@ -65,8 +65,6 @@ import {
   StateService as AttachmentsStateServiceInterface,
   SharedEstimatingAttachmentsFeatureModule,
 } from '@hcworkspace/shared/estimating/attachments/feature';
-import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
@@ -162,7 +160,6 @@ import { viewsConfig } from './module-configs/views.config';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
-import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
@@ -269,7 +266,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
     LivecountModelsDataAccessModule.forRoot(models3DConfig),
-    SharedEstimatingAutoRenameDataAccessModule,
     SharedUserInterfaceMepSpinnerModule,
     QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
     QuantityTakeoffFeatureModule,
@@ -360,7 +356,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
       useExisting: ModelsFeatureStateService,
     },
     LivecountConnectLicenseService,
-    { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
     { provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: ConnectViewerFeatureStateServiceInterface, useExisting: ConnectViewerFeatureStateService },

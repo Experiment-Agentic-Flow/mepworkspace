@@ -43,7 +43,6 @@ import {
   SharedAnnotationsFeatureModule,
   StateService as SharedAnnotationsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/feature';
-import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
@@ -104,7 +103,6 @@ import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config'
 import { scalesConfig } from './module-configs/scales.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { MepGridViewsFeatureStateService } from './module-services/mep-grid-views-feature-state.service';
@@ -241,7 +239,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     ApplicationSettingsFacade,
     { provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
-    { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
     { provide: LivecountMepGridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },
     {
       provide: SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
