@@ -131,13 +131,4 @@ export class SvgRenderer {
       svgGroup.render(this.ctx);
     }
   }
-
-  outputSVGGroup(
-    svgUrl: string,
-    options: { size: number; fill: string; strokeColor: string; left: number; top: number }
-  ): string {
-    const svgGroup = this.cachedSVGsByUrl.get(svgUrl);
-    this.prepareSvgGroup(svgGroup, options);
-    return svgGroup.toSVG();
-  }
 }
