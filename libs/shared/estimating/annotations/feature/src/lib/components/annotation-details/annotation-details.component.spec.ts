@@ -58,7 +58,7 @@ describe('AnnotationDetailsComponent', () => {
     stateService = MockService(StateService, {
       selectedDrawing$: EMPTY,
       isCurrentDrawingScaleIsometric$: EMPTY,
-      featureRecommendedProducts$: EMPTY,
+      featureShowSourceName$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -332,7 +332,7 @@ describe('AnnotationDetailsComponent', () => {
 
   it('selectedAnnotationGroup$ should set sourceName if user types an input', (done) => {
     const stateService = TestBed.inject(StateService);
-    stateService.featureRecommendedProducts$ = of(true);
+    stateService.featureShowSourceName$ = of(true);
     annotationsFacade.selectedAnnotationGroup$ = of({
       id: '123',
       user: { id: 'id', name: 'test' },
@@ -350,7 +350,7 @@ describe('AnnotationDetailsComponent', () => {
 
   it('selectedAnnotationGroup$ should NOT set sourceName if user does NOT types an input', (done) => {
     const stateService = TestBed.inject(StateService);
-    stateService.featureRecommendedProducts$ = of(true);
+    stateService.featureShowSourceName$ = of(true);
     annotationsFacade.selectedAnnotationGroup$ = of({
       id: '123',
       user: { id: 'id', name: 'test' },
@@ -683,7 +683,7 @@ describe('AnnotationDetailsComponent', () => {
     [true, false].forEach((isTakeoff) => {
       it(`should ${isTakeoff ? 'allow' : 'NOT allow'} annotation tag section in side panel`, (done) => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureRecommendedProducts$ = of(true);
+      stateService.featureShowSourceName$ = of(true);
         (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(isTakeoff);
         annotationsFacade.selectedAnnotationGroup$ = of({
           id: 'gid',
@@ -703,7 +703,7 @@ describe('AnnotationDetailsComponent', () => {
       it(`should ${hasFeatureFlag ? 'allow' : 'NOT allow'} annotation tag section in side
        panel if recommended products feature flag is ${hasFeatureFlag} and is take off type of annotation`, (done) => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureRecommendedProducts$ = of(true);
+      stateService.featureShowSourceName$ = of(true);
         (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(hasFeatureFlag);
         annotationsFacade.selectedAnnotationGroup$ = of({
           id: 'gid',
