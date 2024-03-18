@@ -47,8 +47,7 @@ describe('AssembliesEffects', () => {
     sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
   };
 
-  const mockCategories: ListCategories = {
-    region: 'dummyRegion',
+  const mockCategories : ListCategories = {
     rootIdentifier: 'dummyRootIdentifier',
   };
 

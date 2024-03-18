@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Component, ComponentRef, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { ContentProcurementSignalrReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createSelectionOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';
@@ -40,8 +40,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   @Input() defaultConfiguration = true;
   @Input() isMyBomsPage: boolean = false;
   gridOptions: MEPGridOptions;
-  toolbarDeleteItemDisabled$ = new BehaviorSubject(true);
-  deleteTooltipText$ = new BehaviorSubject('');
   isLoading: boolean;
   isBomImportLoading: boolean;
   selectedBom: BomModel;
@@ -52,6 +50,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   spinnerText: string;
   displayDeleteDialog: boolean = false;
   deleteBomDialogProperties: any = {};
+  selectedRows$ = new BehaviorSubject<any[]>([]);
 
   constructor(
     private gridConfig: BomListGridConfig,
@@ -104,8 +103,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       );
 
       this.isLoading = false;
-
-      this.toolbarDeleteItemDisabled$.next(true);
     });
 
     this.projectsFacade.isDeleteBomFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -152,6 +149,17 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     if(this.defaultConfiguration) {
       this.gridOptions.loadPanel = { enabled: false };
     }
+
+    if(!this.isMyBomsPage && this.defaultConfiguration) {
+      this.gridOptions.selection = createSelectionOptions({
+        mode: 'multiple',
+        showCheckBoxesMode: 'always',
+        allowSelectAll: true,
+      });
+    }
+
+    //event handlers
+    this.gridOptions.onSelectionChanged = this.onSelectionChanged;
   }
 
   setupDatasource(): void {
@@ -172,18 +180,19 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   setupToolbarOptions(): void {
-    this.deleteTooltipText$.next(
-      this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomSelectRow`)
-    );
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteBom',
         visible: this.defaultConfiguration,
-        disableItem$: this.toolbarDeleteItemDisabled$,
+        disableItem$: this.selectedRows$.pipe(map((rows) => !rows.length || rows.length > 1)),
         itemClicked: () => this.checkBomAssociationWithOrders(),
-        tooltipText$: this.deleteTooltipText$,
+        tooltipText$: this.selectedRows$.asObservable().pipe(map((rows) => 
+          this.translocoService.translate(
+            rows.length === 0 ? `${this.bomListGridTranslationKey}.deleteBomSelectRow` :
+            rows.length === 1 ? `${this.bomListGridTranslationKey}.deleteBomTooltipText` : `${this.bomListGridTranslationKey}.deleteBomSelectOnlyOne`
+          )))
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -331,12 +340,9 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   }
 
-  onRowSelect(bom: BomModel[]): void {
-    this.toolbarDeleteItemDisabled$.next(false);
-    this.deleteTooltipText$.next(
-      this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomTooltipText`)
-    );
-    this.selectedBom = bom[0];
+  onSelectionChanged = (event) => {
+    this.selectedRows$.next(event.selectedRowsData || []);
+    this.selectedBom = event.selectedRowsData[0];
   }
 
   private hasOrderWithStatus(statusList: OrderStatusEnum[], orderLines: OrderLineModel[]): boolean {

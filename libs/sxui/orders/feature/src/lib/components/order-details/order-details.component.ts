@@ -238,7 +238,7 @@ export class OrderDetailsComponent implements OnInit {
           this.isStatusDisabled = true;
         }
 
-        if(response.orderResponse.supplierName !== undefined) {
+        if(response.orderResponse.supplierName) {
           this.stateService.loadContacts(1, 100, response.orderResponse.supplierId);
         }
       });
