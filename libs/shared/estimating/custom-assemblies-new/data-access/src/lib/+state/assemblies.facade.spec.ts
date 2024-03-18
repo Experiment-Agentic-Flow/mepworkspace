@@ -40,7 +40,6 @@ describe('AssembliesFacade', () => {
   };
 
   const mockCategories: ListCategories = {
-    region: 'dummyRegion',
     rootIdentifier: 'dummyRootIdentifier',
   };
 

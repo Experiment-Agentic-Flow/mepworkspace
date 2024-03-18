@@ -14,7 +14,6 @@ import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-ne
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
   const mockCategories: ListCategories = {
-    region: 'dummyRegion',
     rootIdentifier: 'dummyRootIdentifier',
   };
 
@@ -41,7 +40,6 @@ describe('Assemblies Reducer', () => {
   describe('setSelectedCategories', () => {
     it('should set the categories to the selection', () => {
       const categories : ListCategories = {
-        region: 'DummyRegion',
         rootIdentifier: 'DummyRootIdentifier'
       };
       const setSelectedCategoriesAction = AssembliesActions.setSelectedCategories({categories});

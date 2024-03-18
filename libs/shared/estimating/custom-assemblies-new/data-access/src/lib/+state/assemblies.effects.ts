@@ -52,7 +52,7 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.loadLists),
       switchMap((action) => {
-        const categories = [action.categories.rootIdentifier, action.categories.region];
+        const categories = [action.categories.rootIdentifier];
         return this.contentListManagerService.loadLists(categories, action.parentListId).pipe(
           map((lists) => {
             return AssembliesActions.loadListsSuccess({ lists: lists });
@@ -70,7 +70,7 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.tryCreateList),
       exhaustMap((action) => {
-        const categories = [action.categories.rootIdentifier, action.categories.region];
+        const categories = [action.categories.rootIdentifier];
         return this.contentListManagerService.checkListExists(action.contentList.description, categories, action.contentList.parentId).pipe( 
           map((exists) => {
             if (exists) {
@@ -93,7 +93,7 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.createList),
       exhaustMap((action) => {
-        const categories = [action.categories.rootIdentifier, action.categories.region];
+        const categories = [action.categories.rootIdentifier];
         const contentList = {
           description: action.contentList.description,
           hasChildren: false,
@@ -148,7 +148,7 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.addExpandedListKey),
       switchMap((action) => {
-        const categories = [action.categories.rootIdentifier, action.categories.region];
+        const categories = [action.categories.rootIdentifier];
         return this.contentListManagerService.loadLists(categories, action.listKey).pipe(
           map((lists) => {
             return AssembliesActions.loadListsSuccess({ lists });

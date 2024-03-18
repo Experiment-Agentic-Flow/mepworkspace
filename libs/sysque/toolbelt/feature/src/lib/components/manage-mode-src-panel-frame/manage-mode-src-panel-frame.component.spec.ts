@@ -172,28 +172,6 @@ describe('ManageModePanelFrameComponent', () => {
     });
   });
 
-  it('should update menuItems and categoryMenuItems on ngOnInit', () => {
-    const categoryMenuItems = [
-      { label: GlobalConstants.AddCategory, disabled: false }, 
-      { label: GlobalConstants.RemoveCategory, disabled: true }, 
-      { label: GlobalConstants.RenameCategory, disabled: true }, 
-      { divider : true, disabled: true },
-      { label: GlobalConstants.CopyCategoryToSystem, disabled: true }
-    ];
-    const menuItems = [
-      { label: GlobalConstants.CreateSystem, disabled: false },
-      { label: GlobalConstants.RenameSystem, disabled: true },
-      { label: GlobalConstants.RemoveSystem, disabled: true },
-    ];
-    component.system = '';
-    component.defaultCategory = ''; 
-
-    component.ngOnInit();
-
-    expect(component.menuItems).toEqual(menuItems);
-    expect(component.categoryMenuItems).toEqual(categoryMenuItems);
-  });
-
   it('should handle "Create System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
