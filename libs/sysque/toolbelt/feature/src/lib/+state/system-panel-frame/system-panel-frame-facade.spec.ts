@@ -187,7 +187,7 @@ describe('SystemPanelFrameFacade', () => {
         expect.objectContaining({ header: 'Position', value: item.position, valueAsArray: [] }),
         expect.objectContaining({ header: 'Shape', value: item.shape, valueAsArray: [] }),
         expect.objectContaining({ header: 'Manufacturer', value: item.manufacturer, valueAsArray: [] }),
-        expect.objectContaining({ header: 'Size Range', value: item.sizeRange, valueAsArray: [item.sizeRange] })
+        expect.objectContaining({ header: 'Sizes', value: item.sizeRange, valueAsArray: [item.sizeRange] })
       ])
     );
   });

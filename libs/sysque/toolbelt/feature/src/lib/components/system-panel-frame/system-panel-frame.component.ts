@@ -86,7 +86,6 @@ export class SystemPanelFrameComponent implements OnInit {
   selectedItem: SelectedPanelDataItem;
   selectedCircuits: CircuitList[] = [];
  
-
   constructor(
     @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade,
     private zone: NgZone,
