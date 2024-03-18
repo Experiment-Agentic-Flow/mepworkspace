@@ -73,7 +73,7 @@ import { MCAA_WEBLEM_HOST_OVERRIDE_URI } from '@hcworkspace/hcui/mcaa/tokens';
     // { provide: ESTIMATE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },
     // { provide: CONTRACTOR_INTEGRATION_BASE_URI, useValue: 'https://localhost:5001' }
     // { provide: MCAA_WEBLEM_HOST_OVERRIDE_URI, useValue: 'http://localhost:49792' }
-    // { provide: APPLICATION_SETTINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:50009/applicationsettings' },
+    // { provide: APPLICATION_SETTINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:50009' },
   ],
 })
 export class AppEndpointModule {}
