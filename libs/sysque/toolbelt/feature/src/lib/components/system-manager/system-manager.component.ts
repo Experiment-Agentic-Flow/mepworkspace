@@ -7,7 +7,6 @@ import { ISystemManagerFacade, SYSTEM_MANAGER_FACADE_TOKEN } from '../../../../.
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SystemManagerRowVm } from '../../models/system-manager-row-vm';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
-import { DisplayUnit } from '../../models/annotation-settings';
 
 @Component({
   selector: 'system-manager',
@@ -15,7 +14,6 @@ import { DisplayUnit } from '../../models/annotation-settings';
   styleUrls: ['./system-manager.component.scss'],
 })
 export class SystemManagerComponent implements OnInit {
-  unitType: string = '';
   systems: SystemInfo[];
   alertType = AlertType.Warning;
   warningMessage = 'test message for system manager dialog';
@@ -26,16 +24,7 @@ export class SystemManagerComponent implements OnInit {
 
   ngOnInit(): void {
     this.systemManagerFacade.showWindow();
-    this.systemManagerFacade.getDisplayUnits();
-    this.systemManagerFacade.getDisplayUnitsFromStore().subscribe((data) => {
-      if(data === DisplayUnit.Imperial){
-        this.unitType = 'Imperial';
-      }
-      else{
-        this.unitType = 'Metric';
-      }
-    })
-    this.systemManagerFacade.getVisibleInvisibleSystems(this.unitType.toUpperCase()).subscribe((response) => {
+    this.systemManagerFacade.getVisibleInvisibleSystems().subscribe((response) => {
       console.log(response);
       this.systems = response;
       let dataSource: SystemManagerRowVm[] = [];

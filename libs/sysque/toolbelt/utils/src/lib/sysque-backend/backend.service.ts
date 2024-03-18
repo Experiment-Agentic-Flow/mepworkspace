@@ -234,8 +234,8 @@ export class BackendService {
   }
 
   // System Manager
-  getVisibleInvisibleSystems(unitType: string): Observable<SystemInfo[]>{
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetVisibleInvisibleSystems, [unitType]);
+  getVisibleInvisibleSystems(): Observable<SystemInfo[]>{
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetVisibleInvisibleSystems);
     return of(result as SystemInfo[]);
   }
 }

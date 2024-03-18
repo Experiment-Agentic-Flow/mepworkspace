@@ -9,9 +9,7 @@ import { Observable } from 'rxjs';
 
 export interface ISystemManagerFacade {
   showWindow(): void;
-  getVisibleInvisibleSystems(unitType: string): Observable<SystemInfo[]>;
-  getDisplayUnits(): void;
-  getDisplayUnitsFromStore(): Observable<DisplayUnit>;
+  getVisibleInvisibleSystems(): Observable<SystemInfo[]>;
 }
 
 export const SYSTEM_MANAGER_FACADE_TOKEN = new InjectionToken<ISystemManagerFacade>('SYSTEM_MANAGER_FACADE_TOKEN');

@@ -3,8 +3,7 @@
  */
 
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import { DisplayUnit } from '../../models/annotation-settings';
-import { GetDisplayUnitsSuccess, GetVisibleInvisibleSystemsSuccess } from './system-manager-actions';
+import { GetVisibleInvisibleSystemsSuccess } from './system-manager-actions';
 import { SystemManagerReducer, SystemManagerState, initialSystemManagerState } from './system-manager-reducer';
 
 describe('SystemManagerReducer', () => {
@@ -17,7 +16,6 @@ describe('SystemManagerReducer', () => {
   it('should update visibleInvisibleSystems when GetVisibleInvisibleSystemsSuccess action is dispatched', () => {
     const initialState = {
       visibleInvisibleSystems: null,
-      displayUnits: DisplayUnit.Imperial
     };
 
     const visibleInvisibleSystems: SystemInfo[] = [];
@@ -26,18 +24,4 @@ describe('SystemManagerReducer', () => {
 
     expect(state.visibleInvisibleSystems).toEqual(visibleInvisibleSystems);
   });
-
-  it('should update displayUnits on GetDisplayUnitsSuccess action', () => {
-    const initialState = {
-      visibleInvisibleSystems: null,
-      displayUnits: DisplayUnit.Metric
-    };
-    const action = GetDisplayUnitsSuccess({ response: DisplayUnit.Metric });
-    const expectedState: SystemManagerState = {
-      ...initialState,
-         displayUnits: DisplayUnit.Metric,
-      };
-         const result = SystemManagerReducer(initialState, action);
-         expect(result).toEqual(expectedState);
- });
 });
