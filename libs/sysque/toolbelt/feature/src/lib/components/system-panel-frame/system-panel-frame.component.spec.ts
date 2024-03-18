@@ -872,4 +872,14 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.checkedCircuit).toEqual([{ label: 'test1', checked: true }]);
     expect(component.disableApplyBtn).toBe(true);
   });
+
+
+  it('should call updateLocalStorage when the event key is in ADD_FITTING_MODE_CLICKED', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ADD_FITTING_MODE_CLICKED,
+    });
+    const updateSystemListSpy = jest.spyOn(facade, 'updateLocalStorage');
+    component.storageEventListener(event);
+    expect(updateSystemListSpy).toHaveBeenCalled();
+  });
 });
