@@ -51,6 +51,14 @@ export class LoginComponent implements OnInit {
     this.subscriptions.push(
       this.identityService.exchangeAuthCode(authCode).subscribe(
         async (response: AuthExchangeResponseModel) => {
+          if (response.email.includes("trimble.com")) {
+            this.stateService.setIsValidUser(true);
+          }
+          else {
+            this.stateService.setIsValidUser(false);
+            this.stateService.setIsAuthenticated(false);
+            return;
+          }
           this.stateService.setAccessToken(response.accessToken);
           this.stateService.setIdToken(response.idToken);
           await this.identityService.setUser(response);
