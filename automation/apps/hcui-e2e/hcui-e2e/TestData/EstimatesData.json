@@ -1,4 +1,6 @@
 [
+  //This is a  dummy comment
+
   //Create a new estimate
   {
     "EstimateName": "Estimate Name",
