@@ -15,8 +15,8 @@ export const ASSEMBLIES_FEATURE_KEY = 'assemblies_new'; // TODO replace with ass
 export interface AssembliesState {
   lists: ContentList[];
   selectedCategories: ListCategories;
-  assemblyItems: AssemblyItemUi[];
-  trackingAssemblyItems: AssemblyItemUi[];
+  assemblyItems: AssemblyItemUi[]; // store assembly items (no matter the source) for the selected assembly
+  trackingAssemblyItems: AssemblyItemUi[]; // copy of the original items that is used to track changes
   selectedAssembly: Assembly;
   error: any;
   saveListStatus: string;

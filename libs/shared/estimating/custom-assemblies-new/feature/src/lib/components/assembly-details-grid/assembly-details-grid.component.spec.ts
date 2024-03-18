@@ -11,6 +11,7 @@ import {
   AssemblyItemView,
   CalculationBaseType,
   MeasureType,
+  ItemSourceType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
