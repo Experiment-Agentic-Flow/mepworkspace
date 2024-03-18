@@ -10,14 +10,14 @@
 }
 
 .tooltipLayout {
-     height: 178px;
-     width: 438px;
-     padding: 5px;
-     display: flex;
-     flex-direction: column;
-     flex-shrink: 0;
-     align-items: flex-start;
-     gap: 14px;
+    height: 178px;
+    width: 438px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: flex-start;
+    gap: 14px;
 }
 
 .subtitle {
@@ -41,7 +41,8 @@
 
 .contentLayout {
     display: flex;
-    height: 185px;
+    min-height: 80px;
+    max-height: 185px;
     flex-direction: column;
     justify-content: space-between;
     align-items: flex-start;

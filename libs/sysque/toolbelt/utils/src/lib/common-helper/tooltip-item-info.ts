@@ -115,6 +115,9 @@ export class TooltipItemInfo {
   }
 
   arrangeSizesTooltip(sizeInFormat: string): string[]{
+    if(sizeInFormat === null || sizeInFormat === undefined || sizeInFormat === ''){ 
+      return []; 
+    }
     return sizeInFormat.split(",");
   }
 
