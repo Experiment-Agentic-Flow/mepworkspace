@@ -8,6 +8,10 @@
     padding: 16px;
     background-color: $col_neutral_white;
 
+    &-heading {
+      padding-bottom: 16px;
+    }
+
     &-title {
       font-size: 14px;
       font-style: normal;
