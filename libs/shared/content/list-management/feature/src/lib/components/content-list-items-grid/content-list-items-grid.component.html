@@ -6,9 +6,10 @@
       <mep-grid
         id="itemsGrid"
         class="mep-grid"
-        [class.mep-grid-list]="!isCreateItemEnabled"
-        [class.mep-grid-compact]="isCreateItemEnabled"
+        [class.mep-grid-list]="!listItemOptions.isCreateItemEnabled()"
+        [class.mep-grid-compact]="listItemOptions.isCreateItemEnabled()"
         [gridOptions]="gridOptions"
+        (gridApiReady)="onGridApiReady($event)"
       ></mep-grid>
     </ng-container>
   </ng-template>
@@ -26,3 +27,5 @@
     </div>
   </ng-template>
 </div>
+
+<!-- (gridApiReady)="onGridApiReady($event)" -->
