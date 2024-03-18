@@ -7,6 +7,14 @@
   .order-items {
     padding: 16px;
     background-color: $col_neutral_white;
+
+    &-title {
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 21px;
+      letter-spacing: 0.021px;
+    }
   }
 
 }
