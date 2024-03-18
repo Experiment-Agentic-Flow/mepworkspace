@@ -10,7 +10,7 @@ import {
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborValues, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 
-const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
+const mapToDiscoveryItem = (response: DiscoveryItemResponse, laborUnits: LaborUnits): DiscoveryItem => {
   const discoveryItem = new DiscoveryItem();
   discoveryItem.catalogNumber = response.references.catalogNumber;
   discoveryItem.id = response.componentId;
@@ -22,7 +22,11 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   discoveryItem.size = componentSize(response);
 
   const priceLaborDetail = determinePriceLaborDetail(response);
-  discoveryItem.laborHours = priceLaborDetail.laborHours;
+  discoveryItem.laborHours = laborHoursFromLaborValue(
+    priceLaborDetail.laborHours,
+    priceLaborDetail.laborValues,
+    laborUnits
+  );
   discoveryItem.laborQuantity = priceLaborDetail.laborQuantity;
   discoveryItem.laborValues = priceLaborDetail.laborValues;
   discoveryItem.priceQuantity = priceLaborDetail.priceQuantity;
@@ -44,12 +48,12 @@ const revertComponentSize = (size: string): string => {
 const determinePriceLaborDetail = (
   response: DiscoveryItemResponse
 ): {
-    unitPrice: number,
-    laborHours: number,
-    priceQuantity: number,
-    laborQuantity: number,
-    laborValues: LaborValues,
-    currency: string
+  unitPrice: number;
+  laborHours: number;
+  priceQuantity: number;
+  laborQuantity: number;
+  laborValues: LaborValues;
+  currency: string;
 } => {
   let unitPrice: number;
   let laborHours: number;
@@ -104,6 +108,7 @@ const determinePriceLaborDetail = (
       laborHours = mcaaLabor.rates.find((r) => r.type === 'com').value;
       laborQuantity = mcaaLabor.uomQuantity;
       laborValues[LaborUnits.MCAALabor] = laborHours;
+      laborValues[LaborUnits.TrimbleLabor] = laborHours * 0.75;
     }
 
     // NECA Labor
@@ -149,7 +154,10 @@ const determineModelSources = (response: DiscoveryItemResponse): string[] => {
   return sources;
 };
 
-const mapFromDiscoveryItemResponse = (discoveryItem: DiscoveryItemResponse, assemblyComponent: LengthCountAssemblyComponent): LengthCountAssemblyComponent => {
+const mapFromDiscoveryItemResponse = (
+  discoveryItem: DiscoveryItemResponse,
+  assemblyComponent: LengthCountAssemblyComponent
+): LengthCountAssemblyComponent => {
   if (!discoveryItem) {
     throw new Error('item details not found');
   }
@@ -182,13 +190,17 @@ const mapFromDiscoveryItemResponse = (discoveryItem: DiscoveryItemResponse, asse
     provider: 'accubid',
     value: Number(priceLaborDetail.laborHours),
     uomQuantity: Number(priceLaborDetail.laborQuantity),
-    laborValues: priceLaborDetail.laborValues
+    laborValues: priceLaborDetail.laborValues,
   };
 
   return mappedData;
-}
+};
 
-const laborHoursFromLaborValue = (defaultLaborHours: number, laborValues: LaborValues, laborUnits: LaborUnits): number => {
+const laborHoursFromLaborValue = (
+  defaultLaborHours: number,
+  laborValues: LaborValues,
+  laborUnits: LaborUnits
+): number => {
   let laborHours = defaultLaborHours;
 
   if (laborUnits && laborValues && Object.values(laborValues).length) {
@@ -196,7 +208,7 @@ const laborHoursFromLaborValue = (defaultLaborHours: number, laborValues: LaborV
   }
 
   return laborHours;
-}  
+};
 
 export const discoveryItemMapper = {
   mapToDiscoveryItem,
@@ -205,5 +217,5 @@ export const discoveryItemMapper = {
   componentSize,
   determineModelSources,
   revertComponentSize,
-  laborHoursFromLaborValue
+  laborHoursFromLaborValue,
 };

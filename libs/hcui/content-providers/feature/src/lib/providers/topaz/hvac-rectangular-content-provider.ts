@@ -13,18 +13,24 @@ import {
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class DiscoveryHvacRectangularProvider implements ContentProvider {
   providerKey = 'discovery-hvac-rectangular';
   contentSearchConfig: ContentSearchProviderConfig;
+  private laborUnits: LaborUnits;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
     private discoverySearchAdapter: DiscoverySearchRectangularAdapter,
     private translocoService: TranslocoService,
-    @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[]
+    @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[],
+    private stateService: StateService
   ) {
+    this.stateService.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
+
     const scope = this.translocoScopes.find((scope) => scope.scope === featureScopeName);
     const translationKeys = ['providerName', 'rectangular', 'description'];
     combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate(`topaz.${key}`, {}, scope)))
@@ -56,7 +62,7 @@ export class DiscoveryHvacRectangularProvider implements ContentProvider {
   getContentDetails(itemId: string) {
     return this.discoverySearchService.getItemDetails(itemId).pipe(
       map((response) => {
-        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response);
+        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response, this.laborUnits);
         const item: ContentItem = {
           itemDescription: discoveryItem.itemDescription,
           size: discoveryItem.size,

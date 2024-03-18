@@ -662,13 +662,13 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentIndustry).toEqual(expectedResult);
       });
 
-      it('should set currentLaborUnit to UK labour for ukLicense', () => {
+      it('should set currentLaborUnit to Trimble labour for ukLicense', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(true);
         stateServiceStub.companySettings$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
         initComponent();
-        const expectedResult = LaborUnits.UKLabour;
+        const expectedResult = LaborUnits.TrimbleLabor;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },

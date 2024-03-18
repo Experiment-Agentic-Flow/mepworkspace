@@ -3,22 +3,21 @@ import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspac
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
-import {
-  AssemblySearchService,
-} from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
-import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { AssembliesContentProvider } from './assemblies-content-provider';
 
 describe('AssembliesContentProvider', () => {
+  let laborUnits$: BehaviorSubject<LaborUnits>;
   beforeEach(() => {
-    const assemblySearchServiceStub = MockService(AssemblySearchService);    
+    const assemblySearchServiceStub = MockService(AssemblySearchService);
 
+    laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
-      selectedEstimate$: of({ laborUnits: LaborUnits.TrimbleLabor }),
-      featureNECALabor$: of(false)
-    });    
+      laborUnits$: laborUnits$.asObservable(),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -26,8 +25,8 @@ describe('AssembliesContentProvider', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -82,53 +81,48 @@ describe('AssembliesContentProvider', () => {
         expectedChildrenMeasureType: 'default',
       },
     ].forEach((testCase: any) => {
-      it(
-        'should lookup the details of the selected assembly(' +
-          testCase.assemblyType +
-          ')',
-        () => {
-          const subject = TestBed.inject(AssembliesContentProvider);
-          const searchService = TestBed.inject(AssemblySearchService);           
-          const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
-            assemblyType: testCase.assemblyType,
-            assemblyId: '42336',
-            name: '100A 480V SERVICE',
-            components: [
-              <any>{
-                productName: 'Test1',
-                componentId: '99',
-                calculationType: testCase.calculationType,
-                frequency: '1',
-              },
-            ],
-          };
+      it('should lookup the details of the selected assembly(' + testCase.assemblyType + ')', () => {
+        const subject = TestBed.inject(AssembliesContentProvider);
+        const searchService = TestBed.inject(AssemblySearchService);
+        const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
+          assemblyType: testCase.assemblyType,
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          components: [
+            <any>{
+              productName: 'Test1',
+              componentId: '99',
+              calculationType: testCase.calculationType,
+              frequency: '1',
+            },
+          ],
+        };
 
-          searchService.getAssemblyDetails = jasmine
+        searchService.getAssemblyDetails = jasmine
           .createSpy('getAssemblyDetails')
           .and.returnValue(of(lenghtCountAssemblyDetails));
 
-          const emits = [];
-          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+        const emits = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
-          expect(emits[0]).toEqual(
-            jasmine.objectContaining({
-              assemblyType: testCase.assemblyType,
-              itemId: lenghtCountAssemblyDetails.assemblyId,
-              catalog: Catalog.Assemblies,
-              itemDescription: lenghtCountAssemblyDetails.name,
-              measureType: testCase.expectedAssemblyMeasureType,
-              children: [
-                jasmine.objectContaining({
-                  itemDescription: 'Test1',
-                  itemId: '99',
-                  measureType: testCase.expectedChildrenMeasureType,
-                  assemblyItemFrequency: '1',
-                }),
-              ],
-            })
-          );
-        }
-      );
+        expect(emits[0]).toEqual(
+          jasmine.objectContaining({
+            assemblyType: testCase.assemblyType,
+            itemId: lenghtCountAssemblyDetails.assemblyId,
+            catalog: Catalog.Assemblies,
+            itemDescription: lenghtCountAssemblyDetails.name,
+            measureType: testCase.expectedAssemblyMeasureType,
+            children: [
+              jasmine.objectContaining({
+                itemDescription: 'Test1',
+                itemId: '99',
+                measureType: testCase.expectedChildrenMeasureType,
+                assemblyItemFrequency: '1',
+              }),
+            ],
+          })
+        );
+      });
     });
 
     it('should lookup the details of the selected assembly from the assembly service', () => {
@@ -145,9 +139,7 @@ describe('AssembliesContentProvider', () => {
           },
         ],
       };
-      searchService.getAssemblyDetails = jasmine
-        .createSpy('getAssemblyDetails')
-        .and.returnValue(of(assemblyDetails));
+      searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(of(assemblyDetails));
 
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -403,7 +395,7 @@ describe('AssembliesContentProvider', () => {
             },
           ],
         };
-        spyOn(assemblySearchService, 'getAssemblyDetails').and.returnValue(of(lenghtCountAssemblyDetails));        
+        spyOn(assemblySearchService, 'getAssemblyDetails').and.returnValue(of(lenghtCountAssemblyDetails));
 
         const emits = [];
         subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -413,6 +405,54 @@ describe('AssembliesContentProvider', () => {
             assemblyType: testCase.expectedAssemblyType,
             measureType: testCase.expectedMeasureType,
           })
+        );
+      });
+    });
+  });
+
+  describe('Labor Hours', () => {
+    let subject: AssembliesContentProvider;
+    beforeEach(() => {
+      subject = TestBed.inject(AssembliesContentProvider);
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+      const assemblyDetails = <any>{
+        components: [
+          {
+            labor: {
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 1,
+                [LaborUnits.MCAALabor]: 2,
+                [LaborUnits.NECANormal]: 3,
+                [LaborUnits.NECADifficult]: 4,
+                [LaborUnits.NECAVeryDifficult]: 5,
+              } as LaborValues,
+            },
+            laborHours: 0,
+          },
+        ],
+      };
+      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+    });
+
+    [
+      { laborUnits: LaborUnits.TrimbleLabor, expectedLaborHours: 1 },
+      { laborUnits: LaborUnits.MCAALabor, expectedLaborHours: 2 },
+      { laborUnits: LaborUnits.NECANormal, expectedLaborHours: 3 },
+      { laborUnits: LaborUnits.NECADifficult, expectedLaborHours: 4 },
+      { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborHours: 5 },
+    ].forEach((testCase) => {
+      it('should assign right labor hours for selected labor units', () => {
+        laborUnits$.next(testCase.laborUnits);
+
+        const emits: ContentItem[] = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(emits[0].children).toEqual(
+          jasmine.arrayContaining([
+            jasmine.objectContaining({
+              laborHours: testCase.expectedLaborHours,
+            }),
+          ])
         );
       });
     });

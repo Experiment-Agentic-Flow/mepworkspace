@@ -480,6 +480,20 @@ describe('Autocount Reducer', () => {
 
       expect(result.activeContext).toEqual({ type: AutocountContextType.NotifyingAutomatedFound });
     });
+
+    it('should support loading searches with null url', () => {
+      // loadSearches with null is used to reset the searches when switching to a physical drawing (see HON-25740)
+
+      let result = autocountReducer(state, loadSearches(null));
+
+      expect(result.activeDrawingUrl).toEqual(null);
+      expect(result.activeDrawingSearches).toEqual([]);
+
+      result = autocountReducer(state, loadSearchesSuccess({ drawingUrl: null, searchResults: [] }));
+
+      expect(result.activeDrawingUrl).toEqual(null);
+      expect(result.activeDrawingSearches).toEqual([]);
+    });
   });
 
   describe('unknown action', () => {
