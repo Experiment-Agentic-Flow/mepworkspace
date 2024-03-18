@@ -14,7 +14,7 @@
   "panel": {
     "autoCount": "Auto Count",
     "newSearch": "Nieuwe zoekopdracht",
-    "repeatSearch": "Zoekopdracht herhalen",
+    "repeatSearch": "Herhalen",
     "automateTakeoffCannotBeDeleted": "Zoekopdrachten die zijn gevonden met behulp van het Automatisch hoeveelheden bepalen proces kunnen niet worden verwijderd"
   },
   "search": {
