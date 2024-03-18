@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, SimpleChanges } from "@angular/core";
+import { Component, Input, OnInit } from "@angular/core";
 import { OrderResponse, PhaseTypeEnum } from "@hcworkspace/sxui/orders/model";
 import { filter, take, takeUntil } from "rxjs/operators";
 import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
@@ -21,6 +21,7 @@ export class OrderDetailsCardComponent implements OnInit {
   relationships: RelationshipResponse[] = [];
   erpJobCode: string;
   vendorCode: string;
+  deliveryDetailsVisible = true;
   private unsubscribe$ = new Subject<void>();
 
   constructor(private ordersFacade: OrdersFacade,
@@ -46,8 +47,8 @@ export class OrderDetailsCardComponent implements OnInit {
     });
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes.order.currentValue) {
+  ngOnChanges(): void {
+    if (this.order) {
       this.checkOrderRequiredByDate(this.order);
     }
   }
@@ -57,7 +58,6 @@ export class OrderDetailsCardComponent implements OnInit {
   }
 
   private getErpJobCode(order: OrderResponse) {
-    // debugger;
     let erpJobCode = order?.erpSync?.erpJobCode;
 
     if (erpJobCode) {
