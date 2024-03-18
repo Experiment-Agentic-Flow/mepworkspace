@@ -7,7 +7,6 @@ import { AbstractControl, ValidationErrors } from '@angular/forms';
 
 import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { EstimatesApi} from '@hcworkspace/shared/estimating/estimates/api';
 import { DrawingRename } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 import { DrawingsRenameReviewGridColumnDefinition } from './configuration/drawings-rename-review-grid-column-definition';
@@ -30,7 +29,6 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   private checkBoxUpdating = false;
-  private estimateId: string;
   private currentEditedCell: DrawingRename;
   private unsubscribe$ = new Subject<void>();
 
@@ -58,10 +56,6 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
           (selectedRenameDrawing) => selectedRenameDrawing.id
         );
       });
-
-    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimateId) => {
-      this.estimateId = estimateId;
-    });
   }
 
   private onEditorStart(e: { data: DrawingRename }) {
