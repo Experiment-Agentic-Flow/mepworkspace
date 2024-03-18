@@ -32,6 +32,7 @@
     "duplicateName": "Please enter a unique template name",
     "industry": "Industry",
     "industryRequired": "Industry is required",
+    "select": "Select...",
     "description": "Description",
     "enterDescription": "Enter Description",
     "search": "Search",
