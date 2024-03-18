@@ -96,6 +96,19 @@ const reducer = createReducer(
     }
   })),
 
+  on(DistributionBoardActions.setManualDiversity, (state, { diversity }) => ({
+    ...state,
+    distributionBoardEntity:
+    {
+      ...state.distributionBoardEntity,
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+          { ...state.distributionBoardEntity?.currentState?.diversity, lockManualDiversity: diversity.lockManualDiversity }
+      }
+    }
+  })),
+
   on(DistributionBoardActions.setApplyEnabled, (state, { isApplyEnabled }) => ({ ...state, isApplyEnabled: isApplyEnabled })),
 
 );
