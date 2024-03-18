@@ -17,13 +17,10 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
-import { HcuiProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 
 describe('EstimatesStateService', () => {
-  let hcuiProjectsFacadeStub: HcuiProjectsFacade;
-
   beforeEach(() => {
     const appSettingsConfig: ApplicationSettingsConfig = <any>{
       applicationSettingsURI: 'https://applicationsettingsTest',
@@ -59,14 +56,7 @@ describe('EstimatesStateService', () => {
       },
       selectProject() {},
       loadCustomerProjects() {},
-      resetSelectedProject() {},
     };
-
-    hcuiProjectsFacadeStub = MockService(HcuiProjectsFacade, {
-      get isProjectDeleted$() {
-        return EMPTY;
-      },
-    });
 
     const wbsFacadeStub: WbsFacade = <any>{
       getRegionalWbsReferenceDataByTier() {},
@@ -91,7 +81,6 @@ describe('EstimatesStateService', () => {
         { provide: BuildingDataSearchService, useFactory: () => MockService(BuildingDataSearchService) },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: HcuiProjectsFacade, useFactory: () => hcuiProjectsFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
       ],
     });
@@ -251,16 +240,6 @@ describe('EstimatesStateService', () => {
     expect(result).toEqual(projectResponse);
   });
 
-  it('should set isProjectDeleted', () => {
-    spyOnProperty(hcuiProjectsFacadeStub, 'isProjectDeleted$').and.returnValue(of(true));
-    const stateService = TestBed.inject(EstimatesStateService);
-
-    const emits = [];
-    stateService.isProjectDeleted$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toEqual(true);
-  });
-
   it('should set userId', () => {
     const userId: string = 'userId';
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
@@ -295,15 +274,5 @@ describe('EstimatesStateService', () => {
     stateService.loadCustomerProjects();
 
     expect(projectsFacade.loadCustomerProjects).toHaveBeenCalled();
-  });
-
-  it('should reset selected project', () => {
-    const projectsFacade = TestBed.inject(ProjectsFacade);
-    const stateService = TestBed.inject(EstimatesStateService);
-    spyOn(projectsFacade, 'resetSelectedProject');
-
-    stateService.resetSelectedProject();
-
-    expect(projectsFacade.resetSelectedProject).toHaveBeenCalled();
   });
 });

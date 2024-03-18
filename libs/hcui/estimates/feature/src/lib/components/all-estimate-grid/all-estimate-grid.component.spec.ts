@@ -17,6 +17,7 @@ import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 describe('HcuiAllEstimateGridComponent', () => {
   let component: HcuiAllEstimateGridComponent;
@@ -25,6 +26,7 @@ describe('HcuiAllEstimateGridComponent', () => {
   let dialogServiceStub: MepDialogService;
   let estimatesFacade: HcuiEstimatesFacade;
   let stateService: StateService;
+  let projectsApi: ProjectsApi;
 
   beforeEach(() => {
     const gridConfigFactoryStub = {
@@ -58,10 +60,8 @@ describe('HcuiAllEstimateGridComponent', () => {
     activatedRoute = MockService(ActivatedRoute);
 
     stateService = MockService(StateService);
-    stateService.resetSelectedProject = () => {};
     spyOnAllFunctions(stateService);
     stateService.userId$ = of('test');
-    stateService.isProjectDeleted$ = of(false);
 
     estimatesFacade = MockService(HcuiEstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
@@ -78,6 +78,10 @@ describe('HcuiAllEstimateGridComponent', () => {
         afterClosed$: EMPTY,
       }),
     });
+
+    projectsApi = MockService(ProjectsApi);
+    projectsApi.isProjectDeleted$ = of(false);
+    projectsApi.resetSelectedProject = jasmine.createSpy('resetSelectedProject');
 
     TestBed.configureTestingModule({
       imports: [
@@ -110,6 +114,7 @@ describe('HcuiAllEstimateGridComponent', () => {
           },
         },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
+        { provide: ProjectsApi, useFactory: () => projectsApi },
       ],
     }).compileComponents();
   });
@@ -135,7 +140,7 @@ describe('HcuiAllEstimateGridComponent', () => {
     it('should clear the selected project', () => {
       initComponent();
 
-      expect(stateService.resetSelectedProject).toHaveBeenCalledTimes(1);
+      expect(projectsApi.resetSelectedProject).toHaveBeenCalledTimes(1);
     });
 
     it('should set allEstimates from HcuiEstimatesFacade and isDataLoaded on true if are loaded', () => {
@@ -381,7 +386,7 @@ describe('HcuiAllEstimateGridComponent', () => {
   describe('isProjectDeleted$', () => {
     it('should show estimate unavailable dialog when the user tries to open an estimate whose project has been deleted in Connect', () => {
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      stateService.isProjectDeleted$ = of(true);
+      projectsApi.isProjectDeleted$ = of(true);
 
       initComponent();
 
@@ -400,7 +405,7 @@ describe('HcuiAllEstimateGridComponent', () => {
 
     it('should not show estimate unavailable dialog when the user tries to open an estimate with valid project in Connect', () => {
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      stateService.isProjectDeleted$ = of(false);
+      projectsApi.isProjectDeleted$ = of(false);
 
       initComponent();
 
@@ -415,7 +420,7 @@ describe('HcuiAllEstimateGridComponent', () => {
         id: '123587',
       } as HcuiEstimateViewModel;
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      stateService.isProjectDeleted$ = of(true);
+      projectsApi.isProjectDeleted$ = of(true);
       initComponent();
       component.selectedEstimateId = estimate.id;
 
