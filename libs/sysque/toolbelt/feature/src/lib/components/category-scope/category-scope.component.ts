@@ -499,4 +499,8 @@ export class CategoryScopeComponent {
       }
     }
   }
+
+  addFittingClickedNotification() {
+    this.categoryFacade.updateLocalStorage(GlobalConstants.ADD_FITTING_MODE_CLICKED, true);    
+  }
 }
