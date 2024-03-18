@@ -55,6 +55,7 @@ export class GlobalConstants {
     public static SCOPE: string = "scope";
     public static ELEMENT_SELECTION_STATUS: string = "ElementSelectionStatus";
     public static DOCKABLE_PANEL_DATA_RESPONSE: string = 'dockableApplyPanelDataResponse';
+    public static ADD_FITTING_MODE_CLICKED: string = "addFittingModeClicked";
 
     //#region Annotation Settings data
     
@@ -197,6 +198,7 @@ export class GlobalConstants {
     public static Manage2Fitting: string = "FromManageModeToAddFittingMode";
     public static GetSystems: string    = "GetSystems";
     public static HangerSpecification: string    = "hangerSpecifications";
+
 
     //Keys for message handler
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";

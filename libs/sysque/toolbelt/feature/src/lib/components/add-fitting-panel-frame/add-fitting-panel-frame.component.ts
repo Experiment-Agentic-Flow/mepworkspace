@@ -60,6 +60,8 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
+    this.addFittingState = this.facade.getAddFittingState();
+
     this.systemInfo$ = undefined;
     this.fittingsList$ = undefined;
     this.categoryList$ = undefined;
