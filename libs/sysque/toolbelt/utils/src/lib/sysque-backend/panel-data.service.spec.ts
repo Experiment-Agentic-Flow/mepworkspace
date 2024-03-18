@@ -4,6 +4,8 @@
 
 import { TestBed } from '@angular/core/testing';
 import { PanelDataService } from './panel-data.service';
+import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
+
 describe('PanelDataService', () => {
   let service: PanelDataService;
 
@@ -18,7 +20,7 @@ describe('PanelDataService', () => {
     expect(service).toBeTruthy();
   });
 
- 
+
   it('should return panel data', () => {
     const projectName = 'Test Project';
     const initialize = true;
@@ -33,6 +35,7 @@ describe('PanelDataService', () => {
       expect(data).toEqual(panelList);
     });
   });
+
   it('should return circuit data', () => {
     const projectName = 'Test Project';
     const panelName = 'Panel 1';
@@ -48,16 +51,24 @@ describe('PanelDataService', () => {
     });
   });
 
-it('should return project data', () => {
-  const projectList = [
-    { projectName: 'Project 1', id: 1 },
-    { projectName: 'Project 2', id: 2 },
-    { projectName: 'Project 3', id: 3 }
-  ];
-  jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(projectList);
+  it('should return project data', () => {
+    const projectList = [
+      { projectName: 'Project 1', id: 1 },
+      { projectName: 'Project 2', id: 2 },
+      { projectName: 'Project 3', id: 3 }
+    ];
+    jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(projectList);
 
-  service.getProjectData().subscribe((data) => {
-    expect(data).toEqual(projectList);
+    service.getProjectData().subscribe((data) => {
+      expect(data).toEqual(projectList);
+    });
   });
-});
+
+  it('should send request to show window', () => {
+    jest.spyOn(service['messageHandler'], 'sendRequest');
+    const result = service.onShowWindow();
+    expect(service['messageHandler'].sendRequest).toHaveBeenCalledWith(GlobalConstants.ShowWindow);
+    expect(result).toBeTruthy();
+  });
+
 });

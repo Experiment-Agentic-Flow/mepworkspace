@@ -4,7 +4,6 @@
 
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import { IPanelDataFacade, PANEL_DATA_FACADE_TOKEN, } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
-import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN, } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
 import { CircuitList} from '../../../models/paneldata-info';
@@ -58,7 +57,6 @@ export class ApplyPanelDataComponent implements OnInit {
 
   constructor(
     @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
-    @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
     private localStorageService: LocalStorageService,
   ) { 
@@ -114,7 +112,7 @@ export class ApplyPanelDataComponent implements OnInit {
 
   private handleShowWindow(): void {
     if (!this.isShowWindow) {
-      this.isShowWindow = this.toolbeltFacade.showWindow();
+      this.isShowWindow = this.panelDataFacade.showWindow();
     }
   }
 

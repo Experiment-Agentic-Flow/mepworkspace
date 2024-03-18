@@ -62,4 +62,8 @@ export class PanelDataFacade implements IPanelDataFacade {
     this.panelStore.dispatch(InitializeCircuitData({ projectName: projectName, panelName: panelName }));
     return this.panelStore.select(selectCircuitList(projectName, panelName));
   }
+
+  showWindow() {
+    this.panelDataService.onShowWindow();
+  }
 }

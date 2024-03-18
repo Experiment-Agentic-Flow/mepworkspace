@@ -8,11 +8,17 @@ import { CircuitList } from '../../../../feature/src/lib/models/paneldata-info';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { PanelCircuitDataReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/panelcircuitdata-return-codes';
 import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-items';
+import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 
 @Injectable({
   providedIn: 'root',
 })
 export class PanelDataService {
+
+  onShowWindow() {
+    this.messageHandler.sendRequest(GlobalConstants.ShowWindow);
+    return of(true);
+  }
 
   panelDataList: any;
   projName: any;
