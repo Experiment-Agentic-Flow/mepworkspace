@@ -33,12 +33,14 @@
           [elementAttr]="{id: 'dropDownAssignToProject'}"
           [dataSource]="projectDisplayList"
           formControlName="assignToProject"
+          valueExpr="id"
+          displayExpr="name"
           [searchEnabled]="true"
           [searchMode]= "'contains'"
           class="custom-dropdown"
         >
           <div *dxTemplate="let data of 'item'">
-            <div class="project-item" [attr.data-test-assign-project-select-item]="data">{{ data }}</div>
+            <div class="project-item" [attr.data-test-assign-project-select-item]="data">{{ data.name }}</div>
           </div>
         </dx-select-box>
       </div>
