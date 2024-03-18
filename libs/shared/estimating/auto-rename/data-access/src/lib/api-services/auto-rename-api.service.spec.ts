@@ -6,16 +6,16 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 
-import * as AutoRenameSelectors from './auto-rename.selectors';
-import * as AutoRenameActions from './auto-rename.actions';
-import { AutoRenameFacade } from './auto-rename.facade';
+import * as AutoRenameSelectors from '../+state/auto-rename.selectors';
+import * as AutoRenameActions from '../+state/auto-rename.actions';
+import { AutoRenameApiService } from './auto-rename-api.service';
 
-describe('AutoRenameFacade', () => {
+describe('AutoRenameApiService', () => {
   let actions$: ReplaySubject<any>;
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
-      providers: [AutoRenameFacade, provideMockStore({}), provideMockActions(() => actions$)],
+      providers: [AutoRenameApiService, provideMockStore({}), provideMockActions(() => actions$)],
     });
   });
 
@@ -25,7 +25,7 @@ describe('AutoRenameFacade', () => {
 
   describe('autoRenameCancelled$', () => {
     it('should subscribe to snapshot selection panel cancel clicked', () => {
-      const subject = TestBed.inject(AutoRenameFacade);
+      const subject = TestBed.inject(AutoRenameApiService);
       let emit;
       subject.autoRenameCancelled$.subscribe(() => (emit = true));
 
@@ -35,7 +35,7 @@ describe('AutoRenameFacade', () => {
     });
 
     it('should subscribe to auto rename container destroyed action', () => {
-      const subject = TestBed.inject(AutoRenameFacade);
+      const subject = TestBed.inject(AutoRenameApiService);
       let emit;
       subject.autoRenameCancelled$.subscribe(() => (emit = true));
 
@@ -47,7 +47,7 @@ describe('AutoRenameFacade', () => {
 
   describe('autoRenameCompleted$', () => {
     it('should subscribe to rename drawings success', () => {
-      const subject = TestBed.inject(AutoRenameFacade);
+      const subject = TestBed.inject(AutoRenameApiService);
       let emit;
       subject.autoRenameCompleted$.subscribe(() => (emit = true));
 
@@ -57,61 +57,29 @@ describe('AutoRenameFacade', () => {
     });
   });
 
-  describe('snapshotAreaSelected$', () => {
-    it('should subscribe to auto rename started action', () => {
-      const subject = TestBed.inject(AutoRenameFacade);
-      let emit;
-      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
+  describe('snapshotSelectionStarted$', () => {
+    [
+      AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage }),
+      AutoRenameActions.drawingNameSnapshotAreaSelected(),
+      AutoRenameActions.drawingNameSnapshotEditSelectionClicked(),
+      AutoRenameActions.sheetNumberSnapshotAreaSelected(),
+      AutoRenameActions.sheetNumberSnapshotEditSelectionClicked(),
+    ].forEach((testAction) => {
+      it(`should emit when the feature is awaiting for a snapshot to be taken`, () => {
+        const subject = TestBed.inject(AutoRenameApiService);
+        let emit;
+        subject.snapshotSelectionStarted$.subscribe(() => (emit = true));
 
-      actions$.next(AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage }));
+        actions$.next(testAction);
 
-      expect(emit).toBeTruthy();
-    });
-
-    it('should subscribe to drawing name snapshot area selected action', () => {
-      const subject = TestBed.inject(AutoRenameFacade);
-      let emit;
-      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
-
-      actions$.next(AutoRenameActions.drawingNameSnapshotAreaSelected());
-
-      expect(emit).toBeTruthy();
-    });
-
-    it('should subscribe to drawing name snapshot edit selection clicked action', () => {
-      const subject = TestBed.inject(AutoRenameFacade);
-      let emit;
-      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
-
-      actions$.next(AutoRenameActions.drawingNameSnapshotEditSelectionClicked());
-
-      expect(emit).toBeTruthy();
-    });
-
-    it('should subscribe to sheet number snapshot area selected action', () => {
-      const subject = TestBed.inject(AutoRenameFacade);
-      let emit;
-      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
-
-      actions$.next(AutoRenameActions.sheetNumberSnapshotAreaSelected());
-
-      expect(emit).toBeTruthy();
-    });
-
-    it('should subscribe to sheet number snapshot edit selection clicked action', () => {
-      const subject = TestBed.inject(AutoRenameFacade);
-      let emit;
-      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
-
-      actions$.next(AutoRenameActions.sheetNumberSnapshotEditSelectionClicked());
-
-      expect(emit).toBeTruthy();
+        expect(emit).toBeTruthy();
+      });
     });
   });
 
   describe('snapshotSelectionCancelled$', () => {
-    it('should subscribe to snapshot selection snackbar cancel clicked', () => {
-      const subject = TestBed.inject(AutoRenameFacade);
+    it('should emit when the snapshot selection has been cancelled', () => {
+      const subject = TestBed.inject(AutoRenameApiService);
       let emit;
       subject.snapshotSelectionCancelled$.subscribe(() => (emit = true));
 
@@ -124,6 +92,7 @@ describe('AutoRenameFacade', () => {
   describe('isAutoRenameSnapshotPanelOpen$', () => {
     it('should provide the snapshot selection panel open from state', () => {
       const store = TestBed.inject(MockStore);
+      
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === AutoRenameSelectors.getIsSnapshotSelectionPanelOpen) {
           return of(true);
@@ -132,7 +101,7 @@ describe('AutoRenameFacade', () => {
         return of(undefined);
       });
 
-      const subject = TestBed.inject(AutoRenameFacade);
+      const subject = TestBed.inject(AutoRenameApiService);
       let isAutoRenameSnapshotPanelOpen;
       subject.isAutoRenameSnapshotPanelOpen$.subscribe((response) => (isAutoRenameSnapshotPanelOpen = response));
 
@@ -140,25 +109,25 @@ describe('AutoRenameFacade', () => {
     });
   });
 
-  describe('autoRenameCancelled', () => {
-    it('should dispatch the auto rename cancelled action', () => {
+  describe('cancelAutoRename', () => {
+    it('should dispatch the auto rename cancel action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      const subject = TestBed.inject(AutoRenameFacade);
-      subject.autoRenameCancelled();
+      const subject = TestBed.inject(AutoRenameApiService);
+      subject.cancelAutoRename();
 
       expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.autoRenameCancelled());
     });
   });
 
-  describe('autoRenameStarted', () => {
+  describe('startAutoRename', () => {
     it('should dispatch the auto rename started action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      const subject = TestBed.inject(AutoRenameFacade);
-      subject.autoRenameStarted({} as DrawingImage);
+      const subject = TestBed.inject(AutoRenameApiService);
+      subject.startAutoRename({} as DrawingImage);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage })
@@ -171,7 +140,7 @@ describe('AutoRenameFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      const subject = TestBed.inject(AutoRenameFacade);
+      const subject = TestBed.inject(AutoRenameApiService);
       subject.snapshotTaken({} as PatternSearchArea);
 
       expect(dispatchSpy).toHaveBeenCalledWith(

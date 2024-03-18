@@ -347,6 +347,9 @@
       "@hcworkspace/shared/estimating/annotations/tokens": ["libs/shared/estimating/annotations/tokens"],
       "@hcworkspace/shared/estimating/annotations/util": ["libs/shared/estimating/annotations/util/src/index.ts"],
       "@hcworkspace/shared/estimating/attachments/feature": ["libs/shared/estimating/attachments/feature/src/index.ts"],
+      "@hcworkspace/shared/estimating/auto-rename/api": [
+        "libs/shared/estimating/auto-rename/api/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/auto-rename/data-access": [
         "libs/shared/estimating/auto-rename/data-access/src/index.ts"
       ],
@@ -428,12 +431,14 @@
         "libs/shared/estimating/drawing-views/feature/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/drawing-views/model": ["libs/shared/estimating/drawing-views/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/drawings/api": ["libs/shared/estimating/drawings/api/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/data-access": [
         "libs/shared/estimating/drawings/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/drawings/feature": ["libs/shared/estimating/drawings/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/model": ["libs/shared/estimating/drawings/model/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/tokens": ["libs/shared/estimating/drawings/tokens.ts"],
+      "@hcworkspace/shared/estimating/estimates/api": ["libs/shared/estimating/estimates/api/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/ui": ["libs/shared/estimating/drawings/ui/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/data-access": [
         "libs/shared/estimating/estimates/data-access/src/index.ts"
