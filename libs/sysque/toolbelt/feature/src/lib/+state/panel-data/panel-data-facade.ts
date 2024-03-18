@@ -5,14 +5,13 @@
 import { Injectable } from '@angular/core';
 import { IPanelDataFacade } from '../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 import { Store } from '@ngrx/store';
-import {
-  ApplyPanelDataState, ChangeApplyPanelDialogSize, InitializeCircuitData, InitializePanelData, InitializeProjectData,
-  ValidatePanelCircuitData, selectCircuitList, selectPanelList, selectProjectList, selectValidElementSelection,
-} from '../../..';
 import { Observable } from 'rxjs';
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { ApplyPanelDataState } from './panel-data-reducer';
+import { ChangeApplyPanelDialogSize, InitializeCircuitData, InitializePanelData, InitializeProjectData, ValidatePanelCircuitData } from './panel-data-actions';
+import { selectCircuitList, selectPanelList, selectProjectList, selectValidElementSelection } from './panel-data-selector';
 
 @Injectable({
   providedIn: 'root',

@@ -207,12 +207,14 @@ export class ApplyPanelDataComponent implements OnInit {
     this.panelIndex = -1;
     this.checkCircuits = [];
     this.isWarning = false;
+    this.isApplyButtonDisabled = true;
     this.getPanelData(false);
   }
 
   onPanelValueChanged(event: any) {
     this.panel = event.value;
     this.checkCircuits = [];
+    this.isApplyButtonDisabled = true;
     this.isWarning = false;
     if (this.panel != undefined || this.panel != null) {
       this.getCircuitData();
