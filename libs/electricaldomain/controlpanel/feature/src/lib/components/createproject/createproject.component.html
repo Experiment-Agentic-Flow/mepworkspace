@@ -1,0 +1,9 @@
+<h4>Create Project</h4>
+<label>Project Name</label>
+<input id="name" [(ngModel)]="projectName"/>
+<select [(ngModel)]="regulation">
+    <option *ngFor="let reg of regulations" [ngValue]="reg.display">
+        {{reg.display}}
+    </option>
+</select>
+<button (click)="create()">Create</button>
