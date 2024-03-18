@@ -30,7 +30,7 @@ export class SystemManagerFacade implements ISystemManagerFacade {
   }
 
   getVisibleInvisibleSystems(unitType: string): Observable<SystemInfo[]> {
-    this.store.dispatch(GetVisibleInvisibleSystems({ unitType }));
+    this.store.dispatch(GetVisibleInvisibleSystems({ unitType: unitType }));
     return this.store.select(selectVisibleInvisibleSystems);
   }
 }

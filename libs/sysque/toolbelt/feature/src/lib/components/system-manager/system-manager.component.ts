@@ -35,7 +35,7 @@ export class SystemManagerComponent implements OnInit {
         this.unitType = 'Metric';
       }
     })
-    this.systemManagerFacade.getVisibleInvisibleSystems(this.unitType.toString()).subscribe((response) => {
+    this.systemManagerFacade.getVisibleInvisibleSystems(this.unitType.toUpperCase()).subscribe((response) => {
       console.log(response);
       this.systems = response;
       let dataSource: SystemManagerRowVm[] = [];
