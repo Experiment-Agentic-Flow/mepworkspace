@@ -15,6 +15,10 @@
       line-height: 21px;
       letter-spacing: 0.021px;
     }
+
+    ::ng-deep .dx-datagrid-total-footer > .dx-datagrid-content {
+      padding: 0;
+    }
   }
 
 }
