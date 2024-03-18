@@ -16,8 +16,6 @@ describe('SystemManagerComponent', () => {
   beforeEach(() => {
     systemManagerFacade = {
       showWindow: jest.fn(),
-      getDisplayUnits: jest.fn(),
-      getDisplayUnitsFromStore: jest.fn().mockReturnValue(of(1)),
       getVisibleInvisibleSystems: jest.fn().mockReturnValue(of([])),
     };
 
@@ -37,22 +35,9 @@ describe('SystemManagerComponent', () => {
 
   it('should call systemManagerFacade.showWindow when ngOnInit is called', () => {
     const spy = jest.spyOn(systemManagerFacade, 'showWindow');
-    jest.spyOn(systemManagerFacade, 'getDisplayUnits');
-    jest.spyOn(systemManagerFacade, 'getDisplayUnitsFromStore').mockReturnValue(of(1));
     jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
-  });
-
-  it('should call systemManagerFacade.getDisplayUnit and set unitType when ngOnInit is called', () => {
-    jest.spyOn(systemManagerFacade, 'showWindow');
-    const spy = jest.spyOn(systemManagerFacade, 'getDisplayUnits');
-    const selectorSpy = jest.spyOn(systemManagerFacade, 'getDisplayUnitsFromStore').mockReturnValue(of(1));
-    jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-    expect(selectorSpy).toHaveBeenCalled();
-    expect(component.unitType).toEqual('Imperial');
   });
 
   it('should call systemManagerFacade.getVisibleInvisibleSystems and set listDataSource when ngOnInit is called', () => {
@@ -61,8 +46,6 @@ describe('SystemManagerComponent', () => {
       { id: 2, name: 'System 2' },
     ];
     jest.spyOn(systemManagerFacade, 'showWindow');
-    jest.spyOn(systemManagerFacade, 'getDisplayUnits');
-    jest.spyOn(systemManagerFacade, 'getDisplayUnitsFromStore').mockReturnValue(of(1));
     const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(response));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
@@ -89,8 +72,6 @@ describe('SystemManagerComponent', () => {
 
   it('should handle itemRendered correctly', () => {
     jest.spyOn(systemManagerFacade, 'showWindow');
-    jest.spyOn(systemManagerFacade, 'getDisplayUnits');
-    jest.spyOn(systemManagerFacade, 'getDisplayUnitsFromStore').mockReturnValue(of(1));
     jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
     const mockEvent = {
       itemData: { index: 0, dragButtonVisible: false },

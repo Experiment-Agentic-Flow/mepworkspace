@@ -2,11 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { of } from 'rxjs';
-import { GetDisplayUnits, GetVisibleInvisibleSystems } from './system-manager-actions';
+import { GetVisibleInvisibleSystems } from './system-manager-actions';
 import { SystemManagerFacade } from './system-manager-facade';
-import { selectDisplayUnits, selectVisibleInvisibleSystems } from './system-manager-selector';
-import { DisplayUnit } from '../../models/annotation-settings';
+import { selectVisibleInvisibleSystems } from './system-manager-selector';
 import { SystemManagerState } from './system-manager-reducer';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TestBed } from '@angular/core/testing';
@@ -35,8 +33,7 @@ describe('SystemManagerFacade', () => {
   store = TestBed.inject(MockStore);
     facade = new SystemManagerFacade(backendService, store);
     state = {
-      visibleInvisibleSystems: [],
-      displayUnits: DisplayUnit.Imperial
+      visibleInvisibleSystems: []
   };
   store.setState(state);
   });
@@ -46,24 +43,11 @@ describe('SystemManagerFacade', () => {
     expect(backendService.onShowWindow).toHaveBeenCalled();
   });
 
-  it('should dispatch GetDisplayUnits action when getDisplayUnits is called', () => {
-    const dispatch = jest.spyOn(store, 'dispatch');
-    facade.getDisplayUnits();
-    expect(dispatch).toHaveBeenCalledWith(GetDisplayUnits());
-  });
-
-  it('should select displayUnits from store when getDisplayUnitsFromStore is called', () => {
-    const select = jest.spyOn(store, 'select').mockReturnValue(of(DisplayUnit.Imperial));
-    facade.getDisplayUnitsFromStore();
-    expect(select).toHaveBeenCalledWith(selectDisplayUnits);
-  });
-
   it('should dispatch GetVisibleInvisibleSystems action and select visibleInvisibleSystems from store when getVisibleInvisibleSystems is called', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
     const selectSpy = jest.spyOn(store, 'select');
-    const unitType = 'Imperial';
-    facade.getVisibleInvisibleSystems(unitType);
-    expect(dispatchSpy).toHaveBeenCalledWith(GetVisibleInvisibleSystems({ unitType }));
+    facade.getVisibleInvisibleSystems();
+    expect(dispatchSpy).toHaveBeenCalledWith(GetVisibleInvisibleSystems());
     expect(selectSpy).toHaveBeenCalledWith(selectVisibleInvisibleSystems);
   });
 });

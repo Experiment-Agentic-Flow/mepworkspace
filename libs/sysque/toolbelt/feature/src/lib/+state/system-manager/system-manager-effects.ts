@@ -6,12 +6,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { concatMap, map } from 'rxjs/operators';
 import { BackendService } from '../../../../../utils/src';
-import {
-  GetDisplayUnits,
-  GetDisplayUnitsSuccess,
-  GetVisibleInvisibleSystems,
-  GetVisibleInvisibleSystemsSuccess,
-} from './system-manager-actions';
+import { GetVisibleInvisibleSystems, GetVisibleInvisibleSystemsSuccess } from './system-manager-actions';
 
 @Injectable()
 export class SystemManagerEffects {
@@ -20,23 +15,11 @@ export class SystemManagerEffects {
   getVisibleInvisibleSystems$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(GetVisibleInvisibleSystems),
-      concatMap((action) =>
+      concatMap(() =>
         this.backendService
-          .getVisibleInvisibleSystems(action.unitType)
+          .getVisibleInvisibleSystems()
           .pipe(map((data) => GetVisibleInvisibleSystemsSuccess({ visibleInvisibleSystems: data })))
       )
     );
   });
-
-  getDisplayUnits$ = createEffect(() => {
-    return this.actions$.pipe(
-        ofType(GetDisplayUnits),
-        concatMap(() =>
-            this.backendService
-            .getDisplayUnits()
-            .pipe(map((data) => data && GetDisplayUnitsSuccess({ response: data })))
-        )
-    );
- });
-
 }
