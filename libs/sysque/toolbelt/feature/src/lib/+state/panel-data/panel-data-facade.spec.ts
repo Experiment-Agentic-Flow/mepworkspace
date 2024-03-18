@@ -40,6 +40,7 @@ describe('PanelDataFacade', () => {
   beforeEach(() => {
     panelService.OnCloseWindow = jest.fn(() => of(true));
     panelService.OnCloseWindow = jest.fn(() => of(true));
+    panelService.onShowWindow = jest.fn(() => of(true)),
     localStorage.getStorage = jest.fn().mockReturnValue('test');
     localStorage.updateStorage = jest.fn();
     TestBed.configureTestingModule({
@@ -106,5 +107,11 @@ describe('PanelDataFacade', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
     facade.windowResize(height);
     expect(dispatchSpy).toHaveBeenCalledWith(ChangeApplyPanelDialogSize({ height: height }));
+  });
+
+  it('should dispatch show window when is called', () => {
+    const spy = jest.spyOn(panelService, 'onShowWindow');
+    facade.showWindow();
+    expect(spy).toHaveBeenCalled();
   });
 });

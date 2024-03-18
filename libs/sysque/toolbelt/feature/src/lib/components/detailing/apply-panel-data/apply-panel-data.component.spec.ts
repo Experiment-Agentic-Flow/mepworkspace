@@ -7,7 +7,6 @@ import { ApplyPanelDataComponent } from './apply-panel-data.component';
 import { DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
-import { TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { of } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
 import { GlobalConstants } from '../../../constants/global-constants';
@@ -27,12 +26,10 @@ describe('ApplyPanelDataComponent', () => {
     localStorageUpdate: jest.fn(),
     closeWindow: jest.fn().mockReturnValue(of(true)),
     applyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.Success)),
+    showWindow: jest.fn().mockReturnValue(of(true)),
     
   };
-  const mockToolbeltFacade = {
-    showWindow: jest.fn().mockReturnValue(of(true)),
-  };
-
+ 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ApplyPanelDataComponent],
@@ -40,7 +37,6 @@ describe('ApplyPanelDataComponent', () => {
       imports: [DxTemplateModule, DxPopupModule, DxSelectBoxModule, DxScrollViewModule],
       providers: [
         { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },
-        { provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade },
         LocalStorageService       
       ],
     }).compileComponents();
@@ -63,8 +59,8 @@ describe('ApplyPanelDataComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call showWindow method of toolbeltFacade on initialization', () => {
-    const spy = jest.spyOn(mockToolbeltFacade, 'showWindow');
+  it('should call showWindow method of panelDataFacade on initialization', () => {
+    const spy = jest.spyOn(mockPanelDataFacade, 'showWindow');
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
