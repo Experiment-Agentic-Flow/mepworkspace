@@ -40,7 +40,6 @@ namespace MEP.automation.drawingUpload.Helper
         actions.Perform();
       }
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
-      _drawingsPage.ClickLeftToolBar();
     }
 
     public void ClickScaleDropdownUpdateScale(int index, string drawingScale)
