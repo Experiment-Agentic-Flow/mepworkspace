@@ -22,7 +22,6 @@ export interface IEnvironment {
   readonly logRocketKey: string;
 
   readonly ampURI: string;
-  readonly applicationSettingsURI: string;
   readonly assembliesURI: string;
   readonly assetsURI: string;
   readonly authenticationURI: string;
@@ -110,7 +109,6 @@ export class IEnvironmentTest implements IEnvironment {
   workbenchRegionsIndustries = null;
   features = null;
   ampURI = null;
-  applicationSettingsURI = null;
   assembliesURI = null;
   assetsURI = null;
   authenticationURI = null;

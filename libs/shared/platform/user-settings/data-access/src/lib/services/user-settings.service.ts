@@ -1,16 +1,18 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { UserSettingsConfig } from '../config/user-settings.config';
+import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UserSettingsService {
   constructor(
+    @Inject(APPLICATION_SETTINGS_BASE_URI) private applicationSettingsBaseURI,
     private userSettingsConfig: UserSettingsConfig,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade
@@ -19,7 +21,7 @@ export class UserSettingsService {
   getUserAppAndCustomerData() {
     const headers = this.getHeaders();
     return this.httpClient.get<{ value: UserSettingsData }>(
-      this.userSettingsConfig.applicationSettingsURI + '/userappandcustomerdata',
+      this.applicationSettingsBaseURI + '/userappandcustomerdata',
       { headers }
     );
   }
@@ -28,7 +30,7 @@ export class UserSettingsService {
     const headers = this.getHeaders();
     return this.httpClient
       .post<UserSettingsData>(
-        this.userSettingsConfig.applicationSettingsURI + '/userappandcustomerdata',
+        this.applicationSettingsBaseURI + '/userappandcustomerdata',
         { value: data },
         { headers }
       )
@@ -39,7 +41,7 @@ export class UserSettingsService {
     const headers = this.getHeaders();
     return this.httpClient
       .post<UserSettingsData>(
-        this.userSettingsConfig.applicationSettingsURI + '/userappandcustomerdata/update',
+        this.applicationSettingsBaseURI + '/userappandcustomerdata/update',
         { propertyKey: propertyPath, propertyValue: data },
         { headers }
       )
