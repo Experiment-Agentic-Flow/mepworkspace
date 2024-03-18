@@ -10,7 +10,6 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsRenameReviewGridConfig } from './configuration/drawings-rename-review-grid.config';
 import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('DrawingsRenameReviewGridComponent', () => {
   beforeEach(async () => {
@@ -34,10 +33,6 @@ describe('DrawingsRenameReviewGridComponent', () => {
       checkDrawingNameExists: () => EMPTY,
     });
 
-    const estimatesApi = MockService(EstimatesApi, {
-      selectedEstimateId$: of('estimate-id'),
-    });
-
     await TestBed.configureTestingModule({
       declarations: [DrawingsRenameReviewGridComponent, MockComponent(MEPGridComponent)],
       providers: [
@@ -52,10 +47,6 @@ describe('DrawingsRenameReviewGridComponent', () => {
         {
           provide: DrawingsApi,
           useFactory: () => drawingsApi,
-        },
-        {
-          provide: EstimatesApi,
-          useFactory: () => estimatesApi,
         },
       ],
     })

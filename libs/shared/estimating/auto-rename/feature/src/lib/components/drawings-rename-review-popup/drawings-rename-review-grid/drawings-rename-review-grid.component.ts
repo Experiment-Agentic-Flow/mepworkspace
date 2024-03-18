@@ -36,7 +36,6 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
     private gridConfig: DrawingsRenameReviewGridConfig,
     private drawingsRenameReviewPopupFacade: DrawingsRenameReviewPopupFacade,
     private drawingsApi: DrawingsApi,
-    private estimatesApi: EstimatesApi
   ) {}
 
   ngOnInit(): void {
