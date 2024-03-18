@@ -12,6 +12,7 @@ import { ColumnFactory } from './columns/column.factory';
 import { ResultFilterFactory } from './result-filters/results-filter.factory';
 import { SourceFilterFactory } from './source-filters/source-filter.factory';
 import { TopazComponentSearchConfig } from './topaz-component-search.config';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class ComponentSearchConfigFactory {
@@ -28,7 +29,7 @@ export class ComponentSearchConfigFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getSearchConfig(provider: TopazComponentProvider) {
+  getSearchConfig(provider: TopazComponentProvider, laborUnits: LaborUnits) {
     const config$ = forkJoin([
       this.columnFactory.getColumns(),
       this.getProviderName(provider),
@@ -39,7 +40,7 @@ export class ComponentSearchConfigFactory {
         return new TopazComponentSearchConfig(
           TOPAZ_COMPONENT_PROVIDER_KEY,
           name,
-          this.adapterFactory.createAdapter(sourceFilters, resultFilters),
+          this.adapterFactory.createAdapter(sourceFilters, resultFilters, laborUnits),
           columns
         );
       })

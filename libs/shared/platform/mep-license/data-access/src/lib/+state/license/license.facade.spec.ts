@@ -564,4 +564,19 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([value]);
     });
   });
+
+  [true, false].forEach((value) => {
+    it('featureTopazExtendedAttributes$ should return TruEst_DEV_TopazExtendedAttributes FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_TopazExtendedAttributes: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const emits = [];
+      facade.featureTopazExtendedAttributes$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
 });

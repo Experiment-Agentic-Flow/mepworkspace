@@ -7,13 +7,14 @@ namespace hcui_e2e.Pages.NavigationMenu
   {
     private By _byAsseblyLibraryLink = By.Id("menuAssemblies");
     private By _byCloseoutLink = By.CssSelector("#menuCloseout");
+    private By _byFinalPricingLink = By.Id("menuFinalPricing");
     private By _byLaborLink = By.Id("menuLabor");
     private By _byMyContentLink = By.Id("menuMycontent");
     private By _byNewFavoritesMenu = By.Id("menuNewFavorites");
     private By _byNewItemLibraryMenu = By.Id("menuNewItemLibrary");
+    private By _byRentalEquipmentLink = By.Id("menuRentalEquipment");
     private By _bySummaryLink = By.CssSelector("#menuSummary");
     private By _byWorkBreakdownMenu = By.Id("menuCompanyWBS");
-
     public NavigationMenuPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
     }
@@ -33,6 +34,11 @@ namespace hcui_e2e.Pages.NavigationMenu
 
     public void ClickFavoritesListsMenu() => ActionsHelper.Click(_byNewFavoritesMenu);
 
+    public void ClickFinalPricingLink()
+    {
+      ActionsHelper.Click(_byFinalPricingLink);
+    }
+
     public void ClickLabourLink()
     {
       ActionsHelper.Click(_byLaborLink);
@@ -45,6 +51,11 @@ namespace hcui_e2e.Pages.NavigationMenu
     }
 
     public void ClickNewItemLibraryMenu() => ActionsHelper.Click(_byNewItemLibraryMenu);
+
+    public void ClickRentalEquipmentLink()
+    {
+      ActionsHelper.Click(_byRentalEquipmentLink);
+    }
 
     public void ClickSummaryLink()
     {

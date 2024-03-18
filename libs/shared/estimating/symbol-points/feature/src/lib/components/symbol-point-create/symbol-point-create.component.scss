@@ -38,10 +38,15 @@
 #createSymbolGraphicalElement {
   display: flex;
   align-items: center;
+  justify-content: center;
   background-color: $col_neutral_gray_light;
-  padding: calc((400px - 300px) / 2) calc((450px - 300px) / 2); /* enough padding to leave 300x300px for contained image */
-  width: 400px;
-  height: 450px;
+  width: 408px;
+  height: 408px;
+}
+
+mep-point-style-viewer {
+  background-color: #fff;
+  border: 1px solid $col_neutral_gray_2;
 }
 
 .dialog-buttons {

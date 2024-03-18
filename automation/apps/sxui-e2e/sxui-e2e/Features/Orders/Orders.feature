@@ -32,7 +32,7 @@ Examples:
       | user           |
       | ProjectOwner   |
 
-@Ignore
+
 Scenario: Delete Order
 Given the <user> has logged in
 When the user deletes an order
@@ -41,6 +41,7 @@ Then the order is deleted
 Examples:
       | user           |
       | ProjectOwner   |
+
 
 @Orders
 Scenario: Edit Order

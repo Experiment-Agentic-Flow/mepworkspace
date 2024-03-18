@@ -282,6 +282,13 @@ export class GlobalConstants {
     public static Enable: string = 'enable';
     public static Disable: string = 'disable';
     public static Delete: string = 'delete';
+    public static CreateSystem: string = "Create System"
+    public static RenameSystem: string = "Rename System"
+    public static RemoveSystem: string = "Remove System"
+    public static AddCategory: string = "Add Category"
+    public static RemoveCategory: string = "Remove Category"
+    public static RenameCategory: string = "Rename Category"
+    public static CopyCategoryToSystem: string = "Copy Category to System"
 
     //keys for copy fittings
 
