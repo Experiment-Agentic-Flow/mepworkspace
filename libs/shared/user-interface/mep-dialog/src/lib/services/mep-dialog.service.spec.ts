@@ -64,6 +64,7 @@ describe('MepDialogService', () => {
         dialogWidth: '307px',
         dialogHeight: 'auto',
         dialogMinHeight: '120px',
+        useInnerHTML: false
       };
 
       mepDialogService.customDialog(options);
@@ -81,6 +82,7 @@ describe('MepDialogService', () => {
           primaryButtonText: options.primaryButtonText,
           secondaryButtonText: options.secondaryButtonText,
           isCloseButtonDisabled: options.isCloseDisabled,
+          useInnerHTML : options.useInnerHTML
         },
       });
     });
@@ -106,6 +108,7 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultDeleteConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultDeleteConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultDeleteConfirmationDialog.isCloseDisabled,
+          useInnerHTML : defaultDeleteConfirmationDialog.useInnerHTML
         },
       });
     });
@@ -131,6 +134,7 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultQuitEditingConfirmationDialog.isCloseDisabled,
+          useInnerHTML : defaultQuitEditingConfirmationDialog.useInnerHTML
         },
       });
     });
@@ -156,6 +160,7 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultQuitCreatingConfirmationDialog.isCloseDisabled,
+          useInnerHTML : defaultQuitCreatingConfirmationDialog.useInnerHTML
         },
       });
     });
@@ -181,6 +186,7 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultCancelWarningConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultCancelWarningConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultCancelWarningConfirmationDialog.isCloseDisabled,
+          useInnerHTML : defaultCancelWarningConfirmationDialog.useInnerHTML
         },
       });
     });
