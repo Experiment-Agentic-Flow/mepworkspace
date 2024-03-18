@@ -205,7 +205,7 @@ describe('KeyboardEventsProcessor', () => {
         clipboardData: {
           items: {
             0: {
-              kind: 'text',
+              kind: 'string',
               getAsFile: () => {},
             } as DataTransferItem,
           } as any as DataTransferItemList,

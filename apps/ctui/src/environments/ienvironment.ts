@@ -26,7 +26,7 @@ export interface IEnvironment {
   readonly redirectUrl: string;
   readonly region: string;
   readonly regionLocales: LocalesRecord;
-  readonly regionsIndustries: RegionIndustries[];
+  readonly regionsIndustries: RegionIndustries[]; // TODO - not required anymore, to be removed when the Replace flag is deleted
   readonly showToasts: boolean;
   readonly termsCommonTag: string;
   readonly tpassUrl: string;
