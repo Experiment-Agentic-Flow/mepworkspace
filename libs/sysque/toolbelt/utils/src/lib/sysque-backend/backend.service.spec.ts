@@ -477,4 +477,13 @@ describe('BackendService', () => {
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.OnAddProjectClick, [width, height]);
   });
+
+  it('should send request for getVisibleInvisibleSystems', () => {
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest');
+    const unitType = 'Imperial';
+    
+    service.getVisibleInvisibleSystems(unitType);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetVisibleInvisibleSystems, [unitType]);
+  });
 });
