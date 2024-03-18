@@ -1,0 +1,35 @@
+<div class="order-items-card" *transloco="let t; read: translationBaseSelector">
+  <div class="order-items">
+
+    <div class="order-items-heading fx-layout-align-space-between-center">
+      <div class="order-items-title">
+        Items on Order (14)
+      </div>
+      <div class="order-items-erp-sync">
+        <div class="action-item" #sendToERPButton>
+          <button
+            *ngIf="isSendToERPEnabled$ | async"
+            (click)="syncOrderEvent()"
+            id="btnSyncToERP"
+            class="theme-button-outline action-item"
+            [disabled]="!syncToERPButtonEnabled"
+          >
+            {{ t('sendToERP') }}
+          </button>
+          <dx-tooltip [target]="sendToERPButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            {{ t('sendToERP') }}
+          </dx-tooltip>
+        </div>
+      </div>
+    </div>
+
+    <div class="mep-grid mep-grid-compact" id="orderItemsGridContainer">
+      <mep-grid
+        id="order-items-grid"
+        [gridOptions]="gridOptions"
+        [isLoadPanelDisabled]="true">
+      </mep-grid>
+    </div>
+
+  </div>
+</div>

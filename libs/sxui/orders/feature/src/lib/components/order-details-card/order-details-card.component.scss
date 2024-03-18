@@ -14,12 +14,22 @@
   .delivery-details {
     padding: 16px;
 
-    #deliveryDetailsTitle {
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 24px;
-      letter-spacing: 0.15px;
-      padding-bottom: 12px;
+    .delivery-details-heading {
+      #deliveryDetailsTitle {
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 24px;
+        letter-spacing: 0.15px;
+        padding-bottom: 12px;
+      }
+
+      #deliveryDetailsArrow {
+        cursor: pointer;
+      }
+
+      .delivery-details-arrow-up {
+        transform: rotate(180deg);
+      }
     }
   }
 

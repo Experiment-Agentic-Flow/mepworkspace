@@ -38,8 +38,16 @@
       </div>
     </div>
     <div class="delivery-details">
-      <div id="deliveryDetailsTitle">Delivery Details</div>
-      <div class="pair-wrapper fx-layout-row" id="deliveryDetailsPairWrapper">
+      <div class="delivery-details-heading fx-layout-align-space-between-center">
+        <div id="deliveryDetailsTitle">Delivery Details</div>
+        <div>
+          <img src="assets/icons/chevron-filled.svg" id="deliveryDetailsArrow"
+               [ngClass]="deliveryDetailsVisible ? 'delivery-details-arrow-down' : 'delivery-details-arrow-up'"
+               (click)="deliveryDetailsVisible = !deliveryDetailsVisible"
+          >
+        </div>
+      </div>
+      <div class="pair-wrapper fx-layout-row" id="deliveryDetailsPairWrapper" *ngIf="deliveryDetailsVisible">
         <div class="pair fx-flex-35" id="shippingAddress">
           <div class="pair-label">{{ t('shippingAddress') }}</div>
           <div class="pair-value">

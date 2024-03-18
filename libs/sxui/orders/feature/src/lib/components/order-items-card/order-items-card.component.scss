@@ -1,0 +1,12 @@
+@import 'trimbleThemes/core/colors.scss';
+@import 'trimbleThemes/theme.scss';
+
+.order-items-card {
+  padding: 16px;
+
+  .order-items {
+    padding: 16px;
+    background-color: $col_neutral_white;
+  }
+
+}
