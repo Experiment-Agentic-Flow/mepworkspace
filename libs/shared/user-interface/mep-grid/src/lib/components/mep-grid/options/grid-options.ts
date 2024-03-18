@@ -18,7 +18,7 @@ import { createGroupPanelOptions } from './group-panel-options';
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
 export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'summary' | 'selection' | 'grouping' | 'editing'> {
   currencySymbol?: string;
-  editing: MEPEditingOptions;
+  editing?: MEPEditingOptions;
   extensionMethods?: MEPExtensionMethods;
   columns: MEPColumnOptions[];
   summary?: MEPSummaryOptions;
