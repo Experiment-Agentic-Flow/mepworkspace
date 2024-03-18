@@ -115,22 +115,22 @@
   },
   // *********************** Count based Favorites Trade Service Item ************************
   {
-    "ItemType": "4\" Octagon Steel Plaster Ring",
-    "CatalogNumber": "54C3-1-1/4",
-    "ItemDescription": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
-    "Size": "1-1/4\" D",
-    "Manufacturer": "ABB Steel City",
+    "ItemType": "Add-A-Depth Ring",
+    "CatalogNumber": "TP709",
+    "ItemDescription": "Add-A-Depth Ring for Switch Box",
+    "Size": "No Size",
+    "Manufacturer": "Crouse-Hinds",
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "19,029.20",
+    "Price": "10.00",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "19,029.20",
-    "Labor": "10.000",
+    "NetPrice": "10.00",
+    "Labor": "6.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "1,902.92",
-    "TotalLabor": "1.000"
+    "TotalPrice": "1.00",
+    "TotalLabor": "0.600"
   },
   // *********************** Length based Favorites Trade Service Item ***********************
   {
