@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Inject, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { SystemManagerRowVm } from '../../../models/system-manager-row-vm';
 
 @Component({

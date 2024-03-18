@@ -263,6 +263,7 @@ export class GlobalConstants {
     public static AddProject: string = 'AddProject'
     public static OnAddProjectClick: string = 'OnAddProjectClick'
     public static ApplyPanelData: string = 'ApplyPanelData'
+    public static GetVisibleInvisibleSystems: string = 'GetVisibleInvisibleSystems'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
