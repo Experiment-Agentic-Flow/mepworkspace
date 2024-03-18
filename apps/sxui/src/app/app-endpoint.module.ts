@@ -23,7 +23,7 @@ import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/appl
     //{ provide: CONTRACTOR_INTEGRATION_BASE_URI, useValue: 'https://localhost:5001'},
     //{ provide: PROCUREMENT_ORDER_BASE_URI, useValue: 'http://localhost:52104' },
     //{ provide: DISTRIBUTOR_FILE_BASE_URI, useValue: 'https://localhost:2592' },
-    //{ provide: APPLICATION_SETTINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:50009/applicationsettings' },
+    //{ provide: APPLICATION_SETTINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:50009' },
   ],
 })
 export class AppEndpointModule {}
