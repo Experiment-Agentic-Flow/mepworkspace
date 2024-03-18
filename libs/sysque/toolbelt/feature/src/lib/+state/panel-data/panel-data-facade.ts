@@ -5,12 +5,12 @@
 import { Injectable } from '@angular/core';
 import { IPanelDataFacade } from '../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 import { Store } from '@ngrx/store';
-import { ApplyPanelDataState,ChangeApplyPanelDialogSize,InitializeCircuitData,InitializePanelData, InitializeProjectData,
-  ValidatePanelCircuitData,selectCircuitList,selectPanelList, selectProjectList, selectValidElementSelection,} from '../../..';
+import {
+  ApplyPanelDataState, ChangeApplyPanelDialogSize, InitializeCircuitData, InitializePanelData, InitializeProjectData,
+  ValidatePanelCircuitData, selectCircuitList, selectPanelList, selectProjectList, selectValidElementSelection,
+} from '../../..';
 import { Observable } from 'rxjs';
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { ApplyPanelDataReceiveController } from '../../receive-controllers/apply-paneldata-receive-controller';
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
@@ -22,10 +22,7 @@ export class PanelDataFacade implements IPanelDataFacade {
     private panelStore: Store<ApplyPanelDataState>,
     private panelDataService: PanelDataService,
     private localStorageService: LocalStorageService,
-    private readonly receiveMessageHandler: ReceiveMessageHandler
-  ) {
-    this.receiveMessageHandler.registerController(new ApplyPanelDataReceiveController());
-  }
+  ) { }
 
   applyPanelData(item: SelectedPanelDataItem): Observable<any> {
     return this.panelDataService.ApplyPanelData(item);
@@ -34,7 +31,7 @@ export class PanelDataFacade implements IPanelDataFacade {
   localStorageUpdate(key: string, value: string): void {
     this.localStorageService.updateStorage(key, value);
   }
-  
+
   localStorageGetItem(key: string): string {
     return this.localStorageService.getStorage(key);
   }

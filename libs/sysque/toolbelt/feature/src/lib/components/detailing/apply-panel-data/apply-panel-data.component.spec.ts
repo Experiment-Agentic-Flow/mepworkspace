@@ -12,10 +12,12 @@ import { of } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
+import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
 
 describe('ApplyPanelDataComponent', () => {
   let component: ApplyPanelDataComponent;
   let fixture: ComponentFixture<ApplyPanelDataComponent>;
+  let localStorageService: LocalStorageService;
   const mockPanelDataFacade = {
     initializeProjectData: jest.fn().mockReturnValue(of(['project1'])),
     getPanelData: jest.fn().mockReturnValue(of(['panel1'])),
@@ -39,12 +41,14 @@ describe('ApplyPanelDataComponent', () => {
       providers: [
         { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },
         { provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade },
+        LocalStorageService       
       ],
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ApplyPanelDataComponent);
+    localStorageService = TestBed.inject(LocalStorageService);
     component = fixture.componentInstance;
     component.checkCircuits = [];
     fixture.detectChanges();
@@ -205,14 +209,6 @@ describe('ApplyPanelDataComponent', () => {
     component.removeCircuit('circuit1');
 
     expect(component.checkCircuits).toEqual(['circuit2']);
-  });
-
-  it('should handle warning when saving data with no selected circuits', () => {
-    component.checkCircuits = [];
-
-    component.saveData();
-
-    expect(component.isWarning).toBe(true);
   });
 
   it('should populate selected circuits and prepare selected item when saving data', () => {

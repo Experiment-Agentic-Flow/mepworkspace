@@ -19,8 +19,6 @@ import {
   selectProjectList,
 } from './panel-data-selector';
 import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-
 import { of } from 'rxjs';
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
@@ -28,7 +26,6 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 describe('PanelDataFacade', () => {
   let facade: PanelDataFacade;
   let store: MockStore<ApplyPanelDataState>;
-  let messageService: ReceiveMessageHandler;
   const panelService = <PanelDataService>{};
   const localStorage = <LocalStorageService>{};
   let state: ApplyPanelDataState;
@@ -50,8 +47,7 @@ describe('PanelDataFacade', () => {
       providers: [PanelDataFacade, provideMockStore({ initialState })],
     });
     store = TestBed.inject(MockStore);
-    messageService = TestBed.inject(ReceiveMessageHandler);
-    facade = new PanelDataFacade(store, panelService, localStorage, messageService);
+    facade = new PanelDataFacade(store, panelService, localStorage);
 
     state = {
       projectList: [],

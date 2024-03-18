@@ -11,6 +11,9 @@ import { CircuitList} from '../../../models/paneldata-info';
 import { SelectedPanelDataItem } from '../../../models/selected-panel-data-items';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
+import { ApplyPanelDataReceiveController } from '../../../receive-controllers/apply-paneldata-receive-controller';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
 
 @Component({
   selector: 'sysque-apply-panel-data',
@@ -55,8 +58,12 @@ export class ApplyPanelDataComponent implements OnInit {
 
   constructor(
     @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
-    @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade
-  ) { }
+    @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade,
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
+    private localStorageService: LocalStorageService,
+  ) { 
+    this.receiveMessageHandler.registerController(new ApplyPanelDataReceiveController(this.localStorageService));
+  }
 
   ngOnInit(): void {
     this.panelDataFacade.localStorageUpdate(GlobalConstants.PANEL_DATA_RESPONSE, '');
@@ -89,19 +96,20 @@ export class ApplyPanelDataComponent implements OnInit {
 
   private isProjectNameValid(): boolean {
     const projectName = this.projectList[0];
-    return this.projectList.length > 0 && projectName && projectName !== '' && projectName !== '--Select--';
+    return this.projectList.length > 0 && projectName && projectName !== '';
   }
 
   private removeProjectFromList(): void {
     const projectIndex = this.projectList.findIndex((project) => project === this.project);
-    this.projectList.splice(projectIndex, 1);
+    this.projectList.splice(projectIndex, 2);
     this.projectIndex = this.projectList.findIndex((project) => project === this.project);
-  }
+    }
 
   private resetPanelData(): void {
-    this.projectIndex = 0;
+    this.projectList.splice(0, 1);
+    this.projectIndex = -1;
     this.panelList = [];
-    this.panelIndex = 0;
+    this.panelIndex = -1;
   }
 
   private handleShowWindow(): void {
@@ -176,6 +184,10 @@ export class ApplyPanelDataComponent implements OnInit {
     if (circuitIndex !== -1) {
       this.checkCircuits.splice(circuitIndex, 1);
     }
+    if(this.checkCircuits.length === 0)
+    {
+      this.isApplyButtonDisabled = true;
+    }
   }
 
   closeWindow() {
@@ -192,7 +204,7 @@ export class ApplyPanelDataComponent implements OnInit {
   onProjectValueChanged(event: any) {
     this.project = event.value;
     this.panel = '';
-    this.panelIndex = 0;
+    this.panelIndex = -1;
     this.checkCircuits = [];
     this.isWarning = false;
     this.getPanelData(false);
@@ -202,7 +214,7 @@ export class ApplyPanelDataComponent implements OnInit {
     this.panel = event.value;
     this.checkCircuits = [];
     this.isWarning = false;
-    if (this.panel != '--Select--' || this.panel == undefined || this.panel == null) {
+    if (this.panel != undefined || this.panel != null) {
       this.getCircuitData();
       this.windowResize(450);
     }
@@ -217,6 +229,7 @@ export class ApplyPanelDataComponent implements OnInit {
       this.removeActivePanelFromList();
       this.getCircuitData();
     } else {
+      this.panelList.splice(0, 1);
       this.circuitList = [];
     }
   }
@@ -230,7 +243,7 @@ export class ApplyPanelDataComponent implements OnInit {
 
   private isPanelNameValid(): boolean {
     const panelName = this.panelList[0];
-    return panelName && panelName !== '' && panelName !== '--Select--';
+    return panelName && panelName !== '';
   }
 
   private setActivePanel(): void {
@@ -239,9 +252,9 @@ export class ApplyPanelDataComponent implements OnInit {
 
   private removeActivePanelFromList(): void {
     const panelIndex = this.panelList.findIndex((panel) => panel === this.panel);
-    this.panelList.splice(panelIndex, 1);
+    this.panelList.splice(panelIndex, 2);
     this.panelIndex = this.panelList.findIndex((panel) => panel === this.panel);
-  }
+    }
 
   getCircuitData() {
     this.isWarning = false;
@@ -252,7 +265,7 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   private isProjectAndPanelValid(): boolean {
-    return this.project !== '' && this.panel !== '' && this.project !== '--Select--' && this.panel !== '--Select--';
+    return this.project !== '' && this.panel !== '';
   }
 
   async fetchCircuitData() {
@@ -267,26 +280,15 @@ export class ApplyPanelDataComponent implements OnInit {
     if (selectedCircuits.length > 0) {
       this.checkCircuits.push(...selectedCircuits.map((y) => y.circuitName.toString()));
       this.isApplyButtonDisabled = false;
-    }
+    }    
   }
 
   saveData() {
-    this.handleWarning();
     this.populateSelectedCircuits();
     this.prepareSelectedItem();
     this.applyPanelData();
   }
-
-  private handleWarning() {
-    if (this.checkCircuits.length === 0) {
-      this.isWarning = true;
-      this.showSysqueAlert(GlobalConstants.SelectFittingToApply, AlertType.Warning);
-    } else {
-      this.isWarning = false;
-      this.windowResize(450);
-    }
-  }
-
+  
   private populateSelectedCircuits() {
     this.checkCircuits.forEach((circuit) => {
       circuit = circuit.trim();
