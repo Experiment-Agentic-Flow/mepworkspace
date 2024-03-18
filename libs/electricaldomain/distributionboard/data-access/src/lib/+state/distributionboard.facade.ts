@@ -3,7 +3,7 @@ import { select, Store, Action } from '@ngrx/store';
 
 import * as DistributionBoardActions from './distributionboard.actions';
 import * as DistributionBoardSelectors from './distributionboard.selectors';
-import { DiversityMode, ViewDistributionBoard } from './distributionboard.models';
+import { Diversity, DiversityMode, ViewDistributionBoard } from './distributionboard.models';
 import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -45,5 +45,9 @@ export class DistributionBoardFacade {
 
   updateDiversityMode(diversityMode: DiversityMode): void {
     this.store.dispatch(DistributionBoardActions.setDiversityMode({diversityMode}))
+  }
+
+  updateManualDiversity(diversity: Diversity): void {
+    this.store.dispatch(DistributionBoardActions.setManualDiversity({diversity}))
   }
 }
