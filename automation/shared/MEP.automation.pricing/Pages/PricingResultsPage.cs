@@ -53,8 +53,6 @@ namespace MEP.automation.pricing.Pages
 
     public string ReturnLowestPriceDist1() => ActionsHelper.ReturnText(_byLowestPriceDist1);
 
-    public string ReturnLowestPriceDist2() => ActionsHelper.ReturnText(_byLowestPriceDist2);
-
     public string ReturnPageHeader() => ActionsHelper.ReturnText(_byPageHeader);
 
     public string ReturnPriceUnitColumnHeader() => ActionsHelper.ReturnText(_byPriceUnitColumnHeader);
