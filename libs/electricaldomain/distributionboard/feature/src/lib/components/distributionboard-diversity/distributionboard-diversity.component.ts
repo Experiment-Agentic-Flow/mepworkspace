@@ -9,6 +9,7 @@ import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.m
 import { MatTableModule } from '@angular/material/table'
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { Store } from '@ngrx/store';
+import { phase } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
 @Component({
   selector: 'mep-db-diversity',
@@ -117,5 +118,14 @@ export class DistributionboardDiversityComponent {
       this.distributionBoardFacade.updateManualDiversity(diversity!);
     }
     this.distributionBoardFacade.updateApplyEnable(isValidManualDiversity);
+  }
+
+  isDisableManualDiversity(): boolean {
+    if (this.phase! === Phase.Three) {
+      return this.diversity?.lockManualDiversity!;
+    }
+    else {
+      return false;
+    }
   }
 }
