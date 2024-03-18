@@ -162,6 +162,30 @@ on(CableActions.setShouldOverrideCa, (state, {shouldOverrideCa}) => ({...state,
     }
   })),
 
+  on(CableActions.setOverrideCg, (state, {overrideCg}) => ({...state, 
+    cableEntity: 
+      {...state.cableEntity,
+        currentState: 
+        {...state.cableEntity?.currentState, 
+          groupedCablesSettings: 
+          {...state.cableEntity?.currentState?.groupedCablesSettings!, overrideCg: overrideCg
+          }
+        }
+      }
+    })),
+  
+  on(CableActions.setShouldOverrideCg, (state, {shouldOverrideCg}) => ({...state, 
+    cableEntity: 
+      {...state.cableEntity,
+        currentState: 
+        {...state.cableEntity?.currentState, 
+          groupedCablesSettings: 
+          {...state.cableEntity?.currentState?.groupedCablesSettings!, shouldOverrideCg: shouldOverrideCg
+          }
+        }
+      }
+    })),
+
 on(CableActions.setCableType, (state, {cableType}) => ({...state, 
   cableEntity: 
     {...state.cableEntity,

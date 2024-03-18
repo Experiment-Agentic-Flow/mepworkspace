@@ -4,11 +4,17 @@ import { CableParallelCablesUi } from '../cable-parallel-cables/cable-parallel-c
 import { CableGroupedCablesComponent } from '../cable-grouped-cables/cable-grouped-cables.component';
 import { CableArrangementUi } from '../cable-arrangement/cable-arrangement.ui';
 import { CableSupportUi } from '../cable-support/cable-support.ui';
+import { CableGroupedDeratingComponent } from '../cable-grouped-derating/cable-grouped-derating.component';
 
 @Component({
   selector: 'mep-cable-grouping',
   standalone: true,
-  imports: [CommonModule, CableParallelCablesUi, CableGroupedCablesComponent, CableArrangementUi, CableSupportUi],
+  imports: [CommonModule, 
+            CableParallelCablesUi, 
+            CableGroupedCablesComponent, 
+            CableArrangementUi,
+            CableSupportUi,
+            CableGroupedDeratingComponent],
   templateUrl: './cable-grouping.component.html',
   styleUrls: ['./cable-grouping.component.scss'],
 })
