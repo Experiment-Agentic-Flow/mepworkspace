@@ -32,48 +32,6 @@ export class LibraryTakeoffCalculationEffects {
     )
   );
 
-  pricingLoaded$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CoreTakeoffAction.pricingLoaded),
-      withLatestFrom(this.coreTakeoffFacade.activeTakeoff$),
-      filter(
-        ([action, activeTakeoff]) => activeTakeoff.count > 0 || activeTakeoff.length > 0
-      ),
-      switchMap(([action, takeoff]) => {
-        return of(
-          CoreTakeoffAction.priceTotalCalculated({
-            priceTotal: PriceAndLaborTotals.calculateTotalPrice(
-              action.price,
-              takeoff.count || takeoff.length,
-              action.priceQuantity
-            ),
-          })
-        );
-      })
-    )
-  );
-
-  laborLoaded$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CoreTakeoffAction.laborLoaded),
-      withLatestFrom(this.coreTakeoffFacade.activeTakeoff$),
-      filter(
-        ([action, activeTakeoff]) => activeTakeoff.count > 0 || activeTakeoff.length > 0
-      ),
-      switchMap(([action, takeoff]) => {
-        return of(
-          CoreTakeoffAction.laborTotalCalculated({
-            laborTotal: PriceAndLaborTotals.calculateTotalLabor(
-              action.labor,
-              takeoff.count || takeoff.length,
-              action.laborQuantity
-            ),
-          })
-        );
-      })
-    )
-  );
-
   recalculateLabor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CoreTakeoffBroadcast.takeoffCountChanged, CoreTakeoffBroadcast.takeoffLengthChanged),

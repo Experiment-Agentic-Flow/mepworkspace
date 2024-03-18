@@ -29,7 +29,7 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
-      <form [formGroup]="manageListForm" id="manageListForm" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+      <form [formGroup]="manageListForm" id="manageListForm" (ngSubmit)="onSubmit()">
         <div class="form-group">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('listDescriptionLabel') }}</label>
           <input

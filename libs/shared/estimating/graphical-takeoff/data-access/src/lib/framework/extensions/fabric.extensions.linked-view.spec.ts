@@ -37,10 +37,12 @@ describe('fabricExtensionsLinkedView', () => {
       spyOn(svgRenderer, 'setCanvasContext');
       spyOn(svgRenderer, 'renderFromCacheByUrl');
 
-      const linkedView = new fabric.LinkedView();
-      linkedView._render(<any>{ id: '1234' });
+      const ctx = { font: 'test' } as CanvasRenderingContext2D;
 
-      expect(svgRenderer.setCanvasContext).toHaveBeenCalledWith({ id: '1234' });
+      const linkedView = new fabric.LinkedView();
+      linkedView._render(ctx);
+
+      expect(svgRenderer.setCanvasContext).toHaveBeenCalledWith(ctx);
       expect(svgRenderer.renderFromCacheByUrl).toHaveBeenCalledWith(
         '/assets/estimation/images/play2.svg',
         25,
