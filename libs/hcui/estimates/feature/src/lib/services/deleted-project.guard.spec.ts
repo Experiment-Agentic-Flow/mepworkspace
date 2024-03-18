@@ -1,18 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
-import { HcuiProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { DeletedProjectGuard } from './deleted-project.guard';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 describe('DeletedProjectGuard', () => {
   let deletedProjectGuard: DeletedProjectGuard;
-  let projectsFacade: HcuiProjectsFacade;
+  let projectsApi: ProjectsApi;
 
   beforeEach(() => {
-    projectsFacade = MockService(HcuiProjectsFacade, {
+    projectsApi = MockService(ProjectsApi, {
       isProjectDeleted$: EMPTY,
     });
 
@@ -25,12 +25,12 @@ describe('DeletedProjectGuard', () => {
     TestBed.configureTestingModule({
       providers: [
         DeletedProjectGuard,
-        { provide: HcuiProjectsFacade, useValue: projectsFacade },
+        { provide: ProjectsApi, useValue: projectsApi },
         { provide: Router, useFactory: () => routerStub },
       ],
     });
     deletedProjectGuard = TestBed.inject(DeletedProjectGuard);
-    projectsFacade = TestBed.inject(HcuiProjectsFacade);
+    projectsApi = TestBed.inject(ProjectsApi);
   });
 
   it('should be created', () => {
@@ -51,7 +51,7 @@ describe('DeletedProjectGuard', () => {
         deletedProjectGuard: { redirectTo: 'all-estimates' },
       },
     };
-    projectsFacade.isProjectDeleted$ = of(true);
+    projectsApi.isProjectDeleted$ = of(true);
 
     deletedProjectGuard.canActivate(next).subscribe((result) => emits.push(result));
 
@@ -66,7 +66,7 @@ describe('DeletedProjectGuard', () => {
         deletedProjectGuard: { redirectTo: 'all-estimates' },
       },
     };
-    projectsFacade.isProjectDeleted$ = of(false);
+    projectsApi.isProjectDeleted$ = of(false);
 
     deletedProjectGuard.canActivate(next).subscribe((result) => emits.push(result));
 

@@ -1,5 +1,4 @@
 import {
-  ProjectsActions,
   ProjectsState,
   initialState,
   reducer as sharedProjectsReducer,
@@ -10,9 +9,7 @@ import * as HcuiProjectsActions from './projects.actions';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
-export interface HcuiProjectsState extends ProjectsState {
-  isProjectDeleted?: boolean;
-}
+export interface HcuiProjectsState extends ProjectsState {}
 
 export interface ProjectsPartialState {
   readonly [PROJECTS_FEATURE_KEY]: HcuiProjectsState;
@@ -20,7 +17,6 @@ export interface ProjectsPartialState {
 
 export const HcuiInitialState: HcuiProjectsState = {
   ...initialState,
-  isProjectDeleted: false,
 };
 
 const projectsReducer = createReducer(
@@ -29,20 +25,6 @@ const projectsReducer = createReducer(
     ...state,
     projects: [...(state.projects ?? []), action.payload],
     projectStatus: ProjectStatus.CreateProjectSuccess,
-  })),
-  on(ProjectsActions.getProject, (state) => ({
-    ...state,
-    isProjectDeleted: false,
-  })),
-  on(ProjectsActions.getProjectFailure, (state, action) => {
-    return {
-      ...state,
-      isProjectDeleted: action.errorMessage?.error.errorcode === 'PROJECT_DELETED',
-    };
-  }),
-  on(ProjectsActions.resetSelectedProject, (state) => ({
-    ...state,
-    isProjectDeleted: false,
   }))
 );
 

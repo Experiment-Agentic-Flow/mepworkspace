@@ -12,6 +12,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { filter, take, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
@@ -39,7 +40,8 @@ export class HcuiAllEstimateGridComponent implements OnInit {
     private stateService: StateService,
     private route: ActivatedRoute,
     private translocoService: TranslocoService,
-    private mepDialog: MepDialogService
+    private mepDialog: MepDialogService,
+    private projectsApi: ProjectsApi
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
@@ -53,7 +55,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
 
   ngOnInit(): void {
     this.estimatesFacade.clearSelectedEstimate();
-    this.stateService.resetSelectedProject();
+    this.projectsApi.resetSelectedProject();
     this.estimatesFacade.allEstimatesInfo$
       .pipe(
         withLatestFrom(this.estimatesFacade.loaded$),
@@ -86,7 +88,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       });
     this.user = this.route.snapshot.data['user'];
 
-    this.stateService.isProjectDeleted$
+    this.projectsApi.isProjectDeleted$
       .pipe(
         filter((isProjectDeleted) => isProjectDeleted === true),
         takeUntilDestroyed(this.destroy)
