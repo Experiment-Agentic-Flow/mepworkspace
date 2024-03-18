@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest, AssemblyResponse, ItemRequest, ItemsRequest, ItemsResponse } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest, AssemblyResponse, ItemRequest, ItemsRequest, ItemsResponse, OperationType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -340,7 +340,7 @@ export class AssembliesEffects {
       switchMap(([action, selectedList, selectedAssembly, trackingAssemblyItems]) => {
         if (selectedAssembly) { //TODO - check if this can be split into more effects
           let itemRequests = computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-          let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, Items: itemRequests }
+          let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: itemRequests }
 
           const replaceAssemblyRequest: ReplaceAssemblyRequest = {
             description: action.name,
@@ -385,7 +385,7 @@ export class AssembliesEffects {
                   created: new Date(editAssemblyResponse.created), //TODO handle parsing with correct format
                   modified: new Date(editAssemblyResponse.modified)
                 };
-                return of(AssembliesActions.saveAssemblySuccess({assembly: assembly, itemsResponse: undefined}));
+                return of(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({assembly: assembly}));
               } 
 
               this.toastService.success(
@@ -420,7 +420,7 @@ export class AssembliesEffects {
               };
 
               let itemRequests = computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-              let itemsRequest: ItemsRequest = { assemblyId: assembly.id, Items: itemRequests };
+              let itemsRequest: ItemsRequest = { assemblyId: assembly.id, items: itemRequests };
 
               return this.assembliesService.saveAssemblyItems(itemsRequest).pipe(
                 switchMap((saveItemsResponse) => {
@@ -486,7 +486,7 @@ export class AssembliesEffects {
         const deleteAssemblyId = action.assemblyId;
         return this.assembliesService.deleteAssembly(deleteAssemblyId).pipe(
           map(() => {
-            this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDelete'));
+            this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.success1'));
             return AssembliesActions.deleteAssemblySuccess({ assemblyId: deleteAssemblyId });
           }),
           catchError(() => {
@@ -546,14 +546,14 @@ function computeItemRequests(updatedAssemblyItems: AssemblyItemUi[], trackingAss
         return originalItem && JSON.stringify(updatedItem) !== JSON.stringify(originalItem);
   });
 
-  let itemCreateRequests = assemblyItemUiToItemRequest('create', createdItems);
-  let itemUpdateRequests = assemblyItemUiToItemRequest('update', updatedItems);
+  let itemCreateRequests = assemblyItemUiToItemRequest(OperationType.Create, createdItems);
+  let itemUpdateRequests = assemblyItemUiToItemRequest(OperationType.Update, updatedItems);
   let itemDeleteRequests = deletedItemIds.map((id) => {
     return {
-      operation: 'delete',
+      operation: OperationType.Delete,
       itemId: id,
-      Item: null
-    };
+      item: null
+    } as ItemRequest;
   });
 
   return itemCreateRequests.concat(itemUpdateRequests).concat(itemDeleteRequests);
@@ -564,8 +564,8 @@ function assemblyItemUiToItemRequest(operation: string, assemblyItems: AssemblyI
   return assemblyItems.map((item) => {
     const itemRequest: ItemRequest = {
       operation: operation,
-      itemId: operation === 'create' ? null : item.id,
-      Item: {
+      itemId: operation === OperationType.Create ? null : item.id,
+      item: {
         sourceId: item.sourceId,
         source: item.source,
         calculationBase: item.calculationBase,

@@ -155,7 +155,7 @@ describe('AssemblyBuilderComponent', () => {
       component.assemblyName = testCase.assemblyName;
       const assemblyItems = [
         {
-          id: '1', source: 'topaz', sourceId: '23',
+          id: '1', source: ItemSourceType.Topaz, sourceId: '23',
           labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 2
         } as AssemblyItemUi,
@@ -242,7 +242,7 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          id: '1', quantity: 2, source: 'topaz', sourceId: '23',
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
           labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
         } as AssemblyItemUi,
@@ -262,7 +262,7 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          id: '1', quantity: 2, source: 'topaz', sourceId: '23',
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
           labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
         } as AssemblyItemUi,
@@ -284,7 +284,7 @@ describe('AssemblyBuilderComponent', () => {
 
         const assemblyItems = [
           {
-            id: '1', quantity: 2, source: 'topaz', sourceId: '23',
+            id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
             labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
             itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
           } as AssemblyItemUi,
@@ -309,7 +309,7 @@ describe('AssemblyBuilderComponent', () => {
 
       const assemblyItems = [
         {
-          id: '1', quantity: 2, source: 'topaz', sourceId: '23',
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
           labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
         } as AssemblyItemUi,
@@ -406,7 +406,7 @@ describe('AssemblyBuilderComponent', () => {
     beforeEach(() => {
       assemblyItems = [
         {
-          id: '1', quantity: 2, source: 'topaz', sourceId: '23',
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
           labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
         } as AssemblyItemUi,

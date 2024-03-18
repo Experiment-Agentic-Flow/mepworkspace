@@ -113,7 +113,7 @@ describe('AssemblyContentSearchComponent', () => {
    
       const expectedAssemblyItem: AssemblyItemUi = {
         id: fakeGuid,
-        source: 'topaz',
+        source: ItemSourceType.Topaz,
         sourceId: 'component ID',
         quantity: 1,
         frequency: 1,
@@ -160,7 +160,7 @@ describe('AssemblyContentSearchComponent', () => {
    
       const expectedAssemblyItem: AssemblyItemUi = {
         id: fakeGuid,
-        source: 'topaz',
+        source: ItemSourceType.Topaz,
         sourceId: 'component ID',
         quantity: 1,
         frequency: 1,
@@ -206,7 +206,7 @@ describe('AssemblyContentSearchComponent', () => {
 
       const expectedAssemblyItem: AssemblyItemUi = {
         id: fakeGuid,
-        source: 'topaz',
+        source: ItemSourceType.Topaz,
         sourceId: 'component ID',
         quantity: 1,
         frequency: 1,
@@ -252,7 +252,7 @@ describe('AssemblyContentSearchComponent', () => {
 
       const expectedAssemblyItem: AssemblyItemUi = {
         id: fakeGuid,
-        source: 'topaz',
+        source: ItemSourceType.Topaz,
         sourceId: 'component ID',
         quantity: 1,
         frequency: 1,

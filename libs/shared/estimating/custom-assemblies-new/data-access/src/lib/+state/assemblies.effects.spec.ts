@@ -1072,7 +1072,7 @@ describe('AssembliesEffects', () => {
       const itemRequest: ItemRequest = {
         itemId: assemblyItemUi.id,
         operation: 'update',
-        Item: {
+        item: {
           quantity: 5,
           sourceId: undefined,
           source: undefined,
@@ -1080,7 +1080,7 @@ describe('AssembliesEffects', () => {
           frequency: undefined
         }
       }
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, Items: [itemRequest] };
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
 
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',
@@ -1173,7 +1173,7 @@ describe('AssembliesEffects', () => {
       const itemRequest: ItemRequest = {
         itemId: assemblyItemUi.id,
         operation: 'update',
-        Item: {
+        item: {
           quantity: 5,
           sourceId: undefined,
           source: undefined,
@@ -1181,7 +1181,7 @@ describe('AssembliesEffects', () => {
           frequency: undefined
         }
       }
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, Items: [itemRequest] };
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
 
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',
@@ -1237,7 +1237,7 @@ describe('AssembliesEffects', () => {
       const itemRequest: ItemRequest = {
         itemId: assemblyItemUi.id,
         operation: 'update',
-        Item: {
+        item: {
           quantity: 5,
           sourceId: undefined,
           source: undefined,
@@ -1245,7 +1245,7 @@ describe('AssembliesEffects', () => {
           frequency: undefined
         }
       }
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, Items: [itemRequest] };
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
 
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',
@@ -1309,7 +1309,7 @@ describe('AssembliesEffects', () => {
       const itemRequest: ItemRequest = {
         itemId: assemblyItemUi.id,
         operation: 'update',
-        Item: {
+        item: {
           quantity: 5,
           sourceId: undefined,
           source: undefined,
@@ -1317,7 +1317,7 @@ describe('AssembliesEffects', () => {
           frequency: undefined
         }
       }
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, Items: [itemRequest] };
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
 
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',
@@ -1395,7 +1395,7 @@ describe('AssembliesEffects', () => {
       const itemRequest: ItemRequest = {
         itemId: assemblyItemUi.id,
         operation: 'update',
-        Item: {
+        item: {
           quantity: 5,
           sourceId: undefined,
           source: undefined,
@@ -1403,7 +1403,7 @@ describe('AssembliesEffects', () => {
           frequency: undefined
         }
       }
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, Items: [itemRequest] };
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
 
       const createAssemblyResponse = {
         assemblyId: selectedAssembly.id,
@@ -1524,7 +1524,7 @@ describe('AssembliesEffects', () => {
       const itemRequest: ItemRequest = {
         itemId: assemblyItemUi.id,
         operation: 'update',
-        Item: {
+        item: {
           quantity: 5,
           sourceId: undefined,
           source: undefined,
@@ -1532,7 +1532,7 @@ describe('AssembliesEffects', () => {
           frequency: undefined
         }
       }
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, Items: [itemRequest] };
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
 
       const createAssemblyRequest = {
         assemblyId: null,
