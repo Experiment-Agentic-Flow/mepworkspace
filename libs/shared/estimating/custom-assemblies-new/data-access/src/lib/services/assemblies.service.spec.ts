@@ -1,11 +1,9 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import {
-  Assembly,
-  AssemblyListResponse,
   CalculationBaseType,
   CreateAssemblyRequest,
+  ItemSourceType,
   ItemsRequest,
   ReplaceAssemblyRequest,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';

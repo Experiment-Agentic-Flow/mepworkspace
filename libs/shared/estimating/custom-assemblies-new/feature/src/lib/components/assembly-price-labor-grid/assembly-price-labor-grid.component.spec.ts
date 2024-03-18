@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { CalculationBaseType, ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';

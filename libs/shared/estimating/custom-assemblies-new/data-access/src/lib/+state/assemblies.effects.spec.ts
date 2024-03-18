@@ -17,7 +17,8 @@ import {
   ReplaceAssemblyResponse,
   ItemRequest,
   MeasureType,
-  CreateAssemblyResponse
+  CreateAssemblyResponse,
+  OperationType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -1071,7 +1072,7 @@ describe('AssembliesEffects', () => {
 
       const itemRequest: ItemRequest = {
         itemId: assemblyItemUi.id,
-        operation: 'update',
+        operation: OperationType.Update,
         item: {
           quantity: 5,
           sourceId: undefined,
@@ -1172,7 +1173,7 @@ describe('AssembliesEffects', () => {
 
       const itemRequest: ItemRequest = {
         itemId: assemblyItemUi.id,
-        operation: 'update',
+        operation: OperationType.Update,
         item: {
           quantity: 5,
           sourceId: undefined,
@@ -1236,7 +1237,7 @@ describe('AssembliesEffects', () => {
 
       const itemRequest: ItemRequest = {
         itemId: assemblyItemUi.id,
-        operation: 'update',
+        operation: OperationType.Update,
         item: {
           quantity: 5,
           sourceId: undefined,
@@ -1308,7 +1309,7 @@ describe('AssembliesEffects', () => {
 
       const itemRequest: ItemRequest = {
         itemId: assemblyItemUi.id,
-        operation: 'update',
+        operation: OperationType.Update,
         item: {
           quantity: 5,
           sourceId: undefined,
@@ -1394,7 +1395,7 @@ describe('AssembliesEffects', () => {
 
       const itemRequest: ItemRequest = {
         itemId: assemblyItemUi.id,
-        operation: 'update',
+        operation: OperationType.Update,
         item: {
           quantity: 5,
           sourceId: undefined,
@@ -1523,7 +1524,7 @@ describe('AssembliesEffects', () => {
 
       const itemRequest: ItemRequest = {
         itemId: assemblyItemUi.id,
-        operation: 'update',
+        operation: OperationType.Update,
         item: {
           quantity: 5,
           sourceId: undefined,

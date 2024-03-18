@@ -6,6 +6,7 @@ import {
   Assembly,
   AssemblyItemUi,
   CalculationBaseType,
+  ItemSourceType,
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import {
