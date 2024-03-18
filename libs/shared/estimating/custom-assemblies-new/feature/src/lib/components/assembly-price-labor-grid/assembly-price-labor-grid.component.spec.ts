@@ -103,7 +103,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
       of([
         {
           id: '1',
-          source: 'topaz',
+          source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
           quantity: 20,
@@ -118,7 +118,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
         },
         {
           id: '2',
-          source: 'topaz',
+          source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
           quantity: 6,
@@ -151,7 +151,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
       const assemblyItems = [
         {
           id: '1',
-          source: 'topaz',
+          source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
           quantity: 5,
@@ -166,7 +166,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
         },
         {
           id: '2',
-          source: 'topaz',
+          source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
           quantity: 10,
@@ -192,7 +192,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
       const assemblyItems = [
         {
           id: '1',
-          source: 'topaz',
+          source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
           quantity: 5,
@@ -207,7 +207,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
         },
         {
           id: '2',
-          source: 'topaz',
+          source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
           quantity: 22,
@@ -234,7 +234,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
       const assemblyItems = [
         {
           id: '1',
-          source: 'topaz',
+          source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
           quantity: 5,

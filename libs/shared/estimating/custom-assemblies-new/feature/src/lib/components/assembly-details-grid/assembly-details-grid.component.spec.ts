@@ -188,7 +188,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
       assembliesFacadeStub.assemblyItems$ = of([
         {
-          id: '1', source: 'topaz', sourceId: '12345677',
+          id: '1', source: ItemSourceType.Topaz, sourceId: '12345677',
           labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 1
         } as AssemblyItemUi,

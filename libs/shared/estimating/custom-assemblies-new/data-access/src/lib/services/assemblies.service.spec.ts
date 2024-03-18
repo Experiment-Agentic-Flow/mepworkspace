@@ -91,13 +91,13 @@ describe('AssembliesService', () => {
 
       const itemRequest: ItemsRequest = {
         assemblyId: 'assemblyId',
-        Items: [
+        items: [
           {
             operation: 'operation',
             itemId: 'itemId',
-            Item: {
+            item: {
               sourceId: 'source',
-              source: 'topaz',
+              source: ItemSourceType.Topaz,
               calculationBase: CalculationBaseType.Length,
               quantity: 1,
               frequency: 1
