@@ -31,11 +31,11 @@
     "selectContentListDescription": "Sélectionnez un dossier sur la gauche pour voir vos éléments",
     "toolbar": {
       "createItem": "Créer un article",
+      "createItemDisabledTooltip": "[--]",
       "addItem": "Ajouter un item",
       "deleteItemTooltip": "Retirer l'objet",
       "deleteItemTooltipDisabled": "Sélectionnez un élément à supprimer",
-      "itemReadonlyTooltip": "Les listes de recommandations Trimble ne peuvent pas être modifiées",
-      "creatingItemTooltip": "[--]"
+      "itemReadonlyTooltip": "Les listes de recommandations Trimble ne peuvent pas être modifiées"
     },
     "deleteItemDialogTitle": "Retirer l'objet?",
     "deleteItemDialogDescription": "Cela supprimera définitivement cet élément de la liste",
