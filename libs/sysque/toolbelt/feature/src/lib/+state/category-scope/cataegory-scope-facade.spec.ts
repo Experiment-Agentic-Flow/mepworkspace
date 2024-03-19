@@ -21,6 +21,8 @@ describe('CategoryScopeFacade', () => {
       updateLocalStorage: jest.fn(),
       getStorage: jest.fn(),
       updateStorage: jest.fn(),
+      updateDispatchLocalStorage: jest.fn(),
+
     };
     backendServiceMock = {
       downloadFitting: jest.fn(),
@@ -575,7 +577,7 @@ describe('CategoryScopeFacade', () => {
     // Arrange
     const key = 'testKey';
     const value = 'testValue';
-    const updateStorageSpy = jest.spyOn(localStorageServiceMock, 'updateStorage');
+    const updateStorageSpy = jest.spyOn(localStorageServiceMock, 'updateDispatchLocalStorage');
 
     // Act
     facade.updateLocalStorage(key, value);
