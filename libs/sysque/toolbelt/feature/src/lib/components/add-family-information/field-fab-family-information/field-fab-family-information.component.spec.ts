@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed, } from "@angular/core/testing";
-import { AddFamilyInformationWithDiagram } from "./add-family-information-with-diagram.component";
-import { AlertType } from "../../../../../../shared/ui/src/lib/enums/alert-types";
-import { ADD_FAMILY_INFORMATION_WITH_DIAGRAM_FACADE_TOKEN } from "../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-with-diagram-interface";
+import { FieldFabFamilyInformation } from "./field-fab-family-information.component";
+import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
+import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 
 describe('AddFamilyInformationForImage', () => {
-    let component: AddFamilyInformationWithDiagram;
-    let fixture: ComponentFixture<AddFamilyInformationWithDiagram>;
+    let component: FieldFabFamilyInformation;
+    let fixture: ComponentFixture<FieldFabFamilyInformation>;
     let addFamilyInformationForImageFacade: any;
   
     beforeEach((() => {
@@ -15,18 +15,18 @@ describe('AddFamilyInformationForImage', () => {
       };
   
       TestBed.configureTestingModule({
-        declarations: [ AddFamilyInformationWithDiagram ],
+        declarations: [ FieldFabFamilyInformation ],
         providers: [
-          { provide: ADD_FAMILY_INFORMATION_WITH_DIAGRAM_FACADE_TOKEN, useValue: addFamilyInformationWithDiagramFacadeMock }
+          { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationWithDiagramFacadeMock }
         ]
       })
       .compileComponents();
   
-      addFamilyInformationForImageFacade = TestBed.inject(ADD_FAMILY_INFORMATION_WITH_DIAGRAM_FACADE_TOKEN);
+      addFamilyInformationForImageFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
     }));
   
     beforeEach(() => {
-      fixture = TestBed.createComponent(AddFamilyInformationWithDiagram);
+      fixture = TestBed.createComponent(FieldFabFamilyInformation);
       component = fixture.componentInstance;
       fixture.detectChanges();
     });

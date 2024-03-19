@@ -3,18 +3,18 @@
  */
 
 
-import { AddFamilyInformation } from "../../components/add-family-information/add-family-information.component";
+import { FieldFabFamilyInformation } from "../../components/add-family-information/field-fab-family-information/field-fab-family-information.component";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
 import { PopupDialog } from "../popup-dialog.interface";
 
-export class AddFamilyInformationDialog implements PopupDialog {
+export class FieldFabFamilyInformationDialog implements PopupDialog {
 
     create(sysquePopupConfig: SysquePopupConfig): any {
-        sysquePopupConfig.component = AddFamilyInformation;
+        sysquePopupConfig.component = FieldFabFamilyInformation;
        
         sysquePopupConfig.dragEnabled = true;
         sysquePopupConfig.visible = true;
-        sysquePopupConfig.width = 1080;
+        sysquePopupConfig.width = 1210;
         sysquePopupConfig.height = 915;
         sysquePopupConfig.componentTitle = "";
         sysquePopupConfig.hideOnOutsideClick = false;

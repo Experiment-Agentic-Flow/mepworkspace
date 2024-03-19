@@ -13,7 +13,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer, ApplyPanelDataReducer, ApplyPanelDataEffects, ApplyPanelDataKey, ApplyIdKey, ApplyIdReducer,
   ApplyIdEffects, AnnotationSettingsEffects, SystemManagerEffects, AnnotationSettingsKey, ImportScheduleKey, ImportScheduleReducer, ImportScheduleEffects, CurateSearchReducer,
   CurateSearchEffects, FittingTreeViewEffects, FittingTreeViewFacade, SystemPanelFrameFacade, AppShellFacade, AddFittingPopupFacade, AddFittingPanelFrameFacade,
-  ManageModePanelFrameFacade, AnnotationSettingsReducer, AnnotationSettingsFacade, AddFamilyInformationFacade, AddFamilyInformationWithDiagramFacade, SystemManagerFacade, SystemManagerKey, SystemManagerReducer
+  ManageModePanelFrameFacade, AnnotationSettingsReducer, AnnotationSettingsFacade, AddFamilyInformationFacade, SystemManagerFacade, SystemManagerKey, SystemManagerReducer
 } from '@hcworkspace/sysque/toolbelt/feature';
 
 import { DxTemplateModule } from 'devextreme-angular';
@@ -33,7 +33,7 @@ import { PanelDataFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/pan
 import { PANEL_DATA_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/panel-data-facade';
 import { RootPathSelectorFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/root-path-selector/root-path-selector-facade';
 import { CurateSearchFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-facade';
-import {ADD_FAMILY_INFORMATION_FACADE_TOKEN, ADD_FAMILY_INFORMATION_WITH_DIAGRAM_FACADE_TOKEN, ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, ADD_FITTING_POPUP_FACADE_TOKEN, ADD_FITTING_TAB_FACADE_TOKEN, APP_SHELL_FACADE_TOKEN, CURATE_SEARCH_FACADE_TOKEN, FITTING_TREE_VIEW_FACADE_TOKEN, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, RESULT_CONTAINER_FACADE_TOKEN, SYSTEM_PANEL_FRAME_FACADE_TOKEN, TOOLBELT_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
+import {ADD_FAMILY_INFORMATION_FACADE_TOKEN, ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, ADD_FITTING_POPUP_FACADE_TOKEN, ADD_FITTING_TAB_FACADE_TOKEN, APP_SHELL_FACADE_TOKEN, CURATE_SEARCH_FACADE_TOKEN, FITTING_TREE_VIEW_FACADE_TOKEN, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, RESULT_CONTAINER_FACADE_TOKEN, SYSTEM_PANEL_FRAME_FACADE_TOKEN, TOOLBELT_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
 import { AddFittingTabFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/add-fitting-tab/add-fitting-tab-facade';
 import { CurateSearchKey } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-reducer';
 import { FittingTreeViewKey, FittingTreeViewReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/fitting-tree-view/fitting-tree-view-reducer';
@@ -148,7 +148,6 @@ import { ADD_NEW_SPECIFICATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-ac
         { provide: ELECTRICAL_SETTINGS_FACADE_TOKEN, useClass: ElectricalSettingsFacade },
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useClass: AnnotationSettingsFacade},
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useClass: AddFamilyInformationFacade},
-        { provide: ADD_FAMILY_INFORMATION_WITH_DIAGRAM_FACADE_TOKEN, useClass: AddFamilyInformationWithDiagramFacade},
         { provide: SYSTEM_MANAGER_FACADE_TOKEN, useClass: SystemManagerFacade},
         { provide: ADD_NEW_SPECIFICATION_FACADE_TOKEN, useClass: AddNewSpecificationFacade }
    
