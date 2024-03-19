@@ -14,7 +14,7 @@ export class SysqueDropdownServiceTypeComponent {
   @Input() disabled: boolean;
   @Input() placeholder: string;
   @Input() width: string;
-  @Input() height: string;
+  @Input() height: string = '30px';
   @Input() serviceTypeName: string;
   @Output() getService = new EventEmitter<string>();
   @Output() valueChanged: EventEmitter<string> = new EventEmitter<string>();
