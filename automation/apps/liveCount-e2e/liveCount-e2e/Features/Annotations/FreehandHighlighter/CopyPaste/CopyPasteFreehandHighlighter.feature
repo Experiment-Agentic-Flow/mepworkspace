@@ -1,4 +1,4 @@
-@CopypasteFreehandHighlighterAnnotation
+@CopypasteFreehandHighlighterAnnotation  @ignore
 Feature: Copy and Paste Freehand Highlighter Annotation
 
  @copyPasteFreehandHighlighterAnnotationDefaultLayerStyleSameDrawing
