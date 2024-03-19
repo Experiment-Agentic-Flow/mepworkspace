@@ -21,6 +21,11 @@
 
 .theme-input {
   border-radius: 4px;
+  font-size: 12px !important;
+
+  &::placeholder {
+    font-size: 12px !important;
+  }
 }
 
 #newBomDescription {
