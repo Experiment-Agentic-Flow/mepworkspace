@@ -27,9 +27,9 @@ describe('ApplyPanelDataComponent', () => {
     closeWindow: jest.fn().mockReturnValue(of(true)),
     applyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.Success)),
     showWindow: jest.fn().mockReturnValue(of(true)),
-    
+    resetDropDown: jest.fn(),
   };
- 
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ApplyPanelDataComponent],
@@ -37,7 +37,7 @@ describe('ApplyPanelDataComponent', () => {
       imports: [DxTemplateModule, DxPopupModule, DxSelectBoxModule, DxScrollViewModule],
       providers: [
         { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },
-        LocalStorageService       
+        LocalStorageService
       ],
     }).compileComponents();
   });
@@ -90,12 +90,13 @@ describe('ApplyPanelDataComponent', () => {
   });
 
   it('should update project, reset panel, checkCircuits and isWarning flags, and call getPanelData', () => {
-    const event = { value: 'project1'};
+    const event = { value: 'project1' };
     component.project = 'oldProject';
     component.panel = 'oldPanel';
     component.checkCircuits = ['circuit2'];
     component.isWarning = true;
     const getPanelDataSpy = jest.spyOn(component, 'getPanelData');
+    const resetDropDownSpy = jest.spyOn(component, 'resetDropDown');
 
     component.onProjectValueChanged(event);
 
@@ -104,6 +105,7 @@ describe('ApplyPanelDataComponent', () => {
     expect(component.checkCircuits).toEqual([]);
     expect(component.isWarning).toBe(false);
     expect(getPanelDataSpy).toHaveBeenCalledWith(false);
+    expect(resetDropDownSpy).toHaveBeenCalled();
   });
 
   it('should update panel, reset checkCircuits and isWarning flags, and call getCircuitData and windowResize', () => {
@@ -125,6 +127,14 @@ describe('ApplyPanelDataComponent', () => {
     expect(component.isWarning).toBe(false);
     expect(getCircuitDataSpy).toHaveBeenCalled();
     expect(windowResizeSpy).toHaveBeenCalledWith(450);
+  });
+
+  it('should set isDropDownOpened to true when onOpened is called', () => {
+    component.isDropDownOpened = false;
+
+    component.onOpened();
+
+    expect(component.isDropDownOpened).toBe(true);
   });
 
   it('should getCircuitData and update circuitList when project and panel are selected', () => {
@@ -224,8 +234,6 @@ describe('ApplyPanelDataComponent', () => {
     });
   });
 
- 
-
   it('should handle storage event and do nothing when receiving empty response', () => {
     const event = new StorageEvent('storage', {
       key: GlobalConstants.PANEL_DATA_RESPONSE,
@@ -249,6 +257,7 @@ describe('ApplyPanelDataComponent', () => {
 
     expect(showSysqueAlertSpy).toHaveBeenCalledWith(GlobalConstants.SelectFittingToApply, AlertType.Warning);
   });
+
   it('should handle storage event and show success alert when receiving success response', () => {
     // Arrange
     const event = new StorageEvent('storage', {
@@ -256,10 +265,10 @@ describe('ApplyPanelDataComponent', () => {
       newValue: JSON.stringify(PanelCircuitDataReturnCodes.Success),
     });
     const showSuccessAlertSpy = jest.spyOn(component, 'showSysqueAlert');
-  
+
     // Act
     component.handleStorageEvent(event);
-  
+
     // Assert
     expect(showSuccessAlertSpy).toHaveBeenCalled();
   });
@@ -279,7 +288,7 @@ describe('ApplyPanelDataComponent', () => {
 
     component.showAlert(response);
 
-   expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, GlobalConstants.SelectApplyPanelSelectionMismatch);
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, GlobalConstants.SelectApplyPanelSelectionMismatch);
     expect(localStorageUpdateSpy).toHaveBeenCalledWith(
       GlobalConstants.MSG_CONTENT, GlobalConstants.SelectApplyPanelSelectConduit);
   });
@@ -354,4 +363,5 @@ describe('ApplyPanelDataComponent', () => {
     expect(mockPanelDataFacade.validateSelection).toHaveBeenCalled();
     expect(showAlertSpy).toHaveBeenCalledWith(response);
   });
+ 
 });

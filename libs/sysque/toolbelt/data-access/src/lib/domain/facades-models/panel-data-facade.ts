@@ -18,7 +18,7 @@ export interface IPanelDataFacade{
     localStorageUpdate(key:string,value:string): unknown;
     localStorageGetItem(key:string):string;
     applyPanelData(item:SelectedPanelDataItem): void;
-    showWindow(): any;
+    showWindow(): void;
 }
 
 export const PANEL_DATA_FACADE_TOKEN = new InjectionToken<IPanelDataFacade>('PANEL_DATA_FACADE_TOKEN');

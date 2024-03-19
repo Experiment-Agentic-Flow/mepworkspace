@@ -13,33 +13,34 @@ import { GlobalConstants } from '../../../../feature/src/lib/constants/global-co
 @Injectable({
   providedIn: 'root',
 })
-export class PanelDataService {
 
-  onShowWindow() {
+export class PanelDataService {
+  panelDataList: any;
+  projName: any;
+  projectList: string[] = [];
+  panelList: string[] = [];
+
+  constructor(private messageHandler: DotNetRequestMessageService) { }
+
+  onShowWindow(): Observable<boolean> {
     this.messageHandler.sendRequest(GlobalConstants.ShowWindow);
     return of(true);
   }
-
-  panelDataList: any;
-  projName: any;
-  projectList : string[] = [];
-  panelList : string[] = [];
-
-  constructor(private messageHandler: DotNetRequestMessageService) { }
 
   ApplyPanelData(item: SelectedPanelDataItem): Observable<PanelCircuitDataReturnCodes> {
     const result = this.messageHandler.sendRequest('ApplyPanelData', [item]);
     return of(result as PanelCircuitDataReturnCodes);
   }
+
   OnCloseWindow(): Observable<boolean> {
     const result = this.messageHandler.sendRequest('OnCloseWindow');
     return of(result as boolean);
   }
+
   changeDialogDimensions(height: number) {
     this.messageHandler.sendRequest('ChangeDialogDimensions', [height]);
     return of('OK');
   }
-
 
   validatePanelCircuitData(): Observable<PanelCircuitDataReturnCodes> {
     const result = this.messageHandler.sendRequest('ValidateSelection');

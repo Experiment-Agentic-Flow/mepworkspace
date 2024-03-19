@@ -63,7 +63,7 @@ export class PanelDataFacade implements IPanelDataFacade {
     return this.panelStore.select(selectCircuitList(projectName, panelName));
   }
 
-  showWindow() {
-    this.panelDataService.onShowWindow();
+  showWindow() : void {
+   this.panelDataService.onShowWindow();
   }
 }
