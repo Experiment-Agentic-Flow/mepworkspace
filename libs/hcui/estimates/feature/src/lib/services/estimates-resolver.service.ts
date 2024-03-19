@@ -8,22 +8,30 @@ import { StateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root',
 })
-export class EstimatesResolverService  {
+export class EstimatesResolverService {
   estimates$: Observable<any>;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private estimateDataService: StateService,
-    private actions$: Actions,
+    private actions$: Actions
   ) {}
 
   resolve() {
     this.estimateDataService.isProjectsLoaded$
       .pipe(
         filter((loaded) => loaded),
-        withLatestFrom(this.estimateDataService.allUserProjects$, this.estimateDataService.featureFlagData$,)
+        withLatestFrom(
+          this.estimateDataService.allUserProjects$,
+          this.estimateDataService.featureFlagData$,
+          this.estimatesFacade.selectedEstimateId$
+        )
       )
-      .subscribe(([, allUserProjects, featureFlagData]) => {
+      .subscribe(([, allUserProjects, featureFlagData, selectedEstimateId]) => {
+        //clear the selected estimate if defined, otherwise its associated project will be unnecessary loaded in effects
+        if (selectedEstimateId) {
+          this.estimatesFacade.clearSelectedEstimate();
+        }
         if (!!featureFlagData?.TruEst_DEV_DuplicateEstimate) {
           this.estimatesFacade.loadCustomerEstimates(allUserProjects);
         }
