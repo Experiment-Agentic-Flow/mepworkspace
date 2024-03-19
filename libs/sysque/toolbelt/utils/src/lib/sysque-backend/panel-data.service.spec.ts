@@ -5,6 +5,9 @@
 import { TestBed } from '@angular/core/testing';
 import { PanelDataService } from './panel-data.service';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
+import { PanelCircuitDataReturnCodes } from '../../../../feature/src/lib/models/panelcircuitdata-return-codes';
+import { SelectedPanelDataItem } from '../../../../feature/src/lib/models/selected-panel-data-items';
+import { of } from 'rxjs';
 
 describe('PanelDataService', () => {
   let service: PanelDataService;
@@ -69,6 +72,47 @@ describe('PanelDataService', () => {
     const result = service.onShowWindow();
     expect(service['messageHandler'].sendRequest).toHaveBeenCalledWith(GlobalConstants.ShowWindow);
     expect(result).toBeTruthy();
+  });
+
+  it('should validate panel circuit data', () => {
+    const expectedResult: PanelCircuitDataReturnCodes = PanelCircuitDataReturnCodes.Success;
+    jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(expectedResult);
+
+    service.validatePanelCircuitData().subscribe((result) => {
+      expect(result).toEqual(expectedResult);
+    });
+  });
+
+  it('should change dialog dimensions', () => {
+    const height = 500;
+    jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(of('OK'));
+    service.validatePanelCircuitData().subscribe((result) => {
+      expect(result).toEqual(of('OK'));
+      expect(service['messageHandler'].sendRequest).toHaveBeenCalledWith('ChangeDialogDimensions', [height]);
+    });
+  });
+
+  it('should send request to close window', () => {
+    jest.spyOn(service['messageHandler'], 'sendRequest');
+    const result = service.OnCloseWindow();
+    expect(service['messageHandler'].sendRequest).toHaveBeenCalledWith('OnCloseWindow');
+    expect(result).toBeTruthy();
+  });
+
+  it('should apply panel data', () => {
+    const circuitList = [{ circuitName: 'Circuit 1', isSelected: true }];
+    const item: SelectedPanelDataItem = {
+      selectedPanelName: 'Panel 1', selectedCircuitLists: circuitList,
+      selectedProjectName: '',
+      selectedSystemName: ''
+    };
+    const expectedResult: PanelCircuitDataReturnCodes = PanelCircuitDataReturnCodes.Success;
+    jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(expectedResult);
+
+    service.ApplyPanelData(item).subscribe((result) => {
+      expect(result).toEqual(expectedResult);
+      expect(service['messageHandler'].sendRequest).toHaveBeenCalledWith('ApplyPanelData', [item]);
+    });
   });
 
 });
