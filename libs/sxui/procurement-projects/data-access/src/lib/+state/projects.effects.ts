@@ -14,7 +14,8 @@ import { ContentProcurementSignalrReceiverService } from '../services/content-pr
 import { ProfilesService } from 'libs/shared/platform/projects/data-access/src/lib/services/profiles.service';
 import { CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ProcurementProjectsService } from "../services/procurement-projects.service";
+import { ContentPricingManagerService } from '../services/content-pricing-manager-service';
+import { ProcurementProjectsService } from '../services/procurement-projects.service';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
@@ -247,6 +248,22 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     )
   );
 
+  refreshPrices$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.refreshPrices),
+      switchMap((action) => {
+        return this.contentPricingManagerService.refreshPrices(action.refreshItemsRequest).pipe(
+          map((response) => {
+            return SxuiProjectsActions.refreshPricesSuccess({ pricingRequestId: response.pricingRequestId });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.refreshPricesFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
   private handleCreateBomDefinition(action) {
     return combineLatest([
       this.signalRService.signalRConnected$,
@@ -333,6 +350,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     private bomService: BomService,
     private distributorIntegrationService: DistributorIntegrationService,
     private contractorIntegrationService: ContractorIntegrationService,
+    private contentPricingManagerService: ContentPricingManagerService,
     public signalRService: ContentProcurementSignalrReceiverService
   ) {
     super(actions$, toastService, translocoService, projectsService, profilesService, projectsFacade);

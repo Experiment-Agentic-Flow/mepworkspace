@@ -181,7 +181,12 @@
       "footerTextBeginning": "Click on",
       "footerTextLink": "Get Prices",
       "footerTextEnding": "to update supplier and prices",
-      "copyItems": "Copy items to another BOM"
+      "copyItems": "Copy items to another BOM",
+      "refreshPrices": {
+        "text": "Refresh Prices",
+        "tooltipForNoSupplier": "To refresh prices, select item(s) with supplier price"
+       
+      }
     },
     "assignProjectPopup": {
       "title": "Assign to Project",
@@ -247,6 +252,7 @@
   "updateBomLineFailure": "Failed to update the bom line",
   "loadBomLinesFailure": "Failed to load bom lines",
   "loadBomsFailure": "Failed to load boms",
+  "refreshPricesFailure": "Failed to refresh the prices",
   "notMatched": "Items not matched",
   "editBomLineDialog": {
     "title": "Edit BOM Item(s)",
