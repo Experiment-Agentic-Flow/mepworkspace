@@ -4,6 +4,7 @@ import { using } from 'jasmine-test-cases';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 
 describe('Wbs Selectors', () => {
   let storeState: {
@@ -53,6 +54,7 @@ describe('Wbs Selectors', () => {
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
         selectedCategory: <any>{},
+        tagsForCategory: [],
       },
     };
   });
@@ -315,7 +317,7 @@ describe('Wbs Selectors', () => {
   });
 
   it('getSelectedCategory should return the selectedCategory from state', () => {
-    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3' };
+    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'forestId' };
     const storeState = {
       workBreakdownStructures: { selectedCategory: expectedSelectedCategory },
     };
@@ -323,5 +325,29 @@ describe('Wbs Selectors', () => {
     const result = wbsQuery.getSelectedCategory(storeState);
 
     expect(result).toEqual(expectedSelectedCategory);
+  });
+
+  it('getTagsForCategory should return the tagsForCategory from state', () => {
+    const expectedCustomerTrees = [<WbsTreeResponse>{ id: '1', name: 'tree1', forestId: 'forestId' }];
+    const storeState = {
+      workBreakdownStructures: { customerTrees: expectedCustomerTrees },
+    };
+
+    const result = wbsQuery.getCustomerTrees(storeState);
+
+    expect(result).toEqual(expectedCustomerTrees);
+  });
+
+  it('getTagsForCategory should return the tagsForCategory from state', () => {
+    const expectedTagsForCategory = [
+      { id: '1', treeId: 'id', forestId: 'forestId', nodeName: 'testNode', deleted: false, isDefaultNodeCopy: false },
+    ];
+    const storeState = {
+      workBreakdownStructures: { tagsForCategory: expectedTagsForCategory },
+    };
+
+    const result = wbsQuery.getTagsForCategory(storeState);
+
+    expect(result).toEqual(expectedTagsForCategory);
   });
 });
