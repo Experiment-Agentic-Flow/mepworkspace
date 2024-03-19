@@ -3,6 +3,7 @@ import { PDFPageProxy, RenderTask } from 'pdfjs-dist';
 import { RenderParameters } from 'pdfjs-dist/types/src/display/api';
 import Config from '../config/config';
 import { PdfLoader } from './pdf-loader';
+
 export interface RenderViewport {
   scale: number;
   x: number;
@@ -24,7 +25,6 @@ export class PdfRenderer {
     pdfFilePath: string,
     dpi: number,
     targetViewport: RenderViewport,
-    offset: { x: number; y: number } = { x: 0, y: 0 },
     pageNumber = PdfLoader.FIRST_PAGE_NUMBER
   ): Promise<fabric.Image> {
     this._renderTask?.cancel();
@@ -35,12 +35,11 @@ export class PdfRenderer {
 
       const { width, height } = page.getViewport({ scale });
 
-      const offsetXFromCenterToTopLeft = -width / 2 + offset.x * targetViewport.scale;
-      const offsetX = offsetXFromCenterToTopLeft + targetViewport.x;
+      const xFromCenterToTopLeft = -width / 2;
+      const offsetX = xFromCenterToTopLeft + targetViewport.x;
 
-      
-      const offsetYFromCenterToTopLeft = -height / 2 + offset.y * targetViewport.scale;
-      const offsetY = offsetYFromCenterToTopLeft + targetViewport.y;
+      const yFromCenterToTopLeft = -height / 2;
+      const offsetY = yFromCenterToTopLeft + targetViewport.y;
 
       const viewport = page.getViewport({ scale, offsetX, offsetY });
 

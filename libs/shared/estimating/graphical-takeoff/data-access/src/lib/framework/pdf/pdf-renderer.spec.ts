@@ -119,10 +119,9 @@ describe('PdfRenderer', () => {
     it('should generate fabric image from given PDF', async () => {
       const pdfFilePath = 'testUrl';
       const targetViewport: RenderViewport = { height: 600, scale: 4, width: 300, x: 9, y: -5 };
-      const offset = {x: Config.DEFAULT_CENTER_LEFT, y: Config.DEFAULT_CENTER_TOP};
       const pageNumber = 0;
 
-      const generatedImage = await pdfRenderer.renderPdfV2(pdfFilePath, 96, targetViewport, offset, pageNumber);
+      const generatedImage = await pdfRenderer.renderPdfV2(pdfFilePath, 96, targetViewport, pageNumber);
 
       expect(pdfPageProxy.render).toHaveBeenCalled();
 
@@ -136,12 +135,12 @@ describe('PdfRenderer', () => {
 
       const latestViewPortArgs = (pdfPageProxy.getViewport as jasmine.Spy).calls.mostRecent().args[0];
       expect(latestViewPortArgs.scale).toBeCloseTo(5.33);
-      expect(latestViewPortArgs.offsetX).toBeCloseTo(75.667);
-      expect(latestViewPortArgs.offsetY).toBeCloseTo(28.33);
+      expect(latestViewPortArgs.offsetX).toBeCloseTo(-524, 0);
+      expect(latestViewPortArgs.offsetY).toBeCloseTo(-272, 0);
 
       const latestRenderArgs = (pdfPageProxy.render as jasmine.Spy).calls.mostRecent().args[0];
-      expect(latestRenderArgs.viewport.height).toBe(609);
-      expect(latestRenderArgs.viewport.width).toBe(1095);
+      expect(latestRenderArgs.viewport.height).toBe(9);
+      expect(latestRenderArgs.viewport.width).toBeCloseTo(795);
       expect(latestRenderArgs.canvasContext.canvas.height).toBe(600);
       expect(latestRenderArgs.canvasContext.canvas.width).toBe(300);
 

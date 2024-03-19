@@ -178,7 +178,13 @@ export class CanvasBackgroundManager {
     // running outside Angular for improved performance (UI update is not necessary here)
     return this.ngZone.runOutsideAngular(async () => {
       // attempting to use same DPI as PNG conversions so annotations have the correct position
-      const pdfImage = await this.pdfRenderer.renderPdfV2(source.pdfPath, Config.PNG_IMAGE_DPI, viewport, {x: Config.DEFAULT_CENTER_LEFT, y: Config.DEFAULT_CENTER_TOP});
+      const pdfImage = await this.pdfRenderer.renderPdfV2(source.pdfPath, Config.PNG_IMAGE_DPI, {
+        scale: viewport.scale,
+        x: viewport.x + Config.DEFAULT_CENTER_LEFT * viewport.scale,
+        y: viewport.y + Config.DEFAULT_CENTER_TOP * viewport.scale,
+        width: viewport.width,
+        height: viewport.height,
+      });
 
       if (pdfImage) {
         pdfImage.originX = 'left';
