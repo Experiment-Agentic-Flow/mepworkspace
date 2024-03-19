@@ -1,8 +1,8 @@
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { CableTrayTypes } from './cable-tray-types';
 
 export class TooltipItemInfo {
-  cableTrayTypes: string[] = ['Conduit', 'FieldFabConduit', 'Ladder Cable Tray', 'Channel Cable Tray', 'Wire Mesh Cable Tray', 'BusWay', 'WireWay']
   tooltipItems: TooltipItem[] = [];
 
   getTooltipItemInfo(item: Item, selectedCategory: string): TooltipItem[] {
@@ -65,7 +65,7 @@ export class TooltipItemInfo {
 
   getTooltipForOthers(item: Item, selectedCategory: string): void {
     this.getPrimaryTooltipsForDefault(item);
-    if(this.cableTrayTypes.includes(selectedCategory)){
+    if(selectedCategory in CableTrayTypes){
       this.tooltipItems.push({ header: 'Angle', value: item.angle, valueAsArray: [] });
     }
     this.getVerticalTeeTooltip(item);
