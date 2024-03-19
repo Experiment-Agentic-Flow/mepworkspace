@@ -37,7 +37,6 @@ public class SetUpTearDownHelper
   public void DeleteQuoteBomProjects()
   {
     _quoteHelper.DeleteQuote();
-    _webDriverManager.WebDriver.Navigate().Refresh();
     _bomHelper.SelectAllItemsInBOM();
     DeleteBomDeleteAllProjects();
   }

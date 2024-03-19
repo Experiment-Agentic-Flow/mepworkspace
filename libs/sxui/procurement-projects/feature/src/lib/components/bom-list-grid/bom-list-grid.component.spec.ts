@@ -10,7 +10,7 @@ import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import {
-  CreateBomSignalRReceiverService,
+  ContentProcurementSignalrReceiverService,
   SxuiProjectsActions,
   SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
@@ -119,7 +119,7 @@ describe('BomListGridComponent', () => {
       ordersBreadcrumbs$: EMPTY,
     });
 
-    const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
+    const signalRServiceStub = MockService(ContentProcurementSignalrReceiverService, {
       createBomRequest$: EMPTY,
       createBomSuccess$: EMPTY,
       createBomFailed$: EMPTY
@@ -187,7 +187,7 @@ describe('BomListGridComponent', () => {
         { provide: MepDialogService, useFactory: () => mepDialogServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        { provide: CreateBomSignalRReceiverService, useFactory: () => signalRServiceStub },
+        { provide: ContentProcurementSignalrReceiverService, useFactory: () => signalRServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
       ],
     }).compileComponents();
@@ -516,19 +516,13 @@ describe('BomListGridComponent', () => {
     expect(dialogSpy).toHaveBeenCalled();
   });
 
-  describe('onRowSelect', () => {
-    it('should set tooltip message and disabled state for the delete button, and select a BOM that needs to be deleted', () => {
-      const selectedBom = [{ id: '1', name: 'bom-a' } as BomModel];
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
+  describe('onSelectionChanged', () => {
+    it('should set selectedBom variable when a bom was selected from grid', () => {
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(
+        { selectedRowsData: [mockBom1]} as any
+      );
 
-      const toolBarDeleteButtonDisabledSpy = spyOn(component.toolbarDeleteItemDisabled$, 'next')
-      component.onRowSelect(selectedBom);
-      fixture.detectChanges();
-
-      expect(toolBarDeleteButtonDisabledSpy).toHaveBeenCalledWith(false);
-      expect(translocoService.translate).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBomTooltipText`);
-      expect(component.selectedBom).toEqual(selectedBom[0]);
+      expect(component.selectedBom).toEqual(mockBom1)
     });
   });
 
@@ -545,19 +539,18 @@ describe('BomListGridComponent', () => {
   });
 
   describe('isDeleteBomSuccess$ subscription', () => {
-    it('should show success toaster and set delete button to disabled state', fakeAsync(() => {
+    it('should show success message when bom was successfully deleted', fakeAsync(() => {
       let isDeleteBomSuccessSubject: Subject<any> = new Subject<any>;
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
 
       projectsFacade.isDeleteBomSuccess$ = isDeleteBomSuccessSubject.asObservable();
       const toastService = TestBed.inject(MepToastService);
           toastService.success = jasmine.createSpy('success');
-      const toolBarDeleteButtonDisabledSpy = spyOn(component.toolbarDeleteItemDisabled$, 'next')
+
       component.ngOnInit();
       isDeleteBomSuccessSubject.next(SxuiProjectsActions.deleteBomSuccess);
       tick()
       expect(toastService.success).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBOMSuccessMessage`);
-      expect(toolBarDeleteButtonDisabledSpy).toHaveBeenCalledWith(true);
     }));
   });
 
@@ -577,15 +570,14 @@ describe('BomListGridComponent', () => {
   });
 
   describe('bomImportStarted$ subscription', () => {
-
-      let signalR: CreateBomSignalRReceiverService;
+      let signalR: ContentProcurementSignalrReceiverService;
       let translocoService: TranslocoService;
       let toastService: MepToastService;
       let projectsFacade: SxuiProjectsFacade;
       let bomImportStartedSubject = new Subject<boolean>();
 
     beforeEach(() => {
-      signalR = TestBed.inject(CreateBomSignalRReceiverService);
+      signalR = TestBed.inject(ContentProcurementSignalrReceiverService);
       translocoService = TestBed.inject(TranslocoService);
       toastService = TestBed.inject(MepToastService);
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
@@ -665,9 +657,66 @@ describe('BomListGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.checkBomAssociationWithOrders).toHaveBeenCalled();
-    })
-  });
+    });
 
+    it('should disable delete BOM button if no row selected from the grid', () => {
+      let emit: boolean;
+      deleteBomToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should disable delete BOM button if are 2 or more rows selected from the grid', () => {
+      let emit: boolean;
+      deleteBomToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(
+        { selectedRowsData: [{ id: 1, componentId: 'componentId-1' }, { id: 2, componentId: 'componentId-2' }] 
+      } as any);
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should not disable delete BOM button if there is a row selected in the grid', () => {
+      let emit: boolean;
+      deleteBomToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId' }] } as any);
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should show a tooltip when no one bom was selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+
+      deleteBomToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBomSelectRow`);
+    });
+
+    it('should show a tooltip when only one bom was selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+
+      deleteBomToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId-1' }] } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBomTooltipText`);
+    });
+
+    it('should show a tooltip when 2 or more boms was selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+
+      deleteBomToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(
+        { selectedRowsData: [{ id: 1, componentId: 'componentId-1' }, { id: 2, componentId: 'componentId-2' }] } as any
+      );
+
+      expect(translocoService.translate).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBomSelectOnlyOne`);
+    });
+  });
 
   describe('closePopup', () => {
 

@@ -143,10 +143,9 @@ namespace sxui_e2e.Helper
       _bOMDetailPage.ClickOrderButton();
       _spinner.WaitForBigBlueSpinnerToBeVisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForBackgroundSpinnerToBeInvisible();
       _orderDetailPage.WaitUntilTotalOrderCostVisible();
       _orderDetailPage.WaitUntilPurchaseOrderNumberVisible();
+      _orderDetailPage.WaitUntilItemDescriptionIsVisible();
       _waitHelper.PowerNap("large");
 
       if (ordertype == "manual")
@@ -222,5 +221,13 @@ namespace sxui_e2e.Helper
       _orderDetailPage.WaitUntilSendOrderToastSuccessVisible();
       _orderDetailPage.WaitUntilSendOrderToastSuccessInVisible();
     }
+
+    public void DeleteOrder()
+    {
+      _orderDetailPage.ClickDeleteOrderButton();
+      DeleteConfirmation();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
   }
 }

@@ -3795,6 +3795,43 @@ describe('CanvasManager', () => {
         expect(value).toEqual(count);
       });
     });
+
+    it('should convert to integer the width and height of the annotation', () => {
+      const annotations = <any>[
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, width: 100.5, height: 100.5 },
+        { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, width: 150.5, height: 150.5 },
+      ];
+
+      const coords = {
+        left: 20,
+        top: 40,
+      };
+      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue(coords);
+
+      const calculatedCoords = {
+        x: 500,
+        y: 600,
+      };
+
+      spyOn(Calculate, 'getPatternCoordsFromCanvasCoords').and.returnValue(calculatedCoords);
+
+      canvasManager.getExistingCounts(annotations);
+
+      const counts = canvasManager.getExistingCounts(annotations);
+
+      expect(counts).toBeTruthy();
+      expect(counts.length).toEqual(2);
+
+      counts.forEach((value, index) => {
+        const count: Count = {
+          centerX: calculatedCoords.x + annotations[index].width / 2,
+          centerY: calculatedCoords.y + annotations[index].height / 2,
+          height: Math.floor(annotations[index].height),
+          width: Math.floor(annotations[index].width),
+        };
+        expect(value).toEqual(count);
+      });
+    });
   });
 
   describe('loadDrawingsForCompare()', () => {

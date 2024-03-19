@@ -29,7 +29,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\MEP.automation.navigation\MEP.automation.navigation.csproj" />
-    <ProjectReference Include="..\..\..\MEP.automation.suppliers\MEP.automation.suppliers.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.pricing\MEP.automation.pricing.csproj" />
@@ -118,13 +117,13 @@
     <None Update="TestData\Messages.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\PricingResultsData.json">
+    <None Update="TestData\PricingData\PricingResultsData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\PricingPickSuppliersData.json">
+    <None Update="TestData\PricingData\PricingPickSuppliersData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\PricingData.json">
+    <None Update="TestData\PricingData\PricingData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\ProjectFieldsData.json">

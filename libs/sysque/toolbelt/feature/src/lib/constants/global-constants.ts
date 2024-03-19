@@ -55,6 +55,7 @@ export class GlobalConstants {
     public static SCOPE: string = "scope";
     public static ELEMENT_SELECTION_STATUS: string = "ElementSelectionStatus";
     public static DOCKABLE_PANEL_DATA_RESPONSE: string = 'dockableApplyPanelDataResponse';
+    public static ADD_FITTING_MODE_CLICKED: string = "addFittingModeClicked";
 
     //#region Annotation Settings data
     
@@ -198,6 +199,7 @@ export class GlobalConstants {
     public static GetSystems: string    = "GetSystems";
     public static HangerSpecification: string    = "hangerSpecifications";
 
+
     //Keys for message handler
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
     public static DownloadCustomContentFamilies: string = "DownloadCustomContentFamilies";
@@ -263,6 +265,7 @@ export class GlobalConstants {
     public static AddProject: string = 'AddProject'
     public static OnAddProjectClick: string = 'OnAddProjectClick'
     public static ApplyPanelData: string = 'ApplyPanelData'
+    public static GetVisibleInvisibleSystems: string = 'GetVisibleInvisibleSystems'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -282,6 +285,13 @@ export class GlobalConstants {
     public static Enable: string = 'enable';
     public static Disable: string = 'disable';
     public static Delete: string = 'delete';
+    public static CreateSystem: string = "Create System"
+    public static RenameSystem: string = "Rename System"
+    public static RemoveSystem: string = "Remove System"
+    public static AddCategory: string = "Add Category"
+    public static RemoveCategory: string = "Remove Category"
+    public static RenameCategory: string = "Rename Category"
+    public static CopyCategoryToSystem: string = "Copy Category to System"
 
     //keys for copy fittings
 
