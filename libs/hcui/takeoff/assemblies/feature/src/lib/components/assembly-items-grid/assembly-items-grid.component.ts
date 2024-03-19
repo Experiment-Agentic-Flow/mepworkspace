@@ -47,7 +47,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   hasAllCountItems = false;
   hasAllLengthItems = false;
   isInEditMode = false;
-  inLinkingMode = false;
+  isInLinkingMode = false;
   isTakeoffMeasureReadOnly = false;
 
   featureDisableEditorOnCertainCells = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
@@ -99,13 +99,13 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         assemblyType, 
         isInEditMode, 
         isTakeoffMeasureReadOnly,
-        inLinkingMode
+        isInLinkingMode
       ]) => {
         this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
         this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
 
         this.isInEditMode = isInEditMode === true;
-        this.inLinkingMode = inLinkingMode === true;
+        this.isInLinkingMode = isInLinkingMode === true;
 
         this.initReadOnly(isTakeoffMeasureReadOnly === true);
 
@@ -168,12 +168,15 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   hasAllMeasureTypeItems(items: AssemblyItem[], measureType: ItemMeasureType) {
     return items != undefined && items.filter(item => item.measureType === measureType).length === items.length;
   }
+
+  measureIsNotEditable() {
+    return (this.isInEditMode && this.isTakeoffMeasureReadOnly) || this.isInLinkingMode;
+  }
   
   disableCellEditor(dataField: string, rowIndex: number, rowData: any): boolean {
-    const measureIsNotEditable = (this.isInEditMode && this.isTakeoffMeasureReadOnly) || this.inLinkingMode;
     let disabled = false;
 
-    if (this.featureDisableEditorOnCertainCells && measureIsNotEditable && dataField === "measureType") {
+    if (this.featureDisableEditorOnCertainCells && this.measureIsNotEditable() && dataField === "measureType") {
       const item: AssemblyItem = rowData;
       if (this.takeoffHasCountMeasureType && ! this.takeoffHasLengthMeasureType && this.hasAllCountItems)
         disabled = true;
@@ -227,13 +230,13 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     return (this.mepGrid?.dxGrid?.dataSource ?? []) as AssemblyItem[];
   }
 
-  cannotDeletedLinkedAssemblyItem(assemblyItem: AssemblyItem, allItems: AssemblyItem[]): boolean {
-    if (!this.featurePreventDeletingRequiredItem || !this.isInEditMode || !this.isTakeoffMeasureReadOnly || !this.inLinkingMode) {
+  cannotDeleteLastAssemblyItemOfType(assemblyItem: AssemblyItem, allItems: AssemblyItem[]): boolean {
+    if (!this.featurePreventDeletingRequiredItem) {
       return false;
     }
 
     const sameTypeItems = allItems.filter(item => item.measureType === assemblyItem.measureType);
-    return sameTypeItems.length === 1;
+    return sameTypeItems.length === 1 && this.measureIsNotEditable();
   }
 
   configureDeleteTooltipText() {
@@ -253,7 +256,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     if (row) {
       if (allItems.length < 2) {
         tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty';
-      } else if (this.cannotDeletedLinkedAssemblyItem(row, allItems)) {
+      } else if (this.cannotDeleteLastAssemblyItemOfType(row, allItems)) {
         tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.assemblyMustContainCountAndLengthItems';
       } else {
         tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.deleteButtonTooltip';
@@ -281,7 +284,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     if (row) {
       if (allItems.length < 2) {
         isDisabled = true;
-      } else if (this.cannotDeletedLinkedAssemblyItem(row, allItems)) {
+      } else if (this.cannotDeleteLastAssemblyItemOfType(row, allItems)) {
         isDisabled = true;
       } 
     } else {
