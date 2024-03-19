@@ -1,11 +1,11 @@
-<div class="common-content-area" *ngIf="diversity !== undefined && diversityOptions !== undefined">
-    <div class="diversitymode-section" *ngIf="diversityOptions !== undefined && diversity !== undefined && 
-    diversityOptions.diversityMode !== null && diversityOptions.diversityMode.available === true">
+<div class="common-content-area" *ngIf="{setting: diversity | async, opts: diversityOptions | async} as dbdiversity">
+    <div class="diversitymode-section" *ngIf="dbdiversity.setting !== undefined && dbdiversity.opts !== undefined && 
+    dbdiversity.setting.diversityMode !== null && dbdiversity.opts.diversityMode.available === true">
         <label class="common-content-area-section-header-text">Load Diversity Method</label>
         <mat-chip-list class="common-chips-section">
             <mat-chip id="diversityMode_{{opt.value!}}" class="common-chip"
-                *ngFor="let opt of diversityOptions!.diversityMode.availableOptions" [editable]="false"
-                [disabled]="false" disableRipple="true" [highlighted]="opt.value === diversity!.diversityMode"
+                *ngFor="let opt of dbdiversity.opts!.diversityMode.availableOptions" [editable]="false"
+                [disabled]="false" disableRipple="true" [highlighted]="opt.value === dbdiversity.setting!.diversityMode"
                 (click)="updateDiversityMode(opt.value!)">
                 {{opt.displayValue}}
             </mat-chip>
@@ -13,63 +13,69 @@
     </div>
 
     <div class="diversityheader-section"
-        *ngIf="diversity !== undefined && diversity.diversityMode !== null && diversity.diversityMode === 0">
-        <div *ngIf="phase === 1 || phase === 4">
+        *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting.diversityMode !== null && dbdiversity.setting.diversityMode === 0">
+        <div *ngIf="showL1(dbdiversity.setting!, dbdiversity.opts!)">
             <label class="common-content-area-section-header-text">L1</label>
         </div>
-        <div *ngIf="phase === 2 || phase === 4">
+        <div *ngIf="showL2(dbdiversity.setting!, dbdiversity.opts!)">
             <label class="common-content-area-section-header-text">L2</label>
         </div>
-        <div *ngIf="phase === 3 || phase === 4">
+        <div *ngIf="showL3(dbdiversity.setting!, dbdiversity.opts!)">
             <label class="common-content-area-section-header-text">L3</label>
         </div>
     </div>
 
-    <div *ngIf="diversity !== undefined && diversity.diversityMode !== null && diversity.diversityMode === 0 && phase !== undefined">
+    <div
+        *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting.diversityMode !== null && dbdiversity.setting.diversityMode === 0">
         <div class="common-nav-list-item" style="padding: 16px 0px 15px 0px;">
             <div class="modus-text-input" style="width: 100px; line-height: 30px;">
                 <label class="label-text-normal">Manual Diversity</label>
             </div>
 
             <!--L1-->
-            <div class="modus-text-input" style="width:170px;" *ngIf="phase === 1 || phase === 4">
+            <div class="modus-text-input" style="width:170px;" *ngIf="showL1(dbdiversity.setting!, dbdiversity.opts!)">
                 <div class="input-container medium"
-                    [ngClass]="{'error' : checkIfManualDiversityValid(manualDiversityL1, diversityOptions!) === false}">
-                    <input id="manualDiversity" inputmode="numeric" type="number" maxlength="10" name="manualDiversity"
-                        [(ngModel)]="manualDiversityL1!" (change)="onUpdateManualDiversityValue(manualDiversityL1!, diversity!)"/>
+                    [ngClass]="{'error' : checkIfManualDiversityL1Valid(manualDiversityL1.valueAsNumber, dbdiversity.opts!) === false}">
+                    <input #manualDiversityL1 id="manualDiversityL1" inputmode="numeric" type="number" maxlength="10"
+                        name="manualDiversityL1" [value]="uiManualDiversity(dbdiversity.setting!, dbdiversity.opts!, 1)"
+                        (change)="onUpdateManualDiversityL1($event, dbdiversity.setting, dbdiversity.opts!)" />
                 </div>
-                <label *ngIf="!checkIfManualDiversityValid(manualDiversityL1, diversityOptions!)"
-                    class="sub-text error">{{getManualDiversityError('L1', 1, diversityOptions!)}}</label>
+                <label *ngIf="!checkIfManualDiversityL1Valid(manualDiversityL1.valueAsNumber, dbdiversity.opts!)"
+                    class="sub-text error">{{getManualDiversityError('L1', 1, dbdiversity.opts!)}}</label>
             </div>
 
             <!--L2-->
-            <div class="modus-text-input" style="width:170px;" *ngIf="phase === 2 || phase === 4"
-                [ngClass]="{'disabled' : isDisableManualDiversity()}">
+            <div class="modus-text-input" style="width:170px;" *ngIf="showL2(dbdiversity.setting!, dbdiversity.opts!)"
+                [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
                 <div class="input-container medium"
-                    [ngClass]="{'error' : checkIfManualDiversityValid(manualDiversityL2, diversityOptions!) === false }">
-                    <input id="manualDiversity" inputmode="numeric" type="number" maxlength="10" name="manualDiversity"
-                        [(ngModel)]="manualDiversityL2!" (change)="onUpdateManualDiversityValue(manualDiversityL2!, diversity!)"/>
+                    [ngClass]="{'error' : checkIfManualDiversityL2Valid(manualDiversityL2.valueAsNumber, dbdiversity.opts!) === false }">
+                    <input #manualDiversityL2 id="manualDiversityL2" inputmode="numeric" type="number" maxlength="10"
+                        name="manualDiversityL2" [value]="uiManualDiversity(dbdiversity.setting!, dbdiversity.opts!, 2)"
+                        (change)="onUpdateManualDiversityL2($event, dbdiversity.opts!)" />
                 </div>
-                <label *ngIf="!checkIfManualDiversityValid(manualDiversityL2, diversityOptions!)"
-                    class="sub-text error">{{getManualDiversityError('L2', 2, diversityOptions!)}}</label>
+                <label *ngIf="!checkIfManualDiversityL2Valid(manualDiversityL2.valueAsNumber, dbdiversity.opts!)"
+                    class="sub-text error">{{getManualDiversityError('L2', 2, dbdiversity.opts!)}}</label>
             </div>
 
             <!--L3-->
-            <div class="modus-text-input" style="width:170px;" *ngIf="phase === 3 || phase === 4"
-                [ngClass]="{'disabled' : isDisableManualDiversity()}">
+            <div class="modus-text-input" style="width:170px;" *ngIf="showL3(dbdiversity.setting!, dbdiversity.opts!)"
+                [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
                 <div class="input-container medium"
-                    [ngClass]="{'error' : checkIfManualDiversityValid(manualDiversityL3, diversityOptions!) === false}">
-                    <input id="manualDiversity" inputmode="numeric" type="number" maxlength="10" name="manualDiversity"
-                        [(ngModel)]="manualDiversityL3!" (change)="onUpdateManualDiversityValue(manualDiversityL3!, diversity!)"/>
+                    [ngClass]="{'error' : checkIfManualDiversityL3Valid(manualDiversityL3.valueAsNumber, dbdiversity.opts!) === false}">
+                    <input #manualDiversityL3 id="manualDiversityL3" inputmode="numeric" type="number" maxlength="10"
+                        name="manualDiversityL3" [value]="uiManualDiversity(dbdiversity.setting!, dbdiversity.opts!, 3)"
+                        (change)="onUpdateManualDiversityL3($event, dbdiversity.opts!)" />
                 </div>
-                <label *ngIf="!checkIfManualDiversityValid(manualDiversityL3!, diversityOptions!)"
-                    class="sub-text error">{{getManualDiversityError('L3', 3, diversityOptions!)}}</label>
+                <label *ngIf="!checkIfManualDiversityL3Valid(manualDiversityL3.valueAsNumber!, dbdiversity.opts!)"
+                    class="sub-text error">{{getManualDiversityError('L3', 3, dbdiversity.opts!)}}</label>
             </div>
         </div>
 
         <modus-switch id="lockManualDiversity" style="padding: 0px 0px 0px 5px;" #alw name="lockManualDiversity"
-            ngDefaultControl *ngIf="phase !== null && phase === 4" [(ngModel)]="diversity!.lockManualDiversity!"
-            [checked]="diversity!.lockManualDiversity!" (switchClick)="onlockManualDiversity(alw.checked)"
+            ngDefaultControl *ngIf="availableAllManualDiversity(dbdiversity.opts!)"
+            [(ngModel)]="dbdiversity.setting!.lockManualDiversity!"
+            [checked]="dbdiversity.setting!.lockManualDiversity!"
+            (switchClick)="onlockManualDiversity(alw.checked, dbdiversity.setting!, dbdiversity.opts!)"
             label="Lock diversity"></modus-switch>
     </div>
 </div>
