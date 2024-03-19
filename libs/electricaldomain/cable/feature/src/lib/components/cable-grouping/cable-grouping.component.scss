@@ -194,3 +194,10 @@
     border-radius: 4px;
     background-color: #F1F1F6;
 }
+
+.grp-subtext-error {
+    color: var(--modus-input-validation-error-color, #da212c);
+    font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-size: 0.6875rem;
+    margin-top: -0.7rem;
+}

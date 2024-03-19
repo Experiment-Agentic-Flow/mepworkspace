@@ -5,18 +5,17 @@ import { Observable } from 'rxjs';
 import { CableFacade, GroupedCablesSettings, GroupedCablesSettingsOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { BooleanOptions, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-cable-grouped-cables',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslocoDirective],
   templateUrl: './cable-grouped-cables.component.html',
   styleUrls: ['./cable-grouped-cables.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableGroupedCablesComponent {
-  // groupedCables$: Observable<GroupedCablesSettings | undefined>;
-  // groupedCablesOptions$: Observable<GroupedCablesSettingsOptions | undefined>;
   groupedNoInGroup$: Observable<number | undefined>;
   groupedNoInGroupOpts$: Observable<NumberOptions | undefined>;
   groupedIsSimulataneousOverload$: Observable<boolean | undefined>;
@@ -48,16 +47,20 @@ export class CableGroupedCablesComponent {
     this.isGrpdCablesValid = true; //Set the IsValid property to true to prevent error when the limit is exceeded.
   }
 
-  checkNoInGroupValid(noInGroup: number, opts: NumberOptions): boolean {
-    this.isGrpdCablesValid = isNumberValid(noInGroup, opts);
+  private checkNoInGroupValid(noInGroup: number, opts: NumberOptions): boolean {
+    this.isGrpdCablesValid = Number.isInteger(noInGroup) && isNumberValid(noInGroup, opts);
     return this.isGrpdCablesValid;
+  }
+
+  checkNoInGroupValidStr(noInGroup: string, opts: NumberOptions): boolean {
+    return this.checkNoInGroupValid(Number(noInGroup), opts);
   }
 
   onUpdateGrpdCable(noInGroup: number, opts: NumberOptions): void {
     var noInGroupInt = parseInt(noInGroup.toString());
     console.log("Updated integer value: ", noInGroupInt);
-    if (this.checkNoInGroupValid(noInGroupInt + 1, opts)) {
-      this.cableFacade.updateNoInGroup(noInGroupInt + 1);
+    if (this.checkNoInGroupValid(noInGroupInt, opts)) {
+      this.cableFacade.updateNoInGroup(noInGroupInt);
     }
   }
 
