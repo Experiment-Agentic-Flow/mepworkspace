@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AngularSplitModule } from 'angular-split';
@@ -6,11 +6,11 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/t
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 
 import { AssembliesFacade, ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { AssemblyItemUi, CalculationBaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemUi, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -86,49 +86,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
       });
 
     this.breadCrumbs = this.setupBreadCrumb();
-
-    // TODO
-    // this.assetManager.assemblyIsSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblySaved) => {
-    //   this.hasUnsavedChanges = !assemblySaved;
-    // });
-      
-    // this.assembliesFacade.assemblyItems$
-    //   .pipe(takeUntil(this.unsubscribe$))
-    //   .subscribe((assemblyItems) => {
-    //     const searchForTopazItems = assemblyItems
-    //       .filter((item) => item.source === 'topaz')
-    //       .map((item) => item.sourceId);
-
-    //     if (searchForTopazItems.length > 0) {
-    //       this.assembliesFacade.searchForTopazItems(searchForTopazItems);
-    //     }
-    //   });
-    // //TODO
-    // this.assetManager.updatedItems$
-    //   .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
-    //   .subscribe(([items, topazItems]) => {
-    //     const assemblyItems = [];
-    //     const searchForTopazItems = [];
-    //     for (const item of items) {
-    //       if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
-    //         searchForTopazItems.push(item.assemblyItemData.sourceId);
-    //       }
-
-    //       const assemblyItem: AssemblyItem = {
-    //         id: item.id,
-    //         topazId: item.assemblyItemData.sourceId,
-    //         quantity: item.assemblyItemData.quantity,
-    //         base: item.assemblyItemData.base as CalculationBaseType,
-    //       };
-    //       assemblyItems.push(assemblyItem);
-    //     }
-
-    //     if (searchForTopazItems.length > 0) {
-    //       this.assembliesFacade.searchForTopazItems(searchForTopazItems);
-    //     }
-
-    //     this.assembliesFacade.updateAssemblyItems(assemblyItems);
-    //   });
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {

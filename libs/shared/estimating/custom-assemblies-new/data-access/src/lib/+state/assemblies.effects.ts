@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest, AssemblyResponse, ItemRequest, ItemsRequest, ItemsResponse, OperationType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest, AssemblyResponse, ItemRequest, ItemsRequest, ItemsResponse, OperationType, ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -262,12 +262,20 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.searchForItems),
       switchMap((action) => {
-        //Prevent making a request 
+        //Prevent making a request if there are no items
         if(action.assemblyItems.length === 0) {
           return of(AssembliesActions.addAssemblyItems({assemblyItems: []}));
         }
-        //TODO - Add support for non-topaz, create a fork join to get all the items
-        const topazItemIds = action.assemblyItems.map((item) => item.sourceId);
+
+        const topazItemIds = action.assemblyItems
+          .filter((item) => item.source === ItemSourceType.Topaz)
+          .map((item) => item.sourceId);
+
+        //TODO - Use forkjoin to add support for retriving the items from ContentListManager 
+        // const contentListItemIds = action.assemblyItems
+        // .filter((item) => item.source === ItemSourceType.ContentListManager)
+        // .map((item) => item.sourceId);
+        
         return this.stateService.getItemsDetails(topazItemIds).pipe(
           map((items) => {
             const topazResponses = items.map((item) => getTopazData(item));
@@ -353,7 +361,6 @@ export class AssembliesEffects {
             return of(AssembliesActions.saveAssemblyEditAssembly({ replaceAssemblyRequest: replaceAssemblyRequest}));
           }
 
-          //TODO - Don't use POST bulk if there are no changes
           return forkJoin([
             // Add error handling in order to prevent unsubscribing from the forkJoin
             this.assembliesService.saveAssemblyItems(itemsRequest).pipe(catchError((error) => {
@@ -364,17 +371,17 @@ export class AssembliesEffects {
             })),
           ]).pipe(
             switchMap(([saveItemsResponse, editAssemblyResponse]) => {
-              // TODO - Improve maybe
               let errorMessage: string;
               if (saveItemsResponse instanceof HttpErrorResponse && editAssemblyResponse instanceof HttpErrorResponse) {
-                errorMessage = 'Error saving assembly and assembly items'; //TODO - Messages
-                this.toastService.error(errorMessage);
+                this.toastService.error(
+                  this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly')
+                );
                 // Directly return failure as both requests failed
                 return of(AssembliesActions.saveAssemblyFailure({ error: new Error(errorMessage) }));
               }
 
               if (editAssemblyResponse instanceof HttpErrorResponse) {
-                errorMessage = 'Error saving assembly'; //TODO - Messages
+                errorMessage = 'Error saving assembly name'; //TODO - Messages
                 this.toastService.error(errorMessage);
                 return of(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure(saveItemsResponse));
               } else if (saveItemsResponse instanceof HttpErrorResponse) {
@@ -431,7 +438,7 @@ export class AssembliesEffects {
                   return of(AssembliesActions.saveAssemblySuccess(
                     { assembly: assembly, itemsResponse: saveItemsResponse }));
                 }),
-                catchError((error) => {
+                catchError(() => {
                   this.toastService.error(
                     this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly')
                   );
