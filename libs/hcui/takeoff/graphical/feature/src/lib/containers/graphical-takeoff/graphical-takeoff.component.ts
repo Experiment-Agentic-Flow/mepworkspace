@@ -88,6 +88,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedAnnotationGroup: AnnotationGroup = null;
   disableGraphicalTakeoff = false;
   isSaveEditedAssembliesEnabled: boolean;
+  autoTakeoffSnackbarBottom: string;
 
   constructor(
     public drawingSnackbarService: DrawingCanvasSnackbarService,
@@ -108,7 +109,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private takeoffPanelFacade: TakeoffPanelFacade,
     private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
-    private host: ElementRef
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -701,13 +701,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   setAutocountSnackbarBottom(value: number, convertFromPercentage: boolean) {
-    if (convertFromPercentage) {
-      value = (value / 100) * this.host.nativeElement.offsetHeight;
+    if(convertFromPercentage){
+      //Move the snackbar closer to the top of the split bar dragger based on the percentage
+      const offset = value > 60 ? 45 : value > 50 ? 35 : value > 40 ? 25 : value > 30 ? 15 : 10; 
+      this.autoTakeoffSnackbarBottom = `calc(${value}% - ${offset}px)`;
     }
-
-    //Move the snackbar up 15px to allow for the split bar dragger
-    value = value + 15;
-    this.host.nativeElement.style.setProperty('--snackbar-bottom', value + "px");
+    else{
+      //Move the snackbar up 15px to allow for the split bar dragger
+      this.autoTakeoffSnackbarBottom = (value + 20) + "px";
+    }
   }
 
   private setTakeoffTool(estimateLineItemId: string, measureType: ItemMeasureType, itemDescription: string) {
