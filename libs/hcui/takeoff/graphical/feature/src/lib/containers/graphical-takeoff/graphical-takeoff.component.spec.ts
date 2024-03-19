@@ -56,6 +56,7 @@ import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ElementRef } from '@angular/core';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -119,7 +120,6 @@ describe('GraphicalTakeoffComponent', () => {
       userName$: of('test user'),
       hvacIndustryEnabled$: of(false),
       linkSuccessResult$: of(),
-      isAutoRenameSnapshotPanelOpen$: EMPTY,
       selectedAnnotationGroup$: of(<any>{}),
       linkErrorInformation$: of(),
       startDeleteTakeoff: () => {},
@@ -229,6 +229,10 @@ describe('GraphicalTakeoffComponent', () => {
     takeoffAutomaticFittingService = MockService(TakeoffAutomaticFittingService);
     spyOnAllFunctions(takeoffAutomaticFittingService);
 
+    const autoRenameApi = MockService(AutoRenameApi, {
+      isAutoRenameSnapshotPanelOpen$: EMPTY,
+    })
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -253,6 +257,7 @@ describe('GraphicalTakeoffComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
+        { provide: AutoRenameApi, useValue: autoRenameApi },
         { provide: StateService, useValue: stateService },
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
         { provide: NavigationFacade, useValue: navigationFacade },
@@ -1422,7 +1427,8 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('Auto Rename Panel', () => {
     it('should close the bottom panel when the auto rename panel is open', () => {
-      stateService.isAutoRenameSnapshotPanelOpen$ = of(true);
+      const autoRenameApi = TestBed.inject(AutoRenameApi)
+      autoRenameApi.isAutoRenameSnapshotPanelOpen$ = of(true);
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1433,7 +1439,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should open the bottom panel when auto rename panel is closed', () => {
-      stateService.isAutoRenameSnapshotPanelOpen$ = of(false);
+      const autoRenameApi = TestBed.inject(AutoRenameApi)
+      autoRenameApi.isAutoRenameSnapshotPanelOpen$ = of(false);
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;

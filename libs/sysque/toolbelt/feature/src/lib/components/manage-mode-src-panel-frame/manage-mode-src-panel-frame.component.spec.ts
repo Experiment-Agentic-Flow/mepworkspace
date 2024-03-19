@@ -83,24 +83,36 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should handle value change', () => {
     const testValue = 'testValue';
+    component.menuItems = [
+      { label: GlobalConstants.CreateSystem, disabled: false },
+      { label: GlobalConstants.RenameSystem, disabled: true },
+      { label: GlobalConstants.RemoveSystem, disabled: true },
+    ];
+
     component.onValueChanged({ value: testValue, event: {}});
+
     expect(facade.updateLocalStorage).toHaveBeenCalled();
   });
 
   it('should not handle value change', () => {
     const testValue = 'testValue';
+
     component.onValueChanged({ value: testValue, event: undefined});
+
     expect(facade.updateLocalStorage).not.toHaveBeenCalled();
   });
 
   it('should handle category change', () => {
     const testValue = 'testValue';
+
     component.onCategoryChanged({ value: testValue, event: {key:'test'}});
+
     expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.state.selectedSystem, testValue);
   });
 
   it('should handle context menu item', () => {
     component.handleContextMenuItem('Create System');
+
     expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(GlobalConstants.CREATE_SYSTEM_NAME_DIALOG, expect.any(Number), expect.any(Number));
   });
 
@@ -109,14 +121,18 @@ describe('ManageModePanelFrameComponent', () => {
       key: GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE,
       newValue: JSON.stringify(new SysqueElectricalState())
     });
+
     component.storageEventListener(testEvent);
+
     expect(component.state).toEqual(new SysqueElectricalState());
   });
 
   it('should initialize systemInfo$ on ngAfterViewInit', () => {
     const testSystemList = [];
     component.state.systemList = testSystemList;
+
     component.ngAfterViewInit();
+
     component.systemInfo$.subscribe(value => {
       expect(value).toEqual(testSystemList);
     });
@@ -126,7 +142,9 @@ describe('ManageModePanelFrameComponent', () => {
     const testCategoryList = [];
     jest.spyOn(component.facade, 'getFittings').mockReturnValue([]);
     component.state.categoryList = testCategoryList;
+
     component.ngAfterViewInit();
+
     component.categoryList$.subscribe(value => {
       expect(value).toEqual(testCategoryList);
     });
@@ -136,7 +154,9 @@ describe('ManageModePanelFrameComponent', () => {
     const testFittingList = [];
     jest.spyOn(component.facade, 'getFittings').mockReturnValue(testFittingList);
     component.state.fittingList = testFittingList;
+
     component.ngAfterViewInit();
+
     expect(component.fittingsList).toEqual(testFittingList);
   });
   
@@ -144,7 +164,9 @@ describe('ManageModePanelFrameComponent', () => {
     const testFittingList = [];
     jest.spyOn(component.facade, 'getFittings').mockReturnValue(testFittingList);
     component.state.fittingList = testFittingList;
+
     component.ngAfterViewInit();
+
     component.fittingsList$.subscribe(value => {
       expect(value).toEqual(testFittingList);
     });
@@ -153,7 +175,7 @@ describe('ManageModePanelFrameComponent', () => {
   it('should handle "Create System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Create System');
+    component.handleContextMenuItem(GlobalConstants.CreateSystem);
     expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -164,7 +186,7 @@ describe('ManageModePanelFrameComponent', () => {
   it('should handle "Rename System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Rename System');
+    component.handleContextMenuItem(GlobalConstants.RenameSystem);
     expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.RENAME_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -175,7 +197,7 @@ describe('ManageModePanelFrameComponent', () => {
   it('should handle "Remove System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Remove System');
+    component.handleContextMenuItem(GlobalConstants.RemoveSystem);
     expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -186,6 +208,31 @@ describe('ManageModePanelFrameComponent', () => {
   it('should not handle unknown context menu item', () => {
     component.handleContextMenuItem('Unknown Item');
     expect(facade.sendPopupRoutingAction).not.toHaveBeenCalled();
+  });
+
+  it('should handle "Add Category" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem(GlobalConstants.AddCategory);
+  });
+
+  it('should handle "Remove Category" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem(GlobalConstants.RemoveCategory);
+  });
+
+  it('should handle "Rename Category" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem(GlobalConstants.RenameCategory);
+  });
+
+  it('should handle "Copy Category to System" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem(GlobalConstants.CopyCategoryToSystem);
+  });
+
+  it('should should not handle unknown category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem('item');
   });
   
   it('should filter out empty tooltip items', () => {

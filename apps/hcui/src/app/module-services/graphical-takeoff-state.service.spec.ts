@@ -12,7 +12,6 @@ import {
   AnnotationGroupType,
   DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -118,9 +117,7 @@ describe('GraphicalTakeoffStateService', () => {
       },
       updateScale() {},
     };
-
-    const autoRenameFacadeStub = <any>{ isAutoRenameSnapshotPanelOpen$: EMPTY };
-
+    
     const notifyDetachedWindowService = <any>{
       notifyActiveAnnotationsUpdated() {},
     };
@@ -158,7 +155,6 @@ describe('GraphicalTakeoffStateService', () => {
           useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock),
         },
         { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub },
-        { provide: AutoRenameFacade, useFactory: () => autoRenameFacadeStub },
         { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
@@ -579,20 +575,6 @@ describe('GraphicalTakeoffStateService', () => {
     subject.deleteErrorInformation$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(deleteErrorInformation);
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set isAutoRenameSnapshotPanelOpen$', () => {
-      const autoRenameFacade = TestBed.inject(AutoRenameFacade);
-      autoRenameFacade.isAutoRenameSnapshotPanelOpen$ = of(testcase);
-
-      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-      const emit = [];
-      subject.isAutoRenameSnapshotPanelOpen$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
   });
 
   [true, false].forEach((testcase) => {

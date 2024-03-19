@@ -4,21 +4,21 @@
 
 import { createAction, props } from '@ngrx/store';
 import { ApplyPanelDataActionsNames } from './panel-data-action-name';
-import { CircuitList, PanelList, ProjectList } from '../../models/paneldata-info';
+import { CircuitList} from '../../models/paneldata-info';
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
 
 export const InitializeProjectData = createAction(ApplyPanelDataActionsNames.InitializeProjectData());
 
 export const InitializeProjectDataSuccess = createAction(
   ApplyPanelDataActionsNames.InitializeProjectDataSuccess(),
-  props<{ projectList: ProjectList[] }>()
+  props<{ projectList: string[] }>()
 );
 
 export const InitializePanelData = createAction(ApplyPanelDataActionsNames.InitializePanelData(), 
 props<{ projectName: string,initialize:boolean }>());
 export const InitializePanelDataSuccess = createAction(
   ApplyPanelDataActionsNames.InitializePanelDataSuccess(),
-  props<{ panelList: PanelList[] }>()
+  props<{ panelList: string[] }>()
 );
 
 export const InitializeCircuitData = createAction(ApplyPanelDataActionsNames.InitializeCircuitData(),
