@@ -5,6 +5,7 @@ import { CableGroupedCablesComponent } from '../cable-grouped-cables/cable-group
 import { CableArrangementUi } from '../cable-arrangement/cable-arrangement.ui';
 import { CableSupportUi } from '../cable-support/cable-support.ui';
 import { CableGroupedDeratingComponent } from '../cable-grouped-derating/cable-grouped-derating.component';
+import { CableGroupedSpacingComponent } from '../cable-grouped-spacing/cable-grouped-spacing.component';
 
 @Component({
   selector: 'mep-cable-grouping',
@@ -14,7 +15,8 @@ import { CableGroupedDeratingComponent } from '../cable-grouped-derating/cable-g
             CableGroupedCablesComponent, 
             CableArrangementUi,
             CableSupportUi,
-            CableGroupedDeratingComponent],
+            CableGroupedDeratingComponent,
+            CableGroupedSpacingComponent],
   templateUrl: './cable-grouping.component.html',
   styleUrls: ['./cable-grouping.component.scss'],
 })

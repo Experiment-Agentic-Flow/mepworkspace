@@ -3,11 +3,10 @@
         <div class="grp-arrangement-container">
             <label class="cable-label-text arrangement-text-container">Arrangement</label>
             <div class="dropdown-container">
-                <div class="dropdown-input-container" style="flex-direction: column; width: 536px;">
+                <div class="dropdown-input-container" style="flex-direction: column; width: 552px;">
                     <mat-select id="arrangement" class="dropdown-input-text dropdown-icon-16"
                         [(ngModel)]="grp.arrangement" (selectionChange)="onUpdateArrangement($event)">
                         <mat-option class="dropdown-input-text dropdown-option-notick"
-                            [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
                             *ngFor="let item of grp.opts.availableOptions"
                             [value]="item.value">{{item.displayValue}}</mat-option>
                     </mat-select>
