@@ -59,3 +59,5 @@ export const shouldOverrideCg = createSelector(getCableState, (state: CableState
 export const shouldOverrideCgOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.shouldOverrideCg);
 export const overrideCg = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.overrideCg);
 export const overrideCgOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.overrideCg);
+export const spacing = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.spacing);
+export const spacingOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.spacing);

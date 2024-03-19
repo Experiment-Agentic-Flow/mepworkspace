@@ -62,5 +62,11 @@
         "phase": "Fase",
         "earthFaultDiscLimit": "Grenswaarde voor afschakeling wegens aardlekstroom",
         "fixed": "Vast"
+    },
+    "grouping":{
+        "spacing": "Spacing",
+        "errors":{
+         "spacing": "Spacing should be a number between {{min}} and {{max}}."   
+        }
     }
 }
