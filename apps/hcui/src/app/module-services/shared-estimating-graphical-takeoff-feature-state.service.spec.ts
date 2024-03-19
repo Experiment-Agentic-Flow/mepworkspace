@@ -225,6 +225,17 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
+  describe('featureDrawingVersioningEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingVersioning: value } });
+        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+        expect(subject.featureDrawingVersioningEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
   describe('enableAreaTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
