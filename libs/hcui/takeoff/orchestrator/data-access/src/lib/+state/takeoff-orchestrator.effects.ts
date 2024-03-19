@@ -50,6 +50,7 @@ export class TakeoffOrchestratorEffects {
           )
           .pipe(
             map((takeoffResultInformation) => {
+              console.log("!!!!! in here");
               const lineItems = takeoffResultInformation.estimateLineItems;
               //check if the takeoff had AF
               const mainLineItem = lineItems[0];

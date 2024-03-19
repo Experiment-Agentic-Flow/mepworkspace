@@ -1,6 +1,7 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { createAction } from '@ngrx/store';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { createAction, props } from '@ngrx/store';
 
 export const broadcastCombinePrimaryDrawing = createAction('[Split Primary Drawing Broadcast] Combine Primary Drawing');
 
@@ -100,3 +101,15 @@ export const broadcastUpdateLineItemByChangingAnnotationGroupSuccess = createAct
 export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAction(
   '[Split Primary Drawing Broadcast] Update Line Item Annotation Group Failure'
 );
+
+export const broadcastTakeoffSuccess = createAction(
+  '[Split Primary Drawing Broadcast] Takeoff Success',
+  props<{ description: string }>()
+);
+
+export const broadcastTakeoffThroughSagaSuccess = createAction(
+  '[Split Primary Drawing Broadcast] Takeoff Through Saga Success',
+  props<{ estimateLineItems: EstimateLineItem[] }>()
+);
+
+export const broadcastTakeoffFailure = createAction('[Split Primary Drawing Broadcast] Takeoff Commit Failure');
