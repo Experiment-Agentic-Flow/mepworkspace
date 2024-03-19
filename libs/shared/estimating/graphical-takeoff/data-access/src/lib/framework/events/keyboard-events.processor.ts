@@ -98,14 +98,16 @@ export class KeyboardEventsProcessor {
       return;
     }
 
+    const clipboardItem = e.clipboardData.items[0];
+    if (clipboardItem?.kind !== 'file') {
+      return;
+    }
+
     if (!this.isEstimateLinkedToProject) {
       this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(true);
       return;
     }
 
-    const clipboardItem = e.clipboardData.items[0];
-    if (clipboardItem?.kind === 'file') {
-      this.imageAnnotationProcessor.createImageAnnotation(clipboardItem.getAsFile());
-    }
+    this.imageAnnotationProcessor.createImageAnnotation(clipboardItem.getAsFile());
   }
 }
