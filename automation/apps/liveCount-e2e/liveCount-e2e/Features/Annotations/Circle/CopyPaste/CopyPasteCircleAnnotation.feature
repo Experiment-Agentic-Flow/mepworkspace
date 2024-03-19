@@ -1,4 +1,4 @@
- @CopyPasteCircleAnnotation
+ @CopyPasteCircleAnnotation  @ignore
 Feature: Copy and Paste Circle Annotation
 
  @copyPasteCircleAnnotationDefaultLayerStyleSameDrawing

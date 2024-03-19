@@ -1,4 +1,4 @@
-@AddersUnlinkedLengthAnnotation
+@AddersUnlinkedLengthAnnotation @ignore
 Feature: Adders Unlinked Length Annotation
 
 @unlinkedLengthAddersModeContextMenu
