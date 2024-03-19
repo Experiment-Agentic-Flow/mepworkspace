@@ -35,7 +35,9 @@
       "addItem": "Ajouter un item",
       "deleteItemTooltip": "Retirer l'objet",
       "deleteItemTooltipDisabled": "Sélectionnez un élément à supprimer",
-      "itemReadonlyTooltip": "Les listes de recommandations Trimble ne peuvent pas être modifiées"
+      "itemReadonlyTooltip": "Les listes de recommandations Trimble ne peuvent pas être modifiées",
+      "itemUpdatedSuccess": "[Item was successfully saved]",
+      "itemUpdatedFailure": "[Item was not successfully saved]"
     },
     "deleteItemDialogTitle": "Retirer l'objet?",
     "deleteItemDialogDescription": "Cela supprimera définitivement cet élément de la liste",
@@ -43,7 +45,9 @@
     "itemCreatedSuccess": "L'article a été ajouté avec succès",
     "itemCreatedFailure": "L'élément n'a pas été sauvegardé avec succès",
     "itemDeletedSuccess": "L'élément a été supprimé avec succès de la liste",
-    "itemDeletedFailure": "Échec de la suppression de l'élément de la liste"
+    "itemDeletedFailure": "Échec de la suppression de l'élément de la liste",
+    "itemUpdatedSuccess": "[Item was successfully saved]",
+    "itemUpdatedFailure": "[Item was not successfully saved]"
   },
   "contentListManagement": {
     "createNewList": "Créer une nouvelle liste",
