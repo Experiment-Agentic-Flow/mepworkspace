@@ -6,10 +6,15 @@ import { PdfLoader } from './pdf-loader';
 
 export interface RenderViewport {
   scale: number;
-  x: number;
-  y: number;
+  /** X coord of the top-left corner of the viewport. */
+  left: number;
+  /** Y coord of the top-left corner of the viewport. */
+  top: number;
   width: number;
   height: number;
+  origin: 'center' | 'bottom-left';
+  xOrientation: 'right-to-left' | 'left-to-right';
+  yOrientation: 'bottom-to-top';
 }
 
 @Injectable({
@@ -21,12 +26,30 @@ export class PdfRenderer {
 
   constructor(private pdfLoader: PdfLoader) {}
 
-  public renderPdfV2(
+  async renderPdfV2(
     pdfFilePath: string,
     dpi: number,
     targetViewport: RenderViewport,
     pageNumber = PdfLoader.FIRST_PAGE_NUMBER
   ): Promise<fabric.Image> {
+    this._renderTask?.cancel();
+
+    const canvas = await this.renderPdfToCanvasV2(pdfFilePath, dpi, targetViewport, pageNumber);
+
+    const image = new fabric.Image(canvas);
+
+    const fabricImageScale = 1 / targetViewport.scale;
+    image.scale(fabricImageScale);
+
+    return image;
+  }
+
+  renderPdfToCanvasV2(
+    pdfFilePath: string,
+    dpi: number,
+    targetViewport: RenderViewport,
+    pageNumber = PdfLoader.FIRST_PAGE_NUMBER
+  ): Promise<HTMLCanvasElement> {
     this._renderTask?.cancel();
 
     return this.pdfLoader.loadPdfPage(pdfFilePath, pageNumber, async (page) => {
@@ -35,13 +58,8 @@ export class PdfRenderer {
 
       const { width, height } = page.getViewport({ scale });
 
-      const xFromCenterToTopLeft = -width / 2;
-      const offsetX = xFromCenterToTopLeft + targetViewport.x;
-
-      const yFromCenterToTopLeft = -height / 2;
-      const offsetY = yFromCenterToTopLeft + targetViewport.y;
-
-      const viewport = page.getViewport({ scale, offsetX, offsetY });
+      const offset = this.viewportToPageOffset(targetViewport, { width, height });
+      const viewport = page.getViewport({ scale, offsetX: offset.x, offsetY: offset.y });
 
       const canvas = document.createElement('canvas');
       canvas.width = targetViewport.width;
@@ -57,20 +75,47 @@ export class PdfRenderer {
       this._renderTask = page.render(renderContext);
       await this._renderTask.promise;
 
-      const image = new fabric.Image(canvas as any);
-
-      const fabricImageScale = 1 / targetViewport.scale;
-      image.scale(fabricImageScale);
-
-      return image;
+      return canvas;
     });
   }
 
-  public renderPdfV1(
-    pdfFilePath: string,
-    dpi: number,
-    pageNumber = PdfLoader.FIRST_PAGE_NUMBER
-  ): Promise<fabric.Image> {
+  /**
+   * Transforms given viewport coords to page offset in PDF page rendering coords:
+   * * origin: top left
+   * * x orientation: right to left
+   * * y orientation: bottom to top
+   */
+  private viewportToPageOffset(
+    viewport: RenderViewport,
+    pageSize: { width: number; height: number }
+  ): { x: number; y: number } {
+    const xOrientationSign = viewport.xOrientation === 'right-to-left' ? 1 : -1;
+
+    switch (viewport.origin) {
+      case 'bottom-left': {
+        // left, no transformation needed
+        const x = viewport.left * xOrientationSign;
+
+        // bottom to top
+        const y = -pageSize.height + viewport.top;
+
+        return { x, y };
+      }
+
+      case 'center':
+      default: {
+        // center to left
+        const x = -pageSize.width / 2 + viewport.left * xOrientationSign;
+
+        // center to top
+        const y = -pageSize.height / 2 + viewport.top;
+
+        return { x, y };
+      }
+    }
+  }
+
+  renderPdfV1(pdfFilePath: string, dpi: number, pageNumber = PdfLoader.FIRST_PAGE_NUMBER): Promise<fabric.Image> {
     this._renderTask?.cancel();
 
     return this.pdfLoader.loadPdfPage(pdfFilePath, pageNumber, async (page) => {
@@ -93,7 +138,7 @@ export class PdfRenderer {
       this._renderTask = page.render(renderContext);
       await this._renderTask.promise;
 
-      const image = new fabric.Image(canvas as any);
+      const image = new fabric.Image(canvas);
 
       // we MUST set the size of image depending on DPI so annotations have the correct position
       const DPI_SCALE = dpi / PdfLoader.DEFAULT_PDF_DPI;
