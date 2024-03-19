@@ -1281,11 +1281,18 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
             break;
           }
           case this.toolsProvider.customSymbolPoint.id: {
-            this.symbolPointsFacade.activeContext.set({
-              type: SymbolPointContextType.defining,
-              area: patternSearchArea,
-              sourcePngUrl: this.activeDrawing.pngPath,
-            });
+            const drawing = this.activeDrawing;
+            if (drawing.pngPath) {
+              // TODO: is this the right place to determine if pdf is supported?
+              // TODO: what about Classic 15?
+              const supportsPdf = drawing.pdfPath && !drawing.transformMatrix && !drawing.rotation;
+              this.symbolPointsFacade.activeContext.set({
+                type: SymbolPointContextType.defining,
+                area: patternSearchArea,
+                sourcePngUrl: drawing.pngPath,
+                sourcePdfUrl: supportsPdf ? drawing.pdfPath : undefined,
+              });
+            }
             break;
           }
         }

@@ -370,7 +370,16 @@ describe('CanvasBackgroundManager', () => {
           it('should render the PDF again based on viewport if the viewport changes', fakeAsync(async () => {
             canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
 
-            const viewport$ = new BehaviorSubject<RenderViewport>({ height: 300, scale: 4, width: 150, x: 9, y: -5 });
+            const viewport$ = new BehaviorSubject<RenderViewport>({
+              height: 300,
+              scale: 4,
+              width: 150,
+              left: 9,
+              top: -5,
+              origin: 'center',
+              xOrientation: 'right-to-left',
+              yOrientation: 'bottom-to-top',
+            });
             canvasBackgroundManager.viewport$ = viewport$;
 
             const loaded = await canvasBackgroundManager.loadBackground({
@@ -386,7 +395,16 @@ describe('CanvasBackgroundManager', () => {
             (ActiveCanvas.applyImageOptions as jasmine.Spy).calls.reset();
             (pdfRenderer.renderPdfV2 as jasmine.Spy).calls.reset();
 
-            viewport$.next({ height: 600, scale: 4, width: 300, x: 9, y: -5 });
+            viewport$.next({
+              height: 600,
+              scale: 4,
+              width: 300,
+              left: 9,
+              top: -5,
+              origin: 'center',
+              xOrientation: 'right-to-left',
+              yOrientation: 'bottom-to-top',
+            });
 
             tick(50);
             expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalled();
@@ -397,8 +415,11 @@ describe('CanvasBackgroundManager', () => {
               height: 600,
               scale: 4,
               width: 300,
-              x: 609,
-              y: 295,
+              left: 9,
+              top: -5,
+              origin: 'center',
+              xOrientation: 'right-to-left',
+              yOrientation: 'bottom-to-top',
             });
 
             expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
@@ -407,14 +428,23 @@ describe('CanvasBackgroundManager', () => {
             expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
             expect(pdfImage.originX).toBe('left');
             expect(pdfImage.originY).toBe('top');
-            expect(pdfImage.left).toBe(-2.25);
-            expect(pdfImage.top).toBe(1.25);
+            expect(pdfImage.left).toBe(147.75);
+            expect(pdfImage.top).toBe(76.25);
             (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).calls.reset();
             (ActiveCanvas.applyImageOptions as jasmine.Spy).calls.reset();
             (pdfRenderer.renderPdfV2 as jasmine.Spy).calls.reset();
 
             // emitting the same viewport should not render the pdf again
-            viewport$.next({ height: 600, scale: 4, width: 300, x: 9, y: -5 });
+            viewport$.next({
+              height: 600,
+              scale: 4,
+              width: 300,
+              left: 9,
+              top: -5,
+              origin: 'center',
+              xOrientation: 'right-to-left',
+              yOrientation: 'bottom-to-top',
+            });
 
             tick(50);
             expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalled();
@@ -427,8 +457,8 @@ describe('CanvasBackgroundManager', () => {
             expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
             expect(pdfImage.originX).toBe('left');
             expect(pdfImage.originY).toBe('top');
-            expect(pdfImage.left).toBe(-2.25);
-            expect(pdfImage.top).toBe(1.25);
+            expect(pdfImage.left).toBe(147.75);
+            expect(pdfImage.top).toBe(76.25);
           }));
         });
       });

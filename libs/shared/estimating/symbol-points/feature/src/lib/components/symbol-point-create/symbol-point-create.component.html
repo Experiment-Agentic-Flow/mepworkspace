@@ -52,7 +52,13 @@
       <button id="createSymbolCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
         {{ t('cancelButton') }}
       </button>
-      <button id="createSymbolButton" type="submit" class="theme-button-primary" (click)="onCreateSymbolPoint()">
+      <button
+        id="createSymbolButton"
+        type="submit"
+        class="theme-button-primary"
+        (click)="onCreateSymbolPoint()"
+        [disabled]="!svgSymbolContent"
+      >
         {{ t('createSymbolButton') }}
       </button>
     </div>
