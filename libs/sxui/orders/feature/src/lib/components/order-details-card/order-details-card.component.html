@@ -4,7 +4,7 @@
       <h2 id="orderDetailsTitle">Order details</h2>
       <div class="pair-wrapper fx-layout-row" id="orderDetailsPairWrapper">
         <div class="pair fx-flex-15" id="purchaseOrder">
-          <div class="pair-label">{{ t('purchaseOrder') }}</div>
+          <div class="pair-label">{{ t('id') }}</div>
           <div class="pair-value">{{ getValue(order.number) }}</div>
         </div>
         <div class="pair fx-flex-15" id="supplier">
@@ -12,11 +12,11 @@
           <div class="pair-value">{{ getValue(order.supplierName) }}</div>
         </div>
         <div class="pair fx-flex-15" id="projectName">
-          <div class="pair-label">{{ t('projectName') }}</div>
+          <div class="pair-label">{{ t('project') }}</div>
           <div class="pair-value">{{ getValue(order.projectName) }}</div>
         </div>
         <div class="pair fx-flex-15" id="bomName">
-          <div class="pair-label">{{ t('bomName') }}</div>
+          <div class="pair-label">{{ t('bom') }}</div>
           <div class="pair-value">{{ getValue(order.bomName) }}</div>
         </div>
         <div class="pair fx-flex-15" id="account">
@@ -24,7 +24,7 @@
           <div class="pair-value">{{ getValue(order.accountNumber) }}</div>
         </div>
         <div class="pair fx-flex-15" id="vendorCode">
-          <div class="pair-label">{{ t('vendorCode') }}</div>
+          <div class="pair-label">{{ t('erpVendorCode') }}</div>
           <div class="pair-value">{{ getValue(vendorCode) }}</div>
         </div>
         <div class="pair fx-flex-15" id="erpJobCode">
