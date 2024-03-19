@@ -1,8 +1,12 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Inject, Input, OnInit } from '@angular/core';
-import { SYSTEM_MANAGER_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
-import { IToolbeltFacade } from '../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+import { ISystemManagerFacade, SYSTEM_MANAGER_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SystemManagerRowVm } from '../../models/system-manager-row-vm';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 @Component({
   selector: 'system-manager',
@@ -10,15 +14,31 @@ import { SystemManagerRowVm } from '../../models/system-manager-row-vm';
   styleUrls: ['./system-manager.component.scss'],
 })
 export class SystemManagerComponent implements OnInit {
+  systems: SystemInfo[];
   alertType = AlertType.Warning;
   warningMessage = 'test message for system manager dialog';
-  listDataSource: SystemManagerRowVm[] = new SystemManagerRowVm().createMocks(100);
+  listDataSource: SystemManagerRowVm[] = [];
   @Input() title: string = 'Conduit';
 
-  constructor(@Inject(SYSTEM_MANAGER_FACADE_TOKEN) private systemManagerFacade: IToolbeltFacade) {}
+  constructor(@Inject(SYSTEM_MANAGER_FACADE_TOKEN) private systemManagerFacade: ISystemManagerFacade) {}
 
   ngOnInit(): void {
     this.systemManagerFacade.showWindow();
+    this.systemManagerFacade.getVisibleInvisibleSystems().subscribe((response) => {
+      console.log(response);
+      this.systems = response;
+      let dataSource: SystemManagerRowVm[] = [];
+      this.systems.forEach(system => {
+        dataSource.push({
+          index: system.id,
+          label: system.name,
+          order: system.id,
+          switchValue: false,
+          dragButtonVisible: false,
+        });
+      });
+      this.listDataSource = dataSource;
+    })
   }
 
   itemRendered(e) {
@@ -27,13 +47,12 @@ export class SystemManagerComponent implements OnInit {
     dragIcon.style.visibility = 'hidden';
     e.itemElement.onmouseenter = (x) => {
       dragIcon.style.visibility = 'visible';
-      e.itemData.dragButtonVisible = true
+      e.itemData.dragButtonVisible = true;
     };
 
     e.itemElement.onmouseleave = (x) => {
       dragIcon.style.visibility = 'hidden';
-      e.itemData.dragButtonVisible = false
-
+      e.itemData.dragButtonVisible = false;
     };
   }
 }

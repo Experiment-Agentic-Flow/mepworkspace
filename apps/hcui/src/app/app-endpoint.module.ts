@@ -39,6 +39,7 @@ import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { CLOSEOUT_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/closeout/tokens';
 import { ESTIMATE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/application-settings/tokens';
 import { MCAA_WEBLEM_HOST_OVERRIDE_URI } from '@hcworkspace/hcui/mcaa/tokens';
 
 @NgModule({
@@ -70,8 +71,9 @@ import { MCAA_WEBLEM_HOST_OVERRIDE_URI } from '@hcworkspace/hcui/mcaa/tokens';
     // { provide: CLOSEOUT_CONFIG_HOST_URI_OVERRIDE, useValue: 'http://localhost:50011'}
     // { provide: TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE, useValue: 'http://localhost:57009' },
     // { provide: ESTIMATE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },
-    // { provide: CONTRACTOR_INTEGRATION_BASE_URI, useValue: 'https://localhost:5001' },
+    // { provide: CONTRACTOR_INTEGRATION_BASE_URI, useValue: 'https://localhost:5001' }
     // { provide: MCAA_WEBLEM_HOST_OVERRIDE_URI, useValue: 'http://localhost:49792' }
+    // { provide: APPLICATION_SETTINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:50009' },
   ],
 })
 export class AppEndpointModule {}

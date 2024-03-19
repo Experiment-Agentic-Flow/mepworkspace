@@ -7,7 +7,11 @@ import { GlobalConstants, dialogMap } from '../../../../feature/src/lib/constant
 import { Observable, of } from 'rxjs';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { FileOrFolder } from '../../../../feature/src/lib/models/fileOrFolder';
-import { convertFileForlderItemsToTreeViewItems, convertFileOrFolderItemToTreeView, convertTreeViewItemToFileOrFolder } from '../file-folder.utils';
+import {
+  convertFileForlderItemsToTreeViewItems,
+  convertFileOrFolderItemToTreeView,
+  convertTreeViewItemToFileOrFolder,
+} from '../file-folder.utils';
 import { FittingTreeView } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-tree-view-vm';
 import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
 import { ElectricalSettingsInformation } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-information';
@@ -21,6 +25,8 @@ import { FittingEnableDisableReturnCodes } from 'libs/sysque/toolbelt/feature/sr
 import { ProjectRecords } from 'libs/sysque/toolbelt/feature/src/lib/models/project-records';
 import { AddProjectInfo } from '../../../../feature/src/lib/models/add-project-info';
 import { DeleteItemReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/delete-item-return-codes';
+import { DisplayUnit } from '@hcworkspace/sysque/toolbelt/feature';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 @Injectable({
   providedIn: 'root',
@@ -28,7 +34,7 @@ import { DeleteItemReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/mode
 export class BackendService {
   popupRoutingValue = '';
 
-  constructor(public messageHandler: DotNetRequestMessageService) { }
+  constructor(public messageHandler: DotNetRequestMessageService) {}
 
   sendPopupRouting(route: string, width: number, height: number) {
     const values = Array.from(dialogMap.values());
@@ -44,6 +50,11 @@ export class BackendService {
   onAddProjectClick(width: number, height: number): void {
     this.messageHandler.sendRequest(GlobalConstants.OnAddProjectClick, [width, height]);
   }
+
+  getDisplayUnits(): Observable<DisplayUnit> {
+    const result = this.messageHandler.sendRequest(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME) as DisplayUnit;
+    return of(result);
+}
 
   onShowWindow() {
     this.messageHandler.sendRequest(GlobalConstants.ShowWindow);
@@ -94,7 +105,7 @@ export class BackendService {
     return of(result as boolean);
   }
 
-  getConfigurationLocation(): Observable<string>{
+  getConfigurationLocation(): Observable<string> {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetConfigurationLocation);
     return of(result as string);
   }
@@ -105,7 +116,9 @@ export class BackendService {
   }
 
   updateTreeViewNodeOnExpansionChanged(treeViewItem: FittingTreeView): Observable<FittingTreeView> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateNodeOnExpansionChanged, [convertTreeViewItemToFileOrFolder(treeViewItem)]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateNodeOnExpansionChanged, [
+      convertTreeViewItemToFileOrFolder(treeViewItem),
+    ]);
     return of(convertFileOrFolderItemToTreeView(result as FileOrFolder));
   }
 
@@ -129,8 +142,7 @@ export class BackendService {
     return result as boolean;
   }
 
-  //#region Apply ID
-
+  // Apply ID
   changeDialogDimensions(width: number, height: number) {
     this.messageHandler.sendRequest(GlobalConstants.ChangeDialogDimensions, [width, height]);
     return of('OK');
@@ -162,7 +174,7 @@ export class BackendService {
     return of('OK');
   }
 
-  //Electrical settings
+  // Electrical settings
   getElectricalSystemsInformation(): Observable<ElectricalSettingsInformation> {
     const result = this.messageHandler.sendRequest(GlobalConstants.LoadSystem);
     return of(result.result as ElectricalSettingsInformation);
@@ -182,30 +194,32 @@ export class BackendService {
     this.messageHandler.sendRequest(GlobalConstants.OnApplyPreferencesClick, [electricalSettings]);
   }
 
-  checkInvalidShortcutsOnOpening(): Observable<ElectricalSettingsReturnCodes>{
+  checkInvalidShortcutsOnOpening(): Observable<ElectricalSettingsReturnCodes> {
     const result = this.messageHandler.sendRequest(GlobalConstants.CheckInvalidShortcuts);
     return of(result as ElectricalSettingsReturnCodes);
   }
 
-  getProjectsList(): Observable<ProjectRecords[]>{
+  getProjectsList(): Observable<ProjectRecords[]> {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectsList);
     return of(result as ProjectRecords[]);
   }
 
-  addProject(addProjectInfo: AddProjectInfo): AddProjectReturnCodes{
+  addProject(addProjectInfo: AddProjectInfo): AddProjectReturnCodes {
     const result = this.messageHandler.sendRequest(GlobalConstants.AddProject, [addProjectInfo]);
     return result as AddProjectReturnCodes;
   }
 
-  //Right click menu logic
-
+  // Right click menu logic
   downloadFitting(itemId: string): boolean {
     const result = this.messageHandler.sendRequest(GlobalConstants.DownloadFitting, [itemId]);
     return result as boolean;
   }
 
   setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes {
-    const result = this.messageHandler.sendRequest(GlobalConstants.SetRemoveDefaultFitting, [menuItemFitting, isDefault]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.SetRemoveDefaultFitting, [
+      menuItemFitting,
+      isDefault,
+    ]);
     return result as FittingDefaultReturnCodes;
   }
 
@@ -214,8 +228,14 @@ export class BackendService {
     return result as FittingEnableDisableReturnCodes;
   }
 
-  deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes{
+  deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes {
     const result = this.messageHandler.sendRequest(GlobalConstants.DeleteItem, [menuItemProperties]);
     return result as DeleteItemReturnCodes;
+  }
+
+  // System Manager
+  getVisibleInvisibleSystems(): Observable<SystemInfo[]>{
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetVisibleInvisibleSystems);
+    return of(result as SystemInfo[]);
   }
 }

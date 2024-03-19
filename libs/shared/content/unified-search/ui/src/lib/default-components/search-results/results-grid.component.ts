@@ -22,6 +22,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
   @Input() showBeginYourSearchImage = true;
+  @Input() showNothingToSearchForImage = false;
+  @Input() showSelectedItemHasNoResultsImage = false;
   @Input() enableMultiSelect = false;
 
   private _selectedItems: Array<{ id: string }>;

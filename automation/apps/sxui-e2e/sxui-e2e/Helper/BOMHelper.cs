@@ -72,16 +72,6 @@ namespace sxui_e2e.Helper
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
-    public void CreateBOMAndInitiatePricing()
-    {
-      CreateBOM(_bomFieldsAccubidClassic);
-      _bomDetailPage.WaitUntilBOMGroupingVisible();
-      _bomDetailPage.WaitUntilCheckBoxVisible();
-      _bomDetailPage.ClickCheckbox();
-      _bomDetailPage.WaitUntilButtonDisabledInvisible();
-      _bomDetailPage.ClickGetPricesButton();
-    }
-
     public void DeleteBomByDeleteAllBomItems()
     {
       // BOM SelectAll checkbox should be enabled
@@ -93,7 +83,7 @@ namespace sxui_e2e.Helper
 
     public void DeleteBomFromBomList()
     {
-      _bomListPage.ClickBOMFirstRow();
+      _bomListPage.ClickCheckbox(1);
       _bomListPage.ClickBOMDeleteButton();
       _bomListPage.ClickConfirmBomDeleteButton();
       _toast.WaitForToastSuccessToBeInvisible();
@@ -130,6 +120,15 @@ namespace sxui_e2e.Helper
       WaitForToast();
       _bomDetailPage.ClickCheckbox(0);
       _bomDetailPage.WaitUntilCheckboxChecked();
+    }
+
+    public void InitiatePricing()
+    {
+      _bomDetailPage.WaitUntilBOMGroupingVisible();
+      _bomDetailPage.WaitUntilCheckBoxVisible();
+      _bomDetailPage.ClickCheckbox();
+      _bomDetailPage.WaitUntilButtonDisabledInvisible();
+      _bomDetailPage.ClickGetPricesButton();
     }
 
     public void SelectAllItemsInBOM()

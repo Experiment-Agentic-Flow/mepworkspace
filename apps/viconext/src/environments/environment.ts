@@ -18,7 +18,6 @@ export const environment: IEnvironment = {
   VicoNext_Access: 'VicoNext_Access',
   applicationId: 'VicoNext',
   quantityTakeoffURI: 'https://dev-services.trimbleplatform.ninja/quantitytakeoff',
-  applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   get licenseURIv3() {
     return 'https://dev-services.trimbleplatform.ninja/licenses/v3';
     // return "http://localhost:5000/licenses/v3";
