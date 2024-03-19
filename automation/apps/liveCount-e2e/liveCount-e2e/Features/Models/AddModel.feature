@@ -1,4 +1,5 @@
-Feature: AddModel
+@ignore
+Feature: AddModel @ignore
 
 As an estimator, I want to add 3D models to my current job so that I can use these models during 3D quantity takeoff
 

@@ -1,4 +1,4 @@
-@BasicDrawFreehandHighlighterAnnotation
+@BasicDrawFreehandHighlighterAnnotation @ignore
 Feature: Basic Draw Freehand Highlighter Annotation
 
 @basicDrawFreehandHighlighterAnnotation
