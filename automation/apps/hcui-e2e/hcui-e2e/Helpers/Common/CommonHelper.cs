@@ -870,6 +870,7 @@ namespace hcui_e2e.Helpers.Common
 
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(0);
+      _contentSearchPage.ClickAssembliesLink();
       _assembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToEnterDataInTakeoffPanel(_countBasedAssembly, quantity, true);
