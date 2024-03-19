@@ -1,13 +1,13 @@
-import { AddFamilyInformationWithDiagram } from "../../components/add-family-information-with-diagram/add-family-information-with-diagram.component";
+import { FieldFabFamilyInformation } from "../../components/add-family-information/field-fab-family-information/field-fab-family-information.component";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
-import { AddFamilyInformationWithDiagramDialog } from "./add-family-information-with-diagram-dialog";
+import { FieldFabFamilyInformationDialog } from "./field-fab-family-information";
 
 describe('AddFamilyInformationForImageDialog', () => {
-    let dialog: AddFamilyInformationWithDiagramDialog;
+    let dialog: FieldFabFamilyInformationDialog;
     let config: SysquePopupConfig;
   
     beforeEach(() => {
-      dialog = new AddFamilyInformationWithDiagramDialog();
+      dialog = new FieldFabFamilyInformationDialog();
       config = new SysquePopupConfig();
     });
   
@@ -21,7 +21,7 @@ describe('AddFamilyInformationForImageDialog', () => {
       });
   
       it('should set component to AddFamilyInformationForImage', () => {
-        expect(config.component).toBe(AddFamilyInformationWithDiagram);
+        expect(config.component).toBe(FieldFabFamilyInformation);
       });
   
       it('should set dragEnabled to true', () => {

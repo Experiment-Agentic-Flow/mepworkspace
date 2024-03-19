@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed, } from "@angular/core/testing";
-import { AddFamilyInformation } from "./add-family-information.component";
-import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from "../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
-import { AlertType } from "../../../../../../shared/ui/src/lib/enums/alert-types";
+import { CableTrayFamilyInformation } from "./cable-tray-family-information.component";
+import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
+import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
 
 describe('AddFamilyInformation', () => {
-    let component: AddFamilyInformation;
-    let fixture: ComponentFixture<AddFamilyInformation>;
+    let component: CableTrayFamilyInformation;
+    let fixture: ComponentFixture<CableTrayFamilyInformation>;
     let addFamilyInformationFacade: any;
   
     beforeEach((() => {
@@ -15,7 +15,7 @@ describe('AddFamilyInformation', () => {
       };
   
       TestBed.configureTestingModule({
-        declarations: [ AddFamilyInformation ],
+        declarations: [ CableTrayFamilyInformation ],
         providers: [
           { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock }
         ]
@@ -26,7 +26,7 @@ describe('AddFamilyInformation', () => {
     }));
   
     beforeEach(() => {
-      fixture = TestBed.createComponent(AddFamilyInformation);
+      fixture = TestBed.createComponent(CableTrayFamilyInformation);
       component = fixture.componentInstance;
       fixture.detectChanges();
     });
