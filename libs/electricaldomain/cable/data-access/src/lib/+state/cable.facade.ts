@@ -81,6 +81,8 @@ export class CableFacade {
   shouldOverrideCgOpts$ = this.store.pipe(select(CableSelectors.shouldOverrideCgOpts));
   overrideCg$ = this.store.pipe(select(CableSelectors.overrideCg));
   overrideCgOpts$ = this.store.pipe(select(CableSelectors.overrideCgOpts));
+  spacing$ = this.store.pipe(select(CableSelectors.spacing));
+  spacingOpts$ = this.store.pipe(select(CableSelectors.spacingOpts));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
@@ -196,4 +198,7 @@ export class CableFacade {
   updateShouldOverrideCg(shouldOverrideCg: boolean) : void { this.store.dispatch(CableActions.setShouldOverrideCg({shouldOverrideCg}))};
 
   updateOverrideCg(overrideCg: number) : void { this.store.dispatch(CableActions.setOverrideCg({overrideCg}))};
+
+  updateSpacing(spacing: number) : void { this.store.dispatch(CableActions.setSpacing({spacing})) };
+
 }

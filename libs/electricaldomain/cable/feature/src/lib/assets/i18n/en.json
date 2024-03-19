@@ -61,5 +61,11 @@
         "earthFaultDiscLimit": "Earth Fault Disconnection Limit",
         "auto": "{{details.auto}}",
         "fixed": "Fixed"
+    },
+    "grouping":{
+        "spacing": "Spacing",
+        "errors":{
+         "spacing": "Spacing should be a number between {{min}} and {{max}}."   
+        }
     }
 }

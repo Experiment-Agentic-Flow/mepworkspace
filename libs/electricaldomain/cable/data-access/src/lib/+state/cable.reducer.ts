@@ -559,6 +559,20 @@ on(CableActions.setNoOfSupports, (state, {noOfSupports}) => ({...state,
       }
     }
   })),
+  on(CableActions.setSpacing, (state, {spacing}) => ({...state,
+  cableEntity:
+  {
+    ...state.cableEntity,
+    currentState: 
+    {
+      ...state.cableEntity?.currentState,
+      groupedCablesSettings: {
+        ...state.cableEntity?.currentState?.groupedCablesSettings!,
+        spacing: spacing
+      }
+    }
+  }
+  })),
 
 on(CableActions.setApplyEnabled, (state, {isApplyEnabled}) => ({...state,isApplyEnabled : isApplyEnabled})),
 on(CableActions.setApplyingStatus, (state, {isApplying}) => ({...state,isApplying : isApplying})),
