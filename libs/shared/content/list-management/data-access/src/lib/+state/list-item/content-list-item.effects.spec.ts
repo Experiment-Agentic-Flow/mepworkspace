@@ -5,7 +5,7 @@ import { MockService } from 'ng-mocks';
 import { ReplaySubject, of, throwError } from 'rxjs';
 import { ContentListItemEffects } from './content-list-item.effects';
 import { ContentListManagementService } from '../../services/content-list-management.service';
-import { ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListQuery } from '../content-list-management.selectors';
 import { ActionsSubject } from '@ngrx/store';
 import { ListItemActions } from './content-list-item.actions';
@@ -88,6 +88,65 @@ describe('ContentListItemEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual(ListItemActions.itemCreatedSuccess({ item: savedItem }));
+    });
+  });
+
+  describe('Item Updated', () => {
+    let updates: Partial<ContentListItem>;
+    beforeEach(() => {
+      updates = {
+        description: 'description',
+        itemProps: { propA: 'prop-a-value' },
+      };
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListQuery.getSelectedList, { id: '' } as any);
+    });
+
+    it('should make a request to save the updated item', () => {
+      const selectedListId = 'selected-list-id';
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListQuery.getSelectedList, { id: selectedListId } as any);
+
+      const listManagementService = TestBed.inject(ContentListManagementService);
+      jest.spyOn(listManagementService, 'updateItem').mockReturnValue(of({} as any));
+      const subject = TestBed.inject(ContentListItemEffects);
+      subject.itemUpdated$.subscribe();
+
+      // Act
+      actions$.next(ListItemActions.itemUpdated({ itemId: 'item-id', updates: updates }));
+
+      // Assert
+      expect(listManagementService.updateItem).toHaveBeenCalledWith(selectedListId, 'item-id', updates);
+    });
+
+    it('should dispatch a failure action when the item failed to be updated', () => {
+      const listManagementService = TestBed.inject(ContentListManagementService);
+      jest.spyOn(listManagementService, 'updateItem').mockReturnValue(throwError(() => 'failed'));
+      const subject = TestBed.inject(ContentListItemEffects);
+      subject.itemUpdated$.subscribe(action => emits.push(action));
+      const emits = [];
+
+      // Act
+      actions$.next(ListItemActions.itemUpdated({ itemId: 'item-id', updates: updates }));
+
+      // Assert
+      expect(emits[0]).toEqual(ListItemActions.itemUpdatedFailure({ itemId: 'item-id' }));
+    });
+
+    it('should dispatch a success action with the item that was successfully updated', () => {
+      const updatedItem = { ...updates, id: 'item-id', listId: 'list-id' } as ContentListItem;
+
+      const listManagementService = TestBed.inject(ContentListManagementService);
+      jest.spyOn(listManagementService, 'updateItem').mockReturnValue(of(updatedItem));
+      const subject = TestBed.inject(ContentListItemEffects);
+      const emits = [];
+      subject.itemUpdated$.subscribe(action => emits.push(action));
+      
+      // Act
+      actions$.next(ListItemActions.itemUpdated({ itemId: 'item-id', updates: updates }));
+
+      // Assert
+      expect(emits[0]).toEqual(ListItemActions.itemUpdatedSuccess({ item: updatedItem }));
     });
   });
 });

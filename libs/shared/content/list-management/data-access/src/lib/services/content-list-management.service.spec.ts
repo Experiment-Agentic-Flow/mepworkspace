@@ -285,4 +285,45 @@ describe('ContentListManagementService', () => {
       expect(emits[0]).toEqual(item);
     });
   });
+
+  describe('updateItem', () => {
+    it('should make a patch request specifying the correct url that includes the listId and itemId', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.updateItem('list-id', 'item-id', {}).subscribe((response) => emits.push(response));
+      
+      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/lists/list-id/items/item-id`);
+      testRequest.flush({ data: {} });
+
+      expect(testRequest.request.method).toEqual('PATCH');
+    });
+
+    it('should make a patch request that converts the partial item containing updates into a valid patch requests', () => {
+      const partialItemWithUpdates = { 
+        description: 'description-value', 
+        itemProps: { 
+          propA: 'prop-a-value', 
+          propB: { 
+            nestedProp: 'deep-nested-prop-value' } 
+          }
+      };      
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.updateItem('list-id', 'item-id', partialItemWithUpdates).subscribe((response) => emits.push(response));
+      
+      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/lists/list-id/items/item-id`);
+      testRequest.flush({ data: {} });
+
+      expect(testRequest.request.body).toEqual([
+        { op: 'replace', path: '/description', value: 'description-value' },
+        { op: 'replace', path: '/itemProps/propA', value: 'prop-a-value' },
+        { op: 'replace', path: '/itemProps/propB/nestedProp', value: 'deep-nested-prop-value' }
+      ]);
+    });
+  });
 });

@@ -33,4 +33,21 @@ export class ContentListItemEffects {
       )
     )
   );
+
+  itemUpdated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ListItemActions.itemUpdated),
+      withLatestFrom(this.store.select(ContentListQuery.getSelectedList)),
+      switchMap(([action, selectedList]) =>
+        this.contentListManagementService.updateItem(selectedList.id, action.itemId, action.updates).pipe(
+          map((updatedItem) => {
+            return ListItemActions.itemUpdatedSuccess({ item: updatedItem });
+          }),
+          catchError(() => {
+            return of(ListItemActions.itemUpdatedFailure({ itemId: action.itemId }));
+          })
+        )
+      )
+    )
+  );
 }

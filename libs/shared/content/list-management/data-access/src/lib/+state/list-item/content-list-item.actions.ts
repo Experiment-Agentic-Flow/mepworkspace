@@ -13,8 +13,23 @@ const itemCreatedFailure = createAction(
   props<{ item: ResolvedListItem }>()
 );
 
+const itemUpdated = createAction('[Content List Management] Item Updated', props<{ itemId: string, updates: Partial<ContentListItem> }>());
+
+const itemUpdatedSuccess = createAction(
+  '[Content List Management] Item Updated Success',
+  props<{ item: ContentListItem }>()
+);
+
+const itemUpdatedFailure = createAction(
+  '[Content List Management] Item Updated Failure',
+  props<{ itemId: string }>()
+);
+
 export const ListItemActions = {
   itemCreated,
   itemCreatedSuccess,
-  itemCreatedFailure
+  itemCreatedFailure,
+  itemUpdated,
+  itemUpdatedSuccess,
+  itemUpdatedFailure
 }
