@@ -81,8 +81,8 @@ import { ConduitSettingsItemNumberTagComponent } from './components/workspace/an
 import { ConduitSettingsSizeTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/size-tag/conduit-settings-size-tag.component';
 import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/spool-tag/conduit-settings-spool-tag.component';
 import { ManageModeDestPanelFrameComponent } from './components/manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
-import { AddFamilyInformation } from './components/add-family-information/add-family-information.component';
-import { AddFamilyInformationWithDiagram } from './components/add-family-information-with-diagram/add-family-information-with-diagram.component';
+import { CableTrayFamilyInformation } from './components/add-family-information/cable-tray-family-information/cable-tray-family-information.component';
+import { FieldFabFamilyInformation } from './components/add-family-information/field-fab-family-information/field-fab-family-information.component';
 import { SystemManagerComponent } from './components/system-manager/system-manager.component';
 import { SystemManagerRowTemplateComponent } from './components/system-manager/system-manager-row-template/system-manager-row-template.component';
 import { AddNewSpecificationComponent } from './components/add-new-specification/add-new-specification.component';
@@ -172,8 +172,8 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     ConduitFilterComponent,
     ContainmentFilterComponent,
     PanelCircuitFilterComponent,
-    AddFamilyInformation,
-    AddFamilyInformationWithDiagram,
+    CableTrayFamilyInformation,
+    FieldFabFamilyInformation,
     SystemManagerComponent,
     SystemManagerRowTemplateComponent,
     AddNewSpecificationComponent
@@ -229,8 +229,8 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     ConduitFilterComponent,
     ContainmentFilterComponent,
     PanelCircuitFilterComponent,
-    AddFamilyInformation,
-    AddFamilyInformationWithDiagram,
+    CableTrayFamilyInformation,
+    FieldFabFamilyInformation,
     SystemManagerComponent,
     SystemManagerRowTemplateComponent,
     AddNewSpecificationComponent
