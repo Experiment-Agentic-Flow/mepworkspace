@@ -81,8 +81,6 @@ export class CombineBomsDialogComponent implements OnInit, OnDestroy {
             for(let index = 0; index <= bomLines.length; index = index + 100) 
             {
               const batch = bomLines.slice(index, index + 100);
-              bomLines = bomLines.slice(100);
-
               this.projectsFacade.addNewBomLines(bomId, batch);
             }
     
@@ -93,7 +91,9 @@ export class CombineBomsDialogComponent implements OnInit, OnDestroy {
               this.toastService.error(this.translocoService.translateObject('procurementProjects.combineBomsFailure'), null, 4000);
             });
     
-            this.projectsFacade.isAddNewBomLinesSuccess$.pipe(take(1)).subscribe((_) => {
+            this.projectsFacade.isAddNewBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+              bomLines = bomLines.slice(100);
+
               if(bomLines.length === 0) {
                 this.showSpinner = false;
                 this.toastService.success(this.translocoService.translateObject('procurementProjects.combineBomsSuccess'), null, 4000);
