@@ -7,13 +7,14 @@ import { NumberOptions, SelectionOptions } from 'libs/electricaldomain/common/da
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 defineCustomElements()
 
 @Component({
   selector: 'mep-cable-support-ui',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatSelectModule],
+  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
   templateUrl: './cable-support.ui.html',
   styleUrls: ['./cable-support.ui.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -31,34 +32,6 @@ export class CableSupportUi {
     this.noInGroup$ = cableFacade.groupedNoInGroup$;
     this.isNoOfSupportsValid = true;
   }
-
-  // onRemoveNoOfSupports(noOfSupports: number, opts: NumberOptions): void {
-  //   var noOfSupportsInt = parseInt(noOfSupports.toString());
-  //   if (this.checkNoOfSupportsValid(noOfSupportsInt - 1, opts)) {
-  //     this.cableFacade.updateGrpNoOfSupports(noOfSupportsInt - 1);
-  //   }
-  //   this.isNoOfSupportsValid = true; //Set the IsValid property to true to prevent error when the limit is exceeded.
-  // }
-
-  // onAddNoOfSupports(noOfSupports: number, opts: NumberOptions): void {
-  //   var noOfSupportsInt = parseInt(noOfSupports.toString());
-  //   if (this.checkNoOfSupportsValid(noOfSupportsInt + 1, opts)) {
-  //     this.cableFacade.updateGrpNoOfSupports(noOfSupportsInt + 1);
-  //   }
-  //   this.isNoOfSupportsValid = true; //Set the IsValid property to true to prevent error when the limit is exceeded.
-  // }
-
-  // checkNoOfSupportsValid(noOfSupports: number, opts: NumberOptions): boolean {
-  //   this.isNoOfSupportsValid = isNumberValid(noOfSupports, opts);
-  //   return this.isNoOfSupportsValid;
-  // }
-
-  // onUpdateNoOfSupports(noOfSupports: number, opts: NumberOptions): void {
-  //   var noOfSupportsInt = parseInt(noOfSupports.toString());
-  //   if (this.checkNoOfSupportsValid(noOfSupportsInt + 1, opts)) {
-  //     this.cableFacade.updateGrpNoOfSupports(noOfSupportsInt + 1);
-  //   }
-  // }
 
   onUpdateNoOfSupports(event: MatSelectChange): void {
     this.cableFacade.updateNoOfSupports(event.value);

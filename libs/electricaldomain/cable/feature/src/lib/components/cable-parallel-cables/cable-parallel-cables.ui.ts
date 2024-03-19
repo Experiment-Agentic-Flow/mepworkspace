@@ -6,13 +6,14 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { FormsModule } from '@angular/forms';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 defineCustomElements();
 
 @Component({
   selector: 'mep-cable-parallel-cables-ui',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslocoDirective],
   templateUrl: './cable-parallel-cables.ui.html',
   styleUrls: ['./cable-parallel-cables.ui.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
@@ -29,9 +30,13 @@ export class CableParallelCablesUi {
     this.isParallelCableValid = true;
   }
 
-  checkParallelCableValid(noParaCable: number, opts: NumberOptions) : boolean {
-    this.isParallelCableValid = isNumberValid(noParaCable, opts);
+  private checkParallelCableValid(noParaCable: number, opts: NumberOptions) : boolean {
+    this.isParallelCableValid = Number.isInteger(noParaCable) && isNumberValid(noParaCable, opts);
     return this.isParallelCableValid;
+  }
+
+  checkParallelCableValidStr(noParaCable: string, opts: NumberOptions) : boolean {
+    return this.checkParallelCableValid(Number(noParaCable), opts);
   }
 
   onAddParallelCable(noParaCable: number, opts: NumberOptions): void {
