@@ -101,24 +101,24 @@
       "@hcworkspace/electricaldomain/distributionboard/data-access": [
         "libs/electricaldomain/distributionboard/data-access/src/index.ts"
       ],
-      "@hcworkspace/electricaldomain/singlelinediagram/data-access": [
-        "libs/electricaldomain/singlelinediagram/data-access/src/index.ts"
-      ],
       "@hcworkspace/electricaldomain/distributionboard/feature": [
         "libs/electricaldomain/distributionboard/feature/src/index.ts"
-      ],
-      "@hcworkspace/electricaldomain/singlelinediagram/feature": [
-        "libs/electricaldomain/singlelinediagram/feature/src/index.ts"
       ],
       "@hcworkspace/electricaldomain/distributionboard/model": [
         "libs/electricaldomain/distributionboard/model/src/index.ts"
       ],
-      "@hcworkspace/electricaldomain/singlelinediagram/model": [
-        "libs/electricaldomain/singlelinediagram/model/src/index.ts"
-      ],
       "@hcworkspace/electricaldomain/load/data-access": ["libs/electricaldomain/load/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/load/feature": ["libs/electricaldomain/load/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/load/model": ["libs/electricaldomain/load/model/src/index.ts"],
+      "@hcworkspace/electricaldomain/singlelinediagram/data-access": [
+        "libs/electricaldomain/singlelinediagram/data-access/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/singlelinediagram/feature": [
+        "libs/electricaldomain/singlelinediagram/feature/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/singlelinediagram/model": [
+        "libs/electricaldomain/singlelinediagram/model/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/supply/data-access": ["libs/electricaldomain/supply/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/feature": ["libs/electricaldomain/supply/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/model": ["libs/electricaldomain/supply/model/src/index.ts"],

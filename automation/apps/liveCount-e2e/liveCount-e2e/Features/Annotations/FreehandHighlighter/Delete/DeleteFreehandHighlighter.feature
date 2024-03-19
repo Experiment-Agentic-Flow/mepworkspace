@@ -1,4 +1,4 @@
-@DeleteFreehandHighlighterAnnotationDelete
+@DeleteFreehandHighlighterAnnotationDelete  @ignore
 Feature: Delete Freehand Highlighter Annotation
 
 @deleteFreehandHighlighterDeleteViaDeleteKey

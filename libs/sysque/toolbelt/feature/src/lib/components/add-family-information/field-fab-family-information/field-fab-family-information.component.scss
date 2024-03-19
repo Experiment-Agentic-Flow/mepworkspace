@@ -1,4 +1,4 @@
-@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+@import '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
 .apply-button {
     text-align: center;
@@ -174,16 +174,6 @@
     align-items: center;
     display: inline-flex;
     height: 28px;
-}
-
-::ng-deep .sysque-alert-text {
-    font-family: $primary-font;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding-left: 10px;
-    margin-top: 42px;
-    margin-left: -44px;
 }
 
 ::ng-deep .sysque-alert-text {

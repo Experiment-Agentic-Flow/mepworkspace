@@ -1,4 +1,4 @@
-@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+@import '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
 .apply-button {
     text-align: center;
@@ -48,7 +48,6 @@
     left: 1px;
     top: 1px;
     position: absolute;
-    background: rgba(255, 255, 255, 0.70);
     border-radius: 7px
 }
 
@@ -123,7 +122,39 @@
     justify-content: flex-start;
     align-items: flex-start;
     gap: 28px;
-    display: inline-flex
+    display: inline-flex;
+
+    .left-container {
+         height: 644px;
+         width: 492px;
+        padding: 24px;
+
+        .label-item {
+            color: rgba(0, 0, 0, 0.90);
+            font-size: 20px;
+            font-family: $primary-font;
+            font-weight: 600;
+            line-height: 28px;
+            word-wrap: break-word;
+            padding-bottom: 8px;
+        }
+
+        .image-and-properties-container {
+            display: flex;
+
+            .image-container {
+                width: 72px;
+                height: 72px;
+                padding-left: 20px;
+                padding-top: 20px;
+            }
+
+            .properties-list-container {
+                padding-left: 31px;
+                width: -webkit-fill-available;
+            }
+        }
+    }
 }
 
 .action-container {
@@ -174,6 +205,16 @@
     align-items: center;
     display: inline-flex;
     height: 28px;
+}
+
+::ng-deep .sysque-alert-text {
+    font-family: $primary-font;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding-left: 10px;
+    margin-top: 42px;
+    margin-left: -44px;
 }
 
 ::ng-deep .sysque-alert-text {

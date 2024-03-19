@@ -19,7 +19,7 @@ import {
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
-import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { PricingStatusComponent, PricingStatusService } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import {
   BomItemDeleteModalEnum,
@@ -30,6 +30,8 @@ import {
   Paginated,
   Pricing,
   Product,
+  RefreshItemPricesRequest,
+  RefreshItemPriceView,
   Supplier,
   WorkBreakDown
 } from '@hcworkspace/sxui/procurement-projects/model';
@@ -155,6 +157,8 @@ describe('BomGridComponent', () => {
       isDigitalOrdersEnabled$: of(false),
       createOrders: () => { },
       publishItemsForDistributorPricing: () => { },
+      createHubConnection: () => { },
+      stopExistingHubConnection: () => { }
     });
 
     dialogServiceStub = MockService(MepDialogService, {
@@ -176,6 +180,8 @@ describe('BomGridComponent', () => {
       isUpdatedBomLineFailure$: EMPTY,
       isDeleteBomLinesSuccess$: EMPTY,
       isDeleteBomLinesFailure$: EMPTY,
+      isRefreshPricesSuccess$: EMPTY,
+      isRefreshPricesFailure$: EMPTY
     });
 
     const bomServiceStub = {
@@ -235,6 +241,7 @@ describe('BomGridComponent', () => {
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: BomOrderCalculationService, useFactory: () => bomOrderCalculationServiceStub },
+        { provide: PricingStatusService, useFactory: () => MockService(PricingStatusService) },
         provideMockActions(() => actions$),
         provideTranslocoLocale(),
       ],
@@ -3177,7 +3184,7 @@ describe('BomGridComponent', () => {
       spyOn(projectsFacade, 'loadBomLinesBatch');
 
       projectsFacade.bomLines$ = of(mockBomLines);
-      projectsFacade.selectedBomLines$ = of([{ id: 'id-1'}, {id: 'id-2'}] as BomLineResponse[]);;
+      projectsFacade.selectedBomLines$ = of([{ id: 'id-1'}, {id: 'id-2'}] as BomLineResponse[]);
       projectsFacade.isLoadBomLinesBatchSuccess$ = isLoadBomLinesBatchSuccessSubject.asObservable();
       projectsFacade.isLoadBomLinesBatchFailure$ = isLoadBomLinesBatchFailureSubject.asObservable();
     });
@@ -3257,5 +3264,137 @@ describe('BomGridComponent', () => {
       expect(component.assignProjectPopupVisible).toBe(true);
       expect(component.manageProjectPopupVisible).toBe(false);
     });
+  });
+
+  describe('refreshButtonDisabled', () => {
+    it('should disable refresh button if any selected row has no supplier name or supplier id', () => {
+      component.selectedRows$.next([
+        { supplierName: 'Supplier 1', supplierId: '1' },
+        { supplierName: '', supplierId: null },
+      ]);
+      expect(component.refreshButtonDisabled()).toBe(true);
+    });
+  
+    it('should not disable refresh button if all selected rows have supplier name and supplier id', () => {
+      component.selectedRows$.next([
+        { supplierName: 'Supplier 1', supplierId: '1' },
+        { supplierName: 'Supplier 2', supplierId: '2' },
+      ]);
+
+      expect(component.refreshButtonDisabled()).toBe(false);
+    });
+
+    describe('refreshButtonTooltip', () => {
+    it('should return tooltip for no supplier if any selected row has no supplier name', () => {
+      component.selectedRows$.next([
+        { supplierName: 'Supplier 1', supplierId: '1' },
+        { supplierName: '', supplierId: '2' }]);
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+  
+      component.refreshButtonTooltip();
+      expect(translocoService.translate).toHaveBeenCalledWith('procurementProjects.projectDetails.bomGrid.refreshPrices.tooltipForNoSupplier');
+    });
+  
+    it('should return default tooltip if all selected rows have supplier name', () => {
+      component.selectedRows$.next([
+        { supplierName: 'Supplier 1', supplierId: '1' },
+        { supplierName: 'Supplier 2', supplierId: '2' },
+      ]) ;
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+
+      component.refreshButtonTooltip();
+      expect(translocoService.translate).toHaveBeenCalledWith('procurementProjects.projectDetails.bomGrid.refreshPrices.text');
+    });
+  });
+});
+
+  describe('refreshBtnClick', () => {
+  let isRefreshPricesSuccessSubject: Subject<any>;
+  let isRefreshPricesFailureSubject: Subject<any>;
+  let mockRefreshRequest: RefreshItemPricesRequest;
+  let mockRefreshPricesItems: RefreshItemPriceView;
+  let mockSelectedBomLine: any;
+  let projectsFacade: SxuiProjectsFacade;
+  let stateService: StateService;
+
+  beforeEach(() => {
+    projectsFacade = TestBed.inject(SxuiProjectsFacade);
+    stateService = TestBed.inject(StateService);
+
+    isRefreshPricesSuccessSubject = new Subject();
+    isRefreshPricesFailureSubject = new Subject();
+
+    projectsFacade.isRefreshPricesSuccess$ = isRefreshPricesSuccessSubject.asObservable();
+    projectsFacade.isRefreshPricesFailure$ = isRefreshPricesFailureSubject.asObservable();
+  });
+
+  it('should call refreshPrices with correct parameters', () => { 
+    component.selectedBom = { name: 'BomName', id: 'mockAggregateId' } as BomModel;
+
+    mockSelectedBomLine = {
+      id: 'mockComponentId',
+      catalog: 'mockSource',
+      componentId: 'mockIdentifier',
+      description: 'mockItemDescription',
+      size: 'mockSize',
+      requiredQuantity: 1,
+      priceQuantity: 1,
+      supplierId: 'mockDistributorId',
+      supplierName: 'mockDistributorName',
+    };
+
+    mockRefreshPricesItems = {
+      componentId: 'mockComponentId',
+      source: 'mockSource',
+      identifier: 'mockIdentifier',
+      itemDescription: 'mockItemDescription',
+      size: 'mockSize',
+      quantity: 1,
+      uom: 1,
+      distributorId: 'mockDistributorId',
+      distributorName: 'mockDistributorName',
+    };
+
+    mockRefreshRequest = {
+      aggregateId: 'mockAggregateId',
+      applicationId: 'SupplierXchange',
+      items: [mockRefreshPricesItems],
+    };
+
+    const refreshPricesSpy = spyOn(projectsFacade, 'refreshPrices');
+    const stateServiceSpy = spyOn(stateService, 'createHubConnection');
+    spyOn(projectsFacade.selectedBomLines$, 'pipe').and.returnValue(of([mockSelectedBomLine]));
+    
+    component.refreshBtnClick();
+    isRefreshPricesSuccessSubject.next({ pricingRequestId: 'mockPricingRequestId' });
+    fixture.detectChanges();
+
+    expect(component.isBusy).toEqual(true);
+    expect(stateServiceSpy).toHaveBeenCalledWith('mockPricingRequestId', true);
+    expect(refreshPricesSpy).toHaveBeenCalledWith(mockRefreshRequest);
+  });
+
+  it('should call refreshPrices with correct parameters when it is failing to refresh the prices', () => { 
+    const stateServiceSpy = spyOn(stateService, 'createHubConnection');
+    const toastService = TestBed.inject(ToastService);
+    spyOn(toastService, 'error');
+
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translateObject = jasmine
+    .createSpy('translateObject')
+    .and.returnValue('Failed to refresh the prices');
+    
+    component.refreshBtnClick();
+    isRefreshPricesFailureSubject.next(true);
+    fixture.detectChanges();
+
+    expect(component.isBusy).toEqual(false);
+    expect(stateServiceSpy).not.toHaveBeenCalled();
+    expect(toastService.error).toHaveBeenCalledWith('Failed to refresh the prices', null, 1000);
+  });
   });
 });

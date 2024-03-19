@@ -1,13 +1,13 @@
-import { AddFamilyInformation } from "../../components/add-family-information/add-family-information.component";
+import { CableTrayFamilyInformation } from "../../components/add-family-information/cable-tray-family-information/cable-tray-family-information.component";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
-import { AddFamilyInformationDialog } from "./add-family-information-dialog";
+import { CableTrayFamilyInformationDialog } from "./cable-tray-family-information-dialog";
 
 describe('AddFamilyInformationDialog', () => {
-    let dialog: AddFamilyInformationDialog;
+    let dialog: CableTrayFamilyInformationDialog;
     let config: SysquePopupConfig;
   
     beforeEach(() => {
-      dialog = new AddFamilyInformationDialog();
+      dialog = new CableTrayFamilyInformationDialog();
       config = new SysquePopupConfig();
     });
   
@@ -21,7 +21,7 @@ describe('AddFamilyInformationDialog', () => {
       });
   
       it('should set component to AddFamilyInformation', () => {
-        expect(config.component).toBe(AddFamilyInformation);
+        expect(config.component).toBe(CableTrayFamilyInformation);
       });
   
       it('should set dragEnabled to true', () => {
