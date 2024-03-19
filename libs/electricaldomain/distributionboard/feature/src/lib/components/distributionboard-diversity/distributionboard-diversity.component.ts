@@ -1,14 +1,14 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit  } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
 import { Diversity, DiversityMode, DiversityOptions } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatGridListModule } from '@angular/material/grid-list';
-import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { MatTableModule } from '@angular/material/table'
-import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { Subscription } from 'rxjs/internal/Subscription';
+import { decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { Observable } from 'rxjs';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'mep-db-diversity',
@@ -18,125 +18,134 @@ import { Subscription } from 'rxjs/internal/Subscription';
   styleUrls: ['./distributionboard-diversity.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class DistributionboardDiversityComponent implements OnInit, OnDestroy {
+export class DistributionboardDiversityComponent {
 
-  diversity: Diversity | undefined;
-  diversityOptions: DiversityOptions | undefined;
-  phase: Phase | undefined;
-  lockManualDiversity: boolean | undefined;
-  subscriptions: Subscription[] = []
-  
+  diversity: Observable<Diversity | undefined>;
+  diversityOptions: Observable<DiversityOptions | undefined>;
+
   constructor(private distributionBoardFacade: DistributionBoardFacade) {
-    this.initialize();
+    this.diversity = distributionBoardFacade.diversity$;
+    this.diversityOptions = distributionBoardFacade.diversityOptions$;
   }
 
-  ngOnInit(): void { }
+  getManualDiversityError(propertyName: string, phase: number, diversityOptions: DiversityOptions): string {
+    var manualDiversityNumberOptions = diversityOptions.boardDiversities![Phase[1]].manualDiversity!
+    return `${propertyName} should be greater than or equal to ${manualDiversityNumberOptions.minValue} and less than or equal to ${manualDiversityNumberOptions.maxValue}`;
+  }
 
-  initialize(): void {
-    var subscription1$ = this.distributionBoardFacade.distributionBoard$.pipe().subscribe(db => {
-      if (db !== null && db !== undefined) {
-        this.diversity = db.diversity;
-        this.phase = db.phase;
-        this.lockManualDiversity = db.diversity?.lockManualDiversity;
+  onUpdateManualDiversityL1(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
+    var manualDiversity = (event.target as HTMLInputElement).valueAsNumber;
+    var isValidManualDiversity = this.checkIfManualDiversityL1Valid(manualDiversity, diversityOptions!)
+
+    if (isValidManualDiversity) {
+      if (diversity.lockManualDiversity && this.availableAllManualDiversity(diversityOptions)) {
+        this.setManualDiversity(manualDiversity, diversity);
       }
-    });
-
-    this.subscriptions.push(subscription1$);
-
-    var subscription2$ = this.distributionBoardFacade.diversityOptions$.pipe().subscribe(diversityOpts => {
-      if (diversityOpts !== null && diversityOpts !== undefined) {
-        this.diversityOptions = diversityOpts;
+      else {
+        this.distributionBoardFacade.updateManualDiversityL1(manualDiversity);
       }
-    });
-
-    this.subscriptions.push(subscription2$);
+    }
+    this.distributionBoardFacade.updateApplyEnable(isValidManualDiversity);
   }
 
-  ngOnDestroy(): void {
-    this.subscriptions.forEach((subscription) => subscription.unsubscribe())
+  onUpdateManualDiversityL2(event: Event, diversityOptions: DiversityOptions): void {
+    var manualDiversity = (event.target as HTMLInputElement).valueAsNumber;
+    var isValidManualDiversity = this.checkIfManualDiversityL2Valid(manualDiversity, diversityOptions!)
+
+    if (isValidManualDiversity) {
+      this.distributionBoardFacade.updateManualDiversityL2(manualDiversity);
+    }
+    this.distributionBoardFacade.updateApplyEnable(isValidManualDiversity);
   }
 
+  onUpdateManualDiversityL3(event: Event, diversityOptions: DiversityOptions): void {
+    var manualDiversity = (event.target as HTMLInputElement).valueAsNumber;
+    var isValidManualDiversity = this.checkIfManualDiversityL3Valid(manualDiversity, diversityOptions!)
+
+    if (isValidManualDiversity) {
+      this.distributionBoardFacade.updateManualDiversityL3(manualDiversity);
+    }
+    this.distributionBoardFacade.updateApplyEnable(isValidManualDiversity);
+  }
 
   updateDiversityMode(diversityMode: DiversityMode): void {
     this.distributionBoardFacade.updateDiversityMode(diversityMode);
   }
 
-  checkIfManualDiversityValid(manualDiversity: number, diversityOptions: DiversityOptions): boolean {
+  checkIfManualDiversityL1Valid(manualDiversity: number, diversityOptions: DiversityOptions): boolean {
     if (manualDiversity == null) {
       return false;
     }
     return isNumberValid(manualDiversity, diversityOptions.boardDiversities![Phase[1]].manualDiversity!);
   }
 
-  get manualDiversityL1(): number {
-    var manualDiversityValue = this.diversity!.boardDiversities![Phase[1]].manualDiversity;
-    return manualDiversityValue!;
-  }
-  set manualDiversityL1(value: number) {
-    this.setManualDiversity(Phase.SingleA, value);
-  }
-
-  get manualDiversityL2(): number {
-    var manualDiversityValue = this.diversity!.boardDiversities![Phase[2]].manualDiversity;
-    return manualDiversityValue!;
-  }
-  set manualDiversityL2(value: number) {
-    this.setManualDiversity(Phase.SingleB, value);
-  }
-
-  get manualDiversityL3(): number {
-    var manualDiversity = this.diversity!.boardDiversities![Phase[3]].manualDiversity;
-    return manualDiversity!;
-  }
-  set manualDiversityL3(value: number) {
-    this.setManualDiversity(Phase.SingleC, value);
-  }
-
-  setManualDiversity(phase: Phase, diversityValue: number): void {
-    if (this.diversity?.lockManualDiversity && this.checkIfManualDiversityValid(diversityValue, this.diversityOptions!)) {
-      var phases = Object.keys(Phase).filter(key => isNaN(Number(key)));
-      phases.forEach((element) => {
-        if (element in this.diversity!.boardDiversities!) {
-          this.diversity!.boardDiversities![element].manualDiversity = diversityValue;
-        }
-      });
-    }
-    else {
-      this.diversity!.boardDiversities![Phase[phase]].manualDiversity = diversityValue;
-    }
-  }
-
-  onlockManualDiversity(lockManualDiversity: boolean) {
-    this.diversity!.lockManualDiversity = lockManualDiversity;
-    if (this.checkIfManualDiversityValid(this.manualDiversityL1, this.diversityOptions!)) {
-      this.setManualDiversity(Phase.SingleA, this.manualDiversityL1);
-      this.distributionBoardFacade.updateManualDiversity(this.diversity!);
-    }
-  }
-
-  checkApplyBtnStatus(manualDiversity: number, diversityOptions: DiversityOptions): void {
-    this.distributionBoardFacade.updateApplyEnable(this.checkIfManualDiversityValid(manualDiversity, diversityOptions!));
-  }
-
-  getManualDiversityError(propertyName: string, phase: number, diversityOptions: DiversityOptions): string {
-    var manualDiversityNumberOptions = diversityOptions.boardDiversities![Phase[phase]].manualDiversity!
-    return `${propertyName} should be greater than or equal to ${manualDiversityNumberOptions.minValue} and less than or equal to ${manualDiversityNumberOptions.maxValue}`;
-  }
-
-  onUpdateManualDiversityValue(diversityValue: number, diversity: Diversity): void {
-    var isValidManualDiversity = this.checkIfManualDiversityValid(diversityValue, this.diversityOptions!)
-    if (isValidManualDiversity) {
-      this.distributionBoardFacade.updateManualDiversity(diversity!);
-    }
-    this.distributionBoardFacade.updateApplyEnable(isValidManualDiversity);
-  }
-
-  isDisableManualDiversity(): boolean {
-    if (this.phase! === Phase.Three) {
-      return this.diversity?.lockManualDiversity!;
-    }
-    else {
+  checkIfManualDiversityL2Valid(manualDiversity: number, diversityOptions: DiversityOptions): boolean {
+    if (manualDiversity == null) {
       return false;
     }
+    return isNumberValid(manualDiversity, diversityOptions.boardDiversities![Phase[2]].manualDiversity!);
+  }
+
+  checkIfManualDiversityL3Valid(manualDiversity: number, diversityOptions: DiversityOptions): boolean {
+    if (manualDiversity == null) {
+      return false;
+    }
+    return isNumberValid(manualDiversity, diversityOptions.boardDiversities![Phase[3]].manualDiversity!);
+  }
+
+  showL1(diversity: Diversity, diversityOptions: DiversityOptions): boolean {
+    if (diversity.diversityMode === DiversityMode.Manual && diversityOptions.boardDiversities![Phase[1]].manualDiversity!.available) {
+      return true;
+    }
+    return false;
+  }
+
+  showL2(diversity: Diversity, diversityOptions: DiversityOptions): boolean {
+    if (diversity.diversityMode === DiversityMode.Manual && diversityOptions.boardDiversities![Phase[2]].manualDiversity!.available) {
+      return true;
+    }
+    return false;
+  }
+
+  showL3(diversity: Diversity, diversityOptions: DiversityOptions): boolean {
+    if (diversity.diversityMode === DiversityMode.Manual && diversityOptions.boardDiversities![Phase[3]].manualDiversity!.available) {
+      return true;
+    }
+    return false;
+  }
+
+  setManualDiversity(diversityValue: number, diversity: Diversity): void {
+    var phases = Object.keys(Phase).filter(key => isNaN(Number(key)));
+    phases.forEach((element) => {
+      if (element in diversity!.boardDiversities!) {
+        diversity!.boardDiversities![element].manualDiversity = diversityValue;
+      }
+    });
+    this.distributionBoardFacade.updateManualDiversity(diversity);
+  }
+
+  uiManualDiversity(diversity: Diversity, diversityOptions: DiversityOptions, value: number): number {
+    var manualDiversity = diversity.boardDiversities![Phase[value]].manualDiversity!;
+    var uiLimitManualDiversity = decimalPlaceFormatter(manualDiversity, diversityOptions.boardDiversities![Phase[value]].manualDiversity?.decimalPlaces!);
+    return uiLimitManualDiversity;
+  }
+
+  disableL2andL3(diversity: Diversity, diversityOptions: DiversityOptions): boolean {
+    return this.availableAllManualDiversity(diversityOptions) && diversity.lockManualDiversity!;
+  }
+
+  onlockManualDiversity(lockManualDiversity: boolean, diversity: Diversity, diversityOptions: DiversityOptions) {
+    if (this.checkIfManualDiversityL1Valid(diversity.boardDiversities![Phase[1]].manualDiversity!, diversityOptions!)) {
+      this.distributionBoardFacade.updateLockManualDiversity(lockManualDiversity);
+      if (lockManualDiversity) {
+        this.setManualDiversity(diversity.boardDiversities![Phase[1]].manualDiversity!, diversity);
+      }
+    }
+  }
+
+  availableAllManualDiversity(diversityOptions: DiversityOptions): boolean {
+    return diversityOptions.boardDiversities![Phase[1]].manualDiversity?.available! &&
+      diversityOptions.boardDiversities![Phase[2]].manualDiversity?.available! &&
+      diversityOptions.boardDiversities![Phase[3]].manualDiversity?.available!;
   }
 }
