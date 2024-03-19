@@ -58,7 +58,7 @@
 	},
 	"graphicalTakeoff": {
 		"drawingScale": {
-			"noScaleSet": "Geen schaal ingesteld",
+			"noScaleSet": "Schaal vereist",
 			"isometricScaleName": "Niet op schaal",
 			"meters": "Meter",
 			"feet": "Voet"
@@ -133,7 +133,7 @@
 		},
 		"drawingScale": {
 			"noScale": "Geen schaal",
-			"noScaleSet": "Geen schaal ingesteld",
+			"noScaleSet": "Schaal vereist",
 			"calibrateDrawing": "Kalibreren"
 		}
 	},
@@ -183,8 +183,8 @@
 		"jobs": "Jobs",
 		"drawings": "Tekeningen",
 		"models": "Modellen",
-		"quantityTakeoff": "Hoeveelheden bepalen",
-		"takeoff": "Hoeveelheden bepalen",
+		"quantityTakeoff": "Kwantificeren",
+		"takeoff": "Kwantificeren",
 		"settings": "Instellingen",
 		"projects": "Projecten",
 		"attachments": "Documentmanager"

@@ -15,7 +15,7 @@
     "job": "Job",
     "createStyle": "Stijl aanmaken",
     "editStyle": "Stijl bewerken",
-    "duplicate": "Duplicate",
+    "duplicate": "Dupliceren",
     "duplicateStyle": "Stijl dupliceren",
     "edit": "Bewerken",
     "name": "Naam",
@@ -82,6 +82,7 @@
     "addCompanyStyles": "Stijlen importeren",
     "addCompanyStylesDialogDescription": "Stijlen van het bedrijf importeren in deze job.",
     "addStyles": "Stijlen toevoegen",
+    "select": "Selecteer...",
     "selectAll": "Alles selecteren"
   },
   "styleSelector": {
