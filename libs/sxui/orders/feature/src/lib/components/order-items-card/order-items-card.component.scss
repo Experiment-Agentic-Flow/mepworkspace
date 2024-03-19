@@ -23,6 +23,20 @@
     ::ng-deep .dx-datagrid-total-footer > .dx-datagrid-content {
       padding: 0;
     }
+
+    ::ng-deep .dx-toolbar-items-container {
+      height: 0;
+    }
+
+    ::ng-deep .dx-toolbar-before {
+      position: absolute;
+      top: -47px;
+      left: 130px;
+    }
   }
 
+}
+
+::ng-deep .items-container {
+  max-height: 500px !important;
 }

@@ -121,5 +121,7 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
     this.gridOptions.showColumnLines = true;
     this.gridOptions.columnAutoWidth = true;
     this.gridOptions.editing.allowUpdating = false;
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
   }
 }
