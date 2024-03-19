@@ -1,15 +1,14 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit  } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
-import { DistributionBoardEntity, Diversity, DiversityMode, DiversityOptions } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
+import { Diversity, DiversityMode, DiversityOptions } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { MatTableModule } from '@angular/material/table'
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { Store } from '@ngrx/store';
-import { phase } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { Subscription } from 'rxjs/internal/Subscription';
 
 @Component({
   selector: 'mep-db-diversity',
@@ -19,19 +18,22 @@ import { phase } from '@hcworkspace/electricaldomain/distributionboard/data-acce
   styleUrls: ['./distributionboard-diversity.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class DistributionboardDiversityComponent {
+export class DistributionboardDiversityComponent implements OnInit, OnDestroy {
 
   diversity: Diversity | undefined;
   diversityOptions: DiversityOptions | undefined;
   phase: Phase | undefined;
   lockManualDiversity: boolean | undefined;
-
-  constructor(private distributionBoardFacade: DistributionBoardFacade, private readonly store: Store<DistributionBoardEntity>) {
+  subscriptions: Subscription[] = []
+  
+  constructor(private distributionBoardFacade: DistributionBoardFacade) {
     this.initialize();
   }
 
+  ngOnInit(): void { }
+
   initialize(): void {
-    this.distributionBoardFacade.distributionBoard$.pipe().subscribe(db => {
+    var subscription1$ = this.distributionBoardFacade.distributionBoard$.pipe().subscribe(db => {
       if (db !== null && db !== undefined) {
         this.diversity = db.diversity;
         this.phase = db.phase;
@@ -39,12 +41,21 @@ export class DistributionboardDiversityComponent {
       }
     });
 
-    this.distributionBoardFacade.diversityOptions$.pipe().subscribe(diversityOpts => {
+    this.subscriptions.push(subscription1$);
+
+    var subscription2$ = this.distributionBoardFacade.diversityOptions$.pipe().subscribe(diversityOpts => {
       if (diversityOpts !== null && diversityOpts !== undefined) {
         this.diversityOptions = diversityOpts;
       }
     });
+
+    this.subscriptions.push(subscription2$);
   }
+
+  ngOnDestroy(): void {
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe())
+  }
+
 
   updateDiversityMode(diversityMode: DiversityMode): void {
     this.distributionBoardFacade.updateDiversityMode(diversityMode);
