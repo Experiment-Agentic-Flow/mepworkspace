@@ -17,7 +17,7 @@ describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
   let fixture: ComponentFixture<AddFittingPanelFrameComponent>;
   let mockFacade = {
-    getAddFittingState: () => new SysqueElectricalState(),
+    getAddFittingState: jest.fn().mockReturnValue(new SysqueElectricalState()),
     updateLocalStorage: jest.fn(),
     notifyGetCategoryListAction: jest.fn().mockReturnValue(of([])),
     notifyGetFittingsListAction: jest.fn().mockReturnValue(of([])),
@@ -235,5 +235,56 @@ describe('AddFittingPanelFrameComponent', () => {
       expect(component.addFittingState.fittingList).toEqual(mockFittings);
       done();
     });
+  });
+
+  it('should add storage event listener on ngOnInit', () => {
+    const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+  
+    component.ngOnInit();
+  
+    expect(addEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
+    addEventListenerSpy.mockRestore();
+  });
+  
+  it('should call getAddFittingState on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(mockFacade.getAddFittingState).toHaveBeenCalled();
+  });
+  
+  it('should set systemInfo$ to undefined on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(component.systemInfo$).toBeUndefined();
+  });
+  
+  it('should set fittingsList$ to undefined on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(component.fittingsList$).toBeUndefined();
+  });
+  
+  it('should set categoryList$ to undefined on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(component.categoryList$).toBeUndefined();
+  });
+  
+  it('should set fittingsList to undefined on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(component.fittingsList).toBeUndefined();
+  });
+  
+  it('should set system to undefined on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(component.system).toBeUndefined();
+  });
+  
+  it('should set defaultCategory to undefined on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(component.defaultCategory).toBeUndefined();
   });
 });

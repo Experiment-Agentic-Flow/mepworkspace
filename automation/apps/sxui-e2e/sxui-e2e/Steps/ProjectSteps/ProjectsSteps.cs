@@ -47,7 +47,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     [Then(@"the project is created")]
     public void ThenTheProjectIsCreated()
     {
-      AssertProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
+      AssertProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _projectsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
     }
@@ -55,7 +55,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     [Then(@"the project is edited")]
     public void ThenTheProjectIsEdited()
     {
-      AssertProject(_scenarioContext.ScenarioInfo.Title + " Project Edited", _projectFieldsEdited);
+      AssertProject(_scenarioContext.ScenarioInfo.Title + " Edited", _projectFieldsEdited);
       _projectsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
     }
@@ -81,7 +81,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     [When(@"the user creates a project")]
     public void WhenTheUserCreatesAProject()
     {
-      SetUpProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
+      SetUpProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _projectDetailPage.ClickEditIcon();
       _projectsPage.WaitUntilInviteEmailIsVisible();
     }
@@ -89,7 +89,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     [When(@"the user deletes all projects")]
     public void WhenTheUserDeletesAllProjects()
     {
-      SetUpProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
+      SetUpProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _projectHelper.DeleteAllProjects();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
@@ -97,11 +97,11 @@ namespace sxui_e2e.Steps.ProjectSteps
     [When(@"the user edits a project")]
     public void WhenTheUserEditsAProject()
     {
-      SetUpProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
+      SetUpProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _projectHelper.NavigateToProjects();
-      _projectHelper.EditProject(_scenarioContext.ScenarioInfo.Title + " Project", _scenarioContext.ScenarioInfo.Title + " Project Edited", _projectFieldsEdited);
+      _projectHelper.EditProject(_scenarioContext.ScenarioInfo.Title, _scenarioContext.ScenarioInfo.Title + " Edited", _projectFieldsEdited);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _projectsPage.ClickOnProjectName(_scenarioContext.ScenarioInfo.Title + " Project Edited");
+      _projectsPage.ClickOnProjectName(_scenarioContext.ScenarioInfo.Title + " Edited");
       _projectsPage.ClickEditButton();
       _projectsPage.WaitUntilInviteEmailIsVisible();
     }

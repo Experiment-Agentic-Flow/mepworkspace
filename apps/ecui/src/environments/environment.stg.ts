@@ -29,7 +29,6 @@ export const environment = {
   wbsURI: 'https://stg-services.trimbleplatform.ninja/workbreakdowns',
   formulaEngineURI: 'https://stg-services.trimbleplatform.ninja/formulas',
   estimateTotalsURI: 'https://stg-services.trimbleplatform.ninja/estimatetotals',
-  applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   estimateItemURI: 'https://stg-services.trimbleplatform.ninja/constructestimateitem',
   get drawingCompareSettings() {
     return {

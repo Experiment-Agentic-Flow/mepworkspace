@@ -1,12 +1,15 @@
 import { Injectable } from '@angular/core';
-import { Region } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { Observable, combineLatest, map } from 'rxjs';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import * as WbsActions from './wbs.actions';
 import { WbsPartialState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import { WbsRegion } from '../models/wbsRegion';
+import * as cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({
   providedIn: 'root',
@@ -24,6 +27,7 @@ export class WbsFacade {
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
   selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
+  tagsForCategory$ = this.store.select(wbsQuery.getTagsForCategory);
 
   constructor(private store: Store<WbsPartialState>) {}
 
@@ -67,7 +71,33 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: wbsNodesExtended }));
   }
 
-  setSelectedCategory(selectedCategory: { id: string; name: string; treeName: string; }) {
+  setSelectedCategory(selectedCategory: { id: string; name: string; treeName: string; forestId: string }) {
     this.store.dispatch(WbsActions.categorySelected({ category: selectedCategory }));
+  }
+
+  loadTagsForCategory(categoryInfo: { forestId: string; treeId: string; deletedTags: boolean }) {
+    return this.store.dispatch(WbsActions.loadTagsForCategory({ categoryInfo: categoryInfo }));
+  }
+
+  getCompanyCategories(region: WbsRegion, tier: Tier): Observable<WbsTreeResponse[]> {
+    return combineLatest([
+      this.store.select(wbsQuery.getAllWbsReferenceData),
+      this.store.select(wbsQuery.getCustomerTrees),
+    ]).pipe(
+      map(([wbsReferenceData, customerTrees]) => {
+        const referenceCategories = wbsReferenceData.filter(item => item.region === region && item.tier === tier);
+        let companyCategories: WbsTreeResponse[] = [];
+
+        referenceCategories.forEach((refCategory) => {
+          const customerTree = customerTrees.find((item) => item.id === refCategory.treeId);
+          const companyCategoryToDisplay: WbsTreeResponse = cloneDeep(customerTree);
+          companyCategoryToDisplay.industry = refCategory.industry as DiscriminatorIndustry;
+          companyCategoryToDisplay.region = refCategory.region as Region;
+
+          companyCategories.push(companyCategoryToDisplay);
+        });
+        return companyCategories;
+      })
+    );
   }
 }

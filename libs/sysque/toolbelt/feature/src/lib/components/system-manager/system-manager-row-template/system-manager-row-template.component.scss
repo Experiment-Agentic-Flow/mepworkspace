@@ -1,3 +1,5 @@
+@import '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+
 .group-btn {
   width: 26.43px;
   margin-top: 30px;
@@ -13,7 +15,6 @@
   align-items: center;
   display: inline-flex;
   margin-left: 10px;
-  margin-top: 40px;
 }
 
 .group-context-menu {
@@ -48,7 +49,7 @@
   border-top-right-radius: 4px;
   justify-content: flex-start;
   align-items: center;
-  display: flex
+  display: flex;
 }
 
 .columns-1-c {
@@ -63,18 +64,18 @@
   border-top-right-radius: 3px;
   justify-content: flex-start;
   align-items: center;
-  display: flex
+  display: flex;
 }
 
 .column-1-t {
   flex: 1 1 0;
   text-align: right;
-  color: rgba(0, 0, 0, 0.90);
+  color: rgba(0, 0, 0, 0.9);
   font-size: 14px;
-  font-family: Segoe UI Variable;
+  font-family: $primary-font;
   font-weight: 400;
   line-height: 20px;
-  word-wrap: break-word
+  word-wrap: break-word;
 }
 
 .space-1 {
@@ -84,7 +85,7 @@
   padding-bottom: 2px;
   justify-content: center;
   align-items: center;
-  display: flex
+  display: flex;
 }
 
 .switch-sc {
@@ -95,7 +96,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  display: inline-flex
+  display: inline-flex;
 }
 
 .desc-sc {
@@ -104,7 +105,7 @@
   padding-bottom: 3px;
   justify-content: flex-start;
   align-items: center;
-  display: flex
+  display: flex;
 }
 
 .desc-sc-inner {
@@ -114,7 +115,7 @@
   padding-right: 1px;
   justify-content: flex-start;
   align-items: center;
-  display: flex
+  display: flex;
 }
 
 .desc-sc-inner-1 {
@@ -127,16 +128,16 @@
   background: transparent;
   justify-content: flex-start;
   align-items: center;
-  display: flex
+  display: flex;
 }
 
 .desc-t {
-  color: rgba(0, 0, 0, 0.90);
+  color: rgba(0, 0, 0, 0.9);
   font-size: 14px;
-  font-family: Segoe UI Variable;
+  font-family: $primary-font;
   font-weight: 400;
   line-height: 20px;
-  word-wrap: break-word
+  word-wrap: break-word;
 }
 
 .gr-btn-sc {
@@ -148,7 +149,7 @@
   justify-content: center;
   align-items: flex-start;
   gap: 10px;
-  display: inline-flex
+  display: inline-flex;
 }
 
 .btn-sc-inner-1 {
@@ -158,7 +159,7 @@
   transform-origin: 0 0;
   background: transparent;
   border-top-left-radius: 3px;
-  border-top-right-radius: 3px
+  border-top-right-radius: 3px;
 }
 
 .btn-sc-inner-2 {
@@ -168,11 +169,11 @@
   justify-content: center;
   align-items: center;
   gap: 10px;
-  display: flex
+  display: flex;
 }
 
 .img-rotation {
-  transform: rotate(-90deg)
+  transform: rotate(-90deg);
 }
 
 .div-border-sc {
@@ -180,7 +181,6 @@
   height: 40px;
   justify-content: flex-start;
   align-items: flex-start;
-  display: flex;
   display: flex;
   flex-direction: column;
 }
@@ -193,7 +193,7 @@
 .div-border {
   width: 2px;
   height: 12px;
-  background-color: #005FB8;
+  background-color: #005fb8;
   align-items: flex-start;
   display: flex;
   padding-left: 3px;

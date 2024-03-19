@@ -619,12 +619,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.showAddFittingBtn).toBe(false);
   });
 
-  it('should update local storage when add fitting is clicked', () => {
-    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
-    component.addFittingClickedNotification();
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ADD_FITTING_SYSTEM_STATE, component.dockedState);
-  });
-
   it('should handle storage event and update docked state', () => {
     const event = new StorageEvent('storage', {
       key: GlobalConstants.DOCKED_SYSTEM_STATE,
@@ -877,5 +871,15 @@ describe('SystemPanelFrameComponent', () => {
 
     expect(component.checkedCircuit).toEqual([{ label: 'test1', checked: true }]);
     expect(component.disableApplyBtn).toBe(true);
+  });
+
+
+  it('should call updateLocalStorage when the event key is in ADD_FITTING_MODE_CLICKED', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ADD_FITTING_MODE_CLICKED,
+    });
+    const updateSystemListSpy = jest.spyOn(facade, 'updateLocalStorage');
+    component.storageEventListener(event);
+    expect(updateSystemListSpy).toHaveBeenCalled();
   });
 });

@@ -11,9 +11,9 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer, ApplyPanelDataReducer, ApplyPanelDataEffects, ApplyPanelDataKey, ApplyIdKey, ApplyIdReducer,
-  ApplyIdEffects, AnnotationSettingsEffects, AnnotationSettingsKey, ImportScheduleKey, ImportScheduleReducer, ImportScheduleEffects, CurateSearchReducer,
+  ApplyIdEffects, AnnotationSettingsEffects, SystemManagerEffects, AnnotationSettingsKey, ImportScheduleKey, ImportScheduleReducer, ImportScheduleEffects, CurateSearchReducer,
   CurateSearchEffects, FittingTreeViewEffects, FittingTreeViewFacade, SystemPanelFrameFacade, AppShellFacade, AddFittingPopupFacade, AddFittingPanelFrameFacade,
-  ManageModePanelFrameFacade, AnnotationSettingsReducer, AnnotationSettingsFacade, AddFamilyInformationFacade, AddFamilyInformationWithDiagramFacade, SystemManagerFacade
+  ManageModePanelFrameFacade, AnnotationSettingsReducer, AnnotationSettingsFacade, AddFamilyInformationFacade, AddFamilyInformationWithDiagramFacade, SystemManagerFacade, SystemManagerKey, SystemManagerReducer
 } from '@hcworkspace/sysque/toolbelt/feature';
 
 import { DxTemplateModule } from 'devextreme-angular';
@@ -92,6 +92,7 @@ import { ADD_NEW_SPECIFICATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-ac
     StoreModule.forFeature(FittingTreeViewKey, FittingTreeViewReducer),
     StoreModule.forFeature(ElectricalSettingsKey, ElectricalSettingsReducer),
     StoreModule.forFeature(AnnotationSettingsKey, AnnotationSettingsReducer),
+    StoreModule.forFeature(SystemManagerKey, SystemManagerReducer),
 
     EffectsModule.forFeature([
       ToolbeltEffects,
@@ -102,7 +103,8 @@ import { ADD_NEW_SPECIFICATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-ac
       CurateSearchEffects,
       FittingTreeViewEffects,
       ElectricalSettingsEffects,
-      AnnotationSettingsEffects
+      AnnotationSettingsEffects,
+      SystemManagerEffects
     ]),
     StoreDevtoolsModule.instrument({ maxAge: 25 }),
   ],
