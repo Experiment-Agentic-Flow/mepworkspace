@@ -4,7 +4,8 @@ import { Annotation, CircleStyle } from '@hcworkspace/shared/estimating/annotati
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { map } from 'rxjs';
+import { Observable, map } from 'rxjs';
+import { StateService } from '../../application-services/state.services';
 
 @Component({
   selector: 'mep-symbol-point-selector',
@@ -61,7 +62,13 @@ export class SymbolPointSelectorComponent implements OnChanges {
   allPointStyles: { label: string; circleStyle: string; symbolPointId: string }[] = [];
   selectedPointStyle: { label: string; circleStyle: string; symbolPointId: string } = null;
 
-  constructor(private symbolPointsFacade: SymbolPointsFacade, private transLoco: TranslocoService) {
+  enableCustomSymbolPointsFeature$: Observable<boolean> = this.stateService.enableCustomSymbolPointsFeature$;
+
+  constructor(
+    private symbolPointsFacade: SymbolPointsFacade,
+    private stateService: StateService,
+    private transLoco: TranslocoService
+  ) {
     this.symbolPointsFacade.selectedSymbolPoints$
       .pipe(
         takeUntilDestroyed(),
