@@ -58,11 +58,13 @@ export interface IFeatureToggle {
   TruEst_DEV_TopazPriceUpdate: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
+  TruEst_DEV_ShowSourceName: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_CustomSymbolPoints: boolean;
   TruEst_ItemLibraryNew: boolean;
   TruEst_DEV_NewCompanyWBSPage: boolean;
   CT_TrimbleCreatorReplacement: boolean;
+  TruEst_DEV_TopazExtendedAttributes: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -134,11 +136,13 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_TopazPriceUpdate: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
+  TruEst_DEV_ShowSourceName: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_CustomSymbolPoints: boolean;
   TruEst_ItemLibraryNew: boolean;
   TruEst_DEV_NewCompanyWBSPage: boolean;
   CT_TrimbleCreatorReplacement: boolean;
+  TruEst_DEV_TopazExtendedAttributes: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -210,9 +214,11 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_TopazPriceUpdate: false,
   TruEst_DEV_TopazPriceUpdate_Mock: false,
   TruEst_DEV_RecommendedProducts: false,
+  TruEst_DEV_ShowSourceName: false,
   TruEst_LC_AddImageToDrawing: false,
   TruEst_LC_CustomSymbolPoints: false,
   TruEst_ItemLibraryNew: false,
   TruEst_DEV_NewCompanyWBSPage: false,
   CT_TrimbleCreatorReplacement: false,
+  TruEst_DEV_TopazExtendedAttributes: false,
 };
