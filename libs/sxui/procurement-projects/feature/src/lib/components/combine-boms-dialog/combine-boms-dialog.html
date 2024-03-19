@@ -1,0 +1,86 @@
+<div *transloco="let t; read: 'procurementProjects.combineBomsDialog'">
+  <dx-popup
+    [width]="450"
+    [height]="410"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="false"
+    [visible]="isPopUpVisible"
+    title="{{ t('title') }}"
+    id="combineBomsDialog"
+    [showCloseButton]="true"
+    (onHidden)="closePopUp()"
+    [wrapperAttr]="{ class: 'combine-boms-dialog' }"
+  >
+    <div
+      id="combineBomsPopupContent"
+      *dxTemplate="let data of 'content'"
+      [mepSpinner]="showSpinner"
+      mepSpinnerSize="medium"
+    >
+      <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
+        <form
+          [formGroup]="combineBomsForm"
+          id="combineBomsForm"
+          name="combineBomsForm"
+          (ngSubmit)="onCombineEvent($event)"
+        >
+          <div class="dialog-container">
+            <div class="info-message-container">
+              <span class="infoMessage">{{ t('infoMessage1') }}</span>
+              <span class="infoMessage">{{ t('infoMessage2') }}</span>
+            </div>
+
+            <div class="custom-input-wrapper">
+              <div class="fx-layout-align-space-between-center">
+                <label class="theme-input-label" [class.theme-input-required-asterisk]="!combineBomsForm.get('bomName').value">
+                  {{ t('bomNameLabel') }}
+                </label>
+                <label class="theme-input-label">{{ combineBomsForm.get('bomName').value?.length || 0 }} / 125</label>
+              </div>
+
+              <input
+                id="newBomName"
+                class="theme-input"
+                name="bomName"
+                formControlName="bomName"
+                [placeholder]="t('bomNamePlaceholder')"
+                maxlength="125"
+              />
+            </div>
+
+            <div class="custom-input-wrapper">
+              <div class="fx-layout-align-space-between-center">
+                <label class="theme-input-label">{{ t('bomDescriptionLabel') }}</label>
+                <label class="theme-input-label">{{ combineBomsForm.get('bomDescription').value?.length || 0 }} / 100</label>
+              </div>
+
+              <textarea
+                id="newBomDescription"
+                [placeholder]="t('bomDescriptionPlaceholder')"
+                class="theme-input"
+                maxlength="100"
+                formControlName="bomDescription"
+              ></textarea>
+            </div>
+          </div>
+        </form>
+      </dx-scroll-view>
+    </div>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button id="cancelBtn" class="theme-button-outline" (click)="closePopUp()">{{ t('cancel') }}</button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button
+        id="combineBtn"
+        class="theme-button-primary"
+        [disabled]="combineBomsForm.invalid"
+        form="combineBomsForm"
+        type="submit"
+      >
+        {{ t('combine') }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
+</div>
