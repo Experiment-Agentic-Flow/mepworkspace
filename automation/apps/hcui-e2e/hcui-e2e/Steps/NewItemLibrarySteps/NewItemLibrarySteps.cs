@@ -1,8 +1,6 @@
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
-using hcui_e2e.Pages.ItemLibrary;
-using hcui_e2e.Pages.NewFavoritesLists;
-using hcui_e2e.Pages.NewItemLibrary;
+using hcui_e2e.Helpers.NewItemLibrary;
 using hcui_e2e.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -14,35 +12,31 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
   [Binding]
   public class NewItemLibrarySteps
   {
-    private CommonHelper _commonHelper;
-    private ItemLibraryHelper _itemLibraryHelper;
-    private ItemLibraryPage _itemLibraryPage;
-    private NewItemsPage _newItemsPage;
+    private AssertHelper _assertHelper;
+    private int rowIndex = 0;
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
+    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+    private NewItemLibraryHelper _newItemLibraryHelper;
 
     public NewItemLibrarySteps(
-      CommonHelper commonHelper, NewItemsPage newItemsPage, ItemLibraryHelper itemLibraryHelper,
-      ItemLibraryPage itemLibraryPage
+      AssertHelper assertHelper,
+     NewItemLibraryHelper newItemLibraryHelper
       )
     {
-      _commonHelper = commonHelper;
-      _itemLibraryHelper = itemLibraryHelper;
-      _itemLibraryPage = itemLibraryPage;
-      _newItemsPage = newItemsPage;
-    }
-
-    [When(@"the estimator choose to create an item")]
-    public void WhenTheEstimatorChooseToCreateAnItem()
-    {
-      _newItemsPage.ClickItemDisplayed(0);
-      _newItemsPage.IsCreateItemButtonVisible();
-      _newItemsPage.ClickCreateItemButton();
+      _assertHelper = assertHelper;
+      _newItemLibraryHelper = newItemLibraryHelper;
     }
 
     [Then(@"the item is created")]
     public void ThenTheItemIsCreated()
     {
-      throw new PendingStepException();
+      _assertHelper.AssertItemsGrid(itemlibraryData[9], rowIndex);
+    }
+
+    [When(@"the estimator choose to create an item in the list")]
+    public void WhenTheEstimatorChooseToCreateAnItem()
+    {
+      _newItemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
     }
   }
 }

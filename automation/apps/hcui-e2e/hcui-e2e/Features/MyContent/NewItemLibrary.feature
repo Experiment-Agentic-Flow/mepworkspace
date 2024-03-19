@@ -50,11 +50,11 @@ Examples:
   Scenario: Create an item
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
-  When the estimator deletes all the lists
-  And the estimator creates a new list
-  And the estimator choose to create an item
+  When the estimator creates a new list
+  And the estimator choose to create an item in the list
   Then the item is created
 
 Examples:
   | regionIndustry | MyContent          |
   | USElec         | Item Library       |
+
