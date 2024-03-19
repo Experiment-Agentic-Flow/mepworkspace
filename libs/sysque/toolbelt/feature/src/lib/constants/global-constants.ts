@@ -19,8 +19,8 @@ export class GlobalConstants {
     public static ADD_FITTING_DIALOG: string = "Add Fittings";
     public static ANNOTATION_SETTINGS_DIALOG: string = "Annotations Settings";
     public static SPECIFICATION_SETTINGS_DIALOG: string = "Specification Settings"
-    public static ADD_FAMILY_INFORMATION_DIALOG: string = "Add Family Information";
-    public static ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG: string = "Add Family Information With Diagram";
+    public static CABLE_TRAY_FAMILY_INFORMATION_DIALOG: string = "Cable Tray Family Information";
+    public static FIELD_FAB_FAMILY_INFORMATION_DIALOG: string = "Field Fab Family Information";
     public static SYSTEM_MANAGER_DIALOG: string = "System Manager";
     public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Settings";
     public static ADD_NEW_PROJECT_DIALOG: string = "Add New Project";
@@ -282,6 +282,7 @@ export class GlobalConstants {
     public static SetAsDefault: string = 'set as default';
     public static RemoveDefault: string = 'remove default';
     public static Copy : string = 'copy';
+    public static Edit : string = 'edit';
     public static Enable: string = 'enable';
     public static Disable: string = 'disable';
     public static Delete: string = 'delete';
@@ -356,8 +357,8 @@ export const dialogMap = new Map<string, string>([
     ["annotation-settings-dialog", GlobalConstants.ANNOTATION_SETTINGS_DIALOG],
     ["specification-settings-dialog", GlobalConstants.SPECIFICATION_SETTINGS_DIALOG],
     ["electrical-settings-dialog", GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
-    ["add-family-information-dialog", GlobalConstants.ADD_FAMILY_INFORMATION_DIALOG],
-    ["add-family-information-with-diagram-dialog", GlobalConstants.ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG],
+    ["cable-tray-family-information-dialog", GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG],
+    ["field_fab-family-information-dialog", GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
     ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG],
     ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG]
 ])
