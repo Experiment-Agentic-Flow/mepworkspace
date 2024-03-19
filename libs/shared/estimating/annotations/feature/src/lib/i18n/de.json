@@ -149,6 +149,7 @@
     "saveOverlay": "Überlagerung speichern",
     "saveOverlayUniqueName": "Geben Sie bitte einen eindeutigen Name ein",
     "copyAllAnnotationsButton": "Alle Anmerkungen kopieren",
+    "copyAnnotationsToNewVersionButton": "[Copy Annotations to New Version]",
     "copyAllAnnotationsButtonRestriction": "Beide Zeichnungen enthalten bereits Anmerkungen",
     "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll.",
     "deleteExistingOverlayMessage": "[This overlay already exists and it will be deleted when this new overlay is saved.]",

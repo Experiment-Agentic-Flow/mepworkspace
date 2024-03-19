@@ -65,7 +65,7 @@
       [title]="copyAllAnnotationsEnabled ? '' : t('copyAllAnnotationsButtonRestriction')"
       [disabled]="!copyAllAnnotationsEnabled"
     >
-      {{ t('copyAllAnnotationsButton') }}
+      {{ (featureDrawingVersioningEnabled$ | async) ? t('copyAnnotationsToNewVersionButton') : t('copyAllAnnotationsButton') }}
     </button>
   </div>
 </div>

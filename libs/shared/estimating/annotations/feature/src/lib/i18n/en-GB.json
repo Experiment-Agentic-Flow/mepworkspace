@@ -151,6 +151,7 @@
     "saveOverlay": "Save Overlay",
     "saveOverlayUniqueName": "Please enter a unique name",
     "copyAllAnnotationsButton": "Copy All Annotations",
+    "copyAnnotationsToNewVersionButton": "Copy Annotations to New Version",
     "copyAllAnnotationsButtonRestriction": "Both drawings already contain annotations",
     "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing.",
     "deleteExistingOverlayMessage": "This overlay already exists and it will be deleted when this new overlay is saved",
