@@ -3,10 +3,9 @@ using System.IO;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.pricing.Pages;
-using MEP.automation.pricing.TestData;
 using Newtonsoft.Json;
 
-namespace MEP.automation.pricing.Helper
+namespace MEP.automation.pricing.Helpers
 {
   public class PricingHelper
   {
@@ -24,7 +23,7 @@ namespace MEP.automation.pricing.Helper
       _pricingResultsPage = pricingResultsPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
-      _pricingDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"));
+      _pricingDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData/PricingData.json"));
       _pricingFields = _pricingDataAll[0];
     }
 
@@ -39,7 +38,7 @@ namespace MEP.automation.pricing.Helper
       else _pricingResultsPage.WaitUntilLowestPriceVisibleDist2();
       _pricingResultsPage.WaitUntilLowestPriceIconVisible();
     }
-   
+
     public void GetPrices(string ordertype = "manual")
     {
       PickSuppliers(ordertype);
@@ -47,7 +46,7 @@ namespace MEP.automation.pricing.Helper
       _pickSuppliersPage.WaitUntilAlternatesSwitchOnIsInvisible();
       _waitHelper.PowerNap("large");
       SelectLowestPrice(ordertype);
-      _pricingResultsPage.ClickApplySelectionsButton();     
+      _pricingResultsPage.ClickApplySelectionsButton();
     }
 
     public void PickSuppliers(string ordertype = "manual")
