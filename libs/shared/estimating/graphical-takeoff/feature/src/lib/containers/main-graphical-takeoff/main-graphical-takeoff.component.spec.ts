@@ -36,7 +36,7 @@ import {
   AnnotationSerializer,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
@@ -136,7 +136,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let annotationSerializer: AnnotationSerializer;
   let annotationsFacade: AnnotationsFacade;
   let autocountFacade: AutocountFacade;
-  let autoRenameFacade: AutoRenameFacade;
   let canvasCallbackHandler: CanvasCallbackHandler;
   let canvasManager: CanvasManager;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
@@ -346,13 +345,15 @@ describe('MainGraphicalTakeoffComponent', () => {
       toggleCreateStyleDialog: () => {},
     });
 
-    autoRenameFacade = MockService(AutoRenameFacade, {
+    const autoRenameApi = MockService(AutoRenameApi, {
+      cancelAutoRename: () =>{},
+      snapshotTaken: () => {},
+      startAutoRename: () => {},
       autoRenameCancelled$: EMPTY,
       autoRenameCompleted$: EMPTY,
-      snapshotAreaSelected$: EMPTY,
+      snapshotSelectionStarted$: EMPTY,
       snapshotSelectionCancelled$: EMPTY,
     });
-    spyOnAllFunctions(autoRenameFacade);
 
     annotationFiltersService = MockService(AnnotationFiltersService, {
       baseFilters$: NEVER,
@@ -435,7 +436,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: AutoRenameFacade, useValue: autoRenameFacade },
+        { provide: AutoRenameApi, useValue: autoRenameApi },
         { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
@@ -1898,7 +1899,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it(`should cancel auto rename when the command is renameCurrentDrawing`, () => {
-        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        const autoRenameApi = TestBed.inject(AutoRenameApi);
+        spyOn(autoRenameApi, 'cancelAutoRename');
         const renameCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.renameCurrentDrawing,
@@ -1906,7 +1908,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onToolSelected(renameCanvasCommand);
 
-        expect(autoRenameFacade.autoRenameCancelled).toHaveBeenCalled();
+        expect(autoRenameApi.cancelAutoRename).toHaveBeenCalled();
       });
 
       describe('manualRenameCurrentDrawing Command', () => {
@@ -5136,9 +5138,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should start auto rename process when auto rename option is selected', () => {
+      const autoRenameApi = TestBed.inject(AutoRenameApi);
+      spyOn(autoRenameApi, 'startAutoRename');
       createComponent().onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
 
-      expect(autoRenameFacade.autoRenameStarted).toHaveBeenCalledWith({
+      expect(autoRenameApi.startAutoRename).toHaveBeenCalledWith({
         id: component.activeDrawing.id,
         name: component.activeDrawing.name,
         imageUrl: component.activeDrawing.pngPath,
@@ -5147,8 +5151,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should toggle the rename drawing form on panel cancelled', () => {
       const autoRenameCancelledSubject = new Subject<any>();
-      const autoRenameFacade = TestBed.inject(AutoRenameFacade);
-      autoRenameFacade.autoRenameCancelled$ = autoRenameCancelledSubject.asObservable();
+      const autoRenameApi = TestBed.inject(AutoRenameApi);
+      autoRenameApi.autoRenameCancelled$ = autoRenameCancelledSubject.asObservable();
       createComponent();
 
       (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
@@ -5162,8 +5166,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should toggle the rename drawing form when auto rename completed', () => {
         const sharedGraphicalTakeoffFacade = TestBed.inject(SharedGraphicalTakeoffFacade);
         const autoRenameCompletedSubject = new Subject<any>();
-        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
-        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        const autoRenameApi = TestBed.inject(AutoRenameApi);
+        autoRenameApi.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
         createComponent();
         (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
 
@@ -5177,8 +5181,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         const drawingsFacade = TestBed.inject(DrawingsFacade);
         spyOn(drawingsFacade, 'loadAll');
         const autoRenameCompletedSubject = new Subject<any>();
-        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
-        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        const autoRenameApi = TestBed.inject(AutoRenameApi);
+        autoRenameApi.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
         createComponent();
 
         autoRenameCompletedSubject.next({});
@@ -5190,8 +5194,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('Auto Rename snapshot', () => {
       it('should place the canvas into pattern search mode', () => {
         const snapshotAreaSelectedSubject = new Subject<any>();
-        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
-        autoRenameFacade.snapshotAreaSelected$ = snapshotAreaSelectedSubject.asObservable();
+        const autoRenameApi = TestBed.inject(AutoRenameApi);
+        autoRenameApi.snapshotSelectionStarted$ = snapshotAreaSelectedSubject.asObservable();
         createComponent();
         const canvasCommandSpy = spyOn(component.canvasComponent, 'processCommand');
 
@@ -5204,8 +5208,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should reset active tool when auto rename snapshot selection cancelled ', () => {
         const snapshotSelectionCancelledSubject = new Subject<any>();
-        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
-        autoRenameFacade.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
+        const autoRenameApi = TestBed.inject(AutoRenameApi);
+        autoRenameApi.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
 
         createComponent();
 
@@ -5215,6 +5219,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should emit action when pattern search for auto rename completes', () => {
+        const autoRenameApi = TestBed.inject(AutoRenameApi);
+        spyOn(autoRenameApi, 'snapshotTaken');
         const patternArgs = {
           patternWidth: 100,
           patternHeight: 200,
@@ -5228,7 +5234,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
           data: { ...patternArgs, source: toolsProvider.autoRenameDrawing.id },
         } as any);
-        expect(autoRenameFacade.snapshotTaken).toHaveBeenCalledWith(
+        expect(autoRenameApi.snapshotTaken).toHaveBeenCalledWith(
           jasmine.objectContaining({
             ...patternArgs,
           })

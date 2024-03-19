@@ -32,7 +32,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     }
     
     updateLocalStorage(key:string,value:any): void {
-         this.localStorageService.updateStorage(key, value);
+         this.localStorageService.updateDispatchLocalStorage(key, value);
     }
 
     menuItemsUpdate(item: Item, defaultCategory: string, windowName: string): any{

@@ -54,7 +54,7 @@ namespace MEP.automation.core
           ChromeOptions options = new ChromeOptions();
 
           options.AddArguments(
-            "--headless",
+            "--headless=new",
              "--lang=en-US",// to set the region to US for ci-cd
             "--no-sandbox",
             "--whitelisted-ips",

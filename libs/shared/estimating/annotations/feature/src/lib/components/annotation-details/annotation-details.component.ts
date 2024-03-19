@@ -67,9 +67,9 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     })
   );
 
-  canApplySourceName$ = combineLatest([this.annotationsFacade.selectedAnnotationGroup$, this.stateService.featureRecommendedProducts$]).pipe(
-    map(([annotationGroup, featureRecommendedProducts]) => {
-      return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]) && featureRecommendedProducts;
+  canApplySourceName$ = combineLatest([this.annotationsFacade.selectedAnnotationGroup$, this.stateService.featureShowSourceName$]).pipe(
+    map(([annotationGroup, featureShowSourceName]) => {
+      return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]) && featureShowSourceName;
     })
   );
 
