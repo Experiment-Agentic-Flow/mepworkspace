@@ -7,7 +7,6 @@ import {
   ListStatusMode,
   MeasureType,
   SplitterConfig,
-  TopazItem,
   ListCategories,
   ReplaceAssemblyRequest,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
@@ -98,6 +97,19 @@ describe('AssembliesFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(
         AssembliesActions.tryCreateList({ categories: mockCategories, contentList })
+      );
+    });
+  });
+
+  describe('setSelectedCategories', () => {
+    it(`should dispatch a setSelectedCategories action`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const categories : ListCategories = {rootIdentifier: 'dummyRootIdentifier'};
+
+      subject.setSelectedCategories(categories);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.setSelectedCategories({ categories: mockCategories })
       );
     });
   });

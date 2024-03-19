@@ -17,6 +17,7 @@ import { AssembliesFacade } from './assemblies.facade';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 import { HttpErrorResponse } from '@angular/common/http';
 
+//TODO - Move the helper/mapping functions 
 function getTopazData(item: DiscoveryItemResponse) {
   const itemSources = discoveryItemMapper.determineModelSources(item);
   const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
@@ -528,7 +529,7 @@ export class AssembliesEffects {
   );
 }
 
-function computeItemRequests(updatedAssemblyItems: AssemblyItemUi[], trackingAssemblyItems: AssemblyItemUi[]) {
+function computeItemRequests(updatedAssemblyItems: AssemblyItemUi[], trackingAssemblyItems: AssemblyItemUi[]) : ItemRequest[]{
   let createdItems: AssemblyItemUi[] = []; // Newly created items
   let updatedItems: AssemblyItemUi[] = []; // Updated items
   let deletedItemIds: string[] = []; // Deleted items
