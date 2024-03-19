@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map } from 'rxjs/operators';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { TranslocoService } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { map } from 'rxjs/operators';
 import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
+import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 
 @Injectable()
 export class SplitPrimaryDrawingBroadcastEffects {
@@ -168,6 +168,71 @@ export class SplitPrimaryDrawingBroadcastEffects {
             })
           )
         )
+      ),
+    { dispatch: false }
+  );
+
+  broadcastTakeoffSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffSuccess),
+        map((action) => {
+          const itemDescription = action.description;
+          this.toastService.success(
+            this.translocoService.translate('splitPrimaryDrawingDataAccess.takeoff.takeoffSuccess', { itemDescription })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  broadcastTakeoffThroughSagaSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess),
+        map((action) => {
+          const lineItems = action.estimateLineItems;
+          //check if the takeoff had AF
+          const mainLineItem = lineItems[0];
+          const hasAutomaticFittings =
+            lineItems.length > 1 &&
+            mainLineItem.annotationGroupId != null &&
+            mainLineItem.annotationId == null &&
+            mainLineItem.isAutomaticFitting != true;
+
+          const itemDescription = lineItems[0].itemDescription;
+          if (hasAutomaticFittings) {
+            const numberOfFittings = lineItems.length - 1;
+            this.toastService.success(
+              this.translocoService.translate(
+                'splitPrimaryDrawingDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess',
+                {
+                  itemDescription,
+                  numberOfFittings,
+                }
+              )
+            );
+          } else {
+            this.toastService.success(
+              this.translocoService.translate('splitPrimaryDrawingDataAccess.takeoff.takeoffSuccess', {
+                itemDescription,
+              })
+            );
+          }
+        })
+      ),
+    { dispatch: false }
+  );
+
+  broadcastTakeoffFailure$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffFailure),
+        map(() => {
+          this.toastService.error(
+            this.translocoService.translate('splitPrimaryDrawingDataAccess.takeoff.takeoffFailure')
+          );
+        })
       ),
     { dispatch: false }
   );

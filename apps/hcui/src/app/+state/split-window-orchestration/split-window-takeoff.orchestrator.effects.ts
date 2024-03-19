@@ -8,6 +8,7 @@ import * as AnnotationAction from '@hcworkspace/shared/estimating/annotations/da
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 
@@ -147,6 +148,50 @@ export class SplitWindowTakeOffOrchestratorEffects {
         filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(() => {
           this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCountCleared());
+        })
+      ),
+    { dispatch: false }
+  );
+
+  takeoffLineItemSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.createLineItemSuccess, EstimateTakeoffActions.createAssemblySuccess),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(([action, _]) => {
+          const description = action.item.itemDescription;
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffSuccess({ description }));
+        })
+      ),
+    { dispatch: false }
+  );
+
+  takeoffThroughSagaSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.takeoffCreated),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({
+              estimateLineItems: action.takeoffInformation.estimateLineItems,
+            })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  takeoffFailure$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(CoreTakeoffAction.takeoffCommitFailure),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(() => {
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffFailure());
         })
       ),
     { dispatch: false }
