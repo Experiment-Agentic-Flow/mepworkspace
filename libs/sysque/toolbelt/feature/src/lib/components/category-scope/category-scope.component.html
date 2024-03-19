@@ -65,12 +65,12 @@
         (onItemClick)="onContextMenuItemClick($event, item, i)"
       >
         <div *dxTemplate="let e of 'item'">
-          <div class="item-container" style="display: flex; align-items: center">
+          <div class="item-container">
             <div></div>
             <div>
               {{ e.text }}
             </div>
-            <span *ngIf="e.items" class="dx-icon-spinright menu-icon-font-size" style="margin-left: auto"></span>
+            <span *ngIf="e.items" class="dx-icon-spinright menu-icon-font-size"></span>
           </div>
         </div>
       </dx-context-menu>
