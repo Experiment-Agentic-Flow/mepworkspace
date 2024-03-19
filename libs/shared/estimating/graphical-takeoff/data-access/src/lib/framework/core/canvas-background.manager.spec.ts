@@ -393,18 +393,13 @@ describe('CanvasBackgroundManager', () => {
             expect(ActiveCanvas.applyImageOptions).not.toHaveBeenCalled();
             expect(pdfImage.setCoords).toHaveBeenCalled();
             expect(pdfRenderer.renderPdfV1).not.toHaveBeenCalled();
-            expect(pdfRenderer.renderPdfV2).toHaveBeenCalledWith(
-              'test-pdf-path',
-              150,
-              {
-                height: 600,
-                scale: 4,
-                width: 300,
-                x: 9,
-                y: -5,
-              },
-              {x: Config.DEFAULT_CENTER_LEFT, y: Config.DEFAULT_CENTER_TOP}
-            );
+            expect(pdfRenderer.renderPdfV2).toHaveBeenCalledWith('test-pdf-path', 150, {
+              height: 600,
+              scale: 4,
+              width: 300,
+              x: 609,
+              y: 295,
+            });
 
             expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
             expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(pdfImage);
