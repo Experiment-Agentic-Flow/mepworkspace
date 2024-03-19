@@ -306,9 +306,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationsFacade.annotationGroups$,
   ]).pipe(
     map(([contextType, annotationGroups]) => {
-      if (contextType !== AutocountContextType.NotifyingAutomatedFound || annotationGroups.length > 0) {
-        return undefined;
-      }
+      // if (contextType !== AutocountContextType.NotifyingAutomatedFound || annotationGroups.length > 0) {
+      //   return undefined;
+      // }
       return {
         id: 'automateTakeoff',
         type: 'snack-feature',
