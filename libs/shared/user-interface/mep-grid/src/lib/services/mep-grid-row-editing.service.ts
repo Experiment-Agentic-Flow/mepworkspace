@@ -10,20 +10,16 @@ import { MEPEditingOptions, createEditingOptions } from '../components/mep-grid/
 @Injectable()
 export class MepGridRowEditingService {
   editingOptions = createEditingOptions();
-  _isNewRowActive = signal(false);
-  _readonlyIsNewRowActive = this._isNewRowActive.asReadonly();
+  private newRowActiveSignal = signal(false);
+  readonly isNewRowActive = this.newRowActiveSignal.asReadonly();
   
-  get isNewRowActive() {
-    return this._readonlyIsNewRowActive;
-  }
-
   setEditingOptions(options: MEPEditingOptions) {
     this.editingOptions = options;
   }
 
   onEditCanceled(e) {
     if (this.isInsertOperation(e.changes)) {
-      this._isNewRowActive.set(false);
+      this.newRowActiveSignal.set(false);
     }
   }
 
@@ -34,7 +30,7 @@ export class MepGridRowEditingService {
   }
 
   onNewRowInitialized(e) {
-    this._isNewRowActive.set(true);
+    this.newRowActiveSignal.set(true);
   }
 
   onRowValidating(e: any) {
@@ -50,7 +46,7 @@ export class MepGridRowEditingService {
 
   onSaved(e) {
     if (this.isInsertOperation(e.changes)) {
-      this._isNewRowActive.set(false);
+      this.newRowActiveSignal.set(false);
     }
   }
 
