@@ -970,6 +970,9 @@
     "addTag": "Kennzeichen hinzufügen",
     "deleteTag": "Kennzeichen löschen",
     "tagName": "Kennzeichnen-Name",
+    "toolbar": {
+       "createTag": "[Create Tag]"
+    },
     "treeNames": {
       "Work Breakdown": "Gliederung",
       "WorkBreakdown2": "System",

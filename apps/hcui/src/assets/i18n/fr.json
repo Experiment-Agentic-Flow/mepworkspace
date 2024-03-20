@@ -982,6 +982,9 @@
     "addTag": "Ajouter une étiquette",
     "deleteTag": "Supprimer une étiquette",
     "tagName": "Nom de l'étiquette",
+    "toolbar": {
+       "createTag": "Créer une étiquette"
+    },
     "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
