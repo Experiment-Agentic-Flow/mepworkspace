@@ -478,10 +478,6 @@ export class SystemPanelFrameComponent implements OnInit {
     this.showAddFittingBtn = false;
   }
 
-  addFittingClickedNotification() {
-    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.dockedState);
-  }
-
   storageEventListener(event: StorageEvent) {
 
     this.fittingsList = this.facade.getFittings(this.dockedState.selectedSystem, this.dockedState.selectedCategory);
@@ -514,6 +510,8 @@ export class SystemPanelFrameComponent implements OnInit {
       case GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE:
         this.showAlertWindow(event);
         break;
+      case GlobalConstants.ADD_FITTING_MODE_CLICKED:
+        this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.dockedState); 
       default:
         console.log('Unhandled storage event key:', event.key);
     }

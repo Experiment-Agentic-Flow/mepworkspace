@@ -27,12 +27,16 @@ import {
   UploadBomFileResponse,
   WorkBreakDown,
   Paginated,
-  BatchResponse
+  BatchResponse,
+  RefreshItemPricesRequest,
+  RefreshItemPriceView,
+  RefreshItemResponse
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { ContentProcurementSignalrReceiverService, ProcurementProjectsService } from "@hcworkspace/sxui/procurement-projects/data-access";
+import { ContentPricingManagerService } from '../services/content-pricing-manager-service';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -215,6 +219,7 @@ describe('ProjectsEffects', () => {
         { provide: DistributorIntegrationService, useFactory: () => MockService(DistributorIntegrationService) },
         { provide: ContractorIntegrationService, useFactory: () => MockService(ContractorIntegrationService) },
         { provide: ContentProcurementSignalrReceiverService, useFactory: () => MockService(ContentProcurementSignalrReceiverService)},
+        { provide: ContentPricingManagerService, useFactory: () => MockService(ContentPricingManagerService)},
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacadeStub },
         {
@@ -943,6 +948,57 @@ describe('ProjectsEffects', () => {
 
       expect(service.assignProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.assignProjectFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('Refresh Prices', () => {
+    const mockRefreshItemPriceView: RefreshItemPriceView = {
+      componentId: 'mockComponentId',
+      source: 'mockSource',
+      identifier: 'mockIdentifier',
+      itemDescription: 'mockItemDescription',
+      size: 'mockSize',
+      quantity: 1,
+      uom: 1,
+      distributorId: 'mockDistributorId',
+      distributorName: 'mockDistributorName',
+    };
+    
+    const mockRefreshItemPricesRequest: RefreshItemPricesRequest = {
+      aggregateId: 'mockAggregateId',
+      applicationId: 'SupplierXchange',
+      items: [mockRefreshItemPriceView],
+    };
+
+    const mockRefreshItemResponse: RefreshItemResponse = { pricingRequestId : "12345"};
+
+    it('should dispatch refreshPricesSuccess action when refresh prices got success', () => {
+      const service = TestBed.inject(ContentPricingManagerService);
+      let result;
+
+      service.refreshPrices = jasmine.createSpy('refreshPrices').and.returnValue(of(mockRefreshItemResponse));
+
+      effects.refreshPrices$.subscribe((action) => (result = action));
+      actions$.next(SxuiProjectsActions.refreshPrices({ refreshItemsRequest:  mockRefreshItemPricesRequest}));
+
+      expect(service.refreshPrices).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.refreshPricesSuccess({ pricingRequestId: mockRefreshItemResponse.pricingRequestId }));
+    });
+    
+    it('should dispatch refreshPricesFailed action when error is thrown', () => {
+      effects = TestBed.inject(SxuiProjectsEffects);
+      const service = TestBed.inject(ContentPricingManagerService);
+
+      service.refreshPrices = jasmine.createSpy('refreshPrices').and.returnValue(throwError('error'));
+      spyOn<any>(console, 'error');
+
+      let result;
+      effects.refreshPrices$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.refreshPrices({ refreshItemsRequest: mockRefreshItemPricesRequest }));
+
+      expect(service.refreshPrices).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.refreshPricesFailure({ errorMessage: 'error' }));
     });
   });
 });

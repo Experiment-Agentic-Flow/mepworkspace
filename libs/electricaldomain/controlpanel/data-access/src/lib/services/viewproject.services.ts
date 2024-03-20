@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ControlPanelDataAccessConfig } from "../config/controlpanel.config";
-import { Project } from "../models/project.models";
+import { Project, ProjectCalculation } from "../models/project.models";
 @Injectable({
     providedIn: 'root'
 })
@@ -13,5 +13,10 @@ export class ViewProjectService {
     getProject(projectId: string): Observable<Project> {
         let url = `${this.env.viewProject_URI}/ViewCreatedProjects/${projectId}`;
         return this.httpClient.get<Project>(url);
+    }
+    
+    getProjectCalculations(projectId: string): Observable<ProjectCalculation> {
+        let url = `${this.env.viewProject_URI}/ViewProjectCalculations/${projectId}`;
+        return this.httpClient.get<ProjectCalculation>(url);
     }
 }
