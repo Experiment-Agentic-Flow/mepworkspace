@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone, Output,  QueryList,  ViewChild,  ViewChildren} from '@angular/core';
+import { Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone, OnInit, Output,  QueryList,  ViewChild,  ViewChildren} from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -21,7 +21,7 @@ import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
 })
-export class CategoryScopeComponent{
+export class CategoryScopeComponent implements OnInit{
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() manageMode: boolean;

@@ -9,12 +9,13 @@ import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-codes';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -83,6 +84,19 @@ describe('CategoryScopeComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should set firstCategory if categoryList$ is not null and contains items on ngOnInit', () => {
+    const mockCategories: TabDescription[] = [
+      { tabName: 'Category 1', tabType: 'test', isCustomContent: 'test'},
+      { tabName: 'Category 2', tabType: 'test', isCustomContent: 'test'}
+    ];
+
+    component.categoryList$ = of(mockCategories);
+
+    component.ngOnInit();
+
+    expect(component.firstCategory).toBe('Category 1');
   });
 
   it('should emit category changes', () => {

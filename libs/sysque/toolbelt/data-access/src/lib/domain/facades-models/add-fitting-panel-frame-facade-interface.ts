@@ -35,7 +35,7 @@ export interface IAddFittingPanelFrameFacade{
 
     selectSystems():Observable<SystemInfo[]>;
 
-    getTooltipItemInfo(item: Item, selectedCategory: string): TooltipItem[];
+    getTooltipItemInfo(item: Item, category: string): TooltipItem[];
 
     getFittings(systemName: string, categoryName: string): Item[];
 
