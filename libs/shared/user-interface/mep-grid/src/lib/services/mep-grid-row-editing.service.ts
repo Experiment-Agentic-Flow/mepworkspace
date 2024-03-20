@@ -17,12 +17,8 @@ import {
 @Injectable()
 export class MepGridRowEditingService {
   editingOptions = createEditingOptions();
-  _isNewRowActive = signal(false);
-  _readonlyIsNewRowActive = this._isNewRowActive.asReadonly();
-
-  get isNewRowActive() {
-    return this._readonlyIsNewRowActive;
-  }
+  private isNewRowActiveSignal = signal(false);
+  readonly isNewRowActive = this.isNewRowActiveSignal.asReadonly();
 
   setEditingOptions(options: MEPEditingOptions) {
     this.editingOptions = options;
@@ -30,7 +26,7 @@ export class MepGridRowEditingService {
 
   onEditCanceled(e: EditCanceledEvent) {
     if (this.isInsertOperation(e.changes)) {
-      this._isNewRowActive.set(false);
+      this.isNewRowActiveSignal.set(false);
     }
   }
 
@@ -58,7 +54,7 @@ export class MepGridRowEditingService {
   }
 
   onNewRowInitialized(e: InitNewRowEvent) {
-    this._isNewRowActive.set(true);
+    this.isNewRowActiveSignal.set(true);
   }
 
   onRowValidating(e) {
@@ -73,7 +69,7 @@ export class MepGridRowEditingService {
 
   onSaved(e: SavedEvent) {
     if (this.isInsertOperation(e.changes)) {
-      this._isNewRowActive.set(false);
+      this.isNewRowActiveSignal.set(false);
     }
   }
 
