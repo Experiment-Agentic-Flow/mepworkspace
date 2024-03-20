@@ -7,7 +7,7 @@ import $ from 'jquery';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItemView } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemView, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
@@ -47,12 +47,9 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupGridOptions();
 
-    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$])
+    combineLatest([this.assembliesFacade.assemblyItems$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([assemblyItems, topazItems]) => {
-        if (topazItems.length === 0) {
-          return;
-        }
+      .subscribe(([assemblyItems]) => {
         this.mepGrid?.dxGrid?.instance?.selectRows(this.currentSelection, true);
         //Check if updating the data source is required
         //If no update is needed set 'gridDataSourceUpdateRequired' to 'true' in order to wait for the next action that might require update
@@ -60,22 +57,19 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
           this.gridDataSourceUpdateRequired = true;
           return;
         }
-        const items = assemblyItems.map((item) => ({
-          ...(topazItems?.find((i) => i.id === item.topazId) ?? {}),
-          ...item,
-        }));
 
-        this.assemblyItemViews = items.map((item) => {
+        //TODO - Replace assemblyItemView with assemblyItemUI
+        this.assemblyItemViews = assemblyItems.map((item) => {
           return {
             id: item.id,
-            topazId: item.topazId,
+            topazId: item.sourceId,
             itemDescription: item.itemDescription,
             size: item.size,
-            base: item.base,
+            base: item.calculationBase,
             quantity: { value: item.quantity, oldValue: item.quantity },
             price: item.price,
             labor: item.labor,
-            measureType: item.measureType,
+            measureType: item.calculationBase === 'Count' ? MeasureType.Count : MeasureType.Length,
             hasMateria3DImage: item.hasMateria3DImage,
           };
         });
@@ -141,6 +135,11 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   private addNoDataText(event: any) {
+    //TODO - do we need this?
+    if (this.assemblyItemViews.length != 0) {
+      return;
+    }
+
     const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
 
     if (noDataSpan.length > 0) {
@@ -194,9 +193,8 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridDataSourceUpdateRequired = false;
     event.data.quantity.oldValue = event.data.quantity.value;
     const updateAssemblyItem = event.data as AssemblyItemView;
-    this.assembliesFacade.updateAssemblyItemIn3D(
+    this.assembliesFacade.updateAssemblyItem(
       updateAssemblyItem.id,
-      updateAssemblyItem.measureType,
       updateAssemblyItem.quantity.value
     );
   };
