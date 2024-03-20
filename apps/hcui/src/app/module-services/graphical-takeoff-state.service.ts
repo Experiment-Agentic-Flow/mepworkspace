@@ -6,7 +6,6 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroupType, DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
-import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -75,7 +74,6 @@ export class GraphicalTakeoffStateService extends StateService {
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private notifyDetachedWindowService: NotifyDetachedWindowService,
     private assembliesFacade: AssembliesFacade,
-    private autoRenameFacade: AutoRenameFacade,
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
   ) {
     super();
@@ -117,7 +115,6 @@ export class GraphicalTakeoffStateService extends StateService {
     this.linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
-    this.isAutoRenameSnapshotPanelOpen$ = this.autoRenameFacade.isAutoRenameSnapshotPanelOpen$;
     this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$;
     this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
     this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureDevEditAssemblyAfterTO$;

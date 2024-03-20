@@ -130,10 +130,6 @@
   'manage-mode-position': addFittingMode || manageMode ? true : false,
   }"
     >
-      <sysque-add-fitting-btn
-        *ngIf="showAddFittingBtn"
-        (notify)="addFittingClickedNotification()"
-      ></sysque-add-fitting-btn>
       <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
     </div>
   </div>

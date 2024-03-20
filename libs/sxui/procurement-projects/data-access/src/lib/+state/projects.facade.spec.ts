@@ -15,7 +15,9 @@ import {
   UpdateBomLineRequest,
   WorkBreakDown,
   Paginated,
-  BatchResponse
+  BatchResponse,
+  RefreshItemPriceView,
+  RefreshItemPricesRequest,
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -766,5 +768,36 @@ describe('ProjectsFacade', () => {
     subject.assignProject('bomId', 'projectId');
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.assignProject('bomId', 'projectId'));
+  });
+
+  describe('refreshPrices', () => {
+    it('refreshPrices should dispatch a refreshPrices action', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const mockRefreshItemPriceView: RefreshItemPriceView = {
+        componentId: 'mockComponentId',
+        source: 'mockSource',
+        identifier: 'mockIdentifier',
+        itemDescription: 'mockItemDescription',
+        size: 'mockSize',
+        quantity: 1,
+        uom: 1,
+        distributorId: 'mockDistributorId',
+        distributorName: 'mockDistributorName',
+      };
+
+      const mockRefreshItemPricesRequest: RefreshItemPricesRequest = {
+        aggregateId: 'mockAggregateId',
+        applicationId: 'SupplierXchange',
+        items: [mockRefreshItemPriceView],
+      };
+
+      subject.refreshPrices(mockRefreshItemPricesRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.refreshPrices({ refreshItemsRequest: mockRefreshItemPricesRequest })
+      );
+    });
   });
 });
