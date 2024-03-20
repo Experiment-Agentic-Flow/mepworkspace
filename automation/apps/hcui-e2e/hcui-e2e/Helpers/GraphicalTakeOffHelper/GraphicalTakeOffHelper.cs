@@ -3,21 +3,24 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using System.Threading;
 
 namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 {
   public class GraphicalTakeOffHelper
   {
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasContextMenuPage _canvasContextMenuPage;
     private GraphicalTakeOffPage _graphicalTakeOffPage;
     private WaitHelper _waitHelper;
     private Spinners _spinners;
 
-    public GraphicalTakeOffHelper(CanvasAnnotationHelper canvasAnnotationHelper, CanvasContextMenuPage canvasContextMenuPage,
+    public GraphicalTakeOffHelper(CanvasAnnotationHelper canvasAnnotationHelper, CanvasContextMenuHelper canvasContextMenuHelper, CanvasContextMenuPage canvasContextMenuPage,
       GraphicalTakeOffPage graphicalTakeOffPage, WaitHelper waitHelper, Spinners spinners)
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasContextMenuPage = canvasContextMenuPage;
       _graphicalTakeOffPage = graphicalTakeOffPage;
       _waitHelper = waitHelper;
@@ -31,6 +34,23 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void DeleteAnnotationWithShiftDelete(int[] xyCoords)
+    {
+      _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(xyCoords);
+      Thread.Sleep(2000);
+      _graphicalTakeOffPage.ClickDeleteAnnotation();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    public void DeleteAnnotationFromContextMenu(int xCoord, int yCoord, string menuOption)
+    {
+      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xCoord, yCoord);
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xCoord, yCoord, menuOption);
+      Thread.Sleep(2000);
+      _graphicalTakeOffPage.ClickDeleteAnnotation();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     public void RightClickMenuOptionsInTheCanvas(int xCoord, int yCoord, string menuOption)
