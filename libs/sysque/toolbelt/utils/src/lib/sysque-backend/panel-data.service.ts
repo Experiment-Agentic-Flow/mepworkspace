@@ -20,10 +20,9 @@ export class PanelDataService {
 
   constructor(private messageHandler: DotNetRequestMessageService) { }
 
-  onShowWindow(): Observable<boolean> {
+  onShowWindow(): void{
     this.messageHandler.sendRequest(GlobalConstants.ShowWindow);
-    return of(true);
-  }
+   }
 
   ApplyPanelData(item: SelectedPanelDataItem): Observable<PanelCircuitDataReturnCodes> {
     const result = this.messageHandler.sendRequest('ApplyPanelData', [item]);
