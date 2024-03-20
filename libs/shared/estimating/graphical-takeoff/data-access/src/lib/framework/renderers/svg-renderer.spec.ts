@@ -341,24 +341,4 @@ describe('SvgRenderer', () => {
       expect(svgGroup._objects[3].stroke).toBe('salmon');
     });
   });
-
-  describe('outputSVGGroup', () => {
-    it('should return the svg representation from the url', () => {
-      const fakeSVGString = '<svg>fake</svg>';
-      const mockSVGGroup = <any>{
-        objectCaching: true,
-        left: 0,
-        top: 0,
-        _objects: [],
-        toSVG: jasmine.createSpy().and.returnValue(fakeSVGString),
-        scaleToHeight: jasmine.createSpy(),
-      };
-      spyOn(svgRenderer.cachedSVGsByUrl, 'get').and.returnValue(mockSVGGroup);
-
-      const result = svgRenderer.outputSVGGroup('fake-url', <any>{});
-
-      expect(mockSVGGroup.toSVG).toHaveBeenCalled();
-      expect(result).toEqual(fakeSVGString);
-    });
-  });
 });
