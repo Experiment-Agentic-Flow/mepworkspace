@@ -250,16 +250,10 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   
   describe('broadcastRefreshAuditTrailGrid$', () => {
     it('should publish broadcastRefreshAuditTrailGrid action when cloneAndUnlinkAnnotationsSuccess action has been dispatched', () => {
-      const annotation = {
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        annotations: [],
-      } as AnnotationGroup;
-
       const action = AnnotationActions.cloneAndUnlinkAnnotationsSuccess();
       actions$ = hot('-a', { a: action });
 
-      effects.broadcastSetCurrentAnnotationGroup$.subscribe();
+      effects.broadcastRefreshAuditTrailGrid$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
