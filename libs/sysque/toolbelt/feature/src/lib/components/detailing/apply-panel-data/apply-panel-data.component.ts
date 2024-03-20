@@ -56,7 +56,7 @@ export class ApplyPanelDataComponent implements OnInit {
   alertType: string;
   showDismissBtn: boolean = true;
   isDropDownOpened: boolean = false;
-  @ViewChild('selectBoxRef', { static: false }) selectBox: DxSelectBoxComponent;
+  @ViewChild('panelSelectBoxRef', { static: false }) selectBox: DxSelectBoxComponent;
   constructor(
     @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
@@ -217,8 +217,11 @@ export class ApplyPanelDataComponent implements OnInit {
       this.selectBox.instance.close();
     }
   }
+  onProjectOpened(){
+    this.resetDropDown();
+  }
 
-  onOpened() {
+  onPanelOpened() {
     this.isDropDownOpened = true;
   }
 

@@ -14,18 +14,19 @@
       [value]="projectList[projectIndex] ?? ''"
       (onValueChanged)="onProjectValueChanged($event)"
       placeholder="Project Name"
+      (onOpened)="onProjectOpened()"
     >
       <div *dxTemplate="let data of 'dropDownButton'">
         <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
       </div>
     </dx-select-box>
-    <dx-select-box #selectBoxRef id="mySelectBox"
+    <dx-select-box #panelSelectBoxRef 
       class="chevrondownmed1"
       [dataSource]="panelList"
       [value]="panelList[panelIndex] ?? ''"
       (onValueChanged)="onPanelValueChanged($event)"
       placeholder="Panel Name"
-      (onOpened)="onOpened()"
+      (onOpened)="onPanelOpened()"
     >
       <div *dxTemplate="let data of 'dropDownButton'">
         <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
