@@ -108,6 +108,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
       _auditTrailPage.ClickOnLineItem(0);
 
+      _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
+
       _linkAndUnlinkAnnotationPage.IsLinkItemFromAnnotationIconEnabled();
 
       _linkAndUnlinkAnnotationPage.ClickLinkAnnotation();

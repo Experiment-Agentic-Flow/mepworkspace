@@ -52,7 +52,8 @@ describe('RecommendedItemsSearchService', () => {
       const stateService = TestBed.inject(StateService);
       stateService.annotationGroups$ = of(mockAnnotationList);
 
-      const subject: any = TestBed.inject(RecommendedItemsSearchService);
+
+      const subject = TestBed.inject(RecommendedItemsSearchService);
       let emits = [];
 
       subject.getAnnotationSourceNames().subscribe((results) => (emits = results));
@@ -80,13 +81,13 @@ describe('RecommendedItemsSearchService', () => {
   describe('getRecommendedTakeoffItems', () => {
     it('should return a list of recommended estimate line items', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const subject: any = TestBed.inject(RecommendedItemsSearchService);
+      const subject = TestBed.inject(RecommendedItemsSearchService);
       let emittedResult = null;
 
-      subject.getRecommendedTakeoffItems('Test source', "ag123456").subscribe((result) => (emittedResult = result));
+      subject.getRecommendedTakeoffItems('123', 'Test source', "ag123456").subscribe((result) => (emittedResult = result));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = `${estimateLineItemURI}/v2/estimatelineitem/records/items-by-annotationsourcename/Test source`;
+      const expectedUrl = `${estimateLineItemURI}/v2/estimatelineitem/records/items-by-annotationsourcename?sourceName=Test source&estimateId=123`;
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');

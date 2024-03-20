@@ -147,6 +147,10 @@ export class CategoryScopeComponent {
         this.copiedItemListChanged.emit(item);
         break;
       }
+      case GlobalConstants.Edit: {
+        this.categoryFacade.createAddFamilyInformationBasedOnItemType();
+        break;
+      }
       case  GlobalConstants.Delete: {
         this.deleteItemlogic(item.name);
         break;
@@ -498,5 +502,9 @@ export class CategoryScopeComponent {
         this.fittingsList[index].tooltipVisible = false;
       }
     }
+  }
+
+  addFittingClickedNotification() {
+    this.categoryFacade.updateLocalStorage(GlobalConstants.ADD_FITTING_MODE_CLICKED, true);    
   }
 }
