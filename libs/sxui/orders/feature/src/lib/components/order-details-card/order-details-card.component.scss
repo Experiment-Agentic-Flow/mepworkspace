@@ -6,6 +6,11 @@
 
   .order-details {
     padding: 16px 16px 0;
+
+    #dropDownOrderStatusWrapper {
+      width: 200px;
+    }
+
     .pair-wrapper {
       border-bottom: 1px solid $col_neutral_gray_1;
     }

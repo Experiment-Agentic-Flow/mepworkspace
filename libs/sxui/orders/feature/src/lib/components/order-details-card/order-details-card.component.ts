@@ -1,5 +1,5 @@
-import { Component, Input, OnInit } from "@angular/core";
-import { OrderResponse, PhaseTypeEnum } from "@hcworkspace/sxui/orders/model";
+import { Component, EventEmitter, OnInit, Output } from "@angular/core";
+import { OrderResponse, OrderStatusEnum, PhaseTypeEnum } from "@hcworkspace/sxui/orders/model";
 import { filter, take, takeUntil } from "rxjs/operators";
 import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
 import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
@@ -8,6 +8,9 @@ import { StateService } from "@hcworkspace/sxui/orders/feature";
 import { Subject } from "rxjs";
 import { DatePipe } from "@angular/common";
 import { TranslocoService } from "@ngneat/transloco";
+import { OrderStatusService } from "../../services/order-status.service";
+import { FormBuilder, FormGroup } from "@angular/forms";
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-sxui-order-details-card',
@@ -17,20 +20,44 @@ import { TranslocoService } from "@ngneat/transloco";
 })
 export class OrderDetailsCardComponent implements OnInit {
 
-  @Input() order: OrderResponse;
+  order: OrderResponse = <OrderResponse>{};
+  @Output() detailsChanged = new EventEmitter();
   relationships: RelationshipResponse[] = [];
   erpJobCode: string;
   vendorCode: string;
   deliveryDetailsVisible = true;
   private unsubscribe$ = new Subject<void>();
+  isStatusDisabled: boolean = false; // todo
+  orderStatuses: { key: OrderStatusEnum; translation: any }[];
+  orderForm: FormGroup;
+
+  get statusControl() {
+    return this.orderForm?.get('status');
+  }
 
   constructor(private ordersFacade: OrdersFacade,
               private stateService: StateService,
               private datePipe: DatePipe,
-              private translocoService: TranslocoService) {
+              private translocoService: TranslocoService,
+              private orderStatusService: OrderStatusService,
+              private formBuilder: FormBuilder) {
   }
 
   ngOnInit() {
+    this.setupOrderForm();
+
+    this.ordersFacade.order$
+      .pipe(
+        filter(order => !!order),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(order => {
+        this.order = cloneDeep(order);
+        this.checkOrderRequiredByDate(this.order);
+        this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
+        this.statusControl?.patchValue(this.order.status.value, {emitEvent: false});
+      });
+
     this.ordersFacade.isLoadOrderSuccess$.pipe(take(1)).subscribe((response) => {
       this.getErpJobCode(response.orderResponse);
       this.loadRelationships().then((relationships) => {
@@ -47,14 +74,26 @@ export class OrderDetailsCardComponent implements OnInit {
     });
   }
 
-  ngOnChanges(): void {
-    if (this.order) {
-      this.checkOrderRequiredByDate(this.order);
-    }
-  }
-
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+  private setupOrderForm() {
+    this.orderForm = this.formBuilder.group({
+      status: null,
+    });
+
+    this.orderForm.valueChanges
+      .pipe(
+        filter(() => !this.orderForm.pristine),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        if (!this.order.isDigital) {
+          this.order.status.value = this.statusControl.value;
+        }
+        this.detailsChanged.emit(this.order);
+      });
   }
 
   private getErpJobCode(order: OrderResponse) {
