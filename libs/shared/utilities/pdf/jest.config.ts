@@ -1,3 +1,3 @@
 import jestConfigBuilder from '../../../../jest.config-builder';
 
-jestConfigBuilder('shared/utilities/pdf');
+export default jestConfigBuilder('shared/utilities/pdf');

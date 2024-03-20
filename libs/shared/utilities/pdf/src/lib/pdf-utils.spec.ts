@@ -12,13 +12,13 @@ describe('PdfUtils', () => {
 
   beforeEach(() => {
     pdfDocumentProxy = {
-      getPage: jasmine.createSpy('getPage').and.callFake(function () {
+      getPage: jest.fn().mockName('getPage').mockImplementation(function () {
         return Promise.resolve(pdfPageProxy);
       }) as any,
     } as PDFDocumentProxy;
 
     pdfPageProxy = {
-      getViewport: jasmine.createSpy('getViewport').and.callFake(function ({ scale, offsetX, offsetY }) {
+      getViewport: jest.fn().mockName('getViewport').mockImplementation(function ({ scale, offsetX, offsetY }) {
         if (offsetX || offsetY) {
           return { height: 100 * scale + offsetX, width: 200 * scale + offsetY };
         }
@@ -27,7 +27,7 @@ describe('PdfUtils', () => {
     } as PDFPageProxy;
 
     pdfLoader = MockService(PdfLoader);
-    spyOn(pdfLoader, 'loadPdfDoc').and.callFake(async function <T>(
+    jest.spyOn(pdfLoader, 'loadPdfDoc').mockImplementation(async function <T>(
       pdfFilePath: string,
       callback: (page: PDFDocumentProxy) => T | Promise<T>
     ) {
