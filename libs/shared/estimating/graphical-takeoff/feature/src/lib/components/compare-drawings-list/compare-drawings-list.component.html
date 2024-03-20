@@ -1,7 +1,9 @@
 <div *transloco="let t; read: 'sharedAnnotations.drawingCompare'" id="compareDrawingsList">
   <p>{{ t('drawingCompareSelectionHint') }}</p>
 
-  <div id="drawingCompareGridContainer">
+  <div id="drawingCompareGridContainer" class="fx-flex-fill">
+    <div class="estimate-grid-container mep-grid mep-grid-list">
     <mep-grid id="drawingCompareList" [gridOptions]="gridOptions"></mep-grid>
+  </div>
   </div>
 </div>

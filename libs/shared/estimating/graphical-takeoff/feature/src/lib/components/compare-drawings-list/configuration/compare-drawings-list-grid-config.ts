@@ -26,6 +26,7 @@ export class CompareDrawingsListGridConfig {
     this.options.searchPanel = { 
       visible: true, 
       width: 240, 
+    
     }
   }
 
