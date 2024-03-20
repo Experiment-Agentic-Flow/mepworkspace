@@ -1,5 +1,6 @@
-import { ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
+import { ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 export default class Config {
   /**
@@ -16,7 +17,8 @@ export default class Config {
   static SCALEMULTIPLIER = 1;
   static PANSTEP = 25;
 
-  static readonly PNG_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
+  // TODO: remove PNG_IMAGE_DPI and use PNG_CONVERSION_DPI directly
+  static readonly PNG_IMAGE_DPI = PNG_CONVERSION_DPI; // assuming PNG image used for pattern search uses this DPI
   static readonly SVG_IMAGE_DPI = 96;
 
   static MAX_ZOOM_LEVEL = 5;

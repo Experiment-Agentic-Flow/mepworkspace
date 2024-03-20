@@ -1,3 +1,4 @@
+import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
 import { SecondarySearchArea } from './secondary-search-area.model';
 
 export interface PatternSearchArea {
@@ -21,3 +22,5 @@ export interface PatternSearchArea {
   secondarySearchArea?: SecondarySearchArea;
   source?: any;
 }
+
+export const PATTERN_IMAGE_DPI = PNG_CONVERSION_DPI;

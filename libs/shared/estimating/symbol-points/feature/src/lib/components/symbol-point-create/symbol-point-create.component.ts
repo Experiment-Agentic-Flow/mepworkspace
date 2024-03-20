@@ -1,6 +1,6 @@
 import { Component, effect } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
-import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { PATTERN_IMAGE_DPI, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { ImageService, ImageToSvgConverter } from '@hcworkspace/shared/utilities/image';
@@ -47,7 +47,7 @@ export class SymbolPointCreateComponent {
   private async getImageDataFromPdf(pdfUrl: string, area: PatternSearchArea): Promise<ImageData> {
     const size = Math.max(area.patternWidth, area.patternHeight);
     const scale = 300 / size; // target scale to look good at 300x300
-    const canvas = await this.pdfRenderer.renderPdfToCanvas(pdfUrl, 150 /* TODO: Config.PNG_IMAGE_DPI? */, {
+    const canvas = await this.pdfRenderer.renderPdfToCanvas(pdfUrl, PATTERN_IMAGE_DPI, {
       scale,
       left: (area.patternX - area.patternWidth / 2) * scale,
       top: (area.patternY + area.patternHeight / 2) * scale,
