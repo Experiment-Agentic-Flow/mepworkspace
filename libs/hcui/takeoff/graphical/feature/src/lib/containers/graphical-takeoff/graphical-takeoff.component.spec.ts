@@ -53,9 +53,8 @@ import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { HcuiTakeoffEstimateDataAccessModule, TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { ElementRef } from '@angular/core';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 
 describe('GraphicalTakeoffComponent', () => {
@@ -75,7 +74,6 @@ describe('GraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let toolsProvider: ToolsProvider;
   let takeoffPanelFacade: TakeoffPanelFacade;
-  let mockElementRef: any;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -102,8 +100,6 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
       isInLinkingMode$: EMPTY,
     });
-
-    mockElementRef = new ElementRef(null);
         
     stateService = MockService(StateService, {
       selectedEstimate$: of(<any>{ industry: undefined }),
@@ -274,7 +270,6 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: TakeoffAutomaticFittingService, useValue: takeoffAutomaticFittingService },
-        { provide: ElementRef, useValue: mockElementRef },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
