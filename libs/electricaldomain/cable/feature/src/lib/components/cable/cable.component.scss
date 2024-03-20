@@ -11,3 +11,71 @@
     line-height: 18px; /* 150% */
     letter-spacing: 0.018px;
 }
+
+// /*#region Override Fields*/
+// .cable-override-container {
+//     display: flex;
+//     padding: 0px 16px 16px 16px;
+//     flex-direction: column;
+//     align-items: flex-start;
+//     gap: 16px;
+//     align-self: stretch;
+// }
+
+// .cable-override-sub-container {
+//     display: flex;
+//     align-items: flex-start;
+//     gap: 16px;
+//     align-self: stretch;
+// }
+
+// .cable-override-label-inputtext-container {
+//     display: flex;
+//     width: 240px;
+//     flex-direction: column;
+//     align-items: flex-start;
+// }
+
+// .cable-override-label-container {
+//     display: flex;
+//     padding: 7px 0px;
+//     align-items: center;
+//     gap: 8px;
+//     align-self: stretch;
+// }
+
+// .cable-override-label-text {
+//     color: var(--Neutral-Gray-8, #464B52);
+//     /* Standard/Small Body */
+//     font-family: Open Sans;
+//     font-size: 12px;
+//     font-style: normal;
+//     font-weight: 400;
+//     line-height: 18px;
+//     /* 150% */
+//     letter-spacing: 0.018px;
+// }
+
+// .cable-override-input-text-container {
+//     height: 32px;
+//     align-self: stretch;
+//     border-radius: 2px;
+// }
+
+// .override-button-container {
+//     display: flex;
+//     width: 48px;
+//     justify-content: flex-end;
+//     align-items: center;
+// }
+
+// .modus-text-input .label-container {
+//     display: flex;
+// }
+
+// .modus-text-input {
+//     padding: 0px;
+// }
+
+/*#endregion*/
+
