@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { PDFPageProxy, RenderTask } from 'pdfjs-dist';
-import { RenderParameters } from 'pdfjs-dist/types/src/display/api';
 import Config from '../config/config';
-import { PdfLoader } from './pdf-loader';
+import { PdfLoader, PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
 
 export interface RenderViewport {
   scale: number;
@@ -20,11 +19,11 @@ export interface RenderViewport {
 @Injectable({
   providedIn: 'root',
 })
-export class PdfRenderer {
+export class FabricPdfRenderer {
   private readonly MAX_ZOOM_DIMENSION = { height: 10800, width: 15266 };
   private _renderTask: RenderTask;
 
-  constructor(private pdfLoader: PdfLoader) {}
+  constructor(private pdfLoader: PdfLoader, private pdfRenderer: PdfRenderer) {}
 
   async renderPdfV2(
     pdfFilePath: string,
@@ -34,7 +33,7 @@ export class PdfRenderer {
   ): Promise<fabric.Image> {
     this._renderTask?.cancel();
 
-    const canvas = await this.renderPdfToCanvasV2(pdfFilePath, dpi, targetViewport, pageNumber);
+    const canvas = await this.pdfRenderer.renderPdfToCanvas(pdfFilePath, dpi, targetViewport, pageNumber);
 
     const image = new fabric.Image(canvas);
 
@@ -42,77 +41,6 @@ export class PdfRenderer {
     image.scale(fabricImageScale);
 
     return image;
-  }
-
-  renderPdfToCanvasV2(
-    pdfFilePath: string,
-    dpi: number,
-    targetViewport: RenderViewport,
-    pageNumber = PdfLoader.FIRST_PAGE_NUMBER
-  ): Promise<HTMLCanvasElement> {
-    this._renderTask?.cancel();
-
-    return this.pdfLoader.loadPdfPage(pdfFilePath, pageNumber, async (page) => {
-      const DPI_SCALE = dpi / PdfLoader.DEFAULT_PDF_DPI;
-      const scale = targetViewport.scale * DPI_SCALE;
-
-      const { width, height } = page.getViewport({ scale });
-
-      const offset = this.viewportToPageOffset(targetViewport, { width, height });
-      const viewport = page.getViewport({ scale, offsetX: offset.x, offsetY: offset.y });
-
-      const canvas = document.createElement('canvas');
-      canvas.width = targetViewport.width;
-      canvas.height = targetViewport.height;
-
-      const canvasContext = canvas.getContext('2d');
-      canvasContext.imageSmoothingEnabled = true;
-
-      const renderContext: RenderParameters = {
-        canvasContext,
-        viewport,
-      };
-      this._renderTask = page.render(renderContext);
-      await this._renderTask.promise;
-
-      return canvas;
-    });
-  }
-
-  /**
-   * Transforms given viewport coords to page offset in PDF page rendering coords:
-   * * origin: top left
-   * * x orientation: right to left
-   * * y orientation: bottom to top
-   */
-  private viewportToPageOffset(
-    viewport: RenderViewport,
-    pageSize: { width: number; height: number }
-  ): { x: number; y: number } {
-    const xOrientationSign = viewport.xOrientation === 'right-to-left' ? 1 : -1;
-
-    switch (viewport.origin) {
-      case 'bottom-left': {
-        // left, no transformation needed
-        const x = viewport.left * xOrientationSign;
-
-        // bottom to top
-        const y = -pageSize.height + viewport.top;
-
-        return { x, y };
-      }
-
-      case 'center':
-      default: {
-        // center to left
-        const x = -pageSize.width / 2 + viewport.left * xOrientationSign;
-
-        // center to top
-        const y = -pageSize.height / 2 + viewport.top;
-
-        return { x, y };
-      }
-    }
   }
 
   renderPdfV1(pdfFilePath: string, dpi: number, pageNumber = PdfLoader.FIRST_PAGE_NUMBER): Promise<fabric.Image> {
