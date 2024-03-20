@@ -3,29 +3,28 @@
     <div class="order-details" id="orderDetails">
       <div class="fx-layout-row">
         <h2 id="orderDetailsTitle">Order details</h2>
-        <div id="dropDownOrderStatusWrapper">
-          <div  #statusTooltipTarget>
-            <ng-select
-              id="dropDownOrderStatus"
-              [ngClass]="getDropDownClassList()"
-              [items]="orderStatuses"
-              bindLabel="translation"
-              bindValue="key"
-              name="status"
-              formControlName="status"
-              [multiple]="false"
-              [clearable]="false"
-              [searchable]="false"
-              (change)="onStatusChanged()"
-            >
-              <ng-template ng-label-tmp let-item="item">
-                <span id="selectedStatus">{{ item.translation }}</span>
-              </ng-template>
-            </ng-select>
-            <dx-tooltip [target]="statusTooltipTarget" *ngIf="isStatusDisabled" showEvent="dxhoverstart" hideEvent="dxhoverend">
-              {{ t('statusDisabledTooltip')}}
-            </dx-tooltip>
-          </div>
+        <div id="dropDownOrderStatusWrapper" #statusTooltipTarget>
+          <ng-select
+            id="dropDownOrderStatus"
+            [ngClass]="isStatusDisabled ? 'order-status-select-disabled' : 'order-status-select'"
+            bindLabel="translation"
+            name="status"
+            formControlName="status"
+            [multiple]="false"
+            [clearable]="false"
+            [searchable]="false"
+          >
+            <ng-option *ngFor="let status of orderStatuses" [value]="status" [ngClass]="getOrderStatusSelectClass()">
+              <div [ngClass]="getOrderStatusSelectClass(status.key)">
+                <span class="option-value-container">
+                  {{ status.translation }}
+                </span>
+              </div>
+            </ng-option>
+          </ng-select>
+          <dx-tooltip [target]="statusTooltipTarget" *ngIf="isStatusDisabled" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            {{ t('statusDisabledTooltip')}}
+          </dx-tooltip>
         </div>
       </div>
       <div class="pair-wrapper fx-layout-row" id="orderDetailsPairWrapper">

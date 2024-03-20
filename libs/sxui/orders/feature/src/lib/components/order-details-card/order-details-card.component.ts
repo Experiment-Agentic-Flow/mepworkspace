@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnInit, Output } from "@angular/core";
 import { OrderResponse, OrderStatusEnum, PhaseTypeEnum } from "@hcworkspace/sxui/orders/model";
-import { filter, take, takeUntil } from "rxjs/operators";
+import { filter, takeUntil } from "rxjs/operators";
 import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
 import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
 import { ProcurementProjectResponse } from "@hcworkspace/sxui/procurement-projects/model";
@@ -30,7 +30,6 @@ export class OrderDetailsCardComponent implements OnInit {
   isStatusDisabled: boolean = false; // todo
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
-  orderStatusSelectColor: string;
 
   get statusControl() {
     return this.orderForm?.get('status');
@@ -81,8 +80,8 @@ export class OrderDetailsCardComponent implements OnInit {
         this.order = cloneDeep(order);
         this.checkOrderRequiredByDate(this.order);
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
-        this.statusControl?.patchValue(this.order.status.value, {emitEvent: false});
-        this.onStatusChanged();
+        const status = this.orderStatuses.find(s => s.key === this.order.status.value);
+        this.statusControl?.patchValue(status, {emitEvent: false});
         this.getErpJobCode(this.order);
         this.loadRelationships().then((relationships) => {
           this.relationships = relationships;
@@ -164,15 +163,7 @@ export class OrderDetailsCardComponent implements OnInit {
     }
   }
 
-  onStatusChanged() {
-    this.orderStatusSelectColor = this.statusControl.value.toLowerCase();
-  }
-
-  getDropDownClassList() {
-    return {
-      'order-status-select-disabled': this.isStatusDisabled,
-      'order-status-select': !this.isStatusDisabled,
-      [`order-status-select-${this.orderStatusSelectColor}`]: true,
-    }
+  getOrderStatusSelectClass(key?: string): string {
+    return `order-status-select-${key ? key.toLowerCase() : this.statusControl?.value?.key?.toLowerCase()}`;
   }
 }
