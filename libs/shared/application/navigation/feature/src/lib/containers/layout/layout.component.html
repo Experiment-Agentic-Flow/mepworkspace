@@ -14,7 +14,7 @@
 
   <div class="fx-flex-fill fx-layout-row fx-flex" id="centralContainer">
     <div *ngIf="isSidebarShown" [ngClass]="!isSidebarExpanded ? 'sidebar-collapsed' : 'sidebar-expanded'">
-      <mep-left-navigation [isSideBarUpWards]="this.isSideBarUpWards"></mep-left-navigation>
+      <mep-left-navigation [isSideBarUpWards]="isSideBarUpWards"></mep-left-navigation>
     </div>
     <div class="fx-flex" id="mainContent">
       <xng-breadcrumb separator=">" class="xng-breadcrumb" *ngIf="isActiveDevBreadcrumbs">
