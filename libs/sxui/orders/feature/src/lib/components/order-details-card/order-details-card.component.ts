@@ -45,33 +45,7 @@ export class OrderDetailsCardComponent implements OnInit {
 
   ngOnInit() {
     this.setupOrderForm();
-
-    this.ordersFacade.order$
-      .pipe(
-        filter(order => !!order),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(order => {
-        this.order = cloneDeep(order);
-        this.checkOrderRequiredByDate(this.order);
-        this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
-        this.statusControl?.patchValue(this.order.status.value, {emitEvent: false});
-      });
-
-    this.ordersFacade.isLoadOrderSuccess$.pipe(take(1)).subscribe((response) => {
-      this.getErpJobCode(response.orderResponse);
-      this.loadRelationships().then((relationships) => {
-        this.relationships = relationships;
-        if (response.orderResponse.phaseType === PhaseTypeEnum.Quote) {
-          this.relationships = this.relationships.filter((relationship) => relationship.status === RelationshipStatus.Approved);
-        }
-        if (response.orderResponse.phaseType === PhaseTypeEnum.Order && !response.orderResponse.erpSync.vendorCode) {
-          this.vendorCode = this.relationships.find((relationship) => relationship.distributor.id === response.orderResponse.supplierId)?.erpVendorCode;
-        } else {
-          this.vendorCode = response.orderResponse.erpSync.vendorCode;
-        }
-      });
-    });
+    this.handleOrderSubscription();
   }
 
   ngOnDestroy() {
@@ -93,6 +67,32 @@ export class OrderDetailsCardComponent implements OnInit {
           this.order.status.value = this.statusControl.value;
         }
         this.detailsChanged.emit(this.order);
+      });
+  }
+
+  private handleOrderSubscription() {
+    this.ordersFacade.order$
+      .pipe(
+        filter(order => !!order),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(order => {
+        this.order = cloneDeep(order);
+        this.checkOrderRequiredByDate(this.order);
+        this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
+        this.statusControl?.patchValue(this.order.status.value, {emitEvent: false});
+        this.getErpJobCode(this.order);
+        this.loadRelationships().then((relationships) => {
+          this.relationships = relationships;
+          if (this.order.phaseType === PhaseTypeEnum.Quote) {
+            this.relationships = this.relationships.filter((relationship) => relationship.status === RelationshipStatus.Approved);
+          }
+          if (this.order.phaseType === PhaseTypeEnum.Order && !this.order.erpSync.vendorCode) {
+            this.vendorCode = this.relationships.find((relationship) => relationship.distributor.id === this.order.supplierId)?.erpVendorCode;
+          } else {
+            this.vendorCode = this.order.erpSync.vendorCode;
+          }
+        });
       });
   }
 
