@@ -95,7 +95,7 @@ describe('AnnotationPropertiesComponent', () => {
       it(`should set showSourceName$ to ${isTakeoff} if user has the recommended products feature 
       flag and the annotation is of type takeoff is ${isTakeoff}`, (done) => {
         const stateService = TestBed.inject(StateService);
-        stateService.featureRecommendedProducts$ = of(true);
+        stateService.featureShowSourceName$ = of(true);
         (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(isTakeoff);
         annotationsFacade.selectedAnnotationGroup$ = of({
           id: 'gid',
@@ -115,7 +115,7 @@ describe('AnnotationPropertiesComponent', () => {
       it(`should set showSourceName$ to ${isFeatureFlagSet} if the annotation is of type takeoff and the recommended products feature 
         flag is ${isFeatureFlagSet}`, (done) => {
         const stateService = TestBed.inject(StateService);
-        stateService.featureRecommendedProducts$ = of(isFeatureFlagSet);
+        stateService.featureShowSourceName$ = of(isFeatureFlagSet);
         (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(true);
         annotationsFacade.selectedAnnotationGroup$ = of({
           id: 'gid',

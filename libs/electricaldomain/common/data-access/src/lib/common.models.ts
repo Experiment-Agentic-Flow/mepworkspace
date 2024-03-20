@@ -5,6 +5,19 @@ export enum SystemEarthing
   Tt,
 }
 
+export enum SpacingOptionsMode
+{
+    /// <summary>
+    /// Spacing is specified by selecting from a list of discreet values.
+    /// </summary>
+    Selection,
+
+    /// <summary>
+    /// Spacing is specified by entering a value within a range.
+    /// </summary>
+    Range
+}
+
 export interface BooleanOptions{
     available: boolean;
     notAvailableReason: string;
@@ -19,6 +32,14 @@ export interface NumberOptions{
     notAvailableReason: string;
     decimalPlaces: number;
     additionalInfo: string | null;
+}
+
+export interface SpacingOptions {
+    available: boolean;
+    notAvailableReason: string;
+    mode: SpacingOptionsMode;
+    selectionOptions: SelectionOptions<number>;
+    rangeOptions: NumberOptions;
 }
 
 export enum Phase {

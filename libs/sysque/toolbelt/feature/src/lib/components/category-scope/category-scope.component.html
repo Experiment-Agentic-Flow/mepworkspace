@@ -102,4 +102,9 @@
       </div>
     </div>
   </div>
+
+  <sysque-add-fitting-btn
+  *ngIf="!addFittingMode && !manageMode"
+  (notify)="addFittingClickedNotification()"
+></sysque-add-fitting-btn>
 </div>

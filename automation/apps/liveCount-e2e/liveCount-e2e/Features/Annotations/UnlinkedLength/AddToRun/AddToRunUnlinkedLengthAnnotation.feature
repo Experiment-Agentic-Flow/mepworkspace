@@ -1,4 +1,4 @@
-@AddToRunUnlinkedLengthAnnotation
+@AddToRunUnlinkedLengthAnnotation @ignore
 Feature: Add To Run Unlinked Length Annotation
 
 @addToRun

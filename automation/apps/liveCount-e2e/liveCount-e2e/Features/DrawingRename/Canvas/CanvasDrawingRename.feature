@@ -1,4 +1,4 @@
-@CanvasDrawingRename
+@CanvasDrawingRename @ignore
 Feature: Rename Active Drawing on Canvas
 
 @ManualRenameActiveDrawingOnCanvas

@@ -14,7 +14,6 @@ describe('LivecountModelsDataAccessModule', () => {
       LivecountModelsDataAccessModule.forRoot({
         psetsURI: 'https://pset-test.uri.comlibs/',
         connectURI: 'https://app.connect-uri.com',
-        model3DQuantityTakeoffURI: 'http://quantityTakeoff/service',
         modelsServiceURI: 'https://model-test-uri.com.com/models/',
       })
     ).toBeDefined();

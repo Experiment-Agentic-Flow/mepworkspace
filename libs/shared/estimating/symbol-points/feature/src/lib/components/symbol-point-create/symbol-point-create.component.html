@@ -29,14 +29,23 @@
       <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.symbolName.errors?.required">
         {{ t('nameRequired') }}
       </label>
-      <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.symbolName.errors?.duplicateName">
+      <label
+        class="theme-input-error-message"
+        *ngIf="this.submitted && this.formControls.symbolName.errors?.duplicateName"
+      >
         {{ t('duplicateName') }}
       </label>
     </div>
     <div id="symbolPreviewLabel">
       {{ t('previewLabel') }}
     </div>
-    <div id="createSymbolGraphicalElement" #createSymbolGraphicalElement>
+    <div id="createSymbolGraphicalElement">
+      <mep-point-style-viewer
+        *ngIf="svgSymbolContent"
+        [svgContent]="svgSymbolContent"
+        [width]="300"
+        [height]="300"
+      ></mep-point-style-viewer>
     </div>
 
     <div class="dialog-buttons">

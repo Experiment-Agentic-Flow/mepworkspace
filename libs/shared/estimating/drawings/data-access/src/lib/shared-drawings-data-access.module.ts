@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ModuleWithProviders, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { DrawingsEffects } from './+state/drawings.effects';
@@ -9,6 +9,8 @@ import {
   initialUnSyncedDrawingsState,
   unSyncedDrawingsReducer,
 } from './+state/unsynced-drawings.reducer';
+import { DrawingsApiService } from './api-services/drawings-api.service';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @NgModule({
   imports: [
@@ -19,5 +21,6 @@ import {
     }),
     EffectsModule.forFeature([DrawingsEffects]),
   ],
+  providers: [{ provide: DrawingsApi, useExisting: DrawingsApiService }]
 })
 export class SharedDrawingsDataAccessModule {}

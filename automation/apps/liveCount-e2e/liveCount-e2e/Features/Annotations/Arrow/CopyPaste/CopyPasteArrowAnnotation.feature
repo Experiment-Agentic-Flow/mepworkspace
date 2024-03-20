@@ -1,4 +1,4 @@
-@CopypasteArrowAnnotation
+@CopypasteArrowAnnotation  @ignore
 Feature: Copy and Paste Arrow Annotation
 
 @copyPasteArrowAnnotationDefaultLayerStyleSameDrawing

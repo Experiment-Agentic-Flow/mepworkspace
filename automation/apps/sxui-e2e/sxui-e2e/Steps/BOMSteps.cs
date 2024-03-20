@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
+using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using MEP.automation.pricing.Helper;
+using MEP.automation.pricing.Helpers;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using Newtonsoft.Json;
@@ -17,7 +18,7 @@ using Xunit;
 namespace sxui_e2e.Steps
 {
   [Binding]
-  public class BOMSteps
+  public class BOMSteps : BaseSteps
   {
     public static List<BomLine> _bomLines;
     private static List<BOMCreation> _bomCreationDataAll;
@@ -56,14 +57,12 @@ namespace sxui_e2e.Steps
     private SearchFields _searchFields;
     private SearchHelper _searchHelper;
     private SetUpTearDownHelper _setUpTearDownHelper;
-    private Spinners _spinner;
-    private Toast _toast;
     private WaitHelper _waitHelper;
 
     public BOMSteps(BomHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
             ProjectDetailsPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
-            Spinners spinners, SetUpTearDownHelper setUpTearDownHelper, SearchHelper searchHelper,
-            ProjectsPage projectsPage, BomLine bomLine, Toast toast, WaitHelper waithelper)
+            SetUpTearDownHelper setUpTearDownHelper, SearchHelper searchHelper, ProjectsPage projectsPage, BomLine bomLine,
+            WaitHelper waithelper, WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _bomHelper = bOMHelper;
       _projectHelper = projectHelper;
@@ -97,13 +96,11 @@ namespace sxui_e2e.Steps
       _bomResultsDeleteBomItem = _bomResultsDataAll[7];
       _scenarioContext = scenarioContext;
       _projectDetailPage = projectDetailPage;
-      _spinner = spinners;
       _setUpTearDownHelper = setUpTearDownHelper;
       _searchHelper = searchHelper;
       _projectsPage = projectsPage;
       _bomLine = bomLine;
       _bomLines = new List<BomLine>();
-      _toast = toast;
       _waitHelper = waithelper;
     }
 
@@ -232,15 +229,15 @@ namespace sxui_e2e.Steps
       Assert.Equal(_bomResultsDeleteBomItem.ExpectedNumberOfItems, _bomDetailPage.ReturnItemCount());
       _bomHelper.DeleteBomByDeleteAllBomItems();
       _projectsPage.ClickProjectsLink();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      Spinners.WaitForBigBlueSpinnerToBeInvisible();
       _projectHelper.DeleteAllProjects();
     }
 
     [When(@"BOM pricing is initiated")]
     public void WhenBOMPricingIsInitiated()
     {
-      _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
-      _bomHelper.CreateBOMAndInitiatePricing();
+      _setUpTearDownHelper.SetupProjectAndBOM(_bomFieldsAccubidClassic, _projectFields);
+      _bomHelper.InitiatePricing();
       _pricingHelper.PickSuppliers();
     }
 
@@ -278,7 +275,7 @@ namespace sxui_e2e.Steps
       _bomDetailPage.EnterDescription(_bomFieldsAccubidClassic.Description);
       _bomDetailPage.EnterAssignToProject(_scenarioContext.ScenarioInfo.Title);
       _bomDetailPage.ClickCreateBOMButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      Spinners.WaitForBigBlueSpinnerToBeInvisible();
       WaitForToast();
       _bomHelper.SelectAllItemsInBOM();
     }
@@ -288,7 +285,7 @@ namespace sxui_e2e.Steps
     {
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bomHelper.ClickMyBOMsLink();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      Spinners.WaitForBigBlueSpinnerToBeInvisible();
       _bomHelper.CreateBOM(_bomFieldsAccubidClassic, true);
       _bomDetailPage.WaitUntilCheckBoxClickable();
       _bomDetailPage.ClickCheckbox();
@@ -384,13 +381,13 @@ namespace sxui_e2e.Steps
 
       _bomDetailPage.ClickKebabMenu();
       _bomDetailPage.ClickCopyItemsToAnotherBomButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      Spinners.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     private void WaitForToast()
     {
-      _toast.WaitForToastSuccessToBeVisible();
-      _toast.WaitForToastSuccessToBeInvisible();
+      Toast.WaitForToastSuccessToBeVisible();
+      Toast.WaitForToastSuccessToBeInvisible();
     }
   }
 }
