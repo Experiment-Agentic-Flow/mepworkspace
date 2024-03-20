@@ -631,22 +631,6 @@ describe('ContentProviderFactory ', () => {
 
       expect(providers).toEqual([discoveryNAMechanicalProvider, mockItemLibraryContentProvider]);
     });
-
-    it('should return New Item Library provider when the license is non-eu, the estimate industry is Mechanical, the NA Mech Discovery flag is disabled and Item Library New enabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.featureItemLibraryNew$ = of(true);
-
-      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
-      buildingDataContentProvider.providerKey = Catalog.BuildingData;
-      mockItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProviderNew);
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      let providers;
-      subject.contentProviders$.subscribe((configs) => (providers = configs));
-
-      expect(providers).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
-    });
   });
 
   describe('libraryContentProviders$', () => {
@@ -712,6 +696,22 @@ describe('ContentProviderFactory ', () => {
       subject.libraryContentProviders$.subscribe((configs) => (providers = configs));
 
       expect(providers).toEqual([discoveryNAMechanicalProvider, mockItemLibraryContentProvider]);
+    });
+
+    it('should return Building Data provider provider and New Item Library provider when the license is non-eu, the estimate industry is Mechanical, the NA Mech Discovery flag is disabled and Item Library New enabled', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.featureItemLibraryNew$ = of(true);
+
+      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
+      buildingDataContentProvider.providerKey = Catalog.BuildingData;
+      mockItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProviderNew);
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.libraryContentProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
     });
   });
 

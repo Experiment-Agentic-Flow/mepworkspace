@@ -22,7 +22,7 @@ describe('ProjectFacade', () => {
   let store: Store<TestSchema>;
   const createProjectEntity = (id: string, name = '', prjid = ''): Project => ({
     id: prjid,
-    name: name || `name-${id}`,
+    Name: name || `name-${id}`,
     Components: {},
   });
 

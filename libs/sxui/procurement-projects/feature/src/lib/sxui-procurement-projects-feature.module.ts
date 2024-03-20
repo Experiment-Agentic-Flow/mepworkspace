@@ -69,6 +69,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { AllBomsGridComponent } from './components/all-boms-grid/all-boms-grid.component';
 import { CopyItemsDialogComponent } from './components/copy-items-dialog/copy-items-dialog.component';
 import { AddNewBomComponent } from './components/add-new-bom/add-new-bom.component';
+import { CombineBomsDialogComponent } from './components/combine-boms-dialog/combine-boms-dialog';
 
 export const projectRoutes: Route[] = [
   {
@@ -171,6 +172,7 @@ export const projectRoutes: Route[] = [
     CreateBomComponent,
     EditBomLineDialogComponent,
     CopyItemsDialogComponent,
+    CombineBomsDialogComponent,
     ItemDescriptionCellTemplateComponent,
     BomCellTemplateComponent,
     ProjectNameCellTemplateComponent
