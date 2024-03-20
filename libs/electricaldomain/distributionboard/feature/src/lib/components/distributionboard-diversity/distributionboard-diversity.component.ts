@@ -148,4 +148,12 @@ export class DistributionboardDiversityComponent {
       diversityOptions.boardDiversities![Phase[2]].manualDiversity?.available! &&
       diversityOptions.boardDiversities![Phase[3]].manualDiversity?.available!;
   }
+
+  isManualDiversity(diversity: Diversity): boolean{
+    if(diversity.diversityMode == DiversityMode.Manual){
+      return true;
+    }else{
+      return false;
+    }
+  }
 }
