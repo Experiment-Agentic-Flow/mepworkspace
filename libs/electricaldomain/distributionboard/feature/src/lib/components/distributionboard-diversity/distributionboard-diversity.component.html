@@ -1,6 +1,7 @@
 <div class="common-content-area" *ngIf="{setting: diversity | async, opts: diversityOptions | async} as dbdiversity">
-    <div class="diversitymode-section" *ngIf="dbdiversity.setting !== undefined && dbdiversity.opts !== undefined && 
-    dbdiversity.setting.diversityMode !== null && dbdiversity.opts.diversityMode.available === true">
+    <div class="diversitymode-section"
+        *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.opts !== undefined && dbdiversity.opts !== null &&
+    dbdiversity.setting.diversityMode !== undefined && dbdiversity.setting.diversityMode !== null && dbdiversity.opts.diversityMode.available === true">
         <label class="common-content-area-section-header-text">Load Diversity Method</label>
         <mat-chip-list class="common-chips-section">
             <mat-chip id="diversityMode_{{opt.value!}}" class="common-chip"
@@ -12,8 +13,8 @@
         </mat-chip-list>
     </div>
 
-    <div class="diversityheader-section"
-        *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting.diversityMode !== null && dbdiversity.setting.diversityMode === 0">
+    <div class="diversityheader-section" *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.setting.diversityMode !== undefined
+        && dbdiversity.setting.diversityMode !== null && isManualDiversity(dbdiversity.setting!)">
         <div *ngIf="showL1(dbdiversity.setting!, dbdiversity.opts!)">
             <label class="common-content-area-section-header-text">L1</label>
         </div>
@@ -25,8 +26,8 @@
         </div>
     </div>
 
-    <div
-        *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting.diversityMode !== null && dbdiversity.setting.diversityMode === 0">
+    <div *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.setting.diversityMode !== undefined
+        && dbdiversity.setting.diversityMode !== null && isManualDiversity(dbdiversity.setting!)">
         <div class="common-nav-list-item" style="padding: 16px 0px 15px 0px;">
             <div class="modus-text-input" style="width: 100px; line-height: 30px;">
                 <label class="label-text-normal">Manual Diversity</label>
