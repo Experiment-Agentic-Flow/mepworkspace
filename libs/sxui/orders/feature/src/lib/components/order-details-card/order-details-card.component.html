@@ -1,7 +1,31 @@
 <ng-container *ngIf="order">
-  <div class="order-details-card" id="orderDetailsCard" *transloco="let t; read: 'orders'">
+  <div class="order-details-card" id="orderDetailsCard" *transloco="let t; read: 'orders'" [formGroup]="orderForm">
     <div class="order-details" id="orderDetails">
-      <h2 id="orderDetailsTitle">Order details</h2>
+      <div class="fx-layout-row">
+        <h2 id="orderDetailsTitle">Order details</h2>
+        <div id="dropDownOrderStatusWrapper">
+          <div  #statusTooltipTarget>
+            <ng-select
+              id="dropDownOrderStatus"
+              [ngClass]="isStatusDisabled ? 'order-status-select-disabled' : 'order-status-select'"
+              [items]="orderStatuses"
+              bindLabel="translation"
+              bindValue="key"
+              name="status"
+              formControlName="status"
+              [multiple]="false"
+              [clearable]="false"
+              [searchable]="false">
+              <ng-template ng-label-tmp let-item="item">
+                <span id="selectedStatus">{{ item.translation }}</span>
+              </ng-template>
+            </ng-select>
+            <dx-tooltip [target]="statusTooltipTarget" *ngIf="isStatusDisabled" showEvent="dxhoverstart" hideEvent="dxhoverend">
+              {{ t('statusDisabledTooltip')}}
+            </dx-tooltip>
+          </div>
+        </div>
+      </div>
       <div class="pair-wrapper fx-layout-row" id="orderDetailsPairWrapper">
         <div class="pair fx-flex-15" id="purchaseOrder">
           <div class="pair-label">{{ t('id') }}</div>
