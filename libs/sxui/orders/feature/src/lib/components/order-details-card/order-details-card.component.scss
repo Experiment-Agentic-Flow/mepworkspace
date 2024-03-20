@@ -9,53 +9,47 @@
 
     #dropDownOrderStatusWrapper {
       width: 124px;
+      margin-left: 16px;
 
       ::ng-deep .order-status-select {
         &-draft {
-          .ng-value-container {
+          .option-value-container {
             background-color: $col_neutral_gray_1;
             color: $col_trimble_brand_neutral_gray !important;
           }
         }
         &-submitted {
-          .ng-value-container {
+          .option-value-container {
             background-color: $col_trimble_brand_neutral_gray;
           }
         }
         &-ordered {
-          .ng-value-container {
+          .option-value-container {
             background-color: $col_green_dark;
           }
         }
         &-declined {
-          .ng-value-container {
+          .option-value-container {
             background-color: $col_red;
           }
         }
       }
 
-      #dropDownOrderStatus {
+      ::ng-deep .ng-select-container {
+        border-radius: 4px;
+      }
 
-        ::ng-deep .ng-select-container {
-          border-radius: 8px;
-
-          .ng-value-container {
-            width: 79px;
-            color: $col_neutral_white;
-            font-size: 12px;
-            font-style: normal;
-            font-weight: 700;
-            line-height: normal;
-            display: flex;
-            padding: 2px 8px;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            border-radius: 4px;
-            margin-left: 8px;
-          }
-
-        }
+      ::ng-deep .option-value-container {
+        color: $col_neutral_white;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: normal;
+        padding: 2px 8px;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        border-radius: 4px;
       }
     }
 
