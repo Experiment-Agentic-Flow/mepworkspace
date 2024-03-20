@@ -14,12 +14,13 @@ import {
 } from 'trimble-connect-sdk';
 import * as TC from 'trimble-connect-sdk';
 import { switchMap } from 'rxjs/operators';
+import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens'
 
 @Injectable({
   providedIn: 'root',
 })
 export class ModelsService {
-  constructor(@Inject(Models3DConfig) private models3DConfig: Models3DConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(Models3DConfig) private models3DConfig: Models3DConfig, private httpClient: HttpClient,@Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DquantityTakeoffBaseURI: string,) {}
 
   loadModels(estimateId: string, projectId: string): Observable<ListPSetsResponse> {
     return this.httpClient.get<ListPSetsResponse>(
@@ -56,7 +57,7 @@ export class ModelsService {
 
   add3DModelTakeoffItems(model3D: Model3D): Observable<boolean> {
     return this.httpClient.post<boolean>(
-      `${this.models3DConfig.model3DQuantityTakeoffURI}/Connect3DModel`,
+      `${this.model3DquantityTakeoffBaseURI}/Connect3DModel`,
       this.add3DModelTakeoffItemsInput(model3D)
     );
   }
