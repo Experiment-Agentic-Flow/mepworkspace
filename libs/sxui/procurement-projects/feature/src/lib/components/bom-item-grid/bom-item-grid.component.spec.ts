@@ -3045,24 +3045,27 @@ describe('BomGridComponent', () => {
     });
 
 
-    it('should get bomLines with upc cross reference and populate grid', () => {
-      const fixture = TestBed.createComponent(BomItemGridComponent);
-      const component = fixture.componentInstance;
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    ["Topaz", "UpcCode", "Luckins"].forEach((source) => {
+      it(`should get bomLines with ${source} reference and populate grid`, () => {
+        const fixture = TestBed.createComponent(BomItemGridComponent);
+        const component = fixture.componentInstance;
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
-      component.selectedBom = { name: 'BomName', id: '1' } as BomModel;
+        component.selectedBom = { name: 'BomName', id: '1' } as BomModel;
 
-      mockBomLine.references.push({ source: 'UpcCode', identifier: '123456789' })
-      mockBomLines.items[0] = mockBomLine;
-      projectsFacade.bomLines$ = of(mockBomLines);
-      fixture.detectChanges();
+        mockBomLine.references.push({ source: source, identifier: '123456789' });
+        mockBomLines.items[0] = mockBomLine;
+        projectsFacade.bomLines$ = of(mockBomLines);
 
-      isLoadBomLinesSuccessSubject.next(true);
+        fixture.detectChanges();
+        component['mapResponse']([mockBomLine]);
 
-      expect(mepGrid.gridOptions.dataSource).not.toBeNull();
-      expect(component.isBusy).toEqual(false);
-    })
+        isLoadBomLinesSuccessSubject.next(true);
 
+        expect(mepGrid.gridOptions.dataSource).not.toBeNull();
+        expect(component.isBusy).toEqual(false);
+      });
+    });
 
     it('should get bomLines from multiple pages and populate grid', () => {
       const fixture = TestBed.createComponent(BomItemGridComponent);
