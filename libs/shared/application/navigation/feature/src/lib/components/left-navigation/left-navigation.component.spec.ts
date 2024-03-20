@@ -125,4 +125,116 @@ describe('LeftNavigationComponent', () => {
     expect(emits[0].menuBottom.length).toEqual(0);
     expect(emits[0].noMenuMessage).toEqual(undefined);
   });
+
+  it('should reverse the items from bottom menu when isSideBarUpWards is true', () => {
+    const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
+    const menuTopItems: Menu[] = [];
+    const mockItems: Menu[] = [
+      {
+        text: 'Submenu 1',
+        link: '/submenu1',
+        icon: 'icon-submenu1.svg',
+        items: [],
+        id: 'submenu1',
+      },
+      {
+        text: 'Submenu 2',
+        link: '/submenu2',
+        icon: 'icon-submenu2.svg',
+        items: [],
+        id: 'submenu2',
+      },
+      {
+        text: 'Submenu 3',
+        link: '/submenu3',
+        icon: 'icon-submenu3.svg',
+        items: [],
+        id: 'submenu3',
+      },
+    ];
+    const menuEstimates: Menu = {
+      text: 'leftNavigation.estimates',
+      link: '/estimates',
+      icon: 'icon-estimates.svg',
+      items: mockItems,
+      id: 'menuEstimates',
+    };
+    menuTopItems.push(menuEstimates);
+    const menuOptions: MenuOptions = {
+      menuTop: menuTopItems,
+      menuBottom: [menuEstimates],
+    };
+    stateService.menuOptions$ = of(menuOptions);
+
+    const fixture = TestBed.createComponent(LeftNavigationComponent);
+    const component = fixture.componentInstance;
+    component.isSideBarUpWards = true;
+    component.setMenuOptions('Estimates');
+
+    const emits = [];
+    component.menuOptions$.subscribe((menuOptions) => {
+      emits.push(menuOptions);
+    });
+
+    expect(emits[0].menuTop.length).toEqual(1);
+    expect(emits[0].menuBottom.length).toEqual(1);
+    expect(emits[0].menuBottom[0].items.length).toEqual(mockItems.length);
+    expect(emits[0].menuBottom[0].items).toEqual(mockItems.reverse());
+  });
+
+  it('should not reverse the items from bottom menu when isSideBarUpWards is false', () => {
+    const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
+    const menuTopItems: Menu[] = [];
+    const mockItems: Menu[] = [
+      {
+        text: 'Submenu 1',
+        link: '/submenu1',
+        icon: 'icon-submenu1.svg',
+        items: [],
+        id: 'submenu1',
+      },
+      {
+        text: 'Submenu 2',
+        link: '/submenu2',
+        icon: 'icon-submenu2.svg',
+        items: [],
+        id: 'submenu2',
+      },
+      {
+        text: 'Submenu 3',
+        link: '/submenu3',
+        icon: 'icon-submenu3.svg',
+        items: [],
+        id: 'submenu3',
+      },
+    ];
+    const menuEstimates: Menu = {
+      text: 'leftNavigation.estimates',
+      link: '/estimates',
+      icon: 'icon-estimates.svg',
+      items: mockItems,
+      id: 'menuEstimates',
+    };
+    menuTopItems.push(menuEstimates);
+    const menuOptions: MenuOptions = {
+      menuTop: menuTopItems,
+      menuBottom: [menuEstimates],
+    };
+    stateService.menuOptions$ = of(menuOptions);
+
+    const fixture = TestBed.createComponent(LeftNavigationComponent);
+    const component = fixture.componentInstance;
+    component.isSideBarUpWards = false;
+    component.setMenuOptions('Estimates');
+
+    const emits = [];
+    component.menuOptions$.subscribe((menuOptions) => {
+      emits.push(menuOptions);
+    });
+
+    expect(emits[0].menuTop.length).toEqual(1);
+    expect(emits[0].menuBottom.length).toEqual(1);
+    expect(emits[0].menuBottom[0].items.length).toEqual(mockItems.length);
+    expect(emits[0].menuBottom[0].items).toEqual(mockItems);
+  });
 });
