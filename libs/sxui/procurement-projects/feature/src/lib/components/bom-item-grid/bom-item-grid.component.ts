@@ -325,7 +325,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       let bomLine = {
         bomId: result.bomId,
         catalogNumber: this.findIdentifierBySource(result.references, SourceEnum.CatalogNumber),
-        componentId: this.getComponentId(result.references, upcCrossReference?.identifier, luckinsReference?.identifier),
+        componentId: this.getComponentId(result.references, upcCrossReference, luckinsReference),
         catalog: upcCrossReference ? upcCrossReference.source.toUpperCase() : result.catalog,
         description: result.product.description,
         id: result.id,
@@ -352,13 +352,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     return bomLines;
   }
 
-  private getComponentId(references: CrossReference[], upcIdentifier: string, luckinsIdentifier: string) {
+  private getComponentId(references: CrossReference[], upcCode: CrossReference, luckins: CrossReference) {
     switch(true) {
-      case upcIdentifier !== undefined:
-        return upcIdentifier;
+      case upcCode !== undefined:
+        return upcCode.identifier;
       
-      case luckinsIdentifier !=undefined:
-        return luckinsIdentifier;
+      case luckins !=undefined:
+        return luckins.identifier;
 
       default:
         return this.findIdentifierBySource(references, SourceEnum.ComponentId)
