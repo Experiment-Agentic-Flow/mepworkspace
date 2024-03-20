@@ -7,7 +7,7 @@
           <div  #statusTooltipTarget>
             <ng-select
               id="dropDownOrderStatus"
-              [ngClass]="isStatusDisabled ? 'order-status-select-disabled' : 'order-status-select'"
+              [ngClass]="getDropDownClassList()"
               [items]="orderStatuses"
               bindLabel="translation"
               bindValue="key"
@@ -15,7 +15,9 @@
               formControlName="status"
               [multiple]="false"
               [clearable]="false"
-              [searchable]="false">
+              [searchable]="false"
+              (change)="onStatusChanged()"
+            >
               <ng-template ng-label-tmp let-item="item">
                 <span id="selectedStatus">{{ item.translation }}</span>
               </ng-template>
