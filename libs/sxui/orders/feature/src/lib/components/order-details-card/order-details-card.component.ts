@@ -30,6 +30,7 @@ export class OrderDetailsCardComponent implements OnInit {
   isStatusDisabled: boolean = false; // todo
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
+  orderStatusSelectColor: string;
 
   get statusControl() {
     return this.orderForm?.get('status');
@@ -81,6 +82,7 @@ export class OrderDetailsCardComponent implements OnInit {
         this.checkOrderRequiredByDate(this.order);
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
         this.statusControl?.patchValue(this.order.status.value, {emitEvent: false});
+        this.onStatusChanged();
         this.getErpJobCode(this.order);
         this.loadRelationships().then((relationships) => {
           this.relationships = relationships;
@@ -159,6 +161,18 @@ export class OrderDetailsCardComponent implements OnInit {
       if (orderDate === minDate) {
         order.requiredByDate = null;
       }
+    }
+  }
+
+  onStatusChanged() {
+    this.orderStatusSelectColor = this.statusControl.value.toLowerCase();
+  }
+
+  getDropDownClassList() {
+    return {
+      'order-status-select-disabled': this.isStatusDisabled,
+      'order-status-select': !this.isStatusDisabled,
+      [`order-status-select-${this.orderStatusSelectColor}`]: true,
     }
   }
 }
