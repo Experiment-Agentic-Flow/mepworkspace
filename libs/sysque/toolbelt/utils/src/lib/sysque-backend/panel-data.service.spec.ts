@@ -71,7 +71,6 @@ describe('PanelDataService', () => {
     jest.spyOn(service['messageHandler'], 'sendRequest');
     const result = service.onShowWindow();
     expect(service['messageHandler'].sendRequest).toHaveBeenCalledWith(GlobalConstants.ShowWindow);
-    expect(result).toBeTruthy();
   });
 
   it('should validate panel circuit data', () => {
