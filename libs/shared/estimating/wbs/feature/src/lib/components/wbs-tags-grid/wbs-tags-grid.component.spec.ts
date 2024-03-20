@@ -29,4 +29,19 @@ describe('WbsTagsGridComponent', () => {
 
     expect(component).toBeTruthy();
   });
+
+  it('should emit the wbsTagSelected when the event is defined', () => {
+    const fixture = TestBed.createComponent(WbsTagsGridComponent);
+    const component = fixture.componentInstance;
+    component.gridOptions = <any>{};
+    const wbsTagSelectedEventStub = jest.spyOn(component.wbsTagSelected, 'emit');
+
+    fixture.detectChanges();
+
+    component.gridOptions.onSelectionChanged = (event) => component.onSelectionChanged(event);
+
+    component.gridOptions.onSelectionChanged(<any>{});
+
+    expect(wbsTagSelectedEventStub).toHaveBeenCalled();
+  });
 });
