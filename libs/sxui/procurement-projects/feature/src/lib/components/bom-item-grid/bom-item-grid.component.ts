@@ -319,13 +319,14 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
     results.forEach((result) => {
 
-      let upcCrossRerence = this.findCrossReference(result.references, SourceEnum.UpcCode);
+      let upcCrossReference = this.findCrossReference(result.references, SourceEnum.UpcCode);
+      let luckinsReference = this.findCrossReference(result.references, SourceEnum.Luckins);
 
       let bomLine = {
         bomId: result.bomId,
         catalogNumber: this.findIdentifierBySource(result.references, SourceEnum.CatalogNumber),
-        componentId: upcCrossRerence ? upcCrossRerence.identifier : this.findIdentifierBySource(result.references, SourceEnum.ComponentId),
-        catalog: upcCrossRerence ? upcCrossRerence.source.toUpperCase() : result.catalog,
+        componentId: this.getComponentId(result.references, upcCrossReference?.identifier, luckinsReference?.identifier),
+        catalog: upcCrossReference ? upcCrossReference.source.toUpperCase() : result.catalog,
         description: result.product.description,
         id: result.id,
         lastUpdatedDate: result.lastUpdatedDate,
@@ -349,6 +350,19 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
 
     return bomLines;
+  }
+
+  private getComponentId(references: CrossReference[], upcIdentifier: string, luckinsIdentifier: string) {
+    switch(true) {
+      case upcIdentifier !== undefined:
+        return upcIdentifier;
+      
+      case luckinsIdentifier !=undefined:
+        return luckinsIdentifier;
+
+      default:
+        return this.findIdentifierBySource(references, SourceEnum.ComponentId)
+    }
   }
 
   private findIdentifierBySource(references, sourceEnum) {
