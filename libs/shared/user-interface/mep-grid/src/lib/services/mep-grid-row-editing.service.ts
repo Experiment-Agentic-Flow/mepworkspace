@@ -16,7 +16,7 @@ import {
  */
 @Injectable()
 export class MepGridRowEditingService {
-  editingOptions = createEditingOptions();
+  private editingOptions = createEditingOptions();
   private isNewRowActiveSignal = signal(false);
   readonly isNewRowActive = this.isNewRowActiveSignal.asReadonly();
 
