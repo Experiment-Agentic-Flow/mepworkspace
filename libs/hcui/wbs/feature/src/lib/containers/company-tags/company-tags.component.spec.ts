@@ -184,4 +184,59 @@ describe('CompanyTagsComponent', () => {
       expect(items).toEqual(expectedTagList);
     });
   });
+
+  describe('onSelectionChanged', () => {
+    it('should disable delete button if there is no selection', (done) => {
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+
+      component.onSelectionChanged({});
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disable) => {
+        expect(disable).toBeTrue();
+        done();
+      });
+    });
+
+    it('should enable delete button if there is a selection', (done) => {
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'translate').and.returnValues('Delete Tag');
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+
+      component.onSelectionChanged({ selectedRowData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] });
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disable) => {
+        expect(disable).toBeFalse();
+        done();
+      });
+    });
+
+    it('should set tooltip for disabled delete button', (done) => {
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'translate').and.returnValues('Delete Tag');
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+
+      component.onSelectionChanged({ selectedRowData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] });
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
+        expect(tooltipText).toEqual("Delete Tag");
+        done();
+      });
+    });
+
+    it('should set tooltip for enable delete button', (done) => {
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'translate').and.returnValues('To delete a tag, select a row');
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+
+      component.onSelectionChanged({});
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
+        expect(tooltipText).toEqual("To delete a tag, select a row");
+        done();
+      });
+    });
+  });
 });
