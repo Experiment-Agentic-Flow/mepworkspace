@@ -23,6 +23,10 @@ export class CompareDrawingsListGridConfig {
       editing: { allowUpdating: false },
       noDataText: this.translocoService.translate('sharedAnnotations.drawingCompare.noDrawings'),
     });
+    this.options.searchPanel = { 
+      visible: true, 
+      width: 240, 
+    }
   }
 
   getGridOptions() {
