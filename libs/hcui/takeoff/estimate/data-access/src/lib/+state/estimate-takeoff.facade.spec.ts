@@ -362,4 +362,17 @@ describe('EstimateTakeoffFacade', () => {
       );
     });
   });
+  
+  describe('refreshAuditTrailGrid$', () => {
+    it('should emit when edit assembly was successful', () => {
+      const subject = TestBed.inject(EstimateTakeoffFacade);
+      const emits = [];
+
+      subject.refreshAuditTrailGrid$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(EstimateTakeoffActions.refreshAuditTrailGrid());
+
+      expect(emits.length).toEqual(1);
+    });
+  });
 });

@@ -433,6 +433,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
     });
 
+    it(`should refresh grid when refreshAuditTrailGrid$ is emitted`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.refreshAuditTrailGrid$ = new BehaviorSubject(undefined);
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+    });
+
     it(`should NOT refresh grid when scale was not updated successfully`, () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const stateService = TestBed.inject(StateService);

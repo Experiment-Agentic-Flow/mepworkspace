@@ -100,3 +100,7 @@ export const broadcastUpdateLineItemByChangingAnnotationGroupSuccess = createAct
 export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAction(
   '[Split Primary Drawing Broadcast] Update Line Item Annotation Group Failure'
 );
+
+export const broadcastRefreshAuditTrailGrid = createAction(
+  '[Split Primary Drawing Broadcast] Refresh Audit Trail Grid'
+);
