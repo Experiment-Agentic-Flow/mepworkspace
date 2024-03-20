@@ -1,3 +1,4 @@
+import { ImageDescriptionType } from 'libs/sysque/toolbelt/data-access/src/lib/domain/image-description-type';
 import { RightClickMenuUpdater } from './right-click-menu-updater';
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
@@ -51,7 +52,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -105,7 +107,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -161,7 +164,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -217,7 +221,8 @@ describe('MenuUpdater', () => {
       offSetType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -274,7 +279,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -331,6 +337,7 @@ describe('MenuUpdater', () => {
       specId: '',
       defaultFor: '',
       position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -386,7 +393,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -441,7 +449,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -498,7 +507,8 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -557,7 +567,8 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -616,7 +627,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -673,7 +685,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -728,7 +741,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -784,7 +798,8 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -842,7 +857,8 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -900,7 +916,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 

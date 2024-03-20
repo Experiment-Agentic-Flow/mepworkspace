@@ -248,7 +248,8 @@ describe('AddFittingPanelFrameFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item);
@@ -298,7 +299,8 @@ describe('AddFittingPanelFrameFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '', 
+      imageDescriptionType: ImageDescriptionType.INN
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

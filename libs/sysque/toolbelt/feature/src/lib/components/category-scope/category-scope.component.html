@@ -29,25 +29,26 @@
     [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode ? true : false }"
   >
     <div
-      [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
       *ngFor="let item of fittingsList; let i = index"
+      id="target-button-{{ key }}-{{ i }}"
+      [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
+      [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'" [disabled]="item.isDisabled"
     >
     
-      <modus-button button-style="borderless" id="modus-button-{{ key }}-{{ i }}" [disabled]="item.isDisabled">
+      <modus-button button-style="borderless" id="modus-button-{{ key }}-{{ i }}" >
         <div style="background-color: transparent" id="s_{{ item.displayPosition }}-{{ key }}-d">
-        <img
-          [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'"
-          id="s_{{ item.displayPosition }}-{{ key }}"
-          [src]="item.image === '' ? 'assets/img/unavailable-content.png' : 'data:image/png;base64,' + item.image"
-          class="img-borderless"
-          alt="logo"
-          (mouseenter)="tooltipMouseEnter(i)"
-          (mouseleave)="tooltipMouseLeave($event, i)"
-        />
-      </div>
+          <img
+            id="s_{{ item.displayPosition }}-{{ key }}"
+            [src]="item.image ? 'data:image/png;base64,' + item.image : 'assets/img/unavailable-content.png'"
+            class="img-borderless"
+            alt="logo"
+            (mouseenter)="tooltipMouseEnter(i)"
+            (mouseleave)="tooltipMouseLeave($event, i)"
+          />
+        </div>
       </modus-button>
     
-      <div class="image-label">{{ item.description }}</div>
+      <div class="image-label"> {{ getImageLabel(item) }} </div>
       <sysque-tooltip
         *ngIf="showTooltip"
         target="#s_{{ item.displayPosition }}-{{ key }}"
@@ -60,7 +61,7 @@
       <dx-context-menu
         class="context-menu"
         [dataSource]="defaultItems"
-        target="#modus-button-{{ key }}-{{ i }}"
+        target="#target-button-{{ key }}-{{ i }}"
         (onShowing)="onContextMenuShowing($event)"
         (onShown)="updateMenuItems(item)"
         (onItemClick)="onContextMenuItemClick($event, item, i)"

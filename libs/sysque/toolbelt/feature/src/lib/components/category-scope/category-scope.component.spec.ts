@@ -15,6 +15,7 @@ import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
+import { ImageDescriptionType } from 'libs/sysque/toolbelt/data-access/src/lib/domain/image-description-type';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -35,30 +36,141 @@ describe('CategoryScopeComponent', () => {
     deleteItem: jest.fn().mockRejectedValue(DeleteItemReturnCodes.Success),
   };
 
-  const fittingItem1: Item = {    description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',
-    sizeRange: 'Test Size Range',    serviceColor: 'Test Service Color',    shape: 'Test Shape',    serviceType: 'Test Service Type',    leadLength: '5',    bendRadius: '2',
-    id: '123',    isDefault: false,    image: '',    isDisabled: false,    tooltipItems: [],    lengthTooltip: '10',    name: 'Test Name',    fittingType: 'Elbow',    category: 'Test Category',
-    unit: '',    spacing: '',    distFromFittings: '',    distFromCouplings: '',    distFromBeam: '',    diameter: '',    depth: '',    width: '',    errorRodLength: '',
-    errorHangerColor: '',    rodDiameter: '',    noOverride: false,    tooltipVisible: true,    itemType: '',    isEditViewSettings: false,    isHanger: '',    isSysQueConnectOn: false,
-    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: '',  };
+  const fittingItem1: Item = {
+    description: 'Test Description',
+    angle: '45',
+    connectors: '2',
+    displayPosition: 'Test Position',
+    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    tooltipVisible: true,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    imageDescriptionType: ImageDescriptionType.INN
+  };
 
   const fittingItem2: Item = {
-    description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',    sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',    shape: 'Test Shape',    serviceType: 'Test Service Type',    leadLength: '5',    bendRadius: '2',    id: '123',    isDefault: false,
-    image: '',    isDisabled: false,    tooltipItems: [],    lengthTooltip: '10',    name: 'Test Name',    fittingType: 'Elbow',    category: 'Test Category',    unit: '',
-    spacing: '',    distFromFittings: '',    distFromCouplings: '',    distFromBeam: '',    diameter: '',    depth: '',    width: '',    errorRodLength: '',    errorHangerColor: '',
-    rodDiameter: '',    noOverride: false,    tooltipVisible: false,    itemType: '',    isEditViewSettings: false,    isHanger: '',    isSysQueConnectOn: false,
-    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: '',  };
+    description: 'Test Description',
+    angle: '45',
+    connectors: '2',
+    displayPosition: 'Test Position',
+    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    tooltipVisible: false,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    imageDescriptionType: ImageDescriptionType.INN
+  };
   const item: Item = {
-    displayPosition: 'testPosition',    description: '',    id: '',    isDefault: false,    defaultFor: '',    position: '',    image: '',    isDisabled: false,    tooltipItems: [],
-    specId: '',    name: '',    fittingType: '',    connectors: '',    shape: '',    lengthTooltip: '',    manufacturer: '',    sizeRange: '',    serviceType: '',    serviceColor: '',
-    bendRadius: '',    leadLength: '',    angle: '',    category: '',    unit: '',    spacing: '',    distFromFittings: '',    distFromCouplings: '',    distFromBeam: '',
-    diameter: '',    depth: '',    width: '',    errorRodLength: '',    errorHangerColor: '',    rodDiameter: '',    noOverride: false,    itemType: '',    isEditViewSettings: false,
-    isHanger: '',    isSysQueConnectOn: false,    offSetType: '',    bendType: '',  };
-
-  let event: MouseEvent;
-  let contextMenu: DxContextMenuComponent;
-  let selectBoxContainer: { nativeElement: { contains: jest.Mock } };
+    displayPosition: 'testPosition',
+    description: '',
+    id: '',
+    isDefault: false,
+    defaultFor: '',
+    position: '',
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    specId: '',
+    name: '',
+    fittingType: '',
+    connectors: '',
+    shape: '',
+    lengthTooltip: '',
+    manufacturer: '',
+    sizeRange: '',
+    serviceType: '',
+    serviceColor: '',
+    bendRadius: '',
+    leadLength: '',
+    angle: '',
+    category: '',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    imageDescriptionType: ImageDescriptionType.INN
+  };
 
   beforeEach(() => {
     jest.useFakeTimers();
@@ -242,6 +354,7 @@ describe('CategoryScopeComponent', () => {
       specId: '',
       defaultFor: '',
       position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     component.updateMenuItems(item);
 
@@ -298,6 +411,7 @@ describe('CategoryScopeComponent', () => {
       specId: '',
       defaultFor: '',
       position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     component.updateMenuItems(item);
 
@@ -349,6 +463,7 @@ describe('CategoryScopeComponent', () => {
       specId: '',
       defaultFor: '',
       position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     component.updateMenuItems(item);
 
@@ -504,7 +619,7 @@ describe('CategoryScopeComponent', () => {
     component.itemName = null;
     component.selectedSystem = null;
     component.defaultCategory = null;
-    jest.spyOn(component, 'caseErrorDelete'); 
+    jest.spyOn(component, 'caseErrorDelete');
 
     component.deleteItemYes();
 
@@ -512,11 +627,11 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle option YES for delete with parameters not null', () => {
-    component.itemName = "Test Name";
-    component.selectedSystem = "Test System";
-    component.defaultCategory = "Test Category";
+    component.itemName = 'Test Name';
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
     component.rightClickOption = GlobalConstants.Delete;
-    jest.spyOn(component, 'responsesOfDelete'); 
+    jest.spyOn(component, 'responsesOfDelete');
     const spy = jest.spyOn(component, 'updateManageDest');
 
     component.deleteItemYes();
@@ -529,9 +644,9 @@ describe('CategoryScopeComponent', () => {
     component.isError = true;
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
-    component.itemName = "Test Name";
-    component.defaultCategory = "Test Category";
-    component.defaultCategory = "Test Category";
+    component.itemName = 'Test Name';
+    component.defaultCategory = 'Test Category';
+    component.defaultCategory = 'Test Category';
     const spy = jest.spyOn(component, 'updateItemsList');
 
     component.responsesOfDelete(DeleteItemReturnCodes.Success);
@@ -543,9 +658,9 @@ describe('CategoryScopeComponent', () => {
   it('should handle DeleteItemReturnCodes.NotAvailable', () => {
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
-    component.itemName = "Test Name";
-    component.defaultCategory = "Test Category";
-    component.defaultCategory = "Test Category";
+    component.itemName = 'Test Name';
+    component.defaultCategory = 'Test Category';
+    component.defaultCategory = 'Test Category';
     const spy = jest.spyOn(component, 'caseNotAvailableDelete');
 
     component.responsesOfDelete(DeleteItemReturnCodes.NotAvailable);
@@ -556,9 +671,9 @@ describe('CategoryScopeComponent', () => {
   it('should handle DeleteItemReturnCodes.Error', () => {
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
-    component.itemName = "Test Name";
-    component.defaultCategory = "Test Category";
-    component.defaultCategory = "Test Category";
+    component.itemName = 'Test Name';
+    component.defaultCategory = 'Test Category';
+    component.defaultCategory = 'Test Category';
     const spy = jest.spyOn(component, 'caseErrorDelete');
 
     component.responsesOfDelete(DeleteItemReturnCodes.Error);
@@ -824,7 +939,7 @@ describe('CategoryScopeComponent', () => {
     // Arrange
     const value = 'copy';
     component.copiedItemNameList = [];
-   
+
     const imgElement = document.createElement('img');
     imgElement.id = 's_testPosition-src';
     const divElement = document.createElement('div');
@@ -848,12 +963,11 @@ describe('CategoryScopeComponent', () => {
     expect(replaceItemSpy).toHaveBeenCalledWith(fitting);
   });
 
-  
   it('should call updateLocalStorage with correct parameters when addFittingClickedNotification is called', () => {
     const updateLocalStorageSpy = jest.spyOn(mockCategoryScopeFacade, 'updateLocalStorage');
 
     component.addFittingClickedNotification();
 
-    expect(updateLocalStorageSpy).toHaveBeenCalled()
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
   });
 });

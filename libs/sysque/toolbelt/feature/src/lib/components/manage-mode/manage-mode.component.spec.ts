@@ -11,6 +11,7 @@ import { MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access
 import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { GlobalConstants } from '../../constants/global-constants';
+import { ImageDescriptionType } from 'libs/sysque/toolbelt/data-access/src/lib/domain/image-description-type';
 
 describe('ManageModeComponent', () => {
   let component: ManageModeComponent;
@@ -59,6 +60,7 @@ describe('ManageModeComponent', () => {
     specId: '',
     defaultFor: '',
     position: '',
+    imageDescriptionType: ImageDescriptionType.INN
   };
 
   beforeEach(async () => {

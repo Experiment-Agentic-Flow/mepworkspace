@@ -15,6 +15,7 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ResultItemInformation } from '../../models/result-item-information';
 import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { ImageDescriptionType } from 'libs/sysque/toolbelt/data-access/src/lib/domain/image-description-type';
 
 @Component({
   selector: 'sysque-result-container',
@@ -72,6 +73,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     defaultFor: '',
     position: '',
     specId: '',
+    imageDescriptionType: ImageDescriptionType.INN
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -266,6 +268,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       defaultFor: '',
       position: '',
       specId: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     return itemAdedd;
   }
