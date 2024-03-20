@@ -66,7 +66,7 @@ export class CompanyTagsComponent {
   }
 
   onSelectionChanged(e) {
-    this.selectedRowsBehavior$.next(e || {});
+    this.selectedRowsBehavior$.next(e.selectedRowData || {});
   }
 
   private deleteTooltip(): Observable<string> {
