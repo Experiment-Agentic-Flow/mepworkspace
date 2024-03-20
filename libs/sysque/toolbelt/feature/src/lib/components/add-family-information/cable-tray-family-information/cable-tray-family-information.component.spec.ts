@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed, } from "@angular/core/testing";
 import { CableTrayFamilyInformation } from "./cable-tray-family-information.component";
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";

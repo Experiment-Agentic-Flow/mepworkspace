@@ -1,0 +1,9 @@
+{
+  "name": "shared-platform-projects-api",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/platform/projects/api/src",
+  "prefix": "mep",
+  "tags": ["scope:shared", "type:api"],
+  "projectType": "library",
+  "targets": {}
+}

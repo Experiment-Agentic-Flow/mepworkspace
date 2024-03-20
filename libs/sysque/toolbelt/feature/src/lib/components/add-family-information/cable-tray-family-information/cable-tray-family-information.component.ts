@@ -16,6 +16,8 @@ export class CableTrayFamilyInformation implements OnInit {
     alertType = AlertType.Warning;
     warningMessage = 'test message for add family information dialog';
     propertiesListItems: PropertiesListItemsVM[] = [];
+    serviceTypeName: string = '';
+    serviceTypeData: string[] = [];
     constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) {
 
     }
@@ -37,6 +39,9 @@ export class CableTrayFamilyInformation implements OnInit {
                 value: 'Item',
                 isEditable: false
             }];
+
+        this.serviceTypeData = ['Service Type', 'Service Type 2', 'Service Type 3'];
+        this.serviceTypeName = 'Service Type';
         this.addFamilyInformationFacade.showWindow();
     }
 

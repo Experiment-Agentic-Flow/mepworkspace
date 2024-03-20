@@ -117,7 +117,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
   loadBomLines$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.loadBomLines),
-      switchMap((action) => {
+      concatMap((action) => {
         return this.bomService.getBomLinesByBomId(action.bomId, action.pageNumber, action.pageSize).pipe(
           map((bomLines) => {
             return SxuiProjectsActions.loadBomLinesSuccess({ bomLines });

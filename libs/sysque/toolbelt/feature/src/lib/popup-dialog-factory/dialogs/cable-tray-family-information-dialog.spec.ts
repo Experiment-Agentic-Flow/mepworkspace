@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { CableTrayFamilyInformation } from "../../components/add-family-information/cable-tray-family-information/cable-tray-family-information.component";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
 import { CableTrayFamilyInformationDialog } from "./cable-tray-family-information-dialog";
