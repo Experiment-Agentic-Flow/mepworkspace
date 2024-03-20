@@ -39,7 +39,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     public void DeleteAnnotationWithShiftDelete(int[] xyCoords)
     {
       _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(xyCoords);
-      Thread.Sleep(2000);
+      _waitHelper.PowerNap("small");
       _graphicalTakeOffPage.ClickDeleteAnnotation();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
@@ -48,7 +48,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xCoord, yCoord);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xCoord, yCoord, menuOption);
-      Thread.Sleep(2000);
+      _waitHelper.PowerNap("small");
       _graphicalTakeOffPage.ClickDeleteAnnotation();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
