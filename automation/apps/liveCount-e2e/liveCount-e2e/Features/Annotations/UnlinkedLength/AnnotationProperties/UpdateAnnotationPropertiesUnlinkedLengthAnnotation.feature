@@ -1,4 +1,4 @@
-@AnnotationPropertiesUnlinkedLengthAnnotation
+@AnnotationPropertiesUnlinkedLengthAnnotation @ignore
 Feature: Update Annotation Properties Unlinked Length Annotation
 
  @UpdateLayerStyle

@@ -33,8 +33,6 @@ export * from './lib/components/manage-mode-src-panel-frame/manage-mode-src-pane
 export * from './lib/components/manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
 export * from './lib/models/boolean-object';
 
-
-
 export * from './lib/+state/panel-data/panel-data-actions';
 export * from './lib/+state/panel-data/panel-data-effects';
 export * from './lib/+state/panel-data/panel-data-reducer';
@@ -74,19 +72,15 @@ export * from './lib/+state/add-fitting-popup/add-fitting-popup-facade';
 export * from './lib/+state/add-fitting-panel-frame/add-fitting-panel-frame-facade';
 export * from './lib/+state/manage-mode-panel-frame/manage-mode-panel-frame-facade';
 export * from './lib/+state/add-family-information/add-family-information-facade';
-export * from './lib/+state/add-family-information-with-diagram/add-family-information-with-diagram-facade';
 export * from './lib/+state/system-manager/system-manager-facade';
 
 export * from './lib/+state/annotation-settings/annotation-settings-reducer';
-export * from './lib/+state/annotation-settings/annotation-settings-selector';
 export * from './lib/+state/annotation-settings/annotation-settings-effects';
-export * from './lib/+state/annotation-settings/annotation-settings-actions';
 export * from './lib/+state/annotation-settings/annotation-settings-facade';
+
+export * from './lib/+state/system-manager/system-manager-reducer';
+export * from './lib/+state/system-manager/system-manager-effects';
+export * from './lib/+state/system-manager/system-manager-facade';
+
 export * from './lib/models/annotation-settings';
 export * from './lib/constants/global-constants';
-
-
-
-
-
-

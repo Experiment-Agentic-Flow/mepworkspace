@@ -1,12 +1,8 @@
 import { Injectable } from '@angular/core';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import * as C2S from 'canvas2svg';
 import { CanvasRenderer } from './canvas-renderer';
 import { SymbolPointRenderer } from './symbol-point.renderer';
-export const libs = {
-  Canvas2SVG: C2S,
-};
 
 export type PointStyleToRender = {
   circleStyle: string;
@@ -101,63 +97,5 @@ export class PointStyleRenderer {
         this.canvasRenderer.renderCircle(size / 2, fill, stroke);
         break;
     }
-  }
-
-  toSVG(renderStyle: {
-    circleStyle: string;
-    symbolPointId?: string;
-    size: number;
-    fill: string;
-    stroke: { width: number; color: string };
-    left: number;
-    top: number;
-  }): string {
-    const { circleStyle, symbolPointId, size, fill, stroke, left, top } = renderStyle;
-
-    if (circleStyle === CircleStyle.symbolPoint) {
-      try {
-        return this.symbolPointRenderer.toSVG(symbolPointId, size, fill, stroke.color, left, top);
-      } catch (err) {
-        console.error(`Failed to render symbol point to svg: "${err}"`);
-        // continue to default canvas render
-      }
-    }
-
-    const width = left * 2;
-    const height = top * 2;
-    const ctx = new libs.Canvas2SVG(width, height);
-    this.canvasRenderer.setCanvasContext(ctx);
-
-    switch (circleStyle) {
-      case CircleStyle.circleOutline:
-        this.canvasRenderer.renderTransparentCircle(size / 2, { x: left, y: top });
-        this.canvasRenderer.renderCircleOutline(size / 2, stroke, { x: left, y: top });
-        break;
-      case CircleStyle.cross:
-        this.canvasRenderer.renderCross(size, size / 3, fill, stroke, { x: left, y: top });
-        break;
-      case CircleStyle.crossDiagonal:
-        this.canvasRenderer.renderCrossDiagonal(size, size / 3, fill, stroke, { x: left, y: top });
-        break;
-      case CircleStyle.square:
-        this.canvasRenderer.renderSquare(size, fill, stroke, { x: left, y: top });
-        break;
-      case CircleStyle.squareOutline:
-        this.canvasRenderer.renderTransparentSquare(size, { x: left, y: top });
-        this.canvasRenderer.renderSquareOutline(size, stroke, { x: left, y: top });
-        break;
-      case CircleStyle.triangle:
-        this.canvasRenderer.renderTriangle(size, fill, stroke, { x: left, y: top });
-        break;
-      case CircleStyle.triangleOutline:
-        this.canvasRenderer.renderTransparentTriangle(size, { x: left, y: top });
-        this.canvasRenderer.renderTriangleOutline(size, stroke, { x: left, y: top });
-        break;
-      case CircleStyle.circle:
-      default:
-        this.canvasRenderer.renderCircle(size / 2, fill, stroke, { x: left, y: top });
-        break;
-    }
-    return ctx.getSerializedSvg();
   }
 }

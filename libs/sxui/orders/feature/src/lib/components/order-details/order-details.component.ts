@@ -58,6 +58,7 @@ export class OrderDetailsComponent implements OnInit {
   isStatusDisabled: boolean;
   tabs = [];
   isDeliveryActive: boolean = false;
+  today = new Date();
 
   private unsubscribe$ = new Subject<void>();
   private setupTabsCompleted: boolean = false;

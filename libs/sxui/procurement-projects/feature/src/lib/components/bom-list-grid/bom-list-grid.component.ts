@@ -36,6 +36,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('dividerLine', { static: true }) dividerLine: TemplateRef<any>;
   @ViewChild('count', { static: true }) count: TemplateRef<any>;
+  @ViewChild('moreActionsMenu', { static: true }) moreActionsMenu: TemplateRef<any>;
 
   @Input() defaultConfiguration = true;
   @Input() isMyBomsPage: boolean = false;
@@ -51,6 +52,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   displayDeleteDialog: boolean = false;
   deleteBomDialogProperties: any = {};
   selectedRows$ = new BehaviorSubject<any[]>([]);
+  displayCombineBomsDialog = false;
 
   constructor(
     private gridConfig: BomListGridConfig,
@@ -98,11 +100,13 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     });
 
     this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.success(
-        this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
-      );
-
-      this.isLoading = false;
+      if(!this.displayCombineBomsDialog) {
+        this.toastService.success(
+          this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
+        );
+  
+        this.isLoading = false;
+      }
     });
 
     this.projectsFacade.isDeleteBomFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -193,6 +197,12 @@ export class BomListGridComponent implements OnInit, OnDestroy {
             rows.length === 0 ? `${this.bomListGridTranslationKey}.deleteBomSelectRow` :
             rows.length === 1 ? `${this.bomListGridTranslationKey}.deleteBomTooltipText` : `${this.bomListGridTranslationKey}.deleteBomSelectOnlyOne`
           )))
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id:'moreActionsMenu',
+        htmlTemplateRef: this.moreActionsMenu,
+        visible: (this.defaultConfiguration && !this.isMyBomsPage)
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -396,6 +406,32 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.router.navigate([`/bom/${id}`]);
   }
 
+  combineBtnClick() {
+    const selectedBomsLength = this.selectedRows$.value.length;
+
+    switch(true) {
+      case selectedBomsLength < 2:
+        this.toastService.warning(`${this.translocoService.translate('procurementProjects.combineBomsDialog.insufficientSelection')}`);
+        break;
+      
+      case selectedBomsLength > 25:
+        this.toastService.warning(`${this.translocoService.translate('procurementProjects.combineBomsDialog.maximumSelection')}`);
+        break;
+
+      default:
+        this.displayCombineBomsDialog = true;
+        this.projectsFacade.selectedBoms(this.selectedRows$.value);
+    }
+  }
+
+  onCloseCombineBomsDialogPopup() {
+    this.displayCombineBomsDialog = false;
+  }
+
+  onCombineCompleted(bomId: string) { 
+    this.mepGrid.dxGrid?.instance.deselectAll();
+    this.router.navigate([`/bom/${bomId}`]);
+  }
 
   ngOnDestroy(): void {
     this.dialog.closeAll()
