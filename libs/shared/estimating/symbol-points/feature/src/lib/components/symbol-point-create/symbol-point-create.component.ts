@@ -4,7 +4,7 @@ import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/mode
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { ImageService, ImageToSvgConverter } from '@hcworkspace/shared/utilities/image';
-import { PdfRenderer } from 'libs/shared/estimating/graphical-takeoff/data-access/src/lib/framework/pdf/pdf-renderer'; // TODO: PdfRenderer needs to be in a library that's appropriate to be imported here
+import { PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
 
 @Component({
   selector: 'mep-symbol-point-create',
@@ -47,7 +47,7 @@ export class SymbolPointCreateComponent {
   private async getImageDataFromPdf(pdfUrl: string, area: PatternSearchArea): Promise<ImageData> {
     const size = Math.max(area.patternWidth, area.patternHeight);
     const scale = 300 / size; // target scale to look good at 300x300
-    const canvas = await this.pdfRenderer.renderPdfToCanvasV2(pdfUrl, 150 /* TODO: Config.PNG_IMAGE_DPI? */, {
+    const canvas = await this.pdfRenderer.renderPdfToCanvas(pdfUrl, 150 /* TODO: Config.PNG_IMAGE_DPI? */, {
       scale,
       left: (area.patternX - area.patternWidth / 2) * scale,
       top: (area.patternY + area.patternHeight / 2) * scale,
