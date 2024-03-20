@@ -10,6 +10,7 @@ export interface MEPDialogOptions {
   dialogHeight: string;
   dialogMinHeight: string;
   dialogWidth: string;
+  useInnerHTML?: boolean;
 }
 
 export const defaultDialogOptions: MEPDialogOptions = {
