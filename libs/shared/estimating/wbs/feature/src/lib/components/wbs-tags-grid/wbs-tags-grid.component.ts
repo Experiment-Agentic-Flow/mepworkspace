@@ -34,7 +34,7 @@ export class WbsTagsGridComponent implements OnInit {
       items: [
         {
           ...defaultCreateToolbarItem,
-          id: 'createWbsCategory',
+          id: 'createWbsTag',
           text: this.translocoService.translate('workBreakdownStructure.toolbar.createTag'),
           itemClicked: (action: MEPToolbarItem) => {
             this.mepGrid?.dxGrid?.instance.addRow();
