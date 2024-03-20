@@ -223,7 +223,6 @@
       "@hcworkspace/livecount/mep-grid-views/data-access": ["libs/livecount/mep-grid-views/data-access/src/index.ts"],
       "@hcworkspace/livecount/mep-grid-views/feature": ["libs/livecount/mep-grid-views/feature/src/index.ts"],
       "@hcworkspace/livecount/mep-grid-views/model": ["libs/livecount/mep-grid-views/model/src/index.ts"],
-      "@hcworkspace/livecount/models/tokens": ["libs/livecount/models/tokens.ts"],
       "@hcworkspace/livecount/models/data-access": ["libs/livecount/models/data-access/src/index.ts"],
       "@hcworkspace/livecount/models/feature": ["libs/livecount/models/feature/src/index.ts"],
       "@hcworkspace/livecount/models/model": ["libs/livecount/models/model/src/index.ts"],
@@ -235,7 +234,6 @@
       "@hcworkspace/livecount/quantity-takeoff/feature": ["libs/livecount/quantity-takeoff/feature/src/index.ts"],
       "@hcworkspace/livecount/quantity-takeoff/model": ["libs/livecount/quantity-takeoff/model/src/index.ts"],
       "@hcworkspace/livecount/quantity-takeoff/ui": ["libs/livecount/quantity-takeoff/ui/src/index.ts"],
-      "@hcworkspace/livecount/quantity-takeoff/tokens": ["libs/livecount/quantity-takeoff/tokens.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
@@ -353,7 +351,6 @@
       "@hcworkspace/shared/estimating/auto-rename/api": [
         "libs/shared/estimating/auto-rename/api/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/auto-rename/api": ["libs/shared/estimating/auto-rename/api/src/index.ts"],
       "@hcworkspace/shared/estimating/auto-rename/data-access": [
         "libs/shared/estimating/auto-rename/data-access/src/index.ts"
       ],
@@ -364,74 +361,6 @@
       ],
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
-      "@hcworkspace/shared/estimating/autocount/tokens": ["libs/shared/estimating/autocount/tokens.ts"],
-      "@hcworkspace/shared/estimating/automate-takeoff/feature": [
-        "libs/shared/estimating/automate-takeoff/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/content-provider/favorite-lists/feature": [
-        "libs/shared/estimating/content-provider/favorite-lists/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/content-provider/favorite-lists/model": [
-        "libs/shared/estimating/content-provider/favorite-lists/model/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/content-provider/item-library/feature": [
-        "libs/shared/estimating/content-provider/item-library/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/content-provider/item-library/model": [
-        "libs/shared/estimating/content-provider/item-library/model/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature": [
-        "libs/shared/estimating/content-provider/topaz-assemblies/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model": [
-        "libs/shared/estimating/content-provider/topaz-assemblies/model/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/content-provider/topaz-component/feature": [
-        "libs/shared/estimating/content-provider/topaz-component/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/content-provider/topaz-component/model": [
-        "libs/shared/estimating/content-provider/topaz-component/model/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature": [
-        "libs/shared/estimating/content-provider/workbench-assemblies/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model": [
-        "libs/shared/estimating/content-provider/workbench-assemblies/model/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/custom-assemblies-new/data-access": [
-        "libs/shared/estimating/custom-assemblies-new/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/custom-assemblies-new/feature": [
-        "libs/shared/estimating/custom-assemblies-new/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/custom-assemblies-new/model": [
-        "libs/shared/estimating/custom-assemblies-new/model/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/custom-assemblies-new/tokens": [
-        "libs/shared/estimating/custom-assemblies-new/tokens.ts"
-      ],
-      "@hcworkspace/shared/estimating/custom-assemblies/data-access": [
-        "libs/shared/estimating/custom-assemblies/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/custom-assemblies/feature": [
-        "libs/shared/estimating/custom-assemblies/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/custom-assemblies/model": [
-        "libs/shared/estimating/custom-assemblies/model/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/drawing-scales/data-access": [
-        "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/drawing-scales/feature": [
-        "libs/shared/estimating/drawing-scales/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/drawing-scales/model": [
-        "libs/shared/estimating/drawing-scales/model/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/drawing-views/data-access": [
-        "libs/shared/estimating/drawing-views/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/drawing-views/feature": [
         "libs/shared/estimating/drawing-views/feature/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/drawing-views/model": ["libs/shared/estimating/drawing-views/model/src/index.ts"],
@@ -444,7 +373,6 @@
       "@hcworkspace/shared/estimating/drawings/tokens": ["libs/shared/estimating/drawings/tokens.ts"],
       "@hcworkspace/shared/estimating/estimates/api": ["libs/shared/estimating/estimates/api/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/ui": ["libs/shared/estimating/drawings/ui/src/index.ts"],
-      "@hcworkspace/shared/estimating/estimates/api": ["libs/shared/estimating/estimates/api/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/data-access": [
         "libs/shared/estimating/estimates/data-access/src/index.ts"
       ],
@@ -520,7 +448,6 @@
       ],
       "@hcworkspace/shared/platform/project-files/feature": ["libs/shared/platform/project-files/feature/src/index.ts"],
       "@hcworkspace/shared/platform/project-files/util": ["libs/shared/platform/project-files/util/src/index.ts"],
-      "@hcworkspace/shared/platform/projects/api": ["libs/shared/platform/projects/api/src/index.ts"],
       "@hcworkspace/shared/platform/projects/data-access": ["libs/shared/platform/projects/data-access/src/index.ts"],
       "@hcworkspace/shared/platform/projects/feature": ["libs/shared/platform/projects/feature/src/index.ts"],
       "@hcworkspace/shared/platform/projects/model": ["libs/shared/platform/projects/model/src/index.ts"],
