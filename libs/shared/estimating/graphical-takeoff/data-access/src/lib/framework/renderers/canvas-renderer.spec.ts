@@ -2,33 +2,31 @@ import { TestBed } from '@angular/core/testing';
 import { CanvasRenderer } from './canvas-renderer';
 
 describe('Canvas Renderer', () => {
-
-  const ctx = <any> {
-    beginPath(){},
-    closePath(){},
-    arc(){},
-    moveTo(){},
-    lineTo(){},
-    stroke(){},
-    fill(){},
-    rotate(){},
-    translate(){}
-  } as CanvasRenderingContext2D;
+  const ctx = (<any>{
+    beginPath() {},
+    closePath() {},
+    arc() {},
+    moveTo() {},
+    lineTo() {},
+    stroke() {},
+    fill() {},
+    rotate() {},
+    translate() {},
+  }) as CanvasRenderingContext2D;
 
   let canvasRenderer;
   const validRadius = 10;
   const validLength = 5;
   const validLengthSecondary = 3;
   const validFill = 'rgba(200, 10, 20, 1)';
-  const validStroke = {width: 2, color: 'rgba(15, 214, 35, 1)'};
-  const validOffset = {x: 3, y: 5};
+  const validStroke = { width: 2, color: 'rgba(15, 214, 35, 1)' };
+  const validOffset = { x: 3, y: 5 };
 
   const errorMessageNoFillNoStroke = 'Cannot render shapes with no fill and no stroke.';
 
   beforeEach(() => {
-
     TestBed.configureTestingModule({
-      providers: [CanvasRenderer]
+      providers: [CanvasRenderer],
     });
     canvasRenderer = TestBed.inject(CanvasRenderer);
 
@@ -78,14 +76,18 @@ describe('Canvas Renderer', () => {
     });
 
     it('should throw error if given no fill and no stroke', function () {
-      expect(() => canvasRenderer.renderCircle(validRadius, undefined, undefined))
-          .toThrow(Error(errorMessageNoFillNoStroke));
+      expect(() => canvasRenderer.renderCircle(validRadius, undefined, undefined)).toThrow(
+        Error(errorMessageNoFillNoStroke)
+      );
     });
 
-    [null, undefined, '', 'a string', 0, -1].forEach((radius) => it(`should throw error if given radius = ${radius}`, function () {
-      expect(() => canvasRenderer.renderCircle(radius, validFill, validStroke))
-          .toThrow(Error(`Cannot render circles with radius = ${radius}.`));
-    }));
+    [null, undefined, '', 'a string', 0, -1].forEach((radius) =>
+      it(`should throw error if given radius = ${radius}`, function () {
+        expect(() => canvasRenderer.renderCircle(radius, validFill, validStroke)).toThrow(
+          Error(`Cannot render circles with radius = ${radius}.`)
+        );
+      })
+    );
   });
 
   describe('renderCircleOutline()', function () {
@@ -113,14 +115,18 @@ describe('Canvas Renderer', () => {
     });
 
     it('should throw error if given no stroke', function () {
-      expect(() => canvasRenderer.renderCircleOutline(validRadius, undefined))
-          .toThrow(Error(errorMessageNoFillNoStroke));
+      expect(() => canvasRenderer.renderCircleOutline(validRadius, undefined)).toThrow(
+        Error(errorMessageNoFillNoStroke)
+      );
     });
 
-    [null, undefined, '', 'a string', 0, -1].forEach((radius) => it(`should throw error if given radius = ${radius}`, function () {
-      expect(() => canvasRenderer.renderCircleOutline(radius, validFill, validStroke))
-          .toThrow(Error(`Cannot render circles with radius = ${radius}.`));
-    }));
+    [null, undefined, '', 'a string', 0, -1].forEach((radius) =>
+      it(`should throw error if given radius = ${radius}`, function () {
+        expect(() => canvasRenderer.renderCircleOutline(radius, validFill, validStroke)).toThrow(
+          Error(`Cannot render circles with radius = ${radius}.`)
+        );
+      })
+    );
   });
 
   describe('renderCross()', function () {
@@ -159,25 +165,29 @@ describe('Canvas Renderer', () => {
     });
 
     it('should throw error if given no fill and no stroke', function () {
-      expect(() => canvasRenderer.renderCross(validRadius, undefined, undefined))
-          .toThrow(Error(errorMessageNoFillNoStroke));
+      expect(() => canvasRenderer.renderCross(validRadius, undefined, undefined)).toThrow(
+        Error(errorMessageNoFillNoStroke)
+      );
     });
 
-    [null, undefined, '', 'a string', 0, -1].forEach((lineLength) => it(`should throw error if given lineLength = ${lineLength}`, function () {
-      expect(() => canvasRenderer.renderCross(lineLength, validLengthSecondary, validFill, validStroke))
-          .toThrow(Error(`Cannot render crosses with lineLength = ${lineLength}.`));
-    }));
+    [null, undefined, '', 'a string', 0, -1].forEach((lineLength) =>
+      it(`should throw error if given lineLength = ${lineLength}`, function () {
+        expect(() => canvasRenderer.renderCross(lineLength, validLengthSecondary, validFill, validStroke)).toThrow(
+          Error(`Cannot render crosses with lineLength = ${lineLength}.`)
+        );
+      })
+    );
   });
 
   describe('renderCrossDiagonal()', function () {
     it('should render a path with an 12 points rotated by 45deg', function () {
       canvasRenderer.renderCrossDiagonal(validLength, validLengthSecondary, validFill, validStroke, validOffset);
 
-      expect(ctx.rotate).toHaveBeenCalledWith(1/4 * Math.PI);
-      expect(ctx.rotate).toHaveBeenCalledWith(-1/4 * Math.PI);
+      expect(ctx.rotate).toHaveBeenCalledWith((1 / 4) * Math.PI);
+      expect(ctx.rotate).toHaveBeenCalledWith((-1 / 4) * Math.PI);
 
       expect(ctx.beginPath).toHaveBeenCalled();
-      expect(ctx.moveTo).toHaveBeenCalledTimes(1 + 1);
+      expect(ctx.moveTo).toHaveBeenCalledTimes(1);
       expect(ctx.lineTo).toHaveBeenCalledTimes(11);
       expect(ctx.closePath).toHaveBeenCalled();
     });
@@ -208,18 +218,22 @@ describe('Canvas Renderer', () => {
     });
 
     it('should throw error if given no fill and no stroke', function () {
-      expect(() => canvasRenderer.renderCrossDiagonal(validRadius, undefined, undefined))
-          .toThrow(Error(errorMessageNoFillNoStroke));
+      expect(() => canvasRenderer.renderCrossDiagonal(validRadius, undefined, undefined)).toThrow(
+        Error(errorMessageNoFillNoStroke)
+      );
     });
 
-    [null, undefined, '', 'a string', 0, -1].forEach((lineLength) => it(`should throw error if given lineLength = ${lineLength}`, function () {
-      expect(() => canvasRenderer.renderCrossDiagonal(lineLength, validLengthSecondary, validFill, validStroke))
-          .toThrow(Error(`Cannot render crosses with lineLength = ${lineLength}.`));
-    }));
+    [null, undefined, '', 'a string', 0, -1].forEach((lineLength) =>
+      it(`should throw error if given lineLength = ${lineLength}`, function () {
+        expect(() =>
+          canvasRenderer.renderCrossDiagonal(lineLength, validLengthSecondary, validFill, validStroke)
+        ).toThrow(Error(`Cannot render crosses with lineLength = ${lineLength}.`));
+      })
+    );
   });
 
   describe('renderSquare()', function () {
-    it('should render a square\'s path using moveTo and lineTo', function () {
+    it("should render a square's path using moveTo and lineTo", function () {
       canvasRenderer.renderSquare(validLength, validFill, validStroke, validOffset);
 
       const x1 = validOffset.x - validLength / 2;
@@ -272,18 +286,22 @@ describe('Canvas Renderer', () => {
     });
 
     it('should throw error if given no fill and no stroke', function () {
-      expect(() => canvasRenderer.renderSquare(validLength, undefined, undefined))
-          .toThrow(Error(errorMessageNoFillNoStroke));
+      expect(() => canvasRenderer.renderSquare(validLength, undefined, undefined)).toThrow(
+        Error(errorMessageNoFillNoStroke)
+      );
     });
 
-    [null, undefined, '', 'a string', 0, -1].forEach((sideLength) => it(`should throw error if given sideLength = ${sideLength}`, function () {
-      expect(() => canvasRenderer.renderSquare(sideLength, validFill, validStroke))
-          .toThrow(Error(`Cannot render squares with sideLength = ${sideLength}.`));
-    }));
+    [null, undefined, '', 'a string', 0, -1].forEach((sideLength) =>
+      it(`should throw error if given sideLength = ${sideLength}`, function () {
+        expect(() => canvasRenderer.renderSquare(sideLength, validFill, validStroke)).toThrow(
+          Error(`Cannot render squares with sideLength = ${sideLength}.`)
+        );
+      })
+    );
   });
 
   describe('renderSquareOutline()', function () {
-    it('should render a square\'s path using moveTo and lineTo', function () {
+    it("should render a square's path using moveTo and lineTo", function () {
       canvasRenderer.renderSquareOutline(validLength, validStroke, validOffset);
 
       const x1 = validOffset.x - validLength / 2;
@@ -326,18 +344,22 @@ describe('Canvas Renderer', () => {
     });
 
     it('should throw error if given no stroke', function () {
-      expect(() => canvasRenderer.renderSquareOutline(validLength, undefined))
-          .toThrow(Error(errorMessageNoFillNoStroke));
+      expect(() => canvasRenderer.renderSquareOutline(validLength, undefined)).toThrow(
+        Error(errorMessageNoFillNoStroke)
+      );
     });
 
-    [null, undefined, '', 'a string', 0, -1].forEach((sideLength) => it(`should throw error if given sideLength = ${sideLength}`, function () {
-      expect(() => canvasRenderer.renderSquareOutline(sideLength, validStroke))
-          .toThrow(Error(`Cannot render squares with sideLength = ${sideLength}.`));
-    }));
+    [null, undefined, '', 'a string', 0, -1].forEach((sideLength) =>
+      it(`should throw error if given sideLength = ${sideLength}`, function () {
+        expect(() => canvasRenderer.renderSquareOutline(sideLength, validStroke)).toThrow(
+          Error(`Cannot render squares with sideLength = ${sideLength}.`)
+        );
+      })
+    );
   });
 
   describe('renderTriangle()', function () {
-    it('should render a triangle\'s path using moveTo and lineTo', function () {
+    it("should render a triangle's path using moveTo and lineTo", function () {
       canvasRenderer.renderTriangle(validLength, validFill, validStroke, validOffset);
 
       const xTop = validOffset.x;
@@ -392,18 +414,22 @@ describe('Canvas Renderer', () => {
     });
 
     it('should throw error if given no fill and no stroke', function () {
-      expect(() => canvasRenderer.renderTriangle(validLength, undefined, undefined))
-          .toThrow(Error(errorMessageNoFillNoStroke));
+      expect(() => canvasRenderer.renderTriangle(validLength, undefined, undefined)).toThrow(
+        Error(errorMessageNoFillNoStroke)
+      );
     });
 
-    [null, undefined, '', 'a string', 0, -1].forEach((sideLength) => it(`should throw error if given sideLength = ${sideLength}`, function () {
-      expect(() => canvasRenderer.renderTriangle(sideLength, validFill, validStroke))
-          .toThrow(Error(`Cannot render triangles with sideLength = ${sideLength}.`));
-    }));
+    [null, undefined, '', 'a string', 0, -1].forEach((sideLength) =>
+      it(`should throw error if given sideLength = ${sideLength}`, function () {
+        expect(() => canvasRenderer.renderTriangle(sideLength, validFill, validStroke)).toThrow(
+          Error(`Cannot render triangles with sideLength = ${sideLength}.`)
+        );
+      })
+    );
   });
 
   describe('renderTriangleOutline()', function () {
-    it('should render a triangle\'s path using moveTo and lineTo', function () {
+    it("should render a triangle's path using moveTo and lineTo", function () {
       canvasRenderer.renderTriangleOutline(validLength, validStroke, validOffset);
 
       const xTop = validOffset.x;
@@ -448,14 +474,18 @@ describe('Canvas Renderer', () => {
     });
 
     it('should throw error if given no stroke', function () {
-      expect(() => canvasRenderer.renderTriangleOutline(validLength, undefined))
-          .toThrow(Error(errorMessageNoFillNoStroke));
+      expect(() => canvasRenderer.renderTriangleOutline(validLength, undefined)).toThrow(
+        Error(errorMessageNoFillNoStroke)
+      );
     });
 
-    [null, undefined, '', 'a string', 0, -1].forEach((sideLength) => it(`should throw error if given sideLength = ${sideLength}`, function () {
-      expect(() => canvasRenderer.renderTriangleOutline(sideLength, validStroke))
-          .toThrow(Error(`Cannot render triangles with sideLength = ${sideLength}.`));
-    }));
+    [null, undefined, '', 'a string', 0, -1].forEach((sideLength) =>
+      it(`should throw error if given sideLength = ${sideLength}`, function () {
+        expect(() => canvasRenderer.renderTriangleOutline(sideLength, validStroke)).toThrow(
+          Error(`Cannot render triangles with sideLength = ${sideLength}.`)
+        );
+      })
+    );
   });
 
   describe('renderTransparentCircle()', function () {
@@ -484,7 +514,7 @@ describe('Canvas Renderer', () => {
   });
 
   describe('renderTransparentSquare()', function () {
-    it('should render a square\'s path using moveTo and lineTo', function () {
+    it("should render a square's path using moveTo and lineTo", function () {
       canvasRenderer.renderTransparentSquare(validLength, validOffset);
 
       const x1 = validOffset.x - validLength / 2;
@@ -528,7 +558,7 @@ describe('Canvas Renderer', () => {
   });
 
   describe('renderTransparentTriangle()', function () {
-    it('should render a triangle\'s path using moveTo and lineTo', function () {
+    it("should render a triangle's path using moveTo and lineTo", function () {
       canvasRenderer.renderTransparentTriangle(validLength, validOffset);
 
       const xTop = validOffset.x;
@@ -610,7 +640,7 @@ describe('Canvas Renderer', () => {
     let testObject;
 
     beforeEach(function () {
-      testObject = {testFunction: function () {}};
+      testObject = { testFunction: function () {} };
       spyOn(testObject, 'testFunction');
     });
 
@@ -628,5 +658,4 @@ describe('Canvas Renderer', () => {
       expect(testObject.testFunction).not.toHaveBeenCalled();
     });
   });
-
 });

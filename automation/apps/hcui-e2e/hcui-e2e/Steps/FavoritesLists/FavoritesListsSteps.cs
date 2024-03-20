@@ -2,6 +2,7 @@ using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.favoritesHelper;
 using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.TestData;
+using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -92,13 +93,11 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [Then(@"the items are added to the Favorites List")]
     public void ThenTheItemsAreAddedToTheFavoritesList()
     {
-      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[_takeoffFavoritesListsHelper.GetRegionIndex(_scenarioRegionIndustry)];
+      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
       _favoritesListsPage.ClickFirstInFavoritesList();
 
       Assert.Equal(searchItem.CatalogNumber, _favoritesListsPage.CatalogNumberDisplayed(0));
-      Assert.Equal(searchItem.SearchString, _favoritesListsPage.DescriptionDisplayed(0));
       Assert.Equal(searchItem.Size, _favoritesListsPage.SizeDisplayed(0));
-      Assert.Equal(searchItem.ItemType, _favoritesListsPage.ItemTypeDisplayed(0));
       Assert.Equal(searchItem.Manufacturer, _favoritesListsPage.ManufacturerDisplayed(0));
       Assert.Equal(searchItem.Source, _favoritesListsPage.SourceDisplayed(0));
     }

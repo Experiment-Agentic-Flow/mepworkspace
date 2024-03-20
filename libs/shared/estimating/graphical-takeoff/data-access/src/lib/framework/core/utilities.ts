@@ -85,19 +85,31 @@ export default class Utilities implements OnDestroy {
 
     switch (object.type) {
       case AnnotationType.circle: {
-        if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
-          object.hasControls = !object.locked;
-          object.hasRotatingPoint = !object.locked;
-          object.lockRotation = Boolean(object.locked);
-          object.lockScalingX = Boolean(object.locked);
-          object.lockScalingY = Boolean(object.locked);
-        } else {
-          object.hasControls = false;
-          object.hasRotatingPoint = false;
-          object.lockRotation = true;
-          object.lockScalingX = true;
-          object.lockScalingY = true;
+        switch (object.groupType) {
+          case AnnotationGroupType.autoCountTakeoff:
+          case AnnotationGroupType.manualCountTakeoff: {
+            object.hasControls = object.hasBorders = !Boolean(object.locked);
+            object.lockRotation = Boolean(object.locked);
+            object.hasRotatingPoint = !Boolean(object.locked);
+            object.lockScalingX = object.lockScalingY = true;
+            break;
+          }
+          case AnnotationGroupType.circle: {
+            object.hasControls = !object.locked;
+            object.hasRotatingPoint = !object.locked;
+            object.lockRotation = Boolean(object.locked);
+            object.lockScalingX = Boolean(object.locked);
+            object.lockScalingY = Boolean(object.locked);
+            break;
+          }
+          default:
+            object.hasControls = false;
+            object.hasRotatingPoint = false;
+            object.lockRotation = object.lockScalingX = object.lockScalingY = true;
+
+            break;
         }
+
         object.lockMovementX = Boolean(object.locked);
         object.lockMovementY = Boolean(object.locked);
         break;
@@ -148,6 +160,17 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = object.lockMovementX = true;
         object.hasControls = object.hasBorders = false;
         object.perPixelTargetFind = true;
+        break;
+      }
+      case AnnotationType.linkedView: {
+        object.lockRotation = true;
+        object.lockScalingX = true;
+        object.lockScalingY = true;
+        object.hasRotatingPoint = false;
+        object.hasControls = object.hasBorders = false;
+        object.lockMovementX = Boolean(object.locked);
+        object.lockMovementY = Boolean(object.locked);
+
         break;
       }
       case AnnotationType.path: {
@@ -205,17 +228,6 @@ export default class Utilities implements OnDestroy {
     }
 
     object.selectable = this.canObjectBeSelected(object);
-
-    // TODO: verify linked view by type?
-    if (object.groupType === AnnotationGroupType.linkedView) {
-      object.lockRotation = true;
-      object.lockScalingX = true;
-      object.lockScalingY = true;
-      object.hasRotatingPoint = false;
-      object.hasControls = false;
-      object.lockMovementX = Boolean(object.locked);
-      object.lockMovementY = Boolean(object.locked);
-    }
   }
 
   private canObjectBeSelected(object: any) {
