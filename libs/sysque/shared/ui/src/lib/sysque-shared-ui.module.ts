@@ -34,6 +34,7 @@ import { SysqueLocationOptionsLineComponent } from './components/sysque-location
 import { SysqueCheckboxOptionsLineComponent } from './components/sysque-check-box-options-line/sysque-check-box-options-line.component';
 import { SysqueNumberBoxOptionsLineComponent } from './components/sysque-number-box-options-line/sysque-number-box-options-line.component';
 import { SysquePropertiesListComponent } from './components/sysque-properties-list/sysque-properties-list.component';
+import { SysqueDropdownServiceTypeComponent } from './components/sysque-dropdown-service-type/sysque-dropdown-service-type.component';
 
 @NgModule({
   imports: [
@@ -73,6 +74,7 @@ import { SysquePropertiesListComponent } from './components/sysque-properties-li
     SysqueCheckboxOptionsLineComponent,
     SysqueLocationOptionsLineComponent,
     SysquePropertiesListComponent,
+    SysqueDropdownServiceTypeComponent,
   ],
   exports: [
     SysQuePopupComponent,
@@ -94,7 +96,8 @@ import { SysquePropertiesListComponent } from './components/sysque-properties-li
     SysqueRadioButtonOptionsLineComponent,
     SysqueCheckboxOptionsLineComponent,
     SysqueLocationOptionsLineComponent,
-    SysquePropertiesListComponent
+    SysquePropertiesListComponent,
+    SysqueDropdownServiceTypeComponent
   ],
 })
 export class SysQueSharedUiModule {}
