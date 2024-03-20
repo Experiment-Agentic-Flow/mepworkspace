@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { ProjectsFacade, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { Store } from '@ngrx/store';
 
-import * as fromProjects from './projects.reducer';
 import { Actions } from '@ngrx/effects';
+import * as fromProjects from './projects.reducer';
 
 @Injectable()
 export class HcuiProjectsFacade extends ProjectsFacade {

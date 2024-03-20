@@ -152,7 +152,6 @@
     "saveOverlayUniqueName": "Voer een unieke naam in",
     "copyAllAnnotationsButton": "Kopieer alle annotaties",
     "copyAnnotationsToNewVersionButton": "Kopieer annotaties naar nieuwe versie",
-    "copyAllAnnotationsButtonRestriction": "Beide tekeningen bevatten al annotaties",
     "drawingCompareSelectionHint": "Selecteer de tekening om te vergelijken met de actieve tekening.",
     "deleteExistingOverlayMessage": "Deze overlay bestaat al en het wordt verwijderd wanneer deze nieuwe overlay wordt opgeslagen",
     "deleteAllOverlaysForDrawingMessagePart1": "De vorige versie van deze overlay wordt overschreven door deze nieuwe versie. Andere bestaande overlays gebaseerd op",
