@@ -1,7 +1,8 @@
 import {
   Assembly,
-  AssemblyItem,
+  AssemblyItemUi,
   CalculationBaseType,
+  ItemSourceType,
   ListStatusMode,
   MeasureType,
   SplitterConfig,
@@ -42,18 +43,36 @@ describe('Assemblies Selectors', () => {
   });
 
   it("getAssemblyItems() should return the 'assemblyItems' array", () => {
-    const items: AssemblyItem[] = [
+    const items: AssemblyItemUi[] = [
       {
-        base: CalculationBaseType.Count,
-        quantity: 5,
-        id: '11',
-        topazId: '11topazId',
+        id: '1',
+        itemDescription: 'Item 1',
+        quantity: 2,
+        price: 10,
+        sourceId: '123456',
+        source: ItemSourceType.Topaz,
+        calculationBase: CalculationBaseType.Count,
+        frequency: 1, 
+        size: '2x2', 
+        labor: 1,
+        priceUnit: 1,
+        laborUnit: 1,
+        hasMateria3DImage: false,
       },
       {
-        base: CalculationBaseType.Length,
-        quantity: 22,
-        id: '12',
-        topazId: '12topazId',
+        id: '2',
+        itemDescription: 'Item 2',
+        quantity: 3,
+        price: 20,
+        sourceId: '12345',
+        source: 'contentlistmanager',
+        calculationBase: CalculationBaseType.Length,
+        frequency: 1, 
+        size: '4x4', 
+        labor: 1,
+        priceUnit: 1,
+        laborUnit: 1,
+        hasMateria3DImage: false,
       },
     ];
     storeState.assemblies_new.assemblyItems = items;
@@ -61,38 +80,6 @@ describe('Assemblies Selectors', () => {
 
     expect(result).toEqual(items);
   });
-
-  it("getTopazItems() should return the 'topazItems' array", () => {
-    const items: TopazItem[] = [
-      {
-        itemDescription: 'Item description 1',
-        size: '1/2',
-        price: 250,
-        labor: 12,
-        priceUnit: 1,
-        laborUnit: 10,
-        id: '11',
-        measureType: MeasureType.Count,
-        hasMateria3DImage: false,
-      },
-      {
-        itemDescription: 'Item description 2',
-        size: '3/4',
-        price: 1500,
-        labor: 225,
-        priceUnit: 1,
-        laborUnit: 10,
-        id: '12',
-        measureType: MeasureType.Count,
-        hasMateria3DImage: true,
-      },
-    ];
-    storeState.assemblies_new.topazItems = items;
-    const result = assembliesQuery.getTopazItems(storeState);
-
-    expect(result).toEqual(items);
-  });
-
   it("getSelectedList should return the 'selectedList'", () => {
     const expectedItem = { id: '1234', description: 'List1' } as ContentList;
     storeState.assemblies_new.selectedList = expectedItem;
