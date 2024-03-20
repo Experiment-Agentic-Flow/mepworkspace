@@ -295,6 +295,50 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   describe('copyAllAnnotationsButton', () => {
+    const testCases: { isInManualAlignMode: boolean, canCopyAllAnnotations: boolean, result: boolean}[] = [
+      { isInManualAlignMode: false, canCopyAllAnnotations: false, result: false },
+      { isInManualAlignMode: false, canCopyAllAnnotations: true, result: true },
+      { isInManualAlignMode: true, canCopyAllAnnotations: false, result: false },
+      { isInManualAlignMode: true, canCopyAllAnnotations: true, result: false },
+    ];
+
+    testCases.forEach((testCase) => {
+      it('should show the copyAllAnnotationsButton button', () => {
+        const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+        const component = fixture.componentInstance;
+        component.isInManualAlignMode = testCase.isInManualAlignMode;
+        component.canCopyAllAnnotations = testCase.canCopyAllAnnotations;
+
+        fixture.detectChanges();
+
+        const element = fixture.debugElement.query(By.css('#copyAllAnnotationsButton'));
+        expect(!!element).toBe(testCase.result);
+      });
+    });
+  });
+
+  describe('saveOverlayButtonIsPrimary', () => {
+    const testCases: { isInManualAlignMode: boolean, canCopyAllAnnotations: boolean, result: boolean}[] = [
+      { isInManualAlignMode: false, canCopyAllAnnotations: false, result: true },
+      { isInManualAlignMode: false, canCopyAllAnnotations: true, result: false },
+      { isInManualAlignMode: true, canCopyAllAnnotations: false, result: false },
+      { isInManualAlignMode: true, canCopyAllAnnotations: true, result: false },
+    ];
+
+    testCases.forEach((testCase) => {
+      it('should set saveOverlayButtonIsPrimary', () => {
+        const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+        const component = fixture.componentInstance;
+        component.isInManualAlignMode = testCase.isInManualAlignMode;
+        component.canCopyAllAnnotations = testCase.canCopyAllAnnotations;
+        expect(component.saveOverlayButtonIsPrimary).toBe(testCase.result);
+      });
+    });
+  });
+
+
+
+  describe('copyAllAnnotationsButton', () => {
     it('should show the copy new annotations to new version text if feature flag for drawing versioning is enabled', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureDrawingVersioningEnabled$ = of(true);

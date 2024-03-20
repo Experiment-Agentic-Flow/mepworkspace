@@ -16,7 +16,7 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   @Input() isInManualAlignMode: boolean;
   @Input() manualAlignStep: ManualAlignStep;
   @Input() isNextBtnDisabled: boolean;
-  @Input() copyAllAnnotationsEnabled: boolean;
+  @Input() canCopyAllAnnotations: boolean;
 
   @Output() cancelDrawingCompareMode = new EventEmitter<void>();
 
@@ -40,6 +40,18 @@ export class CompareDrawingsToolbarComponent implements OnInit {
     if (this.originalDrawingName && this.revisedDrawingName) {
       this.drawingNamesText = `${this.originalDrawingName} vs. ${this.revisedDrawingName}`;
     }
+  }
+
+  get showCopyAllAnnotationsButton() {
+    return ! this.isInManualAlignMode && this.canCopyAllAnnotations
+  }
+
+  get showSaveOverlayButton() {
+    return ! this.isInManualAlignMode
+  }
+
+  get saveOverlayButtonIsPrimary() {
+    return this.showSaveOverlayButton && !this.showCopyAllAnnotationsButton;
   }
 
   onCancel(): void {

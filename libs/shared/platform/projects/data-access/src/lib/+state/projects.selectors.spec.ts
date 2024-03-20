@@ -31,7 +31,8 @@ describe('Projects Selectors', () => {
         selectedProject: undefined,
         filesAndFolders: [],
         address: undefined,
-        loaded: false
+        loaded: false,
+        isProjectDeleted: false,
       },
     };
   });
@@ -41,10 +42,22 @@ describe('Projects Selectors', () => {
     expect(result).toEqual(projectsArray);
   });
 
+  it('getLoaded should return if the all projects are loaded', () => {
+    storeState.projects.loaded = true;
+    const result = projectsQuery.getLoaded(storeState);
+    expect(result).toEqual(true);
+  });
+
   it('getProjectStatus should return the current Project status', () => {
     storeState.projects.projectStatus = ProjectStatus.CreateProjectSuccess;
     const result = projectsQuery.getProjectStatus(storeState);
     expect(result).toEqual(ProjectStatus.CreateProjectSuccess);
+  });
+
+  it('getConnectLicenseId should return the current connect License Id', () => {
+    storeState.projects.connectLicenseId = '123456';
+    const result = projectsQuery.getConnectLicenseId(storeState);
+    expect(result).toEqual('123456');
   });
 
   it('getSelectedProjectId should return the selected project id', () => {
@@ -67,12 +80,6 @@ describe('Projects Selectors', () => {
     ]);
   });
 
-  it('getConnectLicenseId should return the current connect License Id', () => {
-    storeState.projects.connectLicenseId = '123456';
-    const result = projectsQuery.getConnectLicenseId(storeState);
-    expect(result).toEqual('123456');
-  });
-
   it('getSelectedProject should return the current selected project', () => {
     storeState.projects.selectedProject = <any>{ test: 'test' };
     const result = projectsQuery.getSelectedProject(storeState);
@@ -92,9 +99,9 @@ describe('Projects Selectors', () => {
     expect(result).toEqual(address);
   });
 
-  it('getLoaded should return if the all projects are loaded', () => {
-    storeState.projects.loaded = true;
-    const result = projectsQuery.getLoaded(storeState);
-    expect(result).toEqual(true);
+  it('getIsProjectDeleted should return isProjectDeleted', () => {
+    storeState.projects.isProjectDeleted = true;
+    const result = projectsQuery.getIsProjectDeleted(storeState);
+    expect(result).toBeTrue();
   });
 });

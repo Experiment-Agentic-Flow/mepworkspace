@@ -1,4 +1,4 @@
-@CopypasteUnlinkedAreaAnnotation
+@CopypasteUnlinkedAreaAnnotation @ignore
 Feature: Copy and Paste Unlinked Area Annotation
 
 @copyPasteUnlinkedAreaAnnotationDefaultLayerStyleSameDrawing

@@ -6,7 +6,6 @@ import {
   QUANTITY_TAKEOFF_FEATURE_KEY,
   clearPanelRelatedFeatureState,
 } from './+state/quantity-takeoff.reducer';
-import { QuantityTakeoffConfig } from './config/quantity-takeoff.config';
 import { EffectsModule } from '@ngrx/effects';
 import { QuantityTakeoffManagerEffects } from './+state/quantity-takeoff-manager/quantity-takeoff-manager.effects';
 import { QuantityTakeoffEffects } from './+state/quantity-takeoff.effects';
@@ -20,11 +19,4 @@ import { QuantityTakeoffEffects } from './+state/quantity-takeoff.effects';
     EffectsModule.forFeature([QuantityTakeoffEffects, QuantityTakeoffManagerEffects]),
   ],
 })
-export class QuantityTakeoffDataAccessModule {
-  static forRoot(config: QuantityTakeoffConfig): ModuleWithProviders<QuantityTakeoffDataAccessModule> {
-    return {
-      ngModule: QuantityTakeoffDataAccessModule,
-      providers: [{ provide: QuantityTakeoffConfig, useValue: config }],
-    };
-  }
-}
+export class QuantityTakeoffDataAccessModule {}

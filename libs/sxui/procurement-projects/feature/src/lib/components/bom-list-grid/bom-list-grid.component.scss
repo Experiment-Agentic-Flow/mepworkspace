@@ -19,7 +19,7 @@
   height: 24px;
   margin-right: 10px;
   margin-left: 20px;
-  background-color: #B7B9C3;
+  background-color: #b7b9c3;
 }
 
 .count-container {
@@ -89,15 +89,12 @@
   position: absolute !important;
 }
 
-
 ::ng-deep .delete-bom-line-dialog {
-
   .dx-popup-title.dx-toolbar {
     padding: 0 16px 0 16px;
   }
 
   .title-container {
-
     padding-left: 16px;
     padding-bottom: 10px;
 
@@ -115,7 +112,6 @@
     }
   }
   &.dx-popup-wrapper {
-
     .dx-overlay-content {
       border-radius: 8px !important;
       padding: 16px 0;
@@ -137,7 +133,7 @@
     }
 
     .dx-popup-bottom.dx-toolbar {
-      padding: 10px 16px 10px 16px
+      padding: 10px 16px 10px 16px;
     }
 
     label {
@@ -159,6 +155,37 @@
       font-family: 'Open Sans';
       color: $col_trimble_brand_blue;
     }
+  }
+}
 
+.action-icon {
+  position: inherit;
+  @include trimble-toolbar-icon-wrapper;
+}
+
+.menu-item-text {
+  font-family: 'Open Sans';
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.menu-item-icon {
+  margin: 8px;
+}
+
+::ng-deep .mat-mdc-menu-item-text {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+::ng-deep {
+  .mat-mdc-menu-content {
+    padding: 0 !important;
+  }
+
+  .mat-mdc-menu-item {
+    padding: 0px 40px 0px 0px !important;
   }
 }

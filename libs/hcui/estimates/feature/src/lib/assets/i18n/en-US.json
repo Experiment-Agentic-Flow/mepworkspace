@@ -111,5 +111,11 @@
   "requiredProject": "Project is required",
   "createNewProject": "Create New Project",
   "allEstimates": "All Estimates",
+  "projectWithoutAccess":"Project without access",
+  "estimateUnavailable": {
+    "title": "Estimate Unavailable",
+    "message": "This estimate cannot be opened. This could because its associated project was deleted in Trimble Connect.<br><br>You can either delete the estimate or <b>move the estimate to another project</b> by editing the estimate.",
+    "okButtonMessage": "OK, I understand"
+  },
   "notInvitedToProject":"Not Invited to Project"
 }
