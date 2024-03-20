@@ -15,8 +15,6 @@ import { GlobalConstants } from '../../../../feature/src/lib/constants/global-co
 })
 
 export class PanelDataService {
-  panelDataList: any;
-  projName: any;
   projectList: string[] = [];
   panelList: string[] = [];
 
