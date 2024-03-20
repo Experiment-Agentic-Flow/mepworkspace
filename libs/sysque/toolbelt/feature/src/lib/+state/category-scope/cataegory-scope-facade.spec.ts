@@ -8,6 +8,7 @@ import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { MenuItemProperties } from "../../models/menu-item-properties";
 import { GlobalConstants } from '../../constants/global-constants';
+import { ImageDescriptionType } from 'libs/sysque/toolbelt/data-access/src/lib/domain/image-description-type';
 
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
@@ -88,7 +89,8 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -143,7 +145,8 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -199,7 +202,8 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -255,7 +259,8 @@ describe('CategoryScopeFacade', () => {
       offSetType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -311,7 +316,8 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -371,7 +377,8 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item);
@@ -446,7 +453,8 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '', 
+      imageDescriptionType: ImageDescriptionType.INN
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -522,7 +530,8 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '', 
+      imageDescriptionType: ImageDescriptionType.INN
     };
     const item2: Item = {
       description: '',
@@ -565,7 +574,8 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '', 
+      imageDescriptionType: ImageDescriptionType.INN
     };
     const copiedItems = [{item1}, {item2}];
     jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue(copiedItems);

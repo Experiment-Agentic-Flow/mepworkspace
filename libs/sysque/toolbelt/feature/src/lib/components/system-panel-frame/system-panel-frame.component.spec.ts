@@ -20,6 +20,7 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 import { PanelDetails } from '../../models/panel-detail';
 import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
 import { CircuitList } from '../../models/paneldata-info';
+import { ImageDescriptionType } from 'libs/sysque/toolbelt/data-access/src/lib/domain/image-description-type';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
@@ -503,6 +504,7 @@ describe('SystemPanelFrameComponent', () => {
           isSysQueConnectOn: false,
           offSetType: '',
           bendType: '',
+          imageDescriptionType: ImageDescriptionType.INN
         },
       ] as Item[];
 

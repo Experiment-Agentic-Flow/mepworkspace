@@ -15,6 +15,7 @@ import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-c
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
+import { ImageDescriptionType } from 'libs/sysque/toolbelt/data-access/src/lib/domain/image-description-type';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -91,6 +92,21 @@ export class CategoryScopeComponent {
   onDocumentRightClick(event: MouseEvent) {
     this.isMenuUpdated = false;
     this.showTooltip = false;
+  }
+
+  getImageLabel(item: Item): string{
+    switch (item.imageDescriptionType) {
+      case ImageDescriptionType.IFN:{
+        return item.name;
+      }
+      case ImageDescriptionType.IDS:
+      case ImageDescriptionType.IDT:{
+        return item.description;
+      }
+      default:{
+        return '';
+      }
+    }
   }
 
   updateMenuItems(item: Item) {

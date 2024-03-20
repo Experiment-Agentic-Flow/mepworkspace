@@ -20,6 +20,7 @@ import { PanelDetails } from '../../models/panel-detail';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
 import { CircuitList } from '../../models/paneldata-info';
+import { ImageDescriptionType } from 'libs/sysque/toolbelt/data-access/src/lib/domain/image-description-type';
 
 describe('SystemPanelFrameFacade', () => {
   let store: MockStore;
@@ -174,7 +175,8 @@ describe('SystemPanelFrameFacade', () => {
       specId: '',
       defaultFor: '',
       position: '5',
-      isDisabled: false
+      isDisabled: false,
+      imageDescriptionType: ImageDescriptionType.INN
     };
 
     const result = facade.getTooltipItemInfo(item);
@@ -427,7 +429,8 @@ describe('SystemPanelFrameFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

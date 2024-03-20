@@ -1,4 +1,5 @@
 import { TooltipItem } from "./tooltip-item"
+import { ImageDescriptionType } from "./image-description-type"
 
 export interface Item {
     description: string
@@ -49,4 +50,5 @@ export interface Item {
     isSysQueConnectOn: boolean
     offSetType: string
     bendType: string
+    imageDescriptionType: ImageDescriptionType
 }
