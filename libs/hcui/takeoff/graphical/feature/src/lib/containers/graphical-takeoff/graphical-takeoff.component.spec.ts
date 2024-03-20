@@ -53,7 +53,7 @@ import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
+import { HcuiTakeoffEstimateDataAccessModule, TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ElementRef } from '@angular/core';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -480,6 +480,35 @@ describe('GraphicalTakeoffComponent', () => {
         component.onDragEnd(event);
 
         expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(68,true);
+      });
+     
+      [
+        {dragPercentage: 65, expectedOffset: 45},
+        {dragPercentage: 55, expectedOffset: 35},
+        {dragPercentage: 45, expectedOffset: 25},
+        {dragPercentage: 35, expectedOffset: 15},
+        {dragPercentage: 25, expectedOffset: 10},
+      ].forEach((testCase) => {
+        it(`should set the autoTakeoffSnackbar bottom to the percentage of the bottom half of the splitter 
+        minus an offset of ${testCase.expectedOffset} when the splitter is dragged above ${testCase.dragPercentage} percent`, () => {
+          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          component.setAutocountSnackbarBottom(testCase.dragPercentage,true);
+          
+          expect(component.autoTakeoffSnackbarBottom).toEqual('calc(' + testCase.dragPercentage + '% - ' + testCase.expectedOffset + 'px)');
+        });
+      });
+
+      it('should set the autoTakeoffSnackbar bottom to the pixel value + 20 when the splitter is collapsed', () => {
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          component.setAutocountSnackbarBottom(100,false);
+          
+          expect(component.autoTakeoffSnackbarBottom).toEqual('120px');
       });
     });
 

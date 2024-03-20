@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 
 import { NavigationStart, Router } from '@angular/router';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -108,7 +108,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     private toolsProvider: ToolsProvider,
     private takeoffPanelFacade: TakeoffPanelFacade,
-    private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
+    private takeoffAutomaticFittingService: TakeoffAutomaticFittingService
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
