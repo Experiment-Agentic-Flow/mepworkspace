@@ -189,7 +189,7 @@ describe('MEPGridComponent', () => {
       expect(rowService.setEditingOptions).toHaveBeenCalledWith(component.gridOptions.editing);
     });
 
-    ['onSaved', 'onEditCanceled', 'onNewRowInitialized', 'onFocusedCellChanging', 'onRowValidating']
+    ['onSaved', 'onEditCanceled', 'onNewRowInitialized', 'onFocusedCellChanging', 'onRowValidating', 'onEditorPreparing']
     .forEach((eventName: keyof MepGridRowEditingService) => {
       it(`should delegate the event: ${eventName} to the row editing service`, () => {
         const rowService = TestBed.inject(MepGridRowEditingService);
