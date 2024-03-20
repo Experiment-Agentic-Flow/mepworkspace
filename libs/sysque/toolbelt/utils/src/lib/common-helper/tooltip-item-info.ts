@@ -1,16 +1,20 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
-import { CableTrayTypes } from './cable-tray-types';
+import { CableTrayTypes } from '../../../../../shared/ui/src/lib/enums/cable-tray-types';
 
 export class TooltipItemInfo {
   tooltipItems: TooltipItem[] = [];
 
-  getTooltipItemInfo(item: Item, selectedCategory: string): TooltipItem[] {
+  getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
     this.tooltipItems = [];
     if(item.itemType === 'ElectricalTypeItems') {
       this.getTooltipForElectricalItem(item);
     }else{
-      this.getTooltipForDefaultItem(item, selectedCategory);
+      this.getTooltipForDefaultItem(item, category);
     }
     return (this.tooltipItems = this.tooltipItems.filter(
       (x) => x.value !== '' && x.value !== null && x.value !== undefined
@@ -47,11 +51,11 @@ export class TooltipItemInfo {
   
   //#region Tooltip for Default items
 
-  getTooltipForDefaultItem(item: Item, selectedCategory: string): void {
+  getTooltipForDefaultItem(item: Item, category: string): void {
     if(item.shape === 'CustomContent'){
       this.getTooltipForCustomContent(item);
     } else{
-      this.getTooltipForOthers(item, selectedCategory);
+      this.getTooltipForOthers(item, category);
     }
   }
 
@@ -63,9 +67,9 @@ export class TooltipItemInfo {
     );
   }
 
-  getTooltipForOthers(item: Item, selectedCategory: string): void {
+  getTooltipForOthers(item: Item, category: string): void {
     this.getPrimaryTooltipsForDefault(item);
-    if(selectedCategory in CableTrayTypes){
+    if(category in CableTrayTypes){
       this.tooltipItems.push({ header: 'Angle', value: item.angle, valueAsArray: [] });
     }
     this.getVerticalTeeTooltip(item);

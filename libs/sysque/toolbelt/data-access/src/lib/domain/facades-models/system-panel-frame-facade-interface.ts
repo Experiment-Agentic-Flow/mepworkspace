@@ -33,7 +33,7 @@ export interface ISystemPanelFrameFacade {
 
   selectSystems(): Observable<SystemInfo[]>;
 
-  getTooltipItemInfo(item: Item, selectedCategory: string): TooltipItem[];
+  getTooltipItemInfo(item: Item, category: string): TooltipItem[];
 
   selectDockablePanelList(): Observable<PanelDetails[]>;
 
