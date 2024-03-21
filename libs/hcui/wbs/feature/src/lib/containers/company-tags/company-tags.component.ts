@@ -37,7 +37,9 @@ export class CompanyTagsComponent {
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteEstimate',
-        disableItem$: this.selectedRowsBehavior$.pipe(map((rows: { id: string; name: string; forestId: string; treeId: string }[]) => !(rows.length > 0))),
+        disableItem$: this.selectedRowsBehavior$.pipe(map((rows: { id: string; name: string; forestId: string; treeId: string }[]) => {
+          return !(rows.length > 0)
+         })),
         tooltipText$: this.deleteTooltip(),
       },
     ];
@@ -66,7 +68,7 @@ export class CompanyTagsComponent {
   }
 
   onSelectionChanged(e) {
-    this.selectedRowsBehavior$.next(e.selectedRowData || {});
+    this.selectedRowsBehavior$.next(e || {});
   }
 
   private deleteTooltip(): Observable<string> {
