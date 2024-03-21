@@ -8,7 +8,7 @@
     padding: 16px 16px 0;
 
     #dropDownOrderStatusWrapper {
-      width: 124px;
+      width: 132px;
       margin-left: 16px;
 
       ::ng-deep .order-status-select {
@@ -21,6 +21,17 @@
         &-submitted {
           .option-value-container {
             background-color: $col_trimble_brand_neutral_gray;
+          }
+        }
+        &-resubmitted {
+          .option-value-container {
+            background-color: $col_trimble_brand_neutral_gray;
+          }
+        }
+        &-changespending {
+          .option-value-container {
+            background-color: $col_yellow;
+            color: $col_trimble_brand_neutral_gray !important;
           }
         }
         &-ordered {
