@@ -1,6 +1,9 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { BehaviorSubject, Observable, Subject, map, takeUntil } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-wbs-tags-grid',
@@ -11,13 +14,37 @@ import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/s
 })
 export class WbsTagsGridComponent implements OnInit {
   @Input() gridOptions: MEPGridOptions;
-  @Output() wbsTagSelected = new EventEmitter<string>();
+  private readonly selectedRowsBehavior$ = new BehaviorSubject<{ id: string; name: string; forestId: string; treeId: string }[]>([]);
+  readonly unsubscribe$ = new Subject<void>();
 
-  constructor() {}
+  constructor(private translocoService: TranslocoService) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      {
+       ...defaultDeleteToolbarItem,
+        id: 'deleteEstimate',
+        disableItem$: this.selectedRowsBehavior$.pipe(map((rows: { id: string; name: string; forestId: string; treeId: string }[]) => {
+          return !(rows.length > 0)
+         })),
+        tooltipText$: this.deleteTooltip(),
+     },
+    ];
+  }
 
   onSelectionChanged(e) {
-    this.wbsTagSelected.emit(e);
+    this.selectedRowsBehavior$.next(e);
+  }
+
+  private deleteTooltip(): Observable<string> {
+    return this.selectedRowsBehavior$.pipe(
+      takeUntil(this.unsubscribe$),
+      map((rows: { id: string; name: string; forestId: string; treeId: string }[]) =>
+        rows.length > 0
+          ? this.translocoService.translate('workBreakdownStructure.deleteTag')
+          : this.translocoService.translate('workBreakdownStructure.selectTagToDelete')
+      )
+    );
   }
 }
