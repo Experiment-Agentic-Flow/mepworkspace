@@ -101,6 +101,10 @@ export class SymbolPointCreateComponent {
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
   }
 
+  editSelection() {
+    this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
+  }
+
   get formControls(): { [key: string]: AbstractControl } {
     return this.symbolPointCreateForm.controls;
   }
