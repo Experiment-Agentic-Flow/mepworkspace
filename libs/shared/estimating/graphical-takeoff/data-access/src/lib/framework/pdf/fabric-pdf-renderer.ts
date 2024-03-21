@@ -1,20 +1,7 @@
 import { Injectable } from '@angular/core';
+import { PdfLoader, PdfRenderer, RenderViewport } from '@hcworkspace/shared/utilities/pdf';
 import { PDFPageProxy, RenderTask } from 'pdfjs-dist';
 import Config from '../config/config';
-import { PdfLoader, PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
-
-export interface RenderViewport {
-  scale: number;
-  /** X coord of the top-left corner of the viewport. */
-  left: number;
-  /** Y coord of the top-left corner of the viewport. */
-  top: number;
-  width: number;
-  height: number;
-  origin: 'center' | 'bottom-left';
-  xOrientation: 'right-to-left' | 'left-to-right';
-  yOrientation: 'bottom-to-top';
-}
 
 @Injectable({
   providedIn: 'root',
