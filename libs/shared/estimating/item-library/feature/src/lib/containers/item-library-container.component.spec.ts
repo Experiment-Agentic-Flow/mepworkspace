@@ -91,7 +91,7 @@ describe('ItemLibraryContainerComponent', () => {
 
       const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.listItemOptions.isAddItemToListEnabled).toBeFalsy();
+      expect(contentListContainer.options.listItemOptions.isAddItemEnabled()).toBeFalsy();
     });
 
     it('should enable the create item option', () => {
@@ -99,7 +99,7 @@ describe('ItemLibraryContainerComponent', () => {
 
       const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.listItemOptions.isCreateItemEnabled).toBeTruthy();
+      expect(contentListContainer.options.listItemOptions.isCreateItemEnabled()).toBeTruthy();
     });
   });
 });
