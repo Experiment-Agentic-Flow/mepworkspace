@@ -11,6 +11,8 @@ import {
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../../application-services/state.service';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('HvacRectangularContentProvider', () => {
   let translationLoaded: boolean;
@@ -42,14 +44,18 @@ describe('HvacRectangularContentProvider', () => {
       },
     });
 
+    const stateServiceStub = MockService(StateService, {
+      laborUnits$: of(LaborUnits.TrimbleLabor),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -67,6 +73,7 @@ describe('HvacRectangularContentProvider', () => {
           },
           multi: true,
         },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -144,8 +151,8 @@ describe('HvacRectangularContentProvider', () => {
     });
 
     [
-      { measureType: 'CouNT', result:ItemMeasureType.Count  },
-      { measureType: 'LenGTH', result:ItemMeasureType.Length  },
+      { measureType: 'CouNT', result: ItemMeasureType.Count },
+      { measureType: 'LenGTH', result: ItemMeasureType.Length },
     ].forEach((testCase) => {
       it('should cast the measuretype string to an enum regardless of case', () => {
         const searchService = TestBed.inject(DiscoverySearchService);

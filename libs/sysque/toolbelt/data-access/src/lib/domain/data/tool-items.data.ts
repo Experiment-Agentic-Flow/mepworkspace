@@ -102,7 +102,7 @@ export const toolGroupsData = [{
             items: []
         },
         {
-            itemName: 'Electrical Setting',
+            itemName: 'Electrical Settings',
             itemIcon: 'Trade=All, Icon=GeneralSettings, SIze=Small, Enabled=True@2x.png',
             items: [],
         },

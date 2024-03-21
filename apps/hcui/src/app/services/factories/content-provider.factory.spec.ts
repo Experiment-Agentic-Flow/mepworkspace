@@ -39,6 +39,7 @@ import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilitie
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { ItemLibraryContentProvider as ItemLibraryContentProviderNew } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
@@ -52,12 +53,14 @@ describe('ContentProviderFactory ', () => {
       featureDevTopazDiscoveryNAMech$: of(false),
       license$: of({features: []} as TrimbleLicense),
       featureDevFavouritesNewUX$: EMPTY,
+      featureItemLibraryNew$: of(false),
     };
     const appSettingsFacadeStub = {
       applicationSettings$: of(<any>{}),
     };
     const buildingDataContentProvider = {};
     const itemLibraryContentProvider = {};
+    const itemLibraryContentProviderNew = {};
     const discoveryNAElectricalProvider = {};
     const discoveryNAMechanicalProvider = {};
     const discoveryUKElectricalProvider = {};
@@ -100,6 +103,7 @@ describe('ContentProviderFactory ', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: BuildingDataContentProvider, useFactory: () => buildingDataContentProvider },
         { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryContentProvider },
+        { provide: ItemLibraryContentProviderNew, useFactory: () => itemLibraryContentProviderNew },
         { provide: FavoritesContentProvider, useFactory: () => favoritesContentProvider },
         { provide: RecommendedItemsContentProvider, useFactory: () => recommendedItemsContentProvider },
         { provide: AssemblyFavoritesContentProvider, useFactory: () => assemblyFavoritesContentProvider },
@@ -692,6 +696,22 @@ describe('ContentProviderFactory ', () => {
       subject.libraryContentProviders$.subscribe((configs) => (providers = configs));
 
       expect(providers).toEqual([discoveryNAMechanicalProvider, mockItemLibraryContentProvider]);
+    });
+
+    it('should return Building Data provider provider and New Item Library provider when the license is non-eu, the estimate industry is Mechanical, the NA Mech Discovery flag is disabled and Item Library New enabled', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.featureItemLibraryNew$ = of(true);
+
+      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
+      buildingDataContentProvider.providerKey = Catalog.BuildingData;
+      mockItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProviderNew);
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.libraryContentProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
     });
   });
 

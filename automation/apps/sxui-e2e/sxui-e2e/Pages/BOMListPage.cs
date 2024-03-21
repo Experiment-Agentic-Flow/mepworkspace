@@ -22,6 +22,7 @@ namespace sxui_e2e.Pages
     private By _bOMName = By.Id("bomName");
     private By _breadcrumbBOM = By.Id("bom");
     private By _breadcrumbBOMList = By.Id("bomList");
+    private By _breadcrumbProjectName = By.Id("projectName");
     private By _costCodeDropDownIcon = By.Id("dropDownCostCode");
     private By _costCodeDropDownItem = By.CssSelector(".cost-code-item");
     private By _createBOMButton = By.Id("createButton");
@@ -29,6 +30,7 @@ namespace sxui_e2e.Pages
     private By _dropZone = By.CssSelector(".dx-fileuploader-input");
     private By _modalDelete = By.Id("btnDeleteBom");
     private By _projectName = By.Id("projectName");
+    private By _checkbox = By.CssSelector(".dx-checkbox-icon");
 
     #endregion By Locators
 
@@ -37,9 +39,10 @@ namespace sxui_e2e.Pages
     public void ClickBOMDeleteButton() => ActionsHelper.Click(_bOMDelete);
 
     public void ClickBOMFirstRow() => ActionsHelper.Click(_bOMFirstRow);
+    public void ClickCheckbox(int index = 0) => ActionsHelper.Click(_checkbox, index: index);
 
     public void ClickBreadcrumbBOMElement() => ActionsHelper.Click(_breadcrumbBOM);
-
+    public void ClickBreadcrumbProjectname() => ActionsHelper.Click(_breadcrumbProjectName);
     public void ClickConfirmBomDeleteButton() => ActionsHelper.Click(_modalDelete);
 
     public void ClickCreateBOMButton() => ActionsHelper.Click(_createBOMButton);

@@ -3,7 +3,7 @@ import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ResultsGridComponent } from './results-grid.component';
-import { BeginYourSearchComponent } from '../begin-your-search/begin-your-search.component';
+import { SearchInfographicComponent } from '../search-infographic/search-infographic.component';
 import { MockComponent } from 'ng-mocks';
 import { createGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
@@ -14,7 +14,7 @@ describe('ResultsGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ResultsGridComponent, BeginYourSearchComponent, MockComponent(MEPGridComponent)],
+      declarations: [ResultsGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -43,8 +43,8 @@ describe('ResultsGridComponent', () => {
   describe('After initialisation', () => {
     it('should display the Begin Your Search image instead of the search results ONLY up until a search has been performed', () => {
       const beginYourSearchComponent = fixture.debugElement
-        .query(By.directive(BeginYourSearchComponent))
-        .injector.get(BeginYourSearchComponent);
+        .query(By.directive(SearchInfographicComponent))
+        .injector.get(SearchInfographicComponent);
 
       expect(beginYourSearchComponent).not.toBeNull();
     });
@@ -57,8 +57,8 @@ describe('ResultsGridComponent', () => {
       fixture.detectChanges();
 
       const beginSearchComponent = fixture.debugElement
-        .query(By.directive(BeginYourSearchComponent))
-        .injector.get(BeginYourSearchComponent);
+        .query(By.directive(SearchInfographicComponent))
+        .injector.get(SearchInfographicComponent);
 
       expect(beginSearchComponent.title).toBe('test title');
       expect(beginSearchComponent.message).toBe('test message');
@@ -66,8 +66,8 @@ describe('ResultsGridComponent', () => {
 
     it('should set the Begin Your Search title txt to the default if not set in the config', () => {
       const beginSearchComponent = fixture.debugElement
-        .query(By.directive(BeginYourSearchComponent))
-        .injector.get(BeginYourSearchComponent);
+        .query(By.directive(SearchInfographicComponent))
+        .injector.get(SearchInfographicComponent);
 
       expect(beginSearchComponent.title).toContain('beginYourSearch.title');
       expect(beginSearchComponent.message).toContain('beginYourSearch.message');

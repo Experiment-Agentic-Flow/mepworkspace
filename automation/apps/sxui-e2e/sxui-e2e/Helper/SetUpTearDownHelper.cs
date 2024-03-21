@@ -8,6 +8,7 @@ namespace sxui_e2e.Helper;
 
 public class SetUpTearDownHelper
 {
+  private BOMDetailPage _bomDetailPage;
   private BomHelper _bomHelper;
   private ProjectDetailsPage _projectDetailsPage;
   private ProjectHelper _projectHelper;
@@ -16,7 +17,7 @@ public class SetUpTearDownHelper
   private WebDriverManager _webDriverManager;
 
   public SetUpTearDownHelper(ProjectHelper projectHelper, BomHelper bomHelper, QuoteHelper quoteHelper, ScenarioContext scenarioContext,
-          ProjectDetailsPage projectDetailPage, WebDriverManager webDriverManager)
+          ProjectDetailsPage projectDetailPage, WebDriverManager webDriverManager, BOMDetailPage bomDetailPage)
   {
     _projectHelper = projectHelper;
     _bomHelper = bomHelper;
@@ -24,18 +25,18 @@ public class SetUpTearDownHelper
     _scenarioContext = scenarioContext;
     _projectDetailsPage = projectDetailPage;
     _webDriverManager = webDriverManager;
+    _bomDetailPage = bomDetailPage;
   }
 
   public void DeleteBomDeleteAllProjects()
   {
-    _bomHelper.DeleteBOMByDeleteAllBOMItems();
+    _bomHelper.DeleteBomByDeleteAllBomItems();
     _projectHelper.DeleteAllProjects();
   }
 
   public void DeleteQuoteBomProjects()
   {
     _quoteHelper.DeleteQuote();
-    _webDriverManager.WebDriver.Navigate().Refresh();
     _bomHelper.SelectAllItemsInBOM();
     DeleteBomDeleteAllProjects();
   }
@@ -53,6 +54,13 @@ public class SetUpTearDownHelper
   {
     _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, projectFields);
     _bomHelper.CreateBOM(bOMCreation);
+  }
+
+  public void SetupProjectAndTwoBoms(BOMCreation bOMCreation, BOMCreation bOMSecondCreation, ProjectFields projectFields)
+  {
+    SetupProjectAndBOM(bOMCreation, projectFields);
+    _bomDetailPage.ClickBreadcrumbProjectName();
+    _bomHelper.CreateBOM(bOMSecondCreation, false, true);
   }
 
   public void SetupProjectBOMAndValidation(BOMCreation bOMCreation, ProjectFields projectFields)

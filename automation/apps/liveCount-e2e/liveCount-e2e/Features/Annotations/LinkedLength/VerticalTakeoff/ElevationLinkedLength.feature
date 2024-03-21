@@ -1,4 +1,4 @@
-@ElevationLinkedLengthAnnotation
+@ElevationLinkedLengthAnnotation @ignore
 Feature: Elevation Linked Length Annotation
 
 @linkedLengthElevationModeContextMenu

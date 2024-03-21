@@ -5,5 +5,4 @@ export enum LaborUnits {
     NECADifficult = 'NECA Difficult',
     NECAVeryDifficult = 'NECA Very Difficult',
     UKLabour = 'UK Labour',
-    CHLabour = 'CH Labour',
   }

@@ -10,6 +10,7 @@ import {
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { map } from 'rxjs/operators';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({ providedIn: CtuiContentProvidersFeatureModule })
 export class DiscoveryNAContentProvider implements ContentProvider {
@@ -21,7 +22,7 @@ export class DiscoveryNAContentProvider implements ContentProvider {
     private discoverySearchService: DiscoverySearchService,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
   ) {
-    this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.NA).subscribe((config) => {
+    this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.NA, LaborUnits.TrimbleLabor).subscribe((config) => {
       this.contentSearchConfig = config;
     });
   }
@@ -29,7 +30,7 @@ export class DiscoveryNAContentProvider implements ContentProvider {
   getContentDetails(itemId: string) {
     return this.discoverySearchService.getItemDetails(itemId).pipe(
       map((response) => {
-        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response);
+        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response, LaborUnits.TrimbleLabor);
 
         const item: ContentItem = {
           itemDescription: discoveryItem.itemDescription,

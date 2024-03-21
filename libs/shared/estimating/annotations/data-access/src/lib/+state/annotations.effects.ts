@@ -13,7 +13,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
 import { format } from 'date-fns';
 import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, EMPTY, of } from 'rxjs';
@@ -29,7 +28,6 @@ import { AnnotationsFacade } from './annotations.facade';
 export class AnnotationsEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
-    private store: Store<any>,
     private annotationsService: AnnotationsService,
     private annotationsFacade: AnnotationsFacade,
     private translocoService: TranslocoService,
@@ -77,6 +75,9 @@ export class AnnotationsEffects {
     this.actions$.pipe(
       ofType(AnnotationActions.deleteAnnotationGroupById),
       concatMap((action) => {
+        // Known issue: if the payload is a pending annotation group it will be sent to the server to be deleted; this
+        // will fail because it was never persistently saved.
+
         return this.annotationsService.deleteAnnotationGroupById(action.payload).pipe(
           map(() => {
             this.stateService.notifyActiveAnnotationsUpdated();
@@ -195,9 +196,17 @@ export class AnnotationsEffects {
   saveNonTakeoffAnnotations$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.saveNonTakeoffAnnotations),
-      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      withLatestFrom(
+        this.stateService.userId$,
+        this.stateService.userName$,
+        this.annotationsFacade.pendingAnnotationGroupsById$
+      ),
       // for HTTP requests, we use concatMap to dispatch them in sequence so that the latest annotation state reflects the latest saveAnnotations request
-      concatMap(([action, userId, userName]) => {
+      concatMap(([action, userId, userName, pendingAnnotationGroupsById]) => {
+        if (pendingAnnotationGroupsById[action.payload.id]) {
+          return of(AnnotationActions.setPendingAnnotationGroup(action.payload));
+        }
+
         if (!action.payload.user) {
           action.payload.user = {
             id: userId,
@@ -222,11 +231,45 @@ export class AnnotationsEffects {
     )
   );
 
+  commitPendingAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.commitPendingAnnotationGroup),
+      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      // for HTTP requests, we use concatMap to dispatch them in sequence so that the latest annotation state reflects the latest saveAnnotations request
+      concatMap(([action, userId, userName]) => {
+        const group = { ...action.group };
+        if (!group.user) {
+          group.user = {
+            id: userId,
+            name: userName,
+          };
+        }
+
+        return this.annotationsService.saveNonTakeoffAnnotationGroup(group).pipe(
+          retryRequestWithIncrementalDelay(5, 500),
+          map((_) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            return AnnotationActions.commitPendingAnnotationGroupSuccess(group);
+          }),
+          catchError((error) => {
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotationsDataAccess.failedToSaveAnnotations')
+            );
+            return of(AnnotationActions.commitPendingAnnotationGroupError(error));
+          })
+        );
+      })
+    )
+  );
+
   saveAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.saveAnnotationGroups),
       withLatestFrom(this.stateService.userId$, this.stateService.userName$),
       concatMap(([action, userId, userName]) => {
+        // Known issue: if the payload includes pending annotation groups they will be sent to the server instead of
+        // being updated as pending, resulting in duplicated annotations until the pending one is committed.
+
         action.payload.forEach((saveObject) => {
           if (!saveObject.annotationGroup.user) {
             saveObject.annotationGroup.user = {
