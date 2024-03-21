@@ -27,8 +27,8 @@
   "contentListsGrid": {
     "noItems": "Selected Folder has no items",
     "noItemsDescription": "Select another folder to see your items",
-    "selectContentList": "Select a Folder",
-    "selectContentListDescription": "Select a folder on the left to see your items",
+    "selectContentList": "Select a List",
+    "selectContentListDescription": "Select a list on the left to see your items",
     "toolbar": {
       "createItem": "Create Item",
       "createItemDisabledTooltip": "[--]",

@@ -2099,7 +2099,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  public getExistingCounts(countableAnnotations: CountTakeoffAnnotation[]): Count[] {
+  getExistingCounts(countableAnnotations: CountTakeoffAnnotation[]): Count[] {
     const counts: Count[] = [];
     countableAnnotations.forEach((counted) => {
       const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);
@@ -2107,8 +2107,8 @@ export class CanvasManager {
       const count: Count = {
         centerX: calculatedCoords.x + counted.width / 2,
         centerY: calculatedCoords.y + counted.height / 2,
-        height: counted.height,
-        width: counted.width,
+        height: Math.floor(counted.height), // validation for integer on the backend
+        width: Math.floor(counted.width), // validation for integer on the backend
       };
       counts.push(count);
     });

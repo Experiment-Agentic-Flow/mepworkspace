@@ -182,6 +182,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // HON-25923 - Move disableCellEditor to editing options and compose functionality using the grid row editing service
   onEditorPreparing(event: EditorPreparingEvent) {
+    this.mepGridRowEditingService.onEditorPreparing(event);
     if (event.parentType === 'dataRow') {
       if (this.gridOptions.disableCellEditor) {
         const disabled = this.gridOptions.disableCellEditor(event.dataField, event.row.rowIndex, event.row.data);

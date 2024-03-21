@@ -10,7 +10,9 @@ import {
   BomLineInterface,
   Paginated,
   BatchResponse,
-  GetBomLinesRequest
+  GetBomLinesRequest,
+  RefreshItemPricesRequest,
+  RefreshItemResponse,
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -185,4 +187,19 @@ export const assignProjectSuccess = createAction('[Projects] Assign Project Succ
 export const assignProjectFailure = createAction(
   '[Projects] Assign Project Error',
   props<{ errorMessage: any }>()
+);
+
+export const refreshPrices = createAction(
+  '[Content Pricing Manager] Refresh Prices',
+  props<{ refreshItemsRequest: RefreshItemPricesRequest }>()
+);
+
+export const refreshPricesSuccess = createAction(
+  '[Content Pricing Manager] Refresh Prices Success',
+  props<{ pricingRequestId: string }>()
+);
+
+export const refreshPricesFailure = createAction(
+  '[Content Pricing Manager] Refresh Prices Failure',
+  props<{ errorMessage: string }>()
 );

@@ -8,7 +8,6 @@ import { WbsCategoryGridConfig } from './configuration/wbs-category-grid-config'
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import * as cloneDeep from 'lodash/cloneDeep';
 import { switchMap, combineLatest } from 'rxjs';
 import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -25,7 +24,7 @@ import { Router } from '@angular/router';
 })
 export class CompanyWbsComponent {
   gridOptions: MEPGridOptions;
-  wbsList: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[];
+  wbsList: { id: string; name: string; treeName: string; forestId:string; industry: DiscriminatorIndustry }[];
 
   constructor(
     private wbsCategoryGridConfig: WbsCategoryGridConfig,
@@ -38,22 +37,17 @@ export class CompanyWbsComponent {
     combineLatest([this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$]).pipe(
       takeUntilDestroyed(),
       switchMap(([companySettings, featureProFixedWBS]) => {
-        let tier = Tier.Base;
-
-        if (featureProFixedWBS) {
-          tier = Tier.Pro;
-        }
-
-        return this.wbsFacade.getRegionalWbsReferenceDataByTier(companySettings.region, tier);
+        const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
+        return this.wbsFacade.getCompanyCategories(companySettings.region, tier);
       })
-    ).subscribe((wbsReferanceData) => {
-
-      this.wbsList = cloneDeep(wbsReferanceData.map((wbs) => ({
-        id: wbs.id,
-        name: this.translocoService.translate('workBreakdownStructure.treeNames.' + wbs.treeName),
-        treeName: wbs.treeName,
-        industry: wbs.industry
-      })));
+    ).subscribe((companyCategories) => {
+      this.wbsList = companyCategories.map((category) => ({
+        id: category.id,
+        name: this.translocoService.translate('workBreakdownStructure.treeNames.' + category.name),
+        treeName: category.name,
+        forestId: category.forestId,
+        industry: category.industry
+      }));
 
       this.sortWbsByNameAndIndustry(this.wbsList);
 
@@ -75,7 +69,7 @@ export class CompanyWbsComponent {
     });
   }
 
-  openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; }) {
+  openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; forestId: string }) {
     this.wbsFacade.setSelectedCategory(wbsCategory);
     this.router.navigate(['/mycontent/companywbs/', wbsCategory.name]);
   }

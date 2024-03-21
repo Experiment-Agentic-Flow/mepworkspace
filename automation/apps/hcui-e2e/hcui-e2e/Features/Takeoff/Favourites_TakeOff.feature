@@ -123,3 +123,13 @@ Scenario: Full screen Takeoff a favorite assembly
 Examples:
   | regionIndustry |
   | USElec         |
+
+@ignore
+Scenario: Full screen Takeoff a Trimble Recommended list
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a Trimble Recommended list
+  Then the Trimble Recommended list item is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
