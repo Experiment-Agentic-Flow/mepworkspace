@@ -21,7 +21,7 @@ export const setDiversityMode = createAction('[Set Db Diversity Mode]', props<{ 
 export const setManualDiversityL1 = createAction('[Set Db Manual Diversity L1]', props<{ manualDiversityL1: number }>());
 export const setManualDiversityL2 = createAction('[Set Db Manual Diversity L2]', props<{ manualDiversityL2: number }>());
 export const setManualDiversityL3 = createAction('[Set Db Manual Diversity L3]', props<{ manualDiversityL3: number }>());
-export const setManualDiversity = createAction('[Set Db Manual Diversity L1, L2 and L3]', props<{ diversity: Diversity }>());
+export const setManualDiversity = createAction('[Set Db Manual Diversity L1, L2 and L3]', props<{ manualDiversityL1: number }>());
 export const setLockManualDiversity = createAction('[Set Db Lock Manual Diversity]', props<{ lockManualDiversity: boolean }>());
 
 export const setApplyEnabled = createAction('[Enable Db Apply button]', props<{isApplyEnabled: boolean}>());
