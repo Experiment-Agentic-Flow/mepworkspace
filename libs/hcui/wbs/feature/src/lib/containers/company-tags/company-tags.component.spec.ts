@@ -27,10 +27,6 @@ describe('CompanyTagsComponent', () => {
           editing: {
             mode: 'cell',
           },
-          toolbarOptions: {
-            visible: true,
-            items: [],
-          },
           dataSource: <any>{},
         }) as MEPGridOptions,
     });
@@ -90,22 +86,6 @@ describe('CompanyTagsComponent', () => {
   });
 
   describe('constructor', () => {
-    it('should set toolbarItems', () => {
-      const fixture = TestBed.createComponent(CompanyTagsComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-
-      expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
-        jasmine.objectContaining({
-          id: 'deleteEstimate',
-          location: 'after',
-          showPopupOnClick: false,
-          template: 'deleteAction',
-        })
-      );
-    });
-
     it('should set the grid options', () => {
       const columns = [
         {
@@ -194,58 +174,6 @@ describe('CompanyTagsComponent', () => {
         .then((res) => (items = res));
 
       expect(items).toEqual(expectedTagList);
-    });
-  });
-
-  describe('onSelectionChanged', () => {
-    it('should disable delete button if there is no selection', (done) => {
-      const fixture = TestBed.createComponent(CompanyTagsComponent);
-      const component = fixture.componentInstance;
-
-      component.onSelectionChanged({});
-      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disable) => {
-        expect(disable).toBeTrue();
-        done();
-      });
-    });
-
-    it('should enable delete button if there is a selection', (done) => {
-      const fixture = TestBed.createComponent(CompanyTagsComponent);
-      const component = fixture.componentInstance;
-
-      component.onSelectionChanged([{ id: '1', name: 'test', forestId: '1', treeId: '1' }]);
-      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disable) => {
-        expect(disable).toBeFalse();
-        done();
-      });
-    });
-
-    it('should set tooltip for disabled delete button', (done) => {
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').withArgs('workBreakdownStructure.deleteTag').and.returnValue("Delete Tag");
-
-      const fixture = TestBed.createComponent(CompanyTagsComponent);
-      const component = fixture.componentInstance;
-
-      component.onSelectionChanged([{ id: '1', name: 'test', forestId: '1', treeId: '1' }]);
-      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
-        expect(tooltipText).toEqual("Delete Tag");
-        done();
-      });
-    });
-
-    it('should set tooltip for enable delete button', (done) => {
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').withArgs('workBreakdownStructure.selectTagToDelete').and.returnValue("To delete a tag, select a row");
-
-      const fixture = TestBed.createComponent(CompanyTagsComponent);
-      const component = fixture.componentInstance;
-
-      component.onSelectionChanged({});
-      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
-        expect(tooltipText).toEqual("To delete a tag, select a row");
-        done();
-      });
     });
   });
 });

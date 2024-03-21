@@ -28,21 +28,9 @@ export class CompanyTagsComponent {
 
   constructor(
     private wbsTagsGridConfig: WbsTagsGridConfig,
-    private wbsFacade: WbsFacade,
-    private translocoService: TranslocoService
+    private wbsFacade: WbsFacade
   ) {
     this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
-    this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.toolbarOptions.items = [
-      {
-        ...defaultDeleteToolbarItem,
-        id: 'deleteEstimate',
-        disableItem$: this.selectedRowsBehavior$.pipe(map((rows: { id: string; name: string; forestId: string; treeId: string }[]) => {
-          return !(rows.length > 0)
-         })),
-        tooltipText$: this.deleteTooltip(),
-      },
-    ];
 
     this.wbsFacade.tagsForCategory$.pipe(takeUntilDestroyed()).subscribe((tags) => {
       this.wbsTagsList = cloneDeep(
@@ -65,20 +53,5 @@ export class CompanyTagsComponent {
 
   private sortTagsByName(tagList: { id: string; name: string; forestId: string; treeId: string }[]) {
     tagList.sort((a, b) => a.name.localeCompare(b.name));
-  }
-
-  onSelectionChanged(e) {
-    this.selectedRowsBehavior$.next(e || {});
-  }
-
-  private deleteTooltip(): Observable<string> {
-    return this.selectedRowsBehavior$.pipe(
-      takeUntil(this.unsubscribe$),
-      map((rows: { id: string; name: string; forestId: string; treeId: string }[]) =>
-        rows.length > 0
-          ? this.translocoService.translate('workBreakdownStructure.deleteTag')
-          : this.translocoService.translate('workBreakdownStructure.selectTagToDelete')
-      )
-    );
   }
 }
