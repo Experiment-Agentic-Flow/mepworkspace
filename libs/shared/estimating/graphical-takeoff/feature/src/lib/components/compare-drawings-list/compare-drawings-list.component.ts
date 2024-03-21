@@ -36,6 +36,13 @@ export class CompareDrawingsListComponent implements OnInit {
   getGridConfigs() {
     this.gridOptions = this.compareDrawingsListGridConfig.getGridOptions();
     this.gridOptions.dataSource = this.drawingsList;
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'drawingCompareList' };
+    this.gridOptions.searchPanel = { 
+      visible: true, 
+      width: 240, 
+    }
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
 
