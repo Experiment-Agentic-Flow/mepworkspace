@@ -1,6 +1,6 @@
 import {
-  initialState,
   ProjectsState,
+  initialState,
   reducer as sharedProjectsReducer,
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';

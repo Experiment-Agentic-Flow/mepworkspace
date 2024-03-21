@@ -1,5 +1,6 @@
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.FavoritesLists;
+using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Takeoff;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
@@ -15,15 +16,17 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
     private FavoritesListsPage _favoritesListsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
+    private NavigationMenuPage _navigationMenuPage;
 
     public FavoritesHelper(
        ContentSearchPage contentSearchPage, Spinners spinner,
-      WaitHelper waitHelper, AddItemsPage addItemsPage, FavoritesListsPage favoritesListsPage
+      WaitHelper waitHelper, AddItemsPage addItemsPage, FavoritesListsPage favoritesListsPage, NavigationMenuPage navigationMenuPage
       )
     {
       _addItemsPage = addItemsPage;
       _contentSearchPage = contentSearchPage;
       _favoritesListsPage = favoritesListsPage;
+      _navigationMenuPage = navigationMenuPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
     }
@@ -263,6 +266,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
     public void CreateFavoritesListWithDuplicateName(string FavoritesListName)
     {
       NavigateToFavoritesHelper();
+
       _favoritesListsPage.ClickCreateListButton();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _favoritesListsPage.WaitForFavoritesNameInputToBeVisible();
@@ -272,6 +276,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
     public void DeleteAllFavoritesLists()
     {
       NavigateToFavoritesHelper();
+      _navigationMenuPage.ClickMainMenu();
       var count = _favoritesListsPage.CountNameDisplayed();
 
       for (int i = 0; i < count; i++)

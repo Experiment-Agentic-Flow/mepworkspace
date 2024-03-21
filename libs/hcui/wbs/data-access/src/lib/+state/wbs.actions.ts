@@ -115,8 +115,20 @@ export const setSelectedNodesExtended = createAction(
 
 export const categorySelected = createAction(
   '[Wbs] Category Selected',
-  props<{ category: { id: string; name: string; treeName: string; } }>()
+  props<{ category: { id: string; name: string; treeName: string; forestId: string } }>()
 );
+
+export const loadTagsForCategory = createAction(
+  '[Wbs] Load Tags For Category',
+  props<{ categoryInfo: { forestId: string; treeId: string; deletedTags: boolean } }>()
+);
+
+export const loadTagsForCategorySuccess = createAction(
+  '[Wbs] Load Tags For Category Success',
+  props<{ tags: WbsNode[] }>()
+);
+
+export const loadTagsForCategoryError = createAction('[Wbs] Load Tags For Category Error');
 
 const wbsActions = union({
   bulkUpdateNodes,
