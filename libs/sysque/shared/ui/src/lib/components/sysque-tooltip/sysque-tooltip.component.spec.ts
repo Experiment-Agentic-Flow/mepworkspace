@@ -58,7 +58,7 @@ describe('SysqueTooltipComponent', () => {
     jest.spyOn(tooltipFacade, 'getLocalStorageUpdate').mockReturnValue(subject);
 
     // Act
-    component.ngOnInit();
+    component.ngAfterViewInit();
 
     // Assert
     expect(scrollViewInstanceSpy).toHaveBeenCalledWith(0);
