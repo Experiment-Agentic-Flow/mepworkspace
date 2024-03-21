@@ -13,4 +13,9 @@ export abstract class ProjectsApi {
    * Resets the objects related to the selected project in state to their default values
    * */
   abstract resetSelectedProject(): void;
+
+  /**
+   * Sets the selected project in state to a project with no access
+   * */
+  abstract setProjectWithoutAccess(projectId: string): void;
 }

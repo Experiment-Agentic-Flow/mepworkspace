@@ -12,7 +12,6 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -54,13 +53,12 @@ describe('EstimatesStateService', () => {
       get connectLicenseId$() {
         return EMPTY;
       },
-      selectProject() {},
-      setProjectWithoutAccess() {},
-      loadCustomerProjects() {},
+      selectProject() { },
+      loadCustomerProjects() { },
     };
 
     const wbsFacadeStub: WbsFacade = <any>{
-      getRegionalWbsReferenceDataByTier() {},
+      getRegionalWbsReferenceDataByTier() { },
     };
 
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
@@ -95,16 +93,6 @@ describe('EstimatesStateService', () => {
     stateService.setProjectId('test');
 
     expect(projectsFacade.selectProject).toHaveBeenCalledWith('test');
-  });
-
-  it('should select a project without access', () => {
-    const projectsFacade = TestBed.inject(ProjectsFacade);
-    const stateService = TestBed.inject(EstimatesStateService);
-    spyOn(projectsFacade, 'setProjectWithoutAccess');
-
-    stateService.setProjectWithoutAccess('test');
-
-    expect(projectsFacade.setProjectWithoutAccess).toHaveBeenCalledWith('test');
   });
 
   describe('estimateWbsTrees$', () => {

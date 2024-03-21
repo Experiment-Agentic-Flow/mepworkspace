@@ -62,10 +62,6 @@ export class ProjectsFacade {
     this.store.dispatch(ProjectsActions.selectProject(projectId));
   }
 
-  setProjectWithoutAccess(projectId) {
-    this.store.dispatch(ProjectsActions.setProjectWithoutAccess(projectId));
-  }
-
   resetSelectedProject() {
     this.store.dispatch(ProjectsActions.resetSelectedProject());
   }

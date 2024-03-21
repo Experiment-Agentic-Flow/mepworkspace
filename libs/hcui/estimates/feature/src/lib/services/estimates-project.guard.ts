@@ -31,9 +31,9 @@ export class EstimatesProjectGuard {
         }
 
         if (isEstimatesLandingPageEnabled) {
-          const selectedUserProject = projectId ? allProjects.find((x) => x.id && x.id === projectId) : undefined;
-        
-          if (selectedUserProject || selectedProject.access === 'NO_ACCESS' ) {
+          const canActivateRoute = allProjects.some(project => project.id === projectId) || selectedProject.access === 'NO_ACCESS';
+
+          if (canActivateRoute) {
             return of(true);
           } else {
             return this.buildTree('');
@@ -44,7 +44,7 @@ export class EstimatesProjectGuard {
             return this.buildTree('projects');
           }
 
-          const selectedUserProject = projectId ? allProjects.find((x) => x.id && x.id === projectId) : undefined;
+          const selectedUserProject = allProjects.find((x) => x.id && x.id === projectId);
 
           return selectedUserProject === undefined ? this.buildTree('projects') : of(true);
         }
