@@ -8,9 +8,6 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { BehaviorSubject, Observable, Subject, map, takeUntil } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-company-tags',
@@ -23,8 +20,6 @@ import { TranslocoService } from '@ngneat/transloco';
 export class CompanyTagsComponent {
   gridOptions: MEPGridOptions;
   wbsTagsList: { id: string; name: string; forestId: string; treeId: string }[];
-  private readonly selectedRowsBehavior$ = new BehaviorSubject<{ id: string; name: string; forestId: string; treeId: string }[]>([]);
-  readonly unsubscribe$ = new Subject<void>();
 
   constructor(
     private wbsTagsGridConfig: WbsTagsGridConfig,
