@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysquePropertiesListComponent } from './sysque-properties-list.component';
 import { PropertiesListItemsVM } from '../../models/sysque-properties-list-vm';

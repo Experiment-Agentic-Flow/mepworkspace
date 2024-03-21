@@ -3,7 +3,8 @@
  */
 
 import { BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, RegulatoryAuthority, 
-  SelectionOptions } from "../../../../../common/data-access/src/lib/common.models";
+  SelectionOptions, 
+  SpacingOptions} from "../../../../../common/data-access/src/lib/common.models";
 
 export interface CableEntity {
   currentState?: ViewCable | null;
@@ -228,6 +229,9 @@ export interface GroupedCablesSettings {
   isSimultaneousOverload: boolean;
   groupingArrangement?: GroupingArrangement;
   noOfSupports: number;
+  shouldOverrideCg: boolean;
+  overrideCg: number;
+  spacing: number;
 }
 
 export enum GroupingArrangement {
@@ -361,6 +365,10 @@ export interface GroupedCablesSettingsOptions {
   thermoSettingCableWarningToolTip: string;
   groupingArrangement: SelectionOptions<GroupingArrangement>;
   noOfSupports: SelectionOptions<number>;
+  shouldOverrideCg: BooleanOptions;
+  overrideCg: NumberOptions;
+  calculatedCg: number | null;
+  spacing: SpacingOptions;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.
