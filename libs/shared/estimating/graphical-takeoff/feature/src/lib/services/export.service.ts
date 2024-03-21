@@ -74,7 +74,7 @@ export class ExportService {
   }
 
   private supportExportPdfVersion(drawing: Drawing) {
-    return drawing.pdfPath && !drawing.rotation && !drawing.transformMatrix && this.pdfLoader.canLoadPdfFileOnCanvas();
+    return drawing.pdfPath && !drawing.rotation && !drawing.transformMatrix && this.pdfLoader.isSupported;
   }
 
   async exportOverlay(overlay: DrawingOverlay): Promise<void> {

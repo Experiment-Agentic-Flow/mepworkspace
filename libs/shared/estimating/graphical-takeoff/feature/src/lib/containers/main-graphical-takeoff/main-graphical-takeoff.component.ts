@@ -1281,18 +1281,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
             break;
           }
           case this.toolsProvider.customSymbolPoint.id: {
-            const drawing = this.activeDrawing;
-            if (drawing.pngPath) {
-              // TODO: is this the right place to determine if pdf is supported?
-              // TODO: what about Classic 15?
-              const supportsPdf = drawing.pdfPath && !drawing.transformMatrix && !drawing.rotation;
-              this.symbolPointsFacade.activeContext.set({
-                type: SymbolPointContextType.defining,
-                area: patternSearchArea,
-                sourcePngUrl: drawing.pngPath,
-                sourcePdfUrl: supportsPdf ? drawing.pdfPath : undefined,
-              });
-            }
+            this.setSymbolPointContextToDefining(patternSearchArea);
             break;
           }
         }
@@ -1976,6 +1965,21 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onAutocountSearchPopupShown() {
     this.autoCountSearchPopupComponent.selectNameInput();
+  }
+
+  private setSymbolPointContextToDefining(patternSearchArea: PatternSearchArea) {
+    const drawing = this.activeDrawing;
+    if (drawing.pngPath) {
+      return;
+    }
+
+    const supportsPdf = drawing.pdfPath && !drawing.transformMatrix && !drawing.rotation;
+    this.symbolPointsFacade.activeContext.set({
+      type: SymbolPointContextType.defining,
+      area: patternSearchArea,
+      sourcePngUrl: drawing.pngPath,
+      sourcePdfUrl: supportsPdf ? drawing.pdfPath : undefined,
+    });
   }
 
   onManageSymbolPointsCancelled() {

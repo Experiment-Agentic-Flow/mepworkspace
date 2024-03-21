@@ -74,7 +74,7 @@ export class CanvasBackgroundManager {
     (ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image)?.dispose();
     ActiveCanvas.backgroundCanvas.clear();
 
-    if (source.pdfPath && this.pdfLoader.canLoadPdfFileOnCanvas()) {
+    if (source.pdfPath && this.pdfLoader.isSupported) {
       CanvasBackgroundManager.dpi = Config.PNG_IMAGE_DPI;
 
       this.setRenderPngAsDefaultFunc(source);
