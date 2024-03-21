@@ -30,6 +30,15 @@ export class SplitWindowTakeOffOrchestratorEffects {
     )
   );
 
+  broadcastCommitTakeoff$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(SplitPrimaryDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing),
+    map(() => {
+      return CoreTakeoffAction.commitTakeoff();
+    })
+  )
+);
+
   broadcastCancelTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing),
@@ -63,14 +72,14 @@ export class SplitWindowTakeOffOrchestratorEffects {
     { dispatch: false }
   );
 
-  cancelTakeoff$ = createEffect(
+  finishTakeoff$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(TakeoffActions.panelCancelled, TakeoffActions.panelClosed),
+        ofType(TakeoffActions.panelCancelled, TakeoffActions.panelClosed, CoreTakeoffAction.takeoffCommitSuccess),
         withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
         filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
-        map(([action, _]) => {
-          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitTakeoff());
+        map(([_, __]) => {
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastFinishTakeoffFromSplitTakeoff());
         })
       ),
     { dispatch: false }
