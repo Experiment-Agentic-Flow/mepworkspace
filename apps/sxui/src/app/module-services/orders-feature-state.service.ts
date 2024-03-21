@@ -8,7 +8,7 @@ import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { map } from 'rxjs/operators';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { ContentProcurementSignalrReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContactResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 
@@ -23,6 +23,7 @@ export class OrdersFeatureStateService extends StateService {
   isDigitalOrdersEnabled$: Observable<boolean>;
   relationships$: Observable<Paginated<RelationshipResponse>>;
   contacts$: Observable<Paginated<ContactResponse>>;
+  deleteOrderCompleted$: Observable<boolean>;
 
   constructor(
     private projectsFacade: ProjectsFacade,
@@ -30,7 +31,8 @@ export class OrdersFeatureStateService extends StateService {
     private distributorManagementFacade: DistributorManagementFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private signalR: ContentProcurementSignalrReceiverService
   ) {
     super();
     this.selectedProject$ = this.projectsFacade.selectedProject$;
@@ -40,6 +42,7 @@ export class OrdersFeatureStateService extends StateService {
     this.contacts$ = this.distributorManagementFacade.contacts$;
     this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
     this.isDigitalOrdersEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
+    this.deleteOrderCompleted$ = this.signalR.deleteOrderCompleted$;
   }
 
   selectProject(projectId: string) {
@@ -64,5 +67,13 @@ export class OrdersFeatureStateService extends StateService {
 
   updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]) {
     this.sxuiProjectsFacade.updateBomLine(bomLineId, operations);
+  }
+
+  createHubConnection(mySubscriptionId: string) {
+    this.signalR.createHubConnection(mySubscriptionId);
+  }
+
+  stopExistingHubConnection(mySubscriptionId: string) {
+    this.signalR.stopExistingHubConnection(mySubscriptionId);
   }
 }

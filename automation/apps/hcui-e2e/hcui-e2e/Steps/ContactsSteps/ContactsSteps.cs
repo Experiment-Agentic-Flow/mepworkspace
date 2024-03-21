@@ -34,7 +34,7 @@ namespace hcui_e2e.Steps.ContactsSteps
     [Then(@"the delete contact is cancelled")]
     public void ThenTheContactIsCreated()
     {
-      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"TestData/Contacts.json"))[0];
+      Contacts contacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"TestData\Contacts.json"))[0];
       Assert.Equal(contacts.VisibleName, _contactsPage.NameDisplayedValue());
       Assert.Equal(contacts.VisibleEmail, _contactsPage.EmailDisplayedValue());
       Assert.Equal(contacts.VisibleCompany, _contactsPage.CompanyDisplayedValue());
@@ -65,7 +65,7 @@ namespace hcui_e2e.Steps.ContactsSteps
     [Then(@"the contact is edited")]
     public void ThenTheContactAreEdited()
     {
-      Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"TestData/Contacts.json"))[1];
+      Contacts updatedContacts = JsonConvert.DeserializeObject<List<Contacts>>(File.ReadAllText(@"TestData\Contacts.json"))[1];
       Assert.Equal(updatedContacts.VisibleName, _contactsPage.NameDisplayedValue());
       Assert.Equal(updatedContacts.VisibleEmail, _contactsPage.EmailDisplayedValue());
       Assert.Equal(updatedContacts.VisibleCompany, _contactsPage.CompanyDisplayedValue());

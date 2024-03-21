@@ -3,6 +3,26 @@ Feature: BOMModifications
 Starting from the BOM page, perform various tests on a BOM:  operation to add items to a BOM, delete items from a BOM, deleting a BOM
 
 
+@BOM
+  Scenario: Copy BOM items to a new BOM
+    Given the <user> has logged in
+    When the user copies items from a BOM to a new BOM
+    Then the BOM is created with the copied items
+
+  Examples:
+    | user         |
+    | ProjectOwner |
+
+    @BOM
+  Scenario: Copy BOM items to existing BOM
+    Given the <user> has logged in
+    When the user copies items from a BOM to a BOM
+    Then the BOM is updated with the copied items
+
+  Examples:
+    | user         |
+    | ProjectOwner |
+
   @BOM
   Scenario: Delete a BOM from a project
     Given the <user> has logged in

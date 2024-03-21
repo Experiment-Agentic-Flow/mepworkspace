@@ -2,6 +2,7 @@
 
 .image-button {
   @include trimble-toolbar-icon-wrapper;
+  --fill: #{$col_gray_8};
 }
 
 .action-icon {
@@ -27,6 +28,7 @@
 .image-button.btn-disabled {
   pointer-events: none;
   color: $col_gray_2;
+  --fill: #{$col_gray_2};
 }
 
 .dropdown-button {

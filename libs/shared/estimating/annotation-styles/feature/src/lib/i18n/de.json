@@ -80,6 +80,7 @@
     "addCompanyStyles": "Stile importieren",
     "addCompanyStylesDialogDescription": "Importieren Sie Unternehmensstile in diesem Auftrag.",
     "addStyles": "Stile hinzufügen",
+    "select": "Wählen...",
     "selectAll": "Alle auswählen"
   },
   "styleSelector": {

@@ -1,0 +1,12 @@
+[
+  {
+    // 0 Imperial
+    "area": "37.62 ft",
+    "perimeter": "24.53 ft"
+  },
+  {
+    // 1 Metric
+    "area": "94.80 m",
+    "perimeter": "38.95 m"
+  }
+]

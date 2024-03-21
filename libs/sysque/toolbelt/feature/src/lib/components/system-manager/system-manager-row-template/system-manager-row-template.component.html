@@ -1,52 +1,42 @@
 <div class="row-scope">
-    <div  *ngIf="rowVm.dragButtonVisible" class="div-border-sc" >
-
-<div class="sc-offset"></div>    
-<div class="div-border"> 
-</div>    
-<div  class="sc-offset"></div> 
-</div>
-    <div class="column-1" >
-        <div class="column-1-inner">
-            <div class="column-1-c">
-                <div class="column-1-t"> {{rowVm.order}}</div>
-            </div>
+  <div *ngIf="rowVm.dragButtonVisible" class="div-border-sc">
+    <div class="sc-offset"></div>
+    <div class="div-border"></div>
+    <div class="sc-offset"></div>
+  </div>
+  <div class="column-1">
+    <div class="column-1-inner">
+      <div class="column-1-c">
+        <div class="column-1-t">{{ rowVm.order }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="space-1"></div>
+  <div class="switch-sc">
+    <modus-switch
+      checked="{{ rowVm.switchValue }}"
+      (switchClick)="switchClick($event)"
+      label=""
+      size="small"
+    ></modus-switch>
+  </div>
+  <div class="desc-sc">
+    <div class="desc-sc-inner">
+      <div class="desc-sc-inner-1">
+        <div class="desc-t">{{ rowVm.label }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="gr-btn-sc">
+    <div class="btn-sc-inner-1"></div>
+    <div class="btn-sc-inner-2">
+      <div class="group-context-menu">
+        <div class="group-btn">
+          <modus-button button-style="borderless">
+            <img class="img-rotation" alt="group" src="assets/img/Group.png" />
+          </modus-button>
         </div>
+      </div>
     </div>
-    <div class="space-1">
-    </div>
-
-    <div class="switch-sc">
- 
-        <modus-switch 
-        checked="{{rowVm.switchValue}}"
-        (switchClick)="switchClick($event)" 
-        label="" size="small"></modus-switch>
-  
-
-    </div>
-    <div class="desc-sc"  >
-        <div class="desc-sc-inner">
-            <div class="desc-sc-inner-1" >
-                <div class="desc-t">{{rowVm.label}}</div>
-            </div>
-        </div>
-    </div>
-    <div class="gr-btn-sc" >
-        <div class="btn-sc-inner-1"></div>
-        <div class="btn-sc-inner-2">
-        
-        
-            <div class="group-context-menu">
-                <div class="group-btn">
-                  <modus-button button-style="borderless">
-                    <img class="img-rotation" alt="group" src="assets/img/Group.png"  />
-                  </modus-button>
-                </div>
-              
-              </div>
-        
-        
-        </div>
-    </div>
+  </div>
 </div>

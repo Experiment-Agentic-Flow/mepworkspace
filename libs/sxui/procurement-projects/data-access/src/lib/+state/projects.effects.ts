@@ -10,11 +10,12 @@ import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
 import { DistributorIntegrationService } from '../services/distributor-integration.service';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
-import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
+import { ContentProcurementSignalrReceiverService } from '../services/content-procurement-signalr-receiver.service';
 import { ProfilesService } from 'libs/shared/platform/projects/data-access/src/lib/services/profiles.service';
 import { CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ProcurementProjectsService } from "../services/procurement-projects.service";
+import { ContentPricingManagerService } from '../services/content-pricing-manager-service';
+import { ProcurementProjectsService } from '../services/procurement-projects.service';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
@@ -116,7 +117,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
   loadBomLines$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.loadBomLines),
-      switchMap((action) => {
+      concatMap((action) => {
         return this.bomService.getBomLinesByBomId(action.bomId, action.pageNumber, action.pageSize).pipe(
           map((bomLines) => {
             return SxuiProjectsActions.loadBomLinesSuccess({ bomLines });
@@ -247,6 +248,22 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     )
   );
 
+  refreshPrices$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.refreshPrices),
+      switchMap((action) => {
+        return this.contentPricingManagerService.refreshPrices(action.refreshItemsRequest).pipe(
+          map((response) => {
+            return SxuiProjectsActions.refreshPricesSuccess({ pricingRequestId: response.pricingRequestId });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.refreshPricesFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
   private handleCreateBomDefinition(action) {
     return combineLatest([
       this.signalRService.signalRConnected$,
@@ -333,7 +350,8 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     private bomService: BomService,
     private distributorIntegrationService: DistributorIntegrationService,
     private contractorIntegrationService: ContractorIntegrationService,
-    public signalRService: CreateBomSignalRReceiverService
+    private contentPricingManagerService: ContentPricingManagerService,
+    public signalRService: ContentProcurementSignalrReceiverService
   ) {
     super(actions$, toastService, translocoService, projectsService, profilesService, projectsFacade);
   }

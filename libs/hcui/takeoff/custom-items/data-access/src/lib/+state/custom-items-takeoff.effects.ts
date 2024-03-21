@@ -5,11 +5,12 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { delay, map, withLatestFrom } from 'rxjs/operators';
 import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
 import * as createCustomItemPanelActions from './create-custom-item-panel/create-custom-item-panel.actions';
 import * as customItemTakeoffPanelActions from './custom-items-takeoff-panel/custom-items-takeoff-panel.actions';
 import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
+import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 
 @Injectable()
 export class CustomItemsTakeoffEffects {
@@ -68,9 +69,42 @@ export class CustomItemsTakeoffEffects {
     )
   );
 
+  loadingRecommendedCustomItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CustomItemsTakeoffAction.recommendedContentSelected),
+      map((action) => CoreTakeoffAction.contentLoadingForLinking({ catalog: action.content.catalog, itemId: action.content.itemId })
+      )
+    )
+  );
+
+  loadRecommendedCustomItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CustomItemsTakeoffAction.recommendedContentSelected),
+      // Delay to ensure isAnyFormControlInvalid$ enables the takeoff panel form commit button when valid
+      delay(100),
+      map((action) =>
+        CoreTakeoffAction.detailsLoaded({
+          count: !!action.annotationCount ? action.annotationCount : undefined,
+          length: undefined,
+          isLinked: !!action.annotationCount,
+          details: {
+            catalog: action.content.catalog,
+            catalogNumber: action.content.catalogNumber,
+            description: action.content.itemDescription,
+            itemId: action.content.itemId,
+            measureType: action.content.measureType,
+            manufacturer: action.content.manufacturer,
+          },
+        })
+      )
+    )
+  );
+
   pricingDetails$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffSearchActions.contentSelected),
+      ofType(CustomItemsTakeoffSearchActions.contentSelected, CustomItemsTakeoffAction.recommendedContentSelected),
+      // Delay to ensure price is loaded after details are loaded
+      delay(100),
       map((action) =>
         CoreTakeoffAction.pricingLoaded({
           price: action.content.unitPrice,
@@ -82,7 +116,9 @@ export class CustomItemsTakeoffEffects {
 
   laborDetails$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffSearchActions.contentSelected),
+      ofType(CustomItemsTakeoffSearchActions.contentSelected, CustomItemsTakeoffAction.recommendedContentSelected),
+      // Delay to ensure labor is loaded after details are loaded
+      delay(100),
       map((action) =>
         CoreTakeoffAction.laborLoaded({
           labor: action.content.labor,

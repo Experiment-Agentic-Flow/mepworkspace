@@ -44,15 +44,16 @@ describe('RecommendedItemsSearchService', () => {
       const mockAnotation9 = <any>{ id: 'abc1416', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 4 }], estimateLineItemId: '8910'  };
 
       const mockAnnotationList = [
-        mockAnotation7, mockAnotation8, mockAnotation9, 
-        mockAnotation5, mockAnotation2, mockAnotation3, 
+        mockAnotation7, mockAnotation8, mockAnotation9,
+        mockAnotation5, mockAnotation2, mockAnotation3,
         mockAnotation6, mockAnotation4, mockAnotation1
       ];
 
       const stateService = TestBed.inject(StateService);
       stateService.annotationGroups$ = of(mockAnnotationList);
 
-      const subject: any = TestBed.inject(RecommendedItemsSearchService);
+
+      const subject = TestBed.inject(RecommendedItemsSearchService);
       let emits = [];
 
       subject.getAnnotationSourceNames().subscribe((results) => (emits = results));
@@ -80,14 +81,14 @@ describe('RecommendedItemsSearchService', () => {
   describe('getRecommendedTakeoffItems', () => {
     it('should return a list of recommended estimate line items', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const subject: any = TestBed.inject(RecommendedItemsSearchService);
+      const subject = TestBed.inject(RecommendedItemsSearchService);
       let emittedResult = null;
 
-      subject.getRecommendedTakeoffItems('Test source', "ag123456").subscribe((result) => (emittedResult = result));
+      subject.getRecommendedTakeoffItems('123', 'Test source', "ag123456").subscribe((result) => (emittedResult = result));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = `${estimateLineItemURI}/v2/estimatelineitem/records/items-by-annotationsourcename/Test source`;
-      
+      const expectedUrl = `${estimateLineItemURI}/v2/estimatelineitem/records/items-by-annotationsourcename?sourceName=Test source&estimateId=123`;
+
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
       request.flush([
@@ -102,6 +103,10 @@ describe('RecommendedItemsSearchService', () => {
           sizeString: "3x4x5",
           estimateId: "123",
           measureType: "count",
+          unitPrice: 12,
+          priceQuantity: 50,
+          labor: 4,
+          laborQuantity: 10,
         },
       ]);
       expect(emittedResult).toEqual(
@@ -119,6 +124,10 @@ describe('RecommendedItemsSearchService', () => {
             annotationGroupId: "ag123456",
             estimateId: "123",
             measureType: ItemMeasureType.Count,
+            unitPrice: 12,
+            priceQuantity: 50,
+            labor: 4,
+            laborQuantity: 10,
           }
         ]
       )

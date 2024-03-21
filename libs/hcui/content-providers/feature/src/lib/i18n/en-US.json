@@ -51,7 +51,7 @@
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
     "source": "Source",
-    "beginYourSearchTextTitle": "Select A List",
+    "beginYourSearchTextTitle": "Select a List",
     "beginYourSearchTextMessage": "Select a Favorite List to show the items that can be quickly taken off from it"
   },
   "recommendedItems": {
@@ -61,6 +61,13 @@
     "size": "Size",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
-    "source": "Source"
+    "source": "Source",
+    "beginYourSearchTextTitle": "Select an Annotation",
+    "beginYourSearchTextMessage": "Select an annotation to show the items recommended for the selected annotation",
+    "nothingToSearchForTextTitle": "No Recommended Items Found",
+    "nothingToSearchForTextMessage": "To show recommended items here, make sure to upload a drawing and review the results in the Auto Count first.",
+    "selectedItemHasNoResultsTextTitle": "No Recommended Items Found",
+    "selectedItemHasNoResultsTextMessage": "Manually link the annotation to an item in your Audit Trail to get recommended items for next time.",
+    "unlinkedAnnotations": "Unlinked Annotations"
   }
 }
