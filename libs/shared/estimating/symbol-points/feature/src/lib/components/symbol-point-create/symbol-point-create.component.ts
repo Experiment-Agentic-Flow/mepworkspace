@@ -4,7 +4,7 @@ import { PATTERN_IMAGE_DPI, PatternSearchArea } from '@hcworkspace/shared/estima
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { ImageService, ImageToSvgConverter } from '@hcworkspace/shared/utilities/image';
-import { PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
+import { PdfLoader, PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
 
 @Component({
   selector: 'mep-symbol-point-create',
@@ -23,6 +23,7 @@ export class SymbolPointCreateComponent {
   constructor(
     private imageService: ImageService,
     private imageToSvgConverter: ImageToSvgConverter,
+    private pdfLoader: PdfLoader,
     private pdfRenderer: PdfRenderer,
     private symbolPointsFacade: SymbolPointsFacade
   ) {
@@ -33,9 +34,10 @@ export class SymbolPointCreateComponent {
 
       const context = this.symbolPointContext();
       if (context.type === SymbolPointContextType.defining) {
-        const imageData = context.sourcePdfUrl
-          ? await this.getImageDataFromPdf(context.sourcePdfUrl, context.area)
-          : await this.getImageDataFromPng(context.sourcePngUrl, context.area);
+        const imageData =
+          context.sourcePdfUrl && this.pdfLoader.isSupported
+            ? await this.getImageDataFromPdf(context.sourcePdfUrl, context.area)
+            : await this.getImageDataFromPng(context.sourcePngUrl, context.area);
         const svgImage = await this.imageToSvgConverter.imageDataToSvg(imageData);
         this.svgSymbolContent = svgImage;
       }

@@ -3,7 +3,6 @@ import { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy } from 'pdfjs-di
 import { PdfLoader, libs } from './pdf-loader';
 
 describe('PdfLoader', () => {
-  let pdfLoader: PdfLoader;
   let pdfDocumentProxy: PDFDocumentProxy;
   let pdfPageProxy: PDFPageProxy;
   let pdfDocumentLoadingTasks: PDFDocumentLoadingTask[];
@@ -59,15 +58,10 @@ describe('PdfLoader', () => {
     } as PDFDocumentProxy;
 
     TestBed.configureTestingModule({});
-    pdfLoader = TestBed.inject(PdfLoader);
   });
 
   afterEach(() => {
     jest.clearAllMocks();
-  });
-
-  it('should be created', () => {
-    expect(pdfLoader).toBeTruthy();
   });
 
   describe('loadPdfPage', () => {
@@ -75,6 +69,7 @@ describe('PdfLoader', () => {
       const callbackResult = 'callbackResult';
       const callback = jest.fn().mockName('callback').mockReturnValue(callbackResult);
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfPage('url1', 1, callback);
 
       expect(callback).toHaveBeenCalledWith(pdfPageProxy);
@@ -82,6 +77,7 @@ describe('PdfLoader', () => {
     });
 
     it('should destroy a previously created PDF.js worker thread', async () => {
+      const pdfLoader = TestBed.inject(PdfLoader);
       const load1 = pdfLoader.loadPdfPage('url1', 1, () => {});
       const load2 = pdfLoader.loadPdfPage('url1', 1, () => {});
       const load3 = pdfLoader.loadPdfPage('url2', 1, () => {});
@@ -100,6 +96,7 @@ describe('PdfLoader', () => {
       });
       jest.spyOn(console, 'log');
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfPage('url1', 1, () => {});
 
       expect(result).toBeFalsy();
@@ -112,6 +109,7 @@ describe('PdfLoader', () => {
       });
       jest.spyOn(console, 'log');
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfPage('url1', 1, () => {});
 
       expect(result).toBeFalsy();
@@ -124,6 +122,7 @@ describe('PdfLoader', () => {
       });
       jest.spyOn(console, 'log');
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfPage('url1', 1, () => {});
 
       expect(result).toBeFalsy();
@@ -136,6 +135,7 @@ describe('PdfLoader', () => {
         throw unknownError;
       });
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       await pdfLoader
         .loadPdfPage('url1', 1, () => {})
         .catch((err) => {
@@ -149,6 +149,7 @@ describe('PdfLoader', () => {
       const callbackResult = 'callbackResult';
       const callback = jest.fn().mockName('callback').mockReturnValue(callbackResult);
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfDoc('url1', callback);
 
       expect(callback).toHaveBeenCalledWith(pdfDocumentProxy);
@@ -156,6 +157,7 @@ describe('PdfLoader', () => {
     });
 
     it('should destroy a previously created PDF.js worker thread', async () => {
+      const pdfLoader = TestBed.inject(PdfLoader);
       const load1 = pdfLoader.loadPdfDoc('url1', () => {});
       const load2 = pdfLoader.loadPdfDoc('url1', () => {});
       const load3 = pdfLoader.loadPdfDoc('url2', () => {});
@@ -174,6 +176,7 @@ describe('PdfLoader', () => {
       });
       jest.spyOn(console, 'log');
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfDoc('url1', () => {});
 
       expect(result).toBeFalsy();
@@ -186,6 +189,7 @@ describe('PdfLoader', () => {
       });
       jest.spyOn(console, 'log');
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfDoc('url1', () => {});
 
       expect(result).toBeFalsy();
@@ -198,6 +202,7 @@ describe('PdfLoader', () => {
       });
       jest.spyOn(console, 'log');
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfDoc('url1', () => {});
 
       expect(result).toBeFalsy();
@@ -210,6 +215,7 @@ describe('PdfLoader', () => {
         throw unknownError;
       });
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       await pdfLoader
         .loadPdfDoc('url1', () => {})
         .catch((err) => {
@@ -218,7 +224,7 @@ describe('PdfLoader', () => {
     });
   });
 
-  describe('canLoadPdfFileOnCanvas', () => {
+  describe('isSupported', () => {
     it('should return true if the "getTransform" method is defined on context canvas', () => {
       const canvasContext = { getTransform: () => {} };
       const canvas = {
@@ -228,9 +234,9 @@ describe('PdfLoader', () => {
 
       const createElementSpy = jest.spyOn(document, 'createElement').mockReturnValue(canvas);
 
-      const result = pdfLoader.canLoadPdfFileOnCanvas();
+      const pdfLoader = TestBed.inject(PdfLoader);
 
-      expect(result).toEqual(true);
+      expect(pdfLoader.isSupported).toEqual(true);
       expect(createElementSpy).toHaveBeenCalledTimes(1);
       expect(canvas.getContext).toHaveBeenCalledTimes(1);
       expect(canvas.remove).toHaveBeenCalledTimes(1);
@@ -245,9 +251,9 @@ describe('PdfLoader', () => {
 
       const createElementSpy = jest.spyOn(document, 'createElement').mockReturnValue(canvas);
 
-      const result = pdfLoader.canLoadPdfFileOnCanvas();
+      const pdfLoader = TestBed.inject(PdfLoader);
 
-      expect(result).toEqual(false);
+      expect(pdfLoader.isSupported).toEqual(false);
       expect(createElementSpy).toHaveBeenCalledTimes(1);
       expect(canvas.getContext).toHaveBeenCalledTimes(1);
       expect(canvas.remove).toHaveBeenCalledTimes(1);

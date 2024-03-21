@@ -18,6 +18,9 @@ export class PdfLoader {
     pagePromise: Promise.resolve(null) as Promise<PDFPageProxy>,
   };
 
+  /** Is false if the current browser does not support the APIs required to load PDFs, true otherwise. */
+  readonly isSupported = this.canLoadPdfFileOnCanvas();
+
   private getPdfjsLib() {
     libs.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.js';
     return libs.pdfjsLib;
@@ -90,7 +93,7 @@ export class PdfLoader {
     }
   }
 
-  canLoadPdfFileOnCanvas(): boolean {
+  private canLoadPdfFileOnCanvas(): boolean {
     const canvas = document.createElement('canvas');
     const canvasContext = canvas.getContext('2d');
     const result = Boolean(canvasContext.getTransform);
