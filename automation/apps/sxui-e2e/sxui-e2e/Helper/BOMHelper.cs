@@ -112,8 +112,6 @@ namespace sxui_e2e.Helper
 
     public void DeleteFirstItemFromBOM()
     {
-      // de-selects the first checkbox(Select All), which is already selected from previous steps
-      _bomDetailPage.ClickCheckbox(0);
       _bomDetailPage.ClickCheckbox(1);
       _bomDetailPage.ClickBOMDeleteItemButton();
       _bomDetailPage.ClickYesDeleteButton();

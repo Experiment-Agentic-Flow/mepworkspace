@@ -34,6 +34,13 @@ public class SetUpTearDownHelper
     _projectHelper.DeleteAllProjects();
   }
 
+  public void DeleteBomDeleteCopiedBomDeleteAllProjects()
+  {
+    _bomHelper.DeleteBomByDeleteAllBomItems();
+    _bomHelper.DeleteBomFromBomList();
+    _projectHelper.DeleteAllProjects();
+  }
+
   public void DeleteQuoteBomProjects()
   {
     _quoteHelper.DeleteQuote();
