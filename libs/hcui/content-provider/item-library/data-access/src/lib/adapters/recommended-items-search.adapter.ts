@@ -10,6 +10,8 @@ import { map, mergeMap, toArray } from 'rxjs/operators';
 import { RecommendedItemsSearchService } from '../services/recommended-items-search.service';
 import { AnnotationViewModel } from '../models/annotation-view.model';
 import { ActiveCanvas, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { StateService } from '../application-services/state.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({ providedIn: 'root' })
 export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
@@ -19,14 +21,21 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
   resultsFilteringSupported = false;
   categorySearchLevel?: 'leaf' | 'all' = 'all';
   selectionInProgress = false;
+  selectedEstimateId = '';
 
   constructor(
     private recommendedItemsSearchService: RecommendedItemsSearchService,
+    private stateService: StateService,
     private canvasManager: CanvasManager
-    ) {}
+    ) {
+      this.stateService.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe(selectedEstimate => {
+        if (selectedEstimate)
+          this.selectedEstimateId = selectedEstimate.id;
+      });
+    }
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {   
-    let filter;
+    let filter: SearchFilterCategory;
 
     if (searchParams?.filters?.length > 0) {
       filter = searchParams.filters[searchParams.filters.length - 1];
@@ -38,7 +47,7 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
         this.canvasManager.selectObjectsByGroupId(filter.id, false);
         this.selectionInProgress = true;
       }
-      return this.recommendedItemsSearchService.getRecommendedTakeoffItems(filter.filterKey, filter.id).pipe(
+      return this.recommendedItemsSearchService.getRecommendedTakeoffItems(this.selectedEstimateId, filter.filterKey, filter.id).pipe(
         mergeMap((r) => r),
         toArray(),
         map((results) => {

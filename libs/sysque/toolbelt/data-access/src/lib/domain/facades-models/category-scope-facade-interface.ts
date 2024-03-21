@@ -23,6 +23,7 @@ export interface ICategoryScopeFacade {
     updateLocalStorage(key:string,value:any): void;
     getLocalStorageUpdateForCopiedItems(): string[];
     deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes;
+    createAddFamilyInformationBasedOnItemType(): void;
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');

@@ -8,6 +8,7 @@ using MEP.automation.core.Values;
 using hcui_e2e.Pages.UserSettings;
 
 [assembly: CollectionBehavior(MaxParallelThreads = 1)]
+
 namespace hcui_e2e.Steps.LoginSteps
 {
   [Binding]
@@ -32,7 +33,6 @@ namespace hcui_e2e.Steps.LoginSteps
       _webDriverManager.SwitchWebDriver(regionIndustry);
     }
 
-    
     [Then(@"the estimator is presented with the all estimates page")]
     public void ThenTheEstimatorIsPresentedWithTheAllEstimatesPage()
     {
@@ -49,7 +49,7 @@ namespace hcui_e2e.Steps.LoginSteps
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
       waitHelper.WaitUntilUrlContains("all-estimates");
     }
-    
+
     [When(@"the estimator for (.*) selects to signout")]
     public void WhenTheEstimatorSelectsToSignout(string regionIndustry)
     {

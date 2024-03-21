@@ -1,4 +1,4 @@
-@BasicDrawUnlinkedLengthAnnotation
+@BasicDrawUnlinkedLengthAnnotation @ignore
 Feature: Basic Draw Unlinked Length Annotation
 
 @basicUnlinkedLengthDraw

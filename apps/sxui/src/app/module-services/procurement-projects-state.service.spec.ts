@@ -11,6 +11,7 @@ import { CreateOrdersRequest, ErpSync, OrderStatusEnum, OrderSummaryResponse, Ph
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ProcurementProjectsStateService } from './procurement-projects-state.service';
+import { PricingStatusService } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
@@ -98,7 +99,12 @@ describe('Service: ProjectsSharedStateService', () => {
     });
     const projectsFacadeStub = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
-      address$: EMPTY
+      address$: EMPTY,
+    });
+
+    const pricingStatusServiceStub = MockService(PricingStatusService, {
+      createHubConnection: () => { },
+      stopExistingHubConnection: () => { }
     });
 
     TestBed.configureTestingModule({
@@ -110,6 +116,7 @@ describe('Service: ProjectsSharedStateService', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: PricingStatusService, useFactory: ()=> pricingStatusServiceStub }
       ],
     });
   });
@@ -439,4 +446,32 @@ describe('Service: ProjectsSharedStateService', () => {
       expect(projectsFacade.loadAddress).toHaveBeenCalled();
     })
   })
+
+  describe('createHubConnection', () => {
+    it('should call createHubConnection on pricingService with correct parameters', () => {
+      const service = TestBed.inject(ProcurementProjectsStateService);
+      const pricingService = TestBed.inject(PricingStatusService);
+      const pricingRequestId = '1';
+      const isDialogVisible = true;
+
+      spyOn(pricingService, 'createHubConnection');
+  
+      service.createHubConnection(pricingRequestId, isDialogVisible);
+  
+      expect(pricingService.createHubConnection).toHaveBeenCalledWith(pricingRequestId, isDialogVisible);
+    });
+  });
+  
+  describe('stopExistingHubConnection', () => {
+    it('should call stopExistingHubConnection on pricingService', () => {
+      const service = TestBed.inject(ProcurementProjectsStateService);
+      const pricingService = TestBed.inject(PricingStatusService);
+      
+      spyOn(pricingService, 'stopExistingHubConnection');
+
+      service.stopExistingHubConnection();
+  
+      expect(pricingService.stopExistingHubConnection).toHaveBeenCalled();
+    });
+  });
 });

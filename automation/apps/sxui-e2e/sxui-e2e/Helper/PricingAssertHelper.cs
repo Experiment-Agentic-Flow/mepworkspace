@@ -1,5 +1,5 @@
 using MEP.automation.pricing.Pages;
-using MEP.automation.pricing.TestData;
+using sxui_e2e.TestData.PricingData;
 using Xunit;
 
 namespace sxui_e2e.Helper

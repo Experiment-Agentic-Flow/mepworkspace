@@ -847,4 +847,13 @@ describe('CategoryScopeComponent', () => {
 
     expect(replaceItemSpy).toHaveBeenCalledWith(fitting);
   });
+
+  
+  it('should call updateLocalStorage with correct parameters when addFittingClickedNotification is called', () => {
+    const updateLocalStorageSpy = jest.spyOn(mockCategoryScopeFacade, 'updateLocalStorage');
+
+    component.addFittingClickedNotification();
+
+    expect(updateLocalStorageSpy).toHaveBeenCalled()
+  });
 });

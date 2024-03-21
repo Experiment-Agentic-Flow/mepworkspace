@@ -34,15 +34,23 @@ export class PricingStatusService {
       });
   }
 
-  private createHubConnection(pricingRequestId: string) {
+  public createHubConnection(pricingRequestId: string, isDialogVisible = false) {
     this.hubConnection = this.distributorPricingSignalrBuilderService.createHubConnection(pricingRequestId);
     this.hubConnection
       .start()
       .then(() => {
         Object.keys(PricingStatuses).forEach((key) => {
-          this.hubConnection.on(key, (arg) => {
-            this.pricingStatusesSubject.next([<PricingStatuses>key, arg]);
-          });
+          if(isDialogVisible === true) {
+            this.hubConnection.on(key, (arg) => {
+              if(key === PricingStatuses.ItemPriceUpdatesApplied || key === PricingStatuses.ItemPriceUpdatesFailed) {
+                this.pricingStatusesSubject.next([<PricingStatuses>key, arg]);
+              }
+            });
+          } else {
+            this.hubConnection.on(key, (arg) => {
+              this.pricingStatusesSubject.next([<PricingStatuses>key, arg]);
+            });
+          }
         });
         this.pricingService.notifyDistributorPricingStatus(pricingRequestId).subscribe();
       })
@@ -51,7 +59,7 @@ export class PricingStatusService {
       });
   }
 
-  private stopExistingHubConnection() {
+  public stopExistingHubConnection() {
     if (this.hubConnection) {
       Object.keys(PricingStatuses).forEach((key) => {
         this.hubConnection.off(key);
