@@ -16,7 +16,7 @@ namespace hcui_e2e.Steps.WBSSteps
   [Binding]
   public class ManageWBSFeatureSteps
   {
-    private static List<EstimateLineItemData> wbsData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"));
+    private static List<EstimateLineItemData> wbsData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\WBSData.json"));
     private AuditTrailPage _auditTrailPage;
     private CustomItemPage _customItemPage;
     private ProjectHelper _projectHelper;
