@@ -4,11 +4,10 @@ import { Directive, Input, signal } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ImageService, ImageToSvgConverter } from '@hcworkspace/shared/utilities/image';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
-import { MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { SymbolPointCreateComponent } from './symbol-point-create.component';
 
 @Directive({ selector: '[mepUniqueItemName]' })
@@ -30,7 +29,9 @@ describe('SymbolPointCreateComponent', () => {
     symbolPointsFacade = MockService(SymbolPointsFacade, {
       activeContext: signal<SymbolPointContext>({ type: SymbolPointContextType.none }),
     });
+
     imageService = MockService(ImageService, {});
+
     imageToSvgConverter = MockService(ImageToSvgConverter, {});
 
     TestBed.configureTestingModule({
@@ -42,10 +43,9 @@ describe('SymbolPointCreateComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DxPopupModule,
-        SharedLegacyUiModule,
-        ReactiveFormsModule,
-        FormsModule,
+        DevextremeTestDoublesModule,
+        MockModule(ReactiveFormsModule),
+        MockModule(FormsModule),
       ],
       declarations: [SymbolPointCreateComponent, UniqueItemNameStubDirective],
       providers: [
@@ -54,6 +54,10 @@ describe('SymbolPointCreateComponent', () => {
         { provide: ImageToSvgConverter, useValue: imageToSvgConverter },
       ],
     });
+
+    //reset created components
+    fixture = undefined;
+    component = undefined;
   });
 
   let component: SymbolPointCreateComponent;
@@ -65,6 +69,10 @@ describe('SymbolPointCreateComponent', () => {
     fixture.detectChanges();
 
     return component;
+  }
+
+  function flushPromises() {
+    return new Promise((resolve, reject) => setTimeout(resolve, 0));
   }
 
   it('should create', () => {
@@ -85,16 +93,16 @@ describe('SymbolPointCreateComponent', () => {
 
     jest
       .spyOn(imageService, 'getCroppedImageData')
-      .mockReturnValue(Promise.resolve({ data: 'test', colorSpace: '', width: '', height: '' } as any));
+      .mockResolvedValue({ data: 'test', colorSpace: '', width: '', height: '' } as any);
 
-    jest.spyOn(imageToSvgConverter, 'imageDataToSvg').mockReturnValue(Promise.resolve('svg-image'));
+    jest.spyOn(imageToSvgConverter, 'imageDataToSvg').mockResolvedValue('svg-image');
 
     createComponent();
 
     symbolPointsFacade.activeContext.set(context);
 
     fixture.detectChanges();
-    await fixture.whenStable();
+    await flushPromises();
 
     expect(imageService.getCroppedImageData).toHaveBeenCalledWith(
       { width: 100, height: 100, x: 0, y: 0 },
@@ -118,6 +126,14 @@ describe('SymbolPointCreateComponent', () => {
       expect(component.submitted).toBeFalsy();
       expect(component.symbolPointCreateForm.reset).toHaveBeenCalled();
       expect(component.svgSymbolContent).toBeUndefined();
+    });
+  });
+
+  describe('editSelection', () => {
+    it('should call set on activeContext with type drawing when editSelection is called', () => {
+      createComponent().editSelection();
+
+      expect(symbolPointsFacade.activeContext().type).toBe(SymbolPointContextType.drawing);
     });
   });
 

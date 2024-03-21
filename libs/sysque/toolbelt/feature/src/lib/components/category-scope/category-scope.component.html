@@ -57,7 +57,7 @@
       <sysque-tooltip
         *ngIf="showTooltip"
         target="#s_{{ item.displayPosition }}-{{ key }}"
-        [tooltipItems]="categoryFacade.getTooltipItemInfo(item)"
+        [tooltipItems]="categoryFacade.getTooltipItemInfo(item, firstCategory)"
         [fittingName]="item.description"
         [hide]="item.tooltipVisible"
       >
@@ -72,12 +72,12 @@
         (onItemClick)="onContextMenuItemClick($event, item, i)"
       >
         <div *dxTemplate="let e of 'item'">
-          <div class="item-container" style="display: flex; align-items: center">
+          <div class="item-container">
             <div></div>
             <div>
               {{ e.text }}
             </div>
-            <span *ngIf="e.items" class="dx-icon-spinright menu-icon-font-size" style="margin-left: auto"></span>
+            <span *ngIf="e.items" class="dx-icon-spinright menu-icon-font-size"></span>
           </div>
         </div>
       </dx-context-menu>

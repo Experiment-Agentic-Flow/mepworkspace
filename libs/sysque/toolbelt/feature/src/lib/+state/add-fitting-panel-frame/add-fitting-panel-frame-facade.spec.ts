@@ -252,7 +252,7 @@ describe('AddFittingPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN
     };
 
-    const result: TooltipItem[] = facade.getTooltipItemInfo(item);
+    const result: TooltipItem[] = facade.getTooltipItemInfo(item, "Conduit");
 
     expect(result.length).toBeGreaterThan(0);
   });
