@@ -109,7 +109,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
 
     this.gridOptions.onSelectionChanged = (e) => {
-      this.selectedItemId.set(e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0].id : null);
+      this.selectedItemId.set(e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0] : null);
     };
 
     this.gridOptions.onInitNewRow = (e) => {
