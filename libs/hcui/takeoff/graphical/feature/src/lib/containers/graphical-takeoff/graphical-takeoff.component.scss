@@ -1,5 +1,9 @@
 @import '../../../../styles.scss';
 
+:root{
+  --snackbar-bottom: 0%;
+}
+
 #drawingCanvasContainer {
   overflow: hidden;
 }
@@ -8,7 +12,7 @@
 }
 
 ::ng-deep div.snackbar-container:has(#automateTakeoffSnackbar){
-  top: 160px;
+  bottom: var(--snackbar-bottom);
 }
 
 ::ng-deep .graphical-takeoff-dialog {
