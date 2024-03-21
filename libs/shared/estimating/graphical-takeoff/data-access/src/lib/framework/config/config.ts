@@ -17,8 +17,6 @@ export default class Config {
   static SCALEMULTIPLIER = 1;
   static PANSTEP = 25;
 
-  // TODO: remove PNG_IMAGE_DPI and use PNG_CONVERSION_DPI directly
-  static readonly PNG_IMAGE_DPI = PNG_CONVERSION_DPI; // assuming PNG image used for pattern search uses this DPI
   static readonly SVG_IMAGE_DPI = 96;
 
   static MAX_ZOOM_LEVEL = 5;

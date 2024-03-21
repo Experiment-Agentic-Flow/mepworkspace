@@ -1,5 +1,5 @@
 import { Injectable, NgZone } from '@angular/core';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { PNG_CONVERSION_DPI, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { PdfLoader, RenderViewport } from '@hcworkspace/shared/utilities/pdf';
 import { fabric } from 'fabric';
 import isEqual from 'lodash/isEqual';
@@ -75,7 +75,7 @@ export class CanvasBackgroundManager {
     ActiveCanvas.backgroundCanvas.clear();
 
     if (source.pdfPath && this.pdfLoader.isSupported) {
-      CanvasBackgroundManager.dpi = Config.PNG_IMAGE_DPI;
+      CanvasBackgroundManager.dpi = PNG_CONVERSION_DPI;
 
       this.setRenderPngAsDefaultFunc(source);
 
@@ -102,7 +102,7 @@ export class CanvasBackgroundManager {
         CanvasBackgroundManager.dpi = Config.SVG_IMAGE_DPI;
       } else {
         this.setRenderPngAsDefaultFunc(source);
-        CanvasBackgroundManager.dpi = Config.PNG_IMAGE_DPI;
+        CanvasBackgroundManager.dpi = PNG_CONVERSION_DPI;
       }
 
       this.resetRenderPdfFunc();
@@ -150,7 +150,7 @@ export class CanvasBackgroundManager {
     // running outside Angular for improved performance (UI update is not necessary here)
     return this.ngZone.runOutsideAngular(async () => {
       // attempting to use same DPI as PNG conversions so annotations have the correct position
-      const pdfImage = await this.fabricPdfRenderer.renderPdfV1(source.pdfPath, Config.PNG_IMAGE_DPI);
+      const pdfImage = await this.fabricPdfRenderer.renderPdfV1(source.pdfPath, PNG_CONVERSION_DPI);
 
       if (pdfImage) {
         // `applyImageOptions` applies transform relative to the existing image scale, so we
@@ -187,7 +187,7 @@ export class CanvasBackgroundManager {
     // running outside Angular for improved performance (UI update is not necessary here)
     return this.ngZone.runOutsideAngular(async () => {
       // attempting to use same DPI as PNG conversions so annotations have the correct position
-      const pdfImage = await this.fabricPdfRenderer.renderPdfV2(source.pdfPath, Config.PNG_IMAGE_DPI, viewport);
+      const pdfImage = await this.fabricPdfRenderer.renderPdfV2(source.pdfPath, PNG_CONVERSION_DPI, viewport);
 
       if (pdfImage) {
         pdfImage.originX = 'left';
