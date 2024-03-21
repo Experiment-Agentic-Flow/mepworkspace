@@ -116,4 +116,13 @@ export class SplitWindowLinkUnlinkOrchestratorEffects {
       ),
     { dispatch: false }
   );
+
+  broadcastCancelLinkAnnotation$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation),
+    map(() => {
+      return EstimateTakeoffActions.cancelLinkAnnotation();
+    })
+  )
+);
 }

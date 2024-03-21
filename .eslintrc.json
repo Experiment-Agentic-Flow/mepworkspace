@@ -18,7 +18,7 @@
               },
               {
                 "sourceTag": "scope:hcui",
-                "onlyDependOnLibsWithTags": ["scope:hcui", "scope:shared", "scope:legacy"]
+                "onlyDependOnLibsWithTags": ["scope:hcui", "scope:shared", "scope:legacy", "type:api"]
               },
               {
                 "sourceTag": "scope:shared",
@@ -30,7 +30,7 @@
               },
               {
                 "sourceTag": "type:data-access",
-                "onlyDependOnLibsWithTags": ["type:data-access", "type:util", "type:model"]
+                "onlyDependOnLibsWithTags": ["type:data-access", "type:util", "type:model", "type:api"]
               },
               {
                 "sourceTag": "type:util",
