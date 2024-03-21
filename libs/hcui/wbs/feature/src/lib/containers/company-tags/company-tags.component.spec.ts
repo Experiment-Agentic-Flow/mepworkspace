@@ -5,7 +5,7 @@ import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsTagsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { EMPTY, of } from 'rxjs';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
@@ -17,7 +17,7 @@ describe('CompanyTagsComponent', () => {
     selector: 'mep-wbs-tags-grid',
     standalone: true,
   })
-  class WbsTagsGridComponentStub {}
+  class WbsTagsGridComponentStub { }
 
   beforeEach(() => {
     const gridConfigStub = MockService(WbsTagsGridConfig, {
@@ -39,19 +39,31 @@ describe('CompanyTagsComponent', () => {
       tagsForCategory$: EMPTY,
     };
 
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() { },
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+
     TestBed.configureTestingModule({
-      imports: [CompanyTagsComponent, WbsTagsGridComponentStub],
+      imports: [
+        CompanyTagsComponent,
+        WbsTagsGridComponentStub,
+        TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: {
+          availableLangs: ['en'],
+          defaultLang: 'en',
+        },
+      }),],
       providers: [
         { provide: WbsTagsGridConfig, useValue: gridConfigStub },
         { provide: WbsTagsGridColumnDefinition, useValue: MockService(WbsTagsGridColumnDefinition) },
-        {
-          provide: TranslocoService,
-          useValue: {
-            translate: () => {
-              return '';
-            },
-          },
-        },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
       ],
     })
@@ -198,13 +210,10 @@ describe('CompanyTagsComponent', () => {
     });
 
     it('should enable delete button if there is a selection', (done) => {
-      const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'translate').and.returnValues('Delete Tag');
-
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
 
-      component.onSelectionChanged({ selectedRowData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] });
+      component.onSelectionChanged([{ id: '1', name: 'test', forestId: '1', treeId: '1' }]);
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disable) => {
         expect(disable).toBeFalse();
         done();
@@ -212,13 +221,13 @@ describe('CompanyTagsComponent', () => {
     });
 
     it('should set tooltip for disabled delete button', (done) => {
-      const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'translate').and.returnValues('Delete Tag');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').withArgs('workBreakdownStructure.deleteTag').and.returnValue("Delete Tag");
 
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
 
-      component.onSelectionChanged({ selectedRowData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] });
+      component.onSelectionChanged([{ id: '1', name: 'test', forestId: '1', treeId: '1' }]);
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
         expect(tooltipText).toEqual("Delete Tag");
         done();
@@ -226,8 +235,8 @@ describe('CompanyTagsComponent', () => {
     });
 
     it('should set tooltip for enable delete button', (done) => {
-      const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'translate').and.returnValues('To delete a tag, select a row');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').withArgs('workBreakdownStructure.selectTagToDelete').and.returnValue("To delete a tag, select a row");
 
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
