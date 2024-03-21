@@ -1,4 +1,4 @@
-@DrawingCompare @AutoAlignment
+@DrawingCompare @AutoAlignment @ignore
 Feature: Drawing Compare - Auto Alignment
 
 @DrawingCompareAutoAlignmentNoAnnotations

@@ -17,7 +17,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable, combineLatest } from 'rxjs';
-import { map, switchMap, takeWhile } from 'rxjs/operators';
+import { switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -42,7 +42,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   selectedProject$: Observable<ProjectResponse>;
   userId$: Observable<string>;
   trimbleConnectLicenseId$: Observable<string>;
-	isProjectsLoaded$: Observable<boolean>;
+  isProjectsLoaded$: Observable<boolean>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -57,7 +57,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     super();
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
-    this.featureNECALabor$ = licenseFacade.featureNECALabor$;    
+    this.featureNECALabor$ = licenseFacade.featureNECALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
     this.region$ = applicationSettingsFacade.region$;
@@ -93,7 +93,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.projectsFacade.selectProject(projectId);
   }
 
-  loadCustomerProjects(){
+  loadCustomerProjects() {
     this.projectsFacade.loadCustomerProjects();
   }
 

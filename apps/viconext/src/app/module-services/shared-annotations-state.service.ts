@@ -42,7 +42,7 @@ export class SharedAnnotationStateService extends StateService {
   showFlyoutForCurrentRun$: Observable<boolean>;
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$: Observable<string>;
-  featureRecommendedProducts$ = of(false);
+  featureShowSourceName$ = of(false);
 
   selectDrawing(drawingId: any) {
     return;

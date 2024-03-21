@@ -50,20 +50,18 @@
 
   <div class="right-division">
     <button
-      *ngIf="!isInManualAlignMode"
+      *ngIf="showSaveOverlayButton"
       id="saveOverlayButton"
-      class="theme-button-secondary manual-align-button"
+      [ngClass]="[saveOverlayButtonIsPrimary ? 'theme-button-primary' : 'theme-button-secondary', 'manual-align-button']"
       (click)="onSaveOverlay()"
     >
       {{ t('saveOverlay') }}
     </button>
     <button
-      *ngIf="!isInManualAlignMode"
+      *ngIf="showCopyAllAnnotationsButton"
       id="copyAllAnnotationsButton"
       class="theme-button-primary"
       (click)="onCopyAllAnnotations()"
-      [title]="copyAllAnnotationsEnabled ? '' : t('copyAllAnnotationsButtonRestriction')"
-      [disabled]="!copyAllAnnotationsEnabled"
     >
       {{ t('copyAllAnnotationsButton') }}
     </button>

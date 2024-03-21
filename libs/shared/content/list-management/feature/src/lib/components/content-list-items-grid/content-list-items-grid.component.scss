@@ -78,9 +78,3 @@
     top: 48%;
   }
 }
-
-// The grid is applying 'dx-cell-modified'for new row cells that have default values
-// This removes the nasty looking green border around those pre-populated cells. Possibly can live in dx overrides.
-:host ::ng-deep .dx-row-inserted .dx-cell-modified.dx-cell-modified::after {
-  border-color: transparent;  
-}  

@@ -1,10 +1,13 @@
 import { Component, Injectable } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsTagsGridConfig } from './configuration/wbs-tags-grid-config';
 import { WbsTagsGridColumnDefinition, WbsTagsGridComponent } from '@hcworkspace/shared/estimating/wbs/feature';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import * as cloneDeep from 'lodash/cloneDeep';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-company-tags',
@@ -16,23 +19,32 @@ import DataSource from 'devextreme/data/data_source';
 })
 export class CompanyTagsComponent {
   gridOptions: MEPGridOptions;
+  wbsTagsList: { id: string; name: string; forestId: string; treeId: string }[];
 
-  constructor(private wbsTagsGridConfig: WbsTagsGridConfig) {
+  constructor(private wbsTagsGridConfig: WbsTagsGridConfig, private wbsFacade: WbsFacade) {
     this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
 
-    this.gridOptions.dataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: [
-          { id: '1', name: 'Tag1' },
-          { id: '2', name: 'Tag2' },
-        ],
-      }),
+    this.wbsFacade.tagsForCategory$.pipe(takeUntilDestroyed()).subscribe((tags) => {
+      this.wbsTagsList = cloneDeep(
+        tags.map((tag) => ({
+          id: tag.id,
+          name: tag.nodeName,
+          forestId: tag.forestId,
+          treeId: tag.treeId,
+        }))
+      );
+      this.sortTagsByName(this.wbsTagsList);
+      this.gridOptions.dataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: this.wbsTagsList,
+        }),
       reshapeOnPush: true,
+      });
     });
+  }
 
-    this.gridOptions.onInitNewRow = (e) => {
-      console.log('onInitNewRow', e);
-    };
+  private sortTagsByName(tagList: { id: string; name: string; forestId: string; treeId: string }[]) {
+    tagList.sort((a, b) => a.name.localeCompare(b.name));
   }
 }
