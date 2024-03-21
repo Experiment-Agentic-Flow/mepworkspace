@@ -3,11 +3,11 @@
  */
 
 export enum CableTrayConduitBase {
-    "Conduit",
-    "FieldFabConduit",
-    "Ladder Cable Tray",
-    "Channel Cable Tray",
-    "Wire Mesh Cable Tray",
-    "BusWay",
-    "WireWay"
+    Conduit = "Conduit",
+    FieldFabConduit = "FieldFabConduit",
+    LadderCableTray = "Ladder Cable Tray",
+    ChannelCableTray = "Channel Cable Tray",
+    WireMeshCableTray = "Wire Mesh Cable Tray",
+    BusWay = "BusWay",
+    WireWay = "WireWay"
   }
