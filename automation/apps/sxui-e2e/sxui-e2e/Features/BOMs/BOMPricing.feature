@@ -33,6 +33,16 @@ Examples:
       | ProjectOwner   |
 
 @BOMPricing
+Scenario: Pick Digital Supplier
+  Given the <user> has logged in
+  When the user picks a digital supplier
+  Then the Pricing Results page for Digital Supplier is valid
+
+Examples:
+  | user         |
+  | ProjectOwner |
+
+@BOMPricing
 Scenario: Pick Suppliers With Alternates
 Given the <user> has logged in
 When BOM pricing is initiated

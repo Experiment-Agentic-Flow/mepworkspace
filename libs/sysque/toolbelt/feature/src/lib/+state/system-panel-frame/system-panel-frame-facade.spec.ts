@@ -179,22 +179,17 @@ describe('SystemPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN
     };
 
-    const result = facade.getTooltipItemInfo(item);
+    const result = facade.getTooltipItemInfo(item, "Conduit");
 
     expect(result).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ header: 'FittingType', value: item.fittingType, valueAsArray: [] }),
-        expect.objectContaining({ header: 'Angle', value: item.angle, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Fitting Type', value: item.fittingType, valueAsArray: [] }),
         expect.objectContaining({ header: 'Connectors', value: item.connectors, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Angle', value: item.angle, valueAsArray: [] }),
         expect.objectContaining({ header: 'Position', value: item.position, valueAsArray: [] }),
-        expect.objectContaining({ header: 'Manufacturer', value: item.manufacturer, valueAsArray: [] }),
-        expect.objectContaining({ header: 'Sizes', value: item.sizeRange, valueAsArray: [] }),
         expect.objectContaining({ header: 'Shape', value: item.shape, valueAsArray: [] }),
-        expect.objectContaining({ header: 'Length', value: item.lengthTooltip, valueAsArray: [] }),
-        expect.objectContaining({ header: 'Service Type', value: item.serviceType, valueAsArray: [] }),
-        expect.objectContaining({ header: 'Service Color', value: item.serviceColor, valueAsArray: [] }),
-        expect.objectContaining({ header: 'Lead Length', value: item.leadLength, valueAsArray: [] }),
-        expect.objectContaining({ header: 'Bend Radius', value: item.bendRadius, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Manufacturer', value: item.manufacturer, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Sizes', value: item.sizeRange, valueAsArray: [item.sizeRange] })
       ])
     );
   });
