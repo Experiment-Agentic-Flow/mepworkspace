@@ -185,7 +185,7 @@ export class CombineBomsDialogComponent implements OnInit, OnDestroy {
       crossReference.source === SourceEnum.ComponentId
         ? { ...crossReference, source }
         : crossReference
-    );
+    ).filter(crossReference => crossReference.identifier != '' && crossReference.source !== SourceEnum.BuildingData);
   } 
 
   ngOnDestroy() {
