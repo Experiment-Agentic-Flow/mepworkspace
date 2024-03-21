@@ -5,6 +5,7 @@ import { ListPSetsResponse } from 'trimble-connect-sdk';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Models3DConfig } from '../config/models.config';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 
 describe('ModelsService', () => {
   const models3DConfig: Models3DConfig = <any>{
@@ -20,6 +21,7 @@ describe('ModelsService', () => {
         ModelsService,
         { provide: Store, useFactory: () => store },
         { provide: Models3DConfig, useFactory: () => models3DConfig },
+        { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => ({})}
       ],
     });
   });
@@ -154,7 +156,8 @@ describe('ModelsService', () => {
       };
       subject.add3DModelTakeoffItems(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const request = httpTestingController.expectOne(`${models3DConfig.model3DQuantityTakeoffURI}/Connect3DModel`);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI)
+      const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
       expect(request.request.method).toEqual('POST');
     });
   });

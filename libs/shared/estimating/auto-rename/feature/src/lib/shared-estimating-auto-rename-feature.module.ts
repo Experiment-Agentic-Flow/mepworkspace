@@ -21,6 +21,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AutoRenameResultCellTemplateComponent } from './components/drawings-rename-review-popup/drawings-rename-review-grid/templates/auto-rename-cell-template/auto-rename-result-cell-template.component';
 import { AutoRenameResultEditCellTemplateComponent } from './components/drawings-rename-review-popup/drawings-rename-review-grid/templates/auto-rename-edit-cell-template/auto-rename-result-edit-cell-template.component';
+import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 
 @NgModule({
   imports: [
@@ -36,6 +37,7 @@ import { AutoRenameResultEditCellTemplateComponent } from './components/drawings
     TranslocoModule,
     TranslocoLocaleModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedEstimatingAutoRenameDataAccessModule
   ],
   declarations: [
     AutoRenameDrawingsContainerComponent,

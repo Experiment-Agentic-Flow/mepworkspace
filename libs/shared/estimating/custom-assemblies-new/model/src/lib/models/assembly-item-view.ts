@@ -1,4 +1,4 @@
-import { CalculationBaseType } from './assembly-item';
+import { CalculationBaseType } from './calculation-base-type';
 import { MeasureType } from './topaz-item';
 
 export interface AssemblyItemView {

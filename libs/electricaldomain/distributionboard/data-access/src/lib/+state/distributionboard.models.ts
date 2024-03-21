@@ -32,13 +32,39 @@ export interface DistributionBoardOptions {
 
 export interface Diversity {
   diversityMode?: DiversityMode;
+  lockManualDiversity?: boolean;
+  lockDefinedLoads?: boolean;
+  boardDiversities?: DiversityDictionary;
 }
 
 export interface DiversityOptions {
   diversityMode?: SelectionOptions<DiversityMode>;
+  boardDiversities?: DiversityOptionsDictionary;
 }
 
 export enum DiversityMode {
   Manual,
   DefineLoad
+}
+
+export interface BoardDiversity {
+  manualDiversity?: number;
+  loadCurrent?: number;
+  powerFactor?: number;
+  thirdHarmonic?: number;
+}
+
+export interface BoardDiversityOptions {
+  manualDiversity?: NumberOptions;
+  loadCurrent?: NumberOptions;
+  powerFactor?: NumberOptions;
+  thirdHarmonic?: NumberOptions;
+}
+
+type DiversityDictionary = {
+  [key: string]: BoardDiversity;
+}
+
+type DiversityOptionsDictionary = {
+  [key: string]: BoardDiversityOptions;
 }

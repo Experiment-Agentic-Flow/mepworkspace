@@ -16,7 +16,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private EstimateHelper _estimateHelper;
     private EstimatesPage _estimatesPage;
     private ProjectHelper _projectHelper;
-    private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[0];
+    private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"..\..\..\TestData\EstimatesData.json"))[0];
 
     public AllEstimatesSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper)
     {

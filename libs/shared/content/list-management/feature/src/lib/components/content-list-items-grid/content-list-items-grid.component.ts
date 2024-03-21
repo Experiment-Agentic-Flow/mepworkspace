@@ -21,6 +21,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
+import { MepGridApi } from 'libs/shared/user-interface/mep-grid/src/lib/models/mep-grid-api';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -32,7 +33,8 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
   private readonly selectedItemId = signal(null);
   private readonly isReadonlyContentList = signal(false);
-  private mepGridApi;
+  private mepGridApi: MepGridApi;
+  
   hasNoLists = false;
   selectedListId: string;
   gridOptions: MEPGridOptions;

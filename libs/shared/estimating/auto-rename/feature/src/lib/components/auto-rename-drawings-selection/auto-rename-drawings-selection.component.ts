@@ -4,9 +4,7 @@ import { map, take } from 'rxjs/operators';
 
 import { AutoRenameDrawingsSelectionFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
-
-import { StateService } from '../../application-services/state.service';
-
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 @Component({
   selector: 'mep-auto-rename-drawings-selection',
   templateUrl: './auto-rename-drawings-selection.component.html',
@@ -16,26 +14,28 @@ import { StateService } from '../../application-services/state.service';
 export class AutoRenameDrawingsSelectionComponent {
   drawingImages$: Observable<DrawingImage[]>;
   selectedDrawingImageKeys$: Observable<string[]>;
-
   constructor(
-    private stateService: StateService,
+    private drawingsApi: DrawingsApi,
     private autoRenameDrawingsSelectionFacade: AutoRenameDrawingsSelectionFacade
   ) {}
 
   ngOnInit() {
     this.drawingImages$ = combineLatest([
-      this.stateService.drawingImages$,
+      this.drawingsApi.allDrawings$.pipe(
+        map((drawings) =>
+          drawings.map((drawing) => ({ id: drawing.id, name: drawing.name, imageUrl: drawing.pngPath } as DrawingImage))
+        )
+      ),
       this.autoRenameDrawingsSelectionFacade.activeDrawingImage$,
     ]).pipe(
-      map(([drawingImages, activeDrawingImage]) => {
-        return drawingImages.map(
-          (image) =>
-            ({
-              ...image,
-              isActive: image.id === activeDrawingImage.id,
-            } as DrawingImage)
-        );
-      })
+      map(([drawingImages, activeDrawingImage]) =>
+        drawingImages.map((image) => {
+          return {
+            ...image,
+            isActive: image.id === activeDrawingImage.id,
+          } as DrawingImage;
+        })
+      )
     );
 
     this.selectedDrawingImageKeys$ = this.autoRenameDrawingsSelectionFacade.selectedDrawingImages$.pipe(
@@ -52,7 +52,7 @@ export class AutoRenameDrawingsSelectionComponent {
   }
 
   onDrawingImagesSelected(selectedDrawingImageKeys: string[]) {
-    this.stateService.drawingImages$.pipe(take(1)).subscribe((drawingImages) => {
+    this.drawingImages$.pipe(take(1)).subscribe((drawingImages) => {
       const selectedDrawingImages = drawingImages.filter(
         (drawingImage) => selectedDrawingImageKeys.indexOf(drawingImage.id) > -1
       );

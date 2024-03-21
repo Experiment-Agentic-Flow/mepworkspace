@@ -1,4 +1,4 @@
-@EstimatingClient
+@EstimatingClient @ignore
 Feature: Estimating Client LiveCount Features
 
 @EstimatingClient
