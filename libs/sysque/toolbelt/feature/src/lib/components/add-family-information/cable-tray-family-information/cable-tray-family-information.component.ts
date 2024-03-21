@@ -16,11 +16,18 @@ export class CableTrayFamilyInformation implements OnInit {
     alertType = AlertType.Warning;
     warningMessage = 'test message for add family information dialog';
     propertiesListItems: PropertiesListItemsVM[] = [];
+    serviceTypeName: string = '';
+    serviceTypeData: string[] = [];
+    instanceDescriptionLabel: string = '';
+    instanceDescription: string = '';
+    typeDescriptionLabel: string = '';
+    typeDescription: string = '';
+
     constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) {
 
     }
     ngOnInit(): void {
-
+        //item properties
         this.propertiesListItems = [
             {
                 label: 'Item Type',
@@ -37,6 +44,19 @@ export class CableTrayFamilyInformation implements OnInit {
                 value: 'Item',
                 isEditable: false
             }];
+
+            //service type
+        this.serviceTypeData = ['Service Type', 'Service Type 2', 'Service Type 3'];
+        this.serviceTypeName = 'Service Type';
+
+        //instance description
+        this.instanceDescriptionLabel = 'Instance Description';
+        this.instanceDescription = 'Text';
+
+        //type description
+        this.typeDescriptionLabel = 'Type Description';
+        this.typeDescription = 'Text';
+        
         this.addFamilyInformationFacade.showWindow();
     }
 

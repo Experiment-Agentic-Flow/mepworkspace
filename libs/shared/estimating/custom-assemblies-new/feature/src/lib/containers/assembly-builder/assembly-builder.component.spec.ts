@@ -4,15 +4,12 @@ import { Router } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
   Assembly,
-  AssemblyItem,
+  AssemblyItemUi,
   CalculationBaseType,
-  MeasureType,
+  ItemSourceType,
   SplitterConfig,
-  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import {
-  defaultDialogOptions,
-  MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -73,7 +70,6 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '' } as Assembly);
     assembliesFacade.selectedList$ = of({ id: '', isSeeded: false, } as ContentList);
-    assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
     assembliesFacade.isEditingAssemblyItem$ = of();
     assembliesFacade.isSavingAssembly$ = of();
@@ -160,11 +156,10 @@ describe('AssemblyBuilderComponent', () => {
       component.assemblyName = testCase.assemblyName;
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-          topazId: '23',
-        } as AssemblyItem,
+          id: '1', source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 2
+        } as AssemblyItemUi,
       ];
       component.assemblyItems = assemblyItems;
       component.onValidateAssembly(testCase.onValidateAssembly);
@@ -248,10 +243,10 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-        } as AssemblyItem,
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+        } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -268,10 +263,10 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-        } as AssemblyItem,
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+        } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -290,10 +285,10 @@ describe('AssemblyBuilderComponent', () => {
 
         const assemblyItems = [
           {
-            base: CalculationBaseType.Count,
-            quantity: 2,
-            id: '1',
-          } as AssemblyItem,
+            id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+            labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+            itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+          } as AssemblyItemUi,
         ];
         assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
         assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -315,10 +310,10 @@ describe('AssemblyBuilderComponent', () => {
 
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-        } as AssemblyItem,
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+        } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -391,7 +386,7 @@ describe('AssemblyBuilderComponent', () => {
 
       initComponent();
 
-      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'name');
+      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'name', []);
     });
   });
 
@@ -408,15 +403,14 @@ describe('AssemblyBuilderComponent', () => {
   // });
 
   describe('onChangeAssemblyName', () => {
-    let assemblyItems: AssemblyItem[];
+    let assemblyItems: AssemblyItemUi[];
     beforeEach(() => {
       assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-          topazId: '23',
-        } as AssemblyItem,
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+        } as AssemblyItemUi,
       ];
       initComponent();
       component.assemblyItems = assemblyItems;
@@ -506,7 +500,7 @@ describe('AssemblyBuilderComponent', () => {
 
       component.onSaveAssembly();
 
-      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'assembly name');
+      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'assembly name', []);
     });
   });
 

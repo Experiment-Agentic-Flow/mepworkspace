@@ -15,6 +15,7 @@ import {
   DxRadioGroupModule,
   DxCheckBoxModule,
   DxTextBoxModule,
+  DxTextAreaModule
 } from 'devextreme-angular';
 
 import { SysQuePopupComponent } from './components/sysque-popup/sysque-popup.component';
@@ -34,6 +35,8 @@ import { SysqueLocationOptionsLineComponent } from './components/sysque-location
 import { SysqueCheckboxOptionsLineComponent } from './components/sysque-check-box-options-line/sysque-check-box-options-line.component';
 import { SysqueNumberBoxOptionsLineComponent } from './components/sysque-number-box-options-line/sysque-number-box-options-line.component';
 import { SysquePropertiesListComponent } from './components/sysque-properties-list/sysque-properties-list.component';
+import { SysqueDropdownServiceTypeComponent } from './components/sysque-dropdown-service-type/sysque-dropdown-service-type.component';
+import { SysqueTextBoxDescriptionComponent } from './components/sysque-text-area-description/sysque-text-area-description.component';
 
 @NgModule({
   imports: [
@@ -52,6 +55,7 @@ import { SysquePropertiesListComponent } from './components/sysque-properties-li
     DxRadioGroupModule,
     DxCheckBoxModule,
     DxTextBoxModule,
+    DxTextAreaModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
@@ -73,6 +77,8 @@ import { SysquePropertiesListComponent } from './components/sysque-properties-li
     SysqueCheckboxOptionsLineComponent,
     SysqueLocationOptionsLineComponent,
     SysquePropertiesListComponent,
+    SysqueDropdownServiceTypeComponent,
+    SysqueTextBoxDescriptionComponent,
   ],
   exports: [
     SysQuePopupComponent,
@@ -94,7 +100,9 @@ import { SysquePropertiesListComponent } from './components/sysque-properties-li
     SysqueRadioButtonOptionsLineComponent,
     SysqueCheckboxOptionsLineComponent,
     SysqueLocationOptionsLineComponent,
-    SysquePropertiesListComponent
+    SysquePropertiesListComponent,
+    SysqueDropdownServiceTypeComponent,
+    SysqueTextBoxDescriptionComponent
   ],
 })
 export class SysQueSharedUiModule {}

@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed, } from "@angular/core/testing";
 import { FieldFabFamilyInformation } from "./field-fab-family-information.component";
 import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
