@@ -13,8 +13,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
   {
     private CommonHelper _commonHelper;
     private AssembliesHelper _assembliesHelper;
-    private List<EstimateLineItemData> assemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"));
-    private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
+    private List<EstimateLineItemData> assemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\customAssembly\Assemblies.json"));
+    private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"));
 
     public TakeoffSteps(CommonHelper commonHelper, AssembliesHelper assembliesHelper)
     {

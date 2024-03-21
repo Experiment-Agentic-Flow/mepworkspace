@@ -71,5 +71,9 @@ export const setLiableToSimOverload = createAction('[Set Liable to Simulated Ove
 export const setGroupingArrangement = createAction('[Set Grouping Arrangement]', props<{groupingArrangement: GroupingArrangement}>());
 export const setNoOfSupports = createAction('[Set No of Supports]', props<{noOfSupports: number}>());
 
+export const setOverrideCg = createAction('[Set Override Cg]', props<{overrideCg: number}>());
+export const setShouldOverrideCg = createAction('[Set Should Override Cg]', props<{shouldOverrideCg: boolean}>());
+export const setSpacing = createAction('[Set Spacing]', props<{spacing: number}>());
+
 export const setApplyEnabled = createAction('[Enable Apply button]', props<{isApplyEnabled: boolean}>());
 export const setApplyingStatus = createAction('[Enable Applying]', props<{isApplying: boolean}>());
