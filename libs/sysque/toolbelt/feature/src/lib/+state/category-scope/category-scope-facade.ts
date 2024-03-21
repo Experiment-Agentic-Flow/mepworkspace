@@ -47,8 +47,8 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     }
 
-    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
-        return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
+    getTooltipItemInfo(item: Item, category: string): TooltipItem[]{
+        return new TooltipItemInfo().getTooltipItemInfo(item, category);
     }
 
     setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes{
