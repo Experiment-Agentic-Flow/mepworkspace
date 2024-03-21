@@ -5,9 +5,11 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { Observable, Subject, combineLatest, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, filter, map, merge, take, takeUntil, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { SplitPrimaryDrawingApi } from '@hcworkspace/hcui/split-primary-drawing/api';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -28,12 +30,15 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private selectedEstimateId: string;
   private userId: string;
   private unsubscribe$ = new Subject<void>();
+  isTakeoffDisabled$ = new BehaviorSubject(false);
 
   constructor(
     private stateService: StateService,
     private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private coreTakeofFacade: CoreTakeoffFacade
+    private coreTakeofFacade: CoreTakeoffFacade,
+    private estimateTakeoffApi: EstimateTakeoffApi,
+    private splitPrimaryDrawingApi: SplitPrimaryDrawingApi
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
@@ -87,6 +92,19 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
 
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
+
+    this.estimateTakeoffApi.linkAnnotation$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
+      this.isTakeoffDisabled$.next(true);
+    });
+
+    merge(
+      this.splitPrimaryDrawingApi.linkAnnotationFinished$,
+      this.estimateTakeoffApi.cancelLinkAnnotation$
+    ).pipe(takeUntilDestroyed(this.destroy))
+     .subscribe(() => {
+       this.isTakeoffDisabled$.next(false);
+     });
+
   }
 
   private combinePrimaryDrawingWindow() {
