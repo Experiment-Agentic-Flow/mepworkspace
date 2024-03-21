@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { PdfLoader, PdfRenderer, RenderViewport } from '@hcworkspace/shared/utilities/pdf';
+import { PNG_CONVERSION_DPI, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { PdfLoader, RenderViewport } from '@hcworkspace/shared/utilities/pdf';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
@@ -71,7 +71,7 @@ describe('CanvasBackgroundManager', () => {
               rotation: 1,
             });
 
-            expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
+            expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
             expect(loaded).toBe(true);
 
             // it should render png
@@ -98,7 +98,7 @@ describe('CanvasBackgroundManager', () => {
               rotation: 1,
             });
 
-            expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
+            expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
             expect(loaded).toBe(true);
 
             // it should render png
@@ -245,7 +245,7 @@ describe('CanvasBackgroundManager', () => {
               rotation: 10,
             });
 
-            expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
+            expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
             expect(loaded).toBe(true);
             tick(50);
 
@@ -478,7 +478,7 @@ describe('CanvasBackgroundManager', () => {
             rotation: 0,
           });
 
-          expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
+          expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
           expect(loaded).toBe(true);
 
           // it should render png
@@ -575,7 +575,7 @@ describe('CanvasBackgroundManager', () => {
           rotation: 0,
         });
 
-        expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
+        expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
         expect(loaded).toBe(true);
 
         // it should render png
