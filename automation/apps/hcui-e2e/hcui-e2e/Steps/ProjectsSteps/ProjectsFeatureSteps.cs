@@ -28,8 +28,8 @@ namespace hcui_e2e.Steps.ProjectsSteps
     private ProjectsPage _projectsPage;
     private Spinners _spinner;
     private int NoOfProjectsBeforeDeletion, NoOfProjectsAfterDeletion;
-    private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
-    private List<ProjectFields> _projectFieldsDateList = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"));
+    private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"..\..\..\TestData\ProjectData.json"))[0];
+    private List<ProjectFields> _projectFieldsDateList = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"..\..\..\TestData\ProjectData.json"));
 
     public ProjectsFeatureSteps(ProjectHelper projectHelper, ProjectsPage projectsPage, EstimatesPage estimatesPage, Spinners spinner)
     {

@@ -1,0 +1,9 @@
+@import '../../../../../../cable/feature/src/lib/components/cable-grouping/cable-grouping.component.scss';
+
+.arrangement-text-container {
+    display: flex;
+    padding: 7px 0px;
+    align-items: center;
+    gap: 8px;
+    align-self: stretch;
+}

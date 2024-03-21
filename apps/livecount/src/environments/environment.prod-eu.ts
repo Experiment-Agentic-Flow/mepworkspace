@@ -68,6 +68,5 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   trimbleConnectEnvironment: 'prod',
   psetsURI: 'https://pset-api.eu-west-1.connect.trimble.com/v1/',
-  quantityTakeoffURI: '', // TODO: Add URL once it is ready
   modelsServiceURI:'https://model-api32.connect.trimble.com/models/',
 };
