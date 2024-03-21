@@ -22,7 +22,7 @@ export class CombineBomsDialogComponent implements OnInit, OnDestroy {
   showSpinner = false;
   combineBomsForm: FormGroup;
   loadFailed: boolean;
-  sources = ['buildingdata', 'catalog', 'catalognumber', 'componentid', 'luckins', 'upccode'];
+  sources = ['catalog', 'catalognumber', 'componentid', 'luckins', 'upccode'];
 
   get bomNameControl() {
     return this.combineBomsForm?.get('bomName');
@@ -183,10 +183,11 @@ export class CombineBomsDialogComponent implements OnInit, OnDestroy {
 
   private getCrossReferences(crossReferences: CrossReference[], source: SourceEnum) {
     return crossReferences.map(crossReference =>
-      crossReference.source === SourceEnum.ComponentId && this.sources.includes(source.toLocaleLowerCase())
+      crossReference.source.toLocaleLowerCase() === SourceEnum.ComponentId.toLocaleLowerCase() && this.sources.includes(source.toLocaleLowerCase())
         ? { ...crossReference, source }
         : crossReference
-    ).filter(crossReference => crossReference.identifier !== '' && crossReference.source !== SourceEnum.ComponentId && crossReference.source !== SourceEnum.BuildingData);
+    ).filter(crossReference => crossReference.identifier !== '' && 
+      crossReference.source.toLocaleLowerCase() !== SourceEnum.ComponentId.toLocaleLowerCase());
   } 
 
   ngOnDestroy() {
