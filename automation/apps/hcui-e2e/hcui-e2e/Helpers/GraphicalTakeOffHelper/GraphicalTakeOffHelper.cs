@@ -3,7 +3,6 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
-using System.Threading;
 
 namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 {
@@ -27,6 +26,14 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _spinners = spinners;
     }
 
+    public void CancelDeleteAnnotation(int xCoord, int yCoord, string menuOption)
+    {
+      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xCoord, yCoord);
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xCoord, yCoord, menuOption);
+      _graphicalTakeOffPage.WaitForDeleteTakeoffItemDialogToBeVisible();
+      _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
+      _graphicalTakeOffPage.ClickCancelDeleteAnnotation();
+    }
     public void CombineWindows()
     {
       _graphicalTakeOffPage.ClickCombineWindowsButton();
@@ -39,7 +46,8 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     public void DeleteAnnotationWithShiftDelete(int[] xyCoords)
     {
       _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(xyCoords);
-      _waitHelper.PowerNap("small");
+      _graphicalTakeOffPage.WaitForDeleteTakeoffItemDialogToBeVisible();
+      _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
       _graphicalTakeOffPage.ClickDeleteAnnotation();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
@@ -48,7 +56,8 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xCoord, yCoord);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xCoord, yCoord, menuOption);
-      _waitHelper.PowerNap("small");
+      _graphicalTakeOffPage.WaitForDeleteTakeoffItemDialogToBeVisible();
+      _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
       _graphicalTakeOffPage.ClickDeleteAnnotation();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }

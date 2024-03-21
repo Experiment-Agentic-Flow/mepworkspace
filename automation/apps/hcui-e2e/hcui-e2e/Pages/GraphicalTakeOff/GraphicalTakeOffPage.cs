@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.GraphicalTakeOff
@@ -12,9 +13,11 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
 
     #region By locators
 
+    private By _CancelDeleteAnnotation = By.Id("button-cancel");
     private By _byCommitContextMenu = By.Id("commitRunMenuItem");
     private By _byCombineWindowsButton = By.Id("btnCombinePrimaryDwg");
     private By _byDeleteAnnotation = By.Id("buttonDeleteAnnotations");
+    private By _byDeleteTakeoffItemDialog = By.Id("deleteTakeoffItemDialog");
     private By _bySeparateWindowsButton = By.Id("btnSplitPrimaryDwg");
     
 
@@ -22,12 +25,13 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
 
     #region methods
 
+    public void ClickCancelDeleteAnnotation() => ActionsHelper.Click(_CancelDeleteAnnotation);
     public void ClickCommitContextMenu() => ActionsHelper.Click(_byCommitContextMenu);
-
     public void ClickCombineWindowsButton() => ActionsHelper.Click(_byCombineWindowsButton);
     public void ClickDeleteAnnotation() => ActionsHelper.Click(_byDeleteAnnotation);
-
     public void ClickSeparateWindowsButton() => ActionsHelper.Click(_bySeparateWindowsButton);
+    public void WaitForDeleteAnnotationButtonToBeVisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsVisible(_byDeleteAnnotation, maxWaitMs);
+    public void WaitForDeleteTakeoffItemDialogToBeVisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsVisible(_byDeleteTakeoffItemDialog, maxWaitMs);
 
 
     #endregion methods
