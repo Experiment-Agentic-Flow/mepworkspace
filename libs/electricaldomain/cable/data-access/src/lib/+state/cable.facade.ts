@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
-import { CableConfig, CableEuroClassification, CableLength, InstallationMethod, ReducedNeutral } from './cable.models';
+import { CableConfig, CableEuroClassification, CableLength, GroupingArrangement, InstallationMethod, ReducedNeutral } from './cable.models';
 import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -61,6 +61,28 @@ export class CableFacade {
   inGroudProperties$ = this.store.pipe(select(CableSelectors.inGroundProperties));
 
   thermalInsulation$ = this.store.pipe(select(CableSelectors.thermalInsulation));
+
+  parallelCables$ = this.store.pipe(select(CableSelectors.parallelCables));
+
+  groupedNoInGroup$ = this.store.pipe(select(CableSelectors.groupedNoInGroup));
+  groupedNoInGroupOpts$ = this.store.pipe(select(CableSelectors.groupedNoInGroupOpts));
+
+  groupedIsLiableToSimLoad$ = this.store.pipe(select(CableSelectors.groupedIsSimultaneousLoad));
+  groupedIsLiableToSimLoadOpts$ = this.store.pipe(select(CableSelectors.groupedIsSimultaneousLoadOpts));
+
+  groupingArrangement$ = this.store.pipe(select(CableSelectors.groupingArrangement));
+  groupingArrangementOpts$ = this.store.pipe(select(CableSelectors.groupingArrangementOpts));
+
+  groupedNoOfSupports$ = this.store.pipe(select(CableSelectors.groupedNoOfSupports));
+  groupedNoOfSupportsOpts$ = this.store.pipe(select(CableSelectors.groupedNoOfSupportsOpts));
+
+  calculatedCg$ = this.store.pipe(select(CableSelectors.calculatedCg));
+  shouldOverrideCg$ = this.store.pipe(select(CableSelectors.shouldOverrideCg));
+  shouldOverrideCgOpts$ = this.store.pipe(select(CableSelectors.shouldOverrideCgOpts));
+  overrideCg$ = this.store.pipe(select(CableSelectors.overrideCg));
+  overrideCgOpts$ = this.store.pipe(select(CableSelectors.overrideCgOpts));
+  spacing$ = this.store.pipe(select(CableSelectors.spacing));
+  spacingOpts$ = this.store.pipe(select(CableSelectors.spacingOpts));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
@@ -160,5 +182,23 @@ export class CableFacade {
 
   updateShouldOverrideCi(shouldOverrideCi: boolean): void { this.store.dispatch(CableActions.setShouldOverrideCi({ shouldOverrideCi }));
   }
+
+  updateParallelCable(noInParallel: number ){ this.store.dispatch(CableActions.setNoInParallel({noInParallel})) }
+
+  updateSpacedMoreThanTwo(isSpacedMoreThanTwo: boolean): void { this.store.dispatch(CableActions.setIsSpacedMoreThanTwo({ isSpacedMoreThanTwo })) }
+
+  updateNoInGroup(noInGroup: number) : void { this.store.dispatch(CableActions.setNoGroupedCircuits({noGroupedCircuits: noInGroup}))};
+
+  updateIsSimLoad(isSimLoad: boolean) : void { this.store.dispatch(CableActions.setLiableToSimOverload({isLiableToSimOverload: isSimLoad}))};
+
+  updateGrpArrangement(grpArrangement: GroupingArrangement) : void { this.store.dispatch(CableActions.setGroupingArrangement({groupingArrangement: grpArrangement}))};
+
+  updateNoOfSupports(noOfSupports: number) : void { this.store.dispatch(CableActions.setNoOfSupports({noOfSupports}))};
+
+  updateShouldOverrideCg(shouldOverrideCg: boolean) : void { this.store.dispatch(CableActions.setShouldOverrideCg({shouldOverrideCg}))};
+
+  updateOverrideCg(overrideCg: number) : void { this.store.dispatch(CableActions.setOverrideCg({overrideCg}))};
+
+  updateSpacing(spacing: number) : void { this.store.dispatch(CableActions.setSpacing({spacing})) };
 
 }
