@@ -162,8 +162,4 @@ export class OrderDetailsCardComponent implements OnInit {
       }
     }
   }
-
-  getOrderStatusSelectClass(key?: string): string {
-    return `order-status-select-${key ? key.toLowerCase() : this.statusControl?.value?.key?.toLowerCase()}`;
-  }
 }

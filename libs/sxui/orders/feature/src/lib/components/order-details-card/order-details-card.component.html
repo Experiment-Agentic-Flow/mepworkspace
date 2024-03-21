@@ -14,8 +14,8 @@
             [clearable]="false"
             [searchable]="false"
           >
-            <ng-option *ngFor="let status of orderStatuses" [value]="status" [ngClass]="getOrderStatusSelectClass()">
-              <div [ngClass]="getOrderStatusSelectClass(status.key)">
+            <ng-option *ngFor="let status of orderStatuses" [value]="status">
+              <div [ngClass]="'order-status-select-' + status.key.toLowerCase()">
                 <span class="option-value-container">
                   {{ status.translation }}
                 </span>
