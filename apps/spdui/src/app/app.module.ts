@@ -48,7 +48,7 @@ import { provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import * as env from '../environments/environment';
+import { environment } from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { AppRoutingModule } from './app-routing.module';
@@ -60,10 +60,19 @@ import { projectsConfig } from './module-configs/projects.config';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 @NgModule({
   declarations: [AppComponent],
   providers: [
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => environment.region,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
@@ -120,7 +129,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     }),
     EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-    !env.environment.production ? StoreDevtoolsModule.instrument() : [],
+    !environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedMepLicenseFeatureModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
