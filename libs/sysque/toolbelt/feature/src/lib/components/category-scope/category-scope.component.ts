@@ -94,19 +94,26 @@ export class CategoryScopeComponent {
     this.showTooltip = false;
   }
 
-  getImageLabel(item: Item): string{
+  getImageLabel(item: Item): {label: string, hasDescription: boolean}{
+    let hasDescription = true;
+    let label = '';
     switch (item.imageDescriptionType) {
       case ImageDescriptionType.IFN:{
-        return item.name;
+        label = item.name;
+        break;
       }
       case ImageDescriptionType.IDS:
       case ImageDescriptionType.IDT:{
-        return item.description;
+        label = item.description;
+        break;
       }
       default:{
-        return '';
+        label = '';
+        hasDescription = false;
+        break;
       }
     }
+    return { label, hasDescription };
   }
 
   updateMenuItems(item: Item) {

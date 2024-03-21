@@ -221,9 +221,23 @@
         display: block;
     }
 
+    .disabled-mode{
+        cursor: not-allowed;
+        opacity: 0.4;
+    }
+
     .mds-btn-img {
         width: 90px;
         height: 110px;
+        position: relative;
+    }
+
+    .mds-btn-img-none {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 80px;
+        height: 70px;
         position: relative;
     }
 
