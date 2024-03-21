@@ -1,0 +1,119 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+
+.header {
+  display: inline-flex;
+  justify-content: space-between;
+
+  .title {
+    font-family: $primary-font;
+    font-size: $font-size-14;
+    font-style: normal;
+    font-weight: $font-weight-regular;
+    line-height: line-height;
+    padding-top: 7px;
+    width: -webkit-fill-available;
+    color: $col_black;
+  }
+
+  .option-btn-container {
+    width: 26px;
+    transform: rotate(-90deg);
+    overflow: hidden;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    display: inline-flex;
+  }
+
+}
+
+.toggle-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .switch {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 20px;
+    margin-top: 10px;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    -webkit-transition: 0.4s;
+    transition: 0.4s;
+    border-radius: 34px;
+  }
+}
+
+.text-wrapper {
+  display: flex;
+  padding: 5px 0px 7px 0px;
+  justify-content: center;
+  align-items: center;
+  // margin-right: 12px;
+
+  .switch-state {
+    color: var(--Light-Fill-Color-Text-Primary, rgba(0, 0, 0, 0.9));
+    text-align: right;
+    font-feature-settings: 'rclt' off;
+
+    font-family: $primary-font;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+  }
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider:before {
+  position: absolute;
+  content: '';
+  height: 16px;
+  width: 16px;
+  left: 2px;
+  bottom: 2px;
+  background-color: $col_white;
+  -webkit-transition: 0.4s;
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+input:checked+.slider {
+  background-color: $col_button_primary;
+}
+
+input:focus+.slider {
+  box-shadow: 0 0 1px #2196f3;
+}
+
+input:checked+.slider:before {
+  -webkit-transform: translateX(20px);
+  -ms-transform: translateX(20px);
+  transform: translateX(20px);
+}
+
+/* Rounded sliders */
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
