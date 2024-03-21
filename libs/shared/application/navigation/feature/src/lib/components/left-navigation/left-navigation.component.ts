@@ -43,6 +43,10 @@ export class LeftNavigationComponent implements OnInit, OnDestroy {
       this.menuOptions$ = this.stateService.menuOptions$;
     }
 
+    this.reverseMenuItemsIfUpwards();
+  }
+
+  private reverseMenuItemsIfUpwards() {
     if (this.isSideBarUpWards) {
       this.menuOptions$ = this.menuOptions$.pipe(
         map((menuOptions) => {
