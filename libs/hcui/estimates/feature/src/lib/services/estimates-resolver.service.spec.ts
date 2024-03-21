@@ -11,6 +11,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 describe('EstimatesResolverService', () => {
   let subject: EstimatesResolverService;
   let actions$: Observable<any> = <any>{};
+  let estimatesFacade: HcuiEstimatesFacade;
 
   const stateServiceStub = {
     isUkLicense$: EMPTY,
@@ -28,8 +29,9 @@ describe('EstimatesResolverService', () => {
   };
 
   beforeEach(() => {
-    const estimatesFacade = MockService(HcuiEstimatesFacade);
+    estimatesFacade = MockService(HcuiEstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
+    estimatesFacade.selectedEstimateId$ = of('test');
 
     TestBed.configureTestingModule({
       providers: [
@@ -60,7 +62,6 @@ describe('EstimatesResolverService', () => {
   });
 
   it('should emit success when customer estimates are loaded successful ', () => {
-    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
     actions$ = hot('-a', { a: EstimateActions.loadCustomerEstimatesSuccess({ allEstimates: [] }) });
     const expected$ = hot('-(b|)', { b: true });
     stateServiceStub.featureFlagData$ = of({ TruEst_DEV_DuplicateEstimate: true } as FeatureToggleData);
@@ -69,7 +70,7 @@ describe('EstimatesResolverService', () => {
     const estimateSubject = TestBed.inject(EstimatesResolverService);
 
     expect(estimateSubject.resolve()).toBeObservable(expected$);
-    expect(estimateFacade.loadCustomerEstimates).toHaveBeenCalled();
+    expect(estimatesFacade.loadCustomerEstimates).toHaveBeenCalled();
   });
 
   it('should call loadCustomerEstimates from the estimate facade when user projects are loaded', () => {
@@ -87,10 +88,25 @@ describe('EstimatesResolverService', () => {
     stateServiceStub.featureFlagData$ = of({ TruEst_DEV_DuplicateEstimate: true } as FeatureToggleData);
     stateServiceStub.isProjectsLoaded$ = of(true);
     stateServiceStub.allUserProjects$ = of(userProjects);
-    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
     subject.resolve();
 
-    expect(estimateFacade.loadCustomerEstimates).toHaveBeenCalledWith(userProjects);
+    expect(estimatesFacade.loadCustomerEstimates).toHaveBeenCalledWith(userProjects);
+  });
+
+  it('should call clearSelectedEstimate from the estimates facade when user projects are loaded so that the project associated with the selected estimate will not be unnecessary loaded if an estimate was previously selected', () => {
+    stateServiceStub.isProjectsLoaded$ = of(true);
+    estimatesFacade.selectedEstimateId$ = of('id');
+    subject.resolve();
+
+    expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
+  });
+
+  it('should not call clearSelectedEstimate from the estimates facade when user projects are loaded so that the project associated with the selected estimate will not be unnecessary loaded if no estimate is selected', () => {
+    stateServiceStub.isProjectsLoaded$ = of(true);
+    estimatesFacade.selectedEstimateId$ = of(null);
+    subject.resolve();
+
+    expect(estimatesFacade.clearSelectedEstimate).not.toHaveBeenCalled();
   });
 
   it('should not call loadCustomerEstimates from the estimate facade when user projects are not loaded', () => {
@@ -107,9 +123,8 @@ describe('EstimatesResolverService', () => {
 
     stateServiceStub.isProjectsLoaded$ = of(false);
     stateServiceStub.allUserProjects$ = of(userProjects);
-    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
     subject.resolve();
 
-    expect(estimateFacade.loadCustomerEstimates).not.toHaveBeenCalled();
+    expect(estimatesFacade.loadCustomerEstimates).not.toHaveBeenCalled();
   });
 });

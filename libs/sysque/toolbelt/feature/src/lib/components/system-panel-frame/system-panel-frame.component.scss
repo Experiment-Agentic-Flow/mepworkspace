@@ -312,15 +312,11 @@
   gap: 16px;
 }
 
-::ng-deep .root-path-container {
-  background-color: rgba(255, 255, 255, 0);
-}
-
 .std-position {
   display: flex;
   flex-direction: column;
   margin-top: auto;
-  z-index: 99999;
+  z-index: 0;
 }
 
 .manage-mode-position {

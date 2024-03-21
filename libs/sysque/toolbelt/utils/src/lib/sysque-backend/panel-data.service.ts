@@ -8,32 +8,36 @@ import { CircuitList } from '../../../../feature/src/lib/models/paneldata-info';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { PanelCircuitDataReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/panelcircuitdata-return-codes';
 import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-items';
+import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 
 @Injectable({
   providedIn: 'root',
 })
-export class PanelDataService {
 
-  panelDataList: any;
-  projName: any;
-  projectList : string[] = [];
-  panelList : string[] = [];
+export class PanelDataService {
+  projectList: string[] = [];
+  panelList: string[] = [];
 
   constructor(private messageHandler: DotNetRequestMessageService) { }
+
+  onShowWindow(): void{
+    this.messageHandler.sendRequest(GlobalConstants.ShowWindow);
+   }
 
   ApplyPanelData(item: SelectedPanelDataItem): Observable<PanelCircuitDataReturnCodes> {
     const result = this.messageHandler.sendRequest('ApplyPanelData', [item]);
     return of(result as PanelCircuitDataReturnCodes);
   }
+
   OnCloseWindow(): Observable<boolean> {
     const result = this.messageHandler.sendRequest('OnCloseWindow');
     return of(result as boolean);
   }
+
   changeDialogDimensions(height: number) {
     this.messageHandler.sendRequest('ChangeDialogDimensions', [height]);
     return of('OK');
   }
-
 
   validatePanelCircuitData(): Observable<PanelCircuitDataReturnCodes> {
     const result = this.messageHandler.sendRequest('ValidateSelection');

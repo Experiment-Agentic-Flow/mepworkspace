@@ -105,6 +105,15 @@
     </button>
 
     <mat-menu #actionsMenu>
+      <button id="refreshPricesBtn" mat-menu-item (click)="refreshBtnClick()" [disabled]="refreshButtonDisabled()">
+        <i id="refreshPricesIcon" class="modus-icons menu-item-icon">refresh</i>
+        <span id="refreshPricesText" class="menu-item-text">{{ t('refreshPrices.text')}}</span>
+        <dx-tooltip *ngIf="refreshButtonTooltip() as tooltip" target="#refreshPricesBtn" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ tooltip }}</p>
+          </div>
+        </dx-tooltip>
+      </button>
       <button id="copyBtn" mat-menu-item (click)="copyBtnClick()">
         <i id="copyIcon" class="modus-icons menu-item-icon">file_copy</i>
         <span id="copyText" class="menu-item-text">{{ t('copyItems')}}</span>
