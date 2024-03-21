@@ -65,6 +65,7 @@ export interface IFeatureToggle {
   TruEst_DEV_NewCompanyWBSPage: boolean;
   CT_TrimbleCreatorReplacement: boolean;
   TruEst_DEV_TopazExtendedAttributes: boolean;
+  TruEst_LC_DrawingVersioning: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -143,6 +144,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_NewCompanyWBSPage: boolean;
   CT_TrimbleCreatorReplacement: boolean;
   TruEst_DEV_TopazExtendedAttributes: boolean;
+  TruEst_LC_DrawingVersioning: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -221,4 +223,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_NewCompanyWBSPage: false,
   CT_TrimbleCreatorReplacement: false,
   TruEst_DEV_TopazExtendedAttributes: false,
+  TruEst_LC_DrawingVersioning: false,
 };
