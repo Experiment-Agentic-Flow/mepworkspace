@@ -4,7 +4,7 @@
 
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
-import { CableTrayTypes } from '../../../../../shared/ui/src/lib/enums/cable-tray-types';
+import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cable-tray-conduit-base';
 
 export class TooltipItemInfo {
   tooltipItems: TooltipItem[] = [];
@@ -69,7 +69,7 @@ export class TooltipItemInfo {
 
   getTooltipForOthers(item: Item, category: string): void {
     this.getPrimaryTooltipsForDefault(item);
-    if(category in CableTrayTypes){
+    if(category in CableTrayConduitBase){
       this.tooltipItems.push({ header: 'Angle', value: item.angle, valueAsArray: [] });
     }
     this.getVerticalTeeTooltip(item);

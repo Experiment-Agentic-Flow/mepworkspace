@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export enum CableTrayTypes {
+export enum CableTrayConduitBase {
     "Conduit",
     "FieldFabConduit",
     "Ladder Cable Tray",
