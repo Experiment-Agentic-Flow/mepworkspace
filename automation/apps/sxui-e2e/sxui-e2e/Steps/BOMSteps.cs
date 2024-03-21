@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Pages;
 using MEP.automation.pricing.Helpers;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
@@ -351,6 +350,15 @@ namespace sxui_e2e.Steps
     {
       _setUpTearDownHelper.SetupProjectBOMAndValidation(_bomFieldsAccubidClassic, _projectFields);
       _bomHelper.DeleteFirstItemFromBOM();
+    }
+
+    [When(@"the user picks a digital supplier")]
+    public void WhenTheUserPicksADigitalSupplier()
+    {
+      _setUpTearDownHelper.SetupProjectAndBOM(_bomFieldsAccubidClassic, _projectFields);
+      _bomHelper.InitiatePricing();
+      _pricingHelper.PickSuppliers("digital");
+      _pricingHelper.ApplyPickedSuppliers("digital");
     }
 
     private void AssertBom(BOMResults bomResults, bool checkProjectName = true)
