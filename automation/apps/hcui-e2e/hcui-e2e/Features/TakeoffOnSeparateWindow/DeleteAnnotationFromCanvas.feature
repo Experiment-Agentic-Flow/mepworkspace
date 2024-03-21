@@ -82,3 +82,17 @@ Scenario: Estimator deletes from context menu a Length and Count based Trimble A
       Examples:
         | regionIndustry |
         | USElec         |
+
+@Ignore
+Scenario: Estimator cancels delete annotation from Primary Drawing Window
+    Given the estimator for <regionIndustry> has logged in
+    And the estimator creates a project, estimate and uploads a drawing
+    When the estimator takeoff a count based Trade Service
+    And the estimator clicks on Separate Windows button
+    And the estimator clicks on the tab with the Primary Application Window
+    And the estimator cancels delete the annotation
+    Then the annotation is not deleted from the Primary Window
+  
+      Examples:
+        | regionIndustry |
+        | USElec         |
