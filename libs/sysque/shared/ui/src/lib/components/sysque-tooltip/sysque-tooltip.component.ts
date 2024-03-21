@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, Inject } from '@angular/core';
+import { Component, Input, ViewChild, Inject, AfterViewInit } from '@angular/core';
 import { DxScrollViewComponent } from 'devextreme-angular';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { SYSQUE_TOOLTIP_FACADE_TOKEN, ISysqueTooltipFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/sysque-tooltip-facade-interface';
@@ -9,7 +9,7 @@ import { SYSQUE_TOOLTIP_FACADE_TOKEN, ISysqueTooltipFacade } from '../../../../.
   styleUrls: ['./sysque-tooltip.component.scss'],
 })
 
-export class SysqueTooltipComponent {
+export class SysqueTooltipComponent implements AfterViewInit {
   @ViewChild(DxScrollViewComponent, { static: false }) scrollView: DxScrollViewComponent;
   @Input() tooltipItems: TooltipItem[];
   @Input() fittingName: string;
@@ -18,9 +18,9 @@ export class SysqueTooltipComponent {
 
   constructor(@Inject(SYSQUE_TOOLTIP_FACADE_TOKEN) private tooltipFacade: ISysqueTooltipFacade) { }
 
-  ngOnInit(): void {
+  ngAfterViewInit(): void {
     this.tooltipFacade.getLocalStorageUpdate().subscribe((data) => {
-      if (data === 'tooltipenter') {
+      if (data === 'tooltipenter' && this.scrollView && this.scrollView.instance) {
         this.scrollView.instance.scrollTo(0);
       }
     });
