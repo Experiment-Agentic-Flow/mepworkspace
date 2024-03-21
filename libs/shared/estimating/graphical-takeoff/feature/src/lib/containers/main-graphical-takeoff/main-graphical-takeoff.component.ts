@@ -1969,7 +1969,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private setSymbolPointContextToDefining(patternSearchArea: PatternSearchArea) {
     const drawing = this.activeDrawing;
-    if (drawing.pngPath) {
+    if (!drawing.pngPath) {
       return;
     }
 
