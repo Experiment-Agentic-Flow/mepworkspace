@@ -112,6 +112,7 @@ namespace sxui_e2e.Helper
 
     public void DeleteFirstItemFromBOM()
     {
+      _bomDetailPage.WaitUntilCheckBoxClickable();
       _bomDetailPage.ClickCheckbox(1);
       _bomDetailPage.ClickBOMDeleteItemButton();
       _bomDetailPage.ClickYesDeleteButton();
