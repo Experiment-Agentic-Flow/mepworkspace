@@ -541,7 +541,7 @@ describe('ContentListItemsGridComponent', () => {
 
         it('should be disabled when an item is deselected', () => {
           initializeComponent();
-          component.gridOptions.onSelectionChanged({ selectedRowKeys: [{ id: '1234' }] } as any);
+          component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
 
           const deleteToobarItem = queryDeleteToolbarItem();
 
@@ -556,7 +556,7 @@ describe('ContentListItemsGridComponent', () => {
           const contentListGridFacade = TestBed.inject(ContentListGridFacade);
           contentListGridFacade.selectedList$ = of({ isSeeded: true } as ContentList);
           initializeComponent();
-          component.gridOptions.onSelectionChanged({ selectedRowKeys: [{ id: '1234' }] } as any);
+          component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
 
           const deleteToobarItem = queryDeleteToolbarItem();
 
@@ -568,7 +568,7 @@ describe('ContentListItemsGridComponent', () => {
           const listSubject = new BehaviorSubject({ isSeeded: false } as ContentList);
           contentListGridFacade.selectedList$ = listSubject.asObservable();
           initializeComponent();
-          component.gridOptions.onSelectionChanged({ selectedRowKeys: [{ id: '1234' }] } as any);
+          component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
 
           const deleteToobarItem = queryDeleteToolbarItem();
 
@@ -610,7 +610,7 @@ describe('ContentListItemsGridComponent', () => {
           initializeComponent();
 
           // Act
-          component.gridOptions.onSelectionChanged({ selectedRowKeys: [{ id: '1234' }] } as any);
+          component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
 
           const deleteToobarItem = queryDeleteToolbarItem();
           expect(deleteToobarItem.tooltip()).toEqual(`${translationScope}.toolbar.deleteItemTooltip`);
@@ -628,7 +628,7 @@ describe('ContentListItemsGridComponent', () => {
           contentListGridFacade.selectedList$ = of({ isSeeded: true } as ContentList);
 
           initializeComponent();
-          component.gridOptions.onSelectionChanged({ selectedRowKeys: [{ id: '1234' }] } as any);
+          component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
           fixture.detectChanges();
 
           const deleteToobarItem = queryDeleteToolbarItem();
@@ -676,7 +676,7 @@ describe('ContentListItemsGridComponent', () => {
 
         initializeComponent();
 
-        component.gridOptions.onSelectionChanged({ selectedRowKeys: [{ id: '4567' }] } as any);
+        component.gridOptions.onSelectionChanged({ selectedRowKeys: ['4567'] } as any);
         const deleteToobarItem = queryDeleteToolbarItem();
         deleteToobarItem.itemClicked({});
 
@@ -698,7 +698,7 @@ describe('ContentListItemsGridComponent', () => {
 
         initializeComponent();
 
-        component.gridOptions.onSelectionChanged({ selectedRowKeys: [{ id: '4567' }] } as any);
+        component.gridOptions.onSelectionChanged({ selectedRowKeys: ['4567'] } as any);
         const deleteToobarItem = queryDeleteToolbarItem();
         deleteToobarItem.itemClicked({});
 
