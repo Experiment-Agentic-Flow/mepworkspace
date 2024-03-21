@@ -1,16 +1,10 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angular/core";
 import {
   OrderLineResponse,
   OrderResponse,
-  Paginated,
-  ProgressStatusEnum,
 } from "@hcworkspace/sxui/orders/model";
-import { combineLatest, Observable, Subject } from "rxjs";
-import { StateService } from "@hcworkspace/sxui/orders/feature";
-import { map, takeUntil } from "rxjs/operators";
-import { OrderService, OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
+import { Subject } from "rxjs";
 import { MEPGridOptions } from "@hcworkspace/shared/user-interface/mep-grid";
-import cloneDeep from 'lodash/cloneDeep';
 import { OrdersTranslocoLoadService } from "../../orders-transloco-load.service";
 import { OrderItemsCardGridConfig } from "./configuration/order-items-card-grid.config";
 import { OrderItemsCardGridColumnDefinitions } from "./configuration/order-items-card-grid-column-definition";
@@ -21,24 +15,21 @@ import { OrderItemsCardGridColumnDefinitions } from "./configuration/order-items
   styleUrls: ['./order-items-card.component.scss'],
   providers: [OrderItemsCardGridConfig, OrderItemsCardGridColumnDefinitions],
 })
-export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
+export class OrderItemsCardComponent implements OnInit, OnDestroy {
 
   @Input() order: OrderResponse;
+  @Input() orderLines: OrderLineResponse[];
   @Input() syncToERPButtonEnabled = false;
+  @Input() isSendToERPEnabled: boolean;
   @Output() synOrderButtonClicked = new EventEmitter<boolean>();
   @Output() orderLineChanged = new EventEmitter<string>();
-  isSendToERPEnabled$: Observable<boolean>;
+
   readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
   private unsubscribe$ = new Subject<void>();
-  orderLines: OrderLineResponse[];
 
-  constructor(private stateService: StateService,
-              private ordersFacade: OrdersFacade,
-              private gridConfig: OrderItemsCardGridConfig,
-              private ordersTranslocoLoadService: OrdersTranslocoLoadService,
-              private orderService: OrderService) {
-    this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
+  constructor(private gridConfig: OrderItemsCardGridConfig,
+              private ordersTranslocoLoadService: OrdersTranslocoLoadService) {
   }
 
   ngOnInit(): void {
@@ -46,12 +37,6 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
       this.setupGridOptions();
       this.setupDatasource();
     });
-  }
-
-  ngOnChanges(): void {
-    if (this.order) {
-      this.setVisibilityOfSyncButton();
-    }
   }
 
   ngOnDestroy() {
@@ -63,51 +48,9 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setupDatasource(): void {
-    let results: OrderLineResponse[] = [];
-
-    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-      if (result) {
-        this.orderLines = cloneDeep(result.items?.filter((orderLine) => !orderLine.isDeleted));
-
-        for (let index = 2; index <= result?.totalPages; index++) {
-          this.orderService
-            .getOrderLinesByOrderId(this.order?.id)
-            .pipe(
-              map(
-                (pageResult) =>
-                  <Paginated<OrderLineResponse>>{
-                    ...pageResult,
-                    items: [...pageResult?.items].map((orderLines) => <OrderLineResponse>{ ...orderLines }),
-                  }
-              )
-            )
-            .subscribe((response) => {
-              response.items.forEach((item) => {
-                results.push(item);
-              });
-            });
-
-          this.orderLines = results;
-        }
-
-        if (this.gridOptions) {
-          this.gridOptions.dataSource = this.orderLines;
-        }
-      }
-    });
-  }
-
-  private setVisibilityOfSyncButton(): void {
-    this.isSendToERPEnabled$ = combineLatest([
-      this.stateService.isSendToERPEnabled$,
-      this.ordersFacade.order$.pipe(
-        map((order) => {
-          if(order && order.erpSync){
-            return order.erpSync.status?.value === ProgressStatusEnum.Failed || !order.erpSync.status?.value;
-          }
-        })
-      ),
-    ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && orderHasSynced));
+    if (this.gridOptions) {
+      this.gridOptions.dataSource = this.orderLines;
+    }
   }
 
   setupGridOptions(): void {

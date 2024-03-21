@@ -13,14 +13,14 @@ import {
   MEPToolbarItem,
   defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import {
   OrderLineResponse,
   OrderResponse,
-  OrderStatusEnum,
-  PhaseTypeEnum,
+  OrderStatusEnum, Paginated,
+  PhaseTypeEnum, ProgressStatusEnum,
   ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -70,6 +70,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   convertButtonDisabledStatus$: Observable<any>;
   isOrderSaved: boolean;
   isSubmitted: boolean;
+  orderLines: OrderLineResponse[];
+  isSendToERPEnabled: boolean;
 
   constructor(
     private translocoService: TranslocoService,
@@ -79,6 +81,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private route: ActivatedRoute,
     private location: Location,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private orderService: OrderService,
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private navigationFacade: NavigationFacade,
@@ -132,6 +135,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.setupBreadCrumbs();
         this.setupToolbar();
         this.isSubmitted = this.order.status.value === OrderStatusEnum.Submitted;
+        this.setVisibilityOfSyncButton();
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
@@ -145,6 +149,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupConfirmButtonDisabledStream();
     this.setupConvertButtonDisabledStream();
     this.setupApplyChangesButtonDisabledStream();
+    this.setupOrderLines();
   }
 
   navigateToPreviousPage() {
@@ -845,6 +850,55 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
       orderLine.responsePricing?.quantity > 0
     );
+  }
+
+  setupOrderLines() {
+    let results: OrderLineResponse[] = [];
+
+    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      if (result) {
+        this.orderLines = cloneDeep(result.items?.filter((orderLine) => !orderLine.isDeleted));
+
+        for (let index = 2; index <= result?.totalPages; index++) {
+          this.orderService
+            .getOrderLinesByOrderId(this.order?.id)
+            .pipe(
+              map(
+                (pageResult) =>
+                  <Paginated<OrderLineResponse>>{
+                    ...pageResult,
+                    items: [...pageResult?.items].map((orderLines) => <OrderLineResponse>{ ...orderLines }),
+                  }
+              )
+            )
+            .subscribe((response) => {
+              response.items.forEach((item) => {
+                results.push(item);
+              });
+            });
+
+          this.orderLines = results;
+        }
+      }
+    });
+  }
+
+  private setVisibilityOfSyncButton() {
+    combineLatest([
+      this.stateService.isSendToERPEnabled$,
+      this.ordersFacade.order$.pipe(
+        map((order) => {
+          if (order && order.erpSync) {
+            return order.erpSync.status?.value === ProgressStatusEnum.Failed || !order.erpSync.status?.value;
+          }
+        })
+      ),
+    ])
+      .pipe(
+        map(([sendEnabled, orderHasSynced]) => sendEnabled && orderHasSynced),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(isSendToERPEnabled => this.isSendToERPEnabled = isSendToERPEnabled);
   }
 
   ngOnDestroy(): void {
