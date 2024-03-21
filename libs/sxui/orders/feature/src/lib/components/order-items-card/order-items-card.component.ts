@@ -22,7 +22,6 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
   @Input() syncToERPButtonEnabled = false;
   @Input() isSendToERPEnabled: boolean;
   @Output() synOrderButtonClicked = new EventEmitter<boolean>();
-  @Output() orderLineChanged = new EventEmitter<string>();
 
   readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
