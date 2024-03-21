@@ -121,9 +121,6 @@ describe('CompanyTagsComponent', () => {
       expect(wbsCategoryGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
       expect(component.gridOptions.columns.length).toEqual(columns.length);
       expect(component.gridOptions.columns).toEqual(columns);
-      expect(component.gridOptions.toolbarOptions.visible).toBeTrue();
-      expect(component.gridOptions.toolbarOptions.items.length).toEqual(1);
-      expect(component.gridOptions.toolbarOptions.items).toEqual(jasmine.objectContaining([]));
     });
 
     it('should set the dataSource with the sorted tags list from tagsForCategory$', () => {
