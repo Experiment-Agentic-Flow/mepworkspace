@@ -42,7 +42,7 @@
 
 .twine-analysisPopup-description {
     height: 19px; 
-    font-family: 'Open Sans'; 
+    font-family: 'Open Sans', sans-serif; 
     font-weight: 400; 
     font-size: 14px; 
     color: #343545;
@@ -50,7 +50,7 @@
 
 .twine-analysisPopup-field {
     height: 19px;
-     font-family: 'Open Sans'; 
+     font-family: 'Open Sans', sans-serif; 
      font-weight: 400; 
      font-size: 12px; 
      color: #7b7a86;
@@ -58,7 +58,7 @@
 
 .twine-analysisPopup-values {
     height: 19px; 
-    font-family: 'Open Sans'; 
+    font-family: 'Open Sans', sans-serif; 
     font-weight: 500; 
     font-size: 12px; 
     color: #c81922;
@@ -85,13 +85,13 @@
     padding: 8px 15px;
     /* Can't use height and line-height */
 	color: #363545;
-	font-family: "Open Sans";
+	font-family: 'Open Sans', sans-serif;
 	font-size: 13px;
 }
 
 /* Column header */
 .headerText {
-	font-family: "Open Sans";
+	font-family: 'Open Sans', sans-serif;
 	font-size: 12px;
 	font-weight: 600;
     /* Adjust when font changes and height increases */
