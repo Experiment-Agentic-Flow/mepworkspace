@@ -47,7 +47,7 @@ export class AssembliesService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstAssembliesPage), ...assembliesRequests]); 
+        return forkJoin([[of(firstAssembliesPage), ...assembliesRequests]]); 
       }),
 
       // extractItemsFromPages method checks if are duplicates in responses
@@ -89,7 +89,7 @@ export class AssembliesService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstItemsPage), ...itemsRequests]) //TODO - deprecated
+        return forkJoin([[of(firstItemsPage), ...itemsRequests]]); 
       }),
 
       // extractItemsFromPages method checks if are duplicates in responses
