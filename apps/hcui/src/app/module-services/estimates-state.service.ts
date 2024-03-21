@@ -93,10 +93,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.projectsFacade.selectProject(projectId);
   }
 
-  setProjectWithoutAccess(projectId: string) {
-    this.projectsFacade.setProjectWithoutAccess(projectId);
-  }
-
   loadCustomerProjects() {
     this.projectsFacade.loadCustomerProjects();
   }

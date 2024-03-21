@@ -23,7 +23,7 @@ describe('Estimates Project Guard', () => {
       selectedProject$: of(undefined)
     };
 
-    const licenseFacadeStub = <any>{
+    const licenseFacadeStub = <LicenseFacade>{
       featureDevEstimatesLandingPage$: of(false)
     };
 

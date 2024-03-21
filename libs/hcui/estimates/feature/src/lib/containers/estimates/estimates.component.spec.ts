@@ -16,6 +16,7 @@ import { StateService } from '../../application-services/state.service';
 import { EstimatesComponent } from './estimates.component';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 class MockRouter {
   public navigate() { }
@@ -63,9 +64,13 @@ describe('EstimatesComponent', () => {
       setProjectId() { },
     };
 
-    const licenseFacadeStub = <any>{
-      featureDevEstimateLandingPage$: of()
+    const licenseFacadeStub = <LicenseFacade>{
+      featureDevEstimatesLandingPage$: of(false)
     };
+
+    const projectsApiStub = <ProjectsApi>{
+      setProjectWithoutAccess(projectId) {},
+    }
 
     await TestBed.configureTestingModule({
       imports: [
@@ -87,7 +92,8 @@ describe('EstimatesComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: Router, useClass: MockRouter },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ProjectsApi, useFactory: () => projectsApiStub },
       ],
     }).compileComponents();
   });
@@ -334,6 +340,7 @@ describe('EstimatesComponent', () => {
       const stateServiceStub = TestBed.inject(StateService);
       const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       const licenseFacade = TestBed.inject(LicenseFacade);
+      const projectsApi = TestBed.inject(ProjectsApi);
       activatedRouteSub.paramMap = <any>of({
         get(param) {
           return 'test';
@@ -342,7 +349,7 @@ describe('EstimatesComponent', () => {
       activatedRouteSub.queryParams = of({});
       activatedRouteSub.url = of([{ path: 'something' }, { path: 'estimates' }] as UrlSegment[]);
 
-      stateServiceStub.setProjectWithoutAccess = jasmine.createSpy('setProjectWithoutAccess');
+      projectsApi.setProjectWithoutAccess = jasmine.createSpy('setProjectWithoutAccess');
       stateServiceStub.allUserProjects$ = of([{ id: 'id1', name: 'name1' }, { id: 'id2', name: 'name2' }] as ProjectResponse[]);
 
       licenseFacade.featureDevEstimatesLandingPage$ = of(true);
@@ -350,7 +357,7 @@ describe('EstimatesComponent', () => {
       const fixture = TestBed.createComponent(EstimatesComponent);
 
       fixture.detectChanges();
-      expect(stateServiceStub.setProjectWithoutAccess).toHaveBeenCalledWith('test');
+      expect(projectsApi.setProjectWithoutAccess).toHaveBeenCalledWith('test');
     });
   });
 });

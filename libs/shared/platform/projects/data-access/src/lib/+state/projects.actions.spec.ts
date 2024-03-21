@@ -87,7 +87,7 @@ describe('Projects Actions', () => {
   });
 
   it('should return setProjectWithoutAccess action', () => {
-    const payload: string = <any>{};
+    const payload: string = 'projectId';
     expect(fromProjects.setProjectWithoutAccess(payload).type).toBe('[Projects] Set Project Without Access');
   });
 

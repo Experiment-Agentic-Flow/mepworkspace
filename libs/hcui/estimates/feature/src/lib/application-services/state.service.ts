@@ -26,7 +26,6 @@ export abstract class StateService {
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract userId$: Observable<string>;
   abstract trimbleConnectLicenseId$: Observable<string>;
-  abstract setProjectId(projectId: string);
-  abstract setProjectWithoutAccess(projectId: string);
+  abstract setProjectId(projectId: string); 
   abstract loadCustomerProjects();
 }

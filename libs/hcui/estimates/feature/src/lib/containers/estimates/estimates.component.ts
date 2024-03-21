@@ -5,6 +5,7 @@ import { Observable, combineLatest } from 'rxjs';
 import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Component({
   selector: 'mep-estimates',
@@ -27,7 +28,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     private estimatesFacade: HcuiEstimatesFacade,
     private estimateStateService: StateService,
     private route: ActivatedRoute,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private projectsApi: ProjectsApi
   ) {
     this.isAuthenticated$ = estimateStateService.isAuthenticated$;
 
@@ -62,7 +64,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
             const selectedProject = allUserProjects.find((x) => x.id === this.projectId);
 
             if(!selectedProject) {
-              this.estimateStateService.setProjectWithoutAccess(this.projectId);
+              this.projectsApi.setProjectWithoutAccess(this.projectId);
             } else {
               this.estimateStateService.setProjectId(this.projectId);
             }
