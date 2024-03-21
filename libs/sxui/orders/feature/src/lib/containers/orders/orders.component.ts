@@ -31,7 +31,8 @@ import { OrderItemsComponent } from '../../components/order-items/order-items.co
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SxuiProjectsActions } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
-import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
+import { ProcurementProjectResponse, UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
+import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
 
 @Component({
   selector: 'mep-orders',
@@ -72,6 +73,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   isSubmitted: boolean;
   orderLines: OrderLineResponse[];
   isSendToERPEnabled: boolean;
+  relationships: RelationshipResponse[] = [];
+  vendorCode: string;
+  erpJobCode: string;
 
   constructor(
     private translocoService: TranslocoService,
@@ -150,6 +154,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupConvertButtonDisabledStream();
     this.setupApplyChangesButtonDisabledStream();
     this.setupOrderLines();
+    this.setupVendorCode();
   }
 
   navigateToPreviousPage() {
@@ -899,6 +904,71 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(isSendToERPEnabled => this.isSendToERPEnabled = isSendToERPEnabled);
+  }
+
+  setupVendorCode() {
+    this.ordersFacade.isLoadOrderSuccess$.pipe(take(1)).subscribe((response) => {
+      this.getErpJobCode(response.orderResponse);
+      this.loadRelationships().then((relationships) => {
+        this.relationships = relationships;
+
+        if(response.orderResponse.phaseType === PhaseTypeEnum.Quote) {
+          this.relationships = this.relationships.filter((relationship) => relationship.status === RelationshipStatus.Approved);
+        }
+
+        if(response.orderResponse.phaseType === PhaseTypeEnum.Order && !response.orderResponse.erpSync.vendorCode) {
+          this.vendorCode = this.relationships.find((relationship) => relationship.distributor.id === response.orderResponse.supplierId)?.erpVendorCode;
+        } else {
+          this.vendorCode = response.orderResponse.erpSync.vendorCode;
+        }
+
+        if(response.orderResponse.supplierName !== undefined) {
+          this.stateService.loadContacts(1, 100, response.orderResponse.supplierId);
+        }
+      });
+    });
+  }
+
+  private getErpJobCode(order: OrderResponse) {
+    let erpJobCode = order?.erpSync?.erpJobCode;
+
+    if(erpJobCode) {
+      this.erpJobCode = erpJobCode;
+    } else {
+      this.stateService.getProject(order.projectId);
+
+      this.stateService.selectedProject$.pipe(
+        filter((selectedProject) => selectedProject != null),
+        takeUntil(this.unsubscribe$)
+      ).subscribe((selectedProject) => {
+        this.erpJobCode = (selectedProject as ProcurementProjectResponse)?.procurement?.erpJobCode;
+      });
+    }
+  }
+
+  async loadRelationships(): Promise<RelationshipResponse[]> {
+    let relationships: RelationshipResponse[] = [];
+    const response = await this.loadRelationshipsByPage();
+    relationships = [...response.relationships];
+
+    for (let index = 2; index <= response.totalPages; index++) {
+      const nextPageResponse = await this.loadRelationshipsByPage(index);
+      relationships = [...relationships, ...nextPageResponse.relationships];
+    }
+
+    return relationships;
+  }
+
+  async loadRelationshipsByPage(pageNumber = 1): Promise<{relationships: RelationshipResponse[], totalPages: number}> {
+    return new Promise((resolve) => {
+      this.stateService.loadRelationships(pageNumber, 100, '');
+
+      this.stateService.relationships$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+        if(response && response.items && response.totalPages) {
+          resolve({ relationships: response.items, totalPages: response.totalPages });
+        }
+      });
+    });
   }
 
   ngOnDestroy(): void {

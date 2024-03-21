@@ -1,10 +1,8 @@
-import { Component, EventEmitter, OnInit, Output } from "@angular/core";
-import { OrderResponse, OrderStatusEnum, PhaseTypeEnum } from "@hcworkspace/sxui/orders/model";
+import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
+import { OrderResponse, OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
 import { filter, takeUntil } from "rxjs/operators";
-import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
+import { RelationshipResponse } from "@hcworkspace/shared/content/distributor/management/model";
 import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
-import { ProcurementProjectResponse } from "@hcworkspace/sxui/procurement-projects/model";
-import { StateService } from "@hcworkspace/sxui/orders/feature";
 import { Subject } from "rxjs";
 import { DatePipe } from "@angular/common";
 import { TranslocoService } from "@ngneat/transloco";
@@ -22,9 +20,9 @@ export class OrderDetailsCardComponent implements OnInit {
 
   order: OrderResponse = <OrderResponse>{};
   @Output() detailsChanged = new EventEmitter();
-  relationships: RelationshipResponse[] = [];
-  erpJobCode: string;
-  vendorCode: string;
+  @Input() relationships: RelationshipResponse[] = [];
+  @Input() vendorCode: string;
+  @Input() erpJobCode: string;
   deliveryDetailsVisible = true;
   private unsubscribe$ = new Subject<void>();
   isStatusDisabled: boolean = false; // todo
@@ -36,7 +34,6 @@ export class OrderDetailsCardComponent implements OnInit {
   }
 
   constructor(private ordersFacade: OrdersFacade,
-              private stateService: StateService,
               private datePipe: DatePipe,
               private translocoService: TranslocoService,
               private orderStatusService: OrderStatusService,
@@ -82,64 +79,7 @@ export class OrderDetailsCardComponent implements OnInit {
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
         const status = this.orderStatuses.find(s => s.key === this.order.status.value);
         this.statusControl?.patchValue(status, {emitEvent: false});
-        this.getErpJobCode(this.order);
-        this.loadRelationships().then((relationships) => {
-          this.relationships = relationships;
-          if (this.order.phaseType === PhaseTypeEnum.Quote) {
-            this.relationships = this.relationships.filter((relationship) => relationship.status === RelationshipStatus.Approved);
-          }
-          if (this.order.phaseType === PhaseTypeEnum.Order && !this.order.erpSync.vendorCode) {
-            this.vendorCode = this.relationships.find((relationship) => relationship.distributor.id === this.order.supplierId)?.erpVendorCode;
-          } else {
-            this.vendorCode = this.order.erpSync.vendorCode;
-          }
-        });
       });
-  }
-
-  private getErpJobCode(order: OrderResponse) {
-    let erpJobCode = order?.erpSync?.erpJobCode;
-
-    if (erpJobCode) {
-      this.erpJobCode = erpJobCode;
-    } else {
-      this.stateService.getProject(order.projectId);
-
-      this.stateService.selectedProject$.pipe(
-        filter((selectedProject) => selectedProject != null),
-        takeUntil(this.unsubscribe$)
-      ).subscribe((selectedProject) => {
-        this.erpJobCode = (selectedProject as ProcurementProjectResponse)?.procurement?.erpJobCode;
-      });
-    }
-  }
-
-  async loadRelationships(): Promise<RelationshipResponse[]> {
-    let relationships: RelationshipResponse[] = [];
-    const response = await this.loadRelationshipsByPage();
-    relationships = [...response.relationships];
-
-    for (let index = 2; index <= response.totalPages; index++) {
-      const nextPageResponse = await this.loadRelationshipsByPage(index);
-      relationships = [...relationships, ...nextPageResponse.relationships];
-    }
-
-    return relationships;
-  }
-
-  async loadRelationshipsByPage(pageNumber = 1): Promise<{
-    relationships: RelationshipResponse[],
-    totalPages: number
-  }> {
-    return new Promise((resolve) => {
-      this.stateService.loadRelationships(pageNumber, 100, '');
-
-      this.stateService.relationships$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-        if (response && response.items && response.totalPages) {
-          resolve({relationships: response.items, totalPages: response.totalPages});
-        }
-      });
-    });
   }
 
   getValue(value: string | Date): string | Date {
