@@ -11,6 +11,10 @@
   "manageCustomSymbolPoint": "Aangepaste symbol",
   "selectPointStyle": "Puntstijl selecteren",
   "editSelectionButton": "Selectie aanpassen",
+  "cancelButton": "Annuleren",
+  "createSymbolButton": "Symbool aanmaken",
+  "createSymbolTitle": "Aangepast symbool",
+  "previewLabel": "Voorbeeld",
   "nameLabel": "Naam",
   "enterName": "Naam invoeren",
   "nameRequired": "Naam is vereist",
@@ -18,5 +22,7 @@
   "toast": {
     "drawCustomSymbolPointToastContent": "Teken een rechthoek rond het grafische gebied dat u wilt gebruiken om een ​​aangepast symbool te maken",
     "cancelButton": "Annuleren"
-  }
+  },
+  "noCompanySymbolsAddedMessage": "Er zijn geen bedrijfssymbolen toegevoegd",
+  "createCustomSymbolsFromTakeoffPageMessage": "U kunt aangepaste symbolen aanmaken vanaf de Kwantificeren-pagina."
 }
