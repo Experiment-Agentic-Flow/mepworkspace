@@ -30,7 +30,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xCoord, yCoord);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xCoord, yCoord, menuOption);
-      _graphicalTakeOffPage.WaitForDeleteTakeoffItemDialogToBeVisible();
+      _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeVisible();
       _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
       _graphicalTakeOffPage.ClickCancelDeleteAnnotation();
     }
@@ -46,7 +46,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     public void DeleteAnnotationWithShiftDelete(int[] xyCoords)
     {
       _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(xyCoords);
-      _graphicalTakeOffPage.WaitForDeleteTakeoffItemDialogToBeVisible();
+      _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeVisible();
       _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
       _graphicalTakeOffPage.ClickDeleteAnnotation();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
@@ -56,7 +56,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xCoord, yCoord);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xCoord, yCoord, menuOption);
-      _graphicalTakeOffPage.WaitForDeleteTakeoffItemDialogToBeVisible();
+      _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeVisible();
       _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
       _graphicalTakeOffPage.ClickDeleteAnnotation();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();

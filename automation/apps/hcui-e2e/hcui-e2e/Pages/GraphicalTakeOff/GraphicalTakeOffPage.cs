@@ -31,7 +31,7 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     public void ClickDeleteAnnotation() => ActionsHelper.Click(_byDeleteAnnotation);
     public void ClickSeparateWindowsButton() => ActionsHelper.Click(_bySeparateWindowsButton);
     public void WaitForDeleteAnnotationButtonToBeVisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsVisible(_byDeleteAnnotation, maxWaitMs);
-    public void WaitForDeleteTakeoffItemDialogToBeVisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsVisible(_byDeleteTakeoffItemDialog, maxWaitMs);
+    public void WaitForDeleteAnnotationDialogToBeVisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsVisible(_byDeleteTakeoffItemDialog, maxWaitMs);
 
 
     #endregion methods
