@@ -26,16 +26,21 @@
       'width.px': '-webkit-fill-available',
       'height.vh': addFittingMode || manageMode ? 55 : 80
     }"
-    [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode ? true : false }"
+    [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode }"
   >
     <div
       *ngFor="let item of fittingsList; let i = index"
       id="target-button-{{ key }}-{{ i }}"
-      [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
-      [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'" [disabled]="item.isDisabled"
+      [ngClass]="{ 
+        'mds-btn-img': getImageLabel(item).hasDescription, 
+        'mds-btn-img-none': !getImageLabel(item).hasDescription , 
+        'mds-btn-img-manage-mode': manageMode , 
+        'disabled-mode': item.isDisabled
+      }"
+      [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'" 
     >
     
-      <modus-button button-style="borderless" id="modus-button-{{ key }}-{{ i }}" >
+      <modus-button button-style="borderless" id="modus-button-{{ key }}-{{ i }}" [disabled]="item.isDisabled"> 
         <div style="background-color: transparent" id="s_{{ item.displayPosition }}-{{ key }}-d">
           <img
             id="s_{{ item.displayPosition }}-{{ key }}"
@@ -48,7 +53,7 @@
         </div>
       </modus-button>
     
-      <div class="image-label"> {{ getImageLabel(item) }} </div>
+      <div *ngIf="getImageLabel(item).hasDescription" class="image-label"> {{ getImageLabel(item).label }} </div>
       <sysque-tooltip
         *ngIf="showTooltip"
         target="#s_{{ item.displayPosition }}-{{ key }}"
