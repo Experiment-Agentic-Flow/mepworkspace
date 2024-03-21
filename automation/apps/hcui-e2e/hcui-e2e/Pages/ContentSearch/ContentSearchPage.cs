@@ -49,6 +49,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _bySelectRow2Drilldown = By.CssSelector("[aria-rowindex='2']");
     private By _bySelectRow3Drilldown = By.CssSelector("[aria-level='3'][aria-rowindex='3']");
     private By _bySelectRow4Drilldown = By.CssSelector("[aria-level='4'][aria-rowindex='4']");
+    private By _bySelectRow5Drilldown = By.CssSelector("[aria-level='5'][aria-rowindex='5']");
     private By _bySelectSizeDropdown = By.CssSelector("[data-test-select='itemSize']");
     private By _bySelectSizeDropdownOptions = By.CssSelector(".ng-dropdown-panel-items.scroll-host .ng-option-label");
     private By _bySize = By.CssSelector("div[data-test-readonly-info-text='itemSize']");
@@ -112,6 +113,8 @@ namespace hcui_e2e.Pages.ContentSearch
     public void ClickRow3Drilldown() => ActionsHelper.Click(_bySelectRow3Drilldown);
 
     public void ClickRow4Drilldown() => ActionsHelper.Click(_bySelectRow4Drilldown);
+
+    public void ClickRow5Drilldown() => ActionsHelper.Click(_bySelectRow5Drilldown);
 
     public void ClickSearchButton() => ActionsHelper.Click(_bySearchButton);
 
