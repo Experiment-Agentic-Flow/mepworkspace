@@ -102,7 +102,7 @@ describe('SysqueTooltipComponent', () => {
     const spy = jest.spyOn(mockSysqueTooltipFacade, 'getLocalStorageUpdate').mockReturnValue(of(true));
 
     // Act
-    component.ngOnInit();
+    component.ngAfterViewInit();
 
     // Assert
     expect(spy).toHaveBeenCalled();
