@@ -320,4 +320,26 @@ describe('CombineBomsDialog', () => {
       expect(toastService.success).toHaveBeenCalledWith('The boms were combined', null, 4000);
     }));
   });
+
+  describe('getCrossReferences', () => {
+    it('should set the right source when the current source is ComponentId', () => {
+      const fixture = TestBed.createComponent(CombineBomsDialogComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      const result = component['getCrossReferences']([{ source: 'ComponentId', identifier: '1234' }], 'UpcCode');
+
+      expect(result).toEqual([{ source: 'UpcCode', identifier: '1234' }]);
+    });
+
+    it('should not change nothing when the source is not ComponentId', () => {
+      const fixture = TestBed.createComponent(CombineBomsDialogComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      const result = component['getCrossReferences']([{ source: 'UpcCode', identifier: '1234' }], 'UpcCode');
+
+      expect(result).toEqual([{ source: 'UpcCode', identifier: '1234' }]);
+    });
+  });
 });

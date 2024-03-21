@@ -59,6 +59,7 @@ export class MepDialogService {
         primaryButtonText: dialogOptions.primaryButtonText,
         secondaryButtonText: dialogOptions.secondaryButtonText,
         isCloseButtonDisabled: dialogOptions.isCloseDisabled,
+        useInnerHTML: dialogOptions.useInnerHTML,
       },
     });
 
