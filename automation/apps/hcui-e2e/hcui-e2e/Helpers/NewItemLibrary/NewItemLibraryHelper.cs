@@ -65,11 +65,11 @@ namespace hcui_e2e.Helpers.NewItemLibrary
       _newItemsPage.VerifyGreenToastMessage(toastMessage.Message);
     }
 
-    public void DeleteAnItem(string rowIndex, Common.ToastMessage toastMessage)
+    public void DeleteAnItem(string rowIndexOfItem, Common.ToastMessage toastMessage)
     {
-      _newItemsPage.ClickTakeoffBaseHeader();
-      _newItemsPage.HitTabKey();
-      _newItemsPage.ClickOnLineItem(0);
+      _newItemsPage.IsCreateItemButtonEnabled();
+      _newItemsPage.IsDeleteButtonEnabled();
+      _newItemsPage.ClickRowSelector(rowIndexOfItem);
       _newItemsPage.ClickDeleteButton();
       _newItemsPage.ClickYesRemoveButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
