@@ -37,7 +37,7 @@ export class CableSupportUi {
     this.cableFacade.updateNoOfSupports(event.value);
   }
 
-  getNumberOfCircuitsPerSupport(noOfSupports: number, noInGroup: number): string {
-    return noOfSupports > 0 ? Math.ceil(noInGroup / noOfSupports).toString() : "N/A" ;
+  getNumberOfCircuitsPerSupport(noOfSupports: number, noInGroup: number, notApplicable: string): string {
+    return noOfSupports > 0 ? Math.ceil(noInGroup / noOfSupports).toString() : notApplicable;
   }
 }
