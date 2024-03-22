@@ -19,7 +19,12 @@ export class PdfLoader {
   };
 
   /** Is false if the current browser does not support the APIs required to load PDFs, true otherwise. */
-  readonly isSupported = this.canLoadPdfFileOnCanvas();
+  private readonly _isSupported = this.canLoadPdfFileOnCanvas();
+
+  // convert isSupported to property to be mockable in tests
+  get isSupported(): boolean {
+    return this._isSupported;
+  }
 
   private getPdfjsLib() {
     libs.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.js';
