@@ -155,6 +155,14 @@ namespace sxui_e2e.Helper
         _orderDetailPage.ClickEmailOrderToSupplierCheckbox();
         _orderDetailPage.EnterContactEmail(_orderFieldsData.ContactEmail);
       }
+      else if(ordertype == "erpsync")
+      {
+        _waitHelper.PowerNap("large");
+        _orderDetailPage.WaitUntilEmailOrderToSupplierCheckboxReady();
+        _orderDetailPage.ClickEmailOrderToSupplierCheckbox();
+        _orderDetailPage.EnterContactEmail(_orderFieldsData.ContactEmail);
+        _orderDetailPage.EnterGlCode("1515");
+      }
       EnterDeliveryDetails(_orderFieldsData);
     }
 
