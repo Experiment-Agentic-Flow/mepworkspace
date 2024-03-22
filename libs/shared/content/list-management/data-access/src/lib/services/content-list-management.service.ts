@@ -89,4 +89,16 @@ export class ContentListManagementService {
   getItem(itemId: string): Observable<ContentListItem> {
     return this.httpClient.get<ContentListItem>(`${this.listManagementBaseURI}/contentlist/items/${itemId}`);
   }
+
+  searchListItems(searchTerm: string, listCategories: string[], searchFields: string[]): Observable<ContentListItem[]> {
+    const queryParams = new URLSearchParams();
+    listCategories.forEach((category) => queryParams.append('listCategories', category));
+    searchFields.forEach((field) => queryParams.append('searchFields', field));
+
+    return this.httpClient
+      .get<{ data: ContentListItem[] }>(
+        `${this.listManagementBaseURI}/contentlist/items/search/${searchTerm}?${queryParams.toString()}`
+      )
+      .pipe(map((response) => response.data));
+  }
 }

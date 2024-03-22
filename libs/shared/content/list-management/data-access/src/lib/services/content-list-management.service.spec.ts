@@ -285,4 +285,35 @@ describe('ContentListManagementService', () => {
       expect(emits[0]).toEqual(item);
     });
   });
+
+  describe('searchListItems', () => {
+    it('should search list items based on keyword', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+
+      const keyword = 'description'
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+
+      const data = [
+        {
+          description: 'item-description',
+          sourceIdentifier: 'item-id',
+          itemProps: { prop: 'item-prop' },
+          source: 'source',
+          sourceName: 'source-name',
+        },
+      ];
+
+      subject.searchListItems(keyword, ['listA', 'listB'], ['fieldA', 'fieldB']).subscribe((response) => emits.push(response));
+
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/items/search/${keyword}?listCategories=listA&listCategories=listB&searchFields=fieldA&searchFields=fieldB`
+      );
+      testRequest.flush({ data });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(emits[0]).toEqual(data);
+    });
+  });
 });
