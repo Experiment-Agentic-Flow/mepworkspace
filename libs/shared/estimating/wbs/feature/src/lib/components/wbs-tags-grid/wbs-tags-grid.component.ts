@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -12,7 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
   standalone: true,
   imports: [CommonModule, SharedUserInterfaceMepGridModule],
 })
-export class WbsTagsGridComponent implements OnInit {
+export class WbsTagsGridComponent implements OnInit, OnDestroy {
   @Input() gridOptions: MEPGridOptions;
   private readonly selectedRowsBehavior$ = new BehaviorSubject<{ id: string; name: string; forestId: string; treeId: string }[]>([]);
   readonly unsubscribe$ = new Subject<void>();
@@ -46,5 +46,9 @@ export class WbsTagsGridComponent implements OnInit {
           : this.translocoService.translate('workBreakdownStructure.selectTagToDelete')
       )
     );
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }
