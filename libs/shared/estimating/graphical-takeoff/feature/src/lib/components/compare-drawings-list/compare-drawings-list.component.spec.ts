@@ -126,6 +126,11 @@ describe('CompareDrawingsListComponent', () => {
       return {
         editing: {},
         hoverStateEnabled: false,
+        scrolling: { showScrollbar: '' },
+        toolbarOptions: { 
+          visible: false,
+          elementAttr: {},
+        },
       };
     },
   };
@@ -227,5 +232,34 @@ describe('CompareDrawingsListComponent', () => {
     component.clearRowSelection();
     fixture.detectChanges();
     expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+  });
+
+  describe('getGridConfigs', () => {
+    it('should create the grid options', () => {
+      const compareDrawingsListGridConfig = TestBed.inject(CompareDrawingsListGridConfig);
+      spyOn(compareDrawingsListGridConfig, 'getGridOptions').and.returnValue(<any>{
+        scrolling: { showScrollbar: '' },
+        toolbarOptions: { 
+          visible: false,
+          elementAttr: {},
+        },
+      });
+      
+      const fixture = TestBed.createComponent(CompareDrawingsListComponent);
+      component = fixture.componentInstance;
+      component.getGridConfigs();
+
+      expect(component.gridOptions).toEqual(jasmine.objectContaining({         
+        dataSource: component.drawingsList,       
+        toolbarOptions: {
+          visible: true,
+          elementAttr: { id: 'drawingCompareList' }
+        },
+        searchPanel: { 
+          visible: true, 
+          width: 240, 
+        }
+      }));
+    });
   });
 });
