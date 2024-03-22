@@ -1,0 +1,37 @@
+[
+  //Add a new General Expense
+  {
+    "GeneralExpense": "GeneralExpense1",
+    "Quantity": "2",
+    "Cost": "10",
+    "Tax": "3",
+    "Overhead": "5",
+    "Markup": "7.50",
+    "InitialCostInFooter": "$20.00",
+    "TotalCostInFooter": "$23.25"
+  },
+  //Final pricing page for added Rental Equipment
+  {
+    "ProjectTotal": "$23.25"
+  },
+  //Edit a rental item
+  {
+    "GeneralExpense": "GeneralExpEdited",
+    "Quantity": "3",
+    "Cost": "15",
+    "Tax": "5",
+    "Overhead": "3",
+    "Markup": "8",
+    "InitialCostInFooter": "$45.00",
+    "TotalCostInFooter": "$52.56"
+  },
+  //Final Pricing page shows edited price
+  {
+    "ProjectTotal": "$52.56"
+  },
+  //Final Pricing page - deleted item
+  {
+    "ProjectTotal": "$0.00",
+    "TotalCostInFooter": "$0.00"
+  }
+]
