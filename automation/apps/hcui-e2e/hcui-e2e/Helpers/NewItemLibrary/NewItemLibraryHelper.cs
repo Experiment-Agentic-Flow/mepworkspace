@@ -23,7 +23,7 @@ namespace hcui_e2e.Helpers.NewItemLibrary
     {
       _newItemsPage.ClickItemDisplayed(rowIndex);
 
-      _newItemsPage.IsCreateItemButtonVisible();
+      _newItemsPage.IsCreateItemButtonEnabled();
 
       _newItemsPage.ClickCreateItemButton();
 
@@ -62,6 +62,18 @@ namespace hcui_e2e.Helpers.NewItemLibrary
 
       _newItemsPage.WaitForGreenToastMessageToBeVisible();
 
+      _newItemsPage.VerifyGreenToastMessage(toastMessage.Message);
+    }
+
+    public void DeleteAnItem(string rowIndex, Common.ToastMessage toastMessage)
+    {
+      _newItemsPage.ClickTakeoffBaseHeader();
+      _newItemsPage.HitTabKey();
+      _newItemsPage.ClickOnLineItem(0);
+      _newItemsPage.ClickDeleteButton();
+      _newItemsPage.ClickYesRemoveButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _newItemsPage.WaitForGreenToastMessageToBeVisible();
       _newItemsPage.VerifyGreenToastMessage(toastMessage.Message);
     }
   }

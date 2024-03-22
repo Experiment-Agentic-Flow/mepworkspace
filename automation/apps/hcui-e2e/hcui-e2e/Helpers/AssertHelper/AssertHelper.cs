@@ -187,6 +187,8 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(estimateLineItemData.LaborUnit, _newItemsPage.ReturnTextForLaborUnit(lineItemRowindex));
 
       Assert.Equal(estimateLineItemData.MeasureType, _newItemsPage.ReturnTextForTakeoffBase(lineItemRowindex));
+
+      _newItemsPage.IsCreateItemButtonEnabled();
     }
   }
 }

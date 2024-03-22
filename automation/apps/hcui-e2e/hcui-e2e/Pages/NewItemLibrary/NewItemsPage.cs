@@ -1,6 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
+using System;
 
 namespace hcui_e2e.Pages.NewItemLibrary
 {
@@ -28,12 +29,30 @@ namespace hcui_e2e.Pages.NewItemLibrary
     private By _byMeasureType = By.CssSelector("[data-test-field = 'itemProps.measureType']");
     private By _bySelectCountBasedFromDropDown = By.CssSelector("div[class='dx-item dx-list-item dx-list-item-selected'] div[class='dx-item-content dx-list-item-content']");
     private By _bySelectLengthBasedFromDropDown = By.CssSelector("div[class='dx-item dx-list-item'] div[class='dx-item-content dx-list-item-content']");
-    private By _byNoItemsInfographic = By.Id("#noDataInfographic");
     private By _byGreenToastMessage = By.Id("toastSuccess");
+    private By _byDeleteButton = By.Id("deleteContentListItem");
+    private By _byYesRemoveButton = By.Id("modalSubmit");
+    private By _byTakeoffBaseHeader = By.CssSelector("[aria-label = 'Column Takeoff Base']");
 
     #endregion By locators
 
     #region Methods
+
+    public void ClickTakeoffBaseHeader() => ActionsHelper.Click(_byTakeoffBaseHeader);
+
+    public void ClickTheRow(string dataTestRow)
+    {
+      //By _byItemRow = By.CssSelector($"#itemsGrid [data-test-field='rowSelector'][data-test-row='{dataTestRow}']");
+      //ActionsHelper.Click(_byItemRow);
+      //By _byItemRow = By.CssSelector("[data-test-field='rowSelector'][data-test-row='0']");
+      //ActionsHelper.MoveToElement(_byItemRow);
+    }
+
+    public void ClickOnLineItem(int index) => ActionsHelper.Click(_byItemDescription, index: index);
+
+    public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
+
+    public void ClickYesRemoveButton() => ActionsHelper.Click(_byYesRemoveButton);
 
     public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_byCatalogNumber, index: index);
 
@@ -119,7 +138,9 @@ namespace hcui_e2e.Pages.NewItemLibrary
 
     public void HitTabKey() => ActionsHelper.HitTabKey();
 
-    public void IsCreateItemButtonVisible() => ActionsHelper.IsElementDisplayed(_byCreateItemButton);
+    public void IsCreateItemButtonEnabled() => ActionsHelper.IsElementDisplayed(_byCreateItemButton);
+
+    public void IsDeleteButtonEnabled() => ActionsHelper.IsElementDisplayed(_byDeleteButton);
 
     public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
 
