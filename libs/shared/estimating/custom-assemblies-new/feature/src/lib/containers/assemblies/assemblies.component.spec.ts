@@ -2,10 +2,9 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { ListCategories, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssembliesComponent } from './assemblies.component';
 
@@ -40,12 +39,6 @@ describe('AssembliesComponent', () => {
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
     assembliesFacade.setSelectedCategories = jest.fn();
 
-    const regionsIndustriesHelperMock = {
-      getOrderedSelectedSupportedIndustries() {
-        return [];
-      },
-    };
-
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [AssembliesComponent],
@@ -54,7 +47,6 @@ describe('AssembliesComponent', () => {
           provide: StateService,
           useValue: stateService,
         },
-        { provide: RegionsIndustriesHelper, useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock) },
         {
           provide: AssembliesFacade,
           useValue: assembliesFacade,
@@ -96,9 +88,6 @@ describe('AssembliesComponent', () => {
       DiscriminatorIndustry.Mechanical,
     ] as DiscriminatorIndustry[];
     
-    const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-    jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(availableIndustries);
-
     initComponent();
 
     expect(component.availableIndustries).toEqual(availableIndustries);
@@ -110,11 +99,9 @@ describe('AssembliesComponent', () => {
       initComponent();
 
       component.selectedIndustry = DiscriminatorIndustry.Electrical;
-      component.selectedRegion = 'NA';
 
       const categories : ListCategories = {
         rootIdentifier: 'Assemblies',
-        region: 'NA',
       };
 
       component.onIndustryTabClicked(DiscriminatorIndustry.Mechanical);

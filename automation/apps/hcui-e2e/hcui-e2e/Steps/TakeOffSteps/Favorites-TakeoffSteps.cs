@@ -21,9 +21,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private CommonHelper _commonHelper;
     private FavoritesHelper _favoritesHelper;
     private ItemLibraryHelper _itemLibraryHelper;
-    private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
-    private List<EstimateLineItemData> estimateLineItems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
-    private List<EstimateLineItemData> item = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
+    private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"));
+    private List<EstimateLineItemData> estimateLineItems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\Takeoff.json"));
+    private List<EstimateLineItemData> item = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\Takeoff.json"));
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
@@ -83,6 +83,18 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheLengthAndCountBasedAssemblyIsDisplayedInTheAuditTrail()
     {
       _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, estimateLineItems[11], 0);
+    }
+
+    [When(@"the estimator takeoff a Trimble Recommended list")]
+    public void WhenTheEstimatorTakeoffATrimbleRecommendedList()
+    {
+      _commonHelper.CommonStepsToTakeoffATrimbleRecommendedListInFullscreen(estimateLineItems[12]);
+    }
+
+    [Then(@"the Trimble Recommended list item is displayed in the audit trail")]
+    public void ThenTheTrimbleRecommendedListItemIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, estimateLineItems[12], 0);
     }
   }
 }

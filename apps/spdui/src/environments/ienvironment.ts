@@ -14,6 +14,7 @@ export interface IEnvironment {
   readonly productId: string;
   readonly production: boolean;
   readonly redirectUrl: string;
+  readonly region: string;
   readonly showToasts: boolean;
   readonly tpaasUrl: string;
   readonly type: string;
@@ -37,6 +38,7 @@ export class IEnvironmentTest implements IEnvironment {
   productId = null;
   production = null;
   redirectUrl = null;
+  region = null;
   showToasts = null;
   tpaasUrl = null;
   type = null;

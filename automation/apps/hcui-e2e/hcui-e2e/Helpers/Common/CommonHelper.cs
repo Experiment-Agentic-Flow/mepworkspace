@@ -41,19 +41,19 @@ namespace hcui_e2e.Helpers.Common
 {
   public class CommonHelper
   {
-    private static NewFavoritesDataModel favoritesName = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"))[0];
+    private static NewFavoritesDataModel favoritesName = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData\NewFavoritesLists\FavoritesLists.json"))[0];
     private Takeoff.Assemblies.AssembliesHelper _assembliesHelper;
-    private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
+    private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData\AssemblyLibrary\AssemblyLibraryData.json", 1);
     private MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper _assemblyLibraryHelper;
     private AuditTrailPage _auditTrailPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private ContentSearchPage _contentSearchPage;
-    private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
-    private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
-    private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
-    private EstimateLineItemData _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[30];
+    private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[4];
+    private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\CustomItems\CustomItemsData.json"))[1];
+    private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[1];
+    private EstimateLineItemData _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[30];
     private EstimateAssembliesHelper _estimateAssembliesHelper;
     private EstimateHelper _estimateHelper;
     private EstimateItemsHelper _estimateItemsHelper;
@@ -63,15 +63,15 @@ namespace hcui_e2e.Helpers.Common
     private FavoritesListsPage _favoritesListsPage;
     private GraphicalTakeOffHelper.GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private DrawingHelper.DrawingHelper _hcuiDrawingHelper;
-    private EstimateLineItemData _itemLibrary = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
+    private EstimateLineItemData _itemLibrary = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ItemLibrary.json"))[0];
     private ItemLibraryHelper _itemLibraryHelper;
     private DrawingsHelper _lcuiDrawingHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private EstimateLineItemData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
-    private EstimateLineItemData _lengthBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
-    private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
-    private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
-    private EstimateLineItemData _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
+    private EstimateLineItemData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[8];
+    private EstimateLineItemData _lengthBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[7];
+    private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\CustomItems\CustomItemsData.json"))[0];
+    private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[9];
+    private EstimateLineItemData _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\Takeoff.json"))[10];
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
     private NavigationHelper _navigationHelper;
     private NavigationMenuPage _navigationMenuPage;
@@ -85,16 +85,16 @@ namespace hcui_e2e.Helpers.Common
     private UserSettingsHelper _userSettingsHelper;
     private WaitHelper _waitHelper;
     private WBSHelper _wbsHelper;
-    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-    private DrawingData canvasDrawing = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
-    private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
+    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData\CanvasCoordinates.json"))[2];
+    private DrawingData canvasDrawing = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData\DrawingData\DrawingData.json"))[0];
+    private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\CustomItems\CustomItemsData.json"));
     private string favoriteListName = favoritesName.FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-    private EstimateLineItemData naElecItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
-    private EstimateLineItemData naElecItem_lengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+    private EstimateLineItemData naElecItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ItemLibrary.json"))[2];
+    private EstimateLineItemData naElecItem_lengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ItemLibrary.json"))[3];
     private string quantity = "  10  ";
     private int indexForNewFavorites = 1;
-    private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
-    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+    private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData\DefaultDrawingScales\DefaultDrawingScales.json"))[2];
+    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData\ToastMessage.json"));
     private int[] xyCoords = { 200, 200, 400, 400 };
 
     public CommonHelper(
@@ -537,6 +537,37 @@ namespace hcui_e2e.Helpers.Common
       Takeoff(_countBasedTradeServiceFavoriteItem, quantity);
     }
 
+    public void CommonStepsToTakeoffATrimbleRecommendedListInFullscreen(EstimateLineItemData content)
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _favoritesHelper.SearchForFavorites();
+      _favoritesHelper.DrilldownSearch();
+      _contentSearchPage.ClickFirstDataRow();
+      _contentSearchPage.ClickTakeoffButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      if (_contentSearchPage.IsLengthQuantityTextBoxEnabled())
+      {
+        _contentSearchPage.EnterDataInLengthTextbox(quantity);
+      }
+      else
+      {
+        _contentSearchPage.EnterDataInCountTextbox(quantity);
+      }
+      _wbsHelper.SetWBSTag(content.WorkBreakdown);
+      _contentSearchPage.ClickCommitButton();
+    }
+
+    public void CommonStepsToTakeoffATrimbleRecommendedListInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _favoritesHelper.SearchForFavoritesInGraphical();
+      _favoritesHelper.DrilldownSearch();
+      TakeOffMyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
     public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical(bool isNewFavorites = false)
     {
       NavigateToAppropriateFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItem);
@@ -870,6 +901,7 @@ namespace hcui_e2e.Helpers.Common
 
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(0);
+      _contentSearchPage.ClickAssembliesLink();
       _assembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToEnterDataInTakeoffPanel(_countBasedAssembly, quantity, true);

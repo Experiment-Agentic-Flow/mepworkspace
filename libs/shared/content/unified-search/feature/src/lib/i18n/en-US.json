@@ -17,9 +17,17 @@
       "noResultsText": "No results found",
       "beginYourSearch": {
         "title": "Begin Your Search",
-        "message": "Use a keyword to begin searching"
-      }
-    },
+        "message": "Use category drilldowns or a keyword to begin searching"
+      },
+      "nothingToSearchFor": {
+        "title": "Nothing to Search for",
+        "message": "There is nothing to search for since there are no search categories"
+      },
+      "selectedItemHasNoResults": {
+        "title": "No Items Found",
+        "message": "The selected search category has no results"
+      }    
+    },      
     "resultFilterPanel": {
       "applyFilters": "Apply Filters",
       "apply": "Apply",

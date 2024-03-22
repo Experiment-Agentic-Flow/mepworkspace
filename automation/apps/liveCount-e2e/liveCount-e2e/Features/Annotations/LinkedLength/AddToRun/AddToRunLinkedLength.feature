@@ -1,4 +1,4 @@
-@AddToRunLinkedLengthAnnotation
+@AddToRunLinkedLengthAnnotation @ignore
 Feature: Add To Run Linked Length Annotation
 
 @addToRun

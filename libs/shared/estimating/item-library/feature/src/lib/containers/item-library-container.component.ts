@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { map, take } from 'rxjs/operators';
@@ -26,8 +26,8 @@ export class ItemLibraryContainerComponent {
           scope: FEATURE_SCOPE_IDENTIFIER,
           categories: [FEATURE_SCOPE_IDENTIFIER, region],
           listItemOptions: {
-            isCreateItemEnabled: true,
-            isAddItemToListEnabled: false,
+            isCreateItemEnabled: signal(true),
+            isAddItemEnabled: signal(false),
             columnOptions: this.itemLibraryGridColumnDefinition.getColumns(),
           }
         });
