@@ -271,7 +271,7 @@ export class AssembliesEffects {
           .filter((item) => item.source === ItemSourceType.Topaz)
           .map((item) => item.sourceId);
 
-        //TODO - Use forkjoin to add support for retriving the items from ContentListManager 
+        //Use forkjoin to add support for retriving the items from ContentListManager 
         // const contentListItemIds = action.assemblyItems
         // .filter((item) => item.source === ItemSourceType.ContentListManager)
         // .map((item) => item.sourceId);
