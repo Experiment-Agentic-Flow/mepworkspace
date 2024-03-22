@@ -14,6 +14,8 @@ import {
   IElectricalSettingsFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
 import { ElectricalSettingsReturnCodes } from '../../../models/electrical-settings-return-codes';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 @Component({
   selector: 'sysque-electrical-settings',
@@ -49,6 +51,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   isApplyButtonDisabled: boolean = false;
   isRevertButtonClicked: boolean = false;
   isApplyButtonClicked: boolean = false;
+  dockedState = new SysqueElectricalState();
 
   electricalShortcutsOptions$: Observable<ElectricalSettingsShortcuts>;
   electricalSettingInformation$: Observable<ElectricalSettingsInformation>;
@@ -260,8 +263,15 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       electricalSettingsChanges.worksharingNotification = this.isWorksharingAlerts;
       electricalSettingsChanges.nominalSize = this.isNominalSize;
       this.electricalSettingsFacade.applyPreferences(electricalSettingsChanges);
+      this.updateDockState();
       this.closeWindow();
     }
+  }
+
+  updateDockState(){
+    this.dockedState = this.electricalSettingsFacade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE) ?? new SysqueElectricalState();
+    this.dockedState.fittingList = this.electricalSettingsFacade.getFittings(this.dockedState.selectedSystem, this.dockedState.selectedCategory);
+    this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
   }
 
   verifySelectedValues(electricalSettingsChanges: ElectricalSettingsInformation) {

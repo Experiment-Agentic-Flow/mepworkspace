@@ -13,6 +13,17 @@ body {
   padding: 0;
 }
 
+sysque-category-scope{
+  .item-container {
+    display: flex;
+    align-items: center;
+  }
+
+  .dx-icon-spinright {
+    margin-left: auto;
+  }
+}
+
 .dx-device-desktop .dx-device-generic {
   color: rgba(0, 0, 0, 0.61) !important;
   font-size: 14px !important;

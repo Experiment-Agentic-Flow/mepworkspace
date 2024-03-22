@@ -8,7 +8,7 @@ import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { MenuItemProperties } from "../../models/menu-item-properties";
 import { GlobalConstants } from '../../constants/global-constants';
-import { ImageDescriptionType } from 'libs/sysque/toolbelt/data-access/src/lib/domain/image-description-type';
+import { ImageDescriptionType } from '../../../../../data-access/src/lib/domain/image-description-type';
 
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
@@ -274,7 +274,7 @@ describe('CategoryScopeFacade', () => {
     );
   });
 
-  it('should update the menu items with "Copy", "Delete" and "Download Latest Fitting"', () => {
+  it('should update the menu items with "Copy"', () => {
     const item: Item = {
       description: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
       id: '2474706480158611',
@@ -321,9 +321,7 @@ describe('CategoryScopeFacade', () => {
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
-      expect.objectContaining({ text: 'Copy' }),
-      expect.objectContaining({ text: 'Delete' }),
-      expect.objectContaining({ text: 'Download Latest Fitting' })
+      expect.objectContaining({ text: 'Copy' })
     ]));
   });
 

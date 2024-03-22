@@ -1,7 +1,7 @@
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { TooltipItemInfo } from "./tooltip-item-info";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
-import { ImageDescriptionType } from "libs/sysque/toolbelt/data-access/src/lib/domain/image-description-type";
+import { ImageDescriptionType } from "../../../../data-access/src/lib/domain/image-description-type";
 
 describe('TooltipItemInfo', () => {
   let tooltipItemInfo: TooltipItemInfo;
@@ -63,7 +63,8 @@ describe('TooltipItemInfo', () => {
       isHanger: "",
       isSysQueConnectOn: false,
       offSetType: "",
-      bendType: ""
+      bendType: "",
+      imageDescriptionType: ImageDescriptionType.INN
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -122,7 +123,8 @@ describe('TooltipItemInfo', () => {
       isHanger: "",
       isSysQueConnectOn: false,
       offSetType: "",
-      bendType: ""
+      bendType: "",
+      imageDescriptionType: ImageDescriptionType.INN
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -181,7 +183,8 @@ describe('TooltipItemInfo', () => {
       isHanger: "",
       isSysQueConnectOn: false,
       offSetType: "",
-      bendType: ""
+      bendType: "",
+      imageDescriptionType: ImageDescriptionType.INN
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -240,7 +243,8 @@ describe('TooltipItemInfo', () => {
       isHanger: "",
       isSysQueConnectOn: false,
       offSetType: "",
-      bendType: "BendType"
+      bendType: "BendType",
+      imageDescriptionType: ImageDescriptionType.INN
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -296,7 +300,8 @@ describe('TooltipItemInfo', () => {
       isHanger: "",
       isSysQueConnectOn: false,
       offSetType: "",
-      bendType: "BendType"
+      bendType: "BendType",
+      imageDescriptionType: ImageDescriptionType.INN
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
