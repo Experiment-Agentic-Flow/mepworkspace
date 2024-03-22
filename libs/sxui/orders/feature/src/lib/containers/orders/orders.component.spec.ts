@@ -13,7 +13,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { OrdersComponent } from './orders.component';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import {
   ErpSync,
   OrderLineResponse,
@@ -40,10 +40,11 @@ import { StateService } from '../../application-services/state.service';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { PROCUREMENT_ORDER_BASE_URI } from "@hcworkspace/sxui/orders/tokens";
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
-  let fixture: ComponentFixture<OrdersComponent>;  
+  let fixture: ComponentFixture<OrdersComponent>;
   let mockOrderLineResponse: Paginated<OrderLineResponse>;
   let actions$: Subject<any>;
   let mockOrderLinesResponse: Paginated<OrderLineResponse>;
@@ -204,6 +205,7 @@ describe('OrdersComponent', () => {
       isSendOrderFailure$: EMPTY,
       isUpdatedBomLineSuccess$: EMPTY,
       isUpdatedBomLineFailure$: EMPTY,
+      isLoadOrderSuccess$: EMPTY,
       orderSelected: () => {},
       deleteOrder: () => {},
       deleteOrderLine: () => {},
@@ -241,6 +243,17 @@ describe('OrdersComponent', () => {
       error: () => {},
     });
 
+    const orderServiceStub = MockService(OrderService, {
+      createOrders: () => EMPTY,
+      getOrderById: () => EMPTY,
+      getOrderSummaries: () => EMPTY,
+      getOrderLinesByOrderId: () => EMPTY,
+      calculateOrderLineTotalPrice: () => EMPTY,
+      deleteOrder: () => EMPTY,
+      updateOrder: () => EMPTY,
+      sendOrder: () => EMPTY
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -270,6 +283,8 @@ describe('OrdersComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Location, useClass: SpyLocation },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+        { provide: OrderService, useFactory: () => orderServiceStub },
+        { provide: PROCUREMENT_ORDER_BASE_URI, useFactory: () => 'http://procurementorder' },
         provideMockActions(() => actions$)
       ],
     }).compileComponents();
@@ -560,7 +575,7 @@ describe('OrdersComponent', () => {
 
           it('should stop the busy spinner when order/quote deletion failed', () => {
             initComponent();
-            
+
             component.isBusy = true;
             fixture.detectChanges();
 
@@ -603,12 +618,14 @@ describe('OrdersComponent', () => {
         let orderSubject: Subject<OrderResponse>;
         let deleteSuccessSubject: Subject<void>;
         let deleteOrderCompletedSubject: Subject<boolean>;
+        let isSendToERPEnabledSubject: Subject<boolean>;
 
         beforeEach(() => {
           orderIdsSubject = new Subject();
           orderSubject = new Subject();
           deleteSuccessSubject = new Subject();
           deleteOrderCompletedSubject = new Subject();
+          isSendToERPEnabledSubject = new Subject();
           const ordersFacade = TestBed.inject(OrdersFacade);
           const stateService = TestBed.inject(StateService);
 
@@ -616,6 +633,7 @@ describe('OrdersComponent', () => {
           ordersFacade.order$ = orderSubject.asObservable();
           ordersFacade.isDeleteOrderSuccess$ = deleteSuccessSubject as Observable<any>;
           stateService.deleteOrderCompleted$ = deleteOrderCompletedSubject.asObservable();
+          stateService.isSendToERPEnabled$ = isSendToERPEnabledSubject.asObservable();
 
           spyOn(stateService, 'createHubConnection');
           spyOn(stateService, 'stopExistingHubConnection');
@@ -632,7 +650,6 @@ describe('OrdersComponent', () => {
           it(`should select order with id: "${nextSelectionOrderId}" after successfully deleted order with id:"${orderId}"`, () => {
             const ordersFacade = TestBed.inject(OrdersFacade);
             spyOn(ordersFacade, 'orderSelected');
-
             initComponent();
             orderIdsSubject.next(['1', '2', '3']);
             orderSubject.next(<OrderResponse>{ id: orderId, status: { value: OrderStatusEnum.Draft } });
@@ -2305,8 +2322,21 @@ describe('OrdersComponent', () => {
   });
 
   describe('Busy Spinner', () => {
+    // beforeEach(() => {
+    //   component.order = mockOrder;
+    //   component.isSubmitted = false;
+    // });
+
+
+
     it('should show busy spinner on navigating to orders page', () => {
       initComponent();
+      component.order = mockOrder;
+      component.isSubmitted = false;
+      fixture.detectChanges();
+
+      // console.log('consoleconsoleconsoleconsoleconsole', fixture.debugElement.nativeElement.innerHTML);
+
 
       const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
       expect(busySpinner.mepSpinner).toBeTruthy();
@@ -2405,6 +2435,9 @@ describe('OrdersComponent', () => {
         spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
         initComponent();
+        component.order = mockOrder;
+        component.isSubmitted = false;
+        fixture.detectChanges();
 
         const orderDetailsComponent = fixture.debugElement
           .query(By.directive(OrderDetailsComponent))
@@ -2432,6 +2465,10 @@ describe('OrdersComponent', () => {
         spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
         initComponent();
+        component.order = mockOrder;
+        component.isSubmitted = false;
+        fixture.detectChanges();
+
         component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
 
         const orderDetailsComponent = fixture.debugElement
@@ -2462,6 +2499,9 @@ describe('OrdersComponent', () => {
       spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
 
       initComponent();
+      component.order = mockOrder;
+      component.isSubmitted = false;
+      fixture.detectChanges();
 
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderDetailsComponent))
@@ -2485,7 +2525,7 @@ describe('OrdersComponent', () => {
 
       expect(ordersFacade.ordersBreadcrumbsChanged).toHaveBeenCalled();
     });
-    
+
     it('should not change the breadcrumbs list when there are unsaved changes', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'ordersBreadcrumbsChanged');
@@ -2540,6 +2580,9 @@ describe('OrdersComponent', () => {
     it('should call the syncOrder function from OrderDetail component', () => {
       const fixture = TestBed.createComponent(OrdersComponent);
       component = fixture.componentInstance;
+      component.order = mockOrder;
+      component.isSubmitted = false;
+      fixture.detectChanges();
 
       const orderItemsComponent = fixture.debugElement
         .query(By.directive(OrderItemsComponent))
