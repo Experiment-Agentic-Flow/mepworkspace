@@ -19,7 +19,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private AssembliesHelper _assembliesHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
-    private EstimateLineItemData AssemblyLibraryContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[31];
+    private EstimateLineItemData AssemblyLibraryContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[31];
 
     public AssemblyLibrary_Takeoff_Steps(AssembliesHelper assembliesHelper, CommonHelper commonHelper, AssertHelper assertHelper, ScenarioContext scenarioContext)
     {
