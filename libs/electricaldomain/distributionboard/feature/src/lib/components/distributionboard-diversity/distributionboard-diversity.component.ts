@@ -120,6 +120,7 @@ export class DistributionboardDiversityComponent {
 
     if (lockManualDiversity && this.checkIfValid(this.manualdiversityL1!, diversityOptions.boardDiversities![Phase[1]].manualDiversity!)) {
       this.setManualDiversity(diversity.boardDiversities![Phase[1]].manualDiversity!);
+      this.distributionBoardFacade.updateApplyEnable(true);
     }
   }
 

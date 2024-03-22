@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs/internal/Observable';
-import { isNumberValid, numberValidationError, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Component({
   selector: 'mep-db-noofways',
