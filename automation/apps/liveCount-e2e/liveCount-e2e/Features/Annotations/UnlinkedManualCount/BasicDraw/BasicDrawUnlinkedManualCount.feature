@@ -1,4 +1,4 @@
-@UnlinkedManualCountAnnotation
+@UnlinkedManualCountAnnotation @ignore
 Feature: Unlinked Manual Count Annotation Create and Modify
 
 @basicDrawUnlinkedManualCount

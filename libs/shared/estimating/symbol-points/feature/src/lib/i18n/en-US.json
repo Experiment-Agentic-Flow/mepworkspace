@@ -11,6 +11,7 @@
   "selectPointStyle": "Select Point Style",
   "cancelButton": "Cancel",
   "createSymbolButton": "Create Symbol",
+  "editSelectionButton": "Edit Selection",
   "createSymbolTitle": "Custom Symbol",
   "previewLabel": "Preview",
   "nameLabel": "Name",

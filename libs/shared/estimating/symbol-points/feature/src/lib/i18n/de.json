@@ -9,6 +9,7 @@
   "manageCustomSymbolPoint": "Custom Symbol",
   "cancelButton": "Cancel",
   "createSymbolButton": "Create Symbol",
+  "editSelectionButton": "Edit Selection",
   "createSymbolTitle": "Custom Symbol",
   "previewLabel": "Preview",
   "toast": {

@@ -18,9 +18,9 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private CommonHelper _commonHelper;
     private ProjectHelper _projectHelper;
     private string _scenarioRegionIndustry;
-    private List<EstimateLineItemData> graphicalContentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"));
-    private List<EstimateLineItemData> itemLibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ItemLibrary.json"));
-    private List<EstimateLineItemData> customAssemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomAssembly.json"));
+    private List<EstimateLineItemData> graphicalContentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\GraphicalTakeOff\ContentSearch.json"));
+    private List<EstimateLineItemData> itemLibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\GraphicalTakeOff\ItemLibrary.json"));
+    private List<EstimateLineItemData> customAssemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\GraphicalTakeOff\CustomAssembly.json"));
 
     public GraphicalTakeoff_Favorites_Steps(
        AssertHelper assertHelper, CommonHelper commonHelper, ProjectHelper projectHelper,
@@ -69,6 +69,12 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _commonHelper.CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInGraphical(true);
     }
 
+    [When(@"the estimator takeoff a Trimble Recommended list in Graphical Takeoff")]
+    public void WhenTheEstimatorTakeoffATrimbleRecommendedListInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffATrimbleRecommendedListInGraphical();
+    }
+
     [Then(@"the new favorite count based Trade Service item is displayed in the audit trail")]
     public void ThenTheNewFavoriteCountBasedTradeServiceItemIsDisplayedInTheAuditTrail()
     {
@@ -109,6 +115,12 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void ThenTheLengthAndCountAssemblyIsDisplayedInTheAuditTrail()
     {
       _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[6], 0);
+    }
+
+    [Then(@"the Audit Trail is displayed with the Trimble Recommended list item")]
+    public void ThenTheAuditTrailIsDisplayedWithTheTrimbleRecommendedListItem()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[10], 0);
     }
   }
 }
