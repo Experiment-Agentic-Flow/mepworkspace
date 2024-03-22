@@ -59,8 +59,8 @@ export class DistributionBoardFacade {
     this.store.dispatch(DistributionBoardActions.setManualDiversityL3({manualDiversityL3}))
   }
 
-  updateManualDiversity(diversity: Diversity): void {
-    this.store.dispatch(DistributionBoardActions.setManualDiversity({diversity}))
+  updateManualDiversity(manualDiversityL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setManualDiversity({manualDiversityL1}))
   }
 
   updateLockManualDiversity(lockManualDiversity: boolean): void {
