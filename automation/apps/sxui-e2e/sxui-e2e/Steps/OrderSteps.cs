@@ -73,7 +73,17 @@ namespace sxui_e2e.Steps
       _pricingHelper.GetPrices(type);
       _pricingSupporter.WaitForBOMUpdate();
       _bomdetailPage.WaitUntilCheckBoxVisible();
-      _orderHelper.FillOutOrder(type);
+      if (type == "erpsync")
+      {
+        _bomdetailPage.WaitUntilStatusBackgroundInvisible();
+        _bomdetailPage.WaitUntilBOMGroupingVisible();
+        _bomdetailPage.ClickCheckbox(0);
+        _bomdetailPage.ClickEditBomLineButton();
+        _bomdetailPage.EnterCostCode("050100");
+        _bomdetailPage.ClickEditBomItemsSaveButton();
+        Spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      }
+        _orderHelper.FillOutOrder(type);
     }
 
     [Then(@"BOM greater quantities are accurate")]
@@ -153,6 +163,14 @@ namespace sxui_e2e.Steps
       Assert.Equal("Submitted", _orderDetailPage.ReturnOrderStatus());
       //_orderHelper.DeleteAllOrders();
     }
+
+    [Then(@"the order is submitted for ERP Sync")]
+    public void ThenTheOrderIsSubmittedForERPSync()
+    {
+      Assert.Equal("Submitted", _orderDetailPage.ReturnOrderStatus());
+      //_orderHelper.DeleteAllOrders();
+    }
+
 
     [When(@"the item quantity is negative")]
     public void WhenTheItemQuantityIsNegative()
@@ -241,6 +259,13 @@ namespace sxui_e2e.Steps
     public void WhenTheUserSubmitsAnOrder()
     {
       CreateOrder(_scenarioContext.ScenarioInfo.Title);
+      _orderHelper.SendOrder();
+    }
+
+    [When(@"the user sends an order to ERP")]
+    public void WhenTheUserSendsAnOrderToERP()
+    {
+      CreateOrder(_scenarioContext.ScenarioInfo.Title, "erpsync");
       _orderHelper.SendOrder();
     }
   }

@@ -36,6 +36,7 @@ namespace sxui_e2e.Pages
     private By _byDigitalOrderStatus = By.Id("orderStatus");
     private By _byEmailOrderToSupplierCheckbox = By.Id("emailOrderToSupplierCheckbox");
     private By _byEmailOrderToSupplierCheckboxReady = By.CssSelector("#emailOrderToSupplierCheckbox[aria-checked='false']");
+    private By _byGlCode = By.Id("glCode");
     private By _byInternalNote = By.Id("internalNotes");
     private By _byInvalidQuantityMessage = By.CssSelector(".dx-overlay-wrapper.dx-datagrid-invalid-message");
     private By _byItemDeleteDisabled = By.CssSelector("#deleteItem.btn-disabled");
@@ -126,6 +127,7 @@ namespace sxui_e2e.Pages
       ActionsHelper.ClickOnEqualText(_byDeliveryMethodDropDownItem, method);
     }
 
+    public void EnterGlCode(string code) => ActionsHelper.SendKeys(_byGlCode, code);
     public void EnterInternalNote(string note) => ActionsHelper.SendKeys(_byInternalNote, note);
 
     public void EnterItemQuantity(string quantity) => ActionsHelper.SendKeys(_byItemInputQuantity, quantity + Keys.Enter, index: 0);
