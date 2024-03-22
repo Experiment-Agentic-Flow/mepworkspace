@@ -5,7 +5,6 @@ import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channe
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 
 @Injectable()
