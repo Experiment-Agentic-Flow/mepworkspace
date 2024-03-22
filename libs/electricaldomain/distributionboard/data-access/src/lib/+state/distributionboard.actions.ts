@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { DistributionBoardEntity, Diversity, DiversityMode, ViewDistributionBoard } from './distributionboard.models';
+import { DistributionBoardEntity, DiversityMode, ViewDistributionBoard } from './distributionboard.models';
 import { ApplyResponse, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const getDbOptions = createAction('[Get Db Options]', props<{projectId: string, dbId: string}>());
