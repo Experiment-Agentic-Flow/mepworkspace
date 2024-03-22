@@ -47,7 +47,7 @@ export class AssembliesService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([[of(firstAssembliesPage), ...assembliesRequests]]); 
+        return forkJoin([of(firstAssembliesPage), ...assembliesRequests]);  //TODO - deprecated
       }),
 
       // extractItemsFromPages method checks if are duplicates in responses
@@ -87,9 +87,9 @@ export class AssembliesService {
         for (let page = 2; page <= firstItemsPage.totalPages; page++) {
           itemsRequests.push(this.getItems(assemblyId, page));
         }
-
+        
         //combine all requests together, including the first page result
-        return forkJoin([[of(firstItemsPage), ...itemsRequests]]); 
+        return forkJoin([of(firstItemsPage), ...itemsRequests]) //TODO - deprecated
       }),
 
       // extractItemsFromPages method checks if are duplicates in responses
