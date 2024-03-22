@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.NewItemLibrary;
+using hcui_e2e.Pages.NewItemLibrary;
 using hcui_e2e.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -37,6 +38,13 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     public void WhenTheEstimatorChooseToCreateAnItem()
     {
       _newItemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
+    }
+
+    [When(@"the estimator choose to delete an item in the list")]
+    public void WhenTheEstimatorChooseToDeleteAnItemInTheList()
+    {
+      WhenTheEstimatorChooseToCreateAnItem();
+      _newItemLibraryHelper.DeleteAnItem("0", toastMessageDataList[11]);
     }
   }
 }
