@@ -84,5 +84,17 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, estimateLineItems[11], 0);
     }
+
+    [When(@"the estimator takeoff a Trimble Recommended list")]
+    public void WhenTheEstimatorTakeoffATrimbleRecommendedList()
+    {
+      _commonHelper.CommonStepsToTakeoffATrimbleRecommendedListInFullscreen(estimateLineItems[12]);
+    }
+
+    [Then(@"the Trimble Recommended list item is displayed in the audit trail")]
+    public void ThenTheTrimbleRecommendedListItemIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, estimateLineItems[12], 0);
+    }
   }
 }

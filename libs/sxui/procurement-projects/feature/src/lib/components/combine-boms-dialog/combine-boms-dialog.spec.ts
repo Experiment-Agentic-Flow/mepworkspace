@@ -7,6 +7,7 @@ import {
   Paginated,
   Pricing,
   Product,
+  SourceEnum,
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MockDirective, MockService } from 'ng-mocks';
@@ -327,7 +328,7 @@ describe('CombineBomsDialog', () => {
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
-      const result = component['getCrossReferences']([{ source: 'ComponentId', identifier: '1234' }], 'UpcCode');
+      const result = component['getCrossReferences']([{ source: 'ComponentId', identifier: '1234' }], SourceEnum.UpcCode);
 
       expect(result).toEqual([{ source: 'UpcCode', identifier: '1234' }]);
     });
@@ -337,7 +338,7 @@ describe('CombineBomsDialog', () => {
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
-      const result = component['getCrossReferences']([{ source: 'UpcCode', identifier: '1234' }], 'UpcCode');
+      const result = component['getCrossReferences']([{ source: 'UpcCode', identifier: '1234' }], SourceEnum.UpcCode);
 
       expect(result).toEqual([{ source: 'UpcCode', identifier: '1234' }]);
     });

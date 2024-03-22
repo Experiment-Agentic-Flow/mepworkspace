@@ -46,5 +46,13 @@
     "PricingResultsBudgetColumnHeader": "Budget ($)",
     "PricingResultsTotalBudget": "4,973,790.08",
     "PricingResultsTotalAcceptedPrice": "0.00"
+  },
+  {
+    "ItemDescriptionInStock": "MC Cable (to #10) w/ Steel Armor - Copper Solid",
+    "ItemDescriptionNotInStock": "Self-Tapping Screw Wafer Head Phillips up to 12 Gauge",
+    "ItemDescriptionDistributorNotParticipating": "Flex / AC-90 / MC Connector Saddle Type",
+    "InStockImage": "assets/shared/images/tick.svg",
+    "NotInStockImage": "assets/shared/images/close.svg",
+    "DistributorNotParticipatingImage": "assets/shared/images/not-allowed.svg"
   }
 ]

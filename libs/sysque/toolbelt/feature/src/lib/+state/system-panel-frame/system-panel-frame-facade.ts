@@ -148,8 +148,8 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return systemList$;
   }
 
-  getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
-    return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
+  getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
+    return new TooltipItemInfo().getTooltipItemInfo(item, category);
   }
 
   getFittings(systemName: string, categoryName: string): Item[] {

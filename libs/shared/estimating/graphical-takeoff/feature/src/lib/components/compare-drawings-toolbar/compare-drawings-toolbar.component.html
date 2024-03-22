@@ -63,7 +63,7 @@
       class="theme-button-primary"
       (click)="onCopyAllAnnotations()"
     >
-      {{ t('copyAllAnnotationsButton') }}
+      {{ (featureDrawingVersioningEnabled$ | async) ? t('copyAnnotationsToNewVersionButton') : t('copyAllAnnotationsButton') }}
     </button>
   </div>
 </div>
