@@ -28,7 +28,7 @@ import { SysqueMsgPopupComponent } from './components/sysque-msg-popup/sysque-ms
 import { SysqueTabComponent } from './components/sysque-tab/sysque-tab.component';
 import { SysqueOptionsLineComponent } from './components/sysque-options-line/sysque-options-line.component';
 import { SysqueProgressBarComponent } from './components/sysque-progress-bar/sysque-progress-bar.component';
-import { ContextMenuComponent } from './components/sysque-context-menu/sysque-context-menu.component';
+import { SysQueContextMenuComponent } from './components/sysque-context-menu/sysque-context-menu.component';
 import { SysqueDropdownOptionsLineComponent } from './components/sysque-dropdown-options-line/sysque-dropdown-options-line.component';
 import { SysqueRadioButtonOptionsLineComponent } from './components/sysque-radio-button-options-line/sysque-radio-button-options-line.component';
 import { SysqueLocationOptionsLineComponent } from './components/sysque-location-options-line/sysque-location-options-line.component';
@@ -69,7 +69,7 @@ import { SysqueTextBoxDescriptionComponent } from './components/sysque-text-area
     SysqueProgressBarComponent,
     SysqueMsgPopupComponent,
     SysqueProgressBarComponent,
-    ContextMenuComponent,
+    SysQueContextMenuComponent,
     SysqueOptionsLineComponent,
     SysqueDropdownOptionsLineComponent,
     SysqueNumberBoxOptionsLineComponent,
@@ -93,7 +93,7 @@ import { SysqueTextBoxDescriptionComponent } from './components/sysque-text-area
     SysqueMsgPopupComponent,
     DxButtonModule,
     SysqueProgressBarComponent,
-    ContextMenuComponent,
+    SysQueContextMenuComponent,
     SysqueOptionsLineComponent,
     SysqueDropdownOptionsLineComponent,
     SysqueNumberBoxOptionsLineComponent,
