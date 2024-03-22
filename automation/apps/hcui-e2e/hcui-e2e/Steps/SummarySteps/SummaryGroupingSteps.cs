@@ -16,7 +16,7 @@ namespace hcui_e2e.Steps.SummarySteps
     private SummaryPage _summaryPage;
     private WaitHelper _waitHelper;
 
-    private List<EstimateLineItemData> summaryDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\Summary\SummaryGridData.json"));
+    private List<EstimateLineItemData> summaryDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"));
 
     public SummaryGroupingSteps(
       SummaryHelper summaryHelper,

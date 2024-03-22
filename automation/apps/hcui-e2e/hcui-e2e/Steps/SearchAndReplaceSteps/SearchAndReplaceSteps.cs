@@ -17,29 +17,29 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
   {
     private AuditTrailPage _auditTrailPage;
     private CommonHelper _commonHelper;
-    private EstimateLineItemData _countBasedCustomItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\CustomItems\CustomItemsData.json"))[1];
-    private EstimateLineItemData _countBasedCustomItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\CustomItems\CustomItemsData.json"))[4];
-    private EstimateLineItemData _lengthBasedCustomItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\CustomItems\CustomItemsData.json"))[0];
-    private EstimateLineItemData _lengthBasedCustomItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\CustomItems\CustomItemsData.json"))[3];
+    private EstimateLineItemData _countBasedCustomItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
+    private EstimateLineItemData _countBasedCustomItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[4];
+    private EstimateLineItemData _lengthBasedCustomItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
+    private EstimateLineItemData _lengthBasedCustomItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[3];
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private SearchReplaceHelper _searchReplaceHelper;
     private EstimateItemsHelper _estimateItemsHelper;
-    private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\CustomItems\CustomItemsData.json"));
+    private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
     private int itemToReplaceindex = 0;
     private int lineItemRowindex = 0;
-    private EstimateLineItemData naElecCountBasedItemLibraryItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ItemLibrary.json"))[2];
-    private EstimateLineItemData naElecCountBasedItemLibraryItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ItemLibrary.json"))[4];
-    private EstimateLineItemData naElecCountBasedTradeServiceItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[1];
-    private EstimateLineItemData naElecCountBasedTradeServiceItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[19];
-    private EstimateLineItemData naElecCountBasedTradeServiceItem3 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[21];
-    private EstimateLineItemData naElecEmptySizeItemLibraryItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ItemLibrary.json"))[7];
-    private EstimateLineItemData naElecLengthBasedItemLibraryItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ItemLibrary.json"))[3];
-    private EstimateLineItemData naElecLengthBasedItemLibraryItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ItemLibrary.json"))[6];
-    private EstimateLineItemData naElecLengthBasedTradeServiceItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[9];
-    private EstimateLineItemData naElecLengthBasedTradeServiceItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[20];
-    private List<EstimateLineItemData> searchReplaceMultipleInstanceItemsList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\SearchReplaceAssertion\SearchReplaceMultipleInstance.json"));
-    private List<EstimateLineItemData> searchReplaceSingleInstanceItemsList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\SearchReplaceAssertion\SearchReplaceSingleInstance.json"));
+    private EstimateLineItemData naElecCountBasedItemLibraryItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+    private EstimateLineItemData naElecCountBasedItemLibraryItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[4];
+    private EstimateLineItemData naElecCountBasedTradeServiceItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
+    private EstimateLineItemData naElecCountBasedTradeServiceItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[19];
+    private EstimateLineItemData naElecCountBasedTradeServiceItem3 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[21];
+    private EstimateLineItemData naElecEmptySizeItemLibraryItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[7];
+    private EstimateLineItemData naElecLengthBasedItemLibraryItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+    private EstimateLineItemData naElecLengthBasedItemLibraryItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[6];
+    private EstimateLineItemData naElecLengthBasedTradeServiceItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
+    private EstimateLineItemData naElecLengthBasedTradeServiceItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[20];
+    private List<EstimateLineItemData> searchReplaceMultipleInstanceItemsList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/SearchReplaceAssertion/SearchReplaceMultipleInstance.json"));
+    private List<EstimateLineItemData> searchReplaceSingleInstanceItemsList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/SearchReplaceAssertion/SearchReplaceSingleInstance.json"));
 
     public SearchAndReplaceSteps(
       CommonHelper commonHelper, ScenarioContext scenarioContext, AuditTrailPage auditTrailPage,

@@ -18,7 +18,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
   public class FavoritesListsSteps
   {
     private CommonHelper _commonHelper;
-    private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"));
+    private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private FavoritesListsPage _favoritesListsPage;
     private string _favoritesListName = "TestFirstListName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private string _favoritesListNameEdited = "TestFirstListNameEdited" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
@@ -93,7 +93,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [Then(@"the items are added to the Favorites List")]
     public void ThenTheItemsAreAddedToTheFavoritesList()
     {
-      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[5];
+      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
       _favoritesListsPage.ClickFirstInFavoritesList();
 
       Assert.Equal(searchItem.CatalogNumber, _favoritesListsPage.CatalogNumberDisplayed(0));
@@ -131,7 +131,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [When(@"the estimator adds the item to the favourites list from an item")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromACountBasedItem()
     {
-      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\customAssembly\FavSearchItem.json"))[2];
+      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/FavSearchItem.json"))[2];
       _takeoffFavoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _takeoffFavoritesListsHelper.AddItemToFavoritesFromItemLibrary(searchItem);
       _takeoffFavoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
@@ -140,7 +140,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [When(@"the estimator adds the item to the favourites list from a count based Trade service item")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromACountBasedTradeServiceItem()
     {
-      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\customAssembly\FavSearchItem.json"))[0];
+      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/FavSearchItem.json"))[0];
       _takeoffFavoritesListsHelper.DeleteAllFavoritesLists();
       _takeoffFavoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _takeoffFavoritesListsHelper.AddItemToFavoritesFromTradeService(searchItem);
@@ -150,7 +150,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [When(@"the estimator adds the item to the favourites list from a length based Trade service item")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromALengthBasedTradeServiceItem()
     {
-      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\customAssembly\FavSearchItem.json"))[1];
+      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/FavSearchItem.json"))[1];
       _takeoffFavoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _takeoffFavoritesListsHelper.AddItemToFavoritesFromTradeService(searchItem);
       _takeoffFavoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
@@ -159,7 +159,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [When(@"the estimator adds the item to the favourites list from Assemblies")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromAssemblies()
     {
-      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\Takeoff.json"))[8];
+      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[8];
       _takeoffFavoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _takeoffFavoritesListsHelper.AddItemToFavoritesFromAssemblies(searchItem);
     }
@@ -167,7 +167,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [When(@"the estimator adds the item to the favourites list from Item Library")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromItemLibrary()
     {
-      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\Takeoff.json"))[9];
+      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[9];
       _takeoffFavoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _takeoffFavoritesListsHelper.AddItemToFavoritesFromItemLibrary(searchItem);
     }
