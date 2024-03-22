@@ -12,7 +12,6 @@ import { Observable } from 'rxjs';
 import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 import { SplitPrimaryDrawingBroadcastEffects } from './split-primary-drawing-broadcast.effects';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 
 describe('SplitPrimaryDrawingBroadcastEffects', () => {
   let actions$: Observable<Action>;
