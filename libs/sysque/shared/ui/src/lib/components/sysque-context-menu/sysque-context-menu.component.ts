@@ -5,7 +5,7 @@ import { Component, EventEmitter, Output, Input } from '@angular/core';
   templateUrl: './sysque-context-menu.component.html',
   styleUrls: ['./sysque-context-menu.component.scss'],
 })
-export class ContextMenuComponent {
+export class SysQueContextMenuComponent {
   @Input() menuItems: any[];
   @Output() contextMenuItemSelected = new EventEmitter<string>();
   isContextMenuVisible = false;

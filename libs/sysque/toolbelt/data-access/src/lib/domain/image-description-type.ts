@@ -3,12 +3,8 @@
  */
 
 export enum ImageDescriptionType {
-    //Image None
-    INN,
-    //Image with Description
-    IDS,
-    //Image with Description Type
-    IDT,
-    //Image with Family Name
-    IFN
+    INN, //Image None
+    IDS, //Image with Description
+    IDT, //Image with Description Type
+    IFN //Image with Family Name
 }
