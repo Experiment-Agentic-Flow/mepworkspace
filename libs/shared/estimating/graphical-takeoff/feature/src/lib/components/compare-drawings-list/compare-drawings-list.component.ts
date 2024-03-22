@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { ConnectFileOrFolderItem, Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CompareDrawingsListGridConfig } from './configuration/compare-drawings-list-grid-config';
+import { BehaviorSubject } from 'rxjs';
 
 @Component({
   selector: 'mep-compare-drawings-list',
@@ -26,6 +27,8 @@ export class CompareDrawingsListComponent implements OnInit {
   get drawingsList(): Drawing[] {
     return this._drawingsList;
   }
+
+  readonly filesOrFolders$ = new BehaviorSubject<ConnectFileOrFolderItem[]>([]);
 
   constructor(private compareDrawingsListGridConfig: CompareDrawingsListGridConfig) {}
 

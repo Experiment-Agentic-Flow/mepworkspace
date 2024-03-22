@@ -1,7 +1,14 @@
 <div *transloco="let t; read: 'sharedAnnotations.drawingCompare'" id="compareDrawingsList">
-  <p>{{ t('drawingCompareSelectionHint') }}</p>
+  <h4>{{ t('drawingCompareSelectionHint') }}</h4>
 
-  <div id="drawingCompareGridContainer" class="mep-grid mep-grid-list">
-    <mep-grid id="drawingCompareList" [gridOptions]="gridOptions"></mep-grid>
+  <div id="drawingCompareGridContainer" >
+    <div class="tree-view-container">
+      <mep-tree-view-folders
+        [filesOrFolders]="filesOrFolders$ | async"
+      ></mep-tree-view-folders>
+    </div>
+    <div id="file-list-container" class="mep-grid mep-grid-list">
+      <mep-grid id="drawingCompareList" [gridOptions]="gridOptions"></mep-grid>
+    </div>
   </div>
 </div>
