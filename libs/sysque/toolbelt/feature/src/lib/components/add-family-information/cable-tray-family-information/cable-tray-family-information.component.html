@@ -1,0 +1,82 @@
+<div class="info-container">
+    <div class="info-sub-container">
+
+        <div class="info-sub-container2">
+            <div class="title-container">
+                <div class="title">Family Information</div>
+            </div>
+            <div class="content-container">
+                <div class="left-panel">
+                    <div class="panel-l1">
+                        <div class="panel-l2"></div>
+                        <div class="panel-l3"></div>
+                        <div class="panel-l4"></div>
+                    </div>
+                    <div class="left-container">
+                        <div class="label-item">A long component name</div>
+                        <div class="image-and-properties-container">
+                            <div class="image-container">
+                                <img src="" alt="item image" />
+                            </div>
+                            <sysque-properties-list class="properties-list-container"
+                                [propertiesListItems]="propertiesListItems">
+                            </sysque-properties-list>
+                        </div>
+                        <div class="service-type-container">
+                            <sysque-dropdown-service-type 
+                                [data]="serviceTypeData"
+                                [serviceTypeName]="serviceTypeName">
+                            </sysque-dropdown-service-type>
+                        </div>
+                        <div class="conectors-container">
+                            <!--connectors shared component-->
+                        </div>
+                        <div class="instance-description-container">
+                            <sysque-text-area-description 
+                                [label]="instanceDescriptionLabel" 
+                                [description]="instanceDescription">
+                            </sysque-text-area-description>
+                        </div>
+                        <div class="type-description-container">
+                            <sysque-text-area-description 
+                            [label]="typeDescriptionLabel" 
+                            [description]="typeDescription">
+                        </sysque-text-area-description>
+                        </div>
+                        <div class="project-data-container">
+                            <sysque-switch-button 
+                                [buttonInfo]="projectDataButtonInfo">
+                            </sysque-switch-button>
+                        </div>
+                        <div class="wall-type-container">
+                            <sysque-switch-button 
+                                [buttonInfo]="wallTypeButtonInfo">
+                            </sysque-switch-button>
+                        </div>
+                    </div>
+                </div>
+                <div class="right-panel">
+                    <div class="panel-l1">
+                        <div class="panel-l2"></div>
+                        <div class="panel-l3"></div>
+                        <div class="panel-l4"></div>
+                    </div>
+                    <!-- content right- mock -->
+                    <div style="height:644px ; width: 506px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sysque-alert">
+        <sysque-alert [showAlertName]="true" [alertType]="alertType" [message]="warningMessage" [isDissmisible]="true"
+            *ngIf="warningMessage"></sysque-alert>
+    </div>
+    <div class="action-container">
+        <dx-button id="discard-button" class="discard" text="Discard">
+        </dx-button>
+
+        <dx-button id="apply-button" class="apply" text="Apply">
+        </dx-button>
+    </div>
+</div>

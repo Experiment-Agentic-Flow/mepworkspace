@@ -70,3 +70,12 @@ Scenario: Graphical Takeoff a favorite Trimble assembly
 Examples:
   | regionIndustry |
   | USElec         |
+
+Scenario: Graphical Takeoff a Trimble Recommended list
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a Trimble Recommended list in Graphical Takeoff
+  Then the Audit Trail is displayed with the Trimble Recommended list item
+
+Examples:
+  | regionIndustry |
+  | USElec         |

@@ -15,6 +15,7 @@ import {
   DxRadioGroupModule,
   DxCheckBoxModule,
   DxTextBoxModule,
+  DxTextAreaModule,
 } from 'devextreme-angular';
 
 import { SysQuePopupComponent } from './components/sysque-popup/sysque-popup.component';
@@ -33,6 +34,10 @@ import { SysqueRadioButtonOptionsLineComponent } from './components/sysque-radio
 import { SysqueLocationOptionsLineComponent } from './components/sysque-location-options-line/sysque-location-options-line.component';
 import { SysqueCheckboxOptionsLineComponent } from './components/sysque-check-box-options-line/sysque-check-box-options-line.component';
 import { SysqueNumberBoxOptionsLineComponent } from './components/sysque-number-box-options-line/sysque-number-box-options-line.component';
+import { SysquePropertiesListComponent } from './components/sysque-properties-list/sysque-properties-list.component';
+import { SysqueDropdownServiceTypeComponent } from './components/sysque-dropdown-service-type/sysque-dropdown-service-type.component';
+import { SysqueTextBoxDescriptionComponent } from './components/sysque-text-area-description/sysque-text-area-description.component';
+import { SysqueToggleButtonComponent } from './components/sysque-switch-button/sysque-switch-button.component';
 
 @NgModule({
   imports: [
@@ -50,7 +55,8 @@ import { SysqueNumberBoxOptionsLineComponent } from './components/sysque-number-
     DxNumberBoxModule,
     DxRadioGroupModule,
     DxCheckBoxModule,
-    DxTextBoxModule
+    DxTextBoxModule,
+    DxTextAreaModule,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
@@ -70,7 +76,11 @@ import { SysqueNumberBoxOptionsLineComponent } from './components/sysque-number-
     SysqueNumberBoxOptionsLineComponent,
     SysqueRadioButtonOptionsLineComponent,
     SysqueCheckboxOptionsLineComponent,
-    SysqueLocationOptionsLineComponent
+    SysqueLocationOptionsLineComponent,
+    SysquePropertiesListComponent,
+    SysqueDropdownServiceTypeComponent,
+    SysqueTextBoxDescriptionComponent,
+    SysqueToggleButtonComponent,
   ],
   exports: [
     SysQuePopupComponent,
@@ -91,7 +101,11 @@ import { SysqueNumberBoxOptionsLineComponent } from './components/sysque-number-
     SysqueNumberBoxOptionsLineComponent,
     SysqueRadioButtonOptionsLineComponent,
     SysqueCheckboxOptionsLineComponent,
-    SysqueLocationOptionsLineComponent
+    SysqueLocationOptionsLineComponent,
+    SysquePropertiesListComponent,
+    SysqueDropdownServiceTypeComponent,
+    SysqueTextBoxDescriptionComponent,
+    SysqueToggleButtonComponent
   ],
 })
 export class SysQueSharedUiModule {}

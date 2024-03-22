@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 export abstract class StateService {
   abstract isUkLicense$: Observable<boolean>;
   abstract featureMCAALabor$: Observable<boolean>;
-  abstract featureNECALabor$: Observable<boolean>;  
+  abstract featureNECALabor$: Observable<boolean>;
   abstract isEUContent$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract region$: Observable<Region>;
@@ -26,6 +26,6 @@ export abstract class StateService {
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract userId$: Observable<string>;
   abstract trimbleConnectLicenseId$: Observable<string>;
-  abstract setProjectId(projectId: string);
+  abstract setProjectId(projectId: string); 
   abstract loadCustomerProjects();
 }
