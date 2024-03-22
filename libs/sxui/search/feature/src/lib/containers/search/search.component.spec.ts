@@ -363,14 +363,14 @@ describe('SearchComponent', () => {
   });
 
   describe('isAddNewBomLinesSuccess$ subscription', () => {
-    it('should show success toaster', fakeAsync(() => {
+    it('should show success toaster and close add items to bom modal', fakeAsync(() => {
       let isAddNewBomLinesSuccess$ = new Subject<any>();
       const stateService: StateService = TestBed.inject(StateService);
 
       stateService.isAddNewBomLinesSuccess$ = isAddNewBomLinesSuccess$.asObservable();
       const toastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
-      const closeAddNewBomSpy = spyOn(component, 'closeAddBomPopup')
+      component.isAddBomLinesPopupVisible = true
       const closeAddItemsBomSpy = spyOn(component, 'closeAddItemsPopup')
       component.ngOnInit();
 
@@ -379,9 +379,26 @@ describe('SearchComponent', () => {
 
       tick()
       expect(toastServiceStub.success).toHaveBeenCalledWith(`${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
+      expect(closeAddItemsBomSpy).toHaveBeenCalled();
+    }));
 
-      expect(closeAddItemsBomSpy).toHaveBeenCalledOnceWith();
-      expect(closeAddNewBomSpy).toHaveBeenCalledOnceWith();
+    it('should show success toaster and close add new bom modal', fakeAsync(() => {
+      let isAddNewBomLinesSuccess$ = new Subject<any>();
+      const stateService: StateService = TestBed.inject(StateService);
+
+      stateService.isAddNewBomLinesSuccess$ = isAddNewBomLinesSuccess$.asObservable();
+      const toastService = TestBed.inject(MepToastService);
+      toastService.success = jasmine.createSpy('success');
+      component.isAddBomPopupVisible = true
+      const closeAddBomSpy = spyOn(component, 'closeAddBomPopup')
+      component.ngOnInit();
+
+      component.addNewBomLines('1', []);
+      isAddNewBomLinesSuccess$.next({});
+
+      tick()
+      expect(toastServiceStub.success).toHaveBeenCalledWith(`${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
+      expect(closeAddBomSpy).toHaveBeenCalled();
     }));
   });
 
