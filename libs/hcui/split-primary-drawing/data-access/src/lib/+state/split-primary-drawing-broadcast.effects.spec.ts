@@ -247,18 +247,4 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       );
     });
   });
-  
-  describe('broadcastRefreshAuditTrailGrid$', () => {
-    it('should publish broadcastRefreshAuditTrailGrid action when cloneAndUnlinkAnnotationsSuccess action has been dispatched', () => {
-      const action = AnnotationActions.cloneAndUnlinkAnnotationsSuccess();
-      actions$ = hot('-a', { a: action });
-
-      effects.broadcastRefreshAuditTrailGrid$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastRefreshAuditTrailGrid()
-      );
-    });
-  });
 });

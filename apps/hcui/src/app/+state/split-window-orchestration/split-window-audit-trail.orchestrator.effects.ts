@@ -1,18 +1,22 @@
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { map } from 'rxjs/operators';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 
 @Injectable()
 export class SplitWindowAuditTrailOrchestratorEffects {
   constructor(
     private actions$: Actions,
+    private broadcastService: BroadcastService,
   ) {}
 
-  refreshAuditTrailGrid$ = createEffect(() =>
+  broadcastCloneAndUnlinkAnnotationSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastRefreshAuditTrailGrid),
-      map(() => EstimateTakeoffActions.refreshAuditTrailGrid()))
-    );
+      ofType(AnnotationActions.cloneAndUnlinkAnnotationsSuccess),
+      map(() => this.broadcastService.publish(AnnotationActions.broadcastCloneAndUnlinkAnnotationSuccess())
+      )
+    ),
+    { dispatch: false }
+  );
 }

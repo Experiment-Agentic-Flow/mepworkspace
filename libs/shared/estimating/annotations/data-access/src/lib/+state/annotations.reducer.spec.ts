@@ -2364,6 +2364,13 @@ describe('Annotations Reducer', () => {
       expect(result.isCloneAndUnlinkAnnotationsError).toBe(false);
     });
 
+    it('broadcastCloneAndUnlinkAnnotationSuccess should set isCloneAndUnlinkAnnotationsComplete to true', () => {
+      const action = annotationsBroadcastActions.broadcastCloneAndUnlinkAnnotationSuccess();
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.isCloneAndUnlinkAnnotationsComplete).toBe(true);
+      expect(result.isCloneAndUnlinkAnnotationsError).toBe(false);
+    });
+
     it('cloneAndUnlinkAnnotationsSuccess should set isCloneAndUnlinkAnnotationsComplete to true', () => {
       const action = annotationsActions.cloneAndUnlinkAnnotationsSuccess();
       const result: AnnotationsState = annotationsReducer(initialState, action);

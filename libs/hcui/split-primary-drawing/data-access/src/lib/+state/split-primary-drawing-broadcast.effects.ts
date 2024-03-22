@@ -172,17 +172,4 @@ export class SplitPrimaryDrawingBroadcastEffects {
       ),
     { dispatch: false }
   );
-
-  broadcastRefreshAuditTrailGrid$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AnnotationActions.cloneAndUnlinkAnnotationsSuccess),
-        map(() =>
-          this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastRefreshAuditTrailGrid()
-          )
-        )
-      ),
-    { dispatch: false }
-  );
 }
