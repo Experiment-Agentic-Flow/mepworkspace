@@ -3,7 +3,6 @@ using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
-using MEP.automation.project.Pages;
 using OpenQA.Selenium;
 using System;
 using System.Collections;
@@ -24,15 +23,16 @@ namespace hcui_e2e.Hooks
     private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
     private static WebDriverManager _webDriverManager;
+
     public RegionHooks(FeatureContext featureContext, ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, ITestOutputHelper outputHelper, WebDriverManager webDriverManager)
     {
-        _featureContext = featureContext;
-        _outputHelper = outputHelper;
-        _scenarioContext = scenarioContext;
-        _specFlowOutputHelper = specFlowOutputHelper;
-        _webDriverManager = webDriverManager;
-      
+      _featureContext = featureContext;
+      _outputHelper = outputHelper;
+      _scenarioContext = scenarioContext;
+      _specFlowOutputHelper = specFlowOutputHelper;
+      _webDriverManager = webDriverManager;
     }
+
     public enum RegionIndustry
     {
       CAElec,
@@ -50,11 +50,10 @@ namespace hcui_e2e.Hooks
       ITestOutputHelper outputHelper)
     {
       var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      
 
       if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
       {
-        throw new Exception($"The specified regionIndustry is invalid: { scenarioRegionIndustry }");
+        throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
       }
       else
       {
@@ -108,8 +107,14 @@ namespace hcui_e2e.Hooks
       }
     }
 
-    [AfterTestRun]
-    public static void AfterTestRun(WebDriverManager webDriverManager)
+    //[AfterTestRun]
+    //public static void AfterTestRun(WebDriverManager webDriverManager)
+    //{
+    //  webDriverManager.ReleaseWebDrivers();
+    //}
+
+    [AfterFeature]
+    public static void AfterFeatureRun(WebDriverManager webDriverManager)
     {
       webDriverManager.ReleaseWebDrivers();
     }

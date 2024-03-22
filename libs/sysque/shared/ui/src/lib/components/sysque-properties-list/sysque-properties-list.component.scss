@@ -1,0 +1,29 @@
+.properties-list-container {
+     padding-bottom: 8px;
+     padding-top: 8px;
+     gap: 12px;
+     width: -webkit-fill-available;
+
+    .dx-field {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        min-height: 20px;
+        height: 28px;
+        .dx-field-label {
+            width: 150px;
+        }
+
+        .dx-field-value {
+            min-width: 95px;
+            width: 100%;
+
+            .dx-widget {
+                height: 30px;
+                .dx-texteditor-input {
+                    height: 30px;
+                }
+            }
+        }
+    }
+}

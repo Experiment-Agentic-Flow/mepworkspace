@@ -28,12 +28,12 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
-    private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
-    private EstimateLineItemData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
-    private EstimateLineItemData _lengthBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
+    private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[4];
+    private EstimateLineItemData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[8];
+    private EstimateLineItemData _lengthBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[7];
     private int lineItemRowindex = 0;
-    private ToastMessage greenToastMessage_linkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[0];
-    private ToastMessage greenToastMessage_unlinkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[1];
+    private ToastMessage greenToastMessage_linkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData\ToastMessage.json"))[0];
+    private ToastMessage greenToastMessage_unlinkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData\ToastMessage.json"))[1];
 
     public LinkAndUnlinkAnnotationSteps(
       AuditTrailPage auditTrailPage,
@@ -107,6 +107,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       int[] xyCoords = { 500, 373, 600, 250 };
 
       _auditTrailPage.ClickOnLineItem(0);
+
+      _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
 
       _linkAndUnlinkAnnotationPage.IsLinkItemFromAnnotationIconEnabled();
 

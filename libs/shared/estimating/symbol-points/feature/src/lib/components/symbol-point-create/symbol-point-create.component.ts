@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, effect } from '@angular/core';
+import { Component, effect } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
@@ -10,7 +10,6 @@ import { ImageService, ImageToSvgConverter } from '@hcworkspace/shared/utilities
   styleUrls: ['./symbol-point-create.component.scss'],
 })
 export class SymbolPointCreateComponent {
-  @ViewChild('createSymbolGraphicalElement') createSymbolGraphicalElement: ElementRef<HTMLElement>;
   svgSymbolContent: string;
   SymbolPointContextType = SymbolPointContextType;
   symbolPointContext = this.symbolPointsFacade.activeContext;
@@ -24,7 +23,11 @@ export class SymbolPointCreateComponent {
     private imageToSvgConverter: ImageToSvgConverter,
     private symbolPointsFacade: SymbolPointsFacade
   ) {
-    effect(() => {
+    effect(async () => {
+      this.svgSymbolContent = undefined;
+      this.submitted = false;
+      this.symbolPointCreateForm.reset();
+
       const context = this.symbolPointContext();
       if (context.type === SymbolPointContextType.defining) {
         const areaForCropping = {
@@ -34,12 +37,9 @@ export class SymbolPointCreateComponent {
           y: context.area.patternY,
         };
 
-        this.imageService.getCroppedImageData(areaForCropping, context.sourcePngUrl, 0, 0).then((imageData) => {
-          this.imageToSvgConverter.imageDataToSvg(imageData).then((svgImage) => {
-            this.svgSymbolContent = svgImage;
-            this.createSymbolGraphicalElement.nativeElement.innerHTML = svgImage;
-          });
-        });
+        const imageData = await this.imageService.getCroppedImageData(areaForCropping, context.sourcePngUrl, 0, 0);
+        const svgImage = await this.imageToSvgConverter.imageDataToSvg(imageData);
+        this.svgSymbolContent = svgImage;
       }
     });
 
@@ -64,13 +64,14 @@ export class SymbolPointCreateComponent {
       this.svgSymbolContent
     );
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
-    this.symbolPointCreateForm.reset();
   }
 
   cancel() {
-    this.submitted = false;
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
-    this.symbolPointCreateForm.reset();
+  }
+
+  editSelection() {
+    this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
   }
 
   get formControls(): { [key: string]: AbstractControl } {

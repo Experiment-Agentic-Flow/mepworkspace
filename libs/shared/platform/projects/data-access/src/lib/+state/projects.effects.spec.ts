@@ -686,14 +686,31 @@ describe('ProjectsEffects', () => {
     it('should dispatch loadProjectsError action when error is thrown', () => {
       effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
-      service.getProject = jasmine.createSpy('getProject').and.returnValue(throwError('error'));
+      const error = {error: {errorcode: ''}};
+
+      service.getProject = jasmine.createSpy('getProject').and.returnValue(throwError(error));
 
       let result;
       effects.getProject$.subscribe((action) => (result = action));
       actions$.next(ProjectsActions.getProject('proj1'));
 
       expect(service.getProject).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.getProjectFailure({ errorMessage: 'error' }));
+      expect(result).toEqual(ProjectsActions.getProjectFailure({ errorMessage: error }));
+    });
+
+    it('should dispatch setProjectWithoutAccess action when the error indicates that the user is not in project', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const service = TestBed.inject(ProjectsService);
+      const error = {error: {errorcode: 'USER_NOT_IN_PROJECT'}};
+
+      service.getProject = jasmine.createSpy('getProject').and.returnValue(throwError(error));
+
+      let result;
+      effects.getProject$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.getProject('proj1'));
+
+      expect(service.getProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.setProjectWithoutAccess('proj1'));
     });
   });
 

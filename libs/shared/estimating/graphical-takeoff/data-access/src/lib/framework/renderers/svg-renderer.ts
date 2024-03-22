@@ -10,7 +10,7 @@ export class SvgRenderer {
 
   constructor(private requestUtilService: RequestUtils) {}
 
-  setCanvasContext(canvasContext) {
+  setCanvasContext(canvasContext: CanvasRenderingContext2D) {
     this.ctx = canvasContext;
   }
 
@@ -18,10 +18,10 @@ export class SvgRenderer {
    * @param cacheMissCallback if failing to render because cache is missing, this function is ran after cache is updated
    */
   renderFromCacheByUrl(
-    svgUrl,
+    svgUrl: string,
     size: number = null,
-    fill = null,
-    strokeColor = null,
+    fill: string = null,
+    strokeColor: string = null,
     cacheMissCallback: () => void = null,
     left = 0,
     top = 0
@@ -32,10 +32,16 @@ export class SvgRenderer {
       throw `SVG render of "${svgUrl}" is not cached.`;
     }
 
-    return this.renderSvgGroup(svgGroup, { size, fill, strokeColor, left, top });
+    this.renderSvgGroup(svgGroup, { size, fill, strokeColor, left, top });
+    return svgGroup;
   }
 
-  cacheByUrl(svgUrl, callback = null): Promise<void> {
+  async renderFromString(svgString: string, size: number, fill: string, strokeColor: string) {
+    const svgGroup = await this.loadSvgFromString(svgString);
+    this.renderSvgGroup(svgGroup, { size, fill, strokeColor, left: 0, top: 0 });
+  }
+
+  cacheByUrl(svgUrl: string, callback = null): Promise<void> {
     return this.requestUtilService
       .honorInProgress(`svgRenderer.cacheByUrl(${svgUrl})`, () => {
         return this._cacheByUrl(svgUrl);
@@ -45,7 +51,7 @@ export class SvgRenderer {
       });
   }
 
-  private _cacheByUrl(svgUrl): Promise<void> {
+  private _cacheByUrl(svgUrl: string): Promise<void> {
     if (!svgUrl) {
       return Promise.reject('Invalid url.');
     }
@@ -59,25 +65,34 @@ export class SvgRenderer {
       fabric.util.request(svgUrl, {
         method: 'get',
         onComplete: (response) => {
-          try {
-            fabric.loadSVGFromString(response.response, function (svgObjects) {
-              svgObjects.forEach((x) => x.set({ objectCaching: false }));
-              const svgGroup = new fabric.Group(svgObjects);
-              svgGroup.set({
-                objectCaching: false,
-                left: 0,
-                top: 0,
-              });
-
+          this.loadSvgFromString(response.response)
+            .then((svgGroup) => {
               cache.set(svgUrl, svgGroup);
-
               resolve();
-            });
-          } catch (e) {
-            reject(e);
-          }
+            })
+            .catch(reject);
         },
       });
+    });
+  }
+
+  private loadSvgFromString(svgString: string): Promise<fabric.Group> {
+    return new Promise((resolve, reject) => {
+      try {
+        fabric.loadSVGFromString(svgString, (svgObjects) => {
+            svgObjects.forEach((x) => x.set({ objectCaching: false }));
+            const svgGroup = new fabric.Group(svgObjects);
+            svgGroup.set({
+              objectCaching: false,
+              left: 0,
+              top: 0,
+            });
+
+            resolve(svgGroup);
+          });
+      } catch (e) {
+        reject(e);
+      }
     });
   }
 
@@ -104,29 +119,16 @@ export class SvgRenderer {
 
     svgGroup.left = left;
     svgGroup.top = top;
-
-    return svgGroup;
   }
 
-  renderSvgGroup(
+  private renderSvgGroup(
     svgGroup: fabric.Group,
     options: { size: number; fill: string; strokeColor: string; left: number; top: number }
   ) {
-    const _svgGroup = this.prepareSvgGroup(svgGroup, options);
+    this.prepareSvgGroup(svgGroup, options);
 
     if (this.ctx) {
-      _svgGroup.render(this.ctx);
+      svgGroup.render(this.ctx);
     }
-
-    return _svgGroup;
-  }
-
-  outputSVGGroup(
-    svgUrl: string,
-    options: { size: number; fill: string; strokeColor: string; left: number; top: number }
-  ): string {
-    const svgGroup = this.cachedSVGsByUrl.get(svgUrl);
-    const _svgGroup = this.prepareSvgGroup(svgGroup, options);
-    return _svgGroup.toSVG();
   }
 }

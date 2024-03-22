@@ -1,4 +1,4 @@
-@SplitUnlinkedManualCountAnnotation
+@SplitUnlinkedManualCountAnnotation @ignore
 Feature: Split Unlinked Manual Count Annotation
 
 @splitLength

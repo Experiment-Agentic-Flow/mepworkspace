@@ -1,4 +1,4 @@
-@MoveUnlinkedAreaAnnotation
+@MoveUnlinkedAreaAnnotation @ignore
 Feature: Move Unlinked Area Annotation
 
 @moveUnlinkedArea

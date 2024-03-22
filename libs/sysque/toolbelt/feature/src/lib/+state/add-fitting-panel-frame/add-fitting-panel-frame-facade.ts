@@ -92,7 +92,7 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
         return of(state.systemList)
     }
 
-    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
-        return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
+    getTooltipItemInfo(item: Item, category: string): TooltipItem[]{
+        return new TooltipItemInfo().getTooltipItemInfo(item, category);
     }
 }

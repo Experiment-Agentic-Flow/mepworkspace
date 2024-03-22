@@ -17,6 +17,7 @@ namespace sxui_e2e.Pages
     private By _byGridBomName = By.CssSelector("[data-test-field='bomName']");
     private By _byGridName = By.CssSelector("[data-test-field='name']");
     private By _byLastModified = By.CssSelector("[data-test-field='lastModifiedDate']");
+    private By _byOrderGridNoDataElement = By.CssSelector("#orderGrid div.dx-empty > span");
     private By _byProjectDetailsPanel = By.Id("projectDetailsPanel");
     private By _byQuoteNumber = By.CssSelector("[data-test-field='number']");
     private By _byRequiredByDate = By.CssSelector("[data-test-field='requiredByDate']");
@@ -24,6 +25,7 @@ namespace sxui_e2e.Pages
     private By _byShowAllQuotesAndOrders = By.Id("showAllQuotesAndOrders");
     private By _bySupplier = By.CssSelector("[data-test-field='supplier']");
     private By _byTotalBomsCount = By.Id("totalBoms");
+    private By _byTotalOrdersCount = By.Id("totalOrders");
     private By _byTotalCost = By.CssSelector("[data-test-field='totalCost']");
     private By _byType = By.CssSelector("[data-test-field='phaseType']");
 
@@ -54,11 +56,11 @@ namespace sxui_e2e.Pages
     public string ReturnSupplier() => ActionsHelper.ReturnText(_bySupplier);
 
     public string ReturnTextBomGridContainerNoData() => ActionsHelper.ReturnText(_byBomGridContainerNoData);
-
+    public string ReturnTextOrderGridNoData() => ActionsHelper.ReturnText(_byOrderGridNoDataElement);
     public string ReturnTotalBomsCount() => ActionsHelper.ReturnText(_byTotalBomsCount);
 
     public string ReturnTotalCost() => ActionsHelper.ReturnText(_byTotalCost);
-
+    public string ReturnTotalOrders() => ActionsHelper.ReturnText(_byTotalOrdersCount);
     public string ReturnType() => ActionsHelper.ReturnText(_byType);
 
     public void WaitUntilCreateNewBomButtonIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonCreateNewBOM);

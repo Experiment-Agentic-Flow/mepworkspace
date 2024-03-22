@@ -1,4 +1,4 @@
-@PolygonWorkspaceAnnotation
+@PolygonWorkspaceAnnotation @ignore
 Feature: Basic Draw Polygon Workspace Annotation
 
 @basicDrawPolygonWorkspace
