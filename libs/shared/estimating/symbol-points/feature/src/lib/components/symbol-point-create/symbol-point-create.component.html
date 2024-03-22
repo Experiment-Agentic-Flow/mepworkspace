@@ -48,13 +48,18 @@
       ></mep-point-style-viewer>
     </div>
 
-    <div class="dialog-buttons">
-      <button id="createSymbolCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
-        {{ t('cancelButton') }}
-      </button>
-      <button id="createSymbolButton" type="submit" class="theme-button-primary" (click)="onCreateSymbolPoint()">
-        {{ t('createSymbolButton') }}
-      </button>
+    <div class="dialog-buttons-container">
+      <div class="buttons-footer-left-side">
+        <button id="editSelectionBtn" class="theme-button" (click)="editSelection()">{{t('editSelectionButton')}}</button>
+      </div>
+      <div class="buttons-footer-right-side">
+        <button id="createSymbolCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
+          {{ t('cancelButton') }}
+        </button>
+        <button id="createSymbolButton" type="submit" class="theme-button-primary" (click)="onCreateSymbolPoint()">
+          {{ t('createSymbolButton') }}
+        </button>
+      </div>
     </div>
   </form>
 </dx-popup>

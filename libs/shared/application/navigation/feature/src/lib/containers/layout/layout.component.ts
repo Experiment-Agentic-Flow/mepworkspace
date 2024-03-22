@@ -26,6 +26,7 @@ import { LocalizationFnsType } from '@hcworkspace/shared/legacy/util';
 })
 export class LayoutComponent implements OnInit, OnDestroy {
   @Input() isActiveDevBreadcrumbs = false;
+  @Input() isSideBarUpWards = false;
   private readonly unsubscribe$ = new Subject<void>();
 
   showBusy$: Observable<boolean>;

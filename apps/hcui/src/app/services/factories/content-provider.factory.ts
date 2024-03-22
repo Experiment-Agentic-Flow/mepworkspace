@@ -135,15 +135,13 @@ export class ContentProviderFactory {
     this.favoriteItemsContentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
-      this.licenseFacade.featureItemLibraryNew$,
       this.itemManagerFacade.selectedFavorite$.pipe(filter((selectedFavourite) => !!selectedFavourite)),
       this.licenseFacade.featureImproveFavorites$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
       //anything over 6 observables in a combine latest needs to be typed
       map(
-        ([isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedFavorite, isImproveFavoritesEnabled]: [
-          boolean,
+        ([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedFavorite, isImproveFavoritesEnabled]: [
           boolean,
           boolean,
           FavoriteViewModel,
@@ -152,7 +150,7 @@ export class ContentProviderFactory {
           return this.getContentProviders(
             isUKLicense,
             isTopazDiscoveryNAMechEnabled,
-            isItemLibraryNew,
+            false,
             selectedFavorite.industry,
             !isImproveFavoritesEnabled
           );
@@ -175,12 +173,11 @@ export class ContentProviderFactory {
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
-      this.licenseFacade.featureItemLibraryNew$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate]: [boolean, boolean, boolean, Estimate]) => {
-        return this.getContentProviders(isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate.industry);
+      map(([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate]: [boolean, boolean, Estimate]) => {
+        return this.getContentProviders(isUKLicense, isTopazDiscoveryNAMechEnabled, false, selectedEstimate.industry);
       })
     );
   }
