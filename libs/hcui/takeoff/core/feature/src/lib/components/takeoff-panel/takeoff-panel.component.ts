@@ -8,10 +8,11 @@ import {
   Output,
   QueryList,
   ViewChild,
+  signal
 } from '@angular/core';
-import { FormBuilder, FormControlStatus, FormGroup, FormGroupDirective } from '@angular/forms';
+import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, startWith, takeUntil, tap } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
@@ -40,7 +41,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   isPanelBusy$: Observable<boolean>;
   isOpen = false;
   takeoffPanelForm: FormGroup;
-  isAnyFormControlInvalid$: Observable<boolean>;
+  isFormInvalid = signal(false);
 
   constructor(
     private formBuilder: FormBuilder,
@@ -50,13 +51,16 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.isPanelBusy$ = this.takeoffPanelFacade.isTakeoffPanelBusy$;
     this.setupTakeoffForm();
   }
-
+  
   ngOnInit(): void {
-    this.isAnyFormControlInvalid$ = this.takeoffPanelForm.statusChanges.pipe(
-      startWith('INVALID' as FormControlStatus),
+    // Purposely subscribing to status updates immediately instead of a binding within the template.
+    // When we subscribe from within the template we become a late subscriber and miss status changes from projected content.
+    this.takeoffPanelForm.statusChanges.pipe(
       filter((status) => status !== 'PENDING'),
-      map((status) => status === 'INVALID')
-    );
+      map((status) => status === 'INVALID'),
+    ).subscribe((isFormInvalid) => {
+      this.isFormInvalid.set(isFormInvalid);
+    });
 
     this.toggleVisibilityOnOpenChange();
 

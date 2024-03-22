@@ -30,7 +30,7 @@ export class EstimateAssembliesTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateAssembliesTakeoffActions.recommendedContentSelected),
       map((content) => {
-        return CoreTakeoffAction.contentLoadingForLinking({ catalog: content.content.catalog, itemId: content.content.id });
+        return CoreTakeoffAction.contentLoading({ catalog: content.content.catalog, itemId: content.content.id });
       })
     )
   );

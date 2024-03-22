@@ -17,7 +17,7 @@ export class TakeoffAutoFittingsToggleComponent implements OnInit {
   ngOnInit(): void {
     this.autoFittingsToggleFacade.generateFittingsToggleInit();
     this.isFittingGenerationEnabled$ = this.autoFittingsToggleFacade.isFittingGenerationEnabled$;
-    this.isToggleDisabled$ = this.coreTakeoffFacade.measureReadOnly$;
+    this.isToggleDisabled$ = this.coreTakeoffFacade.isMeasureLinked$;
   }
 
   onGeAutoFittingsToggleChanged() {

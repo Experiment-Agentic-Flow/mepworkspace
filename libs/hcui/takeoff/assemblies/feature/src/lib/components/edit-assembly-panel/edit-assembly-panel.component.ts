@@ -1,10 +1,10 @@
-import { Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
-import { Observable, Subject } from 'rxjs';
+import { Component, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { takeUntil } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Observable, Subject } from 'rxjs';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 
 @Component({
   selector: 'mep-edit-assembly-panel',
@@ -19,7 +19,8 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
 
   @Input() title: string;
   @Input() editItem: EstimateLineItem;
-
+  @ViewChild(AssemblyTakeoffDetailComponent) detailComponent: AssemblyTakeoffDetailComponent;
+  
   isAssemblyItemSearchVisible = false;
   editAssemblyPanelStorageKey = 'edit-assembly-panel';
   wbsNodes: WbsNode[];
@@ -60,5 +61,12 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy() {
     this.isDestroyed$.next();
+  }
+
+  ngAfterViewInit() {
+    // When an assembly is loaded for editing we want to force the user to
+    // Make a change before we allow saving. This is adding a temporary error
+    // on first load which gets cleared as soon as a value is changed.
+    this.detailComponent.takeoffForm.setErrors({ nochanges: true });
   }
 }

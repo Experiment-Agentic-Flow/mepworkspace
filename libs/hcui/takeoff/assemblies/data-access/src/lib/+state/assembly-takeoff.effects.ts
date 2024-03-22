@@ -36,7 +36,7 @@ export class AssemblyTakeoffEffects {
   recommendedAssemblyTakeoffLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly),
-      map((action) => CoreTakeoffAction.contentLoadingForLinking({ catalog: action.catalog, itemId: action.itemId }))
+      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
 
@@ -94,7 +94,6 @@ export class AssemblyTakeoffEffects {
               return AssemblyItemAction.assemblyItemDetailsLoaded(
                 { 
                   item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent), 
-                  inEditOrLinkingMode: action.inEditOrLinkingMode 
                 });
             }),
             catchError((error) => {

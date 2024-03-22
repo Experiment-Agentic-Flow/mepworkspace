@@ -3,7 +3,7 @@
   data-test="assemblyTakeoffPanel"
   [title]="'assembliesTakeoffFeature.takeoffPanel.takeoffAssembly' | transloco"
   (committed)="onTakeoffCommitted()"
-  [panelWidth]="574"
+  [panelWidth]="'574'"
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-assembly-takeoff-detail [takeoffForm]="form"></mep-assembly-takeoff-detail>
@@ -25,7 +25,6 @@
     <div class="panel-bottom-spacing"></div>
     <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
     
-    
     <div class="panel-bottom-spacing"></div>
     <mep-takeoff-pricing-and-labor
       [currency]="currency$ | async"
@@ -41,5 +40,4 @@
 <mep-assembly-item-search
   *ngIf="isAssemblyItemSearchVisible"
   (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
-  [inEditOrLinkingMode]="inLinkingMode"
 ></mep-assembly-item-search>
