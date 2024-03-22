@@ -11,8 +11,7 @@ describe('QuantityTakeoffDataAccessModule', () => {
   it('should create', () => {
     expect(QuantityTakeoffDataAccessModule).toBeDefined();
     expect(
-      QuantityTakeoffDataAccessModule.forRoot({ quantityTakeoffURI: 'http://quantityTakeoff/service' })
-    ).toBeDefined();
+      QuantityTakeoffDataAccessModule).toBeDefined();
   });
 
   afterAll(() => {

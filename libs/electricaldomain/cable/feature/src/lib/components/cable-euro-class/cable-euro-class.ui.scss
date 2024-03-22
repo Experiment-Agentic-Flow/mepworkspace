@@ -30,7 +30,7 @@
 
 .euro-class-header-label-text {
     color: var(--primary-palette-trimble-gray, #252A2E);
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -90,7 +90,7 @@
 
 .euro-class-dropdown-header-label-text {
     color: var(--neutral-gray-8, #464B52);
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -131,7 +131,7 @@
 
 
     /* Standard/Small Body */
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -144,4 +144,3 @@
 .fit-content.mat-mdc-select-panel {
     min-width: fit-content;
 }
-

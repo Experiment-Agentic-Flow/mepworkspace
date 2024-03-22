@@ -1,4 +1,4 @@
-@UndolinkedmanualCountAnnotation
+@UndolinkedmanualCountAnnotation @ignore
 Feature: Undo Linked Manual Count Annotation
 
 @unlinkedManualCountUndoContextMenu

@@ -32,7 +32,7 @@ describe('CompanyWbsBreadcrumbResolver', () => {
 
   it('should return the breadcrumbs', () => {
     const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.selectedCategory$ = of({ id: '1', name: 'Area', treeName: 'wbs3' });
+    wbsFacade.selectedCategory$ = of({ id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1' });
 
     const transloco = TestBed.inject(TranslocoService);
     spyOn(transloco, 'translate').and.returnValues('Company Breadcrumb', 'Area');

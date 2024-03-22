@@ -60,6 +60,8 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
+    this.addFittingState = this.facade.getAddFittingState();
+
     this.systemInfo$ = undefined;
     this.fittingsList$ = undefined;
     this.categoryList$ = undefined;
@@ -122,7 +124,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.addFittingState.fittingList = [];
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item);
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
         this.addFittingState.fittingList.push(item);
       });
       this.fittingsList = this.addFittingState.fittingList;

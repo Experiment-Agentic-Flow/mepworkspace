@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import {
   Assembly,
-  AssemblyItem,
+  AssemblyItemUi,
   ListCategories,
   MeasureType,
   SplitterConfig,
@@ -25,10 +25,10 @@ export class AssembliesFacade {
   selectedCategories$ = this.store.select(assembliesQuery.getSelectedCategories);
   selectedList$ = this.store.select(assembliesQuery.getSelectedList);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
+  trackingAssemblyItems$ = this.store.select(assembliesQuery.getTrackingAssemblyItems);
   selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);
   error$ = this.store.select(assembliesQuery.getError);
   saveListStatus$ = this.store.select(assembliesQuery.getSaveListStatus);
-  topazItems$ = this.store.select(assembliesQuery.getTopazItems);
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
   expandedListsKeys$ = this.store.select(assembliesQuery.getExpandedListsKeys);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
@@ -85,23 +85,23 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.createAssembly());
   }
 
-  saveAssembly(name: string) {
-    this.store.dispatch(AssembliesActions.saveAssembly({ name }));
+  saveAssembly(name: string, assemblyItems: AssemblyItemUi[]) {
+    this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems}));
   }
 
   selectAssembly(selectedAssembly: Assembly) {
     this.store.dispatch(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
   }
 
-  addTopazItem(topazItems: TopazItem[]) {
-    this.store.dispatch(AssembliesActions.addTopazItem({ topazItems }));
+  searchForItems(assemblyItems: AssemblyItemUi[]) {
+    this.store.dispatch(AssembliesActions.searchForItems({ assemblyItems }));
   }
 
-  addAssemblyItem(assemblyItem: AssemblyItem) {
+  addAssemblyItem(assemblyItem: AssemblyItemUi) {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem }));
   }
 
-  updateAssemblyItems(assemblyItems: AssemblyItem[]) {
+  updateAssemblyItems(assemblyItems: AssemblyItemUi[]) {
     this.store.dispatch(AssembliesActions.updateAssemblyItems({ assemblyItems }));
   }
 
@@ -111,10 +111,6 @@ export class AssembliesFacade {
 
   updateAssemblyItem(id: string, quantity: number) {
     this.store.dispatch(AssembliesActions.updateAssemblyItem({ id, quantity }));
-  }
-
-  searchForTopazItems(topazIds: string[]) {
-    this.store.dispatch(AssembliesActions.searchForTopazItems({ topazIds }));
   }
 
   moveAssembly(assemblyId: string, moveRequest: ReplaceAssemblyRequest) {
