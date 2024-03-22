@@ -33,7 +33,7 @@ export class AttachmentsComponent implements AfterViewInit, OnDestroy {
   constructor(
     private stateService: StateService,
     private estimatesFacade: EstimatesFacade,
-    @Inject(AttachmentsConfig) private attachmentsConfig: AttachmentsConfig
+    @Inject(AttachmentsConfig) private attachmentsConfig: AttachmentsConfig,
   ) {}
 
   ngAfterViewInit(): void {
@@ -89,6 +89,10 @@ export class AttachmentsComponent implements AfterViewInit, OnDestroy {
         this.retryRunner.reset();
       })
       .catch(() => {
+        if(connectProject.access === 'NO_ACCESS') {
+          this.retryRunner.reset();
+          return;
+        }
         this.retryRunner.retry(() => {
           this.initializeConnectIframe(connectEnvironment, token, connectProject);
         });
