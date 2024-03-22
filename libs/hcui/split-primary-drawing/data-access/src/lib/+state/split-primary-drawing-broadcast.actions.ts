@@ -117,3 +117,7 @@ export const broadcastTakeoffThroughSagaSuccess = createAction(
 );
 
 export const broadcastTakeoffFailure = createAction('[Split Primary Drawing Broadcast] Takeoff Commit Failure');
+
+export const broadcastSaveAnnotationGroupBySagaSuccess = createAction(
+  '[Split Primary Drawing Broadcast] Save Annotations Group By Saga Success'
+);

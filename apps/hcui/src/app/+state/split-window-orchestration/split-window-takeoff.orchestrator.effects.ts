@@ -4,9 +4,11 @@ import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawi
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as AnnotationAction from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -25,19 +27,19 @@ export class SplitWindowTakeOffOrchestratorEffects {
     this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup),
       map((action) => {
-        return AnnotationAction.setCurrentAnnotationGroup(action.payload.currentAnnotation);
+        return AnnotationsActions.setCurrentAnnotationGroup(action.payload.currentAnnotation);
       })
     )
   );
 
   broadcastCommitTakeoff$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(SplitPrimaryDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing),
-    map(() => {
-      return CoreTakeoffAction.commitTakeoff();
-    })
-  )
-);
+    this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing),
+      map(() => {
+        return CoreTakeoffAction.commitTakeoff();
+      })
+    )
+  );
 
   broadcastCancelTakeoff$ = createEffect(() =>
     this.actions$.pipe(
@@ -187,6 +189,21 @@ export class SplitWindowTakeOffOrchestratorEffects {
             SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({
               estimateLineItems: action.takeoffInformation.estimateLineItems,
             })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  saveAnnotationGroupBySagaSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.saveAnnotationGroupBySagaSuccess),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            AnnotationBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess(action.payload)
           );
         })
       ),
