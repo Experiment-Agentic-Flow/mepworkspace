@@ -413,8 +413,6 @@ describe('Utilities', () => {
 
     [
       AnnotationsConstants.GROUP_TYPE.connectedLine,
-      AnnotationsConstants.GROUP_TYPE.pointGroup,
-      AnnotationsConstants.GROUP_TYPE.searchResults,
       AnnotationsConstants.GROUP_TYPE.highlighterLine,
       AnnotationsConstants.GROUP_TYPE.arrow,
       MiscFabricGroupType.scaleCalibration,
@@ -441,10 +439,31 @@ describe('Utilities', () => {
       });
     });
 
+    [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults].forEach((groupType) => {
+      it(`should set behavior for unlocked circle from ${groupType}`, () => {
+        const object = {
+          type: 'circle',
+          groupType: groupType,
+          set: jasmine.createSpy('object.set'),
+          locked: false,
+        } as any;
+
+        utilities.setObjectSelectionBehavior(object);
+
+        expect(object.selectable).toBe(true);
+        expect(object.hasBorders).toBe(true);
+        expect(object.hasControls).toBe(true);
+        expect(object.hasRotatingPoint).toBe(true);
+        expect(object.lockMovementX).toBe(false);
+        expect(object.lockMovementX).toBe(false);
+        expect(object.lockRotation).toBe(false);
+        expect(object.lockScalingX).toBe(true);
+        expect(object.lockScalingY).toBe(true);
+      });
+    });
+
     [
       AnnotationsConstants.GROUP_TYPE.connectedLine,
-      AnnotationsConstants.GROUP_TYPE.pointGroup,
-      AnnotationsConstants.GROUP_TYPE.searchResults,
       AnnotationsConstants.GROUP_TYPE.highlighterLine,
       AnnotationsConstants.GROUP_TYPE.arrow,
     ].forEach((groupType) => {
@@ -470,9 +489,32 @@ describe('Utilities', () => {
       });
     });
 
+    [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults].forEach((groupType) => {
+      it(`should set behavior for locked circle from ${groupType}`, () => {
+        const object = {
+          type: 'circle',
+          groupType: groupType,
+          set: jasmine.createSpy('object.set'),
+          locked: true,
+        } as any;
+
+        utilities.setObjectSelectionBehavior(object);
+
+        expect(object.selectable).toBe(true);
+        expect(object.hasBorders).toBe(false);
+        expect(object.hasControls).toBe(false);
+        expect(object.hasRotatingPoint).toBe(false);
+        expect(object.lockMovementX).toBe(true);
+        expect(object.lockMovementX).toBe(true);
+        expect(object.lockRotation).toBe(true);
+        expect(object.lockScalingX).toBe(true);
+        expect(object.lockScalingY).toBe(true);
+      });
+    });
+
     it('should set behavior for unlocked linked view', () => {
       const object = {
-        type: '',
+        type: AnnotationType.linkedView,
         groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
         set: jasmine.createSpy('object.set'),
         locked: false,
@@ -493,7 +535,7 @@ describe('Utilities', () => {
 
     it('should set behavior for locked linked view', () => {
       const object = {
-        type: '',
+        type: AnnotationType.linkedView,
         groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
         set: jasmine.createSpy('object.set'),
         locked: true,
@@ -514,7 +556,7 @@ describe('Utilities', () => {
 
     it('should set behavior for locked linked view', () => {
       const object = {
-        type: '',
+        type: AnnotationType.linkedView,
         groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
         set: jasmine.createSpy('object.set'),
         locked: true,

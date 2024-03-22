@@ -86,7 +86,6 @@ export class SystemPanelFrameComponent implements OnInit {
   selectedItem: SelectedPanelDataItem;
   selectedCircuits: CircuitList[] = [];
  
-
   constructor(
     @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade,
     private zone: NgZone,
@@ -110,7 +109,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.fittingsList$ = this.facade.selectFitting();
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item);
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
         this.fittingsList.push(item);
         this.dockedState.fittingList.push(item);
       });
@@ -155,6 +154,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
     this.setDefaultCategoryAndFittingList();
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
   }
 
   onHangertValueChanged(event: any) {
@@ -324,7 +324,6 @@ export class SystemPanelFrameComponent implements OnInit {
       this.dockedState.isHangerNeeded = this.isHangerNeed;
       this.dockedState.isCableTrayClearanceNeeded = data[0];
 
-      this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
     });
     this.initializeSystemType(selectedSystem);
   }
@@ -478,10 +477,6 @@ export class SystemPanelFrameComponent implements OnInit {
     this.showAddFittingBtn = false;
   }
 
-  addFittingClickedNotification() {
-    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.dockedState);
-  }
-
   storageEventListener(event: StorageEvent) {
 
     this.fittingsList = this.facade.getFittings(this.dockedState.selectedSystem, this.dockedState.selectedCategory);
@@ -514,6 +509,8 @@ export class SystemPanelFrameComponent implements OnInit {
       case GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE:
         this.showAlertWindow(event);
         break;
+      case GlobalConstants.ADD_FITTING_MODE_CLICKED:
+        this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.dockedState); 
       default:
         console.log('Unhandled storage event key:', event.key);
     }

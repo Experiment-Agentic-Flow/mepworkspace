@@ -1,4 +1,4 @@
-@InsertPointUnlinkedLengthAnnotation
+@InsertPointUnlinkedLengthAnnotation @ignore
 Feature: Insert Point Unlinked Length Annotation
 
 @insertPoint

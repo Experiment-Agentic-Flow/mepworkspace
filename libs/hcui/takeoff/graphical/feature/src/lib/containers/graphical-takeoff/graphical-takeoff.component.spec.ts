@@ -55,6 +55,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -99,7 +100,7 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
       isInLinkingMode$: EMPTY,
     });
-
+        
     stateService = MockService(StateService, {
       selectedEstimate$: of(<any>{ industry: undefined }),
       currentAnnotation$: of(<any>{ id: '12345' }),
@@ -115,7 +116,6 @@ describe('GraphicalTakeoffComponent', () => {
       userName$: of('test user'),
       hvacIndustryEnabled$: of(false),
       linkSuccessResult$: of(),
-      isAutoRenameSnapshotPanelOpen$: EMPTY,
       selectedAnnotationGroup$: of(<any>{}),
       linkErrorInformation$: of(),
       startDeleteTakeoff: () => {},
@@ -225,6 +225,10 @@ describe('GraphicalTakeoffComponent', () => {
     takeoffAutomaticFittingService = MockService(TakeoffAutomaticFittingService);
     spyOnAllFunctions(takeoffAutomaticFittingService);
 
+    const autoRenameApi = MockService(AutoRenameApi, {
+      isAutoRenameSnapshotPanelOpen$: EMPTY,
+    })
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -249,6 +253,7 @@ describe('GraphicalTakeoffComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
+        { provide: AutoRenameApi, useValue: autoRenameApi },
         { provide: StateService, useValue: stateService },
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
         { provide: NavigationFacade, useValue: navigationFacade },
@@ -430,6 +435,76 @@ describe('GraphicalTakeoffComponent', () => {
         expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, '12345');
         expect(takeoffAutomaticFittingService.clearSolutions).toHaveBeenCalled();
       }));
+    });
+
+    describe('setAutocountSnackbarBottom', () => {
+      it('closeAndDisableBottomPanel should call setAutocountSnackbarBottom with the default collapsed bottom panel height', () => {
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
+        fixture.detectChanges();
+
+        component.closeAndDisableBottomPanel();
+
+        expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(46,false);
+      });
+
+      it('applyLatestSplitSize should call setAutocountSnackbarBottom with the panel height from local storage as a percentage', () => {
+        const localStorageService = TestBed.inject(LocalStorageService);
+        spyOn(localStorageService, 'get').and.returnValue(50);
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
+        fixture.detectChanges();
+
+        component.ngOnInit();
+
+        expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(50,true);
+      });
+
+      it('onDragEnd should call setAutocountSnackbarBottom with the size from the splitter control as a percentage', () => {
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
+        fixture.detectChanges();
+
+        const event = {
+          sizes: [32, 68]
+        }
+
+        component.onDragEnd(event);
+
+        expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(68,true);
+      });
+     
+      [
+        {dragPercentage: 65, expectedOffset: 45},
+        {dragPercentage: 55, expectedOffset: 35},
+        {dragPercentage: 45, expectedOffset: 25},
+        {dragPercentage: 35, expectedOffset: 15},
+        {dragPercentage: 25, expectedOffset: 10},
+      ].forEach((testCase) => {
+        it(`should set the autoTakeoffSnackbar bottom to the percentage of the bottom half of the splitter 
+        minus an offset of ${testCase.expectedOffset} when the splitter is dragged above ${testCase.dragPercentage} percent`, () => {
+          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          component.setAutocountSnackbarBottom(testCase.dragPercentage,true);
+          
+          expect(component.autoTakeoffSnackbarBottom).toEqual('calc(' + testCase.dragPercentage + '% - ' + testCase.expectedOffset + 'px)');
+        });
+      });
+
+      it('should set the autoTakeoffSnackbar bottom to the pixel value + 20 when the splitter is collapsed', () => {
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          component.setAutocountSnackbarBottom(100,false);
+          
+          expect(component.autoTakeoffSnackbarBottom).toEqual('120px');
+      });
     });
 
     describe('takeoffStarted$', () => {
@@ -1376,7 +1451,8 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('Auto Rename Panel', () => {
     it('should close the bottom panel when the auto rename panel is open', () => {
-      stateService.isAutoRenameSnapshotPanelOpen$ = of(true);
+      const autoRenameApi = TestBed.inject(AutoRenameApi)
+      autoRenameApi.isAutoRenameSnapshotPanelOpen$ = of(true);
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1387,7 +1463,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should open the bottom panel when auto rename panel is closed', () => {
-      stateService.isAutoRenameSnapshotPanelOpen$ = of(false);
+      const autoRenameApi = TestBed.inject(AutoRenameApi)
+      autoRenameApi.isAutoRenameSnapshotPanelOpen$ = of(false);
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;

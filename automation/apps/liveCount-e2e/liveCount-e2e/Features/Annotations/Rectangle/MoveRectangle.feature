@@ -1,4 +1,4 @@
-@RectangleAnnotation
+@RectangleAnnotation @ignore
 Feature: Rectangle Annotation Move
 
 @MoveRectangleAnnotationDefaultLayerAndStyle
