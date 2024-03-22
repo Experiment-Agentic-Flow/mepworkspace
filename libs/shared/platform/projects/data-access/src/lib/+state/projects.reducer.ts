@@ -21,6 +21,7 @@ export interface ProjectsState {
   selectedProjectUsers: UserDetailsResponse[];
   filesAndFolders: FSObject[];
   address: AddressResponse;
+  isProjectDeleted: boolean;
 }
 
 export interface ProjectsPartialState {
@@ -37,6 +38,7 @@ export const initialState: ProjectsState = {
   selectedProjectUsers: undefined,
   filesAndFolders: [],
   address: undefined,
+  isProjectDeleted: false,
 };
 
 export const reducer = createReducer(
@@ -125,10 +127,17 @@ export const reducer = createReducer(
     selectedProject: { ...state.projects.find((p) => p.id === action.projectId) },
     filesAndFolders: [],
   })),
+  on(ProjectsActions.setProjectWithoutAccess, (state, action) => ({
+    ...state,
+    selectedProjectId: action.projectId,
+    selectedProject: { id: action.projectId, name: undefined, rootId: undefined, access: 'NO_ACCESS' as 'FULL_ACCESS' | 'NO_ACCESS' },    
+    filesAndFolders: [],
+  })),
   on(ProjectsActions.resetSelectedProject, (state) => ({
     ...state,
     selectedProjectId: undefined,
     selectedProject: undefined,
+    isProjectDeleted: false,
   })),
   on(ProjectsActions.getFilesAndFoldersSuccess, (state, action) => ({
     ...state,
@@ -141,6 +150,10 @@ export const reducer = createReducer(
   on(ProjectsActions.clearSelectedProjectUsers, (state) => ({
     ...state,
     selectedProjectUsers: undefined,
+  })),
+  on(ProjectsActions.getProject, (state) => ({
+    ...state,
+    isProjectDeleted: false,
   })),
   on(ProjectsActions.getProjectSuccess, (state, action) => {
     const project = { ...state.projects.find((p) => p.id === action.project.id), ...action.project };
@@ -155,6 +168,12 @@ export const reducer = createReducer(
       selectedProject: project,
       projects,
       filesAndFolders: [],
+    };
+  }),
+  on(ProjectsActions.getProjectFailure, (state, action) => {
+    return {
+      ...state,
+      isProjectDeleted: action.errorMessage?.error.errorcode === 'PROJECT_DELETED',
     };
   }),
   on(ProjectsActions.loadAddressSuccess, (state, { addressResponse }) => ({

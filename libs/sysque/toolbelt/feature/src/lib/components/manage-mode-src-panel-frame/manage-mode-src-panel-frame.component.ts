@@ -158,7 +158,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.state.fittingList = [];
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item);
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
         this.state.fittingList.push(item);
       });
       this.fittingsList = this.state.fittingList;

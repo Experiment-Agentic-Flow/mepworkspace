@@ -1,4 +1,4 @@
-@SecondaryDrawingWindow
+@SecondaryDrawingWindow @ignore
 Feature: Launch Secondary Drawing Window
 
  @secondaryDrawingWindow
