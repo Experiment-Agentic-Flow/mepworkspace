@@ -1,4 +1,4 @@
-#@ignore
+@ignore
 
 # Ignoring this feature file because the related feature is still in development
 
@@ -46,7 +46,6 @@ Examples:
   | regionIndustry | MyContent          |
   | USElec         | Item Library       |
 
-
   Scenario: Create an item
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
@@ -58,14 +57,12 @@ Examples:
   | regionIndustry | MyContent          |
   | USElec         | Item Library       |
 
-
-  
   Scenario: Delete an item
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
   When the estimator creates a new list
   And the estimator choose to delete an item in the list
-  Then the item is created
+  Then the item is deleted
 
 Examples:
   | regionIndustry | MyContent          |
