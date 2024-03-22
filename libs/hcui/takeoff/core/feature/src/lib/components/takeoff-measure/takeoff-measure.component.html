@@ -7,7 +7,7 @@
         formControlName="measureType"
         data-test-select="measureType"
         [clearable]="false"
-        [readonly]="isMeasureTypeReadOnly || (isMeasureReadOnly$ | async)"
+        [readonly]="isMeasureTypeReadOnly || (isMeasureLinked$ | async)"
         [searchable]="false"
         (change)="onMeasureTypeChange()"
       >
@@ -36,10 +36,10 @@
           #lengthInput
           id="lengthInput"
           class="length-input"
-          [class.disabledInput]="measureIsNotEditable$ | async"
-          [disabled]="measureIsNotEditable$ | async"
+          [class.disabledInput]="isMeasureLinkedOnLoad()"
+          [disabled]="isMeasureLinkedOnLoad()"
           [placeholder]="measureForm.controls.length.disabled ? '' : t('lengthPlaceholder')"
-          [alwaysShowClearButton]="!(measureIsNotEditable$ | async)"
+          [alwaysShowClearButton]="showClearButton()"
           (clearButtonClicked)="onLengthCleared()"
           valueChangeEvent="keyup"
           formControlName="length"
@@ -47,7 +47,7 @@
           data-test-input="length"
           format="#,##0.##"
           mepClearButton
-          [readOnly]="measureForm.controls.length.disabled || (isMeasureReadOnly$ | async)"
+          [readOnly]="measureForm.controls.length.disabled || (isMeasureLinked$ | async)"
           [min]="minLengthValue"
         >
         </dx-number-box>
@@ -68,10 +68,10 @@
           #countInput
           id="countInput"
           class="count-input"
-          [class.disabledInput]="measureIsNotEditable$ | async"
-          [disabled]="measureIsNotEditable$ | async"
+          [class.disabledInput]="isMeasureLinkedOnLoad()"
+          [disabled]="isMeasureLinkedOnLoad()"
           [placeholder]="measureForm.controls.count.disabled ? '' : t('countPlaceholder')"
-          [alwaysShowClearButton]="!(measureIsNotEditable$ | async)"
+          [alwaysShowClearButton]="showClearButton()"
           (clearButtonClicked)="onCountCleared()"
           valueChangeEvent="keyup"
           formControlName="count"
@@ -79,12 +79,12 @@
           data-test-input="count"
           format="#,##0.##"
           mepClearButton
-          [readOnly]="measureForm.controls.count.disabled || (isMeasureReadOnly$ | async)"
+          [readOnly]="measureForm.controls.count.disabled || (isMeasureLinked$ | async)"
           [min]="minCountValue"
         >
         </dx-number-box>
       </div>
     </div>
   </div>
-  <label *ngIf="measureIsNotEditable$ | async" class="theme-input-label">{{ t('theseValuesAreLinked') }}</label>
+  <label *ngIf="isMeasureLinkedOnLoad()" class="theme-input-label">{{ t('theseValuesAreLinked') }}</label>
 </form>

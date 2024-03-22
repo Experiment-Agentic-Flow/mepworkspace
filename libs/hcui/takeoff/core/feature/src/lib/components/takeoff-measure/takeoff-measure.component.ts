@@ -1,7 +1,25 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
-import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { Observable, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import {
+  AfterViewInit,
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild,
+  signal,
+} from '@angular/core';
+import {
+  AbstractControl,
+  AbstractControlOptions,
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ValidationErrors,
+} from '@angular/forms';
+import { Observable, Subject, combineLatest, merge } from 'rxjs';
+import { distinctUntilChanged, filter, map, take, takeUntil, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
 
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -11,7 +29,7 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
   selector: 'mep-takeoff-measure',
   templateUrl: './takeoff-measure.component.html',
   styleUrls: ['./takeoff-measure.component.scss'],
-  providers: [TakeoffMeasureFacade]
+  providers: [TakeoffMeasureFacade],
 })
 export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() takeoffForm: FormGroup;
@@ -44,8 +62,9 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
 
   readonly measureTypes: { displayName: string; value: ItemMeasureType }[];
 
-  isMeasureReadOnly$: Observable<boolean>;
-  measureIsNotEditable$: Observable<boolean>;
+  isMeasureLinked$: Observable<boolean>;
+  showClearButton = signal(null);
+  isMeasureLinkedOnLoad = signal(false);
 
   constructor(private takeoffMeasureFacade: TakeoffMeasureFacade, private formBuilder: FormBuilder) {
     this.measureTypes = Object.entries(ItemMeasureType).map(([key, value]) => ({ displayName: key, value }));
@@ -56,7 +75,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.disableCountLengthOnMeasureTypeChange();
     this.updateFormValuesOnStateChange();
-    this.updateStateOnFormEdits();
+    this.updateStateOnFormChange();
 
     this.takeoffMeasureFacade.updateTakeoffCount$
       .pipe(
@@ -78,32 +97,32 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
         this.measureForm.controls.length.setValue(length);
       });
 
-    this.isMeasureReadOnly$ = this.takeoffMeasureFacade.isTakeoffMeasureReadOnly$.pipe(
-      distinctUntilChanged(),
-      takeUntil(this.unsubscribe$)
-    );
+    this.isMeasureLinked$ = this.takeoffMeasureFacade.isMeasureLinked$.pipe(distinctUntilChanged());
 
-    this.measureIsNotEditable$ = combineLatest([
-      this.takeoffMeasureFacade.isInEditMode$,
-      this.takeoffMeasureFacade.isTakeoffMeasureReadOnly$,
-      this.takeoffMeasureFacade.isInLinkingMode$
-    ]).pipe(map(([isInEditMode, isTakeoffMeasureReadOnly, isInLinkingMode]) => {
-      return isTakeoffMeasureReadOnly && (isInEditMode || isInLinkingMode);
-    }));
-
+    this.takeoffMeasureFacade.isMeasureLinked$
+      .pipe(
+        filter((isLinked) => isLinked !== null),
+        take(1)
+      )
+      .subscribe((isLinkedFromLoad) => {
+        this.showClearButton.set(!isLinkedFromLoad);
+        this.isMeasureLinkedOnLoad.set(isLinkedFromLoad);
+        if (isLinkedFromLoad) {
+          this.measureForm.controls.count.disable();
+          this.measureForm.controls.length.disable();
+        }
+      });
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.isCountDisabled && changes.isCountDisabled.currentValue) {
       this.measureForm.controls.count.disable(this.withoutEmit);
-      this.measureForm.controls.count.setValue(undefined);
     } else {
       this.measureForm.controls.count.enable(this.withoutEmit);
     }
 
     if (changes.isLengthDisabled && changes.isLengthDisabled.currentValue) {
       this.measureForm.controls.length.disable(this.withoutEmit);
-      this.measureForm.controls.length.setValue(undefined);
     } else {
       this.measureForm.controls.length.enable(this.withoutEmit);
     }
@@ -134,7 +153,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
     }
   }
 
-  focusQuantityInput() {
+  private focusQuantityInput() {
     setTimeout(() => {
       switch (this.measureForm.controls.measureType.value) {
         case ItemMeasureType.Count:
@@ -174,23 +193,16 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
       .pipe(
         filter((measure) => !!measure),
         distinctUntilChanged(),
-        withLatestFrom(this.takeoffMeasureFacade.isInEditMode$),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([measure, isInEditMode]) => {
+      .subscribe((measure) => {
         this.measureForm.controls.measureType.setValue(measure.measureType, this.withoutEmit);
         this.measureForm.controls.count.setValue(measure.count, this.withoutEmit);
         this.measureForm.controls.length.setValue(measure.length, this.withoutEmit);
-
-        //Allow for when the values are set from state, and emit is false
-        //Allow for when editing the save changes is disabled before changes are made
-        if (this.measureForm.status === 'VALID' && !isInEditMode){
-          this.measureForm.setErrors(null);
-        }
       });
   }
 
-  private updateStateOnFormEdits() {
+  private updateStateOnFormChange() {
     this.measureForm.controls.count.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
       this.takeoffMeasureFacade.countUpdated(count);
       this.countChanged.emit(count);
@@ -209,7 +221,8 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   private isQuantityInvalid(quantity: number | null, minQuantity: number) {
-    return quantity === null || quantity === undefined || quantity < minQuantity;
+    const result = quantity === null || quantity === undefined || quantity < minQuantity;
+    return result;
   }
 
   private disableCountLengthOnMeasureTypeChange() {
@@ -230,6 +243,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
         }
       });
   }
+
   ngAfterViewInit(): void {
     if (this.isFocused) {
       this.focusQuantityInput();

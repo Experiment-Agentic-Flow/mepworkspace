@@ -129,14 +129,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    combineLatest([
-      this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$,
-      this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$,
-    ])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([isTakeoffPanelOpenForEdit, isTakeoffPanelOpenForLinking]) => {
-        this.disableGraphicalTakeoff = isTakeoffPanelOpenForEdit || isTakeoffPanelOpenForLinking;
-      });
+    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+      this.disableGraphicalTakeoff = takeoff.isLinked;
+    });
 
     // Takeoff / Annotations orchestration streams.
     // Alternatively these could be handled via graphical orchestration effects rather than here within the container
@@ -360,7 +355,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.closeAndDisableBottomPanel();
 
-      if (!(<any>takeoff).isInEditMode && !(<any>takeoff).isInLinkingMode) {
+      if (!takeoff.isLinked) {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
       }
       this.takeoffAutomaticFittingService.initFittingsGeneration(takeoff.measureType, takeoff.isAssembly === true);
@@ -369,6 +364,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private resetOnTakeoffFinished() {
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.disableGraphicalTakeoff = false;
       this.openAndEnableBottomPanel();
       this.canvasManager.cancelRun(true);
       this.takeoffAutomaticFittingService.finalizeFittingGeneration();
@@ -397,22 +393,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {
-    combineLatest([this.stateService.currentAnnotationLinkedQty$, this.coreTakeoffFacade.isInLinkingMode$])
+    this.stateService.currentAnnotationLinkedQty$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([qty, inLinkingMode]) => {
-        if (!inLinkingMode) {
+      .subscribe((qty) => {
           this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount || null);
-        }
       });
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
-    combineLatest([this.stateService.currentAnnotationLinkedQty$, this.coreTakeoffFacade.isInLinkingMode$])
+    this.stateService.currentAnnotationLinkedQty$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([qty, inLinkingMode]) => {
-        if (!inLinkingMode) {
+      .subscribe((qty) => {
           this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
-        }
       });
   }
 

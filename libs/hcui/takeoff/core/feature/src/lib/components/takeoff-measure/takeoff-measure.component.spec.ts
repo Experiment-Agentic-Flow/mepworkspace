@@ -26,11 +26,9 @@ describe('TakeoffMeasureComponent', () => {
   beforeEach(async () => {
     const mockTakeoffMeasureFacade = MockService(TakeoffMeasureFacade, {
       takeoffMeasure$: EMPTY,
-      isInEditMode$: EMPTY,
-      isInLinkingMode$: EMPTY,
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
-      isTakeoffMeasureReadOnly$: of(false),
+      isMeasureLinked$: of(false),
       measureTypeSelected: (x) => {},
       updateTakeoffCount$: updateTakeoffCountSubject$.asObservable(),
       updateTakeoffLength$: updateTakeoffLengthSubject$.asObservable(),
@@ -546,6 +544,7 @@ describe('TakeoffMeasureComponent', () => {
         });
       });
     });
+    
     describe('Is not Editable', () => {
       [
         { isTakeoffMeasureReadOnly: true, inEditMode: true, inLinkingMode: true, expected: true },

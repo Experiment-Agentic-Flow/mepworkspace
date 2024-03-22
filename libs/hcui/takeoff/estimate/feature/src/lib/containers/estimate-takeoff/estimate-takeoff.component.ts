@@ -6,7 +6,7 @@ import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/es
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -31,13 +31,12 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
     private router: Router,
     private stateService: StateService,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
-    private takeoffPanelFacade: TakeoffPanelFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade,
   ) {}
 
   ngOnInit() {
-    this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$.pipe(
-      takeUntil(this.isDestroyed$)).subscribe((isTakeoffPanelOpenForEdit) => {
-        this.disableTakeoff = isTakeoffPanelOpenForEdit;
+    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.isDestroyed$)).subscribe((takeoff) => {
+      this.disableTakeoff = takeoff.isLinked;
     });
 
     this.showHvacTakeoff$ = combineLatest([

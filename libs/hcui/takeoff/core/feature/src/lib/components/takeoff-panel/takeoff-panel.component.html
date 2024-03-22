@@ -42,7 +42,7 @@
         data-test-button="commit"
         type="submit"
         class="theme-button-primary submit-button"
-        [disabled]="(isAnyFormControlInvalid$ | async)"
+        [disabled]="isFormInvalid()"
         form="takeoffPanelForm"
       >
       {{ inEditMode ? t('saveChanges') : t('commit')}}

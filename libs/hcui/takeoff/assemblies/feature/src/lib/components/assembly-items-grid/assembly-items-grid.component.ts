@@ -88,26 +88,19 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       this.licenseFacade.featureFlagData$,
       this.assemblyItemsFacade.assemblyItems$, 
       this.assemblyFacade.assemblyType$, 
-      this.coreTakeoffFacade.isInEditMode$, 
-      this.coreTakeoffFacade.measureReadOnly$,
-      this.coreTakeoffFacade.isInLinkingMode$
+      this.coreTakeoffFacade.isMeasureLinked$,
     ]).pipe(      
       takeUntil(this.unsubscribe$))
       .subscribe(([
         featureFlagData,
         items, 
         assemblyType, 
-        isInEditMode, 
-        isTakeoffMeasureReadOnly,
-        isInLinkingMode
+        isMeasureLinked,
       ]) => {
         this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
         this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
 
-        this.isInEditMode = isInEditMode === true;
-        this.isInLinkingMode = isInLinkingMode === true;
-
-        this.initReadOnly(isTakeoffMeasureReadOnly === true);
+        this.initReadOnly(isMeasureLinked);
 
         this.initFromAssemblyType(assemblyType);
         this.initFromAssemblyItems(items);
