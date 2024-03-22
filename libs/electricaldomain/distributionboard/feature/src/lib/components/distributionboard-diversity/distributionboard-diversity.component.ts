@@ -21,8 +21,6 @@ export class DistributionboardDiversityComponent {
   diversityOptions: Observable<DiversityOptions | undefined>;
   Phase = Phase;
   manualdiversityL1: number | undefined;
-  manualdiversityL2: number | undefined;
-  manualdiversityL3: number | undefined;
 
   constructor(private distributionBoardFacade: DistributionBoardFacade) {
     this.diversity = distributionBoardFacade.diversity$;
@@ -44,45 +42,48 @@ export class DistributionboardDiversityComponent {
 
     var isValidManualDiversity = this.checkIfValid(this.manualdiversityL1!, diversityOptions!.boardDiversities![Phase[1]].manualDiversity!);
 
-    if (isValidManualDiversity && diversity.lockManualDiversity && this.availableAllManualDiversity(diversityOptions)) {
-      this.setManualDiversity(this.manualdiversityL1);
-    } else if (isValidManualDiversity) {
-      this.distributionBoardFacade.updateManualDiversityL1(this.manualdiversityL1);
+    if (isValidManualDiversity) {
+      if (diversity.lockManualDiversity && this.availableAllManualDiversity(diversityOptions)) {
+        this.setManualDiversity(this.manualdiversityL1);
+      }
+      else {
+        this.distributionBoardFacade.updateManualDiversityL1(this.manualdiversityL1);
+      }
     }
 
     this.distributionBoardFacade.updateApplyEnable(isValidManualDiversity);
   }
 
   onUpdateManualDiversityL2(event: Event, diversityOptions: DiversityOptions): void {
-    this.manualdiversityL2 = (event.target as HTMLInputElement).valueAsNumber;
+    var manualdiversityL2 = (event.target as HTMLInputElement).valueAsNumber;
 
     // We manually set the manualdiversityL2 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiManualDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiManualDiversity(this.manualdiversityL2,
+    (event.target as HTMLInputElement).valueAsNumber = this.uiManualDiversity(manualdiversityL2,
       diversityOptions.boardDiversities![Phase[2]].manualDiversity!.decimalPlaces);
 
-    var isValidManualDiversity = this.checkIfValid(this.manualdiversityL2, diversityOptions!.boardDiversities![Phase[2]].manualDiversity!);
+    var isValidManualDiversity = this.checkIfValid(manualdiversityL2, diversityOptions!.boardDiversities![Phase[2]].manualDiversity!);
 
     if (isValidManualDiversity) {
-      this.distributionBoardFacade.updateManualDiversityL2(this.manualdiversityL2);
+      this.distributionBoardFacade.updateManualDiversityL2(manualdiversityL2);
     }
     this.distributionBoardFacade.updateApplyEnable(isValidManualDiversity);
   }
 
   onUpdateManualDiversityL3(event: Event, diversityOptions: DiversityOptions): void {
-    this.manualdiversityL3 = (event.target as HTMLInputElement).valueAsNumber;
+    var manualdiversityL3 = (event.target as HTMLInputElement).valueAsNumber;
 
     // We manually set the manualdiversityL3 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiManualDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiManualDiversity(this.manualdiversityL3, 
+    (event.target as HTMLInputElement).valueAsNumber = this.uiManualDiversity(manualdiversityL3, 
       diversityOptions.boardDiversities![Phase[3]].manualDiversity!.decimalPlaces);
 
-    var isValidManualDiversity = this.checkIfValid(this.manualdiversityL3, diversityOptions!.boardDiversities![Phase[3]].manualDiversity!);
+    var isValidManualDiversity = this.checkIfValid(manualdiversityL3, diversityOptions!.boardDiversities![Phase[3]].manualDiversity!);
 
     if (isValidManualDiversity) {
-      this.distributionBoardFacade.updateManualDiversityL3(this.manualdiversityL3);
+      this.distributionBoardFacade.updateManualDiversityL3(manualdiversityL3);
     }
     this.distributionBoardFacade.updateApplyEnable(isValidManualDiversity);
   }

@@ -98,53 +98,59 @@ const reducer = createReducer(
 
   on(DistributionBoardActions.setManualDiversityL1, (state, { manualDiversityL1 }) => ({
     ...state,
-    distributionBoardEntity: {
+    distributionBoardEntity:
+    {
       ...state.distributionBoardEntity,
-      currentState: {
-        ...state.distributionBoardEntity?.currentState,
-        diversity: {
-          ...state.distributionBoardEntity?.currentState?.diversity,
-          boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities,
-            [Phase[Phase.SingleA]]: { manualDiversity: manualDiversityL1 },
-          },
-        },
-      },
-    },
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+        {
+          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleA]]: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleA]], manualDiversity: manualDiversityL1
+            }
+          }
+        }
+      }
+    }
   })),
 
   on(DistributionBoardActions.setManualDiversityL2, (state, { manualDiversityL2 }) => ({
     ...state,
-    distributionBoardEntity: {
+    distributionBoardEntity:
+    {
       ...state.distributionBoardEntity,
-      currentState: {
-        ...state.distributionBoardEntity?.currentState,
-        diversity: {
-          ...state.distributionBoardEntity?.currentState?.diversity,
-          boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities,
-            [Phase[Phase.SingleB]]: { manualDiversity: manualDiversityL2 },
-          },
-        },
-      },
-    },
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+        {
+          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleB]]: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleB]], manualDiversity: manualDiversityL2
+            }
+          }
+        }
+      }
+    }
   })),
 
   on(DistributionBoardActions.setManualDiversityL3, (state, { manualDiversityL3 }) => ({
     ...state,
-    distributionBoardEntity: {
+    distributionBoardEntity:
+    {
       ...state.distributionBoardEntity,
-      currentState: {
-        ...state.distributionBoardEntity?.currentState,
-        diversity: {
-          ...state.distributionBoardEntity?.currentState?.diversity,
-          boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities,
-            [Phase[Phase.SingleC]]: { manualDiversity: manualDiversityL3 },
-          },
-        },
-      },
-    },
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+        {
+          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleC]]: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleC]], manualDiversity: manualDiversityL3
+            }
+          }
+        }
+      }
+    }
   })),
 
   on(DistributionBoardActions.setManualDiversity, (state, { manualDiversityL1 }) => ({
@@ -158,13 +164,13 @@ const reducer = createReducer(
           boardDiversities: {
             ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities,
             [Phase[Phase.SingleA]]: {
-              manualDiversity: manualDiversityL1,
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleA]], manualDiversity: manualDiversityL1,
             },
             [Phase[Phase.SingleB]]: {
-              manualDiversity: manualDiversityL1,
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleB]], manualDiversity: manualDiversityL1,
             },
             [Phase[Phase.SingleC]]: {
-              manualDiversity: manualDiversityL1,
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleC]],  manualDiversity: manualDiversityL1,
             },
           },
         },
