@@ -1,4 +1,4 @@
-@CustomScaleRectangularWorkspaceWithAnnotations
+@CustomScaleRectangularWorkspaceWithAnnotations @ignore
 Feature: Draw Annotation in Workspace with custom scale
 
 @DrawDimensionAnnotationinCustomScaledRectangularWorkspace

@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 b {
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-style: normal;
   font-weight: 600;
   font-size: 16px;
@@ -37,7 +37,7 @@ input {
 
 label {
   height: 15px;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-style: normal;
   font-weight: 600;
   font-size: 10px;
@@ -79,7 +79,7 @@ label {
 }
 
 h2 {
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-style: normal;
   font-weight: 400;
   line-height: 150%;
@@ -89,7 +89,7 @@ h2 {
 }
 
 h6 {
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-style: normal;
   font-weight: 400;
   line-height: 150%;

@@ -19,8 +19,8 @@ import { AddFittingsDialog } from "./dialogs/add-fittings-dialog";
 import { ElectricalSettingsDialog } from "./dialogs/electrical-settings-dialog";
 import { AnnotationSettingsDialog } from "./dialogs/annotation-settings-dialog";
 import { SpecificationSettingsDialog } from "./dialogs/specification-settings-dailog";
-import { AddFamilyInformationDialog } from "./dialogs/add-family-information-dialog";
-import { AddFamilyInformationWithDiagramDialog } from "./dialogs/add-family-information-with-diagram-dialog";
+import { CableTrayFamilyInformationDialog } from "./dialogs/cable-tray-family-information-dialog";
+import { FieldFabFamilyInformationDialog } from "./dialogs/field-fab-family-information";
 import { SystemManagerDialog } from "./dialogs/system-manager-dialog";
 import { AddNewProjectDialog } from "./dialogs/add-new-project-dialog";
 
@@ -145,18 +145,18 @@ export class SpecificationSettingsDialogCreator extends PopupDialogCreator {
 }
 
 
-//Create an instance for Add Family Information Dialog
-export class AddFamilyInformationDialogCreator extends PopupDialogCreator {    
+//Create an instance for Cable Tray Family Information Dialog
+export class CableTrayFamilyInformationDialogCreator extends PopupDialogCreator {    
 
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-        return new AddFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
+        return new CableTrayFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
-//Create an instance for Add Family Information with diagram Dialog
-export class AddFamilyInformationWithDiagramDialogCreator extends PopupDialogCreator {    
+//Create an instance for Field Fab Family Information with diagram Dialog
+export class FieldFabFamilyInformationDialogCreator extends PopupDialogCreator {    
 
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-        return new AddFamilyInformationWithDiagramDialog().create(sysquePopupConfig as SysquePopupConfig);
+        return new FieldFabFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
     }    
 }
 

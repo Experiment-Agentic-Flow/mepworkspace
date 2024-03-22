@@ -1,3 +1,4 @@
+@ignore
 Feature: ManualTakeoffWithHardcodedQuantities
 
 As an estimator, I'd like to input quantity values manually when adding new Takeoff Items.

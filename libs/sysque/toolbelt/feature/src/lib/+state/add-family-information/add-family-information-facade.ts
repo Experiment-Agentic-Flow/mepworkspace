@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { IAddFamilyInformationFacade } from "@hcworkspace/sysque/toolbelt/data-access";
 import { Injectable } from "@angular/core";
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";

@@ -1,0 +1,59 @@
+.dialog-container {
+  margin: 8px 16px 7px 16px;
+}
+
+.info-message-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.infoMessage {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.custom-input-wrapper {
+  margin-top: 25px;
+  position: relative;
+}
+
+.theme-input {
+  border-radius: 4px;
+  font-size: 12px !important;
+
+  &::placeholder {
+    font-size: 12px !important;
+  }
+}
+
+#newBomDescription {
+  height: 100px;
+  resize: none;
+}
+
+::ng-deep .combine-boms-dialog {
+  & .dx-overlay-content {
+    border-radius: 8px !important;
+  }
+  & .dx-overlay-content {
+    padding: 0;
+  }
+  & .dx-popup-title.dx-toolbar {
+    padding: 10px 16px 0px 16px;
+    border-bottom: 0;
+  }
+  & .dx-popup-content {
+    padding: 0;
+  }
+  & .dx-popup-bottom.dx-toolbar {
+    padding: 16px;
+  }
+  & .dx-toolbar-label {
+    font-size: 16px !important;
+  }
+  & .dx-closebutton {
+    left: 0px !important;
+  }
+}

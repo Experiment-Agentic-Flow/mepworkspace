@@ -1,8 +1,15 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { LocalStorageService } from "@hcworkspace/sysque/toolbelt/utils";
 import { PanelCircuitDataReturnCodes } from "../models/panelcircuitdata-return-codes";
+
 export class ApplyPanelDataReceiveController {
+
+    constructor(private localStorageService: LocalStorageService) { }
+
     public ApplyPanelDataResult(response: PanelCircuitDataReturnCodes): void {
-        let localStorageService: LocalStorageService;
-        localStorageService.updateDispatchLocalStorage('applyPanelDataResponse', JSON.stringify(response));   
+        this.localStorageService.updateDispatchLocalStorage('applyPanelDataResponse', response);
     }
 }
