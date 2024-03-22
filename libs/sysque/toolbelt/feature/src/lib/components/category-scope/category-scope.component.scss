@@ -203,6 +203,7 @@
     .item-container {
         display: flex;
         flex-direction: row;
+        align-items: center;
         height: 40px;
         gap: 15px;
         vertical-align: middle;
@@ -225,6 +226,10 @@
         width: 90px;
         height: 110px;
         position: relative;
+    }
+
+    .dx-icon-spinright menu-icon-font-size{
+        margin-left: auto
     }
 
     .dropdown-toggle-c {

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone, Output,  QueryList,  ViewChild,  ViewChildren} from '@angular/core';
+import { Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone, OnInit, Output,  QueryList,  ViewChild,  ViewChildren} from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -21,7 +21,7 @@ import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
 })
-export class CategoryScopeComponent {
+export class CategoryScopeComponent implements OnInit{
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() manageMode: boolean;
@@ -58,8 +58,19 @@ export class CategoryScopeComponent {
   tooltipTimeout: any;
   showTooltip: boolean = true;
   copiedItemNameList: string[] = [];
+  firstCategory: string;
 
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
+
+  ngOnInit(){
+    if(this.categoryList$){
+      this.categoryList$.subscribe((categories) => {
+        if (categories && categories.length > 0) {
+          this.firstCategory = categories[0].tabName;
+        }
+      });
+    }
+  }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
   @ViewChild(DxSelectBoxComponent) dxSelectBox: DxSelectBoxComponent;
@@ -200,7 +211,7 @@ export class CategoryScopeComponent {
     for (let index = 0; index < this.fittings.length; index++) {
       if (this.fittings[index].description === itemDescription) {
         this.fittingsList[i] = this.fittings[index];
-        this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
+        this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i], this.firstCategory);
       }
     }
   }
@@ -257,7 +268,7 @@ export class CategoryScopeComponent {
   updateItemsList() {
     this.fittingsList = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
     for (let index = 0; index < this.fittingsList.length; index++) {
-      this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[index]);
+      this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[index], this.firstCategory);
     }
   }
 
@@ -478,6 +489,7 @@ export class CategoryScopeComponent {
   }
 
   tooltipMouseEnter(i: number) {
+    this.categoryFacade.getLocalStorageUpdate().next('tooltipenter');
     for (let index = 0; index < this.fittingsList.length; index++) {
       if (index !== i) {
         this.fittingsList[index].tooltipVisible = false;
@@ -496,7 +508,7 @@ export class CategoryScopeComponent {
 
   tooltipMouseLeave(e: any, i: number) {
     for (let index = 0; index < this.fittingsList.length; index++) {
-      if (e?.relatedTarget?.classList?.contains('dx-popover-arrow') && index === i) {
+      if ((e?.relatedTarget?.classList?.contains('img-borderless')|| e?.relatedTarget?.classList?.contains('dx-popover-arrow')) && index === i) {
         this.fittingsList[i].tooltipVisible = true;
       } else {
         this.fittingsList[index].tooltipVisible = false;

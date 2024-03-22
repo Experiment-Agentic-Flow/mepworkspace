@@ -1,5 +1,6 @@
 <div *ngIf="{ ways: noOfWays | async, opts: noOfWaysOption | async  } as noOfWaysSettings">
-    <div class="modus-text-input" style="padding-left: 16px;" *ngIf="noOfWaysSettings.ways !== undefined && noOfWaysSettings.opts !== undefined">
+    <div class="modus-text-input" style="padding-left: 16px;" *ngIf="noOfWaysSettings.ways !== undefined && noOfWaysSettings.opts !== undefined &&
+                noOfWaysSettings.ways !== null && noOfWaysSettings.opts !== null">
         <div>
             <label class="label-text-normal" style="line-height: 32px;">Number Of Ways</label>
         </div>
