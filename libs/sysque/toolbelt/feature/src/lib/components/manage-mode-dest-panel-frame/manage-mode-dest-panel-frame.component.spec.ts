@@ -15,7 +15,7 @@ import { QueryList } from '@angular/core';
 import { ManageModeDestPanelFrameComponent } from './manage-mode-dest-panel-frame.component';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
-import { ImageDescriptionType } from 'libs/sysque/toolbelt/data-access/src/lib/domain/image-description-type';
+import { ImageDescriptionType } from '../../../../../data-access/src/lib/domain/image-description-type';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeDestPanelFrameComponent;

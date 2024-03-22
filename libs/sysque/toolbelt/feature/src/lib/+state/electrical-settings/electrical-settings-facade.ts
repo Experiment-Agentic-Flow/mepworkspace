@@ -13,12 +13,15 @@ import { ElectricalSettingsStatusChanges } from "../../models/electrical-setting
 import { ElectricalSettingsShortcuts } from "../../models/electrical-settings-shortcuts";
 import { GetElectricalShortcutsModifiersInformation, GetElectricalSystemsInformation, GetInvalidShortcuts } from "./electrical-settings-actions";
 import { selectElectricalInformation, selectElectricalShortcuts, selectInvalidShortcuts } from "./electrical-settings-selector";
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { GlobalConstants } from "../../constants/global-constants";
+import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
 @Injectable({
     providedIn: 'root'
 })
 export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
-    constructor(private store: Store<ElectricalSettingsState>, private backendService: BackendService) {}
+    constructor(private store: Store<ElectricalSettingsState>, private backendService: BackendService, private localStorage: LocalStorageService) {}
 
     getElectricalSystemsInformation(): Observable<ElectricalSettingsInformation> {
         this.store.dispatch(GetElectricalSystemsInformation());
@@ -46,4 +49,16 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
     closeWindow(): void {
         this.backendService.onCloseWindow();
     }
+
+    getFittings(systemName: string, categoryName: string): Item[] {
+        return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    }
+
+    updateLocalStorage(key: string, value: any) {
+        this.localStorage.updateStorage(key, value);
+    }
+
+    getLocalStorage(key: string): any{
+        return this.localStorage.getStorage(key);
+      }
 }

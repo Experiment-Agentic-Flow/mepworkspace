@@ -13,6 +13,7 @@ import { BackendService } from "../../../../../utils/src/lib/sysque-backend/back
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { GlobalConstants } from '../../constants/global-constants';
+import { ImageDescriptionType } from '../../../../../data-access/src/lib/domain/image-description-type';
 
 describe('AddFittingPanelFrameFacade', () => {
   let store: MockStore;

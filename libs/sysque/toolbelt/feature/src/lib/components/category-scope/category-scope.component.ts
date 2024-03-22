@@ -15,7 +15,7 @@ import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-c
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
-import { ImageDescriptionType } from 'libs/sysque/toolbelt/data-access/src/lib/domain/image-description-type';
+import { ImageDescriptionType } from '../../../../../data-access/src/lib/domain/image-description-type';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -185,7 +185,7 @@ export class CategoryScopeComponent implements OnInit{
         this.categoryFacade.createAddFamilyInformationBasedOnItemType();
         break;
       }
-      case  GlobalConstants.Delete: {
+      case GlobalConstants.Delete: {
         this.deleteItemlogic(item.name);
         break;
       }

@@ -17,6 +17,7 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes';
 import { Subscription } from 'rxjs';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { ImageDescriptionType } from '../../../../../data-access/src/lib/domain/image-description-type';
 
 describe('ResultContainerComponent', () => {
   let component: ResultContainerComponent;
@@ -268,7 +269,8 @@ describe('ResultContainerComponent', () => {
       bendType: '',
       defaultFor: '',
       position: '',
-      specId: ''
+      specId: '',
+      imageDescriptionType: ImageDescriptionType.IDS
     };
 
     const item = component.setItemProperties();

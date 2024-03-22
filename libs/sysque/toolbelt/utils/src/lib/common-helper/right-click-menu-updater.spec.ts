@@ -1,4 +1,4 @@
-import { ImageDescriptionType } from 'libs/sysque/toolbelt/data-access/src/lib/domain/image-description-type';
+import { ImageDescriptionType } from '../../../../data-access/src/lib/domain/image-description-type';
 import { RightClickMenuUpdater } from './right-click-menu-updater';
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
@@ -221,7 +221,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -334,7 +335,8 @@ describe('MenuUpdater', () => {
       offSetType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -406,7 +408,7 @@ describe('MenuUpdater', () => {
     );
   });
 
-  it('should add "Copy", "Delete", "Download latest fitting" to menu for Dockable', () => {
+  it('should add "Copy", "Delete" to menu for Dockable', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "ElectricalTypeItems",
@@ -457,8 +459,7 @@ describe('MenuUpdater', () => {
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
-        expect.objectContaining({ text: 'Delete' }),
-        expect.objectContaining({ text: 'Download Latest Fitting' })
+        expect.objectContaining({ text: 'Delete' })
       ])
     );
   });
@@ -680,7 +681,8 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
