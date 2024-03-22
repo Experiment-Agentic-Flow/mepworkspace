@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { PdfLoader, RenderViewport } from '@hcworkspace/shared/utilities/pdf';
+import { PdfLoader, PdfRenderer, RenderViewport } from '@hcworkspace/shared/utilities/pdf';
 import { MockService } from 'ng-mocks';
 import { PDFPageProxy, RenderTask } from 'pdfjs-dist';
 import Config from '../config/config';
@@ -7,6 +7,7 @@ import { FabricPdfRenderer } from './fabric-pdf-renderer';
 
 describe('PdfRenderer', () => {
   let pdfLoader: PdfLoader;
+  let pdfRenderer: PdfRenderer;
   let fabricPdfRenderer: FabricPdfRenderer;
   let pdfPageProxy: PDFPageProxy;
   let renderTask: RenderTask;
@@ -38,6 +39,16 @@ describe('PdfRenderer', () => {
       return callback(pdfPageProxy);
     });
 
+    pdfRenderer = MockService(PdfRenderer);
+    spyOn(pdfRenderer, 'renderPdfToCanvas').and.callFake(
+      async (pdfFilePath: string, dpi: number, targetViewport: RenderViewport, pageNumber: number) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = targetViewport.width;
+        canvas.height = targetViewport.height;
+        return canvas;
+      }
+    );
+
     const fakeImageConstructor = function (canvas) {
       this.testingCanvas = canvas;
       this.scale = jasmine.createSpy('scale');
@@ -48,11 +59,8 @@ describe('PdfRenderer', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        {
-          provide: PdfLoader,
-          useValue: pdfLoader,
-        },
-        // TODO: mock PdfRenderer
+        { provide: PdfLoader, useValue: pdfLoader },
+        { provide: PdfRenderer, useValue: pdfRenderer },
       ],
     });
     fabricPdfRenderer = TestBed.inject(FabricPdfRenderer);
@@ -133,28 +141,11 @@ describe('PdfRenderer', () => {
 
       const generatedImage = await fabricPdfRenderer.renderPdfV2(pdfFilePath, 96, targetViewport, pageNumber);
 
-      expect(pdfPageProxy.render).toHaveBeenCalled();
-
       const latestGeneratedImageArgs = (generatedImage.scale as jasmine.Spy).calls.mostRecent().args[0];
       expect(latestGeneratedImageArgs).toBeCloseTo(0.25);
 
-      const firstViewPortArgs = (pdfPageProxy.getViewport as jasmine.Spy).calls.first().args[0];
-      expect(firstViewPortArgs.scale).toBeCloseTo(5.33);
-      expect(firstViewPortArgs.offsetX).toBeUndefined();
-      expect(firstViewPortArgs.offsetY).toBeUndefined();
-
-      const latestViewPortArgs = (pdfPageProxy.getViewport as jasmine.Spy).calls.mostRecent().args[0];
-      expect(latestViewPortArgs.scale).toBeCloseTo(5.33);
-      expect(latestViewPortArgs.offsetX).toBeCloseTo(-524, 0);
-      expect(latestViewPortArgs.offsetY).toBeCloseTo(-272, 0);
-
-      const latestRenderArgs = (pdfPageProxy.render as jasmine.Spy).calls.mostRecent().args[0];
-      expect(latestRenderArgs.viewport.height).toBe(9);
-      expect(latestRenderArgs.viewport.width).toBeCloseTo(795);
-      expect(latestRenderArgs.canvasContext.canvas.height).toBe(600);
-      expect(latestRenderArgs.canvasContext.canvas.width).toBe(300);
-
-      expect((generatedImage as any).testingCanvas).toEqual(latestRenderArgs.canvasContext.canvas);
+      expect((generatedImage as any).testingCanvas.width).toBe(300);
+      expect((generatedImage as any).testingCanvas.height).toBe(600);
     });
   });
 });

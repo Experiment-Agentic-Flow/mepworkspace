@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { RenderTask } from 'pdfjs-dist';
+import { PDFPageProxy, RenderTask } from 'pdfjs-dist';
 import { RenderParameters } from 'pdfjs-dist/types/src/display/api';
 import { PdfLoader } from './pdf-loader';
 
@@ -32,7 +32,7 @@ export class PdfRenderer {
   ): Promise<HTMLCanvasElement> {
     this._renderTask?.cancel();
 
-    return this.pdfLoader.loadPdfPage(pdfFilePath, pageNumber, async (page) => {
+    return this.pdfLoader.loadPdfPage(pdfFilePath, pageNumber, async (page: PDFPageProxy) => {
       const DPI_SCALE = dpi / PdfLoader.DEFAULT_PDF_DPI;
       const scale = targetViewport.scale * DPI_SCALE;
 
