@@ -1,17 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { SplitWindowAuditTrailOrchestratorEffects } from './split-window-audit-trail.orchestrator.effects';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
-import { hot } from 'jasmine-marbles';
+import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import { MockService } from 'ng-mocks';
 
 describe('SplitWindowAuditTrailOrchestratorEffects', () => {
   let actions$;
+  let broadcastService: BroadcastService;
   let effects: SplitWindowAuditTrailOrchestratorEffects;
 
   beforeEach(async () => {
+    broadcastService = MockService(BroadcastService);
+    spyOnAllFunctions(broadcastService);
+    
     await TestBed.configureTestingModule({
       providers: [
+        { provide: BroadcastService, useValue: broadcastService },
         SplitWindowAuditTrailOrchestratorEffects,
         provideMockActions(() => actions$),
       ],
@@ -24,17 +30,18 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('refreshAuditTrailGrid$', () => {
-    it('should call EstimateTakeoffActions.refreshAuditTrailGrid on broadcastRefreshAuditTrailGrid action ', () => {
+  describe('broadcastCloneAndUnlinkAnnotationSuccess$', () => {
+    it('should publish AnnotationBroadcastActions.broadcastCloneAndUnlinkAnnotationSuccess via broadcastService when cloneAndUnlinkAnnotationsSuccess', () => {
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastRefreshAuditTrailGrid(),
+        a: AnnotationActions.cloneAndUnlinkAnnotationsSuccess(),
       });
 
-      const expected = hot('a', {
-        a: EstimateTakeoffActions.refreshAuditTrailGrid(),
-      });
+      effects.broadcastCloneAndUnlinkAnnotationSuccess$.subscribe();
+      getTestScheduler().flush();
 
-      expect(effects.refreshAuditTrailGrid$).toBeObservable(expected);
+      expect(broadcastService.publish).toHaveBeenCalledWith(
+        AnnotationActions.broadcastCloneAndUnlinkAnnotationSuccess()
+      );
     });
   });
 });

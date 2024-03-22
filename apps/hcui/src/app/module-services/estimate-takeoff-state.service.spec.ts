@@ -105,6 +105,7 @@ describe('EstimateTakeoffStateService', () => {
     annotationsFacadeStub.currentAnnotation$ = EMPTY;
     annotationsFacadeStub.isAnnotationGroupUpdated$ = of(false);
     annotationsFacadeStub.currentAnnotationLinkedQty$ = EMPTY;
+    annotationsFacadeStub.cloneAndUnlinkAnnotationCompleted$ = EMPTY;
 
     const contentViewTypeServiceStub = <any>{};
     const wbsFacadeStub = <any>{
@@ -986,6 +987,16 @@ describe('EstimateTakeoffStateService', () => {
     service.currentAnnotationLinkedQty$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(quantities);
+  });
+
+  it('should set isCloneAndUnlinkAnnotationCompleted$ with the cloneAndUnlinkAnnotationCompleted$ from AnnotationsFacade', () => {
+    annotationsFacadeStub.cloneAndUnlinkAnnotationCompleted$ = of(true);
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.isCloneAndUnlinkAnnotationCompleted$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(true);
   });
 
   describe('combinePrimaryDrawing', () => {

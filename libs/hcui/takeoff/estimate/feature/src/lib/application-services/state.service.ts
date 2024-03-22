@@ -76,5 +76,6 @@ export abstract class StateService {
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
+  abstract isCloneAndUnlinkAnnotationCompleted$: Observable<boolean>;
   abstract combinePrimaryDrawing();
 }

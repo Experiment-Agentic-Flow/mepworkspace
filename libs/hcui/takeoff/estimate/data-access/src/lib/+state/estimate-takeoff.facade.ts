@@ -29,12 +29,10 @@ export class EstimateTakeoffFacade {
     itemDescription: string;
     lineItemType: AnnotationGroupType;
   }>;
-  refreshAuditTrailGrid$: Observable<void>;
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>, private actions$: Actions) {
     this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));
     this.linkAnnotation$ = this.actions$.pipe(ofType(EstimateTakeoffActions.linkAnnotation));
-    this.refreshAuditTrailGrid$ = this.actions$.pipe(ofType(EstimateTakeoffActions.refreshAuditTrailGrid));
   }
 
   clearSelectedLineItem() {

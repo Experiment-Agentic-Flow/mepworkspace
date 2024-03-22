@@ -12,6 +12,7 @@ import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
 import {
   AnnotationBroadcastActionsUnion,
+  broadcastCloneAndUnlinkAnnotationSuccess,
   broadcastDeleteTakeoffSuccess,
   broadcastLinkAnnotationSuccess,
   broadcastUnlinkAnnotationSuccess,
@@ -728,6 +729,7 @@ export function annotationsReducer(
       };
       break;
     }
+    case broadcastCloneAndUnlinkAnnotationSuccess.type:
     case cloneAndUnlinkAnnotationsSuccess.type: {
       state = {
         ...state,

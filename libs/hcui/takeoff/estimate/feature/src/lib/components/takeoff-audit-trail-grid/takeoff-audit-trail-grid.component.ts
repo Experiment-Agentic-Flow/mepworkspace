@@ -432,19 +432,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.stateService.updateScaleInformation$,
       this.stateService.isAnnotationGroupUpdated$,
       this.stateService.isAnnotationGroupDeleted$,
+      this.stateService.isCloneAndUnlinkAnnotationCompleted$,
     ])
       .pipe(
         filter(
-          ([updateScaleInformation, isAnnotationGroupUpdated, isAnnotationGroupDeleted]) =>
-            updateScaleInformation?.success || isAnnotationGroupUpdated || isAnnotationGroupDeleted
+          ([updateScaleInformation, isAnnotationGroupUpdated, isAnnotationGroupDeleted, isCloneAndUnlinkAnnotationsCompleted]) =>
+            updateScaleInformation?.success || isAnnotationGroupUpdated || isAnnotationGroupDeleted || isCloneAndUnlinkAnnotationsCompleted
         ),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.refreshGrid();
-      });
-
-      this.estimateTakeoffFacade.refreshAuditTrailGrid$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
         this.refreshGrid();
       });
   }
