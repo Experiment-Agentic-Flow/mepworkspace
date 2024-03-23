@@ -86,7 +86,6 @@ export class SystemPanelFrameComponent implements OnInit {
   selectedItem: SelectedPanelDataItem;
   selectedCircuits: CircuitList[] = [];
  
-
   constructor(
     @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade,
     private zone: NgZone,
@@ -110,7 +109,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.fittingsList$ = this.facade.selectFitting();
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item);
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
         this.fittingsList.push(item);
         this.dockedState.fittingList.push(item);
       });

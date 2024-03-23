@@ -15,10 +15,10 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private string _scenarioRegionIndustry;
     private ScenarioContext _scenarioContext;
     private SearchReplaceHelper _searchReplaceHelper;
-    private List<EstimateLineItemData> searchReplaceMultipleInstanceItemsList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\SearchReplaceAssertion\SearchReplaceMultipleInstance.json"));
-    private EstimateLineItemData naMechCountBasedTradeServiceItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[24];
-    private EstimateLineItemData naMechLengthBasedTradeServiceItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[25];
-    private EstimateLineItemData _naMechSameItemWithDifferentSize = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ContentSearch.json"))[27];
+    private List<EstimateLineItemData> searchReplaceMultipleInstanceItemsList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/SearchReplaceAssertion/SearchReplaceMultipleInstance.json"));
+    private EstimateLineItemData naMechCountBasedTradeServiceItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[24];
+    private EstimateLineItemData naMechLengthBasedTradeServiceItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[25];
+    private EstimateLineItemData _naMechSameItemWithDifferentSize = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[27];
 
     public SearchAndReplaceNAMechSteps(ScenarioContext scenarioContext, SearchReplaceHelper searchReplaceHelper)
     {

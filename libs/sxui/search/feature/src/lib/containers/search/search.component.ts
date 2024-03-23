@@ -56,7 +56,7 @@ export class SearchComponent implements OnInit, OnDestroy {
     });
 
     this.stateService.selectedProject$.subscribe((project) => {
-      this.projectId = project.id;
+      this.projectId = project?.id;
     });
 
     this.stateService.searchOpenedFromBomPage$.pipe(takeUntil(this.unsubscribe$)).subscribe((opened) => {
@@ -131,6 +131,13 @@ export class SearchComponent implements OnInit, OnDestroy {
     this.stateService.addNewBomLines(bomId, value);
 
     this.stateService.isAddNewBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+
+      if(this.isAddBomLinesPopupVisible) {
+        this.closeAddItemsPopup();
+      } else {
+        this.closeAddBomPopup();
+      }
+
       this.router.navigate([`/bom/${bomId}`]);
       this.toastService.success(this.translocoService.translate(`${this.translationScopeSelector}.search.addBomLineSuccess`), 'addBomLineSuccessToast');
 
