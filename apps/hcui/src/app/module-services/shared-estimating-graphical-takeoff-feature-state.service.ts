@@ -58,6 +58,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
   );
+
+  featureDrawingVersioningEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingVersioning));
+
   enableTrimbleConnectProjects$ = of(true);
 
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
