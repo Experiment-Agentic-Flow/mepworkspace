@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { InjectionToken } from '@angular/core';
 import { BooleanObject } from '@hcworkspace/sysque/toolbelt/feature';
 import { Observable } from 'rxjs';

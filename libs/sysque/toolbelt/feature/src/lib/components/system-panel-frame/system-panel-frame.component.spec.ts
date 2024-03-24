@@ -861,60 +861,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, msgContent);
   });
 
-
-
-
-  // it('should set componentAlertTitle and msgContent when response is Success', () => {
-  //   // Arrange
-  //   const event = new StorageEvent('storage', {
-  //     key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
-  //     newValue: JSON.stringify(PanelCircuitDataReturnCodes.Success),
-  //   });
-  //   const expectedTitle = GlobalConstants.SelectDockableApplyPanelApplied;
-  //   const expectedContent = GlobalConstants.SelectDockableApplyPanelAppliedBody;
-
-  //   // Act
-  //   component.showAlertWindow(event);
-
-  //   // Assert
-  //   expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
-  //   expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
-  // });
-
-  // it('should set componentAlertTitle and msgContent when response is CableTrayMismatch', () => {
-  //   // Arrange
-  //   const event = new StorageEvent('storage', {
-  //     key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
-  //     newValue: JSON.stringify(PanelCircuitDataReturnCodes.CableTrayMismatch),
-  //   });
-  //   const expectedTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
-  //   const expectedContent = GlobalConstants.SelectApplyPanelSelectConduit;
-
-  //   // Act
-  //   component.showAlertWindow(event);
-
-  //   // Assert
-  //   expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
-  //   expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
-  // });
-
-  // it('should set componentAlertTitle and msgContent when response is ConduitMismatch', () => {
-  //   // Arrange
-  //   const event = new StorageEvent('storage', {
-  //     key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
-  //     newValue: JSON.stringify(PanelCircuitDataReturnCodes.ConduitMismatch),
-  //   });
-  //   const expectedTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
-  //   const expectedContent = GlobalConstants.SelectDockableDataSelectCableBody;
-
-  //   // Act
-  //   component.showAlertWindow(event);
-
-  //   // Assert
-  //   expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
-  //   expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
-  // });
-
   it('should populate selectedCircuits based on dockedState checkBoxConfigs', () => {
     // Arrange
     const checkBoxConfigs = [
