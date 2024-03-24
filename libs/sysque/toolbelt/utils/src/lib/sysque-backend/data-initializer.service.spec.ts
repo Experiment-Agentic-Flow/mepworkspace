@@ -144,11 +144,11 @@ describe('DataInitializerService', () => {
   });
 
   it('should send request and return OnlyFitting updated', (done) => {
-    const systemName = 'selectedSystem';
+    const elementShape = 'elementShape';
     const isChecked = true;
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.updateOnlyFitting(systemName, isChecked);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.UpdateIsOnlyFitting, [systemName, isChecked]);
+    service.updateOnlyFitting(elementShape, isChecked);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.UpdateIsOnlyFitting, [elementShape, isChecked]);
     done();
   });
 });

@@ -3,8 +3,8 @@
     <div class="cont-2">
       <div class="cont-3">
         <div class="project-name">
-          <dx-select-box   width="160px" [items]="projectList" [readOnly]="false" [disabled]="false" placeholder="Project Name"
-            (onValueChanged)="onProjectValueChanged($event)">
+          <dx-select-box #projectSelectBoxRef [items]="projectList" [readOnly]="false" [disabled]="false"
+            placeholder="Project Name" (onOpened)="onProjectOpened()" (onValueChanged)="onProjectValueChanged($event)">
             <div *dxTemplate="let data of 'dropDownButton'">
               <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
             </div>
@@ -12,17 +12,13 @@
         </div>
       </div>
     </div>
-    <div class="group-btn-container">
-      <modus-button button-style="borderless">
-        <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
-      </modus-button>
-    </div>
   </div>
 
   <div class="p-container">
     <div class="project-name">
-      <dx-select-box width="185px" [items]="wireSpecList" [readOnly]="false" [disabled]="false"
-        placeholder="Wire Fill Specification" (onValueChanged)="onWireFillSpecValueChanged($event)">
+      <dx-select-box #wireFillSelectBoxRef [items]="wireSpecList" [readOnly]="false" [disabled]="false"
+        (onOpened)="onWireFillSpecOpened()" placeholder="Wire Fill Specification"
+        (onValueChanged)="onWireFillSpecValueChanged($event)">
         <div *dxTemplate="let data of 'dropDownButton'">
           <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
         </div>
@@ -30,8 +26,13 @@
     </div>
   </div>
 
+  <div class="apply-container">
+    <dx-button class="button-apply apply-section" text="Apply to Selection" (onClick)="applySelection()"
+      [disabled]="disableApplyBtn"></dx-button>
+  </div>
+
   <div class="clearance-chbx-container">
-    <modus-checkbox class="modus-checkbox-r" (checkboxClick)="onCableTraytValueChanged($event)" *ngIf="needToShow"
+    <modus-checkbox class="modus-checkbox-r" (checkboxClick)="onCableTrayValueChanged($event)" *ngIf="needToShow"
       [checked]="isClearance" checked label="Cable Tray Clearance"> </modus-checkbox>
   </div>
 

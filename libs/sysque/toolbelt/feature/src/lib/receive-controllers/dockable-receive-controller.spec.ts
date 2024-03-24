@@ -1,7 +1,11 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { DockableReceiveController } from './dockable-receive-controller';
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../constants/global-constants';
-import { PanelCircuitDataReturnCodes } from '../models/panelcircuitdata-return-codes';
+import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;

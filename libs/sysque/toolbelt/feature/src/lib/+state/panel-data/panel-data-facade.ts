@@ -6,7 +6,7 @@ import { Injectable } from '@angular/core';
 import { IPanelDataFacade } from '../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { ApplyPanelDataState } from './panel-data-reducer';

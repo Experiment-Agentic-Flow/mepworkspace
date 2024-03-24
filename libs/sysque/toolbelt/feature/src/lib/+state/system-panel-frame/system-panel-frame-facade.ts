@@ -5,13 +5,17 @@
 import { ISystemPanelFrameFacade } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
-import { selectCategories, selectFittings, selectSystemInfo, selectDockableCircuitList, selectDockablePanelList, selectDockableProjectList, selectDockableVariables,
-  selectHangerNeeded, selectIsClearance, selectSystemType, selectDockableWireSpecList } from '../tool-belt.selector';
+import {
+  selectCategories, selectFittings, selectSystemInfo, selectDockableCircuitList, selectDockablePanelList, selectDockableProjectList, selectDockableVariables,
+  selectHangerNeeded, selectIsClearance, selectSystemType, selectDockableWireSpecList
+} from '../tool-belt.selector';
 import { Observable } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { InitializePanelList, getCategoryListAction, getDockableCircuitList, getFittingsListAction, checkPanelSystem, initializeProjectList, initializeWireFillList,
-  sendPopupRoutingAction, updateIsClearance, updateIsHangerNeeded, InitializeSystemInfo, GetHangerAndClearanceValues, GetConfigurationLocation } from '../toolbelt.actions';
+import {
+  InitializePanelList, getCategoryListAction, getDockableCircuitList, getFittingsListAction, checkPanelSystem, initializeProjectList, initializeWireFillList,
+  sendPopupRoutingAction, updateIsClearance, updateIsHangerNeeded, InitializeSystemInfo, GetHangerAndClearanceValues, GetConfigurationLocation
+} from '../toolbelt.actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
@@ -23,7 +27,7 @@ import { BooleanObject } from '../../models/boolean-object';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
-import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 
 @Injectable({ providedIn: 'root' })
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
@@ -32,13 +36,15 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private localStorageService: LocalStorageService,
     private stateManager: SystemStateManager,
     private backendService: BackendService
-  ) {}  
+  ) { }
+
+
 
   getWireFillList(projectName: string): void {
     this.store.dispatch(initializeWireFillList({ projectName: projectName }));
   }
 
-  getConfigurationLocation(): void{
+  getConfigurationLocation(): void {
     this.store.dispatch(GetConfigurationLocation());
   }
 

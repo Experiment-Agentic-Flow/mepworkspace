@@ -4,7 +4,7 @@
 
 import { LocalStorageService } from "@hcworkspace/sysque/toolbelt/utils";
 import { GlobalConstants } from "../constants/global-constants";
-import { PanelCircuitDataReturnCodes } from "../models/panelcircuitdata-return-codes";
+import { PanelCircuitDataReturnCodes } from "../models/panel-circuit-data-return-codes";
 
 export class DockableReceiveController {
     constructor(private localStorageService: LocalStorageService) {}
