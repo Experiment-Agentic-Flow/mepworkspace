@@ -8,7 +8,7 @@ import { DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTemplateModule 
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 import { of } from 'rxjs';
-import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
+import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';

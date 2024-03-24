@@ -98,8 +98,8 @@ export class DataInitializerService {
     const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsClearance, [systemName, isChecked]);
     return of({ value: result });
   }
-  updateOnlyFitting(systemName: string, isChecked: boolean) {
-    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsOnlyFitting, [systemName, isChecked]);
+  updateOnlyFitting(elementShape: string, isChecked: boolean) {
+    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsOnlyFitting, [elementShape, isChecked]);
     return of({ value: result });
   }
 }

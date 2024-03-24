@@ -197,7 +197,7 @@ export const updateIsClearanceSuccess = createAction(
 
 export const updateOnlyFitting = createAction(
   ToolbeltActionsNames.updateOnlyFitting(),
-  props<{ systemName: string; isChecked: boolean }>()
+  props<{ elementShape: string; isChecked: boolean }>()
 );
 
 export const updateOnlyFittingSuccess = createAction(

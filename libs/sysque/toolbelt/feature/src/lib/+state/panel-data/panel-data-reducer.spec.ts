@@ -8,7 +8,7 @@ import {
   ValidatePanelCircuitDataSuccess,
 } from './panel-data-actions';
 import { CircuitList } from '../../models/paneldata-info';
-import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
+import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 
 describe('ApplyPanelDataState', () => {
   let state: ApplyPanelDataState;

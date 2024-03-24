@@ -18,7 +18,7 @@ import { DownloadFamiliesReturnCodes } from '../../models/download-families-retu
 
 import { PanelDetails } from '../../models/panel-detail';
 import { GlobalConstants } from '../../constants/global-constants';
-import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { CircuitList } from '../../models/paneldata-info';
 
 describe('SystemPanelFrameFacade', () => {

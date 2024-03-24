@@ -5,9 +5,9 @@
 import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { IPanelDataFacade, PANEL_DATA_FACADE_TOKEN, } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 import { Observable, Subscription } from 'rxjs';
-import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
+import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
 import { CircuitList} from '../../../models/paneldata-info';
-import { SelectedPanelDataItem } from '../../../models/selected-panel-data-items';
+import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ApplyPanelDataReceiveController } from '../../../receive-controllers/apply-paneldata-receive-controller';
