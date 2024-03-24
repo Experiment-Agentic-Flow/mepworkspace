@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ApplyPanelDataReducer, ApplyPanelDataState, InitialPanelDataState } from './panel-data-reducer';
 import {
   ApplyPanelDataSuccess,

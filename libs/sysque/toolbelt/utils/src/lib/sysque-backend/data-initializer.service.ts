@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';

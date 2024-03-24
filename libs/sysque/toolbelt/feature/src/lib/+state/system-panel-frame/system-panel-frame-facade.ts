@@ -38,8 +38,6 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private backendService: BackendService
   ) { }
 
-
-
   getWireFillList(projectName: string): void {
     this.store.dispatch(initializeWireFillList({ projectName: projectName }));
   }
