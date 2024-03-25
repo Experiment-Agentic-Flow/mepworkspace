@@ -72,7 +72,7 @@ div[wj-part='rhcells'] .wj-header {
 .wj-cell {
   border-right: 1px solid #cfcfd6;
   border-bottom: 1px solid #cfcfd6;
-  font-family: 'Open Sans';
+  font-family: 'Open Sans', sans-serif;
   font-size: 12px;
   color: #343545;
   padding: 0; }
@@ -196,4 +196,3 @@ div[wj-part='rhcells'] .wj-header {
 .wj-dropdown-panel {
   outline: none;
   box-shadow: none; }
-

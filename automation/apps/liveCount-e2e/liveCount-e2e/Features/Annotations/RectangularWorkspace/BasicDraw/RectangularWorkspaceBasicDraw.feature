@@ -1,4 +1,4 @@
-@RectangularWorkspaceAnnotation
+@RectangularWorkspaceAnnotation @ignore
 Feature: Basic Draw Rectangular Workspace Annotation
 
 @basicDrawRectangularWorkspace

@@ -19,7 +19,6 @@ export interface IEnvironment {
   featureFlagURI: string;
   readonly licenseURIv3: string;
   readonly licenseURIv4: string;
-  readonly applicationSettingsURI: string;
   readonly scalesURI: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
@@ -47,7 +46,6 @@ export interface IEnvironment {
   readonly extendedProjectsURI: string;
   readonly trimbleConnectEnvironment: string;
   readonly psetsURI: string;
-  readonly quantityTakeoffURI: string;
   readonly modelsServiceURI: string;
 }
 
@@ -96,7 +94,6 @@ export class IEnvironmentTest implements IEnvironment {
   notificationsSettings = null;
   regionLocales = null;
   features = null;
-  applicationSettingsURI = null;
   scalesURI = null;
   organizerURI = null;
   connectEcomURI = null;
@@ -110,6 +107,5 @@ export class IEnvironmentTest implements IEnvironment {
   viewsURI = null;
   trimbleConnectEnvironment = null;
   psetsURI = null;
-  quantityTakeoffURI = null;
   modelsServiceURI = null;
 }

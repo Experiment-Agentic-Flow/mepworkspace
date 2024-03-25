@@ -1,4 +1,3 @@
-import { AddFamilyInformation } from "../../components/add-family-information/add-family-information.component";
 import { SystemManagerComponent } from "../../components/system-manager/system-manager.component";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
 import { SystemManagerDialog } from "./system-manager-dialog";
@@ -21,7 +20,7 @@ describe('AddFamilyInformationDialog', () => {
         dialog.create(config);
       });
   
-      it('should set component to AddFamilyInformation', () => {
+      it('should set component to SystemManagerComponent', () => {
         expect(config.component).toBe(SystemManagerComponent);
       });
   
