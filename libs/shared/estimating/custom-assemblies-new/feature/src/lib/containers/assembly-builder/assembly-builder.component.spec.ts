@@ -67,6 +67,8 @@ describe('AssemblyBuilderComponent', () => {
 
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
+    assembliesFacade.lists$ = of([]);
+    assembliesFacade.assemblyItems$ = of([]);
     assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '' } as Assembly);
     assembliesFacade.selectedList$ = of({ id: '', isSeeded: false, } as ContentList);
@@ -182,51 +184,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.currentCustomerId).toEqual('12345');
     });
 
-    describe('setupBreadCrumb', () => {
-      it('should set up the breadcrumbs correctly', () => {
-        const selectedList = { id: '1', parentId: '2', description: 'Selected List' } as ContentList;
-        const parentList1 = { id: '2', parentId: '3', description: 'Parent List 1' };
-        const parentList2 = { id: '3', parentId: null, description: 'Parent List 2' };
-        const lists = [selectedList, parentList1, parentList2];
-  
-        const assembliesFacade = TestBed.inject(AssembliesFacade);
-        assembliesFacade.selectedList$ = of(selectedList);
-  
-        component.setupBreadCrumb();
-  
-        expect(component.breadCrumbs).toEqual([
-          { name: 'Parent List 2', path: null },
-          { name: 'Parent List 1', path: null },
-          { name: 'Selected List', path: null }
-        ]);
-      });
-  
-      it('should set up the breadcrumbs correctly when selectedList has no parent', () => {
-        const selectedList = { id: '1', parentId: null, description: 'Selected List' };
-        const lists = [selectedList];
-  
-        component.assembliesFacade.selectedList$ = of(selectedList);
-        component.assembliesFacade.lists$ = of(lists);
-  
-        component.setupBreadCrumb();
-  
-        expect(component.breadCrumbs).toEqual([
-          { name: 'Selected List', path: null }
-        ]);
-      });
-  
-      it('should set up the breadcrumbs correctly when selectedList is null', () => {
-        const lists = [];
-  
-        component.assembliesFacade.selectedList$ = of(null);
-        component.assembliesFacade.lists$ = of(lists);
-  
-        component.setupBreadCrumb();
-  
-        expect(component.breadCrumbs).toEqual([]);
-      });
-    });
-
+   
     it('should make isAssemblyValid true when assembly has items and name', () => {
       const expectedSelectedAssembly = {
         id: '123456',
@@ -393,6 +351,60 @@ describe('AssemblyBuilderComponent', () => {
   //   });
   // });
 
+  describe('setupBreadCrumb', () => {
+    it('should set up the breadcrumbs correctly', () => {
+      const selectedList = { id: '1', parentId: '2', description: 'Selected List' } as ContentList;
+      const parentList1 = { id: '2', parentId: '3', description: 'Parent List 1' } as ContentList;
+      const parentList2 = { id: '3', parentId: null, description: 'Parent List 2' } as ContentList;
+      const lists = [selectedList, parentList1, parentList2];
+
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedList$ = of(selectedList);
+      assembliesFacade.lists$ = of(lists);
+
+      initComponent();
+      component.setupBreadCrumb();
+
+      expect(component.breadCrumbs).toEqual([
+        { name: 'Parent List 2', path: null },
+        { name: 'Parent List 1', path: null },
+        { name: 'Selected List', path: null }
+      ]);
+    });
+
+    it('should set up the breadcrumbs correctly when selectedList has no parent', () => {
+      const selectedList = { id: '1', parentId: null, description: 'Selected List' } as ContentList;
+      const lists = [selectedList];
+      
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedList$ = of(selectedList);
+      assembliesFacade.lists$ = of(lists);
+
+      initComponent();
+      component.setupBreadCrumb();
+
+      expect(component.breadCrumbs).toEqual([
+        { name: 'Selected List', path: null }
+      ]);
+    });
+
+    it('should set up the breadcrumbs correctly when parentList is not found', () => {
+      const selectedList = { id: '1', parentId: '2', description: 'Selected List' } as ContentList;
+      const lists = [selectedList];
+      
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedList$ = of(selectedList);
+      assembliesFacade.lists$ = of(lists);
+
+      initComponent();
+      component.setupBreadCrumb();
+
+      expect(component.breadCrumbs).toEqual([
+        { name: 'Selected List', path: null }
+      ]);
+    });
+  });
+
   describe('onChangeAssemblyName', () => {
     let assemblyItems: AssemblyItemUi[];
     beforeEach(() => {
@@ -515,7 +527,6 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.isEditingAssemblyItem$ = of(true);
       assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
       jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
-
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
