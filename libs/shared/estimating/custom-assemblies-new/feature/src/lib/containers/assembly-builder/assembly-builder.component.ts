@@ -113,7 +113,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   ngOnInit() {
-
     this.setupBreadCrumb();
 
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
@@ -192,7 +191,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
               currentListId = parentList.parentId;
             } else {
               currentListId = null;
-            }
+            } 
           }
         }
 
