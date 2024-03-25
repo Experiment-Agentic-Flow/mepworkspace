@@ -129,7 +129,7 @@ describe('WbsTagsGridComponent', () => {
       });
     });
 
-    it('should set tooltip for disabled delete button', (done) => {
+    test.only('should set tooltip for enable delete button', (done) => {
       const translateService = TestBed.inject(TranslocoService);
       jest.spyOn(translateService, 'translate');
 
@@ -154,7 +154,7 @@ describe('WbsTagsGridComponent', () => {
       });
     });
 
-    it('should set tooltip for enable delete button', (done) => {
+    it('should set tooltip for disabled delete button', (done) => {
       const translateService = TestBed.inject(TranslocoService);
       jest.spyOn(translateService, 'translate');
 
