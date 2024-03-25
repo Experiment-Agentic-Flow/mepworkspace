@@ -10,7 +10,10 @@ const routes: Routes = [
   { path: '',
     component: NxWelcomeComponent,
   },
-  { path: 'authentication-header', component: AuthenticationHeaderComponent, canActivate: [AuthGuard]}
+  { path: 'authentication-header',
+    component: AuthenticationHeaderComponent,
+    canActivate: [AuthGuard]
+  }
 
 ];
 

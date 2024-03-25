@@ -6,9 +6,7 @@ import { AuthenticationHeaderComponent } from './authentication-header/authentic
 @Component({
   selector: 'hcworkspace-nx-welcome',
   template: `
-  <h1>hello from nx-welcome
-  <a routerLink="/authentication-header">authenticated-header</a>
-  </h1>
+  <app-authentication-header></app-authentication-header>
   `,
   styles: [],
   encapsulation: ViewEncapsulation.None,
