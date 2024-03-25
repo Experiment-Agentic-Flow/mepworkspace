@@ -112,12 +112,10 @@ describe('OrderDetailsCardComponent', () => {
 
     it('should call setupOrderForm and onOrderChange', () => {
         const setupOrderFormSpy = spyOn((component as any), 'setupOrderForm');
-        // const onOrderChangeSpy = spyOn((component as any), 'onOrderChange');
 
         component.ngOnInit();
 
         expect(setupOrderFormSpy).toHaveBeenCalled();
-        // expect(onOrderChangeSpy).toHaveBeenCalled();
     });
 
     it('should setupOrderForm', () => {
