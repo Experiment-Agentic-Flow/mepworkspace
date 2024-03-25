@@ -29,7 +29,6 @@ export const environment = {
   wbsURI: 'https://services.trimbleplatform.com/workbreakdowns',
   formulaEngineURI: 'https://services.trimbleplatform.com/formulas',
   estimateTotalsURI: 'https://services.trimbleplatform.com/estimatetotals',
-  applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   estimateItemURI: 'https://services.trimbleplatform.com/constructestimateitem',
 
   get drawingCompareSettings() {

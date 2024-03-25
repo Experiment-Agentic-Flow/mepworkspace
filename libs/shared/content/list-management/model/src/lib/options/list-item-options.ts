@@ -1,3 +1,4 @@
+import { Signal, WritableSignal } from "@angular/core";
 import { MEPColumnOptions } from "@hcworkspace/shared/user-interface/mep-grid";
 
 export interface ListItemOptions {
@@ -6,10 +7,10 @@ export interface ListItemOptions {
    * 
    * Property `searchConfigs` should be configured when enabled
   */
-  isAddItemToListEnabled: boolean;
+  isAddItemEnabled: Signal<boolean>;
 
   /** Allow the user to create new list items */
-  isCreateItemEnabled: boolean;
+  isCreateItemEnabled: Signal<boolean>;
 
   /** Search configuration for when adding items to a list. */
   searchConfigs?: any[]; // Need to create model lib for unified search to expose configuration models

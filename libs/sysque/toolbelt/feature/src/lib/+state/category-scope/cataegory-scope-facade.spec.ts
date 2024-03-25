@@ -13,6 +13,7 @@ describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
   let localStorageServiceMock: any;
   let backendServiceMock: any;
+  let storeMock: any;
 
   beforeEach(() => {
     localStorageServiceMock = {
@@ -21,6 +22,8 @@ describe('CategoryScopeFacade', () => {
       updateLocalStorage: jest.fn(),
       getStorage: jest.fn(),
       updateStorage: jest.fn(),
+      updateDispatchLocalStorage: jest.fn(),
+
     };
     backendServiceMock = {
       downloadFitting: jest.fn(),
@@ -30,8 +33,12 @@ describe('CategoryScopeFacade', () => {
       messageHandler: {
         sendRequest: jest.fn(),
       },
+    };
+
+    storeMock = {
+      dispatch: jest.fn()
     }
-    facade = new CategoryScopeFacade(localStorageServiceMock, backendServiceMock);
+    facade = new CategoryScopeFacade(localStorageServiceMock, backendServiceMock, storeMock);
   });
 
   it('should return the localStorageUpdate$ BehaviorSubject', () => {
@@ -367,7 +374,7 @@ describe('CategoryScopeFacade', () => {
       position: ''
     };
 
-    const result: TooltipItem[] = facade.getTooltipItemInfo(item);
+    const result: TooltipItem[] = facade.getTooltipItemInfo(item, "Conduit");
 
     expect(result.length).toBeGreaterThan(0);
   });
@@ -575,13 +582,30 @@ describe('CategoryScopeFacade', () => {
     // Arrange
     const key = 'testKey';
     const value = 'testValue';
-    const updateStorageSpy = jest.spyOn(localStorageServiceMock, 'updateStorage');
+    const updateStorageSpy = jest.spyOn(localStorageServiceMock, 'updateDispatchLocalStorage');
 
     // Act
     facade.updateLocalStorage(key, value);
 
     // Assert
     expect(updateStorageSpy).toHaveBeenCalledWith(key, value);
+  });
+
+  it('should create add family information based on item type', () => {
+    // Arrange
+    const sysquePopupConfig = {
+      width: 1080,
+      height: 915
+    };
+    jest.spyOn(storeMock, 'dispatch');
+    const sendPopupRoutingActionSpy = jest.fn().mockReturnValue({ route: GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height });
+    jest.spyOn(storeMock, 'dispatch').mockImplementation(sendPopupRoutingActionSpy);
+
+    // Act
+    facade.createAddFamilyInformationBasedOnItemType();
+
+    // Assert
+    expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
   });
 
 });

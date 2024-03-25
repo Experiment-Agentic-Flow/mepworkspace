@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using MEP.automation.navigation.Pages;
@@ -16,9 +17,7 @@ namespace sxui_e2e.Helper
   public class BomHelper
   {
     public static List<BomLine> _bomLines;
-    private static List<BOMCreation> _bomCreationDataAll;
     private BOMDetailPage _bomDetailPage;
-    private BOMCreation _bomFieldsAccubidClassic;
     private BOMListPage _bomListPage;
     private NavigationPanelPage _navigationPanelPage;
     private ProjectDetailsPage _projectDetailPage;
@@ -26,14 +25,13 @@ namespace sxui_e2e.Helper
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
     private Toast _toast;
+    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
     public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailsPage projectDetailPage, ScenarioContext scenarioContext,
-            Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage,
+            Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage, WaitHelper waitHelper,
             WebDriverManager webDriverManager, Toast toast)
     {
-      _bomCreationDataAll = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"));
-      _bomFieldsAccubidClassic = _bomCreationDataAll[0];
       _bomDetailPage = bOMDetailPage;
       _bomListPage = bOMListPage;
       _navigationPanelPage = navigationPanelPage;
@@ -41,6 +39,7 @@ namespace sxui_e2e.Helper
       _projectsPage = projectsPage;
       _scenarioContext = scenarioContext;
       _spinner = spinner;
+      _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
       _toast = toast;
     }
@@ -72,22 +71,10 @@ namespace sxui_e2e.Helper
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
-    public void CreateBOMAndInitiatePricing()
-    {
-      CreateBOM(_bomFieldsAccubidClassic);
-      _bomDetailPage.WaitUntilBOMGroupingVisible();
-      _bomDetailPage.WaitUntilCheckBoxVisible();
-      _bomDetailPage.ClickCheckbox();
-      _bomDetailPage.WaitUntilButtonDisabledInvisible();
-      _bomDetailPage.ClickGetPricesButton();
-    }
-
     public void DeleteBomByDeleteAllBomItems()
     {
       // BOM SelectAll checkbox should be enabled
-      _bomDetailPage.ClickBOMDeleteItemButton();
-      _bomDetailPage.ClickYesDeleteButton();
-      WaitForToast();
+      DeleteBomItem();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
@@ -116,26 +103,30 @@ namespace sxui_e2e.Helper
     {
       _projectDetailPage.ClickBomName();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _bomDetailPage.WaitUntilCheckBoxClickable();
       _bomDetailPage.ClickCheckbox(0);
       DeleteBomByDeleteAllBomItems();
     }
 
     public void DeleteFirstItemFromBOM()
     {
-      // de-selects the first checkbox(Select All), which is already selected from previous steps
-      _bomDetailPage.ClickCheckbox(0);
-      _bomDetailPage.ClickCheckbox(1);
-      _bomDetailPage.ClickBOMDeleteItemButton();
-      _bomDetailPage.ClickYesDeleteButton();
-      WaitForToast();
+      CheckboxWaitThenClick(1);
+      DeleteBomItem();
       _bomDetailPage.ClickCheckbox(0);
       _bomDetailPage.WaitUntilCheckboxChecked();
     }
 
+    public void InitiatePricing()
+    {
+      _bomDetailPage.WaitUntilBOMGroupingVisible();
+      CheckboxWaitThenClick();
+      _bomDetailPage.WaitUntilButtonDisabledInvisible();
+      _bomDetailPage.ClickGetPricesButton();
+    }
+
     public void SelectAllItemsInBOM()
     {
-      _bomDetailPage.WaitUntilCheckBoxClickable();
-      _bomDetailPage.ClickCheckbox();
+      CheckboxWaitThenClick();
       _bomDetailPage.WaitUntilBOmDeleteItemButtonClickable();
     }
 
@@ -144,6 +135,19 @@ namespace sxui_e2e.Helper
       _bomListPage.ClickProjectNameBreadCrumb();
       _projectDetailPage.WaitUntilCreateNewBomButtonIsVisible();
       return _projectDetailPage.ReturnTotalBomsCount();
+    }
+
+    private void CheckboxWaitThenClick(int index = 0)
+    {
+      _bomDetailPage.WaitUntilCheckBoxClickable();
+      _bomDetailPage.ClickCheckbox(index);
+    }
+
+    private void DeleteBomItem()
+    {
+      _bomDetailPage.ClickBOMDeleteItemButton();
+      _bomDetailPage.ClickYesDeleteButton();
+      WaitForToast();
     }
 
     private void WaitForToast()

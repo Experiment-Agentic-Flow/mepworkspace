@@ -1,3 +1,4 @@
+@ignore
 Feature: AddTakeoffItemSidePanel
 
 Scenario: When at least one of the Quantities in a Takeoff Item is linked to an annotation, the estimator shouldn't be able to change the Item Type

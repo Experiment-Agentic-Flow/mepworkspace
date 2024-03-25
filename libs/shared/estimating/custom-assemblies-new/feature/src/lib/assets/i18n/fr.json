@@ -16,6 +16,8 @@
     "failureDuplicate": "Assembly was not duplicated",
     "successSaveAssembly": "L'assemblage a été enregistré",
     "failureSaveAssembly": "L'assemblage n'a pas été enregistré",
+    "failureSaveAssemblyEditAssembly": "[Assembly name was not saved]",
+    "failureSaveAssemblyItems": "[Assembly items were not saved]",
     "createAssemblyButton": "Créer un assemblage",
     "permanentlyDeleteAssembly": "Confirmer que vous voulez supprimer cette assemblage",
     "assemblyMovedSuccess": "L'assemblage a bien été déplacé",

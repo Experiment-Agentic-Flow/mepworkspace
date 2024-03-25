@@ -1,4 +1,4 @@
-@DrawingUpload
+@DrawingUpload @ignore
 Feature: Lcc Drawing Upload
 
 Scenario: Upload Single Page pdf

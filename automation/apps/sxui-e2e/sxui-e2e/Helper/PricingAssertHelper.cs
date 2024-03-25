@@ -1,5 +1,5 @@
 using MEP.automation.pricing.Pages;
-using MEP.automation.pricing.TestData;
+using sxui_e2e.TestData.PricingData;
 using Xunit;
 
 namespace sxui_e2e.Helper
@@ -28,6 +28,21 @@ namespace sxui_e2e.Helper
       Assert.Equal(pricingResultsFields.PricingResultsSelectedCount, _pricingResultsPage.ReturnSelectedCount());
       Assert.Equal(pricingResultsFields.PricingResultsTotalBudget, _pricingResultsPage.ReturnTotalBudget());
       Assert.Equal(pricingResultsFields.PricingResultsTotalAcceptedPrice, _pricingResultsPage.ReturnTotalAcceptedPrice());
+    }
+
+    public void VerifyExpectedStockStatus(PricingResultsFields pricingResultsFields)
+    {
+      // Verify In Stock images
+      Assert.Equal(pricingResultsFields.ItemDescriptionInStock, _pricingResultsPage.ReturnItemDescription(4));
+      Assert.Contains(pricingResultsFields.InStockImage, _pricingResultsPage.ReturnInStockImage());
+
+      // Verify Not In Stock images
+      Assert.Equal(pricingResultsFields.ItemDescriptionNotInStock, _pricingResultsPage.ReturnItemDescription(5));
+      Assert.Contains(pricingResultsFields.NotInStockImage, _pricingResultsPage.ReturnNotInStockImage());
+
+      // Verify Distributor Not Participating images
+      Assert.Equal(pricingResultsFields.ItemDescriptionDistributorNotParticipating, _pricingResultsPage.ReturnItemDescription(3));
+      Assert.Contains(pricingResultsFields.DistributorNotParticipatingImage, _pricingResultsPage.ReturnDistributorNotParticipatingImage());
     }
   }
 }

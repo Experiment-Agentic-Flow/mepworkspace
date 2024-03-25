@@ -26,8 +26,14 @@
       <img [src]="ref?.data?.icon" id="modalIconImg" />
     </div>
     <div id="modalMessage" class="modal-message">
-      {{ ref?.data?.message }}
+      <ng-container *ngIf="ref?.data?.useInnerHTML; else plainText">
+        <div [innerHTML]="ref?.data?.message"></div>
+      </ng-container>
+      <ng-template #plainText>
+        {{ ref?.data?.message }}
+      </ng-template>
     </div>
+
   </div>
 
   <div id="modalFooter">

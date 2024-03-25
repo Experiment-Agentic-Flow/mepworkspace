@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
 import { BomItemGridConfig } from './bom-item-grid.config';
 
@@ -10,10 +9,6 @@ describe('BomItemGridConfig', () => {
   let userIdSubject: ReplaySubject<string>;
   beforeEach(() => {
     userIdSubject = new ReplaySubject(1);
-
-    const stateServiceStub = <StateService>{
-      userId$: userIdSubject.asObservable(),
-    };
 
     const bomGridColumnDefinitionStub = MockService(BomGridColumnDefinition, {
       componentId: {
@@ -75,8 +70,7 @@ describe('BomItemGridConfig', () => {
       ],
       providers: [
         BomItemGridConfig,
-        { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub }
       ],
     });
   });
@@ -114,12 +108,5 @@ describe('BomItemGridConfig', () => {
 
       expect(gridOptions).toEqual(gridConfig.options);
     });
-  });
-
-  it('should provide a storage key for saving grid state that is unique to the user and summary grid', () => {
-    userIdSubject.next('user-id-1');
-
-    const gridConfig = TestBed.inject(BomItemGridConfig);
-    expect(gridConfig.options.stateStoring.storageKey).toEqual('bom-item-grid-state-user-id-1');
   });
 });

@@ -139,7 +139,6 @@ import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { annotationsConfig } from './module-configs/annotations.config';
-import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { connectViewerConfig } from './module-configs/connect-viewer.config';
@@ -152,7 +151,6 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { models3DConfig } from './module-configs/models-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
-import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { getTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
@@ -267,10 +265,9 @@ import { TranslocoHttpLoader } from './transloco.loader';
     LivecountModelsFeatureModule,
     LivecountModelsDataAccessModule.forRoot(models3DConfig),
     SharedUserInterfaceMepSpinnerModule,
-    QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
     QuantityTakeoffFeatureModule,
     ConnectViewerFeatureModule.forRoot(connectViewerConfig),
-    SharedPlatformApplicationSettingsGroupDataAccessModule.forRoot(applicationSettingsGroupConfig),
+    SharedPlatformApplicationSettingsGroupDataAccessModule,
     LivecountMepGridViewsDataAccessModule,
     LivecountMepGridViewsFeatureModule,
   ],

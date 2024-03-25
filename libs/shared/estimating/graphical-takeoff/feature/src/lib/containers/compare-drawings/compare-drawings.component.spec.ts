@@ -150,17 +150,24 @@ describe('CompareDrawingsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    [true, false].forEach((hasAnnotationsValue) => {
-      it(`should set value of copyAllAnnotationsEnabled to ${!hasAnnotationsValue}`, () => {
+    const testCases: { hasAnnotationsOriginal: boolean, hasAnnotationsRevised: boolean, canCopyAllAnnotations: boolean}[] = [
+      { hasAnnotationsOriginal: false, hasAnnotationsRevised: false, canCopyAllAnnotations: true },
+      { hasAnnotationsOriginal: false, hasAnnotationsRevised: true, canCopyAllAnnotations: false },
+      { hasAnnotationsOriginal: true, hasAnnotationsRevised: false, canCopyAllAnnotations: true },
+      { hasAnnotationsOriginal: true, hasAnnotationsRevised: true, canCopyAllAnnotations: false },
+    ];
+
+    testCases.forEach((testCase) => {
+      it(`should set value of canCopyAllAnnotations`, () => {
         component.drawingCompareConfig = <any>{
-          originalDrawing: { name: 'abc' },
-          revisedDrawing: { name: 'def', hasAnnotations: hasAnnotationsValue },
+          originalDrawing: { name: 'abc', hasAnnotations: testCase.hasAnnotationsOriginal },
+          revisedDrawing: { name: 'def', hasAnnotations: testCase.hasAnnotationsRevised },
         };
         fixture.detectChanges();
 
         component.ngOnInit();
 
-        expect(component.copyAllAnnotationsEnabled).toBe(!hasAnnotationsValue);
+        expect(component.canCopyAllAnnotations).toBe(testCase.canCopyAllAnnotations);
       });
     });
 
