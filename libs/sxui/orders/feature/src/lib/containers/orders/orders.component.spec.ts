@@ -2803,7 +2803,7 @@ describe('OrdersComponent', () => {
   });
 
 
-  describe('setupVendorCode', () => {
+  describe('setup vendorCode, erpJobCode', () => {
     const currentDate = new Date();
     const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
 
@@ -2891,6 +2891,30 @@ describe('OrdersComponent', () => {
         })
     );
 
+
+    it("should setup vendorCode when it's present in order response", fakeAsync(() => {
+      const fixture = TestBed.createComponent(OrdersComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      mockOrder = {
+        ...mockOrder,
+        phaseType: "Quote",
+        erpSync: {
+          vendorCode: 'vendorCode'
+        } as ErpSync
+      };
+      ordersFacade.isLoadOrderSuccess$ = of({orderResponse: mockOrder} as any);
+      stateService.relationships$ = of(mockRelationships);
+      spyOn(stateService, 'loadRelationships');
+      spyOn(stateService, 'loadContacts');
+
+      component.setupVendorCode();
+      tick(100);
+
+      expect(component.vendorCode).toEqual('vendorCode');
+    }));
+
     it('should update the erpJobCode value from form with the erpJobCode from database', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       const fixture = TestBed.createComponent(OrdersComponent);
@@ -2908,5 +2932,4 @@ describe('OrdersComponent', () => {
       expect(component.erpJobCode).toEqual('1234');
     });
   });
-
 });

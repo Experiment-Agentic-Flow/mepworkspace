@@ -922,7 +922,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           this.vendorCode = response.orderResponse.erpSync.vendorCode;
         }
 
-        if(response.orderResponse.supplierName !== undefined) {
+        if (response.orderResponse.supplierName) {
           this.stateService.loadContacts(1, 100, response.orderResponse.supplierId);
         }
       });
