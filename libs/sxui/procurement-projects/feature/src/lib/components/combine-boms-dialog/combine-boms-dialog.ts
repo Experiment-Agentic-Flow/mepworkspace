@@ -6,7 +6,7 @@ import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { AddNewBomModel, BomLineInterface, BomModel, SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
+import { AddNewBomModel, BomLineInterface, BomModel, CrossReference, SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-combine-boms-dialog',
@@ -22,6 +22,7 @@ export class CombineBomsDialogComponent implements OnInit, OnDestroy {
   showSpinner = false;
   combineBomsForm: FormGroup;
   loadFailed: boolean;
+  sources = ['catalog', 'catalognumber', 'componentid', 'luckins', 'upccode'];
 
   get bomNameControl() {
     return this.combineBomsForm?.get('bomName');
@@ -169,7 +170,7 @@ export class CombineBomsDialogComponent implements OnInit, OnDestroy {
             PriceQuantity: item.pricing.uomQuantity,
             ProductType: item.product.type,
             Size: item.size,
-            CrossReferences: item.references.filter((reference) => reference.source !== SourceEnum.ComponentId)
+            CrossReferences: this.getCrossReferences(item.references, item.catalog)
           };
 
           bomLines.push(bomLine);
@@ -179,6 +180,15 @@ export class CombineBomsDialogComponent implements OnInit, OnDestroy {
       });
     });
   }
+
+  private getCrossReferences(crossReferences: CrossReference[], source: SourceEnum) {
+    return crossReferences.map(crossReference =>
+      crossReference.source.toLocaleLowerCase() === SourceEnum.ComponentId.toLocaleLowerCase() && this.sources.includes(source.toLocaleLowerCase())
+        ? { ...crossReference, source }
+        : crossReference
+    ).filter(crossReference => crossReference.identifier !== '' && 
+      crossReference.source.toLocaleLowerCase() !== SourceEnum.ComponentId.toLocaleLowerCase());
+  } 
 
   ngOnDestroy() {
     this.unsubscribe$.next();

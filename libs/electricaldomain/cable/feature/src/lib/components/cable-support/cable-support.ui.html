@@ -1,0 +1,28 @@
+<ng-container
+    *ngIf="{ noOfSupports: noOfSupports$ | async , noInGrp: noInGroup$ | async, opts : noOfSupportsOpts$ | async } as support">
+    <div *ngIf="support.noOfSupports != undefined && support.noInGrp !== undefined && support.opts !== undefined && support.opts.available"
+        style="display: flex; flex-direction: row;">
+        <ng-container *transloco="let t">
+            <div class="grp-arrangement-container">
+                <label class="cable-label-text arrangement-text-container">{{t('cable.grouping.supports')}}</label>
+                <div class="dropdown-container">
+                    <div class="dropdown-input-container" style="flex-direction: column; width: 268px;">
+                        <mat-select id="noSupports" class="dropdown-input-text dropdown-icon-16"
+                            [(ngModel)]="support.noOfSupports" (selectionChange)="onUpdateNoOfSupports($event)">
+                            <mat-option class="dropdown-input-text dropdown-option-notick"
+                                [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
+                                *ngFor="let item of support.opts.availableOptions"
+                                [value]="item.value">{{item.displayValue}}</mat-option>
+                        </mat-select>
+                    </div>
+                </div>
+            </div>
+            <div style="width: 284px; line-height: 33px;">
+                <modus-text-input label="{{t('cable.grouping.supportsPerGroup')}}" read-only="true"
+                    class="grp-arrangement-container"
+                    value="{{getNumberOfCircuitsPerSupport(support.noOfSupports, support.noInGrp, t('cable.grouping.notApplicable'))}}">
+                </modus-text-input>
+            </div>
+        </ng-container>
+    </div>
+</ng-container>

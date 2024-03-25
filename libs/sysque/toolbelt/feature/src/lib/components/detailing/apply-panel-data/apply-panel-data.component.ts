@@ -125,6 +125,7 @@ export class ApplyPanelDataComponent implements OnInit {
       else if (response == PanelCircuitDataReturnCodes.Success) {
         this.showDismissBtn = false;
         this.showSysqueAlert(GlobalConstants.SelectApplyPanelSuccessfully, AlertType.Success);
+        this.isApplyButtonDisabled = true;
         setTimeout(() => {
           this.closeWindow();
         }, 2000);

@@ -393,6 +393,19 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    public void DrilldownSearch()
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickRow2Drilldown();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickRow3Drilldown();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickRow4Drilldown();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickRow5Drilldown();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
     public void SearchForFavoritesInGraphical(int index = 0)
     {
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
