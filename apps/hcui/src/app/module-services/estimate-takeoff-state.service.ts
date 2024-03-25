@@ -94,7 +94,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentAnnotationLinkedQty$: Observable<Quantities>;
-  isCloneAndUnlinkAnnotationCompleted$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -234,7 +233,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
-    this.isCloneAndUnlinkAnnotationCompleted$ = this.annotationsFacade.cloneAndUnlinkAnnotationCompleted$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

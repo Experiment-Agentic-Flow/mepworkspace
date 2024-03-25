@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { map } from 'rxjs/operators';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
 @Injectable()
 export class SplitWindowAuditTrailOrchestratorEffects {
@@ -11,10 +12,10 @@ export class SplitWindowAuditTrailOrchestratorEffects {
     private broadcastService: BroadcastService,
   ) {}
 
-  broadcastCloneAndUnlinkAnnotationSuccess$ = createEffect(() =>
+  broadcastRefreshAudiTrailGrid$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.cloneAndUnlinkAnnotationsSuccess),
-      map(() => this.broadcastService.publish(AnnotationActions.broadcastCloneAndUnlinkAnnotationSuccess())
+      map(() => this.broadcastService.publish(EstimateTakeoffActions.refreshAuditTrailGrid())
       )
     ),
     { dispatch: false }

@@ -34,8 +34,6 @@ export class AnnotationsFacade {
   annotationsSaved$ = this.store.select(annotationsQuery.getAnnotationsSaved);
   annotationsDeleted$ = this.store.select(annotationsQuery.getAnnotationsDeleted);
 
-  cloneAndUnlinkAnnotationCompleted$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsComplete);
-
   /**
    * Emits when annotation groups are saved and quantities or linked/unlinked status changed.
    */

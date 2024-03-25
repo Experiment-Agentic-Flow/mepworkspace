@@ -80,7 +80,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       isDuplicateRowAuditTrailEnabled$: of(),
       featureLineItemAttachments$: of(),
       isAnnotationGroupDeleted$: EMPTY,
-      isCloneAndUnlinkAnnotationCompleted$: EMPTY,
       get currencySymbol$() {
         return of('US');
       },
@@ -410,29 +409,20 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     [
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: false, isCloneAndUnlinkAnnotationCompleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false, isCloneAndUnlinkAnnotationCompleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true, isCloneAndUnlinkAnnotationCompleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: false, isCloneAndUnlinkAnnotationCompleted: true },
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false, isCloneAndUnlinkAnnotationCompleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: true, isCloneAndUnlinkAnnotationCompleted: false },
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true, isCloneAndUnlinkAnnotationCompleted: false },
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: false, isCloneAndUnlinkAnnotationCompleted: true },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false, isCloneAndUnlinkAnnotationCompleted: true },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true, isCloneAndUnlinkAnnotationCompleted: true },
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: false, isCloneAndUnlinkAnnotationCompleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false, isCloneAndUnlinkAnnotationCompleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true, isCloneAndUnlinkAnnotationCompleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: false, isCloneAndUnlinkAnnotationCompleted: true },
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: true, isCloneAndUnlinkAnnotationCompleted: true },
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: false },
+      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false },
+      { updateScaleSuccess: false, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true },
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false },
+      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: true },
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true },
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: true },
     ].forEach((testCase) => {
-      it(`should refresh grid when ${testCase.updateScaleSuccess} or ${testCase.isAnnotationGroupUpdated} or ${testCase.isAnnotationGroupDeleted} or ${testCase.isCloneAndUnlinkAnnotationCompleted}`, () => {
+      it(`should refresh grid when ${testCase.updateScaleSuccess} or ${testCase.isAnnotationGroupUpdated} or ${testCase.isAnnotationGroupDeleted}`, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const stateService = TestBed.inject(StateService);
         stateService.updateScaleInformation$ = of({ success: testCase.updateScaleSuccess });
         stateService.isAnnotationGroupUpdated$ = of(testCase.isAnnotationGroupUpdated);
         stateService.isAnnotationGroupDeleted$ = of(testCase.isAnnotationGroupDeleted);
-        stateService.isCloneAndUnlinkAnnotationCompleted$ = of(testCase.isCloneAndUnlinkAnnotationCompleted); 
 
         const component = fixture.componentInstance;
         component.refreshGrid = jasmine.createSpy('refreshGrid');
@@ -441,6 +431,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         expect(component.refreshGrid).toHaveBeenCalledTimes(1);
       });
+    });
+
+    it(`should refresh grid when refreshAuditTrailGrid$ is emitted`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.refreshAuditTrailGrid$ = new BehaviorSubject(undefined);
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
     });
 
     it(`should NOT refresh grid when scale was not updated successfully`, () => {

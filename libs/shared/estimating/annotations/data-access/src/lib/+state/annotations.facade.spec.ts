@@ -1229,23 +1229,6 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupsByItemIds(['123456']));
     });
   });
-  
-  describe('deleteAnnotationGroupsByItemIds', () => {
-    it('cloneAndUnlinkAnnotationCompleted$ should return the clone and unlink completed value from state', () => {
-      fakeSelectors([
-        [
-          annotationsQuery.getIsCloneAndUnlinkAnnotationsComplete,
-          of(true),
-        ],
-      ]);
-    
-      const subject = TestBed.inject(AnnotationsFacade);
-    
-      const emits = [];
-      subject.cloneAndUnlinkAnnotationCompleted$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(true);
-    });
-  });
 
   function expectObservableNotToEmit<T>(observable: Observable<T>) {
     observable.subscribe((result) => {
