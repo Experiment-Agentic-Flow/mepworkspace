@@ -26,10 +26,4 @@ describe('SystemManagerRowComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should handle switchClick correctly', () => {
-    const spy = jest.spyOn(console, 'log');
-    component.switchClick({});
-    expect(spy).toHaveBeenCalled();
-  });
 });

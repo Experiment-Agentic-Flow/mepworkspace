@@ -55,9 +55,9 @@ describe('ToolBelt Reducer', () => {
       {
         name: '',
         id: '',
-        type: '',
+        unitType: '',
         inVisibility: '',
-        shape: 'test'
+        systemShape: 'test'
       },
     ];
     const action = InitializeSystemInfoSuccess({ systemInfo: systemInfo });
@@ -70,9 +70,9 @@ describe('ToolBelt Reducer', () => {
       {
         name: '',
         id: '',
-        type: '',
+        unitType: '',
         inVisibility: '',
-        shape: 'test'
+        systemShape: 'test'
       },
     ];
     const action = UpdateSystemInfoSuccess({ systemInfo: systemInfo });

@@ -4,8 +4,8 @@
 
 export interface SystemInfo {
     name: string
-    type: string
+    unitType: string
     id: string
     inVisibility: string
-    shape: string
+    systemShape: string
   }

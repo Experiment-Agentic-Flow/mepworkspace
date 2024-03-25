@@ -12,6 +12,7 @@ import { SystemManagerRowVm } from '../../models/system-manager-row-vm';
 import { SystemManagerSystemsType } from '../../models/system-manager-systems';
 import { ContainmentTypes } from '../../../../../../shared/ui/src/lib/enums/containment-items';
 import { SystemManagerInfo } from '../../models/system-manager-model';
+import { GlobalConstants } from '../../constants/global-constants';
 
 // This component contains the implementation of the System Manager dialog
 @Component({
@@ -30,7 +31,7 @@ export class SystemManagerComponent implements OnInit {
   @Input() hideOnOutsideClick: boolean;
   @Input() showCloseButton: boolean;
   @Output() close = new EventEmitter();
-  public title = 'All systems';
+  public title = GlobalConstants.AllSystemKey;
   public specificItems = false;
   public specificMenuSystems: SystemManagerRowVm[] = [];
   public alertType = AlertType.Warning;
@@ -46,14 +47,16 @@ export class SystemManagerComponent implements OnInit {
     // Call the facade to make a request to backend to take the information needed for visible&invisible systems from XML file
     this.systemManagerFacade.getVisibleInvisibleSystems().subscribe((response) => {
       let dataSource: SystemManagerRowVm[] = [];
+      let countRow = 0;
       response.forEach((system) => {
         dataSource.push({
-          index: system.id,
+          index: countRow.toString(),
           label: system.name,
           order: system.id,
-          switchValue: system.inVisibility === 'true' ? true : false,
-          shape: system.shape,
+          switchValue: system.inVisibility === 'true',
+          shape: system.systemShape,
         });
+        countRow += 1;
       });
       this.visibleInvisibleSystems = dataSource;
     });
@@ -67,8 +70,8 @@ export class SystemManagerComponent implements OnInit {
     let temporaryMenuSystems: SystemManagerRowVm[] = [];
 
     // If the item clicked is 'All systems' I will change the title of the right panel container and will set the specificItems flag to false
-    if (event.itemData.name === 'All Systems') {
-      this.title = 'All Systems';
+    if (event.itemData.name === GlobalConstants.AllSystemKey) {
+      this.title = GlobalConstants.AllSystemKey;
       this.specificItems = false;
       return;
     }
@@ -82,7 +85,7 @@ export class SystemManagerComponent implements OnInit {
       // If the item clicked name is 'Containment' I will check if the system shape is in ContainmentTypes enum
       if (
         event.itemData.name === system.shape ||
-        (event.itemData.name === 'Containment' &&
+        (event.itemData.name === GlobalConstants.ContainmentKey &&
           Object.values(ContainmentTypes).includes(system.shape as ContainmentTypes))
       ) {
         this.pushToTemporaryMenuSystems(temporaryMenuSystems, system);
@@ -98,6 +101,8 @@ export class SystemManagerComponent implements OnInit {
 
     // This was added to prevent the propagation to handleItemClick method too, when a subItem is clicked
     event.stopPropagation();
+
+    this.title = item;
 
     // Based on this flag, in the html, I will set the dataSource to 'visibleInvisibleSystems' or 'specificMenuSystems'
     this.specificItems = true;
@@ -120,8 +125,8 @@ export class SystemManagerComponent implements OnInit {
     const itemMap = new Map<string, SystemManagerSystemsType>();
 
     // I add the option 'All system' as we will always have this option that it's not based of the system shape
-    this.menuItems.push(new SystemManagerSystemsType('All Systems'));
-    itemMap.set('All Systems', this.menuItems[0]);
+    this.menuItems.push(new SystemManagerSystemsType(GlobalConstants.AllSystemKey));
+    itemMap.set(GlobalConstants.AllSystemKey, this.menuItems[0]);
 
     // Take each system from the 'visibleInvisibleSystems' object to check the system shape and push it to menuItems
     this.visibleInvisibleSystems.forEach((system) => {
@@ -129,12 +134,12 @@ export class SystemManagerComponent implements OnInit {
       if (!itemMap.has(system.shape)) {
         // If one of the Containment types is found, then we add the shape as a sub item in the Containment menu item
         if (Object.values(ContainmentTypes).includes(system.shape as ContainmentTypes)) {
-          if (!itemMap.has('Containment')) {
-            const newItem = new SystemManagerSystemsType('Containment', system.shape, true);
+          if (!itemMap.has(GlobalConstants.ContainmentKey)) {
+            const newItem = new SystemManagerSystemsType(GlobalConstants.ContainmentKey, system.shape, true);
             this.menuItems.push(newItem);
-            itemMap.set('Containment', newItem);
+            itemMap.set(GlobalConstants.ContainmentKey, newItem);
           } else {
-            const item = itemMap.get('Containment');
+            const item = itemMap.get(GlobalConstants.ContainmentKey);
             if (item && !item.subItems.includes(system.shape)) {
               item.subItems.push(system.shape);
             }

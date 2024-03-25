@@ -124,17 +124,17 @@ describe('SelectSystemFacade', () => {
     const data: SystemInfo[] = [
       {
         name: 'test1',
-        type: 'test2',
+        unitType: 'test2',
         id: '1',
         inVisibility: 'test3',
-        shape: 'test'
+        systemShape: 'test'
       },
       {
         name: 'test3',
-        type: 'test2',
+        unitType: 'test2',
         id: '2',
         inVisibility: 'test3',
-        shape: 'test'
+        systemShape: 'test'
       },
     ];
     const dispatch = jest.spyOn(store, 'dispatch');

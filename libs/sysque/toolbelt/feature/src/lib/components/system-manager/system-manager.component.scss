@@ -1,5 +1,15 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
+::ng-deep #sysque-popup {
+  .component-title {
+    font-size: 20px;
+    line-height: 28px;
+    padding: 0px;
+    margin-top: 20px;
+    margin-left: 20px;
+  }
+}
+
 .info-container {
   position: relative;
   display: flex;
@@ -20,6 +30,14 @@
     word-wrap: break-word;
   }
 
+  .gray-background {
+    background-color: rgba(0, 0, 0, 0.02);
+  }
+
+  .white-background {
+    background-color: rgba(255, 255, 255, 0.7);
+  }
+
   .sysque-alert {
     width: 100%;
     padding: 20px;
@@ -35,7 +53,7 @@
     flex-direction: column;
     align-items: flex-start;
     align-self: stretch;
-    background-color: #f3f3f3;
+    background-color: $col_background_bottom_gray;
   }
 
   .left-panel-content {
@@ -77,7 +95,7 @@
     flex-direction: column;
     background: rgba(255, 255, 255, 0.7);
     padding-left: 5px;
-    padding-bottom: 10px;
+    padding-bottom: 30px;
   }
 
   .title {
@@ -87,7 +105,7 @@
     font-weight: 600;
     line-height: 36px;
     word-wrap: break-word;
-    background-color: #f3f3f3;
+    background-color: $col_background_bottom_gray;
   }
 
   .content-container {
@@ -96,48 +114,6 @@
     gap: 28px;
     display: inline-flex;
     padding-top: 20px;
-  }
-
-  .discard {
-    flex: 1 1 0;
-    padding-top: 5px;
-    padding-bottom: 7px;
-    padding-left: 12px;
-    padding-right: 12px;
-    color: rgba(0, 0, 0, 0.9);
-    font-size: 14px;
-    font-family: $primary-font;
-    font-weight: 400;
-    line-height: 20px;
-    word-wrap: break-word;
-    background: rgba(255, 255, 255, 0.7);
-    border-radius: 4px;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    display: inline-flex;
-    height: 28px;
-  }
-
-  .apply {
-    flex: 1 1 0;
-    padding-top: 5px;
-    padding-bottom: 7px;
-    padding-left: 12px;
-    padding-right: 12px;
-    color: white;
-    font-size: 14px;
-    font-family: $primary-font;
-    font-weight: 400;
-    line-height: 20px;
-    word-wrap: break-word;
-    background: #005fb8;
-    border-radius: 4px;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    display: inline-flex;
-    height: 28px;
   }
 
   .system-type-title {
@@ -152,69 +128,19 @@
     padding-left: 10px;
   }
 
-  .import-btn-container {
-    width: 100%;
-    position: absolute;
-    margin-bottom: 0px;
-    margin-top: 65px;
-    height: 35px;
-    padding-left: 15px;
-    padding-right: 11px;
-    padding-top: 4px;
-    padding-bottom: 4px;
-    background: rgba(255, 255, 255, 0);
-    border-radius: 3px;
-    border: 1px rgba(255, 255, 255, 0) solid;
-  }
-
-  .import-btn-inner {
+  .import-btn {
+    display: flex;
+    height: 32px;
+    width: 30%;
+    padding: 1px;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 8px;
-    display: inline-flex;
-  }
-
-  .import-btn-div {
-    padding-top: 3px;
-    padding-bottom: 2px;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: flex-start;
-    gap: 10px;
-    display: inline-flex;
-  }
-
-  .import-btn {
-    display: inline-flex;
-    align-items: center;
-    background-color: transparent;
-    border: none;
-    cursor: pointer;
-    padding-right: 0px;
-    margin-left: -5px;
-  }
-
-  .import-btn-text-1 {
-    padding-bottom: 2px;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 10px;
-    display: flex;
-  }
-
-  .import-btn-text-2 {
-    text-align: center;
-    color: rgba(0, 0, 0, 0.9);
-    font-size: 14px;
-    font-family: $primary-font;
-    font-weight: 400;
-    line-height: 20px;
-    word-wrap: break-word;
+    padding-top: 28px;
   }
 
   .description-container {
     color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.9));
-    font-feature-settings: 'rclt' off;
     font-family: $primary-font;
     font-size: 14px;
     font-style: normal;
@@ -261,24 +187,19 @@
     height: 100%;
   }
 
-  ::ng-deep #sysque-popup {
-    .component-title {
-      font-size: 20px;
-      line-height: 28px;
-      padding: 0px;
-      margin-top: 20px;
-      margin-left: 30px;
-    }
+  ::ng-deep .dx-list {
+    position: relative;
+    padding-top: 10px;
   }
 
   ::ng-deep .dx-menu {
-    background: var(--light-background-fill-color-layer-alt, #fff);
+    background: $col_neutral_white;
   }
 
   ::ng-deep .dx-list-item {
-    height: 20% !important;
+    border-top: 0px !important;
+    padding-right: 20px;
   }
-
   ::ng-deep .dx-scrollable-wrapper {
     margin-top: 5px !important;
   }
@@ -372,25 +293,100 @@
     background-color: unset !important;
   }
 
-  ::ng-deep .dx-state-focused {
-    background-color: unset !important;
+  ::ng-deep .dx-icon-search {
+    margin-left: 210px;
+  }
+
+  ::ng-deep .dx-searchbox .dx-texteditor-input {
+    padding-left: 10px;
+  }
+
+  ::ng-deep .dx-button {
+    border: none !important;
+    -webkit-box-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  ::ng-deep .dx-searchbox .dx-placeholder::before,
+  .dx-searchbox .dx-texteditor-input {
+    color: var(--Light-Fill-Color-Text-Secondary, rgba(0, 0, 0, 0.61));
+    font-family: $primary-font;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+    padding-left: 10px;
+    padding-top: 3px;
+    width: 196px;
+  }
+
+  ::ng-deep .dx-list-search {
+    position: absolute;
+    top: -85px;
+    width: 246px;
+    margin-left: 280px;
+    height: 32px;
   }
 }
 
 .bottom-container {
-  display: flex;
-  height: 80px;
-  padding: 24px;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-  align-self: stretch;
   bottom: 0;
   left: 0;
   right: 0;
+  display: flex;
   width: 100%;
+  height: 80px;
+  padding: 24px;
+  justify-content: center;
+  align-items: flex-end;
+  align-self: stretch;
+  background: $col_background_gray;
   border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
   position: fixed;
   z-index: 0;
+
+  .discard-button {
+    display: flex;
+    height: 32px;
+    padding: 1px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex: 1 0 0;
+    border-radius: 4px;
+  }
+
+  .discard-button ::content {
+    color: var(--Light-Fill-Color-Text-Primary, rgba(0, 0, 0, 0.9));
+    text-align: center;
+    font-family: $primary-font;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+  }
+
+  .apply-button {
+    display: flex;
+    padding: 1px;
+    margin-left: 10px;
+    height: 32px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex: 1 0 0;
+    border-radius: 4px;
+    border: 1px solid var(--Light-Elevation-Accent-Control-Border, rgba(255, 255, 255, 0.08));
+    background: $tb_button_primary_background_color;
+  }
+
+  .apply-button ::content{
+    color: var(--Light-Fill-Color-Text-On-Accent-Primary, #FFF);
+    text-align: center;
+    font-family: $primary-font;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+  }
 }
