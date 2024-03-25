@@ -1,0 +1,14 @@
+@import 'trimbleThemes/theme.scss';
+
+:host #wbsTagsGrid {
+  ::ng-deep .dx-datagrid-header-panel {
+    border: none !important;
+  }
+
+  ::ng-deep .dx-datagrid-focus-overlay {
+    border: 2px solid $col_trimble_brand_blue_dark !important;
+    box-shadow: 0px 0px 4px rgba(33, 124, 187, 0.2);
+  }
+}
+
+
