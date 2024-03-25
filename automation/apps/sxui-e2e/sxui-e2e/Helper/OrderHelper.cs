@@ -83,17 +83,19 @@ namespace sxui_e2e.Helper
 
     public void DeleteAnItem()
     {
-      _orderDetailPage.WaitUntilItemDeleteDisabledVisible();
+      _orderDetailPage.WaitUntilButtonDeleteItemVisible();
       _orderDetailPage.ClickItemRow();
       _orderDetailPage.WaitUntilRowSelectedVisible();
       _orderDetailPage.ClickDeleteItemButton();
       DeleteConfirmation();
+      _waitHelper.PowerNap();
     }
 
     public void DeleteConfirmation()
     {
       _orderDetailPage.WaitUntilConfirmationPopUpVisible();
       _orderDetailPage.ClickConfirmationButton();
+      _toast.WaitForToastSuccessToBeVisible();
     }
 
     public void EditItemQuantity(string value)

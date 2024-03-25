@@ -156,13 +156,11 @@ namespace sxui_e2e.Steps
     [Then(@"the order is deleted")]
     public void ThenTheOrderIsDeleted()
     {
-      _bomHelper.DeleteBOMFromProjectDeleteAllBomItems();
-      _bomListPage.ClickProjectNameBreadCrumb();
-      _projectDetailsPage.WaitUntilCreateNewBomButtonIsVisible();
       Assert.Equal(_projectDetailsData.NumberOfOrdersAfterDelete, _projectDetailsPage.ReturnTotalOrders());
       Assert.Equal(_messages.NoDataMessage, _projectDetailsPage.ReturnTextOrderGridNoData());
-      _projectHelper.NavigateToProjects();
-      _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
+      _bomHelper.DeleteBOMFromProjectDeleteAllBomItems();
+      _projectDetailsPage.WaitUntilCreateNewBomButtonIsVisible();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the order is edited")]
@@ -229,8 +227,7 @@ namespace sxui_e2e.Steps
     {
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderHelper.DeleteAllItems();
-      _orderHelper.GoToOrders();
-      _orderHelper.FindOrder(expectedOrder);
+      _bomListPage.ClickProjectNameBreadCrumb();
     }
 
     [When(@"the user deletes an item from the order")]
