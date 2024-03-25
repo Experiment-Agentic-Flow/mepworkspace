@@ -2375,21 +2375,11 @@ describe('OrdersComponent', () => {
   });
 
   describe('Busy Spinner', () => {
-    // beforeEach(() => {
-    //   component.order = mockOrder;
-    //   component.isSubmitted = false;
-    // });
-
-
-
     it('should show busy spinner on navigating to orders page', () => {
       initComponent();
       component.order = mockOrder;
       component.isSubmitted = false;
       fixture.detectChanges();
-
-      // console.log('consoleconsoleconsoleconsoleconsole', fixture.debugElement.nativeElement.innerHTML);
-
 
       const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
       expect(busySpinner.mepSpinner).toBeTruthy();
