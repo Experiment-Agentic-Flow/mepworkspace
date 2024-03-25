@@ -159,7 +159,7 @@ export class ToolbeltEffects {
       ofType(initializeWireFillList),
       concatMap((action) =>
         this.dataInitializerService
-          .InitializeWireList(action.projectName)
+          .InitializeWireList(action.projectName,action.categoryName)
           .pipe(map((data) => data && initializeWireFillListSuccess({ wireFillList: data })))
       )
     );
@@ -247,7 +247,7 @@ export class ToolbeltEffects {
       ofType(updateOnlyFitting),
       switchMap((action) =>
         this.dataInitializerService
-          .updateOnlyFitting(action.elementShape, action.isChecked)
+          .updateOnlyFitting(action.categoryName, action.isChecked)
           .pipe(map((data: BooleanObject) => data && updateOnlyFittingSuccess({ isOnlyFittingUpdated: data })))
       )
     );

@@ -65,7 +65,7 @@ export interface ISystemPanelFrameFacade {
 
   selectProjectList(): Observable<string[]>;
 
-  getWireFillList(projectName: string): void;
+  getWireFillList(projectName: string,categoryName:string): void;
 
   selectWireFillList(): Observable<string[]>;
 
@@ -79,7 +79,7 @@ export interface ISystemPanelFrameFacade {
 
   getConfigurationLocation(): void;
 
-  applyPanelData(panelData: SelectedPanelDataItem): void;
+  applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec:boolean): void 
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(

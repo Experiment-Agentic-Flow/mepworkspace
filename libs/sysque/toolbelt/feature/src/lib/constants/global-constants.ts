@@ -265,7 +265,7 @@ export class GlobalConstants {
     public static GetProjectsList: string = 'GetProjectsList'
     public static AddProject: string = 'AddProject'
     public static OnAddProjectClick: string = 'OnAddProjectClick'
-    public static ApplyPanelData: string = 'ApplyPanelData'
+    public static ApplyPanelDataLogic: string = 'ApplyPanelDataLogic'
     public static GetVisibleInvisibleSystems: string = 'GetVisibleInvisibleSystems'
     public static ApplyWireFillSpec: string = 'ApplyWireFillSpec'
 

@@ -3,9 +3,10 @@
  */
 
 import { InjectionToken } from "@angular/core";
+import { SelectedPanelDataItem } from "libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-item";
 
 export interface ICableTraySystemFacade {
-    applyWireFillSpec(projectName:string, wireFillSpecName:string,systemName: string): void;
+    applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec:boolean): void 
     getLocalStorage(key: string): any;
 }
 

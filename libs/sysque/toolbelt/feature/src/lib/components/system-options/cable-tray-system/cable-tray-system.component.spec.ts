@@ -16,7 +16,7 @@ describe('CableTraySystemComponent', () => {
   let facade: ICableTraySystemFacade;
   facade = {} as ICableTraySystemFacade;
   facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
-  facade.applyWireFillSpec = jest.fn().mockReturnValue(of({}));
+  facade.applyPanelDataLogic = jest.fn().mockReturnValue(of({}));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -309,13 +309,13 @@ describe('CableTraySystemComponent', () => {
     component.dockedState.wirefillSpec = 'test wire fill';
     component.dockedState.selectedSystem = 'test system';
     const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage').mockReturnValue(component.dockedState);
-    const applyWireFillSpecSpy = jest.spyOn(facade, 'applyWireFillSpec');
+    const applyPanelDataLogicSpy = jest.spyOn(facade, 'applyPanelDataLogic');
 
     // Act
     component.applySelection();
 
     // Assert
-    expect(applyWireFillSpecSpy).toHaveBeenCalledWith(component.dockedState.projectName, component.dockedState.wirefillSpec, component.dockedState.selectedSystem);
+    expect(applyPanelDataLogicSpy).toHaveBeenCalledWith(component.dockedState.projectName, component.dockedState.wirefillSpec, component.dockedState.selectedSystem);
   });
 
 });
