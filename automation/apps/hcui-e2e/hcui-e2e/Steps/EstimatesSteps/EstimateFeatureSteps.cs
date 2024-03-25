@@ -22,13 +22,13 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private ProjectHelper _projectHelper;
     private WaitHelper _waitHelper;
     private AuditTrailPage _auditTrailPage;
-    private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[0];
-    private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[1];
+    private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[0];
+    private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[1];
     private CommonHelper _commonHelper;
-    private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[3];
-    private CreateEstimateDataModel _createEstimateBasedOnTemplateData1 = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[4];
-    private CreateEstimateDataModel _createEstimateBasedOnTemplateData2 = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[5];
-    private List<CreateEstimateDataModel> _estimateDataList = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"));
+    private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[3];
+    private CreateEstimateDataModel _createEstimateBasedOnTemplateData1 = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[4];
+    private CreateEstimateDataModel _createEstimateBasedOnTemplateData2 = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[5];
+    private List<CreateEstimateDataModel> _estimateDataList = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"));
 
     public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage, CommonHelper commonHelper)
     {

@@ -11,22 +11,22 @@
     <dx-select-box
       class="chevrondownmed1"
       [dataSource]="projectList"
-      displayExpr="projectName"
       [value]="projectList[projectIndex] ?? ''"
       (onValueChanged)="onProjectValueChanged($event)"
       placeholder="Project Name"
+      (onOpened)="onProjectOpened()"
     >
       <div *dxTemplate="let data of 'dropDownButton'">
         <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
       </div>
     </dx-select-box>
-    <dx-select-box
+    <dx-select-box #panelSelectBoxRef 
       class="chevrondownmed1"
       [dataSource]="panelList"
-      displayExpr="panelName"
       [value]="panelList[panelIndex] ?? ''"
       (onValueChanged)="onPanelValueChanged($event)"
       placeholder="Panel Name"
+      (onOpened)="onPanelOpened()"
     >
       <div *dxTemplate="let data of 'dropDownButton'">
         <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />

@@ -584,11 +584,61 @@ describe('Wbs Reducer', () => {
     const initialState: WbsState = {
       selectedCategory: null,
     } as any;
-    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3'};
+    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'forestId'};
 
     const action = WbsActions.categorySelected({ category: expectedSelectedCategory });
     const newState = wbsReducer(initialState, action);
 
     expect(newState.selectedCategory).toEqual(expectedSelectedCategory);
+  });
+
+  it('should set tagsForCategory with loadTagsForCategorySuccess action payload', () => {
+    const tags: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: '1',
+        nodeName: 'testNodeName1',
+        deleted: false,
+        isDefaultNodeCopy: false,
+      },
+      <any>{
+        forestId: 'testForestId',
+        treeId: '2',
+        nodeName: 'testNodeName2',
+        deleted: false,
+        isDefaultNodeCopy: false,
+      },
+    ];
+
+    const action = WbsActions.loadTagsForCategorySuccess({ tags: tags });
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.tagsForCategory).toEqual(tags);
+  });
+
+  it('should set tagsForCategory with empty list on loadTagsForCategory action', () => {
+    const initialState = (<any>{
+      tagsForCategory: [
+        <any>{
+          forestId: 'testForestId',
+          treeId: '1',
+          nodeName: 'testNodeName1',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        },
+        <any>{
+          forestId: 'testForestId',
+          treeId: '2',
+          nodeName: 'testNodeName2',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        },
+      ],
+    }) as WbsState;
+
+    const action = WbsActions.loadTagsForCategory({ categoryInfo: <any>{} });
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.tagsForCategory).toEqual([]);
   });
 });

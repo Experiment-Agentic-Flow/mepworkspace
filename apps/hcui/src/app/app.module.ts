@@ -42,7 +42,6 @@ import {
   HcuiItemManagerFeatureModule,
   StateService as ItemManagerStateServiceInterface,
 } from '@hcworkspace/hcui/item-manager/feature';
-import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import {
   HcuiMcaaFeatureModule,
   StateService as McaaFeatureStateServiceInterface,
@@ -126,8 +125,6 @@ import {
   StateService as AttachmentsStateServiceInterface,
   SharedEstimatingAttachmentsFeatureModule,
 } from '@hcworkspace/shared/estimating/attachments/feature';
-import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
@@ -174,6 +171,7 @@ import {
   StateService as ItemLibraryFeatureStateServiceInterface,
   SharedEstimatingItemLibraryFeatureModule,
 } from '@hcworkspace/shared/estimating/item-library/feature';
+import { SharedEstimatingContentProviderItemLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import {
   StateService as SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
   SharedSymbolPointsDataAccessModule,
@@ -262,7 +260,6 @@ import { itemManagerConfig } from './module-configs/item-manager.config';
 import { layersConfig } from './module-configs/layers.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
-import { mcaaDataAccessConfig } from './module-configs/mcaa-data-access.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
@@ -281,7 +278,6 @@ import { AssembliesStateService } from './module-services/assemblies-state.servi
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { TakeoffAssembliesFeatureStateService } from './module-services/assembly-takeoff-feature-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
-import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { AutomaticFittingsDataAccessStateService } from './module-services/automatic-fittings-data-access-state.service';
 import { CloseoutStateApiService } from './module-services/closeout-state.service';
 import { ContentProviderItemLibraryStateService } from './module-services/content-provider-item-library-feature-state.service';
@@ -508,7 +504,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
-    { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
     { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
     {
       provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
@@ -545,7 +540,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiContentProviderItemLibraryDataAccessModule.forRoot(myContentDataAccessConfig),
     HcuiContentProviderBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     HcuiContentProviderBuildingDataFeatureModule,
-    HcuiContentProviderItemLibraryFeatureModule,    
+    HcuiContentProviderItemLibraryFeatureModule,
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
@@ -589,7 +584,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiTakeoffEstimateFeatureModule,
     SharedTermsOfServiceDataAccessModule,
     FeatureToggleModule,
-    HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
     HcuiMcaaFeatureModule,
     HcuiWbsDataAccessModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
@@ -629,13 +623,13 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
     HcuiSharedUtilBreadcrumbsModule,
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
-    SharedEstimatingAutoRenameDataAccessModule,
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
     HcuiEstimatesDataAccessModule,
     HcuiSplitPrimaryDrawingFeatureModule,
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
     SharedEstimatingItemLibraryFeatureModule,
+    SharedEstimatingContentProviderItemLibraryFeatureModule,
   ],
   bootstrap: [AppComponent],
 })

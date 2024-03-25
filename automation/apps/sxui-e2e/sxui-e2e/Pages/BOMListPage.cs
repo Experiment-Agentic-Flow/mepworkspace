@@ -11,20 +11,17 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    private By _assignToProjectDropDownIcon = By.Id("dropDownAssignToProject");
-    private By _assignToProjectDropDownItem = By.CssSelector(".project-item");
     private By _bOMDelete = By.Id("deleteContainer");
     private By _bOMDescription = By.Id("bomDescription");
-    private By _bOMFirstRow = By.CssSelector("tbody[role= 'presentation'] > tr.dx-data-row");
-    private By _bOMFormatDropDownIcon = By.Id("dropDownBomFormat");
-    private By _bOMFormatDropDownItem = By.CssSelector(".bom-format-item");
     private By _bomListNoDataElement = By.CssSelector("div.dx-empty > span");
     private By _bOMName = By.Id("bomName");
     private By _breadcrumbBOM = By.Id("bom");
     private By _breadcrumbBOMList = By.Id("bomList");
-    private By _costCodeDropDownIcon = By.Id("dropDownCostCode");
-    private By _costCodeDropDownItem = By.CssSelector(".cost-code-item");
-    private By _createBOMButton = By.Id("createButton");
+    private By _breadcrumbProjectName = By.Id("projectName");
+    private By _buttonCombineBOMs = By.Id("combineBomsMenuBtn");
+    private By _buttonCreateBOM = By.Id("createButton");
+    private By _buttonMoreActions = By.Id("moreActionsBtn");
+    private By _checkbox = By.CssSelector(".dx-checkbox-icon");
     private By _createBOMPopUp = By.Id("createBomContainer");
     private By _dropZone = By.CssSelector(".dx-fileuploader-input");
     private By _modalDelete = By.Id("btnDeleteBom");
@@ -32,40 +29,71 @@ namespace sxui_e2e.Pages
 
     #endregion By Locators
 
+    #region Create New BOM modal locators
+
+    private By _modalAssignToProjectDropDownIcon = By.Id("dropDownAssignToProject");
+    private By _modalAssignToProjectDropDownItem = By.CssSelector(".project-item");
+    private By _modalBomFormatDropDownIcon = By.Id("dropDownBomFormat");
+    private By _modalBomFormatDropDownItem = By.CssSelector(".bom-format-item");
+    private By _modalCostCodeDropDownIcon = By.Id("dropDownCostCode");
+    private By _modalCostCodeDropDownItem = By.CssSelector(".cost-code-item");
+
+    #endregion Create New BOM modal locators
+
+    #region Combine BOMs modal locators
+
+    private By _modalButtonCombineBoms = By.Id("combineBomsBtn");
+    private By _modalCombinedBomDescription = By.Id("newBomDescription");
+    private By _modalCombinedBomName = By.Id("newBomName");
+
+    #endregion Combine BOMs modal locators
+
     #region Methods
 
     public void ClickBOMDeleteButton() => ActionsHelper.Click(_bOMDelete);
 
-    public void ClickBOMFirstRow() => ActionsHelper.Click(_bOMFirstRow);
-
     public void ClickBreadcrumbBOMElement() => ActionsHelper.Click(_breadcrumbBOM);
+
+    public void ClickBreadcrumbProjectname() => ActionsHelper.Click(_breadcrumbProjectName);
+
+    public void ClickCheckbox(int index = 0) => ActionsHelper.Click(_checkbox, index: index);
+
+    public void ClickCombineBOMsButton() => ActionsHelper.Click(_modalButtonCombineBoms);
+
+    public void ClickCombineBOMsMenuButton() => ActionsHelper.Click(_buttonCombineBOMs);
 
     public void ClickConfirmBomDeleteButton() => ActionsHelper.Click(_modalDelete);
 
-    public void ClickCreateBOMButton() => ActionsHelper.Click(_createBOMButton);
+    public void ClickCreateBOMButton() => ActionsHelper.Click(_buttonCreateBOM);
+
+    public void ClickMoreActionsButton() => ActionsHelper.Click(_buttonMoreActions);
 
     public void ClickProjectNameBreadCrumb() => ActionsHelper.Click(_projectName);
 
     public void EnterAssignToProject(string project)
     {
-      ActionsHelper.Click(_assignToProjectDropDownIcon);
-      ActionsHelper.ClickOnEqualText(_assignToProjectDropDownItem, project);
+      ActionsHelper.Click(_modalAssignToProjectDropDownIcon);
+      ActionsHelper.ClickOnEqualText(_modalAssignToProjectDropDownItem, project);
     }
 
     public void EnterBOMDescription(string description) => ActionsHelper.SendKeys(_bOMDescription, description);
 
     public void EnterBOMFormat(string format)
     {
-      ActionsHelper.Click(_bOMFormatDropDownIcon);
-      ActionsHelper.ClickOnEqualText(_bOMFormatDropDownItem, format);
+      ActionsHelper.Click(_modalBomFormatDropDownIcon);
+      ActionsHelper.ClickOnEqualText(_modalBomFormatDropDownItem, format);
     }
 
     public void EnterBOMName(string BOM) => ActionsHelper.SendKeys(_bOMName, BOM);
 
+    public void EnterCombinedBomDescription(string description) => ActionsHelper.SendKeys(_modalCombinedBomDescription, description);
+
+    public void EnterCombinedBomName(string name) => ActionsHelper.SendKeys(_modalCombinedBomName, name);
+
     public void EnterCostCode(string costcode)
     {
-      ActionsHelper.Click(_costCodeDropDownIcon);
-      ActionsHelper.ClickOnEqualText(_costCodeDropDownItem, costcode);
+      ActionsHelper.Click(_modalCostCodeDropDownIcon);
+      ActionsHelper.ClickOnEqualText(_modalCostCodeDropDownItem, costcode);
     }
 
     public string ReturnTextBomListNoDataElement() => ActionsHelper.ReturnText(_bomListNoDataElement);

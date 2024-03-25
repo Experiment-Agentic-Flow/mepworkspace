@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { BuildingDataSearchConfigFactory } from '@hcworkspace/hcui/content-provider/building-data/feature';
-import { ItemLibrarySearchConfigFactory } from '@hcworkspace/hcui/content-provider/item-library/feature';
+import { ItemLibrarySearchConfigFactory as ItemLibrarySearchConfigFactoryOld} from '@hcworkspace/hcui/content-provider/item-library/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
@@ -9,6 +9,7 @@ import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-p
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { combineLatest, forkJoin, Observable } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
+import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({
@@ -21,20 +22,23 @@ export class LibraryTakeoffSearchConfigFactory {
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
     private buildingDataSearchConfigFactory: BuildingDataSearchConfigFactory,
-    private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
-    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory
+    private itemLibrarySearchConfigFactoryOld: ItemLibrarySearchConfigFactoryOld,
+    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
+    private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory
   ) {}
 
   getSearchConfigs() {
     this.searchProviderConfigs$ = combineLatest([
       this.estimatesFacade.selectedEstimate$.pipe(
         filter((estimate) => !!estimate),
-        map((estimate) => ({ industry: estimate.industry, laborUnits: estimate.laborUnits }))
+        map((estimate) => ({ industry: estimate.industry, region: estimate.region, laborUnits: estimate.laborUnits }))
       ),
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
+      this.licenseFacade.featureItemLibraryNew$,
+
     ]).pipe(
-      switchMap(([{ industry, laborUnits }, isUKLicense, isTopazDiscoveryNAMechEnabled]) => {
+      switchMap(([{ industry, region, laborUnits }, isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNewEnabled]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         if (isUKLicense) {
           if (industry === DiscriminatorIndustry.Electrical) {
@@ -57,7 +61,11 @@ export class LibraryTakeoffSearchConfigFactory {
           }
         }
 
-        configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(isUKLicense, industry));
+        if (isItemLibraryNewEnabled) {
+          configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(region));
+        } else {
+          configs.push(this.itemLibrarySearchConfigFactoryOld.getSearchConfig(isUKLicense, industry));
+        }
 
         return forkJoin(configs);
       })

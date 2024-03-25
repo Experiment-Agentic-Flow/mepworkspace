@@ -17,6 +17,7 @@ import { selectSystemInfo } from '../tool-belt.selector';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { GlobalConstants } from '../../constants/global-constants';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
+import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 
 describe('ManageModePanelFrameFacade', () => {
   let facade: ManageModePanelFrameFacade;
@@ -401,5 +402,55 @@ describe('ManageModePanelFrameFacade', () => {
   
     expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems);
     expect(result).toEqual(expectedFittings);
+  });
+
+  it('should get tooltip item info', () => {
+    const item: Item = {
+      description: '',
+      id: '',
+      isDefault: false,
+      displayPosition: 'Position',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: 'Fitting type',
+      connectors: 'Connectors',
+      shape: 'Shape',
+      lengthTooltip: 'Length',
+      manufacturer: 'Manufacturer',
+      sizeRange: 'Size range',
+      serviceType: 'Service type',
+      serviceColor: 'Service color',
+      bendRadius: 'Bend radius',
+      leadLength: 'Lead length',
+      angle: 'Angle',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
+    };
+
+    const result: TooltipItem[] = facade.getTooltipItemInfo(item, "Conduit");
+
+    expect(result.length).toBeGreaterThan(0);
   });
 });

@@ -9,7 +9,7 @@
 }
 
 .list-header {
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-style: normal;
   font-weight: 600;
   font-size: 10px;
@@ -28,7 +28,7 @@
 
 ::ng-deep .saved-overlay > div {
   float: left;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-style: normal;
   font-weight: 400;
   font-size: 12px;
