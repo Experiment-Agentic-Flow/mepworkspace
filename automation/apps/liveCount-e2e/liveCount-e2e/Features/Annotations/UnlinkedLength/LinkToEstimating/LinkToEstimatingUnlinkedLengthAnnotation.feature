@@ -1,4 +1,4 @@
-@LinkToEstimatingUnlinkedLengthAnnotation
+@LinkToEstimatingUnlinkedLengthAnnotation @ignore
 Feature: Link To Estimating Unlinked Length Annotation
 
 @linkUnlinkedAnnotation

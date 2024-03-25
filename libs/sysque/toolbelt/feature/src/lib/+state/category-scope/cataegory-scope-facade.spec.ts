@@ -13,6 +13,7 @@ describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
   let localStorageServiceMock: any;
   let backendServiceMock: any;
+  let storeMock: any;
 
   beforeEach(() => {
     localStorageServiceMock = {
@@ -32,8 +33,12 @@ describe('CategoryScopeFacade', () => {
       messageHandler: {
         sendRequest: jest.fn(),
       },
+    };
+
+    storeMock = {
+      dispatch: jest.fn()
     }
-    facade = new CategoryScopeFacade(localStorageServiceMock, backendServiceMock);
+    facade = new CategoryScopeFacade(localStorageServiceMock, backendServiceMock, storeMock);
   });
 
   it('should return the localStorageUpdate$ BehaviorSubject', () => {
@@ -584,6 +589,23 @@ describe('CategoryScopeFacade', () => {
 
     // Assert
     expect(updateStorageSpy).toHaveBeenCalledWith(key, value);
+  });
+
+  it('should create add family information based on item type', () => {
+    // Arrange
+    const sysquePopupConfig = {
+      width: 1080,
+      height: 915
+    };
+    jest.spyOn(storeMock, 'dispatch');
+    const sendPopupRoutingActionSpy = jest.fn().mockReturnValue({ route: GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height });
+    jest.spyOn(storeMock, 'dispatch').mockImplementation(sendPopupRoutingActionSpy);
+
+    // Act
+    facade.createAddFamilyInformationBasedOnItemType();
+
+    // Assert
+    expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
   });
 
 });
