@@ -17,7 +17,7 @@ export const QUANTITY_TAKEOFF_BASE_URI = new InjectionToken<string>('QUANTITY_TA
   },
 });
 
-export const QUANTITY_TAKEOFF_HOST_OVERRIDE_URI = new InjectionToken<string>('QUANTITY_TAKEOFF_HOST_OVERRIDE_URI',{
+export const QUANTITY_TAKEOFF_HOST_OVERRIDE_URI = new InjectionToken<string>('QUANTITY_TAKEOFF_HOST_OVERRIDE_URI', {
   providedIn: 'root',
-  factory: () => ''
+  factory: () => '',
 });
