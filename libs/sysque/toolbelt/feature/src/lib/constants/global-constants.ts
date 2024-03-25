@@ -267,8 +267,7 @@ export class GlobalConstants {
     public static OnAddProjectClick: string = 'OnAddProjectClick'
     public static ApplyPanelDataLogic: string = 'ApplyPanelDataLogic'
     public static GetVisibleInvisibleSystems: string = 'GetVisibleInvisibleSystems'
-    public static ApplyWireFillSpec: string = 'ApplyWireFillSpec'
-
+  
     //general Keys 
     public static ConduitId: string = 'ConduitId';
     public static AddDataParameters: string = 'Add Data Parameters';
@@ -337,7 +336,7 @@ export class GlobalConstants {
     public static SelectDockableApplyWireFillApplied: string = 'Wire Fill Spec applied';
     
     //Keys for common messages for Apply Data from Dockable
-    public static SelectDockableDataSelectConduitBody: string = 'Selection has cable trays, please select Conduits only and try again.';
+    public static SelectDockableDataSelectConduitBody: string = 'Selection has cable trays, please select conduits only and try again.';
     public static SelectDockableDataSelectCableBody: string = 'Selection has conduits, please select cable trays only and try again.';
 
     public static CustomContentFitting = 'Fittings belong to CustomContent tab. Please paste in CustomContent tab.';

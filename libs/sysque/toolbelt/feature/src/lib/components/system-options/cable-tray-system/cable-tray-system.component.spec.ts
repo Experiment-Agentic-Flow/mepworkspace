@@ -305,17 +305,32 @@ describe('CableTraySystemComponent', () => {
 
   it('should apply wire fill spec when applySelection is called', () => {
     // Arrange
-    component.dockedState.projectName = 'test project';
-    component.dockedState.wirefillSpec = 'test wire fill';
-    component.dockedState.selectedSystem = 'test system';
+    const checkBoxConfigs = [];
+    const selectedProjectName = 'test project';
+    const selectedPanelName = '';
+    const selectedCircuitLists= [];
+    const selectedSystemName = 'test system';
+    const selectedCategory = 'test category';
+    const selectedWireFillSpec = '';
     const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage').mockReturnValue(component.dockedState);
     const applyPanelDataLogicSpy = jest.spyOn(facade, 'applyPanelDataLogic');
-
+    component.dockedState.projectName = selectedProjectName;
+    component.dockedState.selectedSystem = selectedSystemName;
+    component.dockedState.selectedCategory = selectedCategory;
+    component.dockedState.checkBoxConfigs = checkBoxConfigs;
     // Act
     component.applySelection();
 
     // Assert
-    expect(applyPanelDataLogicSpy).toHaveBeenCalledWith(component.dockedState.projectName, component.dockedState.wirefillSpec, component.dockedState.selectedSystem);
+    expect(component.selectedItem).toEqual({
+      selectedProjectName,
+      selectedPanelName,
+      selectedCircuitLists,
+      selectedSystemName,
+      selectedCategory,
+      selectedWireFillSpec,
+    });
+    expect(applyPanelDataLogicSpy).toHaveBeenCalledWith(component.selectedItem, true);
   });
 
 });

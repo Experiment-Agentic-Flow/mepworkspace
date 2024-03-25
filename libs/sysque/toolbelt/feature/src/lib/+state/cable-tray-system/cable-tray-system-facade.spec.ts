@@ -8,12 +8,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { GlobalConstants } from '../../constants/global-constants';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 
 describe('CableTraySystemFacade', () => {
     let facade: CableTraySystemFacade;
     let localStorageService: LocalStorageService;
     let backendServiceMock = <BackendService><unknown>{
-        applyWireFillSpec: jest.fn().mockReturnValue(true),
+        applyPanelDataLogic: jest.fn().mockReturnValue(true),
         messageHandler: {
             sendRequest: jest.fn(),
         },
@@ -33,17 +34,21 @@ describe('CableTraySystemFacade', () => {
     });
 
     it('should apply wire fill spec', () => {
-        const projectName = 'project';
-        const wireFillSpecName = 'wirefillspec';
-        const systemName = 'system';
+        const panelData: SelectedPanelDataItem = {
+            selectedProjectName: 'project',
+            selectedPanelName: '',
+            selectedCircuitLists: [],
+            selectedSystemName: 'system',
+            selectedCategory: 'testcategory',
+            selectedWireFillSpec: 'wirefillspec'
+          };
 
         jest.spyOn(backendServiceMock.messageHandler, 'sendRequest');
 
-        facade.applyWireFillSpec(projectName, wireFillSpecName, systemName);
+        facade.applyPanelDataLogic(panelData,true);
 
         expect(backendServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(
-            GlobalConstants.ApplyWireFillSpec,
-            [projectName, wireFillSpecName, systemName]
+            GlobalConstants.ApplyPanelDataLogic,[panelData, true]
         );
     });
 

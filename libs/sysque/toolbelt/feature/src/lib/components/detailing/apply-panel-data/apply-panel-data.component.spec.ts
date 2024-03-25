@@ -131,7 +131,7 @@ describe('ApplyPanelDataComponent', () => {
 
   it('should call reset, close and option methods of selectBox.instance when isDirty and isDropDownOpened are true', () => {
     // Arrange
-   
+
     component.selectBox.instance.option('isDirty', true) as any;
     component.isDropDownOpened = true;
     jest.spyOn(component.selectBox.instance, 'option');
@@ -139,7 +139,7 @@ describe('ApplyPanelDataComponent', () => {
     jest.spyOn(component.selectBox.instance, 'close');
     // Act
     component.resetDropDown();
-  
+
     // Assert
     expect(component.selectBox.instance.option).toHaveBeenCalledWith('isDirty', true);
     expect(component.selectBox.instance.reset).toHaveBeenCalled();
@@ -149,10 +149,10 @@ describe('ApplyPanelDataComponent', () => {
   it('should call resetDropDown method when onProjectOpened is called', () => {
     // Arrange
     const resetDropDownSpy = jest.spyOn(component, 'resetDropDown');
-  
+
     // Act
     component.onProjectOpened();
-  
+
     // Assert
     expect(resetDropDownSpy).toHaveBeenCalled();
   });
@@ -258,7 +258,10 @@ describe('ApplyPanelDataComponent', () => {
       selectedProjectName: component.project,
       selectedPanelName: component.panel,
       selectedCircuitLists: component.selectedCircuits,
-      selectedSystemName: ''
+      selectedSystemName: '',
+      selectedCategory: "",
+      selectedWireFillSpec: ""
+
     });
   });
 
@@ -367,7 +370,7 @@ describe('ApplyPanelDataComponent', () => {
 
   it('should resize window and clear warning message on dismiss click', () => {
     // Arrange
-    const alertHeight =450;
+    const alertHeight = 450;
     const windowResizeSpy = jest.spyOn(component, 'windowResize');
 
     // Act
@@ -391,7 +394,7 @@ describe('ApplyPanelDataComponent', () => {
     expect(mockPanelDataFacade.validateSelection).toHaveBeenCalled();
     expect(showAlertSpy).toHaveBeenCalledWith(response);
   });
- 
+
 
 
 });

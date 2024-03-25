@@ -50,7 +50,7 @@ describe('SystemPanelFrameFacade', () => {
     localStorageService = TestBed.inject(LocalStorageService);
     stateManager = TestBed.inject(SystemStateManager);
     jest.spyOn(facade, 'getTooltipItemInfo');
-    jest.spyOn(facade, 'applyPanelData');
+    jest.spyOn(facade, 'applyPanelDataLogic');
   });
 
   it('should dispatch getFittingsListAction when notifyGetFittingsListAction is called', () => {
@@ -194,11 +194,12 @@ describe('SystemPanelFrameFacade', () => {
 
   it('should dispatch initializeWireFillList action', () => {
     const projectName = 'test project';
+    const categoryName = 'test category';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.getWireFillList(projectName);
+    facade.getWireFillList(projectName, categoryName);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(initializeWireFillList({ projectName }));
+    expect(dispatchSpy).toHaveBeenCalledWith(initializeWireFillList({ projectName,categoryName }));
   });
 
   it('should dispatch getConfigurationLocation action', () => {
@@ -436,17 +437,20 @@ describe('SystemPanelFrameFacade', () => {
   });
 
   it('should send request to apply panel data', () => {
-  
+    const applyPanelDataLogicSpy = jest.spyOn(facade, 'applyPanelDataLogic');
     const panelData: SelectedPanelDataItem = {
       selectedProjectName: 'project',
       selectedPanelName: 'panel',
       selectedCircuitLists: [new CircuitList()],
-      selectedSystemName: 'system'
+      selectedSystemName: 'system',
+      selectedCategory: '',
+      selectedWireFillSpec: ''
     };
     const sendRequestSpy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest');
   
-    facade.applyPanelData(panelData);
+    facade.applyPanelDataLogic(panelData, false);
   
-    expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.ApplyPanelData, [panelData]);
+    expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.ApplyPanelDataLogic, [panelData,false]);
+    expect(applyPanelDataLogicSpy).toHaveBeenCalledWith(panelData,false);
   });
 });

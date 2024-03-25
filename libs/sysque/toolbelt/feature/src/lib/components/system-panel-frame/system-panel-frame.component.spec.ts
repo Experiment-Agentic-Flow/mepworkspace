@@ -176,21 +176,25 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should update the docked state and wire spec list on project value change', () => {
+    // Arrange
     const event = 'test project';
     const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
     const getWireFillListSpy = jest.spyOn(facade, 'getWireFillList');
     const selectWireFillListSpy = jest.spyOn(facade, 'selectWireFillList').mockReturnValue(of(['test']));
+    const wireSpecList = ['test'];
 
-    const wirefill = ['test'];
-
+    // Act
     component.onProjectValueChanged(event);
 
+    // Assert
     expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
-    expect(getWireFillListSpy).toHaveBeenCalledWith(event);
+    expect(getWireFillListSpy).toHaveBeenCalledWith(event, component.dockedState.selectedCategory);
     expect(selectWireFillListSpy).toHaveBeenCalled();
-    expect(component.wireSpecList).toEqual(wirefill);
+    expect(component.WireSpecList$).toBeDefined();
+    component.wireSpecSubscription?.unsubscribe(); // Unsubscribe to avoid memory leaks
+    expect(component.wireSpecList).toEqual(wireSpecList);
   });
 
   it('should update the wirefillSpec value and local storage', () => {
@@ -881,32 +885,41 @@ describe('SystemPanelFrameComponent', () => {
     ]);
   });
 
-  it('should apply panel data', () => {
+  it('should populate selected circuits and call facade.applyPanelDataLogic', () => {
     // Arrange
     const populateSelectedCircuitsSpy = jest.spyOn(component, 'populateSelectedCircuits');
-    const applyPanelDataLogicSpy = jest.spyOn(facade, 'applyPanelDataLogic');
+    const checkBoxConfigs = [{ label: 'Circuit 11', checked: true }];
     const selectedProjectName = 'test project';
     const selectedPanelName = 'test panel';
     const selectedCircuitLists: CircuitList[] = [{ circuitName: 'Circuit 11', isSelected: true }];
     const selectedSystemName = 'test system';
-    const checkBoxConfigs = [{ label: 'Circuit 11', checked: true }];
+    const selectedCategory = 'test category';
+    const selectedWireFillSpec = '';
+
     component.dockedState.projectAndPanelName = [selectedProjectName, selectedPanelName];
-    component.dockedState.checkBoxConfigs = checkBoxConfigs;
     component.selectedCircuits = selectedCircuitLists;
     component.dockedState.selectedSystem = selectedSystemName;
+    component.dockedState.selectedCategory = selectedCategory;
+    component.dockedState.checkBoxConfigs = checkBoxConfigs;
+
+    const applyPanelDataLogicSpy = jest.spyOn(facade, 'applyPanelDataLogic');
 
     // Act
     component.applyPanelData();
 
     // Assert
-    expect(populateSelectedCircuitsSpy).toHaveBeenCalled();
-    expect(applyPanelDataLogicSpy).toHaveBeenCalledWith({
+    expect(component.selectedItem).toEqual({
       selectedProjectName,
       selectedPanelName,
       selectedCircuitLists,
       selectedSystemName,
+      selectedCategory,
+      selectedWireFillSpec,
     });
+    expect(populateSelectedCircuitsSpy).toHaveBeenCalled();
+    expect(applyPanelDataLogicSpy).toHaveBeenCalledWith(component.selectedItem, false);
   });
+
 
   it('should enable apply button when newValue is "true" and checkedCircuit length is greater than 0', () => {
     // Arrange
