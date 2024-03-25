@@ -8,13 +8,14 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { OrdersComponent } from './orders.component';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import {
+  DeliveryMethodEnum,
   ErpSync,
   OrderLineResponse,
   OrderResponse,
@@ -41,6 +42,8 @@ import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { PROCUREMENT_ORDER_BASE_URI } from "@hcworkspace/sxui/orders/tokens";
+import { ProcurementProjectResponse } from "@hcworkspace/sxui/procurement-projects/model";
+import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -53,6 +56,8 @@ describe('OrdersComponent', () => {
   let mockOrder: OrderResponse;
   let mockAddress: CivicAddress;
   let mockErp: ErpSync;
+  let mockSelectedProject: ProcurementProjectResponse;
+  let mockRelationships: Paginated<RelationshipResponse>;
 
   beforeEach(waitForAsync(() => {
     actions$ = new Subject();
@@ -177,6 +182,49 @@ describe('OrdersComponent', () => {
       pageNumber: 1,
     } as Paginated<OrderLineResponse>;
 
+    mockSelectedProject = {
+      id: "id",
+      name: "name",
+      rootId: "rootId",
+      procurement: {
+        erpJobCode: "erpJobCode",
+        estimator: "estimator",
+        projectManager: "projectManager",
+        accountProjectId: "accountProjectId",
+        internalProjectId: "internalProjectId",
+        suppliers: []
+      }
+    } as ProcurementProjectResponse;
+
+    mockRelationships = {
+      items: [
+        {
+          id: '1',
+          distributor: {
+            id: 'distributor-id-1',
+            name: 'Distributor one',
+            url: 'url-test'
+          },
+          status: RelationshipStatus.Approved,
+          erpVendorCode: '1234'
+        },
+        {
+          id: '2',
+          distributor: {
+            id: 'distributor-id-2',
+            name: 'Distributor two',
+            url: 'url-test'
+          },
+          status: RelationshipStatus.Approved
+        }
+      ],
+      totalItems: 2,
+      totalPages: 1,
+      itemCount: 2,
+      pageNumber: 1,
+      pageSize: 25
+    } as Paginated<RelationshipResponse>;
+
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       selectedProject$: of(<any>{}),
       selectedBom$: of(<any>{}),
@@ -222,6 +270,10 @@ describe('OrdersComponent', () => {
       selectedCustomer$: EMPTY,
       selectedProject$: EMPTY,
       deleteOrderCompleted$: EMPTY,
+      relationships$: EMPTY,
+      getProject: () => mockSelectedProject,
+      loadRelationships:() => {},
+      loadContacts: () => {},
       loadErpRegistrations: () => {},
       updateBomLine: () => {},
       createHubConnection: () => {},
@@ -285,7 +337,8 @@ describe('OrdersComponent', () => {
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
         { provide: OrderService, useFactory: () => orderServiceStub },
         { provide: PROCUREMENT_ORDER_BASE_URI, useFactory: () => 'http://procurementorder' },
-        provideMockActions(() => actions$)
+        provideMockActions(() => actions$),
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   }));
@@ -2696,4 +2749,164 @@ describe('OrdersComponent', () => {
       });
     });
   });
+
+  describe('setupOrderLines', () => {
+    it('should setup Order Lines', () => {
+      const fixture = TestBed.createComponent(OrdersComponent);
+      component = fixture.componentInstance;
+      component.order = {...mockOrder, id: 'id-1'};
+      const orderService = TestBed.inject(OrderService);
+      mockOrderLinesResponse.totalPages = 5;
+      spyOn(orderService, 'getOrderLinesByOrderId').withArgs('id-1').and.returnValue(of(mockOrderLinesResponse));
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = of(mockOrderLinesResponse);
+      component.setupOrderLines();
+      let expected = [];
+      for (let i = 2; i <= mockOrderLinesResponse.totalPages; i++) {
+        expected.push(...mockOrderLinesResponse.items);
+      }
+      expect(component.orderLines).toEqual(expected);
+    });
+  });
+
+  describe('setVisibilityOfSyncButton', () => {
+    it('the erpSync button should be visible when isSendToERPEnabled$ is true and erpSync.status is undefined', () => {
+      let fixture = TestBed.createComponent(OrdersComponent);
+      let ordersFacade = TestBed.inject(OrdersFacade);
+      let stateService = TestBed.inject(StateService);
+
+      let component = fixture.componentInstance;
+      mockOrder.erpSync.status.value = undefined;
+
+      stateService.isSendToERPEnabled$ = of(true);
+      ordersFacade.order$ = of(mockOrder);
+
+      component['setVisibilityOfSyncButton']();
+
+      expect(component.isSendToERPEnabled).toEqual(true);
+    });
+
+    it('the erpSync button should not be visible when isSendToERPEnabled$ is true and erpSync.status has value', () => {
+      let fixture = TestBed.createComponent(OrdersComponent);
+      let ordersFacade = TestBed.inject(OrdersFacade);
+      let stateService = TestBed.inject(StateService);
+      let component = fixture.componentInstance;
+
+      stateService.isSendToERPEnabled$ = of(true);
+      mockOrder.erpSync.status.value = ProgressStatusEnum.Completed;
+      ordersFacade.order$ = of(mockOrder);
+
+      component['setVisibilityOfSyncButton']();
+
+      expect(component.isSendToERPEnabled).toEqual(false);
+    });
+  });
+
+
+  describe('setupVendorCode', () => {
+    const currentDate = new Date();
+    const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
+
+    let mockBillingAddress: CivicAddress;
+    let mockDeliveryAddress: CivicAddress;
+
+    mockBillingAddress = {
+      address1: "billing-address-1",
+      address2: "billing-address-2",
+      stateProvince: "billing-state",
+      city: "billing-city",
+      postalCode: "billing-postalCode",
+      country: "billing-country"
+    } as CivicAddress;
+
+    mockDeliveryAddress = {
+      address1: "delivery-address-1",
+      address2: "delivery-address-2",
+      stateProvince: "delivery-state",
+      city: "delivery-city",
+      postalCode: "delivery-postalCode",
+      country: "delivery-country"
+    } as CivicAddress;
+
+    [
+      null,
+      '',
+      undefined
+    ].forEach((erpJobCode) =>
+        it('should update the erpJobCode value from form with the erpJobCod from project procurement', () => {
+          const mockOrder = {
+            accountNumber: 'account-no-1',
+            billing: mockBillingAddress,
+            bomName: 'bom-name-1',
+            contactEmails: ['contact-email-1'],
+            erpSync: mockErp,
+            id: 'id-1',
+            internalNotes: 'internal-notes-1',
+            isDigital: false,
+            isEmailToSupplier: false,
+            projectName: 'project-name-1',
+            projectId: 'project-id-1',
+            number: 'purchase-order-no-1',
+            requiredByDate: futureDate,
+            delivery: mockDeliveryAddress,
+            status: {value: OrderStatusEnum.Ordered},
+            supplierId: 'supplier-id',
+            supplierName: 'supplier-name-1',
+            totalCost: 1000,
+            totalQuantity: 10,
+            lastModified: new Date(),
+            phaseType: "Order",
+            deliveryMethod: DeliveryMethodEnum.Delivery
+          } as OrderResponse;
+          const fixture = TestBed.createComponent(OrdersComponent);
+          const component = fixture.componentInstance;
+          const stateService = TestBed.inject(StateService);
+          const ordersFacade = TestBed.inject(OrdersFacade);
+
+          mockOrder.erpSync = {
+            erpJobCode: erpJobCode
+          } as ErpSync;
+          ordersFacade.isLoadOrderSuccess$ = of({orderResponse: mockOrder} as any);
+          stateService.selectedProject$ = of({
+            id: "id",
+            name: "name",
+            rootId: "rootId",
+            procurement: {
+              erpJobCode: "erpJobCode",
+              estimator: "estimator",
+              projectManager: "projectManager",
+              accountProjectId: "accountProjectId",
+              internalProjectId: "internalProjectId",
+              suppliers: []
+            }
+          });
+          stateService.relationships$ = of({...mockRelationships, totalPages: 2});
+          spyOn(stateService, 'loadRelationships');
+          spyOn(stateService, 'loadContacts');
+
+          component.setupVendorCode();
+          fixture.detectChanges();
+
+          expect(component.erpJobCode).toEqual('erpJobCode');
+        })
+    );
+
+    it('should update the erpJobCode value from form with the erpJobCode from database', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const fixture = TestBed.createComponent(OrdersComponent);
+      const component = fixture.componentInstance;
+
+      mockOrder.erpSync = {
+        erpJobCode: '1234'
+      } as ErpSync;
+
+      ordersFacade.isLoadOrderSuccess$ = of({orderResponse: mockOrder} as any);
+
+      component.setupVendorCode();
+      fixture.detectChanges();
+
+      expect(component.erpJobCode).toEqual('1234');
+    });
+  });
+
 });
