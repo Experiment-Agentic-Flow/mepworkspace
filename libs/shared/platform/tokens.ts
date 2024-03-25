@@ -174,9 +174,9 @@ export const TRIMBLE_CONNECT_API_URI = new InjectionToken<string>('TRIMBLE_CONNE
 **/
 export const TRIMBLE_MODEL_API_URI = new InjectionToken<string>('TRIMBLE_MODEL_API_URI', {
   providedIn: 'root',
-  factory: () =>  {
+  factory: () => {
     const env = inject(ENVIRONMENT_TYPE);
-    
+
     switch (env) {
       case 'dev':
       case 'stg':
