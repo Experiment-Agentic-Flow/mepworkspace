@@ -5,7 +5,8 @@
 
   <ng-container *ngIf="order">
     <ng-container *ngIf="isSubmitted; else orderDetails">
-      <mep-sxui-order-details-card [relationships]="relationships"
+      <mep-sxui-order-details-card [order]="order"
+                                   [relationships]="relationships"
                                    [vendorCode]="vendorCode"
                                    [erpJobCode]="erpJobCode"
       ></mep-sxui-order-details-card>

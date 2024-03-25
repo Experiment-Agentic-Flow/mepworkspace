@@ -1,14 +1,12 @@
-import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from "@angular/core";
 import { OrderResponse, OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
 import { filter, takeUntil } from "rxjs/operators";
 import { RelationshipResponse } from "@hcworkspace/shared/content/distributor/management/model";
-import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
 import { Subject } from "rxjs";
 import { DatePipe } from "@angular/common";
 import { TranslocoService } from "@ngneat/transloco";
 import { OrderStatusService } from "../../services/order-status.service";
 import { FormBuilder, FormGroup } from "@angular/forms";
-import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-sxui-order-details-card',
@@ -16,16 +14,16 @@ import cloneDeep from 'lodash/cloneDeep';
   styleUrls: ['./order-details-card.component.scss'],
   providers: [DatePipe]
 })
-export class OrderDetailsCardComponent implements OnInit {
+export class OrderDetailsCardComponent implements OnInit, OnChanges {
 
-  order: OrderResponse = <OrderResponse>{};
-  @Output() detailsChanged = new EventEmitter();
+  @Input() order: OrderResponse = <OrderResponse>{};
   @Input() relationships: RelationshipResponse[] = [];
   @Input() vendorCode: string;
   @Input() erpJobCode: string;
+  @Output() detailsChanged = new EventEmitter();
   deliveryDetailsVisible = true;
   private unsubscribe$ = new Subject<void>();
-  isStatusDisabled: boolean = false; // todo
+  isStatusDisabled: boolean = false;
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
 
@@ -33,8 +31,7 @@ export class OrderDetailsCardComponent implements OnInit {
     return this.orderForm?.get('status');
   }
 
-  constructor(private ordersFacade: OrdersFacade,
-              private datePipe: DatePipe,
+  constructor(private datePipe: DatePipe,
               private translocoService: TranslocoService,
               private orderStatusService: OrderStatusService,
               private formBuilder: FormBuilder) {
@@ -42,7 +39,12 @@ export class OrderDetailsCardComponent implements OnInit {
 
   ngOnInit() {
     this.setupOrderForm();
-    this.handleOrderSubscription();
+  }
+
+  ngOnChanges() {
+    if (this.order?.id) {
+      this.onOrderChange();
+    }
   }
 
   ngOnDestroy() {
@@ -67,19 +69,11 @@ export class OrderDetailsCardComponent implements OnInit {
       });
   }
 
-  private handleOrderSubscription() {
-    this.ordersFacade.order$
-      .pipe(
-        filter(order => !!order),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(order => {
-        this.order = cloneDeep(order);
-        this.checkOrderRequiredByDate(this.order);
-        this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
-        const status = this.orderStatuses.find(s => s.key === this.order.status.value);
-        this.statusControl?.patchValue(status, {emitEvent: false});
-      });
+  private onOrderChange() {
+    this.checkOrderRequiredByDate(this.order);
+    this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
+    const status = this.orderStatuses.find(s => s.key === this.order.status.value);
+    this.statusControl?.patchValue(status, {emitEvent: false});
   }
 
   getValue(value: string | Date): string | Date {
