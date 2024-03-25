@@ -32,6 +32,7 @@
     "duplicateName": "Veuillez entrer un nom du modèle unique",
     "industry": "Secteur",
     "industryRequired": "Le secteur est requis",
+    "select": "Sélectionner...",
     "description": "Description",
     "enterDescription": "Entrer la description",
     "search": "Rechercher",

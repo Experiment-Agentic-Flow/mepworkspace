@@ -57,6 +57,7 @@ export class LicenseFacade {
 
   featureItemLibraryNew$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ItemLibraryNew));
   featureNewCompanyWBSPage$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NewCompanyWBSPage));
+  featureTopazExtendedAttributes$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazExtendedAttributes));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

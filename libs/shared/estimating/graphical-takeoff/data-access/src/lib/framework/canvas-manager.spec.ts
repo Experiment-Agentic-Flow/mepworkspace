@@ -51,7 +51,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -469,10 +469,30 @@ describe('CanvasManager', () => {
       ]);
     });
 
-    it('should set canvasBackgroundManager viewport', () => {
+    it('should set canvasBackgroundManager viewport', async () => {
+      spyOnProperty(ActiveCanvas, 'position$', 'get').and.returnValue(
+        of({
+          scale: 2,
+          x: 10,
+          y: 20,
+          width: 600,
+          height: 400,
+        })
+      );
+
       canvasManager.init(initOptions);
 
-      expect(canvasBackgroundManager.viewport$).toBe(ActiveCanvas.position$);
+      const viewport = await firstValueFrom(canvasBackgroundManager.viewport$);
+      expect(viewport).toEqual({
+        scale: 2,
+        left: 310,
+        top: 170,
+        width: 600,
+        height: 400,
+        origin: 'center',
+        xOrientation: 'right-to-left',
+        yOrientation: 'bottom-to-top',
+      });
     });
 
     it('should set PolarUtils.polarCountEnabled', () => {
@@ -3791,6 +3811,43 @@ describe('CanvasManager', () => {
           centerY: calculatedCoords.y + annotations[index].height / 2,
           height: annotations[index].height,
           width: annotations[index].width,
+        };
+        expect(value).toEqual(count);
+      });
+    });
+
+    it('should convert to integer the width and height of the annotation', () => {
+      const annotations = <any>[
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, width: 100.5, height: 100.5 },
+        { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, width: 150.5, height: 150.5 },
+      ];
+
+      const coords = {
+        left: 20,
+        top: 40,
+      };
+      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue(coords);
+
+      const calculatedCoords = {
+        x: 500,
+        y: 600,
+      };
+
+      spyOn(Calculate, 'getPatternCoordsFromCanvasCoords').and.returnValue(calculatedCoords);
+
+      canvasManager.getExistingCounts(annotations);
+
+      const counts = canvasManager.getExistingCounts(annotations);
+
+      expect(counts).toBeTruthy();
+      expect(counts.length).toEqual(2);
+
+      counts.forEach((value, index) => {
+        const count: Count = {
+          centerX: calculatedCoords.x + annotations[index].width / 2,
+          centerY: calculatedCoords.y + annotations[index].height / 2,
+          height: Math.floor(annotations[index].height),
+          width: Math.floor(annotations[index].width),
         };
         expect(value).toEqual(count);
       });

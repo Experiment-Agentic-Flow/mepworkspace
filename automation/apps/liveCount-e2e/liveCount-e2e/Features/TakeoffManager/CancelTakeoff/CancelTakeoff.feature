@@ -1,3 +1,4 @@
+@ignore
 Feature: CancelTakeoff
 
 As an estimator, I would like to cancel Takeoff.

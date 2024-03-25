@@ -27,15 +27,15 @@
   "contentListsGrid": {
     "noItems": "Le dossier sélectionné ne contient aucun élément",
     "noItemsDescription": "Sélectionnez un autre dossier pour voir vos éléments",
-    "selectContentList": "Sélectionner un dossier",
-    "selectContentListDescription": "Sélectionnez un dossier sur la gauche pour voir vos éléments",
+    "selectContentList": "Sélectionnez une liste",
+    "selectContentListDescription": "Sélectionnez une liste sur la gauche pour voir vos articles",
     "toolbar": {
       "createItem": "Créer un article",
+      "createItemDisabledTooltip": "[--]",
       "addItem": "Ajouter un item",
       "deleteItemTooltip": "Retirer l'objet",
       "deleteItemTooltipDisabled": "Sélectionnez un élément à supprimer",
-      "itemReadonlyTooltip": "Les listes de recommandations Trimble ne peuvent pas être modifiées",
-      "creatingItemTooltip": "[--]"
+      "itemReadonlyTooltip": "Les listes de recommandations Trimble ne peuvent pas être modifiées"
     },
     "deleteItemDialogTitle": "Retirer l'objet?",
     "deleteItemDialogDescription": "Cela supprimera définitivement cet élément de la liste",

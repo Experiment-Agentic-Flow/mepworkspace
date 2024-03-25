@@ -12,13 +12,12 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
-import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
   let fixture: ComponentFixture<AddFittingPanelFrameComponent>;
   let mockFacade = {
-    getAddFittingState: () => new SysqueElectricalState(),
+    getAddFittingState: jest.fn().mockReturnValue(new SysqueElectricalState()),
     updateLocalStorage: jest.fn(),
     notifyGetCategoryListAction: jest.fn().mockReturnValue(of([])),
     notifyGetFittingsListAction: jest.fn().mockReturnValue(of([])),
@@ -119,10 +118,30 @@ describe('AddFittingPanelFrameComponent', () => {
     });
   });
 
+  it('should handle "Add Category" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem(GlobalConstants.AddCategory);
+  });
+
+  it('should handle "Remove Category" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem(GlobalConstants.RemoveCategory);
+  });
+
+  it('should handle "Rename Category" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem(GlobalConstants.RenameCategory);
+  });
+
+  it('should should not handle unknown category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem('item');
+  });
+
   it('should handle "Create System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Create System');
+    component.handleContextMenuItem(GlobalConstants.CreateSystem);
     expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -133,7 +152,7 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should handle "Rename System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Rename System');
+    component.handleContextMenuItem(GlobalConstants.RenameSystem);
     expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.RENAME_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -144,7 +163,7 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should handle "Remove System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Remove System');
+    component.handleContextMenuItem(GlobalConstants.RemoveSystem);
     expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -216,5 +235,56 @@ describe('AddFittingPanelFrameComponent', () => {
       expect(component.addFittingState.fittingList).toEqual(mockFittings);
       done();
     });
+  });
+
+  it('should add storage event listener on ngOnInit', () => {
+    const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+  
+    component.ngOnInit();
+  
+    expect(addEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
+    addEventListenerSpy.mockRestore();
+  });
+  
+  it('should call getAddFittingState on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(mockFacade.getAddFittingState).toHaveBeenCalled();
+  });
+  
+  it('should set systemInfo$ to undefined on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(component.systemInfo$).toBeUndefined();
+  });
+  
+  it('should set fittingsList$ to undefined on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(component.fittingsList$).toBeUndefined();
+  });
+  
+  it('should set categoryList$ to undefined on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(component.categoryList$).toBeUndefined();
+  });
+  
+  it('should set fittingsList to undefined on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(component.fittingsList).toBeUndefined();
+  });
+  
+  it('should set system to undefined on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(component.system).toBeUndefined();
+  });
+  
+  it('should set defaultCategory to undefined on ngOnInit', () => {
+    component.ngOnInit();
+  
+    expect(component.defaultCategory).toBeUndefined();
   });
 });

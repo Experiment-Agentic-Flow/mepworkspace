@@ -109,6 +109,9 @@
     <None Update="TestData\EditAuditTrail.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\EstimatesData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\GraphicalTakeOff\CustomAssembly.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -230,10 +233,6 @@
     <Compile Update="TestData\Summary\SummaryGridColumns.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Features\TakeoffOnSeparateWindow\" />
   </ItemGroup>
 
 </Project>

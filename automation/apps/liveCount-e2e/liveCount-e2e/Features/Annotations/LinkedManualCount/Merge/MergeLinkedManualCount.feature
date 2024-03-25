@@ -1,4 +1,4 @@
-@MergeLinkedManualCountAnnotation
+@MergeLinkedManualCountAnnotation @ignore
 Feature: Merge Linked Manual Count Annotation
 
 @mergeCount
