@@ -12,7 +12,9 @@
     "nameRequired": "Le nom est requis",
     "duplicateDrawingName": "Veuillez entrer un nom de dessin unique",
     "cancel": "Annuler",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "unmanagedDrawings": "Dessins non gérés",
+    "allDrawings": "Tous les dessins"
   },
   "projectsWithoutConnect": {
     "title": "Ajouter une image",

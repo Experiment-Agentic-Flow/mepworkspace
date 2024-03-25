@@ -7,9 +7,27 @@
   border: 1px solid $col_neutral_gray_2; 
 }
 
-.tree-view-container {
+.project-folders-container{
   width: 30%;
 }
+
+.all-drawings-button,
+.unmanaged-drawings-button {
+  height: 32px;
+  padding: 0px 16px 0px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  cursor: pointer;
+  &:hover {
+    background-color: $col_blue_pale;
+  }
+  .check-icon {
+    font-size: 20px;
+  }
+}
+
 
 #file-list-container {
   width: 70%;
