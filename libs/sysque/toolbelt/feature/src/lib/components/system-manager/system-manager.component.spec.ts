@@ -54,16 +54,16 @@ describe('SystemManagerComponent', () => {
 
   it('should call systemManagerFacade.getVisibleInvisibleSystems and set listDataSource when ngOnInit is called', () => {
     const response = [
-      { id: 1, name: 'System 1', shape: 'test' },
-      { id: 2, name: 'System 2', shape: 'test' },
+      { id: 1, name: 'System 1', systemShape: 'test' },
+      { id: 2, name: 'System 2', systemShape: 'test' },
     ];
     jest.spyOn(systemManagerFacade, 'showWindow');
     const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(response));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
     expect(component.visibleInvisibleSystems).toEqual([
-      { index: 1, label: 'System 1', order: 1, switchValue: false, shape: 'test' },
-      { index: 2, label: 'System 2', order: 2, switchValue: false, shape: 'test' },
+      { index: '0', label: 'System 1', order: 1, shape: 'test', switchValue: false },
+      { index: '1', label: 'System 2', order: 2, shape: 'test', switchValue: false },
     ]);
   });
 

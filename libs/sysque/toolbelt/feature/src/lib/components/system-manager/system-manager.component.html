@@ -14,6 +14,7 @@
           <dx-menu
             orientation="vertical"
             [items]="menuItems"
+            [focusStateEnabled]="false"
             itemTemplate="items"
             (onItemClick)="handleItemClick($event)"
           >
@@ -38,11 +39,13 @@
       <div class="right-panel">
         <div class="right-panel-inner">
           <h2 class="system-type-title">{{ this.title }}</h2>
-          <dx-button class="import-btn">
-            <img style="margin-right: 10px" src="assets/img/import_system_icon.png" alt="logo" />
-            {{ data.importButton }}
-          </dx-button>
-          <div style="display: flex; gap: 40px; flex-wrap: nowrap">
+          <div class="import-btn">
+            <dx-button>
+              <img style="margin-right: 10px" src="assets/img/import_system_icon.png" alt="logo" />
+              {{ data.importButton }}
+            </dx-button>
+          </div>
+          <div style="display: flex; gap: 40px; flex-wrap: nowrap; padding-top: 50px">
             <div *ngFor="let column of data.columnsName">
               {{ column }}
             </div>
@@ -50,12 +53,15 @@
           <dx-list
             [height]="500"
             [selectionMode]="'single'"
+            [searchEnabled]="true"
+            searchExpr="label"
+            searchMode="contains"
             pageLoadMode="scrollBottom"
             [dataSource]="this.specificItems === true ? this.specificMenuSystems : this.visibleInvisibleSystems"
           >
             <dxo-item-dragging group="tasks" [allowReordering]="true" handle=".drag-handle"></dxo-item-dragging>
             <div *dxTemplate="let rowVm of 'item'">
-              <div style="border-radius: 5px; height: 20%">
+              <div [ngClass]="rowVm.index % 2 === 0 ? 'white-background' : 'gray-background'">
                 <system-manager-row-template [rowVm]="rowVm"> </system-manager-row-template>
               </div>
             </div>
@@ -88,7 +94,7 @@
     ></sysque-alert>
   </div>
   <div class="bottom-container">
-    <dx-button id="discard-button" class="discard" text="Discard"></dx-button>
-    <dx-button id="apply-button" class="apply" text="Apply"></dx-button>
+    <dx-button id="discard-button" class="discard-button" text="Discard"></dx-button>
+    <dx-button id="apply-button" class="apply-button" text="Apply"></dx-button>
   </div>
 </sysque-popup>

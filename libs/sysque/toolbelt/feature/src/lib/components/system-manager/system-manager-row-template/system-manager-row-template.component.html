@@ -1,12 +1,11 @@
 <div class="row-scope">
-  <div class="div-border-sc"></div>
+  <div class="selected-item-border"></div>
   <div class="column-1">
     <span class="column-1-t">{{ rowVm.order }}</span>
     <img src="assets/img/move_icon.png" class="drag-icon drag-handle" alt="logo" />
   </div>
   <modus-switch
     checked="{{ rowVm.switchValue }}"
-    (switchClick)="switchClick($event)"
     label=""
     size="small"
     class="switch-sc"

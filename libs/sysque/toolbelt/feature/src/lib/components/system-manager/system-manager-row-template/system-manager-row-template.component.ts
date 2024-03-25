@@ -12,8 +12,4 @@ import { SystemManagerRowVm } from '../../../models/system-manager-row-vm';
 })
 export class SystemManagerRowTemplateComponent {
   @Input() rowVm: SystemManagerRowVm;
-
-  public switchClick(event: any) {
-    console.log('switchClick', event);
-  }
 }

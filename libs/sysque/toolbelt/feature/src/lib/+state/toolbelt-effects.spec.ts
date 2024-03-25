@@ -53,10 +53,10 @@ describe('ToolbeltEffects', () => {
     of([
       {
         name: 'test',
-        type: 'test',
+        unitType: 'test',
         id: 'test',
         inVisibility: 'test',
-        shape: 'test'
+        systemShape: 'test'
       },
     ])
   );
@@ -108,10 +108,10 @@ describe('ToolbeltEffects', () => {
     of([
       {
         name: 'test',
-        type: 'test',
+        unitType: 'test',
         id: 'test',
         inVisibility: 'test',
-        shape: 'test'
+        systemShape: 'test'
       },
     ])
   );

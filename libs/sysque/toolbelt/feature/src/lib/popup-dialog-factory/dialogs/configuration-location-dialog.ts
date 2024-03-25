@@ -3,6 +3,7 @@
  */
 
 import { ConfigurationLocationComponent } from '../../components/workspace/configuration-location/configuration-location.component';
+import { GlobalConstants } from '../../constants/global-constants';
 import { ConfigurationLocationInfo } from '../../models/configuration-location-model';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { PopupDialog } from '../popup-dialog.interface';
@@ -18,7 +19,7 @@ export class ConfigurationLocationDialog implements PopupDialog {
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 493;
     sysquePopupConfig.height = 282;
-    sysquePopupConfig.componentTitle = 'Change Configuration Location';
+    sysquePopupConfig.componentTitle = GlobalConstants.ConfigurationLocationDialogName;
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;
   }
