@@ -60,7 +60,7 @@ describe('CompareDrawingsToolbarComponent', () => {
 
       component.ngOnInit();
       fixture.detectChanges();
-      const drawings = fixture.debugElement.nativeElement.querySelector('p');
+      const drawings = fixture.debugElement.nativeElement.querySelector('#saveOverlayDrawingNamesText');
 
       expect(drawings.textContent).toContain(expected);
       expect(component.drawingNamesText).toBe(expected);
