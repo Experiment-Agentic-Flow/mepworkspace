@@ -40,6 +40,7 @@ namespace sxui_e2e.Steps
     private ScenarioContext _scenarioContext;
     private SetUpTearDownHelper _setUpTearDownHelper;
     private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
     private string expectedOrder;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
@@ -69,15 +70,12 @@ namespace sxui_e2e.Steps
       _projectDetailsPage = projectDetailsPage;
       _setUpTearDownHelper = setUpTearDownHelper;
       _waitHelper = waitHelper;
+      _webDriverManager = WebDriverManager;
     }
 
     public void CreateErpOrder(string projectName, string type = "erpsync")
     {
-      _setUpTearDownHelper.SetupProjectAndBOM(_bomCreationErp, _projectFields);
-      _bomHelper.InitiatePricing();
-      _pricingHelper.GetPrices(type);
-      _pricingSupporter.WaitForBOMUpdate();
-      _bomdetailPage.WaitUntilCheckBoxVisible();
+      CreateProjectBOMAndPrice(type);
       _bomdetailPage.WaitUntilStatusBackgroundInvisible();
       _bomdetailPage.WaitUntilBOMGroupingVisible();
       _bomdetailPage.ClickCheckbox(0);
@@ -93,12 +91,18 @@ namespace sxui_e2e.Steps
 
     public void CreateOrder(string projectName, string type = "manual")
     {
-      _setUpTearDownHelper.SetupProjectAndBOM(_bomCreation, _projectFields);
+      CreateProjectBOMAndPrice(type);
+      _orderHelper.FillOutOrder(type);
+    }
+
+    private void CreateProjectBOMAndPrice(string projectType)
+    {
+      if (projectType == "erpsync") _setUpTearDownHelper.SetupProjectAndBOM(_bomCreationErp, _projectFields);
+      else _setUpTearDownHelper.SetupProjectAndBOM(_bomCreation, _projectFields);
       _bomHelper.InitiatePricing();
-      _pricingHelper.GetPrices(type);
+      _pricingHelper.GetPrices(projectType);
       _pricingSupporter.WaitForBOMUpdate();
       _bomdetailPage.WaitUntilCheckBoxVisible();
-      _orderHelper.FillOutOrder(type);
     }
 
     [Then(@"BOM greater quantities are accurate")]
@@ -184,6 +188,7 @@ namespace sxui_e2e.Steps
       Assert.Equal("ERP Sync Submitted", _orderDetailPage.ReturnErpSyncText());
       _orderHelper.DeleteOrder();
       _waitHelper.PowerNap("small");
+      _webDriverManager.WebDriver.Navigate().Refresh();
       _bomdetailPage.ClickBreadcrumbProjectName();
       _projectDetailsPage.ClickShowAllBomsButton();
       _bomHelper.DeleteBomFromBomList();
