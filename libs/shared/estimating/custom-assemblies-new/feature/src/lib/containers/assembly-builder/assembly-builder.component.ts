@@ -118,7 +118,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
-        //Use selected list, selected assembly and lists to compute the breadcrumbs
         this.assemblyItems = items;
         //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
         this.assemblyName =
@@ -191,7 +190,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
               currentListId = parentList.parentId;
             } else {
               currentListId = null;
-            } 
+            }
           }
         }
 
