@@ -537,6 +537,37 @@ namespace hcui_e2e.Helpers.Common
       Takeoff(_countBasedTradeServiceFavoriteItem, quantity);
     }
 
+    public void CommonStepsToTakeoffATrimbleRecommendedListInFullscreen(EstimateLineItemData content)
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _favoritesHelper.SearchForFavorites();
+      _favoritesHelper.DrilldownSearch();
+      _contentSearchPage.ClickFirstDataRow();
+      _contentSearchPage.ClickTakeoffButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      if (_contentSearchPage.IsLengthQuantityTextBoxEnabled())
+      {
+        _contentSearchPage.EnterDataInLengthTextbox(quantity);
+      }
+      else
+      {
+        _contentSearchPage.EnterDataInCountTextbox(quantity);
+      }
+      _wbsHelper.SetWBSTag(content.WorkBreakdown);
+      _contentSearchPage.ClickCommitButton();
+    }
+
+    public void CommonStepsToTakeoffATrimbleRecommendedListInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _favoritesHelper.SearchForFavoritesInGraphical();
+      _favoritesHelper.DrilldownSearch();
+      TakeOffMyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
     public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical(bool isNewFavorites = false)
     {
       NavigateToAppropriateFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItem);

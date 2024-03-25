@@ -6,7 +6,7 @@ Feature: NewItemLibrary
 
 Tests for ItemLibraryNewUX
 
-Scenario: Create an item
+Scenario: Create a list
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
   When the estimator creates a new list
@@ -46,3 +46,24 @@ Examples:
   | regionIndustry | MyContent          |
   | USElec         | Item Library       |
 
+  Scenario: Create an item
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  When the estimator creates a new list
+  And the estimator choose to create an item in the list
+  Then the item is created
+
+Examples:
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library       |
+
+  Scenario: Delete an item
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  When the estimator creates a new list
+  And the estimator choose to delete an item in the list
+  Then the item is deleted
+
+Examples:
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library       |
