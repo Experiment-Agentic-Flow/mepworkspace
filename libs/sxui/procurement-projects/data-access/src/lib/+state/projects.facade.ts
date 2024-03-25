@@ -8,7 +8,8 @@ import {
   CreateBomDefinitionRequest,
   GetBomLinesRequest,
   JobContentsSource,
-  UpdateBomLineRequest
+  UpdateBomLineRequest,
+  RefreshItemPricesRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import * as SxuiProjectsActions from './projects.actions';
@@ -45,6 +46,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isDeleteBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesSuccess));
   isDeleteBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesFailure));
   isLoadBomsFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomsFailure))
+  isRefreshPricesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.refreshPricesSuccess));
+  isRefreshPricesFailure$ =  this.actions$.pipe(ofType(SxuiProjectsActions.refreshPricesFailure));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -136,5 +139,9 @@ export class SxuiProjectsFacade extends ProjectsFacade {
 
   assignProject(bomId: string, projectId: string) {
     this.store.dispatch(SxuiProjectsActions.assignProject(bomId, projectId));
+  }
+
+  refreshPrices(refreshItemsRequest: RefreshItemPricesRequest){
+    this.store.dispatch(SxuiProjectsActions.refreshPrices({refreshItemsRequest}));
   }
 }

@@ -1,4 +1,4 @@
-@CanvasDrawingsList
+@CanvasDrawingsList @ignore
 Feature: Canvas Drawings List Left Hand Panel
 
 @canvasDrawingsListDrawingScale

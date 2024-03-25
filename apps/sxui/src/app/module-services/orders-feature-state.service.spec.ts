@@ -324,7 +324,7 @@ describe('Service: OrdersFeatureStateService', () => {
   });
 
   describe('stopExistingHubConnection', () => {
-    it('should stob existing hub connection used by signalR', () => {
+    it('should stop existing hub connection used by signalR', () => {
       const signalR = TestBed.inject(ContentProcurementSignalrReceiverService);
       spyOn(signalR, 'stopExistingHubConnection');
 
