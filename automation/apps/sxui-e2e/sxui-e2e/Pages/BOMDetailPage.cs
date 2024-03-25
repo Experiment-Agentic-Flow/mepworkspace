@@ -147,7 +147,6 @@ namespace sxui_e2e.Pages
     public void WaitUntilBOmDeleteItemButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_bomDeleteItem);
 
     public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_columnGrouping);
-
     public void WaitUntilButtonDisabledInvisible() => WaitHelper.WaitUntilElementIsInvisible(_buttonDisabled);
 
     public void WaitUntilCheckboxChecked() => WaitHelper.WaitUntilElementIsVisible(_checkboxChecked);

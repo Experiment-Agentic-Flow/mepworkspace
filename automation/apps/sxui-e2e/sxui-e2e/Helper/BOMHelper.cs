@@ -146,7 +146,7 @@ namespace sxui_e2e.Helper
       WaitForToast();
     }
 
-    private void WaitForToast()
+    internal void WaitForToast()
     {
       _toast.WaitForToastSuccessToBeVisible();
       _toast.WaitForToastSuccessToBeInvisible();
