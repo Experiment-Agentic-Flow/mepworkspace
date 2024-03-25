@@ -15,12 +15,14 @@ import {
 import * as TC from 'trimble-connect-sdk';
 import { switchMap } from 'rxjs/operators';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens'
+import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens'
 
 @Injectable({
   providedIn: 'root',
 })
 export class ModelsService {
-  constructor(@Inject(Models3DConfig) private models3DConfig: Models3DConfig, private httpClient: HttpClient,@Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DquantityTakeoffBaseURI: string,) {}
+  constructor(@Inject(Models3DConfig) private models3DConfig: Models3DConfig, private httpClient: HttpClient,@Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DquantityTakeoffBaseURI: string,
+  @Inject(TRIMBLE_MODEL_API_URI) private trimblemodelsBaseURI: string) {}
 
   loadModels(estimateId: string, projectId: string): Observable<ListPSetsResponse> {
     return this.httpClient.get<ListPSetsResponse>(
@@ -63,8 +65,9 @@ export class ModelsService {
   }
 
   loadModelsProperties(connectFileId: string): Observable<any> {
+    console.log(this.trimblemodelsBaseURI);
     return this.httpClient.get<any>(
-      `${this.models3DConfig.modelsServiceURI}${connectFileId}/psetdefs?top=30000&offset=0`
+      `${this.trimblemodelsBaseURI}/models/${connectFileId}/psetdefs?top=30000&offset=0`
     );
   }
 
