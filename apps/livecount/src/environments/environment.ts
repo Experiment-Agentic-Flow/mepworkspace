@@ -86,5 +86,4 @@ export const environment: IEnvironment = {
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   trimbleConnectEnvironment: 'stage',
   psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
-  modelsServiceURI:'https://model-api11.stage.connect.trimble.com/models/',
  };

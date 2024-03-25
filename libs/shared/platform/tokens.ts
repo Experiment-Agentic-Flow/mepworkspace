@@ -168,3 +168,26 @@ export const TRIMBLE_CONNECT_API_URI = new InjectionToken<string>('TRIMBLE_CONNE
     }
   },
 });
+
+/**
+  URI factory for the Trimble Model Files and Folders API
+**/
+export const TRIMBLE_MODEL_API_URI = new InjectionToken<string>('TRIMBLE_MODEL_API_URI', {
+  providedIn: 'root',
+  factory: () =>  {
+    const env = inject(ENVIRONMENT_TYPE);
+    
+    switch (env) {
+      case 'dev':
+      case 'stg':
+        return 'https://model-api11.stage.connect.trimble.com';
+      case 'prod':
+        return 'https://model-api32.connect.trimble.com';
+      default:
+        throw new Error(`Unsupported environment type: ${env}`);
+    }
+  },
+});
+
+
+
