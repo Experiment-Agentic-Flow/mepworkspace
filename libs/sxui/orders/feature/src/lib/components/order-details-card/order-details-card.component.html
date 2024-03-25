@@ -58,7 +58,7 @@
         </div>
         <div class="pair fx-flex-15" id="glCode">
           <div class="pair-label">{{ t('glCode') }}</div>
-          <div class="pair-value">{{ getValue(order.erpSync.glCode) }}</div>
+          <div class="pair-value">{{ getValue(order.erpSync?.glCode) }}</div>
         </div>
       </div>
     </div>
@@ -76,23 +76,27 @@
         <div class="pair fx-flex-35" id="shippingAddress">
           <div class="pair-label">{{ t('shippingAddress') }}</div>
           <div class="pair-value">
-            {{ getValue(order.delivery.address1) }}
-            {{ getValue(order.delivery.address2) }}
-            {{ getValue(order.delivery.city) }}
-            {{ getValue(order.delivery.stateProvince) }}
-            {{ getValue(order.delivery.postalCode) }}
-            {{ getValue(order.delivery.country) }}
+            <ng-container *ngIf="order.delivery">
+              {{ getValue(order.delivery.address1) }}
+              {{ getValue(order.delivery.address2) }}
+              {{ getValue(order.delivery.city) }}
+              {{ getValue(order.delivery.stateProvince) }}
+              {{ getValue(order.delivery.postalCode) }}
+              {{ getValue(order.delivery.country) }}
+            </ng-container>
           </div>
         </div>
         <div class="pair fx-flex-35" id="billingAddress">
           <div class="pair-label">{{ t('billingAddress') }}</div>
           <div class="pair-value">
-            {{ getValue(order.billing.address1) }}
-            {{ getValue(order.billing.address2) }}
-            {{ getValue(order.billing.city) }}
-            {{ getValue(order.billing.stateProvince) }}
-            {{ getValue(order.billing.postalCode) }}
-            {{ getValue(order.billing.country) }}
+            <ng-container *ngIf="order.billing">
+              {{ getValue(order.billing.address1) }}
+              {{ getValue(order.billing.address2) }}
+              {{ getValue(order.billing.city) }}
+              {{ getValue(order.billing.stateProvince) }}
+              {{ getValue(order.billing.postalCode) }}
+              {{ getValue(order.billing.country) }}
+            </ng-container>
           </div>
         </div>
         <div class="pair fx-flex-15" id="needByDate">
