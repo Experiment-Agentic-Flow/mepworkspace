@@ -182,59 +182,50 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.currentCustomerId).toEqual('12345');
     });
 
-    // TODO breadcrumbs
-    // it('selectedList$ subscription', () => {
-    //   stateService.selectedCustomerId$ = of('12345');
-
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const expectedContentList = { id: '123456' } as ContentList;
-    //   assembliesFacade.selectedList$ = of(expectedContentList);
-    //   assembliesFacade.selectedRootListId$ = of('rootId');
-    //   assembliesFacade.rootLists$ = of([]);
-
-    //   initComponent();
-    //   jest.spyOn(component, 'setupBreadCrumb');
-
-    //   expect(component.selectedListPath).toEqual(expectedContentList.path);
-    // });
-
-    // it('should set breadCrumbs to null when selectedListPath is null', () => {
-    //   assembliesFacade.selectedList$ = of(null);
-
-    //   initComponent();
-    //   component.selectedListPath = null;
-
-    //   expect(component.breadCrumbs).toBeNull();
-    // });
-
-    // it('setupBreadCrumb() should set up the list breadcrumb for current selectedListPath', () => {
-    //   stateService.selectedCustomerId$ = of('1589441609285550');
-
-    //   const selectedList = {
-    //     id: '123456',
-    //     parentId: '1',
-    //   } as ContentList;
-    //   const rootLists = [
-    //     {
-    //       id: '1',
-    //       listName: 'Electrical',
-    //     },
-    //     {
-    //       id: '2',
-    //       parentId: 'Mechanical',
-    //     },
-    //   ] as ContentList[];
-    //   assembliesFacade.selectedList$ = of(selectedList);
-    //   assembliesFacade.selectedRootListId$ = of('1');
-    //   assembliesFacade.rootLists$ = of(rootLists);
-
-    //   initComponent();
-
-    //   expect(component.assembliesHiddenIndustryList).toBe('Electrical');
-    //   expect(component.breadCrumbs[0].name).toBe('Sewerage_0');
-    //   expect(component.breadCrumbs[1].name).toBe('Wire_0');
-    //   expect(component.breadCrumbs.length).toEqual(2);
-    // });
+    describe('setupBreadCrumb', () => {
+      it('should set up the breadcrumbs correctly', () => {
+        const selectedList = { id: '1', parentId: '2', description: 'Selected List' } as ContentList;
+        const parentList1 = { id: '2', parentId: '3', description: 'Parent List 1' };
+        const parentList2 = { id: '3', parentId: null, description: 'Parent List 2' };
+        const lists = [selectedList, parentList1, parentList2];
+  
+        const assembliesFacade = TestBed.inject(AssembliesFacade);
+        assembliesFacade.selectedList$ = of(selectedList);
+  
+        component.setupBreadCrumb();
+  
+        expect(component.breadCrumbs).toEqual([
+          { name: 'Parent List 2', path: null },
+          { name: 'Parent List 1', path: null },
+          { name: 'Selected List', path: null }
+        ]);
+      });
+  
+      it('should set up the breadcrumbs correctly when selectedList has no parent', () => {
+        const selectedList = { id: '1', parentId: null, description: 'Selected List' };
+        const lists = [selectedList];
+  
+        component.assembliesFacade.selectedList$ = of(selectedList);
+        component.assembliesFacade.lists$ = of(lists);
+  
+        component.setupBreadCrumb();
+  
+        expect(component.breadCrumbs).toEqual([
+          { name: 'Selected List', path: null }
+        ]);
+      });
+  
+      it('should set up the breadcrumbs correctly when selectedList is null', () => {
+        const lists = [];
+  
+        component.assembliesFacade.selectedList$ = of(null);
+        component.assembliesFacade.lists$ = of(lists);
+  
+        component.setupBreadCrumb();
+  
+        expect(component.breadCrumbs).toEqual([]);
+      });
+    });
 
     it('should make isAssemblyValid true when assembly has items and name', () => {
       const expectedSelectedAssembly = {
