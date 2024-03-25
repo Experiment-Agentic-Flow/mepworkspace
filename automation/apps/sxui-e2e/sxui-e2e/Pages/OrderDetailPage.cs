@@ -169,9 +169,8 @@ namespace sxui_e2e.Pages
     public string ReturnTotalCost() => ActionsHelper.ReturnText(_byTotalOrderCost);
 
     public string ReturnTotalQuantity() => ActionsHelper.ReturnText(_byTotalOrderQuantity);
-
+    public void WaitUntilButtonDeleteItemVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonDeleteItem);
     public void WaitUntilConfirmationPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byConfirmationPopUp);
-
     public void WaitUntilEmailOrderToSupplierCheckboxReady() => WaitHelper.WaitUntilElementIsVisible(_byEmailOrderToSupplierCheckboxReady);
     public void WaitUntilErpSyncSubmittedVisible() => WaitHelper.WaitUntilElementIsVisible(_byErpChipText);
     public void WaitUntilItemDeleteDisabledVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDeleteDisabled);

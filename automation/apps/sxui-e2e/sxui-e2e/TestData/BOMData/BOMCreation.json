@@ -86,7 +86,7 @@
     "Format": "Accubid Classic",
     "CostCode": "Sort Code 3",
     "ErpCostCode": "050100",
-    "Description": "Test BOM + Order + ERP Sync",
+    "Description": "A test BOM for Order + ERP Sync",
     "Folder": "TestData/BOMImportFiles",
     "FileName": "Accubid_Classic_Four_Items.csv"
   }
