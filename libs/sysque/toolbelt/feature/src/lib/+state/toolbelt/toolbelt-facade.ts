@@ -51,9 +51,9 @@ export class ToolbeltFacade implements IToolbeltFacade {
     return this.store.select(selectProcessFittStatus) as Observable<BooleanObject>;
   }
 
-  updateOnlyFitting(elementShape: string, isChecked: boolean): void {
-    if (elementShape && elementShape != '' && isChecked != undefined) {
-      this.store.dispatch(updateOnlyFitting({ elementShape: elementShape, isChecked: isChecked }));
+  updateOnlyFitting(categoryName: string, isChecked: boolean): void {
+    if (categoryName && categoryName != '' && isChecked != undefined) {
+      this.store.dispatch(updateOnlyFitting({ categoryName: categoryName, isChecked: isChecked }));
     }
   }
   selectOnlyUpdatedFitting(): Observable<BooleanObject> {

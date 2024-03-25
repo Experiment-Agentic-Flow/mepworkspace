@@ -74,8 +74,8 @@ export class DataInitializerService {
     return of(result as string[]);
   }
 
-  InitializeWireList(projectName: string) {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetWireSpecList, [projectName]);
+  InitializeWireList(projectName: string, categoryName: string) {
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetWireSpecList, [projectName,categoryName]);
     return of(result as string[]);
   }
 
@@ -98,12 +98,14 @@ export class DataInitializerService {
     const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]);
     return of({ value: result });
   }
+  
   updateClearance(systemName: string, isChecked: boolean) {
     const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsClearance, [systemName, isChecked]);
     return of({ value: result });
   }
-  updateOnlyFitting(elementShape: string, isChecked: boolean) {
-    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsOnlyFitting, [elementShape, isChecked]);
+
+  updateOnlyFitting(categoryName: string, isChecked: boolean) {
+    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsOnlyFitting, [categoryName, isChecked]);
     return of({ value: result });
   }
 }

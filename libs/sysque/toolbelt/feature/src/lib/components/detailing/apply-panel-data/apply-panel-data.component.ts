@@ -6,7 +6,7 @@ import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } fro
 import { IPanelDataFacade, PANEL_DATA_FACADE_TOKEN, } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
-import { CircuitList} from '../../../models/paneldata-info';
+import { CircuitList } from '../../../models/paneldata-info';
 import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
@@ -180,8 +180,7 @@ export class ApplyPanelDataComponent implements OnInit {
     if (circuitIndex !== -1) {
       this.checkCircuits.splice(circuitIndex, 1);
     }
-    if(this.checkCircuits.length === 0)
-    {
+    if (this.checkCircuits.length === 0) {
       this.isApplyButtonDisabled = true;
     }
   }
@@ -208,7 +207,7 @@ export class ApplyPanelDataComponent implements OnInit {
     this.resetDropDown();
   }
 
-   resetDropDown() {
+  resetDropDown() {
     if (this.selectBox.instance.option('isDirty')) {
       this.selectBox.instance.option('isDirty', false);
       this.selectBox.instance.reset();
@@ -218,7 +217,7 @@ export class ApplyPanelDataComponent implements OnInit {
       this.selectBox.instance.close();
     }
   }
-  onProjectOpened(){
+  onProjectOpened() {
     this.resetDropDown();
   }
 
@@ -320,6 +319,8 @@ export class ApplyPanelDataComponent implements OnInit {
       selectedPanelName: this.panel,
       selectedCircuitLists: this.selectedCircuits,
       selectedSystemName: '',
+      selectedCategory: '',
+      selectedWireFillSpec: '',
     };
   }
 

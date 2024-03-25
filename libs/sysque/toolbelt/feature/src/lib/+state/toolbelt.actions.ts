@@ -130,7 +130,7 @@ export const initializeProjectListSuccess = createAction(
 
 export const initializeWireFillList = createAction(
   ToolbeltActionsNames.InitializeWireFill(),
-  props<{ projectName: string }>()
+  props<{ projectName: string, categoryName:string}>()
 );
 
 export const initializeWireFillListSuccess = createAction(
@@ -201,7 +201,7 @@ export const updateIsClearanceSuccess = createAction(
 
 export const updateOnlyFitting = createAction(
   ToolbeltActionsNames.updateOnlyFitting(),
-  props<{ elementShape: string; isChecked: boolean }>()
+  props<{ categoryName: string; isChecked: boolean }>()
 );
 
 export const updateOnlyFittingSuccess = createAction(

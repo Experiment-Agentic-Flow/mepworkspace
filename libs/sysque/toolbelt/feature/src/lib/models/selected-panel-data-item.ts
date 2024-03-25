@@ -10,4 +10,6 @@ export class SelectedPanelDataItem
     selectedPanelName:string="";
     selectedCircuitLists:CircuitList[]=[];
     selectedSystemName:string="";
+    selectedCategory:string="";
+    selectedWireFillSpec:string="";
 }

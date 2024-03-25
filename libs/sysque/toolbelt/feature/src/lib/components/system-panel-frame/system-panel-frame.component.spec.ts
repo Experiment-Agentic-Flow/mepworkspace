@@ -62,7 +62,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(false);
   facade.getFittings = jest.fn().mockReturnValue(of([]));
   facade.getConfigurationLocation = jest.fn();
-  facade.applyPanelData = jest.fn();
+  facade.applyPanelDataLogic = jest.fn();
 
   beforeEach(async () => {
     event = new StorageEvent('storage');
@@ -884,7 +884,7 @@ describe('SystemPanelFrameComponent', () => {
   it('should apply panel data', () => {
     // Arrange
     const populateSelectedCircuitsSpy = jest.spyOn(component, 'populateSelectedCircuits');
-    const applyPanelDataSpy = jest.spyOn(facade, 'applyPanelData');
+    const applyPanelDataLogicSpy = jest.spyOn(facade, 'applyPanelDataLogic');
     const selectedProjectName = 'test project';
     const selectedPanelName = 'test panel';
     const selectedCircuitLists: CircuitList[] = [{ circuitName: 'Circuit 11', isSelected: true }];
@@ -900,7 +900,7 @@ describe('SystemPanelFrameComponent', () => {
 
     // Assert
     expect(populateSelectedCircuitsSpy).toHaveBeenCalled();
-    expect(applyPanelDataSpy).toHaveBeenCalledWith({
+    expect(applyPanelDataLogicSpy).toHaveBeenCalledWith({
       selectedProjectName,
       selectedPanelName,
       selectedCircuitLists,

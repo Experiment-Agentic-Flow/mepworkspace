@@ -188,7 +188,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.ClearValueOnProjectChange();
     this.dockedState.projectName = event;
-    this.facade.getWireFillList(event);
+    this.facade.getWireFillList(event,this.dockedState.selectedCategory);
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
     this.WireSpecList$ = this.facade.selectWireFillList();
     this.wireSpecSubscription = this.WireSpecList$.subscribe((response) => {
@@ -202,13 +202,13 @@ export class SystemPanelFrameComponent implements OnInit {
     this.WireSpecList$ = of([]);
     this.wireSpecList = [];
     this.dockedState.wirefillSpec = '';
-   }
+  }
 
   onWireFillValueChanged(event: any) {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.dockedState.wirefillSpec = event;
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
-   }
+  }
 
   checkIfMissingFamilies() {
     const result: DownloadFamiliesReturnCodes = this.facade.checkIfUnreferencedFamilies(this.system);
@@ -558,17 +558,19 @@ export class SystemPanelFrameComponent implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.MSG_CONTENT, msgContent);
   }
 
-  applyPanelData() {   
-      this.populateSelectedCircuits();
-      this.selectedItem = {
-        selectedProjectName: this.dockedState.projectAndPanelName[0],
-        selectedPanelName: this.dockedState.projectAndPanelName[1],
-        selectedCircuitLists: this.selectedCircuits,
-        selectedSystemName: this.dockedState.selectedSystem,
-      };
-      this.facade.applyPanelData(this.selectedItem);
-    }
-  
+  applyPanelData() {
+    this.populateSelectedCircuits();
+    this.selectedItem = {
+      selectedProjectName: this.dockedState.projectAndPanelName[0],
+      selectedPanelName: this.dockedState.projectAndPanelName[1],
+      selectedCircuitLists: this.selectedCircuits,
+      selectedSystemName: this.dockedState.selectedSystem,
+      selectedCategory: this.dockedState.selectedCategory,
+      selectedWireFillSpec: '',
+    };
+    this.facade.applyPanelDataLogic(this.selectedItem, false);
+  }
+
   populateSelectedCircuits() {
     this.selectedCircuits = [];
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);

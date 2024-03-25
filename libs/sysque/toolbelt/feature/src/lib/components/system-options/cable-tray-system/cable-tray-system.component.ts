@@ -2,13 +2,14 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Output, EventEmitter, Input, Inject, OnInit, ViewChild, HostListener, ElementRef} from '@angular/core';
+import { Component, Output, EventEmitter, Input, Inject, OnInit, ViewChild, HostListener, ElementRef } from '@angular/core';
 import { DxSelectBoxComponent } from 'devextreme-angular';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { Observable, Subscription } from 'rxjs';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { CABLE_TRAY_SYSTEM_FACADE_TOKEN, ICableTraySystemFacade } from '../../../../../../data-access/src/lib/domain/facades-models/cable-tray-system-facade-interface';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
+import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item';
 
 @Component({
   selector: 'sysque-cable-tray-system',
@@ -36,11 +37,12 @@ export class CableTraySystemComponent implements OnInit {
   dockedState = new SysqueElectricalState();
   isProjectOpened: boolean = false;
   isWireFillOpened: boolean = false;
+  selectedItem: SelectedPanelDataItem;
   @ViewChild('wireFillSelectBoxRef', { static: false }) wireFillSelectBox: DxSelectBoxComponent;
   @ViewChild('projectSelectBoxRef', { static: false }) projectSelectBox: DxSelectBoxComponent;
   @ViewChild('projectSelectBoxRef', { read: ElementRef }) projectBoxContainer: ElementRef;
   @ViewChild('wireFillSelectBoxRef', { read: ElementRef }) wireFillBoxContainer: ElementRef;
-  
+
   constructor(@Inject(CABLE_TRAY_SYSTEM_FACADE_TOKEN) public facade: ICableTraySystemFacade) { }
 
   @HostListener('document:click', ['$event'])
@@ -145,6 +147,14 @@ export class CableTraySystemComponent implements OnInit {
 
   applySelection() {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
-    this.facade.applyWireFillSpec(this.dockedState.projectName, this.dockedState.wirefillSpec, this.dockedState.selectedSystem);
+    this.selectedItem = {
+      selectedProjectName: this.dockedState.projectName,
+      selectedPanelName: '',
+      selectedCircuitLists: [],
+      selectedSystemName: this.dockedState.selectedSystem,
+      selectedCategory: this.dockedState.selectedCategory,
+      selectedWireFillSpec: this.dockedState.wirefillSpec,
+    };
+    this.facade.applyPanelDataLogic(this.selectedItem, true);
   }
 }

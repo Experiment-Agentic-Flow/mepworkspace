@@ -38,8 +38,8 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private backendService: BackendService
   ) { }
 
-  getWireFillList(projectName: string): void {
-    this.store.dispatch(initializeWireFillList({ projectName: projectName }));
+  getWireFillList(projectName: string, categoryName:string): void {
+    this.store.dispatch(initializeWireFillList({ projectName: projectName,categoryName: categoryName }));
   }
 
   getConfigurationLocation(): void {
@@ -172,7 +172,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     this.store.dispatch(InitializeSystemInfo());
   }
 
-  applyPanelData(panelData: SelectedPanelDataItem): void {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelData, [panelData]);
+  applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec:boolean): void {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelDataLogic, [panelData,isWireFillSpec]);
   }
 }
