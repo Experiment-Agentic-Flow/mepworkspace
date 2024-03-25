@@ -9,7 +9,6 @@ import {
   FILE_TYPE,
   FOLDER_TYPE,
   Legend,
-  Page,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -178,13 +177,16 @@ describe('DrawingsEffects', () => {
     );
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), 
+      imports: [
+        HttpClientTestingModule,
+        StoreModule.forRoot({}),
+        EffectsModule.forRoot([]),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
