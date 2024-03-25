@@ -127,6 +127,12 @@ export const reducer = createReducer(
     selectedProject: { ...state.projects.find((p) => p.id === action.projectId) },
     filesAndFolders: [],
   })),
+  on(ProjectsActions.setProjectWithoutAccess, (state, action) => ({
+    ...state,
+    selectedProjectId: action.projectId,
+    selectedProject: { id: action.projectId, name: undefined, rootId: undefined, access: 'NO_ACCESS' as 'FULL_ACCESS' | 'NO_ACCESS' },    
+    filesAndFolders: [],
+  })),
   on(ProjectsActions.resetSelectedProject, (state) => ({
     ...state,
     selectedProjectId: undefined,

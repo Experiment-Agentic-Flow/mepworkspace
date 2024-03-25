@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { Observable, forkJoin, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, switchMap, take } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, switchMap, take } from 'rxjs/operators';
 import { ProfilesService } from '../services/profiles.service';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
@@ -251,6 +251,9 @@ export class ProjectsEffects implements OnInitEffects {
             return ProjectsActions.getProjectSuccess({ project });
           }),
           catchError((error) => {
+            if(error.error.errorcode === 'USER_NOT_IN_PROJECT') {
+              return of(ProjectsActions.setProjectWithoutAccess(action.projectId ));
+            }
             return of(ProjectsActions.getProjectFailure({ errorMessage: error }));
           })
         );
