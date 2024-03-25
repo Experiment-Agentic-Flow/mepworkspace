@@ -193,6 +193,103 @@ const reducer = createReducer(
     }
   })),
 
+  on(DistributionBoardActions.setLoadCurrentL1, (state, { loadCurrentL1 }) => ({
+    ...state,
+    distributionBoardEntity:
+    {
+      ...state.distributionBoardEntity,
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+        {
+          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleA]]: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleA]], loadCurrent: loadCurrentL1
+            }
+          }
+        }
+      }
+    }
+  })),
+
+  on(DistributionBoardActions.setLoadCurrentL2, (state, { loadCurrentL2 }) => ({
+    ...state,
+    distributionBoardEntity:
+    {
+      ...state.distributionBoardEntity,
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+        {
+          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleB]]: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleB]], loadCurrent: loadCurrentL2
+            }
+          }
+        }
+      }
+    }
+  })),
+
+  on(DistributionBoardActions.setLoadCurrentL3, (state, { loadCurrentL3 }) => ({
+    ...state,
+    distributionBoardEntity:
+    {
+      ...state.distributionBoardEntity,
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+        {
+          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleC]]: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleC]], loadCurrent: loadCurrentL3
+            }
+          }
+        }
+      }
+    }
+  })),
+
+  on(DistributionBoardActions.setLoadCurrent, (state, { loadCurrentL1 }) => ({
+    ...state,
+    distributionBoardEntity: {
+      ...state.distributionBoardEntity,
+      currentState: {
+        ...state.distributionBoardEntity?.currentState,
+        diversity: {
+          ...state.distributionBoardEntity?.currentState?.diversity,
+          boardDiversities: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities,
+            [Phase[Phase.SingleA]]: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleA]], loadCurrent: loadCurrentL1,
+            },
+            [Phase[Phase.SingleB]]: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleB]], loadCurrent: loadCurrentL1,
+            },
+            [Phase[Phase.SingleC]]: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleC]], loadCurrent: loadCurrentL1,
+            },
+          },
+        },
+      },
+    },
+  })),
+
+  on(DistributionBoardActions.setLockDefinedLoad, (state, { lockDefinedLoad }) => ({
+    ...state,
+    distributionBoardEntity:
+    {
+      ...state.distributionBoardEntity,
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+        {
+          ...state.distributionBoardEntity?.currentState?.diversity, lockDefinedLoads: lockDefinedLoad
+        }
+      }
+    }
+  })),
+
   on(DistributionBoardActions.setApplyEnabled, (state, { isApplyEnabled }) => ({ ...state, isApplyEnabled: isApplyEnabled })),
 
 );
