@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Input } from '@angular/core';
 import { SystemManagerRowVm } from '../../../models/system-manager-row-vm';
 
@@ -9,7 +13,7 @@ import { SystemManagerRowVm } from '../../../models/system-manager-row-vm';
 export class SystemManagerRowTemplateComponent {
   @Input() rowVm: SystemManagerRowVm;
 
-  switchClick(event: any) {
+  public switchClick(event: any) {
     console.log('switchClick', event);
   }
 }

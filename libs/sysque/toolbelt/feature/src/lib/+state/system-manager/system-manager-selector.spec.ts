@@ -28,8 +28,8 @@ describe('SystemManagerSelectors', () => {
     store = TestBed.inject(MockStore);
     state = {
       visibleInvisibleSystems: [
-        { type: 'test', name: 'System 1', id: '1', inVisibility: 'false' },
-        { type: 'test', name: 'System 2', id: '2', inVisibility: 'true' },
+        { type: 'test', name: 'System 1', id: '1', inVisibility: 'false', shape: 'test' },
+        { type: 'test', name: 'System 2', id: '2', inVisibility: 'true', shape: 'test' },
       ],
     };
     store.setState(state);

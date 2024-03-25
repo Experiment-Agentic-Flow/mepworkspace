@@ -5,13 +5,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemManagerComponent } from './system-manager.component';
 import { SYSTEM_MANAGER_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { of } from 'rxjs';
+import { SystemManagerRowVm } from '../../models/system-manager-row-vm';
+import { ContainmentTypes } from '../../../../../../shared/ui/src/lib/enums/containment-items';
+import { SystemManagerInfo } from '../../models/system-manager-model';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
   let fixture: ComponentFixture<SystemManagerComponent>;
   let systemManagerFacade: any;
+  let event: Event;
 
   beforeEach(() => {
     systemManagerFacade = {
@@ -30,7 +33,16 @@ describe('SystemManagerComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SystemManagerComponent);
     component = fixture.componentInstance;
+    component.data = new SystemManagerInfo();
+    component.visibleInvisibleSystems = [
+      new SystemManagerRowVm('1', 'Shape1', false, 'System1', '1')
+    ]
+    event = new Event('click');
     fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
   });
 
   it('should call systemManagerFacade.showWindow when ngOnInit is called', () => {
@@ -42,52 +54,111 @@ describe('SystemManagerComponent', () => {
 
   it('should call systemManagerFacade.getVisibleInvisibleSystems and set listDataSource when ngOnInit is called', () => {
     const response = [
-      { id: 1, name: 'System 1' },
-      { id: 2, name: 'System 2' },
+      { id: 1, name: 'System 1', shape: 'test' },
+      { id: 2, name: 'System 2', shape: 'test' },
     ];
     jest.spyOn(systemManagerFacade, 'showWindow');
     const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(response));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
-    expect(component.listDataSource).toEqual([
-      { index: 1, label: 'System 1', order: 1, switchValue: false, dragButtonVisible: false },
-      { index: 2, label: 'System 2', order: 2, switchValue: false, dragButtonVisible: false },
+    expect(component.visibleInvisibleSystems).toEqual([
+      { index: 1, label: 'System 1', order: 1, switchValue: false, shape: 'test' },
+      { index: 2, label: 'System 2', order: 2, switchValue: false, shape: 'test' },
     ]);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should set title to "All Systems" and specificItems to false when item name is "All Systems"', () => {
+    component.visibleInvisibleSystems = [
+      new SystemManagerRowVm('System1', 'Shape1'),
+      new SystemManagerRowVm('System2', 'Shape2'),
+      new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray),
+    ];
+    component.handleItemClick({ itemData: { name: 'All Systems' } });
+
+    expect(component.title).toBe('All Systems');
+    expect(component.specificItems).toBe(false);
   });
 
-  it('should have the correct initial properties', () => {
-    expect(component.alertType).toBe(AlertType.Warning);
-    expect(component.warningMessage).toBe('test message for system manager dialog');
+  it('should set title to item name and specificItems to true when item name is not "All Systems"', () => {
+    component.visibleInvisibleSystems = [
+      new SystemManagerRowVm('System1', 'Shape1'),
+      new SystemManagerRowVm('System2', 'Shape2'),
+      new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray),
+    ];
+    component.handleItemClick({ itemData: { name: 'Shape1' } });
+
+    expect(component.title).toBe('Shape1');
+    expect(component.specificItems).toBe(true);
+    expect(component.specificMenuSystems).toEqual([new SystemManagerRowVm('System1', 'Shape1')]);
   });
 
-  it('should call showWindow on the facade when ngOnInit is called', () => {
-    component.ngOnInit();
+  it('should include systems with shape in ContainmentTypes when item name is "Containment"', () => {
+    component.visibleInvisibleSystems = [
+      new SystemManagerRowVm('System1', 'Shape1'),
+      new SystemManagerRowVm('System2', 'Shape2'),
+      new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray),
+    ];
+    component.handleItemClick({ itemData: { name: 'Containment' } });
 
-    expect(systemManagerFacade.showWindow).toHaveBeenCalled();
+    expect(component.title).toBe('Containment');
+    expect(component.specificItems).toBe(true);
+    expect(component.specificMenuSystems).toEqual([
+      new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray),
+    ]);
   });
 
-  it('should handle itemRendered correctly', () => {
-    jest.spyOn(systemManagerFacade, 'showWindow');
-    jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
-    const mockEvent = {
-      itemData: { index: 0, dragButtonVisible: false },
-      itemIndex: 5,
-      itemElement: {
-        children: [{}, { style: { visibility: 'visible' } }],
-        onmouseenter: null,
-        onmouseleave: null,
-      },
-    };
+  it('should set specificMenuSystems to empty array when no systems have matching shape', () => {
+    component.visibleInvisibleSystems = [
+      new SystemManagerRowVm('System1', 'Shape1'),
+      new SystemManagerRowVm('System2', 'Shape2'),
+      new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray),
+    ];
+    component.handleSubItemClick(event, 'test');
 
-    component.itemRendered(mockEvent);
+    expect(component.specificItems).toBe(true);
+    expect(component.specificMenuSystems).toEqual([]);
+  });
 
-    expect(mockEvent.itemData.index).toBe(mockEvent.itemIndex);
-    expect(mockEvent.itemElement.children[1].style.visibility).toBe('hidden');
-    expect(typeof mockEvent.itemElement.onmouseenter).toBe('function');
-    expect(typeof mockEvent.itemElement.onmouseleave).toBe('function');
+  it('should add "All Systems" to menuItems', () => {
+    component.getShapes();
+    expect(component.menuItems[0].name).toEqual('All Systems');
+  });
+
+  it('should add unique system shapes to menuItems', () => {
+    component.menuItems = [];
+    component.visibleInvisibleSystems = [
+      new SystemManagerRowVm('System1', 'Shape1'),
+      new SystemManagerRowVm('System2', 'Shape2'),
+      new SystemManagerRowVm('System3', 'Shape1'),
+    ];
+    component.getShapes();
+    const shapeNames = component.menuItems.map(item => item.name);
+    expect(shapeNames).toEqual(['All Systems', 'Shape1', 'Shape2']);
+  });
+
+  it('should add containment types as subItems of "Containment"', () => {
+    component.visibleInvisibleSystems = [
+      new SystemManagerRowVm('System1', ContainmentTypes.LadderCableTray),
+      new SystemManagerRowVm('System2', ContainmentTypes.ChannelCableTray),
+    ];
+    component.getShapes();
+    const containmentItem = component.menuItems.find(item => item.name === 'Containment');
+    expect(containmentItem?.subItems).toEqual([ContainmentTypes.LadderCableTray, ContainmentTypes.ChannelCableTray]);
+  });
+
+  it('should not add duplicate containment types to "Containment"', () => {
+    component.visibleInvisibleSystems = [
+      new SystemManagerRowVm('System1', ContainmentTypes.LadderCableTray),
+      new SystemManagerRowVm('System2', ContainmentTypes.LadderCableTray),
+    ];
+    component.getShapes();
+    const containmentItem = component.menuItems.find(item => item.name === 'Containment');
+    expect(containmentItem?.subItems).toEqual([ContainmentTypes.LadderCableTray]);
+  });
+
+  it('should emit the close event', () => {
+    jest.spyOn(component.close, 'emit');
+    component.closeWindow();
+    expect(component.close.emit).toHaveBeenCalled();
   });
 });

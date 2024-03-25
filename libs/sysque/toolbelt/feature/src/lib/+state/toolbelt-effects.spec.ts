@@ -56,6 +56,7 @@ describe('ToolbeltEffects', () => {
         type: 'test',
         id: 'test',
         inVisibility: 'test',
+        shape: 'test'
       },
     ])
   );
@@ -110,6 +111,7 @@ describe('ToolbeltEffects', () => {
         type: 'test',
         id: 'test',
         inVisibility: 'test',
+        shape: 'test'
       },
     ])
   );

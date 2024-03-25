@@ -1,619 +1,396 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
 .info-container {
+  position: relative;
+  display: flex;
+  padding: 0px 10px 0px 10px;
+  height: 55%;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  background: var(--light-background-fill-color-layer-alt, #fff);
+
+  .apply-button {
+    text-align: center;
+    color: var(--light-background-fill-color-layer-alt, #fff);
+    font-size: 14px;
+    font-family: $primary-font;
+    font-weight: 400;
+    line-height: 20px;
+    word-wrap: break-word;
+  }
+
+  .sysque-alert {
+    width: 100%;
+    padding: 20px;
+    padding-top: 0px;
+    padding-bottom: 0px;
+  }
+
+  .left-panel {
+    width: 100%;
+    height: 100%;
+    position: relative;
     display: flex;
     flex-direction: column;
-    width: 100%;
+    align-items: flex-start;
+    align-self: stretch;
     background-color: #f3f3f3;
-
-
-    .apply-button {
-        text-align: center;
-        color: white;
-        font-size: 14px;
-        font-family: $primary-font;
-        font-weight: 400;
-        line-height: 20px;
-        word-wrap: break-word
-    }
-
-    .sysque-alert {
-        width: 100%;
-        padding: 20px;
-        padding-top: 0px;
-        padding-bottom: 0px;
-    }
-
-    .left-panel {
-        width: 100%;
-        height: 100%;
-        position: relative;
-    }
-
-    .right-panel {
-        width: 100%;
-        height: 100%;
-        position: relative;
-    }
-
-    .right-panel-tab {
-        width: 100%;
-        height: 100%;
-        position: relative;
-    }
-
-    .panel-l1 {
-        width: 100%;
-        height: 100%;
-        left: 0px;
-        top: 0px;
-        position: absolute;
-    }
-
-    .panel-l2 {
-        width: 100%;
-        height: 100%;
-        left: 1px;
-        top: 1px;
-        position: absolute;
-        background: rgba(255, 255, 255, 0.70);
-        border-radius: 7px
-    }
-
-    .panel-l3 {
-        width: 100%;
-        height: 100%;
-        left: 1px;
-        top: 1px;
-        position: absolute;
-        mix-blend-mode: multiply;
-        background: white;
-        box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.04);
-        border-radius: 7px;
-    }
-
-    .panel-l4 {
-        width: 100%;
-        height: 100%;
-        left: 1px;
-        top: 1px;
-        position: absolute;
-        border-radius: 7px;
-        border: 1px rgba(0, 0, 0, 0.06) solid
-    }
-
-
-    .info-sub-container {
-        width: 100%;
-        height: 100%;
-        padding: 20px;
-        padding-bottom: 0px;
-        justify-content: flex-start;
-        align-items: center;
-        gap: 8px;
-        display: inline-flex
-    }
-
-    .info-sub-container2 {
-        width: 100%;
-        height: 100%;
-        padding-top: 8px;
-        padding-bottom: 28px;
-        flex-direction: column;
-        justify-content: center;
-        align-items: flex-start;
-        gap: 28px;
-        display: inline-flex
-    }
-
-    .title-contaienr {
-        align-self: stretch;
-        justify-content: flex-start;
-        align-items: flex-start;
-        display: inline-flex
-    }
-
-    .title {
-        color: rgba(0, 0, 0, 0.90);
-        font-size: 28px;
-        font-family: $primary-font;
-        font-weight: 600;
-        line-height: 36px;
-        word-wrap: break-word
-    }
-
-    .content-container {
-        justify-content: flex-start;
-        align-items: flex-start;
-        gap: 28px;
-        display: inline-flex
-    }
-
-    .action-container {
-        display: flex;
-        width: 100%;
-        padding: 20px;
-        padding-top: 5px;
-        gap: 8px;
-    }
-
-    .discard {
-        flex: 1 1 0;
-        padding-top: 5px;
-        padding-bottom: 7px;
-        padding-left: 12px;
-        padding-right: 12px;
-        color: rgba(0, 0, 0, 0.90);
-        font-size: 14px;
-        font-family: $primary-font;
-        font-weight: 400;
-        line-height: 20px;
-        word-wrap: break-word;
-        background: rgba(255, 255, 255, 0.70);
-        border-radius: 4px;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        display: inline-flex;
-        height: 28px;
-    }
-
-    .apply {
-        flex: 1 1 0;
-        padding-top: 5px;
-        padding-bottom: 7px;
-        padding-left: 12px;
-        padding-right: 12px;
-        color: white;
-        font-size: 14px;
-        font-family: $primary-font;
-        font-weight: 400;
-        line-height: 20px;
-        word-wrap: break-word;
-        background: #005FB8;
-        border-radius: 4px;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        display: inline-flex;
-        height: 28px;
-    }
-
-    .line {
-        border: 0;
-        height: 1px;
-        background-color: rgba(0, 0, 0, 0.06);
-        margin: 20px 0;
-    }
-
-    .gray-background {
-        background-color: rgba(0, 0, 0, 0.02)
-    }
-
-    .white-background {
-        background-color: rgba(255, 255, 255, 0.7);
-    }
-
-
-    .left-panel-inner {
-        height: 600px;
-        width: 278px;
-    }
-
-    .right-panel-inner {
-        height: 626px;
-        width: 505px;
-        display: flex;
-        flex-direction: column;
-        padding-right: 10px;
-        padding-left: 5px
-    }
-
-    .system-type-title {
-        width: 100%;
-        color: rgba(0, 0, 0, 0.90);
-        font-size: 18px;
-        font-family: $primary-font;
-        font-weight: 400;
-        line-height: 24px;
-        word-wrap: break-word;
-        margin-top: 20px;
-        padding-left: 10px;
-    }
-
-    .table-header {
-        margin-top: 70px;
-        margin-bottom: 5px;
-    }
-
-    .td-1 {
-        width: 67px;
-        text-align: center
-    }
-
-    .td-2 {
-        width: 62px;
-        text-align: center;
-        padding-left: 10px;
-    }
-
-    .td-3 {
-        width: 260px;
-        padding-left: 30px;
-    }
-
-    .td-4 {
-        width: auto
-    }
-
-    .import-btn-container {
-        width: 100%;
-        position: absolute;
-        margin-bottom: 0px;
-        margin-top: 65px;
-        height: 35px;
-        padding-left: 15px;
-        padding-right: 11px;
-        padding-top: 4px;
-        padding-bottom: 4px;
-        background: rgba(255, 255, 255, 0);
-        border-radius: 3px;
-        border: 1px rgba(255, 255, 255, 0) solid;
-    }
-
-    .import-btn-inner {
-        justify-content: center;
-        align-items: center;
-        gap: 8px;
-        display: inline-flex
-    }
-
-    .import-btn-div {
-        padding-top: 3px;
-        padding-bottom: 2px;
-        flex-direction: column;
-        justify-content: flex-end;
-        align-items: flex-start;
-        gap: 10px;
-        display: inline-flex;
-    }
-
-    .import-btn {
-        display: inline-flex;
-        align-items: center;
-        background-color: transparent;
-        border: none;
-        cursor: pointer;
-        padding-right: 0px;
-        margin-left: -5px;
-    }
-
-    .import-btn-text-1 {
-        padding-bottom: 2px;
-        justify-content: flex-start;
-        align-items: center;
-        gap: 10px;
-        display: flex;
-    }
-
-    .import-btn-text-2 {
-        text-align: center;
-        color: rgba(0, 0, 0, 0.9);
-        font-size: 14px;
-        font-family: $primary-font;
-        font-weight: 400;
-        line-height: 20px;
-        word-wrap: break-word;
-    }
-
-    .add-sys-container {
-        width: 100%;
-        height: 35px;
-        padding-top: 6px;
-        padding-bottom: 6px;
-        padding-left: 16px;
-        padding-right: 8px;
-        justify-content: flex-start;
-        align-items: center;
-        display: inline-flex;
-        margin-top: 0px;
-    }
-
-    .add-sys-inner {
-        flex: 1 1 0;
-        height: 32px;
-        padding: 1px;
-        border-radius: 4px;
-        flex-direction: column;
-        justify-content: center;
-        align-items: flex-start;
-        display: inline-flex;
-    }
-
-    .add-sys-div {
-        align-self: stretch;
-        flex: 1 1 0;
-        padding-left: 11px;
-        padding-right: 11px;
-        padding-top: 4px;
-        padding-bottom: 4px;
-        background: rgba(255, 255, 255, 0);
-        border-radius: 3px;
-        border: 1px rgba(0, 0, 0, 0.45) dotted;
-        flex-direction: column;
-        justify-content: center;
-        align-items: flex-start;
-        display: flex;
-    }
-
-    .add-sys-sc {
-        justify-content: center;
-        align-items: center;
-        gap: 8px;
-        display: inline-flex
-    }
-
-    .add-sys-sc-1 {
-        width: 16px;
-        height: 16px;
-        position: relative;
-        margin-bottom: 8px
-    }
-
-    .add-sys-sc-2 {
-        width: 15px;
-        height: 14px;
-        left: 1px;
-        top: 2px;
-        position: absolute
-    }
-
-    .add-sys-sc-3 {
-        padding-bottom: 2px;
-        justify-content: flex-start;
-        align-items: center;
-        gap: 10px;
-        display: flex;
-    }
-
-    .add-sys-sc-4 {
-        text-align: center;
-        color: rgba(0, 0, 0, 0.61);
-        font-size: 14px;
-        font-family: $primary-font;
-        font-weight: 400;
-        line-height: 20px;
-        word-wrap: break-word;
-    }
-
-    .add-sys-btn {
-        display: inline-flex;
-        align-items: center;
-        background-color: transparent;
-        border: none;
-        cursor: pointer;
-        padding-right: 0px;
-        margin-left: -5px;
-    }
-
-    .export-sys-container {
-        width: 100%;
-        height: 35px;
-        justify-content: flex-end;
-        align-items: flex-end;
-        gap: 22px;
-        display: inline-flex;
-        margin-top: 35px;
-    }
-
-    .export-sys-inner {
-        height: 32px;
-        padding: 1px;
-        border-radius: 4px;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        display: inline-flex;
-    }
-
-    .export-sys-div {
-        align-self: stretch;
-        flex: 1 1 0;
-        padding-left: 11px;
-        padding-right: 11px;
-        padding-top: 4px;
-        padding-bottom: 4px;
-        background: rgba(255, 255, 255, 0);
-        border-radius: 3px;
-        border: 1px rgba(255, 255, 255, 0) solid;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        display: flex;
-    }
-
-    .export-sys-t1 {
-        justify-content: center;
-        align-items: center;
-        gap: 8px;
-        display: inline-flex
-    }
-
-    .export-sys-t2 {
-        width: 16px;
-        height: 16px;
-        position: relative;
-        margin-bottom: 8px
-    }
-
-    .export-sys-t3 {
-        width: 15px;
-        height: 14px;
-        left: 1px;
-        top: 2px;
-        position: absolute
-    }
-
-    .export-sys-t4 {
-        padding-bottom: 2px;
-        justify-content: flex-start;
-        align-items: center;
-        gap: 10px;
-        display: flex;
-    }
-
-    .export-sys-t5 {
-        text-align: center;
-        color: rgba(0, 0, 0, 0.9);
-        font-size: 14px;
-        font-family: $primary-font;
-        font-weight: 400;
-        line-height: 20px;
-        word-wrap: break-word;
-    }
-
-    .export-sys-btn {
-        display: inline-flex;
-        align-items: center;
-        background-color: transparent;
-        border: none;
-        cursor: pointer;
-        padding-right: 0px;
-        margin-left: -5px;
-    }
-
-    ::ng-deep .sysque-alert-text {
-        font-family: $primary-font;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        padding-left: 10px;
-        margin-top: 42px;
-        margin-left: -44px;
-    }
-
-    ::ng-deep .sysque-alert-text {
-        font-family: $primary-font;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        padding-left: 10px;
-        margin-top: 20px;
-        margin-left: -44px;
-    }
-
-    ::ng-deep .alert-name {
-        margin-top: -16px !important;
-    }
-
-    ::ng-deep .msg-single {
-        height: 68px !important;
-    }
-
-    ::ng-deep .ticons {
-        margin-top: -19px !important;
-    }
-
-    ::ng-deep .dx-list .dx-empty-message,
-    .dx-list-item-content {
-        padding: 6px !important;
-        background-color: rgba(255, 255, 255, 0.7);
-    }
-
-    ::ng-deep .dx-list-search {
-
-        width: 200px;
-        margin-left: 280px;
-        margin-top: -75px;
-        height: 30px;
-    }
-
-    ::ng-deep .dx-list-item {
-        border-top: 0px !important;
-        padding-right: 20px;
-    }
-
-    ::ng-deep .dx-scrollable-wrapper {
-        margin-top: 40px;
-    }
-
-    ::ng-deep .dx-list-item-selected {
-        background-color: unset !important;
-        padding-right: 20px !important;
-    }
-
-    ::ng-deep .dx-state-hover {
-        background-color: unset !important;
-        padding-right: 20px !important;
-    }
-
-    ::ng-deep .dx-icon-search {
-        margin-left: 170px
-    }
-
-    ::ng-deep .dx-searchbox .dx-texteditor-input {
-        padding-left: 10px;
-    }
-
-    ::ng-deep .dx-icon-clear {
-        margin-top: -17px;
-        margin-left: -15px;
-    }
-
-    ::ng-deep .dx-searchbox .dx-placeholder::before,
-    .dx-searchbox .dx-texteditor-input {
-        padding-left: 10px;
-    }
-
-    ::ng-deep .dx-list-item-after-bag .dx-list-reorder-handle {
-        font: $primary-font;
-        width: 28.8px;
-        height: 28.8px;
-        background-position: 5px 5px;
-        background-size: 18px 18px;
-        padding: 5px;
-        text-align: center;
-        margin-left: -420px;
-
-    }
-
-    ::ng-deep .dx-list-item-after-bag.dx-list-reorder-handle-container {
-        width: 0px;
-    }
-
-    ::ng-deep .dx-list-item-after-bag .dx-list-reorder-handle::before {
-        content: "";
-        display: inline-block;
-        width: 16px;
-        height: 16px;
-        background-image: url('/assets/img/move_icon.png');
-        background-size: cover;
-        background-repeat: no-repeat;
-    }
-
-    ::ng-deep .dx-list-item .dx-state-focused .list-item-selected {
-        background-color: transparent !important;
-    }
-
-    ::ng-deep .dx-list-item .dx-state-focused {
-        background-color: transparent !important;
-    }
-
-    ::ng-deep .info-container[_ngcontent-ng-c3948021397] .dx-list-item-selected {
-        background-color: unset !important;
-        padding-right: 20px !important;
-    }
-
-    ::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
-        background-color: unset !important;
-        color: #333;
-    }
-
-    ::ng-deep .dx-state-active {
-        background-color: unset !important;
-    }
-
-    ::ng-deep .dx-state-focused {
-        background-color: unset !important;
-    }
+  }
+
+  .left-panel-content {
+    font-family: $primary-font;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 36px;
+  }
+
+  .subItems-container {
+    width: 200px;
+    margin-left: 30px;
+    margin-top: 20px;
+  }
+
+  .subItems-icon {
+    align-self: stretch;
+    border-radius: 4px;
+    background: var(--Light-Fill-Color-Subtle-Transparent, rgba(255, 255, 255, 0));
+    margin-right: 10px;
+  }
+
+  .right-panel {
+    display: flex;
+    flex-grow: 1;
+    width: 100%;
+    height: 100%;
+    left: 1px;
+    top: 1px;
+    border-radius: 7px;
+  }
+
+  .right-panel-inner {
+    height: 600px;
+    width: 600px;
+    margin-right: 30px;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.7);
+    padding-left: 5px;
+    padding-bottom: 10px;
+  }
+
+  .title {
+    color: rgba(0, 0, 0, 0.9);
+    font-size: 28px;
+    font-family: $primary-font;
+    font-weight: 600;
+    line-height: 36px;
+    word-wrap: break-word;
+    background-color: #f3f3f3;
+  }
+
+  .content-container {
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 28px;
+    display: inline-flex;
+    padding-top: 20px;
+  }
+
+  .discard {
+    flex: 1 1 0;
+    padding-top: 5px;
+    padding-bottom: 7px;
+    padding-left: 12px;
+    padding-right: 12px;
+    color: rgba(0, 0, 0, 0.9);
+    font-size: 14px;
+    font-family: $primary-font;
+    font-weight: 400;
+    line-height: 20px;
+    word-wrap: break-word;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 4px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    display: inline-flex;
+    height: 28px;
+  }
+
+  .apply {
+    flex: 1 1 0;
+    padding-top: 5px;
+    padding-bottom: 7px;
+    padding-left: 12px;
+    padding-right: 12px;
+    color: white;
+    font-size: 14px;
+    font-family: $primary-font;
+    font-weight: 400;
+    line-height: 20px;
+    word-wrap: break-word;
+    background: #005fb8;
+    border-radius: 4px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    display: inline-flex;
+    height: 28px;
+  }
+
+  .system-type-title {
+    width: 100%;
+    color: rgba(0, 0, 0, 0.9);
+    font-size: 18px;
+    font-family: $primary-font;
+    font-weight: 400;
+    line-height: 24px;
+    word-wrap: break-word;
+    margin-top: 20px;
+    padding-left: 10px;
+  }
+
+  .import-btn-container {
+    width: 100%;
+    position: absolute;
+    margin-bottom: 0px;
+    margin-top: 65px;
+    height: 35px;
+    padding-left: 15px;
+    padding-right: 11px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    background: rgba(255, 255, 255, 0);
+    border-radius: 3px;
+    border: 1px rgba(255, 255, 255, 0) solid;
+  }
+
+  .import-btn-inner {
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    display: inline-flex;
+  }
+
+  .import-btn-div {
+    padding-top: 3px;
+    padding-bottom: 2px;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 10px;
+    display: inline-flex;
+  }
+
+  .import-btn {
+    display: inline-flex;
+    align-items: center;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    padding-right: 0px;
+    margin-left: -5px;
+  }
+
+  .import-btn-text-1 {
+    padding-bottom: 2px;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    display: flex;
+  }
+
+  .import-btn-text-2 {
+    text-align: center;
+    color: rgba(0, 0, 0, 0.9);
+    font-size: 14px;
+    font-family: $primary-font;
+    font-weight: 400;
+    line-height: 20px;
+    word-wrap: break-word;
+  }
+
+  .description-container {
+    color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.9));
+    font-feature-settings: 'rclt' off;
+    font-family: $primary-font;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+    display: flex;
+    flex-direction: row;
+    border-radius: 4px;
+    position: relative;
+    height: 15%;
+  }
+
+  .add-button-container {
+    display: inline-flex;
+    align-items: center;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    padding-right: 0px;
+    margin-left: -5px;
+    position: absolute;
+  }
+
+  .export-button-container {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 40px;
+    position: absolute;
+    right: 0;
+  }
+
+  ::ng-deep .dx-menu-base .dx-menu-items-container {
+    margin-top: 10px;
+    margin-left: 20px;
+    list-style-type: none;
+    display: grid;
+    cursor: pointer;
+    gap: 10px;
+  }
+
+  ::ng-deep .dx-popup-content {
+    padding: 0px;
+    overflow: hidden !important;
+    height: 100%;
+  }
+
+  ::ng-deep #sysque-popup {
+    .component-title {
+      font-size: 20px;
+      line-height: 28px;
+      padding: 0px;
+      margin-top: 20px;
+      margin-left: 30px;
+    }
+  }
+
+  ::ng-deep .dx-menu {
+    background: var(--light-background-fill-color-layer-alt, #fff);
+  }
+
+  ::ng-deep .dx-list-item {
+    height: 20% !important;
+  }
+
+  ::ng-deep .dx-scrollable-wrapper {
+    margin-top: 5px !important;
+  }
+
+  ::ng-deep .dx-scrollable-container {
+    height: 90%;
+  }
+
+  ::ng-deep .sysque-alert-text {
+    font-family: $primary-font;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding-left: 10px;
+    margin-top: 42px;
+    margin-left: -44px;
+  }
+
+  ::ng-deep .sysque-alert-text {
+    font-family: $primary-font;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding-left: 10px;
+    margin-top: 20px;
+    margin-left: -44px;
+  }
+
+  ::ng-deep .alert-name {
+    margin-top: -16px !important;
+  }
+
+  ::ng-deep .msg-single {
+    height: 68px !important;
+  }
+
+  ::ng-deep .dx-list .dx-empty-message,
+  .dx-list-item-content {
+    padding: 1px;
+    height: 5% !important;
+  }
+
+  ::ng-deep .dx-list .dx-empty-message .dx-list-item-content {
+    border-top: 0px !important;
+    height: 10% !important;
+    background-color: rgba(255, 255, 255, 0.7);
+  }
+
+  ::ng-deep .dx-scrollable-wrapper {
+    margin-top: 40px;
+  }
+
+  ::ng-deep .dx-list-item-selected {
+    background-color: unset !important;
+  }
+
+  ::ng-deep .dx-searchbox .dx-texteditor-input {
+    padding-left: 10px;
+  }
+
+  ::ng-deep .dx-item.dx-list-item {
+    display: flex;
+  }
+
+  ::ng-deep .dx-list-item-after-bag .dx-list-reorder-handle::before {
+    content: '';
+    background-image: '';
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  ::ng-deep .dx-searchbox .dx-placeholder::before,
+  .dx-searchbox .dx-texteditor-input {
+    padding-left: 10px;
+  }
+
+  ::ng-deep .dx-state-hover {
+    background-color: unset !important;
+  }
+
+  ::ng-deep .info-container[_ngcontent-ng-c3948021397] .dx-list-item-selected {
+    background-color: unset !important;
+  }
+
+  ::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
+    background-color: unset !important;
+    color: #333;
+  }
+
+  ::ng-deep .dx-state-active {
+    background-color: unset !important;
+  }
+
+  ::ng-deep .dx-state-focused {
+    background-color: unset !important;
+  }
+}
+
+.bottom-container {
+  display: flex;
+  height: 80px;
+  padding: 24px;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  align-self: stretch;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
+  position: fixed;
+  z-index: 0;
 }
