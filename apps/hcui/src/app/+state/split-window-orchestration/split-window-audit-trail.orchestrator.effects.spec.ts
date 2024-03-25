@@ -6,19 +6,26 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { MockService } from 'ng-mocks';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { BehaviorSubject } from 'rxjs';
 
 describe('SplitWindowAuditTrailOrchestratorEffects', () => {
   let actions$;
   let broadcastService: BroadcastService;
   let effects: SplitWindowAuditTrailOrchestratorEffects;
+  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
     spyOnAllFunctions(broadcastService);
     
+    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
+    splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
+    
     await TestBed.configureTestingModule({
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
+        { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
         SplitWindowAuditTrailOrchestratorEffects,
         provideMockActions(() => actions$),
       ],
@@ -32,7 +39,9 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
   });
 
   describe('broadcastRefreshAudiTrailGrid$', () => {
-    it('should publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService when cloneAndUnlinkAnnotationsSuccess', () => {
+    it('should publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService when cloneAndUnlinkAnnotationsSuccess and isPrimaryDrawingDetached is true', () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
       actions$ = hot('a', {
         a: AnnotationActions.cloneAndUnlinkAnnotationsSuccess(),
       });
@@ -43,6 +52,17 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
       expect(broadcastService.publish).toHaveBeenCalledWith(
         EstimateTakeoffActions.refreshAuditTrailGrid()
       );
+    });
+
+    it('should NOT publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService when cloneAndUnlinkAnnotationsSuccess and isPrimaryDrawingDetached is false', () => {
+      actions$ = hot('a', {
+        a: AnnotationActions.cloneAndUnlinkAnnotationsSuccess(),
+      });
+
+      effects.broadcastRefreshAudiTrailGrid$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastService.publish).not.toHaveBeenCalled();
     });
   });
 });
