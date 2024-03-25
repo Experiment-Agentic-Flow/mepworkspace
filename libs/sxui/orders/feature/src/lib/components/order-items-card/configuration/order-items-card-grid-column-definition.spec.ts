@@ -118,19 +118,11 @@ describe('OrderItemsCardGridColumnDefinitions', () => {
         expect(orderItemsGridColumnDefinitions.quantity.customizeText({value: 1.1234})).toEqual('1.12');
     });
 
-    it('should have two decimal places for supplier quantity column value', () => {
-        expect(orderItemsGridColumnDefinitions.quantity.customizeText({value: 1.1234})).toEqual('1.12');
-    });
-
-    it('should have two decimal places for supplier price column value', () => {
+    it('should have two decimal places for unitPrice column value', () => {
         expect(orderItemsGridColumnDefinitions.unitPrice.customizeText({value: 1.1234})).toEqual('1.12');
     });
 
-    it('should have two decimal places for total cost column value', () => {
+    it('should have two decimal places for totalPrice column value', () => {
         expect(orderItemsGridColumnDefinitions.totalPrice.customizeText({value: 1000.1234})).toEqual('1,000.12');
     });
-
-    it('should have two decimal places for unit price column value', () => {
-        expect(orderItemsGridColumnDefinitions.unitPrice.customizeText({value: 1000.1234})).toEqual('1,000.12');
-    })
 });
