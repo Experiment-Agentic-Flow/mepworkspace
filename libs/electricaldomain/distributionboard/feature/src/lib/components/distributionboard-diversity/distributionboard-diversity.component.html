@@ -124,7 +124,7 @@
     <div *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.setting.diversityMode !== undefined
         && dbdiversity.setting.diversityMode !== null">
         <modus-switch id="lockDiversity" style="padding: 0px 0px 0px 5px;" #alw name="lockDiversity"
-            ngDefaultControl *ngIf="availableAllManualDiversity(dbdiversity.setting!.diversityMode, dbdiversity.opts!)"
+            ngDefaultControl *ngIf="checkDiversityAvailableForAll(dbdiversity.setting!.diversityMode, dbdiversity.opts!)"
             [checked]="lockDiversityChecked(dbdiversity.setting!)"
             (switchClick)="onlockDiversity(alw.checked, dbdiversity.setting!, dbdiversity.opts!)"
             label="Lock diversity">

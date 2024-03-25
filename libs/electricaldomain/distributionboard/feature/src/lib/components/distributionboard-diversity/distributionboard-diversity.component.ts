@@ -41,10 +41,10 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.manualdiversityL1,
       diversityOptions.boardDiversities![Phase[1]].manualDiversity!.decimalPlaces);
 
-    var isValidManualDiversity = this.checkIfValid(this.manualdiversityL1!, diversityOptions!.boardDiversities![Phase[1]].manualDiversity!);
+    let isValidManualDiversity = this.checkIfValid(this.manualdiversityL1!, diversityOptions!.boardDiversities![Phase[1]].manualDiversity!);
 
     if (isValidManualDiversity) {
-      if (diversity.lockManualDiversity && this.availableAllManualDiversity(diversity.diversityMode!, diversityOptions)) {
+      if (diversity.lockManualDiversity && this.checkDiversityAvailableForAll(diversity.diversityMode!, diversityOptions)) {
         this.setManualDiversity(this.manualdiversityL1);
       }
       else {
@@ -56,7 +56,7 @@ export class DistributionboardDiversityComponent {
   }
 
   onUpdateManualDiversityL2(event: Event, diversityOptions: DiversityOptions): void {
-    var manualdiversityL2 = (event.target as HTMLInputElement).valueAsNumber;
+    let manualdiversityL2 = (event.target as HTMLInputElement).valueAsNumber;
 
     // We manually set the manualdiversityL2 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
@@ -64,7 +64,7 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(manualdiversityL2,
       diversityOptions.boardDiversities![Phase[2]].manualDiversity!.decimalPlaces);
 
-    var isValidManualDiversity = this.checkIfValid(manualdiversityL2, diversityOptions!.boardDiversities![Phase[2]].manualDiversity!);
+    let isValidManualDiversity = this.checkIfValid(manualdiversityL2, diversityOptions!.boardDiversities![Phase[2]].manualDiversity!);
 
     if (isValidManualDiversity) {
       this.distributionBoardFacade.updateManualDiversityL2(manualdiversityL2);
@@ -73,7 +73,7 @@ export class DistributionboardDiversityComponent {
   }
 
   onUpdateManualDiversityL3(event: Event, diversityOptions: DiversityOptions): void {
-    var manualdiversityL3 = (event.target as HTMLInputElement).valueAsNumber;
+    let manualdiversityL3 = (event.target as HTMLInputElement).valueAsNumber;
 
     // We manually set the manualdiversityL3 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
@@ -81,7 +81,7 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(manualdiversityL3, 
       diversityOptions.boardDiversities![Phase[3]].manualDiversity!.decimalPlaces);
 
-    var isValidManualDiversity = this.checkIfValid(manualdiversityL3, diversityOptions!.boardDiversities![Phase[3]].manualDiversity!);
+    let isValidManualDiversity = this.checkIfValid(manualdiversityL3, diversityOptions!.boardDiversities![Phase[3]].manualDiversity!);
 
     if (isValidManualDiversity) {
       this.distributionBoardFacade.updateManualDiversityL3(manualdiversityL3);
@@ -112,12 +112,12 @@ export class DistributionboardDiversityComponent {
   }
 
   uiDiversity(value: number, decimalPlaces: number): number { 
-      var uiDiversityValue = decimalPlaceFormatter(value, decimalPlaces!);
+      let uiDiversityValue = decimalPlaceFormatter(value, decimalPlaces!);
       return uiDiversityValue;
   }
 
   disableL2andL3(diversity: Diversity, diversityOptions: DiversityOptions): boolean {
-    if(this.availableAllManualDiversity(diversity.diversityMode!, diversityOptions)){
+    if(this.checkDiversityAvailableForAll(diversity.diversityMode!, diversityOptions)){
       if(diversity.diversityMode === DiversityMode.Manual){
         return diversity.lockManualDiversity!;
       }
@@ -141,19 +141,19 @@ export class DistributionboardDiversityComponent {
     return false;
   }
 
-  onlockDiversity(lockManualDiversity: boolean, diversity: Diversity, diversityOptions: DiversityOptions) {
+  onlockDiversity(lockDiversity: boolean, diversity: Diversity, diversityOptions: DiversityOptions) {
    if(diversity.diversityMode === DiversityMode.Manual){
-      this.onlockManualDiversity(lockManualDiversity, diversity, diversityOptions);
+      this.onlockManualDiversity(lockDiversity, diversity, diversityOptions);
    }
    else if(diversity.diversityMode === DiversityMode.DefineLoad){
-      this.onlockDefinedLoadDiversity(lockManualDiversity,diversity, diversityOptions);
+      this.onlockDefinedLoadDiversity(lockDiversity,diversity, diversityOptions);
    }
   }
 
   onlockManualDiversity(lockManualDiversity: boolean, diversity: Diversity, diversityOptions: DiversityOptions){
     this.distributionBoardFacade.updateLockManualDiversity(lockManualDiversity);
 
-    var value = this.manualdiversityL1;
+    let value = this.manualdiversityL1;
     if(value === undefined || value === null){
       value = diversity.boardDiversities![Phase[1]].manualDiversity;
     }
@@ -164,21 +164,21 @@ export class DistributionboardDiversityComponent {
     }
   }
 
-  onlockDefinedLoadDiversity(lockManualDiversity: boolean, diversity: Diversity, diversityOptions: DiversityOptions){
-    this.distributionBoardFacade.updateLockLoadCurrent(lockManualDiversity);
+  onlockDefinedLoadDiversity(lockDefinedLoad: boolean, diversity: Diversity, diversityOptions: DiversityOptions){
+    this.distributionBoardFacade.updateLockLoadCurrent(lockDefinedLoad);
 
-    var value = this.loadCurrentL1;
+    let value = this.loadCurrentL1;
     if(value === undefined || value === null){
       value = diversity.boardDiversities![Phase[1]].loadCurrent;
     }
 
-    if (lockManualDiversity && this.checkIfValid(value!, diversityOptions.boardDiversities![Phase[1]].loadCurrent!)) {
+    if (lockDefinedLoad && this.checkIfValid(value!, diversityOptions.boardDiversities![Phase[1]].loadCurrent!)) {
       this.setLoadCurrent(diversity.boardDiversities![Phase[1]].loadCurrent!);
       this.distributionBoardFacade.updateApplyEnable(true);
     }
   }
 
-  availableAllManualDiversity(diversityMode: DiversityMode, diversityOptions: DiversityOptions): boolean {
+  checkDiversityAvailableForAll(diversityMode: DiversityMode, diversityOptions: DiversityOptions): boolean {
     if(diversityMode === DiversityMode.Manual){
       return (
         diversityOptions.boardDiversities![Phase[1]].manualDiversity?.available! &&
@@ -218,10 +218,10 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.loadCurrentL1,
       diversityOptions.boardDiversities![Phase[1]].loadCurrent!.decimalPlaces);
 
-    var isValidloadCurrent = this.checkIfValid(this.loadCurrentL1!, diversityOptions!.boardDiversities![Phase[1]].loadCurrent!);
+    let isValidloadCurrent = this.checkIfValid(this.loadCurrentL1!, diversityOptions!.boardDiversities![Phase[1]].loadCurrent!);
 
     if (isValidloadCurrent) {
-      if (diversity.lockDefinedLoads && this.availableAllManualDiversity(diversity.diversityMode!, diversityOptions)) {
+      if (diversity.lockDefinedLoads && this.checkDiversityAvailableForAll(diversity.diversityMode!, diversityOptions)) {
         this.setLoadCurrent(this.loadCurrentL1);
       }
       else {
@@ -233,7 +233,7 @@ export class DistributionboardDiversityComponent {
   }
 
   onUpdateLoadCurrentL2(event: Event, diversityOptions: DiversityOptions): void {
-    var loadCurrentL2 = (event.target as HTMLInputElement).valueAsNumber;
+    let loadCurrentL2 = (event.target as HTMLInputElement).valueAsNumber;
 
     // We manually set the loadCurrentL2 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
@@ -241,7 +241,7 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(loadCurrentL2,
       diversityOptions.boardDiversities![Phase[2]].loadCurrent!.decimalPlaces);
 
-    var isValidloadCurrent = this.checkIfValid(loadCurrentL2, diversityOptions!.boardDiversities![Phase[2]].loadCurrent!);
+    let isValidloadCurrent = this.checkIfValid(loadCurrentL2, diversityOptions!.boardDiversities![Phase[2]].loadCurrent!);
 
     if (isValidloadCurrent) {
       this.distributionBoardFacade.updateLoadCurrentL2(loadCurrentL2);
@@ -250,7 +250,7 @@ export class DistributionboardDiversityComponent {
   }
 
   onUpdateLoadCurrentL3(event: Event, diversityOptions: DiversityOptions): void {
-    var loadCurrentL3 = (event.target as HTMLInputElement).valueAsNumber;
+    let loadCurrentL3 = (event.target as HTMLInputElement).valueAsNumber;
 
     // We manually set the loadCurrentL3 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
@@ -258,7 +258,7 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(loadCurrentL3, 
       diversityOptions.boardDiversities![Phase[3]].loadCurrent!.decimalPlaces);
 
-    var isValidloadCurrent = this.checkIfValid(loadCurrentL3, diversityOptions!.boardDiversities![Phase[3]].loadCurrent!);
+    let isValidloadCurrent = this.checkIfValid(loadCurrentL3, diversityOptions!.boardDiversities![Phase[3]].loadCurrent!);
 
     if (isValidloadCurrent) {
       this.distributionBoardFacade.updateLoadCurrentL3(loadCurrentL3);
