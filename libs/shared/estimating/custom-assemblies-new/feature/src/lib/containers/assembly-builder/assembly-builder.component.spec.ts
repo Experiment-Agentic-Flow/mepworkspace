@@ -68,7 +68,6 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
     assembliesFacade.lists$ = of([]);
-    assembliesFacade.assemblyItems$ = of([]);
     assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '' } as Assembly);
     assembliesFacade.selectedList$ = of({ id: '', isSeeded: false, } as ContentList);
