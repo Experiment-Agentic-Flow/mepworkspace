@@ -12,7 +12,9 @@
     "nameRequired": "Naam is vereist",
     "duplicateDrawingName": "Voer een unieke tekeningnaam in",
     "cancel": "Annuleren",
-    "save": "Opslaan"
+    "save": "Opslaan",
+    "unmanagedDrawings": "Onbeheerde tekeningen",
+    "allDrawings": "Alle tekeningen"
   },
   "projectsWithoutConnect": {
     "title": "Afbeelding toevoegen",
