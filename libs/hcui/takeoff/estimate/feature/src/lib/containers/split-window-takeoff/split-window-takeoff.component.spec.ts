@@ -8,11 +8,14 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { SplitPrimaryDrawingApi } from '@hcworkspace/hcui/split-primary-drawing/api';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -20,6 +23,8 @@ describe('SplitWindowTakeoffComponent', () => {
   let stateService: jasmine.SpyObj<StateService>;
   let coreTakeoffFacade: CoreTakeoffFacade;
   let estimateTakeoffFacade: EstimateTakeoffFacade;
+  let estimateTakeoffApi: EstimateTakeoffApi;
+  let splitPrimaryDrawingApi: SplitPrimaryDrawingApi;
 
   beforeEach(async () => {
     stateService = jasmine.createSpyObj<StateService>('StateService', [
@@ -42,14 +47,23 @@ describe('SplitWindowTakeoffComponent', () => {
     stateService.isPrimaryDrawingDetached$ = EMPTY;
     stateService.isPrimaryDrawingDetachable$ = EMPTY;
     stateService.selectedEstimateId$ = EMPTY;
-    stateService.disconnectTakeoffHub.and.callFake(() => {});
+    stateService.disconnectTakeoffHub.and.callFake(() => { });
     stateService.currentAnnotationLinkedQty$ = EMPTY;
-    stateService.combinePrimaryDrawing.and.callFake(() => {});
+    stateService.combinePrimaryDrawing.and.callFake(() => { });
 
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade);
     spyOnAllFunctions(coreTakeoffFacade);
+
+    estimateTakeoffApi = MockService(EstimateTakeoffApi);
+    spyOnAllFunctions(estimateTakeoffApi);
+    estimateTakeoffApi.cancelLinkAnnotation$ = EMPTY;
+    estimateTakeoffApi.linkAnnotation$ = EMPTY;
+
+    splitPrimaryDrawingApi = MockService(SplitPrimaryDrawingApi);
+    spyOnAllFunctions(splitPrimaryDrawingApi);
+    splitPrimaryDrawingApi.linkAnnotationFinished$ = EMPTY;
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -62,6 +76,8 @@ describe('SplitWindowTakeoffComponent', () => {
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
+        { provide: EstimateTakeoffApi, useValue: estimateTakeoffApi },
+        { provide: SplitPrimaryDrawingApi, useValue: splitPrimaryDrawingApi },
       ],
     });
     fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
@@ -322,5 +338,54 @@ describe('SplitWindowTakeoffComponent', () => {
 
       expect(stateService.combinePrimaryDrawing).toHaveBeenCalled();
     });
+  });
+
+  it('should set isTakeoffDisabled on true when estimateTakeoffApi.linkAnnotation$ emits', () => {
+    const linkItem = {
+      selectedLineItemId: 'selectedLineItemId',
+      itemDescription: 'desc',
+      lineItemType: AnnotationGroupType.manualCountTakeoff,
+    };
+
+    estimateTakeoffApi.linkAnnotation$ = of(linkItem);
+
+    let emit = false;
+    component.isTakeoffDisabled$.subscribe(x => {
+      emit = x;
+    })
+    component.ngOnInit();
+
+    expect(emit).toBeTruthy();
+  });
+
+  it('should set isTakeoffDisabled on false when splitPrimaryDrawingApi.linkAnnotationFinished$ emits', () => {
+    const linkAnnotationFinishedSubject = new Subject<void>();
+    splitPrimaryDrawingApi.linkAnnotationFinished$ = linkAnnotationFinishedSubject.asObservable();
+
+    component.ngOnInit();
+
+    let emit = true;
+    component.isTakeoffDisabled$.subscribe(x => {
+      emit = x;
+    })
+
+    linkAnnotationFinishedSubject.next();
+
+    expect(emit).toBeFalsy();
+  });
+
+  it('should set isTakeoffDisabled on false when estimateTakeoffApi.cancelLinkAnnotation$ emits', () => {
+    const cancelLinkAnnotationSubject = new Subject<void>();
+    estimateTakeoffApi.cancelLinkAnnotation$ = cancelLinkAnnotationSubject.asObservable();
+
+    component.ngOnInit();
+
+    let emit = true;
+    component.isTakeoffDisabled$.subscribe(x => {
+      emit = x;
+    });
+    cancelLinkAnnotationSubject.next();
+
+    expect(emit).toBeFalsy();
   });
 });

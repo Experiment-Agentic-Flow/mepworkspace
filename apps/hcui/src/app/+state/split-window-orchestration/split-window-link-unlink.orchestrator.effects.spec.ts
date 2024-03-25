@@ -287,4 +287,19 @@ describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
       expect(broadcastService.publish).not.toHaveBeenCalled();
     });
   });
+
+  describe('broadcastCancelLinkAnnotation$', () => {
+    it('should return cancelLinkAnnotation', () => {
+
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
+      });
+
+      const expected = hot('a', {
+        a: EstimateTakeoffActions.cancelLinkAnnotation(),
+      });
+      
+      expect(effects.broadcastCancelLinkAnnotation$).toBeObservable(expected);
+    });
+  });
 });
