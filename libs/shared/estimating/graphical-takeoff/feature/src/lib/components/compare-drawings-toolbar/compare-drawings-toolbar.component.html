@@ -1,12 +1,12 @@
 <div class="compare-drawings-toolbar" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
-  <div id="leftDiv" class="left-division" [ngClass]="isInManualAlignMode ? 'man-align-mode' : 'normal-mode'">
-    <p
+  <div id="leftDiv" class="left-division">
+    <div
       id="saveOverlayDrawingNamesText"
       *ngIf="drawingNamesText && !isInManualAlignMode"
-      class="drawing-name"
+      class="drawing-name-row"
     >
       {{ drawingNamesText }}
-    </p>
+    </div>
     <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step1'">
       <div class="drawing-name-label">{{ t('drawing') }} 1:&nbsp;</div>
       <div class="drawing-name">{{ originalDrawingName }}</div>
@@ -15,9 +15,22 @@
       <div class="drawing-name-label">{{ t('drawing') }} 2:&nbsp;</div>
       <div class="drawing-name">{{ revisedDrawingName }}</div>
     </div>
+
+    <div>
+      <button
+        id="manualAlignButton"
+        *ngIf="!isInManualAlignMode"
+        class="theme-button-primary tertiary-color"
+        (click)="beginManualAlignment()"
+        [disabled]="!isAutoAlignComplete$ | async"
+      >
+        <div *ngIf="drawingCompareMode === DrawingCompareMode.auto">{{ t('manualAlignButton') }}</div>
+        <div *ngIf="drawingCompareMode === DrawingCompareMode.manual">{{ t('manualAlignAgainButton') }}</div>
+      </button>
+    </div>
   </div>
 
-  <div class="mid-division" [ngClass]="{ rightBorder: !isInManualAlignMode }">
+  <div class="right-division">
     <button id="cancelButton" *ngIf="isInManualAlignMode" class="theme-button-secondary cancel-button" (click)="onCancel()">
       {{ t('cancelButton') }}
     </button>
@@ -37,19 +50,6 @@
     </button>
 
     <button
-      id="manualAlignButton"
-      *ngIf="!isInManualAlignMode"
-      class="theme-button-primary tertiary-color"
-      (click)="beginManualAlignment()"
-      [disabled]="!isAutoAlignComplete$ | async"
-    >
-      <span *ngIf="drawingCompareMode === DrawingCompareMode.auto">{{ t('manualAlignButton') }}</span>
-      <span *ngIf="drawingCompareMode === DrawingCompareMode.manual">{{ t('manualAlignAgainButton') }}</span>
-    </button>
-  </div>
-
-  <div class="right-division">
-    <button
       *ngIf="showSaveOverlayButton"
       id="saveOverlayButton"
       [ngClass]="[saveOverlayButtonIsPrimary ? 'theme-button-primary' : 'theme-button-secondary', 'manual-align-button']"
@@ -57,6 +57,7 @@
     >
       {{ t('saveOverlay') }}
     </button>
+
     <button
       *ngIf="showCopyAllAnnotationsButton"
       id="copyAllAnnotationsButton"
