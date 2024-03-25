@@ -5,6 +5,7 @@ import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/d
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { MockService } from 'ng-mocks';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
 describe('SplitWindowAuditTrailOrchestratorEffects', () => {
   let actions$;
@@ -30,17 +31,17 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('broadcastCloneAndUnlinkAnnotationSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastCloneAndUnlinkAnnotationSuccess via broadcastService when cloneAndUnlinkAnnotationsSuccess', () => {
+  describe('broadcastRefreshAudiTrailGrid$', () => {
+    it('should publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService when cloneAndUnlinkAnnotationsSuccess', () => {
       actions$ = hot('a', {
         a: AnnotationActions.cloneAndUnlinkAnnotationsSuccess(),
       });
 
-      effects.broadcastCloneAndUnlinkAnnotationSuccess$.subscribe();
+      effects.broadcastRefreshAudiTrailGrid$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledWith(
-        AnnotationActions.broadcastCloneAndUnlinkAnnotationSuccess()
+        EstimateTakeoffActions.refreshAuditTrailGrid()
       );
     });
   });

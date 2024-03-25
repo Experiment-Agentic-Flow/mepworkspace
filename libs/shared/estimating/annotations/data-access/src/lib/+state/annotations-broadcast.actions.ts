@@ -20,15 +20,10 @@ export const broadcastUnlinkAnnotationSuccess = createAction(
   (unlinkTakeoffIds: UnlinkTakeoffId[]) => ({ unlinkTakeoffIds })
 );
 
-export const broadcastCloneAndUnlinkAnnotationSuccess = createAction(
-  '[Annotations Broadcast] Clone And Unlink Annotation Success'
-);
-
 const allAnnotationBroadcastActions = union({
   broadcastDeleteTakeoffSuccess,
   broadcastLinkAnnotationSuccess,
   broadcastUnlinkAnnotationSuccess,
-  broadcastCloneAndUnlinkAnnotationSuccess,
 });
 
 export type AnnotationBroadcastActionsUnion = typeof allAnnotationBroadcastActions;
