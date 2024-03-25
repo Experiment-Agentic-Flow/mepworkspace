@@ -12,7 +12,7 @@ export interface IToolbeltFacade {
   showWindow(): any;
   selectProcessFitting(): Observable<BooleanObject>;
   getProcessStatus(): void;
-  updateOnlyFitting(elementShape: string, isChecked: boolean): void;
+  updateOnlyFitting(categoryName: string, isChecked: boolean): void;
   selectOnlyUpdatedFitting(): Observable<BooleanObject>;
   updateLocalStorage(key: string, value: any): any;
   getLocalStorage(key: string): any;

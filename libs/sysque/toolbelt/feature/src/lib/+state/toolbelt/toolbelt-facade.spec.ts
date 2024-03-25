@@ -185,7 +185,7 @@ describe('ToolbeltFacade', () => {
 
     facade.updateOnlyFitting(elementShape, isChecked);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(updateOnlyFitting({ elementShape: elementShape, isChecked: isChecked }));
+    expect(dispatchSpy).toHaveBeenCalledWith(updateOnlyFitting({ categoryName: elementShape, isChecked: isChecked }));
   });
 
   it('should not dispatch updateOnlyFitting action when systemName is empty', () => {
