@@ -1,5 +1,4 @@
 using MEP.automation.core;
-using Microsoft.Extensions.Hosting;
 using OpenQA.Selenium;
 
 namespace sxui_e2e.Pages
@@ -92,7 +91,7 @@ namespace sxui_e2e.Pages
 
     public void ClickCreateQuoteButton() => ActionsHelper.Click(_buttonCreateQuote);
     public void ClickEditBomLineButton() => ActionsHelper.Click(_buttonEditBomLine);
-
+    public void ClickEditBomItemsSaveButton() => ActionsHelper.Click(_buttonSaveEditBomItems);
     public void ClickGetPricesButton() => ActionsHelper.Click(_buttonGetPricesButton);
 
     public void ClickKebabMenu() => ActionsHelper.Click(_kebabMenu);
@@ -110,7 +109,6 @@ namespace sxui_e2e.Pages
     public void EnterBomName(string name) => ActionsHelper.SendKeys(_modalBomName, name);
 
     public void EnterBOMNameSearch(string name) => ActionsHelper.SendKeys(_modalBOMNameSearch, name);
-    public void ClickEditBomItemsSaveButton() => ActionsHelper.Click(_buttonSaveEditBomItems);
     public void EnterCostCode(string costCode) => ActionsHelper.SendKeys(_editBomItemsCostCode, costCode);
     public void EnterDescription(string description) => ActionsHelper.SendKeys(_modalBomDescription, description);
 
