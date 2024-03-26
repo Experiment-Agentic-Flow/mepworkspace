@@ -3,11 +3,30 @@
  */
 
 import {
-  InitializeHangerSpecificationsSuccess, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroupsSuccess, ShowSysquePopupAction,
-  setAddFittingModeAction, setManageModeAction, getCategoryListActionSuccess, UpdateSystemInfoSuccess, getFittingsListActionSuccess,
-  UpdateRootPathSuccess, InitializeRootPathSuccess, updateOnlyFittingSuccess, initializeProjectListSuccess, initializeWireFillListSuccess,
-  getProcessFittingStatusSuccess, checkPanelSystemSuccess, InitializePanelListSuccess, getDockableCircuitListSuccess, GetHangerAndClearanceValuesSuccess,
-  updateIsHangerNeededSuccess, updateIsClearanceSuccess, CheckInvalidShortcutsSuccess, GetConfigurationLocationSuccess, GetProjectsListSuccess,
+  InitializeHangerSpecificationsSuccess,
+  InitializeSystemInfoSuccess,
+  InitializeToolbeltAccordionGroupsSuccess,
+  ShowSysquePopupAction,
+  setAddFittingModeAction,
+  setManageModeAction,
+  getCategoryListActionSuccess,
+  UpdateSystemInfoSuccess,
+  getFittingsListActionSuccess,
+  UpdateRootPathSuccess,
+  InitializeRootPathSuccess,
+  updateOnlyFittingSuccess,
+  initializeProjectListSuccess,
+  initializeWireFillListSuccess,
+  getProcessFittingStatusSuccess,
+  checkPanelSystemSuccess,
+  InitializePanelListSuccess,
+  getDockableCircuitListSuccess,
+  GetHangerAndClearanceValuesSuccess,
+  updateIsHangerNeededSuccess,
+  updateIsClearanceSuccess,
+  CheckInvalidShortcutsSuccess,
+  GetConfigurationLocationSuccess,
+  GetProjectsListSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -36,8 +55,9 @@ describe('ToolBelt Reducer', () => {
       {
         name: '',
         id: '',
-        type: '',
+        unitType: '',
         inVisibility: '',
+        systemShape: 'test'
       },
     ];
     const action = InitializeSystemInfoSuccess({ systemInfo: systemInfo });
@@ -50,8 +70,9 @@ describe('ToolBelt Reducer', () => {
       {
         name: '',
         id: '',
-        type: '',
+        unitType: '',
         inVisibility: '',
+        systemShape: 'test'
       },
     ];
     const action = UpdateSystemInfoSuccess({ systemInfo: systemInfo });
@@ -190,7 +211,7 @@ describe('ToolBelt Reducer', () => {
         bendType: '',
         specId: '',
         defaultFor: '',
-        position: '', 
+        position: '',
       },
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
@@ -291,7 +312,7 @@ describe('ToolBelt Reducer', () => {
   });
 
   it('should handle checkInvalidShortcutsSuccess', () => {
-    const invalidShortcut = ElectricalSettingsReturnCodes.Success
+    const invalidShortcut = ElectricalSettingsReturnCodes.Success;
     const action = CheckInvalidShortcutsSuccess({ invalidShortcut });
     const result = toolbeltReducer(initialState, action);
     expect(result.invalidShortcut).toEqual(invalidShortcut);

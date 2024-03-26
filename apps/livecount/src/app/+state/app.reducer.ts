@@ -30,6 +30,7 @@ export interface AppState {}
 // usage npm install ngrx-store-localstorage --save
 const STORAGE = '@ngrx/store/storage';
 const RECOMPUTE = '@ngrx/store-devtools/recompute';
+const UPDATE_REDUCERS = '@ngrx/store/update-reducers';
 
 export class Storage implements Action {
   readonly type = STORAGE;
@@ -63,7 +64,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       return { ...state, ...rehydratedState };
     }
 
-    if (action.type === RECOMPUTE) {
+    if (action.type === UPDATE_REDUCERS || action.type === RECOMPUTE) {
       return reducer(state, action);
     }
 

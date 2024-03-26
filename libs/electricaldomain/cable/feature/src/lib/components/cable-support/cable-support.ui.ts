@@ -1,13 +1,12 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
-import { Observable } from 'rxjs';
-import { NumberOptions, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
+import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Observable } from 'rxjs';
 
 defineCustomElements()
 
@@ -26,7 +25,7 @@ export class CableSupportUi {
   noInGroup$: Observable<number | undefined>;
   isNoOfSupportsValid: boolean;
 
-  constructor(private cableFacade: CableFacade) {
+  constructor(private cableFacade: CableFacade, private tlService: TranslocoService) {
     this.noOfSupports$ = cableFacade.groupedNoOfSupports$;
     this.noOfSupportsOpts$ = cableFacade.groupedNoOfSupportsOpts$;
     this.noInGroup$ = cableFacade.groupedNoInGroup$;
@@ -38,6 +37,6 @@ export class CableSupportUi {
   }
 
   getNumberOfCircuitsPerSupport(noOfSupports: number, noInGroup: number): string {
-    return noOfSupports > 0 ? Math.ceil(noInGroup / noOfSupports).toString() : "N/A" ;
+    return noOfSupports > 0 ? Math.ceil(noInGroup / noOfSupports).toString() : this.tlService.translate("cable.grouping.notApplicable");
   }
 }

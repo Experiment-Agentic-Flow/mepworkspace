@@ -6,6 +6,7 @@ import { Component, Inject, OnInit } from "@angular/core";
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN, IAddFamilyInformationFacade } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
 import { PropertiesListItemsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm";
+import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
 
 @Component({
     selector: 'cable-tray-family-information',
@@ -22,6 +23,8 @@ export class CableTrayFamilyInformation implements OnInit {
     instanceDescription: string = '';
     typeDescriptionLabel: string = '';
     typeDescription: string = '';
+    projectDataButtonInfo: SysqueSwitchButtonVM;
+    wallTypeButtonInfo: SysqueSwitchButtonVM;
 
     constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) {
 
@@ -45,7 +48,7 @@ export class CableTrayFamilyInformation implements OnInit {
                 isEditable: false
             }];
 
-            //service type
+        //service type
         this.serviceTypeData = ['Service Type', 'Service Type 2', 'Service Type 3'];
         this.serviceTypeName = 'Service Type';
 
@@ -56,10 +59,26 @@ export class CableTrayFamilyInformation implements OnInit {
         //type description
         this.typeDescriptionLabel = 'Type Description';
         this.typeDescription = 'Text';
-        
+
+        //projectData
+        this.projectDataButtonInfo = {
+            title: 'Project Data',
+            enabled: true,
+            labelForEnabled: 'Enabled',
+            labelForDisabled: 'Disabled',
+            hasOptionButton: true
+        };
+
+        //wall type
+        this.wallTypeButtonInfo = {
+            title: 'Wall Type',
+            enabled: true,
+            labelForEnabled: 'On',
+            labelForDisabled: 'Off',
+            hasOptionButton: false
+        };
+
         this.addFamilyInformationFacade.showWindow();
     }
-
-
 
 }
