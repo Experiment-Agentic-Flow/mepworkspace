@@ -21,10 +21,6 @@ export class RightClickMenuUpdater {
       if(!item){
         return;
       }
-      if(!item.image){
-        this.menuItems.push({ text: 'Copy' }, { text: 'Delete' });
-        return this.menuItems;
-      }
       this.windowName = windowName;
       switch(this.windowName){
         case "Dockable":
@@ -38,6 +34,10 @@ export class RightClickMenuUpdater {
 
     menuItemsUpdateDockable(item: Item, defaultCategory: string) : any{
       this.menuItems = [];
+      if(!item.image){
+        this.menuItems.push({ text: 'Copy' }, { text: 'Delete' }, { text: 'Download Latest Fitting' });
+        return this.menuItems;
+      }
       switch (item.itemType) {
         case 'ElectricalTypeItems':
           this.dockableElectricalTypeItems(item);
@@ -51,6 +51,10 @@ export class RightClickMenuUpdater {
 
     menuItemsUpdateAddFittingsAndManageMode(item: Item) : any{
       this.menuItems = [];
+      if(!item.image){
+        this.menuItems.push({ text: 'Copy' }, { text: 'Delete' });
+        return this.menuItems;
+      }
       switch (item.itemType) {
         case 'ElectricalTypeItems':
           this.addFittingsManageModeElectricalTypeItems();

@@ -17,7 +17,7 @@ export interface IElectricalSettingsFacade {
     applyPreferences(electricalSettingsChanges: ElectricalSettingsInformation): void;
     showWindow(): void;
     getFittings(systemName: string, categoryName: string): Item[];
-    updateLocalStorage(key: string, value: any): any;
+    updateLocalStorage(key: string, value: any): void;
     getLocalStorage(key: string): any;
 }
 

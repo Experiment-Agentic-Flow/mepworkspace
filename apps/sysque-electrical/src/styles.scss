@@ -13,15 +13,13 @@ body {
   padding: 0;
 }
 
-sysque-category-scope{
-  .item-container {
-    display: flex;
-    align-items: center;
-  }
+.sysque-item-container {
+  display: flex;
+  align-items: center;
+}
 
-  .dx-icon-spinright {
-    margin-left: auto;
-  }
+.dx-icon-spinright {
+  margin-left: auto;
 }
 
 .dx-device-desktop .dx-device-generic {
