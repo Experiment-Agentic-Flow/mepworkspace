@@ -8,7 +8,8 @@ import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 
-import { AssembliesFacade, ROUTE_PATHS,
+import {
+  AssembliesFacade, ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { AssemblyItemUi, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -84,8 +85,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
       .subscribe((access3DViewer) => {
         this.access3DViewer = access3DViewer
       });
-
-    this.breadCrumbs = this.setupBreadCrumb();
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
@@ -114,6 +113,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   ngOnInit() {
+    this.setupBreadCrumbs();
+
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
@@ -171,12 +172,33 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim());
   }
 
-  setupBreadCrumb() : Breadcrumb[] {
-    // TODO - handle the breadcrumbs after support for assembly builder is added
-    let breadcrumbLists = [];
-    breadcrumbLists.push({ name: this.assemblyName, path: null });
+  setupBreadCrumbs() {
+    combineLatest([this.assembliesFacade.selectedList$, this.assembliesFacade.lists$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([selectedList, lists]) => {
 
-    return breadcrumbLists;
+        const parentListId = selectedList?.parentId;
+        const parentLists = [];
+
+        if (parentListId) {
+          let currentListId = parentListId;
+
+          while (currentListId) {
+            const parentList = lists.find(list => list.id === currentListId);
+            if (parentList) {
+              parentLists.unshift(parentList);
+              currentListId = parentList.parentId;
+            } else {
+              currentListId = null;
+            }
+          }
+        }
+
+        //Add the current list
+        parentLists.push(selectedList);
+
+        this.breadCrumbs = parentLists.map(list => ({ name: list.description, path: null }));
+      });
   }
 
   onSaveAssembly() {
