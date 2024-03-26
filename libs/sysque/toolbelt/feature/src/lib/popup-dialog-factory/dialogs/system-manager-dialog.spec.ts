@@ -36,6 +36,7 @@ describe('SystemManagerDialog', () => {
       expect(systemManagerInfo.columnsName).toEqual(['Order', 'Visible', 'Description']);
       expect(systemManagerInfo.addButton).toEqual('Add System');
       expect(systemManagerInfo.exportButton).toEqual('Export System(s)');
+      expect(systemManagerInfo.cancelRequestButton).toEqual('Cancel Request');
     });
 
     it('should set the correct properties for SysquePopupConfig', () => {

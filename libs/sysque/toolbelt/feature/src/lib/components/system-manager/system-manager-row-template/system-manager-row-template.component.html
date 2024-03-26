@@ -2,14 +2,16 @@
   <div class="selected-item-border"></div>
   <div class="column-1">
     <span class="column-1-t">{{ rowVm.order }}</span>
-    <img src="assets/img/move_icon.png" class="drag-icon drag-handle" alt="logo" />
+    <img *ngIf="!exportClicked" src="assets/img/move_icon.png" class="drag-icon drag-handle" alt="logo" />
+    <modus-checkbox
+      *ngIf="exportClicked"
+      [checked]="isChecked"
+      (checkboxClick)="onCheckedChange($event)"
+      class="export-checkbox"
+      checked
+    ></modus-checkbox>
   </div>
-  <modus-switch
-    checked="{{ rowVm.switchValue }}"
-    label=""
-    size="small"
-    class="switch-sc"
-  ></modus-switch>
+  <modus-switch checked="{{ rowVm.switchValue }}" label="" size="small" class="switch-sc"></modus-switch>
   <div class="desc-sc">
     <span class="desc-t">{{ rowVm.label }}</span>
   </div>
