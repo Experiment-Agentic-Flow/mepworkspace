@@ -65,7 +65,7 @@ describe('WbsTagsGridColumnDefinition', () => {
     it('should return a resolved promise with true when the input is not empty', async () => {
       let component = TestBed.inject(WbsTagsGridColumnDefinition);
       wbsFacade.tagsForCategory$.pipe().subscribe((tags) => {
-        component.wbsTagsNamesList = tags.map((tag) => tag.nodeName);
+        component.wbsTagsNameList = tags.map((tag) => tag.nodeName);
       });
 
       const result = await component.validateUserInputTagEmpty({ value: 'tag' });
@@ -75,7 +75,7 @@ describe('WbsTagsGridColumnDefinition', () => {
     it('should return a resolved promise with false when the input is empty', async () => {
       let component = TestBed.inject(WbsTagsGridColumnDefinition);
       wbsFacade.tagsForCategory$.pipe().subscribe((tags) => {
-        component.wbsTagsNamesList = tags.map((tag) => tag.nodeName);
+        component.wbsTagsNameList = tags.map((tag) => tag.nodeName);
       });
 
       const result = await component.validateUserInputTagEmpty({ value: '' });
@@ -87,7 +87,7 @@ describe('WbsTagsGridColumnDefinition', () => {
     it('should return a resolved promise with true when the tag does not exist', async () => {
       let component = TestBed.inject(WbsTagsGridColumnDefinition);
       wbsFacade.tagsForCategory$.pipe().subscribe((tags) => {
-        component.wbsTagsNamesList = tags.map((tag) => tag.nodeName);
+        component.wbsTagsNameList = tags.map((tag) => tag.nodeName);
       });
 
       const result = await component.validateUserInputTagAlreadyExists({ value: 'newTag' });
@@ -97,7 +97,7 @@ describe('WbsTagsGridColumnDefinition', () => {
     it('should return a resolved promise with false when the tag already exists', async () => {
       let component = TestBed.inject(WbsTagsGridColumnDefinition);
       wbsFacade.tagsForCategory$.pipe().subscribe((tags) => {
-        component.wbsTagsNamesList = tags.map((tag) => tag.nodeName);
+        component.wbsTagsNameList = tags.map((tag) => tag.nodeName);
       });
 
       const result = await component.validateUserInputTagAlreadyExists({ value: 'tag1' });
