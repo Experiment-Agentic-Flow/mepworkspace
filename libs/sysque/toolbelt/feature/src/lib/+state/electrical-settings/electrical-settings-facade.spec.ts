@@ -17,7 +17,11 @@ import { GlobalConstants } from "../../constants/global-constants";
 import { LocalStorageService } from "libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service";
 
 describe('ElectricalSettingsFacade', () => {
-  let backendService: any;
+  const backendService = <BackendService><unknown>{
+    messageHandler: {
+      sendRequest: jest.fn()
+    }
+  };
   const localStorage = <LocalStorageService>{};
   let facade: ElectricalSettingsFacade;
   let store: MockStore<ElectricalSettingsState>;
@@ -30,14 +34,9 @@ describe('ElectricalSettingsFacade', () => {
   }
 
   beforeEach(() => {
-    backendService = {
-      onCloseWindow: jest.fn(() => of(true)),
-      onShowWindow: jest.fn(() => of(true)),
-      onApplyPreferencesClick: jest.fn(),
-      messageHandler: {
-        sendRequest: jest.fn(),
-      }
-    };
+    backendService.onCloseWindow = jest.fn(() => of(true));
+    backendService.onShowWindow = jest.fn(() => of(true));
+    backendService.onApplyPreferencesClick = jest.fn();
     localStorage.getStorage = jest.fn().mockReturnValue('test');
     localStorage.updateStorage = jest.fn();
     
@@ -45,10 +44,7 @@ describe('ElectricalSettingsFacade', () => {
       imports: [],
       providers: [
         ElectricalSettingsFacade,
-        {
-          provide: BackendService,
-          useValue: backendService,
-        },
+        { provide: BackendService, useValue: { messageHandler: { sendRequest: jest.fn()}}},
         provideMockStore({ initialState })],
     });
     store = TestBed.inject(MockStore);
@@ -147,7 +143,8 @@ describe('ElectricalSettingsFacade', () => {
 
   it('should send request in backend service when getFittings is called', () => {
     const result: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       defaultFor: '',

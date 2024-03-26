@@ -110,15 +110,22 @@ export class CategoryScopeComponent implements OnInit{
   getImageLabel(item: Item): IImageLabel{
     this.imageLabel = {label: '', hasDescription: true};
     switch (item.imageDescriptionType) {
+      //case image with family name
       case ImageDescriptionType.IFN:{
         this.imageLabel.label = item.name;
         break;
       }
-      case ImageDescriptionType.IDS:
-      case ImageDescriptionType.IDT:{
-        this.imageLabel.label = item.description;
+      //case image with description
+      case ImageDescriptionType.IDS:{
+        this.imageLabel.label = item.descriptionInstance;
         break;
       }
+      //image with description type
+      case ImageDescriptionType.IDT:{
+        this.imageLabel.label = item.descriptionType;
+        break;
+      }
+      //case image with no description
       default:{
         this.imageLabel.label = '';
         this.imageLabel.hasDescription = false;
@@ -202,7 +209,7 @@ export class CategoryScopeComponent implements OnInit{
   //#region Download fitting logic
 
   downloadFittingLogic(item: Item, i: number) {
-    this.setDialogProperties(item.description);
+    this.setDialogProperties(item.name);
 
     this.downloadProgress = 10;
     const intervalId = setInterval(() => {
@@ -212,7 +219,7 @@ export class CategoryScopeComponent implements OnInit{
           clearInterval(intervalId);
           this.isError = !this.categoryFacade.downloadFitting(item.id);
           if (!this.isError) {
-            this.updateTootltip(item.description, i);
+            this.updateTootltip(item.name, i);
           } else {
             this.setErrorDialogMessages();
           }
@@ -222,18 +229,18 @@ export class CategoryScopeComponent implements OnInit{
     }, 1500);
   }
 
-  setDialogProperties(itemDescription: string) {
+  setDialogProperties(itemName: string) {
     this.isLoading = true;
-    this.loadingMessage = itemDescription;
+    this.loadingMessage = itemName;
     this.showClose = false;
     this.alertType = AlertType.Info;
-    this.alertMessage = '<strong>Downloading</strong>' + '  ' + itemDescription;
+    this.alertMessage = '<strong>Downloading</strong>' + '  ' + itemName;
   }
 
-  updateTootltip(itemDescription: string, i: number) {
+  updateTootltip(itemName: string, i: number) {
     this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
     for (let index = 0; index < this.fittings.length; index++) {
-      if (this.fittings[index].description === itemDescription) {
+      if (this.fittings[index].name === itemName) {
         this.fittingsList[i] = this.fittings[index];
         this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i], this.firstCategory);
       }

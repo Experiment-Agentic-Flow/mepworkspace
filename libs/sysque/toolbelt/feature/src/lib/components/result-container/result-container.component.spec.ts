@@ -165,7 +165,7 @@ describe('ResultContainerComponent', () => {
     component.addFittingState.categoryList = [{ tabName: 'test', isCustomContent: 'true', tabType: 'custom' }];
     component.addFittingState.selectedCategory = 'test';
     component.itemClick(item);
-    expect(component.item.description).toBe('test');
+    expect(component.item.descriptionInstance).toBe('test');
     expect(component.item.id).toBe('123');
     expect(component.item.image).toBe('test.jpg');
     expect(component.item.name).toBe('test');
@@ -229,7 +229,8 @@ describe('ResultContainerComponent', () => {
 
   it('should set item properties', ()=> {
     component.item = {
-      description: 'Test description',
+      descriptionInstance: 'Test description',
+      descriptionType: 'Test description type',
       id: 'Test id',
       isDefault: false,
       displayPosition: '',
@@ -275,7 +276,7 @@ describe('ResultContainerComponent', () => {
 
     const item = component.setItemProperties();
 
-    expect(item.description).toBe(component.item.description);
+    expect(item.descriptionInstance).toBe(component.item.descriptionInstance);
     expect(item.id).toBe(component.item.id);
     expect(item.image).toBe(component.item.image);
     expect(item.name).toBe(component.item.name);

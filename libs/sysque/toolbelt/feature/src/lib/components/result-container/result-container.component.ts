@@ -32,7 +32,8 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   value = '0';
   visibility = false;
   item: Item = {
-    description: '',
+    descriptionInstance: '',
+    descriptionType: '',
     id: '',
     isDefault: false,
     displayPosition: '',
@@ -182,7 +183,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       FittingIdNumber: item.FittingIdNumber,
     };
 
-    this.item.description = itemInfo.NameResult;
+    this.item.descriptionInstance = itemInfo.NameResult;
     this.item.id = itemInfo.FittingIdNumber;
     this.item.image = itemInfo.ImagePath;
     this.item.name = itemInfo.NameResult;
@@ -227,7 +228,8 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
 
   setItemProperties(): Item {
     const itemAdedd: Item = {
-      description: this.item.description,
+      descriptionInstance: this.item.descriptionInstance,
+      descriptionType: this.item.descriptionType,
       id: this.item.id,
       isDefault: false,
       displayPosition: '',

@@ -49,7 +49,8 @@ describe('CategoryScopeFacade', () => {
 
   it('should update the menu items', () => {
     const item: Item = {
-      description: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
+      descriptionInstance: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
+      descriptionType: '',
       id: '2474706480158611',
       isDefault: false,
       displayPosition: '1',
@@ -110,7 +111,8 @@ describe('CategoryScopeFacade', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "Conduit",
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       isDefault: false,
       displayPosition: '',
       image: 'image',
@@ -168,7 +170,8 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       offSetType: "Test Offset Type",
       fittingType: "MultiPort",
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: '',
@@ -227,7 +230,8 @@ describe('CategoryScopeFacade', () => {
       fittingType: "MultiPort",
       bendType: '',
       isDefault: false,
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       displayPosition: '',
       image: 'image',
@@ -276,7 +280,8 @@ describe('CategoryScopeFacade', () => {
 
   it('should update the menu items with "Copy"', () => {
     const item: Item = {
-      description: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
+      descriptionInstance: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
+      descriptionType: '',
       id: '2474706480158611',
       isDefault: false,
       displayPosition: '1',
@@ -335,7 +340,8 @@ describe('CategoryScopeFacade', () => {
 
   it('should get tooltip item info', () => {
     const item: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: 'Position',
@@ -411,7 +417,8 @@ describe('CategoryScopeFacade', () => {
 
   it('should send request in backend service when getFittings is called', () => {
     const result: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       defaultFor: '',
@@ -488,7 +495,8 @@ describe('CategoryScopeFacade', () => {
   it('should return an array of copied items from local storage', () => {
     // Arrange
     const item1: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       defaultFor: '',
@@ -532,7 +540,8 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN
     };
     const item2: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       defaultFor: '',
