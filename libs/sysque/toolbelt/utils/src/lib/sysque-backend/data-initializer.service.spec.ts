@@ -101,9 +101,10 @@ describe('DataInitializerService', () => {
 
   it('should send request and return wirefill spec lsit', (done) => {
     const projectName = 'selectedProject';
+    const category = 'selectedCategory';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.InitializeWireList(projectName);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetWireSpecList, [projectName]);
+    service.InitializeWireList(projectName,category);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetWireSpecList, [projectName,category]);
     done();
   });
 

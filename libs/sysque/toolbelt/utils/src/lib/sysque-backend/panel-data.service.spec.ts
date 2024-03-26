@@ -103,7 +103,9 @@ describe('PanelDataService', () => {
     const item: SelectedPanelDataItem = {
       selectedPanelName: 'Panel 1', selectedCircuitLists: circuitList,
       selectedProjectName: '',
-      selectedSystemName: ''
+      selectedSystemName: '',
+      selectedCategory: '',
+      selectedWireFillSpec: ''
     };
     const expectedResult: PanelCircuitDataReturnCodes = PanelCircuitDataReturnCodes.Success;
     jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(expectedResult);
