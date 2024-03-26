@@ -113,7 +113,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   ngOnInit() {
-    this.setupBreadCrumb();
+    this.setupBreadCrumbs();
 
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
@@ -172,7 +172,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim());
   }
 
-  setupBreadCrumb() {
+  setupBreadCrumbs() {
     combineLatest([this.assembliesFacade.selectedList$, this.assembliesFacade.lists$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([selectedList, lists]) => {
