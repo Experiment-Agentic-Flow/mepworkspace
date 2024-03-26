@@ -264,17 +264,17 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
     });
   });
 
-  // describe('broadcastCancelLinkAnnotation$', () => {
-  //   it('should return cancelLinkAnnotation', () => {
-  //     actions$ = hot('a', {
-  //       a: SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
-  //     });
+  describe('broadcastCancelLinkAnnotation$', () => {
+    it('should return enableTakeoff', () => {
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
+      });
 
-  //     const expected = hot('a', {
-  //       a: EstimateTakeoffActions.cancelLinkAnnotation(),
-  //     });
+      const expected = hot('a', {
+        a: EstimateTakeoffActions.enableTakeoff(),
+      });
 
-  //     expect(effects.broadcastCancelLinkAnnotation$).toBeObservable(expected);
-  //   });
-  // });
+      expect(effects.broadcastCancelLinkAnnotation$).toBeObservable(expected);
+    });
+  });
 });

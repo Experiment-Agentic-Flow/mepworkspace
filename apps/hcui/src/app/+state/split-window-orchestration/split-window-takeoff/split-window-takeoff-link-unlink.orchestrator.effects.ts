@@ -73,12 +73,12 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
     { dispatch: false }
   );
 
-  linkLineItemAnnotationSuccess1$ = createEffect(() =>
+  enableTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
       withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
       map(() => {
-        return EstimateTakeoffActions.enabledTakeoff();
+        return EstimateTakeoffActions.enableTakeoff();
       })
     )
   );
@@ -136,7 +136,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
     this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation),
       map(() => {
-        return EstimateTakeoffActions.enabledTakeoff();
+        return EstimateTakeoffActions.enableTakeoff();
       })
     )
   );
