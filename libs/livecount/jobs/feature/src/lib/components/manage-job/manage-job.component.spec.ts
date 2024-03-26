@@ -25,7 +25,6 @@ describe('ManageJobComponent', () => {
     stateService = MockService(StateService, {
       isSpinnerVisible$: EMPTY,
       allEstimates$: EMPTY,
-      featureCreateJobs$: EMPTY,
       featureFlagData$: EMPTY,
       hasProjectsFeatureOnLC$: of(true),
       selectedProjectId$: EMPTY,
