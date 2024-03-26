@@ -983,7 +983,7 @@
     "deleteTag": "Supprimer une étiquette",
     "tagName": "Nom de l'étiquette",
     "toolbar": {
-       "createTag": "Créer une étiquette"
+      "createTag": "Créer une étiquette"
     },
     "treeNames": {
       "Work Breakdown": "Subdivision",
@@ -1017,7 +1017,9 @@
     },
     "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",
-      "alreadyExists": "Cette étiquette est déjà disponible"
+      "alreadyExists": "Cette étiquette est déjà disponible",
+      "nameRequired": "Le nom de l'étiquette est requis",
+      "nameAlreadyExists": "Le nom de l'étiquette existe déjà dans cette subdivision"
     }
   },
   "countries": {
