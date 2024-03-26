@@ -258,6 +258,7 @@ describe('CompareDrawingsListComponent', () => {
         searchPanel: { 
           visible: true, 
           width: 240, 
+          placeholder: 'sharedGraphicalTakeoffFeature.drawings.search'
         }
       }));
     });
