@@ -34,7 +34,8 @@ describe('ManageModePanelFrameFacade', () => {
   let stateManager: SystemStateManager;
 
   const item: Item = {
-    description: 'Test Description',
+    descriptionInstance: 'Test Description',
+    descriptionType: '',
     angle: '45',
     connectors: '2',
     displayPosition: 'Test Position',
@@ -341,7 +342,8 @@ describe('ManageModePanelFrameFacade', () => {
 
   it('should send request in backend service when getFittings is called', () => {
     const result: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       defaultFor: '',
@@ -475,7 +477,8 @@ describe('ManageModePanelFrameFacade', () => {
 
   it('should get tooltip item info', () => {
     const item: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: 'Position',

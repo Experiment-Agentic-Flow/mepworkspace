@@ -18,7 +18,8 @@ describe('ManageModeComponent', () => {
   let fixture: ComponentFixture<ManageModeComponent>;
   let facade: any;
   const item1: Item = {
-    description: 'Test Description',
+    descriptionInstance: 'Test Description',
+    descriptionType: '',
     angle: '45',
     connectors: '2',
     displayPosition: 'Test Position',

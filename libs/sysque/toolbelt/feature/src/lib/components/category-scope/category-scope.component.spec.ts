@@ -39,7 +39,8 @@ describe('CategoryScopeComponent', () => {
   };
 
   const fittingItem1: Item = {
-    description: 'Test Description',
+    descriptionInstance: 'Test Description',
+    descriptionType: 'Test Description',
     angle: '45',
     connectors: '2',
     displayPosition: 'Test Position',
@@ -85,7 +86,8 @@ describe('CategoryScopeComponent', () => {
   };
 
   const fittingItem2: Item = {
-    description: 'Test Description',
+    descriptionInstance: 'Test Description',
+    descriptionType: 'Test Description',
     angle: '45',
     connectors: '2',
     displayPosition: 'Test Position',
@@ -131,7 +133,8 @@ describe('CategoryScopeComponent', () => {
   };
   const item: Item = {
     displayPosition: 'testPosition',
-    description: '',
+    descriptionInstance: '',
+    descriptionType: '',
     id: '',
     isDefault: false,
     defaultFor: '',
@@ -226,7 +229,8 @@ describe('CategoryScopeComponent', () => {
     const item: Item = {
       name: 'Test Item',
       imageDescriptionType: ImageDescriptionType.IFN,
-      description: 'Test Description',
+      descriptionInstance: 'Test Description Instance',
+      descriptionType: 'Test Description Type',
       id: '',
       isDefault: false,
       defaultFor: '',
@@ -278,7 +282,8 @@ describe('CategoryScopeComponent', () => {
     const item: Item = {
       name: 'Test Item',
       imageDescriptionType: ImageDescriptionType.IDS,
-      description: 'Test Description',
+      descriptionInstance: 'Test Description Instance',
+      descriptionType: 'Test Description Type',
       id: '',
       isDefault: false,
       defaultFor: '',
@@ -319,7 +324,7 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: ''
     };
-    const imageLabel: IImageLabel = { label: item.description, hasDescription: true };
+    const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
     const result = component.getImageLabel(item);
 
@@ -330,7 +335,8 @@ describe('CategoryScopeComponent', () => {
     const item: Item = {
       name: 'Test Item',
       imageDescriptionType: ImageDescriptionType.IDT,
-      description: 'Test Description',
+      descriptionInstance: 'Test Description Instance',
+      descriptionType: 'Test Description Type',
       id: '',
       isDefault: false,
       defaultFor: '',
@@ -371,7 +377,7 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: ''
     };
-    const imageLabel: IImageLabel = { label: item.description, hasDescription: true };
+    const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
     const result = component.getImageLabel(item);
 
@@ -382,7 +388,8 @@ describe('CategoryScopeComponent', () => {
     const item: Item = {
       name: 'Test Item',
       imageDescriptionType: ImageDescriptionType.INN,
-      description: 'Test Description',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       defaultFor: '',
@@ -538,7 +545,8 @@ describe('CategoryScopeComponent', () => {
     const item: Item = {
       itemType: 'ElectricalTypeItems',
       isSysQueConnectOn: false,
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: '',
@@ -596,7 +604,8 @@ describe('CategoryScopeComponent', () => {
       itemType: 'AddDefaultItem',
       isSysQueConnectOn: false,
       shape: 'Conduit',
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: '',
@@ -647,7 +656,8 @@ describe('CategoryScopeComponent', () => {
     const item: Item = {
       itemType: 'ElectricalTypeItems',
       isSysQueConnectOn: false,
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: '',
@@ -715,7 +725,7 @@ describe('CategoryScopeComponent', () => {
     component.onContextMenuItemClick($event, fittingItem1, i);
 
     expect(component.alertType).toBe(AlertType.Info);
-    expect(component.loadingMessage).toBe(fittingItem1.description);
+    expect(component.loadingMessage).toBe(fittingItem1.name);
   });
 
   it('should handle "set as default"', () => {
@@ -970,10 +980,10 @@ describe('CategoryScopeComponent', () => {
       { header: 'Bend Radius', value: fittingItem1.bendRadius, valueAsArray: [] },
     ]);
     component.fittingsList = [fittingItem1];
-    const itemDescription = 'Test Description';
+    const itemName = 'Test Name';
     const i = 0;
 
-    component.updateTootltip(itemDescription, i);
+    component.updateTootltip(itemName, i);
 
     expect(component.fittingsList[i].tooltipItems.length).toBeGreaterThan(0);
   });

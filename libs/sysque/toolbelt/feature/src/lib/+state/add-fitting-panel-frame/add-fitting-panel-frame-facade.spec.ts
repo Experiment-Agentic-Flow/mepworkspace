@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { InitializeSystemInfo, sendPopupRoutingAction } from '../toolbelt.actions';
@@ -209,7 +213,8 @@ describe('AddFittingPanelFrameFacade', () => {
 
   it('should get tooltip item info', () => {
     const item: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: 'Position',
@@ -260,7 +265,8 @@ describe('AddFittingPanelFrameFacade', () => {
 
   it('should send request in backend service when getFittings is called', () => {
     const result: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       defaultFor: '',

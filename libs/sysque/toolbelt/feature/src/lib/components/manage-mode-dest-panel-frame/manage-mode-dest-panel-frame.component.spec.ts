@@ -21,7 +21,8 @@ describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeDestPanelFrameComponent;
   let facade: any;
   const item1: Item = {
-    description: 'Test Description',
+    descriptionInstance: 'Test Description',
+    descriptionType: '',
     angle: '45',
     connectors: '2',
     displayPosition: 'Test Position',
@@ -67,7 +68,8 @@ describe('ManageModePanelFrameComponent', () => {
   };
 
   const item2: Item = {
-    description: 'Test Description',
+    descriptionInstance: 'Test Description',
+    descriptionType: '',
     angle: '45',
     connectors: '2',
     displayPosition: 'Test Position',
