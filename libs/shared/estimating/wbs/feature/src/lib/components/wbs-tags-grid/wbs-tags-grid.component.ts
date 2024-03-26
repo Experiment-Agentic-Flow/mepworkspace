@@ -1,4 +1,3 @@
-import { GridOptions } from './../../../../../../../../ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 import { Component, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule, createColumnOptions, createSelectionOptions } from '@hcworkspace/shared/user-interface/mep-grid';
