@@ -16,7 +16,7 @@
           >
             <ng-option *ngFor="let status of orderStatuses" [value]="status">
               <div [ngClass]="'order-status-select-' + status.key.toLowerCase()">
-                <span class="option-value-container">
+                <span class="option-value-container" [id]="status.key === statusControl?.value?.key ? 'selectedStatus' : ''">
                   {{ status.translation }}
                 </span>
               </div>
