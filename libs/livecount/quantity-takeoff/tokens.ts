@@ -8,10 +8,16 @@ import {
 export const QUANTITY_TAKEOFF_BASE_URI = new InjectionToken<string>('QUANTITY_TAKEOFF_BASE_URI', {
   providedIn: 'root',
   factory: () => {
+    const quantityTakeoffHostOverrideURI = inject(QUANTITY_TAKEOFF_HOST_OVERRIDE_URI);
     const envType = inject(ENVIRONMENT_TYPE);
     const region = inject(ENVIRONMENT_REGION);
     const uriFactory = inject(PLATFORM_SERVICES_URI_FACTORY);
 
-    return `${uriFactory(envType, region)}/quantitytakeoff`;
+    return `${quantityTakeoffHostOverrideURI || uriFactory(envType, region)}/quantitytakeoff`;
   },
+});
+
+export const QUANTITY_TAKEOFF_HOST_OVERRIDE_URI = new InjectionToken<string>('QUANTITY_TAKEOFF_HOST_OVERRIDE_URI', {
+  providedIn: 'root',
+  factory: () => '',
 });

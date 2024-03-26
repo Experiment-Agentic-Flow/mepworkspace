@@ -84,12 +84,8 @@ describe('FavoriteListsContainerComponent', () => {
 
       const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.listItemOptions).toEqual(
-        jasmine.objectContaining({
-          isAddItemToListEnabled: true,
-          searchConfigs: expectedContentSearchConfigs,
-        })
-      );
+      expect(contentListContainer.options.listItemOptions.isAddItemEnabled()).toBeTrue()
+      expect(contentListContainer.options.listItemOptions.searchConfigs).toEqual(expectedContentSearchConfigs);
     });
 
     it('should disable the create item option', () => {
@@ -97,11 +93,7 @@ describe('FavoriteListsContainerComponent', () => {
 
       const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.listItemOptions).toEqual(
-        jasmine.objectContaining({
-          isCreateItemEnabled: false,
-        })
-      );
+      expect(contentListContainer.options.listItemOptions.isCreateItemEnabled()).toBeFalse();
     });
 
     it('should provide column options with the columns from the grid column definition', () => {

@@ -13,7 +13,7 @@
     padding: 16px;
   }
   & .dx-toolbar-label {
-    font-family: 'Open Sans';
+    font-family: 'Open Sans', sans-serif;
     font-size: 16px !important;
     font-weight: 700;
     text-align: left;
@@ -64,7 +64,7 @@
 }
 
 #infoText {
-  font-family: 'Open Sans';
+  font-family: 'Open Sans', sans-serif;
   font-size: 14px;
   font-weight: 400;
   text-align: left;
@@ -80,14 +80,14 @@
 
 #count {
   margin-right: 15px;
-  font-family: 'Open Sans';
+  font-family: 'Open Sans', sans-serif;
   font-size: 12px;
   font-weight: 400;
 }
 
 #warningMessage {
   margin-right: 15px;
-  font-family: 'Open Sans';
+  font-family: 'Open Sans', sans-serif;
   font-size: 14px;
   font-weight: 700;
   color: #AB1F26;

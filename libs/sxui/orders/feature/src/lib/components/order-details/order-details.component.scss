@@ -266,14 +266,14 @@
   .mat-tab-label-content {
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
-    font-family: 'Open Sans';
+    font-family: $primary-font;
   }
 
   .mat-tab-label-active {
     color: #0063a3 !important;
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
-    font-family: 'Open Sans';
+    font-family: $primary-font;
   }
 }
 

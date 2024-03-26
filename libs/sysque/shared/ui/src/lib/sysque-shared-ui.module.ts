@@ -19,7 +19,7 @@ import {
   DxRadioGroupModule,
   DxCheckBoxModule,
   DxTextBoxModule,
-  DxTextAreaModule
+  DxTextAreaModule,
 } from 'devextreme-angular';
 
 import { SysQuePopupComponent } from './components/sysque-popup/sysque-popup.component';
@@ -41,6 +41,7 @@ import { SysqueNumberBoxOptionsLineComponent } from './components/sysque-number-
 import { SysquePropertiesListComponent } from './components/sysque-properties-list/sysque-properties-list.component';
 import { SysqueDropdownServiceTypeComponent } from './components/sysque-dropdown-service-type/sysque-dropdown-service-type.component';
 import { SysqueTextBoxDescriptionComponent } from './components/sysque-text-area-description/sysque-text-area-description.component';
+import { SysqueToggleButtonComponent } from './components/sysque-switch-button/sysque-switch-button.component';
 
 @NgModule({
   imports: [
@@ -59,7 +60,7 @@ import { SysqueTextBoxDescriptionComponent } from './components/sysque-text-area
     DxRadioGroupModule,
     DxCheckBoxModule,
     DxTextBoxModule,
-    DxTextAreaModule
+    DxTextAreaModule,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
@@ -83,6 +84,7 @@ import { SysqueTextBoxDescriptionComponent } from './components/sysque-text-area
     SysquePropertiesListComponent,
     SysqueDropdownServiceTypeComponent,
     SysqueTextBoxDescriptionComponent,
+    SysqueToggleButtonComponent,
   ],
   exports: [
     SysQuePopupComponent,
@@ -106,7 +108,8 @@ import { SysqueTextBoxDescriptionComponent } from './components/sysque-text-area
     SysqueLocationOptionsLineComponent,
     SysquePropertiesListComponent,
     SysqueDropdownServiceTypeComponent,
-    SysqueTextBoxDescriptionComponent
+    SysqueTextBoxDescriptionComponent,
+    SysqueToggleButtonComponent
   ],
 })
 export class SysQueSharedUiModule {}
