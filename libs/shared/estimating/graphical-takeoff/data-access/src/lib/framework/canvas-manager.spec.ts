@@ -51,7 +51,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -469,10 +469,30 @@ describe('CanvasManager', () => {
       ]);
     });
 
-    it('should set canvasBackgroundManager viewport', () => {
+    it('should set canvasBackgroundManager viewport', async () => {
+      spyOnProperty(ActiveCanvas, 'position$', 'get').and.returnValue(
+        of({
+          scale: 2,
+          x: 10,
+          y: 20,
+          width: 600,
+          height: 400,
+        })
+      );
+
       canvasManager.init(initOptions);
 
-      expect(canvasBackgroundManager.viewport$).toBe(ActiveCanvas.position$);
+      const viewport = await firstValueFrom(canvasBackgroundManager.viewport$);
+      expect(viewport).toEqual({
+        scale: 2,
+        left: 310,
+        top: 170,
+        width: 600,
+        height: 400,
+        origin: 'center',
+        xOrientation: 'right-to-left',
+        yOrientation: 'bottom-to-top',
+      });
     });
 
     it('should set PolarUtils.polarCountEnabled', () => {

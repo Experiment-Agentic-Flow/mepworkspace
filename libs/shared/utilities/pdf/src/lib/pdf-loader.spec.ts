@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { PdfLoader, libs } from './pdf-loader';
 import { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import { PdfLoader, libs } from './pdf-loader';
 
 describe('PdfLoader', () => {
-  let pdfLoader: PdfLoader;
   let pdfDocumentProxy: PDFDocumentProxy;
   let pdfPageProxy: PDFPageProxy;
   let pdfDocumentLoadingTasks: PDFDocumentLoadingTask[];
@@ -15,50 +14,62 @@ describe('PdfLoader', () => {
       GlobalWorkerOptions: {
         workerSrc: '://worker.js',
       },
-      getDocument: jasmine.createSpy('getDocument').and.callFake(function () {
-        const pdfDocumentLoadingTask = {
-          destroy: jasmine.createSpy('pdfDocumentLoadingTask.destroy') as any,
-          promise: Promise.resolve(pdfDocumentProxy),
-        } as PDFDocumentLoadingTask;
-        pdfDocumentLoadingTasks.push(pdfDocumentLoadingTask);
-        console.warn('getDocument', pdfDocumentLoadingTask, ...arguments);
-        return pdfDocumentLoadingTask;
-      }),
+      getDocument: jest
+        .fn()
+        .mockName('getDocument')
+        .mockImplementation(function () {
+          const pdfDocumentLoadingTask = {
+            destroy: jest.fn().mockName('pdfDocumentLoadingTask.destroy') as any,
+            promise: Promise.resolve(pdfDocumentProxy),
+          } as PDFDocumentLoadingTask;
+          pdfDocumentLoadingTasks.push(pdfDocumentLoadingTask);
+          // console.warn('getDocument', pdfDocumentLoadingTask, ...arguments);
+          return pdfDocumentLoadingTask;
+        }),
     };
 
     pdfPageProxy = {
-      getViewport: jasmine.createSpy('getViewport').and.callFake(function ({ scale, offsetX, offsetY }) {
-        if (offsetX || offsetY) {
-          return { height: 100 * scale + offsetX, width: 200 * scale + offsetY };
-        }
-        return { height: 100 * scale, width: 200 * scale };
-      }) as any,
-      render: jasmine.createSpy('render').and.callFake(function () {
-        return {
-          promise: Promise.resolve(),
-        };
-      }) as any,
+      getViewport: jest
+        .fn()
+        .mockName('getViewport')
+        .mockImplementation(function ({ scale, offsetX, offsetY }) {
+          if (offsetX || offsetY) {
+            return { height: 100 * scale + offsetX, width: 200 * scale + offsetY };
+          }
+          return { height: 100 * scale, width: 200 * scale };
+        }) as any,
+      render: jest
+        .fn()
+        .mockName('render')
+        .mockImplementation(function () {
+          return {
+            promise: Promise.resolve(),
+          };
+        }) as any,
     } as PDFPageProxy;
 
     pdfDocumentProxy = {
-      getPage: jasmine.createSpy('getPage').and.callFake(function () {
-        return Promise.resolve(pdfPageProxy);
-      }) as any,
+      getPage: jest
+        .fn()
+        .mockName('getPage')
+        .mockImplementation(function () {
+          return Promise.resolve(pdfPageProxy);
+        }) as any,
     } as PDFDocumentProxy;
 
     TestBed.configureTestingModule({});
-    pdfLoader = TestBed.inject(PdfLoader);
   });
 
-  it('should be created', () => {
-    expect(pdfLoader).toBeTruthy();
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   describe('loadPdfPage', () => {
     it('should return the callback result', async () => {
       const callbackResult = 'callbackResult';
-      const callback = jasmine.createSpy('callback').and.returnValue(callbackResult);
+      const callback = jest.fn().mockName('callback').mockReturnValue(callbackResult);
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfPage('url1', 1, callback);
 
       expect(callback).toHaveBeenCalledWith(pdfPageProxy);
@@ -66,6 +77,7 @@ describe('PdfLoader', () => {
     });
 
     it('should destroy a previously created PDF.js worker thread', async () => {
+      const pdfLoader = TestBed.inject(PdfLoader);
       const load1 = pdfLoader.loadPdfPage('url1', 1, () => {});
       const load2 = pdfLoader.loadPdfPage('url1', 1, () => {});
       const load3 = pdfLoader.loadPdfPage('url2', 1, () => {});
@@ -79,11 +91,12 @@ describe('PdfLoader', () => {
     });
 
     it('should log to console if "Rendering cancelled, page 1" is thrown', async () => {
-      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
+      (pdfDocumentProxy.getPage as jest.Mock).mockImplementation(function () {
         throw new Error('Rendering cancelled, page 1');
       });
-      spyOn(console, 'log');
+      jest.spyOn(console, 'log');
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfPage('url1', 1, () => {});
 
       expect(result).toBeFalsy();
@@ -91,11 +104,12 @@ describe('PdfLoader', () => {
     });
 
     it('should log to console if "Worker was destroyed" is thrown', async () => {
-      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
+      (pdfDocumentProxy.getPage as jest.Mock).mockImplementation(function () {
         throw new Error('Worker was destroyed');
       });
-      spyOn(console, 'log');
+      jest.spyOn(console, 'log');
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfPage('url1', 1, () => {});
 
       expect(result).toBeFalsy();
@@ -103,11 +117,12 @@ describe('PdfLoader', () => {
     });
 
     it('should log to console if "Rendering cancelled, page 1" is thrown', async () => {
-      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
+      (pdfDocumentProxy.getPage as jest.Mock).mockImplementation(function () {
         throw new Error('Rendering cancelled, page 1');
       });
-      spyOn(console, 'log');
+      jest.spyOn(console, 'log');
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfPage('url1', 1, () => {});
 
       expect(result).toBeFalsy();
@@ -116,10 +131,11 @@ describe('PdfLoader', () => {
 
     it('should rethrow if an unknown error is thrown', async () => {
       const unknownError = new Error('😢');
-      (pdfDocumentProxy.getPage as jasmine.Spy).and.callFake(function () {
+      (pdfDocumentProxy.getPage as jest.Mock).mockImplementation(function () {
         throw unknownError;
       });
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       await pdfLoader
         .loadPdfPage('url1', 1, () => {})
         .catch((err) => {
@@ -131,8 +147,9 @@ describe('PdfLoader', () => {
   describe('loadPdfDoc', () => {
     it('should return the callback result', async () => {
       const callbackResult = 'callbackResult';
-      const callback = jasmine.createSpy('callback').and.returnValue(callbackResult);
+      const callback = jest.fn().mockName('callback').mockReturnValue(callbackResult);
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfDoc('url1', callback);
 
       expect(callback).toHaveBeenCalledWith(pdfDocumentProxy);
@@ -140,6 +157,7 @@ describe('PdfLoader', () => {
     });
 
     it('should destroy a previously created PDF.js worker thread', async () => {
+      const pdfLoader = TestBed.inject(PdfLoader);
       const load1 = pdfLoader.loadPdfDoc('url1', () => {});
       const load2 = pdfLoader.loadPdfDoc('url1', () => {});
       const load3 = pdfLoader.loadPdfDoc('url2', () => {});
@@ -153,11 +171,12 @@ describe('PdfLoader', () => {
     });
 
     it('should log to console if "Rendering cancelled" is thrown', async () => {
-      ((libs as any).pdfjsLib.getDocument as jasmine.Spy).and.callFake(function () {
+      ((libs as any).pdfjsLib.getDocument as jest.Mock).mockImplementation(function () {
         throw new Error('Rendering cancelled');
       });
-      spyOn(console, 'log');
+      jest.spyOn(console, 'log');
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfDoc('url1', () => {});
 
       expect(result).toBeFalsy();
@@ -165,11 +184,12 @@ describe('PdfLoader', () => {
     });
 
     it('should log to console if "Worker was destroyed" is thrown', async () => {
-      ((libs as any).pdfjsLib.getDocument as jasmine.Spy).and.callFake(function () {
+      ((libs as any).pdfjsLib.getDocument as jest.Mock).mockImplementation(function () {
         throw new Error('Worker was destroyed');
       });
-      spyOn(console, 'log');
+      jest.spyOn(console, 'log');
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfDoc('url1', () => {});
 
       expect(result).toBeFalsy();
@@ -177,11 +197,12 @@ describe('PdfLoader', () => {
     });
 
     it('should log to console if "Rendering cancelled, page 1" is thrown', async () => {
-      ((libs as any).pdfjsLib.getDocument as jasmine.Spy).and.callFake(function () {
+      ((libs as any).pdfjsLib.getDocument as jest.Mock).mockImplementation(function () {
         throw new Error('Rendering cancelled, page 1');
       });
-      spyOn(console, 'log');
+      jest.spyOn(console, 'log');
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       const result = await pdfLoader.loadPdfDoc('url1', () => {});
 
       expect(result).toBeFalsy();
@@ -190,10 +211,11 @@ describe('PdfLoader', () => {
 
     it('should rethrow if an unknown error is thrown', async () => {
       const unknownError = new Error('😢');
-      ((libs as any).pdfjsLib.getDocument as jasmine.Spy).and.callFake(function () {
+      ((libs as any).pdfjsLib.getDocument as jest.Mock).mockImplementation(function () {
         throw unknownError;
       });
 
+      const pdfLoader = TestBed.inject(PdfLoader);
       await pdfLoader
         .loadPdfDoc('url1', () => {})
         .catch((err) => {
@@ -202,19 +224,19 @@ describe('PdfLoader', () => {
     });
   });
 
-  describe('canLoadPdfFileOnCanvas', () => {
+  describe('isSupported', () => {
     it('should return true if the "getTransform" method is defined on context canvas', () => {
       const canvasContext = { getTransform: () => {} };
       const canvas = {
-        remove: jasmine.createSpy('DOM.element.remove'),
-        getContext: jasmine.createSpy('canvas.getContext').and.returnValue(canvasContext),
+        remove: jest.fn().mockName('DOM.element.remove'),
+        getContext: jest.fn().mockName('canvas.getContext').mockReturnValue(canvasContext),
       } as any as HTMLCanvasElement;
 
-      const createElementSpy = spyOn(document, 'createElement').and.returnValue(canvas);
+      const createElementSpy = jest.spyOn(document, 'createElement').mockReturnValue(canvas);
 
-      const result = pdfLoader.canLoadPdfFileOnCanvas();
+      const pdfLoader = TestBed.inject(PdfLoader);
 
-      expect(result).toBeTrue();
+      expect(pdfLoader.isSupported).toEqual(true);
       expect(createElementSpy).toHaveBeenCalledTimes(1);
       expect(canvas.getContext).toHaveBeenCalledTimes(1);
       expect(canvas.remove).toHaveBeenCalledTimes(1);
@@ -223,15 +245,15 @@ describe('PdfLoader', () => {
     it('should return false if the "getTransform" method is not defined on context canvas', () => {
       const canvasContext = {};
       const canvas = {
-        remove: jasmine.createSpy('DOM.element.remove'),
-        getContext: jasmine.createSpy('canvas.getContext').and.returnValue(canvasContext),
+        remove: jest.fn().mockName('DOM.element.remove'),
+        getContext: jest.fn().mockName('canvas.getContext').mockReturnValue(canvasContext),
       } as any as HTMLCanvasElement;
 
-      const createElementSpy = spyOn(document, 'createElement').and.returnValue(canvas);
+      const createElementSpy = jest.spyOn(document, 'createElement').mockReturnValue(canvas);
 
-      const result = pdfLoader.canLoadPdfFileOnCanvas();
+      const pdfLoader = TestBed.inject(PdfLoader);
 
-      expect(result).toBeFalse();
+      expect(pdfLoader.isSupported).toEqual(false);
       expect(createElementSpy).toHaveBeenCalledTimes(1);
       expect(canvas.getContext).toHaveBeenCalledTimes(1);
       expect(canvas.remove).toHaveBeenCalledTimes(1);

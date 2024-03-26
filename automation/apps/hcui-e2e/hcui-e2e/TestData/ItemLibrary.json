@@ -28,7 +28,6 @@
     "SizeThree": "1/2",
     "Source": "Item Library",
     "MeasureType": "Count Based",
-    "Source": "Item Library",
     "Drawing": "No drawing",
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
@@ -56,7 +55,6 @@
     "SizeThree": "1/2",
     "Source": "Item Library",
     "MeasureType": "Length Based",
-    "Source": "Item Library",
     "Drawing": "No drawing",
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
@@ -158,5 +156,36 @@
   // Message when all the folders/item lists are deleted or not present
   {
     "NoData": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
+  },
+  //Count based Item in new Item Library
+  {
+    "CatalogNumber": "TP7102723",
+    "ItemDescription": "Aluminum Gray",
+    "Price": "2.80",
+    "Labor": "0.500",
+    "LaborUnit": "1",
+    "PriceUnit": "100",
+    "Material": "material",
+    "ItemType": "item type",
+    "Manufacturer": "manufacturer",
+    "SizeOne": "2",
+    "SizeTwo": "D",
+    "SizeThree": "1/2",
+    "Source": "Item Library",
+    "MeasureType": "Count Based",
+    "Drawing": "No drawing",
+    "Origin": "Manual",
+    "DiscountMultiplier": "1.000",
+    "WorkBreakdown": "WBS",
+    "NetPrice": "2,80",
+    "Count": "10.00",
+    "Length": "",
+    "Size": "2xDx1/2",
+    "TotalLabor": "5.000",
+    "TotalPrice": "280.48"
+  },
+  // Message when all the items inside a list are deleted
+  {
+    "NoData": "Selected Folder has no items\r\nSelect another folder to see your items"
   }
 ]

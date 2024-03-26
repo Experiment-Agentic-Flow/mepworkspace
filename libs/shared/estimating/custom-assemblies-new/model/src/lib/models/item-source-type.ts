@@ -1,5 +1,5 @@
 export enum ItemSourceType
 { 
-  Topaz = 'Topaz', 
-  ContentListManager = 'ContentListManager',
+  Topaz = 'topaz', 
+  ContentListManager = 'contentlistmanager',
 };

@@ -4,11 +4,9 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { DownloadUtils } from '@hcworkspace/shared/utilities/download';
+import { PdfAnnotator, PdfLoader, PdfUtils } from '@hcworkspace/shared/utilities/pdf';
 import jsPDF from 'jspdf';
 import JSZip from 'jszip';
-import { PdfAnnotator } from 'libs/shared/estimating/graphical-takeoff/data-access/src/lib/framework/pdf/pdf-annotator';
-import { PdfLoader } from 'libs/shared/estimating/graphical-takeoff/data-access/src/lib/framework/pdf/pdf-loader';
-import { PdfUtils } from 'libs/shared/estimating/graphical-takeoff/data-access/src/lib/framework/pdf/pdf-utils';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ExportProcessor } from './export.processor';
@@ -70,7 +68,9 @@ describe('ExportService', () => {
     (exportProcessor.createCanvasForOverlayExport as jasmine.Spy).and.returnValue(canvas);
     (exportProcessor.exportCanvasToPdf as jasmine.Spy).and.returnValue(jsPdfDoc);
 
-    pdfLoader = MockService(PdfLoader);
+    pdfLoader = MockService(PdfLoader, {
+      isSupported: true,
+    });
 
     pdfUtils = MockService(PdfUtils);
 
@@ -133,7 +133,6 @@ describe('ExportService', () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pdfPath: 'drawing-2.pdf' } as Drawing;
         drawingsFacade.allDrawings$ = of([drawing1, drawing2] as Drawing[]);
-        spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(true);
         const dimensions = { width: 100, height: 100 };
         spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
         const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
@@ -180,7 +179,6 @@ describe('ExportService', () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
         drawingsFacade.allDrawings$ = of([drawing1, drawing2] as Drawing[]);
-        spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(true);
         const dimensions = { width: 100, height: 100 };
         spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
         const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
@@ -211,7 +209,6 @@ describe('ExportService', () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
         drawingsFacade.allDrawings$ = of([drawing1, drawing2] as Drawing[]);
-        spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(true);
         const dimensions = { width: 100, height: 100 };
         spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
         const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
@@ -248,7 +245,6 @@ describe('ExportService', () => {
       it('should export canvas to pdf and save the pdf', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
         drawingsFacade.allDrawings$ = of([drawing1] as Drawing[]);
-        spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(true);
         const dimensions = { width: 100, height: 100 };
         spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
         const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
@@ -280,7 +276,6 @@ describe('ExportService', () => {
       it('should export canvas to png and save the pdf when pdf export fails', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
         drawingsFacade.allDrawings$ = of([drawing1] as Drawing[]);
-        spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(true);
         spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.reject(Error('💣')));
         const service = TestBed.inject(ExportService);
 
@@ -324,7 +319,8 @@ describe('ExportService', () => {
       it('should export canvas to jpeg and save the pdf when browser is too old ', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
         drawingsFacade.allDrawings$ = of([drawing1] as Drawing[]);
-        spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(false);
+        // @ts-ignore overwriting read-only property
+        pdfLoader.isSupported = false;
         const service = TestBed.inject(ExportService);
 
         await service.exportDrawings(['drawing-1'], 'test-estimate');
@@ -352,7 +348,6 @@ describe('ExportService', () => {
       drawingsFacade.allDrawings$ = of([
         { id: 'drawing-1', name: 'drawing-name', pdfPath: 'drawing-1.pdf' } as Drawing,
       ] as Drawing[]);
-      spyOn(pdfLoader, 'canLoadPdfFileOnCanvas').and.returnValue(true);
       spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve({ width: 100, height: 100 }));
       (exportProcessor.getAnnotationsImage as jasmine.Spy).and.returnValue(
         Promise.resolve({ width: 6300, height: 4500 } as HTMLImageElement)
