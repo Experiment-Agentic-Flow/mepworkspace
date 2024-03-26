@@ -31,6 +31,9 @@ export class SystemManagerComponent implements OnInit {
   @Input() hideOnOutsideClick: boolean;
   @Input() showCloseButton: boolean;
   @Output() close = new EventEmitter();
+  public systemsChecked: string[] = [];
+  public isChecked = false;
+  public exportButtonClicked = false;
   public title = GlobalConstants.AllSystemKey;
   public specificItems = false;
   public specificMenuSystems: SystemManagerRowVm[] = [];
@@ -115,12 +118,33 @@ export class SystemManagerComponent implements OnInit {
     this.specificMenuSystems = temporaryMenuSystems;
   }
 
-  public closeWindow() {
+  public onRowCheckedChange(systemChecked: string): void {
+    this.systemsChecked.push(systemChecked);
+  }
+
+  public onExportClick(): void {
+    // Check if the export button is clicked for the first time
+    if (!this.exportButtonClicked) {
+      this.exportButtonClicked = true;
+    }
+
+    // TO-DO Add the logic to export button clicked in the next PR
+  }
+
+  public onCancelRequestClick(): void {
+    this.exportButtonClicked = false;
+  }
+
+  public onCheckboxChange(event: Event): void {
+    this.isChecked = (event.target as HTMLInputElement).checked;
+  }
+
+  public closeWindow(): void {
     // Method used to emit the close event
     this.close.emit();
   }
 
-  public getShapes() {
+  public getShapes(): void {
     // This method is used to get the shapes for the left panel
     const itemMap = new Map<string, SystemManagerSystemsType>();
 

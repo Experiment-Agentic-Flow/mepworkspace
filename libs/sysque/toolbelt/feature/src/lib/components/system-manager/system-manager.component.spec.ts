@@ -161,4 +161,33 @@ describe('SystemManagerComponent', () => {
     component.closeWindow();
     expect(component.close.emit).toHaveBeenCalled();
   });
+
+  it('should add systemChecked to systemsChecked array when onRowCheckedChange is called', () => {
+    const systemChecked = 'Test System';
+    component.onRowCheckedChange(systemChecked);
+    expect(component.systemsChecked).toContain(systemChecked);
+  });
+
+  it('should set exportButtonClicked to true when onExportClick is called', () => {
+    component.exportButtonClicked = false;
+    component.onExportClick();
+    expect(component.exportButtonClicked).toBe(true);
+  });
+
+  it('should set exportButtonClicked to false when onCancelRequestClick is called', () => {
+    component.onCancelRequestClick();
+    expect(component.exportButtonClicked).toBe(false);
+  });
+
+  it('should set isChecked to true when onCheckboxChange is called with event.target.checked as true', () => {
+    const event = { target: { checked: true } } as unknown as Event;
+    component.onCheckboxChange(event as unknown as Event);
+    expect(component.isChecked).toBe(true);
+  });
+
+  it('should set isChecked to false when onCheckboxChange is called with event.target.checked as false', () => {
+    const event = { target: { checked: false } } as unknown as Event;
+    component.onCheckboxChange(event as unknown as Event);
+    expect(component.isChecked).toBe(false);
+  });
 });

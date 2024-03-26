@@ -16,6 +16,7 @@ export class SystemManagerDialog implements PopupDialog {
     (sysquePopupConfig.data as SystemManagerInfo).columnsName = ['Order', 'Visible', 'Description'];
     (sysquePopupConfig.data as SystemManagerInfo).addButton = 'Add System';
     (sysquePopupConfig.data as SystemManagerInfo).exportButton = 'Export System(s)';
+    (sysquePopupConfig.data as SystemManagerInfo).cancelRequestButton = 'Cancel Request';
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 900;

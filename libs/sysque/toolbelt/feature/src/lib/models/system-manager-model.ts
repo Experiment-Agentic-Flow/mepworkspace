@@ -7,4 +7,5 @@ export class SystemManagerInfo {
     columnsName! : string[];
     addButton! : string;
     exportButton! : string;
+    cancelRequestButton! : string;
 }

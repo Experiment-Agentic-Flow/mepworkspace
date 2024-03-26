@@ -12,7 +12,7 @@
 .selected-item-border {
   width: 2px;
   height: 12px;
-  background-color: #005FB8;
+  background-color: #005fb8;
   display: flex;
   padding-left: 3px;
   display: flex;
@@ -40,6 +40,14 @@
   word-wrap: break-word;
 }
 
+.export-checkbox {
+  display: flex;
+  position: absolute;
+  width: 30px;
+  height: 20px;
+  margin-left: 30px;
+}
+
 .switch-sc {
   width: 40px;
   height: 40px;
@@ -47,7 +55,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  margin-left: 5px;
+  // margin-left: 18px;
 }
 
 .desc-sc {

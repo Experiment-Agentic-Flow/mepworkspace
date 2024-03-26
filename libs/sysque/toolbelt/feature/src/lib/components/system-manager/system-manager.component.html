@@ -46,7 +46,13 @@
             </dx-button>
           </div>
           <div style="display: flex; gap: 40px; flex-wrap: nowrap; padding-top: 50px">
-            <div *ngFor="let column of data.columnsName">
+            <div *ngFor="let column of data.columnsName; let i = index">
+              <modus-checkbox
+                *ngIf="i === 0 && exportButtonClicked"
+                (checkboxClick)="onCheckboxChange($event)"
+                class="checkbox-container"
+                unchecked
+              ></modus-checkbox>
               {{ column }}
             </div>
           </div>
@@ -59,10 +65,20 @@
             pageLoadMode="scrollBottom"
             [dataSource]="this.specificItems === true ? this.specificMenuSystems : this.visibleInvisibleSystems"
           >
-            <dxo-item-dragging group="tasks" [allowReordering]="true" handle=".drag-handle"></dxo-item-dragging>
+            <dxo-item-dragging
+              group="tasks"
+              [allowReordering]="true"
+              [handle]="exportButtonClicked ? '' : '.drag-handle'"
+            ></dxo-item-dragging>
             <div *dxTemplate="let rowVm of 'item'">
               <div [ngClass]="rowVm.index % 2 === 0 ? 'white-background' : 'gray-background'">
-                <system-manager-row-template [rowVm]="rowVm"> </system-manager-row-template>
+                <system-manager-row-template
+                  [rowVm]="rowVm"
+                  [isChecked]="isChecked"
+                  [exportClicked]="exportButtonClicked"
+                  (checkedChange)="onRowCheckedChange($event)"
+                >
+                </system-manager-row-template>
               </div>
             </div>
           </dx-list>
@@ -74,8 +90,14 @@
                 {{ data.addButton }}
               </dx-button>
             </div>
+            <div *ngIf="exportButtonClicked" class="cancel-request-button-container">
+              <dx-button class="cancel-request-btn" (onClick)="onCancelRequestClick()">
+                <img style="margin-right: 10px" src="assets/img/export_system_icon.png" alt="logo" />
+                {{ data.cancelRequestButton }}
+              </dx-button>
+            </div>
             <div class="export-button-container">
-              <dx-button class="export-sys-btn">
+              <dx-button class="export-sys-btn" (onClick)="onExportClick()">
                 <img style="margin-right: 10px" src="assets/img/export_system_icon.png" alt="logo" />
                 {{ data.exportButton }}
               </dx-button>
