@@ -6,7 +6,7 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
-import dxDataGrid from 'devextreme/ui/data_grid';
+import dxDataGrid, { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { MockComponent, MockService } from 'ng-mocks';
 
 describe('WbsTagsGridComponent', () => {
@@ -112,6 +112,34 @@ describe('WbsTagsGridComponent', () => {
         component.gridOptions.toolbarOptions.items.find((item) => item.id === 'createWbsTag').itemClicked({});
 
         expect(component.mepGrid.dxGrid.instance.addRow).toHaveBeenCalled();
+      });
+    });
+
+    describe('Disable create tag', () => {
+      it('should set createTagDisabled$ to false by default', () => {
+        initializeComponent();
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+
+      it('should set createTagDisabled$ to false when onEditCanceled is called', () => {
+        initializeComponent();
+        component.gridOptions.onEditCanceled({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+
+      it('should set createTagDisabled$ to true when onEditingStart is called', () => {
+        initializeComponent();
+        component.gridOptions.onEditingStart({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(true);
+      });
+
+      it('should set createTagDisabled$ to false when onSaved is called', () => {
+        initializeComponent();
+        component.gridOptions.onSaved({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(false);
       });
     });
   });
