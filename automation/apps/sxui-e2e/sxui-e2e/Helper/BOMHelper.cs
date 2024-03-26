@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using MEP.automation.navigation.Pages;
@@ -24,10 +25,11 @@ namespace sxui_e2e.Helper
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
     private Toast _toast;
+    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
     public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailsPage projectDetailPage, ScenarioContext scenarioContext,
-            Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage,
+            Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage, WaitHelper waitHelper,
             WebDriverManager webDriverManager, Toast toast)
     {
       _bomDetailPage = bOMDetailPage;
@@ -37,6 +39,7 @@ namespace sxui_e2e.Helper
       _projectsPage = projectsPage;
       _scenarioContext = scenarioContext;
       _spinner = spinner;
+      _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
       _toast = toast;
     }
@@ -100,6 +103,7 @@ namespace sxui_e2e.Helper
     {
       _projectDetailPage.ClickBomName();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _bomDetailPage.WaitUntilCheckBoxClickable();
       _bomDetailPage.ClickCheckbox(0);
       DeleteBomByDeleteAllBomItems();
     }

@@ -5,10 +5,7 @@ import {
   DrawingOverlay,
   DrawingsSelection,
   Legend,
-  Page,
   TransformMatrix,
-  UploadRequest,
-  UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action } from '@ngrx/store';
 

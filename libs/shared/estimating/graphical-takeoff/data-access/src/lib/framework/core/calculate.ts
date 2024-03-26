@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
 import { FabricDecoration } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import { CanvasBackgroundManager } from './canvas-background.manager';
-
 import { LocalizationUtilities } from './localization-utilities';
 
 @Injectable({
@@ -422,7 +422,7 @@ export default class Calculate {
   public static getCanvasCoordsFromPatternCoords(patternX: number, patternY: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / CanvasBackgroundManager.getDpi();
+    const vectorRasterDpiRatio = PNG_CONVERSION_DPI / CanvasBackgroundManager.getDpi();
 
     let x = patternX / vectorRasterDpiRatio;
 
@@ -471,7 +471,7 @@ export default class Calculate {
       dpi: number;
     }
   ) {
-    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / img.dpi;
+    const vectorRasterDpiRatio = PNG_CONVERSION_DPI / img.dpi;
 
     const rotatedCoords = this.rotateCoordinatesAroundCenterImage(left, top, true);
 
