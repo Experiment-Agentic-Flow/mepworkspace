@@ -3,21 +3,21 @@
  */
 
 import { Injectable } from "@angular/core";
-import { ISystemOptionsFacade } from "../../../../../data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface";
+import { ISystemCategoryOptionsFacade } from "../../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface";
 import { Observable, of } from "rxjs";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { Store } from "@ngrx/store";
 import { UpdateSystemInfoSuccess } from "../toolbelt.actions";
 import { selectSystemInfo } from "../tool-belt.selector";
 import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
-import { SystemOptionsReturnCodes } from "../../sysque-system-options/sysque-system-options.component";
+import { SystemOptionsReturnCodes } from "../../sysque-system-options/sysque-system-category-options.component";
 import { SystemInfo } from "../../../../../../../sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 
 @Injectable({
     providedIn: 'root'
 })
-export class SystemOptionsFacade implements ISystemOptionsFacade {
+export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade {
     constructor(private localStorageService: LocalStorageService,
         public store: Store, public backendService: BackendService) { }
 

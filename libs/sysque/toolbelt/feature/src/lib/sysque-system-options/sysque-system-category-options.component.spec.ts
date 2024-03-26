@@ -1,21 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { SysqueSystemOptionsComponent, SystemOptionsReturnCodes } from './sysque-system-options.component';
+import { SysqueSystemCategoryOptionsComponent, SystemOptionsReturnCodes } from './sysque-system-category-options.component';
 import { SystemOptions } from '../models/system-options';
 import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
-import { ISystemOptionsFacade, SYSTEM_OPTIONS_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface';
+import { ISystemCategoryOptionsFacade, SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
 import { of } from 'rxjs';
 import { LocalStorageService } from "../../../../utils/src/lib/local-storage/local-storage.service";
-import { AlertType } from '../../../../../../../libs/sysque/shared/ui/src/lib/enums/alert-types';
+import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 
 describe('SysqueSystemOptionsComponent', () => {
-  let component: SysqueSystemOptionsComponent;
-  let fixture: ComponentFixture<SysqueSystemOptionsComponent>;
+  let component: SysqueSystemCategoryOptionsComponent;
+  let fixture: ComponentFixture<SysqueSystemCategoryOptionsComponent>;
   const buttonLabel = "button label"
-  let systemFacade: ISystemOptionsFacade
+  let systemFacade: ISystemCategoryOptionsFacade
   const localStorage = <LocalStorageService>{};
-  systemFacade = {} as ISystemOptionsFacade;
+  systemFacade = {} as ISystemCategoryOptionsFacade;
   systemFacade.requestSystemOptions = jest.fn().mockReturnValue(of('test'));
   systemFacade.getSystemState = jest.fn().mockReturnValue('test');
   systemFacade.updateSystemInfo = jest.fn();
@@ -26,20 +26,20 @@ describe('SysqueSystemOptionsComponent', () => {
   beforeEach(async () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
     await TestBed.configureTestingModule({
-      declarations: [SysqueSystemOptionsComponent, SysQuePopupComponent],
+      declarations: [SysqueSystemCategoryOptionsComponent, SysQuePopupComponent],
       imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
       providers: [
         {
           provide: LocalStorageService,
           useValue: localStorage,
         },
-        { provide: SYSTEM_OPTIONS_FACADE_TOKEN,
+        { provide: SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN,
           useValue: systemFacade,
         }
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SysqueSystemOptionsComponent);
+    fixture = TestBed.createComponent(SysqueSystemCategoryOptionsComponent);
     component = fixture.componentInstance;
     const data = new SystemOptions();
     data.buttonLabel = buttonLabel;
@@ -48,7 +48,7 @@ describe('SysqueSystemOptionsComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(SysqueSystemOptionsComponent);
+    fixture = TestBed.createComponent(SysqueSystemCategoryOptionsComponent);
     component = fixture.componentInstance;
     const data = new SystemOptions();
     data.buttonLabel = buttonLabel;

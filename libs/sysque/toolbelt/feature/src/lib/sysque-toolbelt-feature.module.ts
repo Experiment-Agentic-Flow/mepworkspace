@@ -27,7 +27,7 @@ import { SysQueSharedUiModule } from '../../../../shared/ui/src/lib/sysque-share
 import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
 import { AppShellComponent } from './app-shell/app-shell.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
-import { SysqueSystemOptionsComponent } from './sysque-system-options/sysque-system-options.component';
+import { SysqueSystemCategoryOptionsComponent } from './sysque-system-options/sysque-system-category-options.component';
 import { RemoveSystemComponent } from './remove-system/remove-system.component';
 import { FormsModule } from '@angular/forms';
 import { AboutDialogComponent } from './components/workspace/about-dialog/about-dialog.component';
@@ -132,7 +132,7 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     CategoryScopeComponent,
     RootPathSelectorComponent,
     ApplyPanelDataComponent,
-    SysqueSystemOptionsComponent,
+    SysqueSystemCategoryOptionsComponent,
     RemoveSystemComponent,
     ConfigurationLocationComponent,
     AddFittingTabComponent,
@@ -191,7 +191,7 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     CategoryScopeComponent,
     PanelSystemComponent,
     CableTraySystemComponent,
-    SysqueSystemOptionsComponent,
+    SysqueSystemCategoryOptionsComponent,
     RemoveSystemComponent,
     ConfigurationLocationComponent,
     AddFittingTabComponent,

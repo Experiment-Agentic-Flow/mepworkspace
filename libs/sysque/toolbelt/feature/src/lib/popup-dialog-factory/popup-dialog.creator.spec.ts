@@ -9,7 +9,7 @@ import { ApplyPanelDataComponent } from '../components/detailing/apply-panel-dat
 import { ConfigurationLocationComponent } from '../components/workspace/configuration-location/configuration-location.component';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { RemoveSystemComponent } from '../remove-system/remove-system.component';
-import { SysqueSystemOptionsComponent } from '../sysque-system-options/sysque-system-options.component';
+import { SysqueSystemCategoryOptionsComponent } from '../sysque-system-options/sysque-system-category-options.component';
 import { AboutDialogCreator, CreateSystemDialogCreator, RemoveSystemDialogCreator, RenameSystemDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, ElectricalSettingsDialogCreator, AnnotationSettingsDialogCreator, SpecificationSettingsDialogCreator, AddNewProjectDialogCreator } from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
@@ -68,7 +68,7 @@ describe('PopupDialogCreator', () => {
 
   it('should create an instance of CreateSystemDialog', () => {
     createSystemDialogCreator.createDialog(sysquePopupConfig);
-    expect(sysquePopupConfig.component).toEqual(SysqueSystemOptionsComponent);
+    expect(sysquePopupConfig.component).toEqual(SysqueSystemCategoryOptionsComponent);
   });
 
   it('should create an instance of ConfigurationLocationDialog', () => {
@@ -78,7 +78,7 @@ describe('PopupDialogCreator', () => {
 
   it('should create an instance of RenameSystemDialog', () => {
     renameSystemDialogCreator.createDialog(sysquePopupConfig);
-    expect(sysquePopupConfig.component).toEqual(SysqueSystemOptionsComponent);
+    expect(sysquePopupConfig.component).toEqual(SysqueSystemCategoryOptionsComponent);
   });
 
   it('should create an instance of RemoveSystemDialog', () => {

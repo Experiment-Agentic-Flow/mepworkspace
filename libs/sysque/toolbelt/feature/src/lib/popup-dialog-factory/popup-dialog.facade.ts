@@ -3,7 +3,7 @@
  */
 
 import { SysquePopupConfig } from "../models/sysque-popup-config";
-import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, CreateSystemDialogCreator,RenameSystemDialogCreator, RemoveSystemDialogCreator,
+import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, CreateSystemCategoryDialogCreator,RenameSystemCategoryDialogCreator, RemoveSystemCategoryDialogCreator,
     PanelDataDialogCreator, ConfigurationLocationDialogCreator, PlaceCouplingDialogCreator, ConvertSystemDialogCreator, ApplyConduitIdDialogCreator, 
     ApplyEquipmentIdDialogCreator, AddFittingsDialogCreator, ElectricalSettingsDialogCreator, AnnotationSettingsDialogCreator, SpecificationSettingsDialogCreator, 
     CableTrayFamilyInformationDialogCreator, FieldFabFamilyInformationDialogCreator, SystemManagerDialogCreator, AddNewProjectDialogCreator 
@@ -13,12 +13,14 @@ import { GlobalConstants } from "../constants/global-constants";
 
 export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: string): PopupDialog {
     switch (dialogName) {
-        
         case GlobalConstants.ABOUT_ELECTRICAL_NAME_DIALOG: return create(new AboutDialogCreator(), sysquePopupConfig);
         case GlobalConstants.IMPORT_SCHEDULE_NAME_DIALOG: return create(new ImportScheduleDialogCreator(), sysquePopupConfig);
-        case GlobalConstants.CREATE_SYSTEM_NAME_DIALOG: return create(new CreateSystemDialogCreator(), sysquePopupConfig);
-        case GlobalConstants.RENAME_SYSTEM_NAME_DIALOG: return create(new RenameSystemDialogCreator(), sysquePopupConfig);
-        case GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG: return create(new RemoveSystemDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.CREATE_SYSTEM_NAME_DIALOG: return create(new CreateSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
+        case GlobalConstants.CREATE_CATEGORY_NAME_DIALOG: return create(new CreateSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
+        case GlobalConstants.RENAME_SYSTEM_NAME_DIALOG: return create(new RenameSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
+        case GlobalConstants.RENAME_CATEGORY_NAME_DIALOG: return create(new RenameSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
+        case GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG: return create(new RemoveSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
+        case GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG: return create(new RemoveSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
         case GlobalConstants.APPLY_PANEL_DATA_NAME_DIALOG: return create(new PanelDataDialogCreator(), sysquePopupConfig);
         case GlobalConstants.CONFIGURATION_LOCATION_NAME_DIALOG: return create(new ConfigurationLocationDialogCreator(), sysquePopupConfig);
         case GlobalConstants.PLACE_COUPLING_DIALOG: return create(new PlaceCouplingDialogCreator(), sysquePopupConfig);
@@ -37,6 +39,6 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
         default: return null;
     }
 }
-function create(creator: PopupDialogCreator, sysquePopupConfig: SysquePopupConfig) {
-    return creator.createDialog(sysquePopupConfig);
+function create(creator: PopupDialogCreator, sysquePopupConfig: SysquePopupConfig, componentTitle?: string) {
+    return creator.createDialog(sysquePopupConfig, componentTitle);
 }

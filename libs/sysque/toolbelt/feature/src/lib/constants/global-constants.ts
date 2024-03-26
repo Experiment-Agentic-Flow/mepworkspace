@@ -10,6 +10,9 @@ export class GlobalConstants {
     public static CREATE_SYSTEM_NAME_DIALOG: string = 'Create System';
     public static RENAME_SYSTEM_NAME_DIALOG: string = 'Rename System';
     public static REMOVE_SYSTEM_NAME_DIALOG: string = 'Remove System';
+    public static CREATE_CATEGORY_NAME_DIALOG: string = 'Create Category';
+    public static RENAME_CATEGORY_NAME_DIALOG: string = 'Rename Category';
+    public static REMOVE_CATEGORY_NAME_DIALOG: string = 'Remove Category';
     public static APPLY_PANEL_DATA_NAME_DIALOG: string = 'Apply Panel/Circuit Data';
     public static CONFIGURATION_LOCATION_NAME_DIALOG: string = 'Configuration Location';
     public static PLACE_COUPLING_DIALOG: string = 'Place Coupling';
@@ -35,6 +38,7 @@ export class GlobalConstants {
     public static ADD_FITTING_INFO: string = "addToSystemResponse";
     public static MANAGE_MODE_SYSTEM_STATE: string = "manageModeSystemState";
     public static SYSTEM_CREATION_SUCCESS: string = "systemCreationSuccess";
+    public static CATEGORY_CREATION_SUCCESS: string = "categoryCreationSuccess";
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
     public static PANEL_DATA_RESPONSE: string = 'applyPanelDataResponse';
@@ -47,6 +51,7 @@ export class GlobalConstants {
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
     public static SYSTEM_DELETED_SUCCESS: string = "systemDeletedSuccess";
     public static SYSTEM_RENAMED_SUCCESS: string = "systemRenamedSuccess";
+    public static CATEGORY_RENAMED_SUCCESS: string = "systemRenamedSuccess";
     public static PLACECOUPLING_RESPONSE: string = "PlaceCouplingResponse";
     public static CONVERTSYSTEM_RESPONSE: string = "ConvertSystemResponse";
     public static CONVERT_OPTION_TITLE: string = "convertOptionTitle";
@@ -290,7 +295,7 @@ export class GlobalConstants {
     public static CreateSystem: string = "Create System"
     public static RenameSystem: string = "Rename System"
     public static RemoveSystem: string = "Remove System"
-    public static AddCategory: string = "Add Category"
+    public static CreateCategory: string = "Create Category"
     public static RemoveCategory: string = "Remove Category"
     public static RenameCategory: string = "Rename Category"
     public static CopyCategoryToSystem: string = "Copy Category to System"
@@ -350,8 +355,11 @@ export const dialogMap = new Map<string, string>([
     ["about-dialog", GlobalConstants.ABOUT_ELECTRICAL_NAME_DIALOG],
     ["import-schedule-dialog", GlobalConstants.IMPORT_SCHEDULE_NAME_DIALOG],
     ["create-system-dialog", GlobalConstants.CREATE_SYSTEM_NAME_DIALOG],
+    ["create-category-dialog", GlobalConstants.CREATE_CATEGORY_NAME_DIALOG],
     ["rename-system-dialog", GlobalConstants.RENAME_SYSTEM_NAME_DIALOG],
+    ["rename-category-dialog", GlobalConstants.RENAME_CATEGORY_NAME_DIALOG],
     ["remove-system-dialog", GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG],
+    ["remove-category-dialog", GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG],
     ["apply-panel-data-dialog", GlobalConstants.APPLY_PANEL_DATA_NAME_DIALOG],
     ["configuration-location-dialog", GlobalConstants.CONFIGURATION_LOCATION_NAME_DIALOG],
     ["place-coupling-dialog", GlobalConstants.PLACE_COUPLING_DIALOG],

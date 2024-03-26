@@ -47,7 +47,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
     ];
     this.categoryMenuItems = [
-      { label: GlobalConstants.AddCategory, disabled: false }, 
+      { label: GlobalConstants.CreateCategory, disabled: false }, 
       { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
       { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' }
     ];
@@ -159,7 +159,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
       case GlobalConstants.RenameSystem:
         createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
-       this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
+        this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
 
       case GlobalConstants.RemoveSystem:
@@ -173,12 +173,20 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   }
 
   handleCategoryContextMenuItem(item: string){
+    this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
+    let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
-      case GlobalConstants.AddCategory:
+      case GlobalConstants.CreateCategory:
+        createDialog(sysquePopupConfig, GlobalConstants.CREATE_CATEGORY_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(GlobalConstants.CREATE_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
       case GlobalConstants.RemoveCategory:
+        createDialog(sysquePopupConfig, GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
       case GlobalConstants.RenameCategory:
+        createDialog(sysquePopupConfig, GlobalConstants.RENAME_CATEGORY_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
     }
   }
@@ -222,3 +230,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     }
   }
 }
+function createDialogGeneric(sysquePopupConfig: SysquePopupConfig, CREATE_SYSTEM_NAME_DIALOG: string, arg2: string) {
+  throw new Error('Function not implemented.');
+}
+

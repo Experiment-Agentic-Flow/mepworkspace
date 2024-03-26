@@ -24,7 +24,7 @@ export * from './lib/+state/tool-belt.selector';
 export * from './lib/+state/toolbelt.actions';
 export * from './lib/+state/toolbelt-effects';
 export * from './lib/+state/toolbelt.actions';
-export * from './lib/sysque-system-options/sysque-system-options.component';
+export * from './lib/sysque-system-options/sysque-system-category-options.component';
 export * from './lib/popup-routing/popup-routing.component';
 export * from './lib/components/detailing/apply-id/apply-id.component';
 export * from './lib/components/add-fitting-popup/add-fitting-popup.component';

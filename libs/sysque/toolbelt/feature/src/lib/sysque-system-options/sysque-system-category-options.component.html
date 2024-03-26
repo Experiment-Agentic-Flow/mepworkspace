@@ -4,11 +4,11 @@
   <div class="content-container">
 
     <div class="text-name-container">
-      <input type="text" [placeholder]="'System Name'" [(ngModel)]="systemName" class="text-name-input"
+      <input type="text" [placeholder]="textboxPlaceHolder" [(ngModel)]="systemName" class="text-name-input"
         pattern="[a-zA-Z].*" (input)="onUserInputChanged()" />
 
     </div>
-    <dx-select-box class="input-selectbox" [items]="categories" displayExpr="text" [showClearButton]="true"
+    <dx-select-box *ngIf="!shown" class="input-selectbox" [items]="categories" displayExpr="text" [showClearButton]="true"
        [placeholder]="'System Type'" (onValueChanged)="getSelectedVal($event)" [disabled]="disabled" [value]="categories[categoryIndex]">
       <div *dxTemplate="let data of 'item'">
         {{ data.text }}
@@ -23,7 +23,7 @@
 
   <div class="bottom-container">
     <dx-button class="system-button" [ngClass]="{ 'disabled-system-button': isCreateButtonDisabled }"
-      [disabled]="isCreateButtonDisabled" (click)="createSystem()" text="{{data.buttonLabel}}">
+      [disabled]="isCreateButtonDisabled" (click)="create()" text="{{data.buttonLabel}}">
     </dx-button>
   </div>
 </sysque-popup>

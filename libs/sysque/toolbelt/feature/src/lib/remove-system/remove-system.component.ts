@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
 import { RemoveSystem } from '../models/remove-system';
-import { SystemOptionsReturnCodes } from '../sysque-system-options/sysque-system-options.component';
+import { SystemOptionsReturnCodes } from '../sysque-system-options/sysque-system-category-options.component';
 import { Observable } from 'rxjs';
 import { IRemoveSystemFacade, REMOVE_SYSTEM_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
@@ -24,9 +24,13 @@ export class RemoveSystemComponent {
   @Output() close = new EventEmitter();
   result: Observable<SystemOptionsReturnCodes>;
   systemState: SysqueElectricalState;
+  message: string = '';
+
   constructor(@Inject(REMOVE_SYSTEM_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemFacade) { }
 
   ngOnInit(): void {
+    const words = this.componentTitle.split(' ');
+    this.message = words[words.length - 1];
     this.removeSystemFacade.showWindow();
     this.systemState = this.removeSystemFacade.getSystemState();
     this.data.msgSystemName = this.systemState?.selectedSystem;
@@ -38,6 +42,14 @@ export class RemoveSystemComponent {
     this.close.emit();
   }
 
+  remove(){
+    if(this.message === 'System'){
+      this.removeSystem();
+    } else {
+      this.removeCategory();
+    }
+  }
+
   removeSystem() {
     this.result = this.removeSystemFacade.removeSystem('OnRemoveSystemDialogClick', this.data.msgSystemName);
     if (this.result != null) {
@@ -47,6 +59,8 @@ export class RemoveSystemComponent {
       this.closeWindow();
     }
   }
+
+  removeCategory(){}
 }
 
 
