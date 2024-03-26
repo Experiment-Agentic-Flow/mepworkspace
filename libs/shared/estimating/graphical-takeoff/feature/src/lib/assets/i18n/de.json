@@ -14,7 +14,8 @@
     "cancel": "Abbrechen",
     "save": "Speichern",
     "unmanagedDrawings": "[Unmanaged Drawings]",
-    "allDrawings": "[All Drawings]"
+    "allDrawings": "[All Drawings]",
+    "search": "[Search]"
   },
   "projectsWithoutConnect": {
     "title": "[Add Image]",
