@@ -984,7 +984,7 @@
     "deleteTag": "Delete Tag",
     "tagName": "Tag Name",
     "toolbar": {
-       "createTag": "Create Tag"
+      "createTag": "Create Tag"
     },
     "treeNames": {
       "Work Breakdown": "Work Breakdown",
@@ -1018,7 +1018,9 @@
     },
     "workBreakdownValidations": {
       "emptyTagName": "Tag name is required",
-      "alreadyExists": "This tag is already available"
+      "alreadyExists": "This tag is already available",
+      "nameRequired": "Tag name is required",
+      "nameAlreadyExists": "Tag name already exists in this breakdown"
     }
   },
   "countries": {
