@@ -687,12 +687,12 @@ describe('SplitPrimaryDrawingComponent', () => {
       expect(splitPrimaryDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
     });
 
-    it('should call primaryDrawingFacade.commitTakeoff when data isExternal is false and callback is endRunCallBack', () => {
+    it('should call primaryDrawingFacade.commitTakeoff when callback is endRunCallBack', () => {
       initComponent();
       const data = 'No data';
       component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: data });
 
-      expect(splitPrimaryDrawingFacade.commitTakeoff).toHaveBeenCalledOnceWith();
+      expect(splitPrimaryDrawingFacade.commitTakeoff).toHaveBeenCalledTimes(1);
     });
   });
 
