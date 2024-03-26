@@ -46,7 +46,6 @@ namespace hcui_e2e.Pages.NavigationMenu
     public void ClickLabourLink()
     {
       ActionsHelper.Click(_byLaborLink);
-      WaitHelper.WaitUntilElementIsVisible(By.Id("crewRateBtn"));
     }
 
     public void ClickMyContentLink()

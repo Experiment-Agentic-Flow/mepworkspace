@@ -13,5 +13,12 @@ namespace hcui_e2e.Model
     public string EquipCostInFooter { get; set; }
     public string TotalCostInFooter { get; set; }
     public string ProjectTotal { get; set; }
+    public string Cost { get; set; }
+    public string Burden { get; set; }
+    public string Fringe { get; set; }
+    public string AvgRatePerManHour { get; set; }
+    public string TotalHours { get; set; }
+    public string TotalLaborCost { get; set; }
+    public string TotalLaborHours { get; set; }
   }
 }
