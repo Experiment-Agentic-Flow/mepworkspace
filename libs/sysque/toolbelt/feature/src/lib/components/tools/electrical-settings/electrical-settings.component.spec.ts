@@ -332,6 +332,7 @@ describe('ElectricalSettingsComponent', () => {
   });
 
   it('should set properties, build electricalSettingsChanges, and call applyPreferences if activeTab is not Keyboard Shortcuts', () => {
+    component.isImageDescriptionChanged = true;
     component.activeTab = 'Other';
     component.isEnableTooltips = true;
     component.alternateDescriptionChanged = 'Test';

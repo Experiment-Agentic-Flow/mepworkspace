@@ -16,6 +16,7 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { IImageLabel } from '../../models/image-label-interface';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -54,6 +55,7 @@ export class CategoryScopeComponent implements OnInit{
   targetWidth: number = window.innerWidth - 300;
   targetHeight: number;
   imageContainerWidth: number;
+  imageLabel: IImageLabel;
   // this one can be any,
   // because will be used in the clearTimeout-browser-function
   tooltipTimeout: any;
@@ -105,27 +107,26 @@ export class CategoryScopeComponent implements OnInit{
     this.showTooltip = false;
   }
 
-  getImageLabel(item: Item): {label: string, hasDescription: boolean}{
-    let hasDescription = true;
-    let label = '';
+  getImageLabel(item: Item): IImageLabel{
+    this.imageLabel = {label: '', hasDescription: true};
     console.log(item.imageDescriptionType);
     switch (item.imageDescriptionType) {
       case ImageDescriptionType.IFN:{
-        label = item.name;
+        this.imageLabel.label = item.name;
         break;
       }
       case ImageDescriptionType.IDS:
       case ImageDescriptionType.IDT:{
-        label = item.description;
+        this.imageLabel.label = item.description;
         break;
       }
       default:{
-        label = '';
-        hasDescription = false;
+        this.imageLabel.label = '';
+        this.imageLabel.hasDescription = false;
         break;
       }
     }
-    return { label, hasDescription };
+    return this.imageLabel;
   }
 
   updateMenuItems(item: Item) {

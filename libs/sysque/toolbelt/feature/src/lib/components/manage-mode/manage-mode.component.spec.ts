@@ -11,7 +11,7 @@ import { MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access
 import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { GlobalConstants } from '../../constants/global-constants';
-import { ImageDescriptionType } from '../../../../../data-access/src/lib/domain/image-description-type';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('ManageModeComponent', () => {
   let component: ManageModeComponent;

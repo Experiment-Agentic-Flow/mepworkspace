@@ -8,7 +8,7 @@ import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { MenuItemProperties } from "../../models/menu-item-properties";
 import { GlobalConstants } from '../../constants/global-constants';
-import { ImageDescriptionType } from '../../../../../data-access/src/lib/domain/image-description-type';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;

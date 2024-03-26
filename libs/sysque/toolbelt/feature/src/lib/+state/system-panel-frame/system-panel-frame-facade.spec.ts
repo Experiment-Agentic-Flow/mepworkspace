@@ -22,7 +22,7 @@ import { PanelDetails } from '../../models/panel-detail';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
 import { CircuitList } from '../../models/paneldata-info';
-import { ImageDescriptionType } from '../../../../../data-access/src/lib/domain/image-description-type';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('SystemPanelFrameFacade', () => {
   let store: MockStore;
