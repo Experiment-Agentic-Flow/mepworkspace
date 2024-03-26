@@ -94,7 +94,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       this.isTakeoffDisabled$.next(true);
     });
 
-    this.estimateTakeoffFacade.isEnableTakeoff$.pipe(takeUntilDestroyed(this.destroy))
+    this.estimateTakeoffFacade.enableTakeoff$.pipe(takeUntilDestroyed(this.destroy))
       .subscribe(() => {
         this.isTakeoffDisabled$.next(false);
       });

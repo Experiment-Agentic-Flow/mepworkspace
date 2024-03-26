@@ -67,20 +67,9 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
             action.linkInformation.itemDescription
           );
           this.broadcastService.publish(bcAction);
-          // return [EstimateTakeoffActions.enabledTakeoff()];
         })
       ),
     { dispatch: false }
-  );
-
-  enableTakeoff$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
-      withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-      map(() => {
-        return EstimateTakeoffActions.enableTakeoff();
-      })
-    )
   );
 
   //the link annotation failed action from main application will be intercepted here and broadcast an action to the split primary drawing if we are in split mode
@@ -132,9 +121,11 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
     { dispatch: false }
   );
 
-  broadcastCancelLinkAnnotation$ = createEffect(() =>
+  enableTakeoff$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation),
+      ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess, SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation),
+      withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+      filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
       map(() => {
         return EstimateTakeoffActions.enableTakeoff();
       })

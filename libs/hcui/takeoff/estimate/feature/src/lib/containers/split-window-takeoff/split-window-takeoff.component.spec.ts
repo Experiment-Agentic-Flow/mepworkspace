@@ -49,7 +49,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
     estimateTakeoffFacade.linkAnnotation$ = EMPTY;
-    estimateTakeoffFacade.isEnableTakeoff$ = EMPTY;
+    estimateTakeoffFacade.enableTakeoff$ = EMPTY;
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade);
     spyOnAllFunctions(coreTakeoffFacade);
@@ -345,9 +345,9 @@ describe('SplitWindowTakeoffComponent', () => {
     expect(emit).toBeTruthy();
   });
 
-  it('should set isTakeoffDisabled on false when estimateTakeoffFacade.isEnableTakeoff$ emits', () => {
+  it('should set isTakeoffDisabled on false when estimateTakeoffFacade.enableTakeoff$ emits', () => {
     const isEnableTakeoffSubject = new Subject<void>();
-    estimateTakeoffFacade.isEnableTakeoff$ = isEnableTakeoffSubject.asObservable();
+    estimateTakeoffFacade.enableTakeoff$ = isEnableTakeoffSubject.asObservable();
 
     component.ngOnInit();
 
