@@ -6,6 +6,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { Models3DConfig } from '../config/models.config';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
+import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
 
 describe('ModelsService', () => {
   const models3DConfig: Models3DConfig = <any>{
@@ -21,7 +22,8 @@ describe('ModelsService', () => {
         ModelsService,
         { provide: Store, useFactory: () => store },
         { provide: Models3DConfig, useFactory: () => models3DConfig },
-        { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => ({})}
+        { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => ({})},
+        { provide: TRIMBLE_MODEL_API_URI, useFactory: () => ({})},
       ],
     });
   });
@@ -164,11 +166,12 @@ describe('ModelsService', () => {
 
   describe('loadModelsProperties', () => {
     it('should load models properties', () => {
+      const modelsServiceURI = TestBed.inject(TRIMBLE_MODEL_API_URI)
       const subject: ModelsService = TestBed.inject(ModelsService);
       subject.loadModelsProperties('connectFileId').subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const request = httpTestingController.expectOne(
-        `${models3DConfig.modelsServiceURI}connectFileId/psetdefs?top=30000&offset=0`
+        `${modelsServiceURI}/models/connectFileId/psetdefs?top=30000&offset=0`
       );
       expect(request.request.method).toEqual('GET');
     });

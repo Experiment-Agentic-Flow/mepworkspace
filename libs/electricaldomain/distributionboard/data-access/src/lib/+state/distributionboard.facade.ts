@@ -66,4 +66,24 @@ export class DistributionBoardFacade {
   updateLockManualDiversity(lockManualDiversity: boolean): void {
     this.store.dispatch(DistributionBoardActions.setLockManualDiversity({lockManualDiversity}))
   }
+
+  updateLoadCurrentL1(loadCurrentL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrentL1({loadCurrentL1}))
+  }
+
+  updateLoadCurrentL2(loadCurrentL2: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrentL2({loadCurrentL2}))
+  }
+
+  updateLoadCurrentL3(loadCurrentL3: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrentL3({loadCurrentL3}))
+  }
+
+  updateLoadCurrent(loadCurrentL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrent({loadCurrentL1}))
+  }
+
+  updateLockLoadCurrent(lockDefinedLoad: boolean): void {
+    this.store.dispatch(DistributionBoardActions.setLockDefinedLoad({lockDefinedLoad}))
+  }
 }
