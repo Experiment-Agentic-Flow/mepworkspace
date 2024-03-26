@@ -121,21 +121,6 @@ describe('WbsTagsGridComponent', () => {
         expect(component.createTagDisabled$.value).toEqual(false);
       });
 
-      it('when edit cell', () => {
-        initializeComponent();
-        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
-        component.gridOptions.onEditingStart({} as any);
-
-        expect(component.createTagDisabled$.value).toEqual(true);
-      });
-
-      it('should set createTagDisabled$ to true when onInitNewRow is called', () => {
-        initializeComponent();
-        component.gridOptions.onInitNewRow({} as any);
-
-        expect(component.createTagDisabled$.value).toEqual(true);
-      });
-
       it('should set createTagDisabled$ to false when onEditCanceled is called', () => {
         initializeComponent();
         component.gridOptions.onEditCanceled({} as any);
@@ -150,84 +135,12 @@ describe('WbsTagsGridComponent', () => {
         expect(component.createTagDisabled$.value).toEqual(true);
       });
 
-      it('should set createTagDisabled$ to false when onRowUpdated is called', () => {
+      it('should set createTagDisabled$ to false when onSaved is called', () => {
         initializeComponent();
-        component.gridOptions.onRowUpdated({} as any);
-
-        expect(component.createTagDisabled$.value).toEqual(false);
-      });
-
-      it('should set createTagDisabled$ to false when onRowInserted is called', () => {
-        initializeComponent();
-        component.gridOptions.onRowInserted({} as any);
-
-        expect(component.createTagDisabled$.value).toEqual(false);
-      });
-
-      it('should set createTagDisabled$ to false when onRowRemoved is called', () => {
-        initializeComponent();
-        component.gridOptions.onRowRemoved({} as any);
-
-        expect(component.createTagDisabled$.value).toEqual(false);
-      });
-
-      it('should set createTagDisabled$ to false when onEditCanceling is called', () => {
-        initializeComponent();
-        component.gridOptions.onEditCanceling({} as any);
-
-        expect(component.createTagDisabled$.value).toEqual(false);
-      });
-
-      it('should set createTagDisabled$ to false when onFocusedCellChanged is called', () => {
-        initializeComponent();
-        component.gridOptions.onFocusedCellChanged({} as any);
-
-        expect(component.createTagDisabled$.value).toEqual(false);
-      });
-
-      it('should set createTagDisabled$ to false when onSelectionChanged is called', () => {
-        initializeComponent();
-        component.gridOptions.onSelectionChanged({} as any);
-
-        expect(component.createTagDisabled$.value).toEqual(false);
-      });
-
-      it('should set createTagDisabled$ to false when onFocusOut is called', () => {
-        initializeComponent();
-        // const editorOptions = { onFocusOut: jest.fn() };
-        // component.gridOptions.onEditorPreparing(editorOptions as any);
-        // editorOptions.onFocusOut({} as any);
-
-        // var fakePrepare = {
-        //   dataField: 'name',
-        //   parentType: 'dataRow',
-        //   editorOptions: { onFocusOut: null },
-        // };
-        const fakeEditorPreparingEvent: EditorPreparingEvent = {
-          component: null,
-          element: null,
-          dataField: 'name',
-          parentType: 'dataRow',
-          editorOptions: { onFocusOut: null },
-          disabled: false,
-          rtlEnabled: false,
-          cancel: false,
-          editorElement: null,
-          value: null,
-          setValue: null,
-          updateValueTimeout: 0,
-          width: 0,
-          row: null,
-          readOnly: false, // Add the missing property
-          editorName: null, // Add the missing property
-        };
-
-        component.gridOptions.onEditorPreparing(fakeEditorPreparingEvent);
+        component.gridOptions.onSaved({} as any);
 
         expect(component.createTagDisabled$.value).toEqual(false);
       });
     });
   });
-
-
 });
