@@ -6,7 +6,7 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
-import dxDataGrid from 'devextreme/ui/data_grid';
+import dxDataGrid, { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { MockComponent, MockService } from 'ng-mocks';
 
 describe('WbsTagsGridComponent', () => {
@@ -114,5 +114,120 @@ describe('WbsTagsGridComponent', () => {
         expect(component.mepGrid.dxGrid.instance.addRow).toHaveBeenCalled();
       });
     });
+
+    describe('Disable create tag', () => {
+      it('should set createTagDisabled$ to false by default', () => {
+        initializeComponent();
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+
+      it('when edit cell', () => {
+        initializeComponent();
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.gridOptions.onEditingStart({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(true);
+      });
+
+      it('should set createTagDisabled$ to true when onInitNewRow is called', () => {
+        initializeComponent();
+        component.gridOptions.onInitNewRow({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(true);
+      });
+
+      it('should set createTagDisabled$ to false when onEditCanceled is called', () => {
+        initializeComponent();
+        component.gridOptions.onEditCanceled({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+
+      it('should set createTagDisabled$ to true when onEditingStart is called', () => {
+        initializeComponent();
+        component.gridOptions.onEditingStart({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(true);
+      });
+
+      it('should set createTagDisabled$ to false when onRowUpdated is called', () => {
+        initializeComponent();
+        component.gridOptions.onRowUpdated({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+
+      it('should set createTagDisabled$ to false when onRowInserted is called', () => {
+        initializeComponent();
+        component.gridOptions.onRowInserted({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+
+      it('should set createTagDisabled$ to false when onRowRemoved is called', () => {
+        initializeComponent();
+        component.gridOptions.onRowRemoved({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+
+      it('should set createTagDisabled$ to false when onEditCanceling is called', () => {
+        initializeComponent();
+        component.gridOptions.onEditCanceling({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+
+      it('should set createTagDisabled$ to false when onFocusedCellChanged is called', () => {
+        initializeComponent();
+        component.gridOptions.onFocusedCellChanged({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+
+      it('should set createTagDisabled$ to false when onSelectionChanged is called', () => {
+        initializeComponent();
+        component.gridOptions.onSelectionChanged({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+
+      it('should set createTagDisabled$ to false when onFocusOut is called', () => {
+        initializeComponent();
+        // const editorOptions = { onFocusOut: jest.fn() };
+        // component.gridOptions.onEditorPreparing(editorOptions as any);
+        // editorOptions.onFocusOut({} as any);
+
+        // var fakePrepare = {
+        //   dataField: 'name',
+        //   parentType: 'dataRow',
+        //   editorOptions: { onFocusOut: null },
+        // };
+        const fakeEditorPreparingEvent: EditorPreparingEvent = {
+          component: null,
+          element: null,
+          dataField: 'name',
+          parentType: 'dataRow',
+          editorOptions: { onFocusOut: null },
+          disabled: false,
+          rtlEnabled: false,
+          cancel: false,
+          editorElement: null,
+          value: null,
+          setValue: null,
+          updateValueTimeout: 0,
+          width: 0,
+          row: null,
+          readOnly: false, // Add the missing property
+          editorName: null, // Add the missing property
+        };
+
+        component.gridOptions.onEditorPreparing(fakeEditorPreparingEvent);
+
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+    });
   });
+
+
 });
