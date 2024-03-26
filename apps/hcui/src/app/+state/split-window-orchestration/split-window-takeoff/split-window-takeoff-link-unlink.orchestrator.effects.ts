@@ -59,13 +59,16 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
         withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
         filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
-        map(([action, _]) => {
+        mergeMap(([action, _]) => {
           const bcAction = AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
             action.linkInformation.estimateLineItemId,
             action.linkInformation.annotationGroupId,
             action.linkInformation.itemDescription
           );
           this.broadcastService.publish(bcAction);
+          return [
+            EstimateTakeoffActions.enabledTakeoff(),
+          ];
         })
       ),
     { dispatch: false }
