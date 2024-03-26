@@ -1,88 +1,68 @@
-Feature: Favorites Lists
+Feature: FavoritesLists
 
-Tests to create, cancel, edit the favorites list
+Tests for FavouritesNewUX
 
 Scenario: Create a Favorites List
   Given the estimator for <regionIndustry> has logged in
-  When the estimator creates a favorites list
-  Then the favorites list is created
+  And selects the menu from <MyContent>
+  When the estimator creates a new list
+  Then the new list is created
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
 
 Scenario: Delete all Favorites List
   Given the estimator for <regionIndustry> has logged in
-  When the estimator deletes all favorites lists
-  Then all the favorites lists are deleted
+  And selects the menu from <MyContent>
+  When the estimator deletes all the lists
+  Then all the lists are deleted
 
 Examples:
-  | regionIndustry |
-  | USElec         | 
- 
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
+
+
 Scenario: Edits a Favorites List
   Given the estimator for <regionIndustry> has logged in
-  When the estimator edits a Favorites List
-  Then the favorites list is edited
+  And selects the menu from <MyContent>
+  When the estimator edits a List
+  Then the list is updated
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
 
-Scenario: Add items to Favorites List
+
+  Scenario: Move a List
   Given the estimator for <regionIndustry> has logged in
-  When the estimator adds items to a Favorites List
-  Then the items are added to the Favorites List
+  And selects the menu from <MyContent>
+  When the estimator choose to move the lists
+  Then the list is moved
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
 
-Scenario: Delete items from Favorites List
+
+Scenario: Remove a Favorite Trade service Item
   Given the estimator for <regionIndustry> has logged in
-  When the estimator adds items to a Favorites List
-  And the estimator deletes items from a Favorites List
-  Then the items are deleted from the Favorites List
+  When the estimator choose to remove a favorite Trade service item
+  Then the favorite item is removed
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
 
-Scenario: Cancels the creation of  Favorites List
+Scenario: Remove a Favorite Item Library Item
   Given the estimator for <regionIndustry> has logged in
-  When the estimator cancels the creation of a favorites list
-  Then the favorites list is not created
+  And selects the menu from <MyContent>
+  And the estimator creates a new list
+  And the estimator choose to create an item in the list
+  When  the estimator choose to remove a favorite Item Library item
+  Then the favorite item is removed
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent            |
+  | USElec         | Item Library         |
 
-Scenario: Creates a Favorites List with a duplicate name
-  Given the estimator for <regionIndustry> has logged in
-  When the estimator creates a favorites list with a duplicate name
-  Then a red warning message is displayed just below the Name
-  And the create button is disabled
-
-Examples:
-  | regionIndustry |
-  | USElec         |
-
-Scenario: Cancels the deletion of  Favorites List
-  Given the estimator for <regionIndustry> has logged in
-  When the estimator cancels delete of a favorites list
-  Then the favorites list is not deleted
-
-Examples:
-  | regionIndustry |
-  | USElec         |
-
-Scenario: Edits a Favorites List and rename that is not unique
-  Given the estimator for <regionIndustry> has logged in
-  When the estimator edits a favorites list but does not save
-  And enters a the Name is not unique
-  Then a red warning message is displayed just below the Name
-  And the save button is disabled
-
-Examples:
-  | regionIndustry |
-  | USElec         |

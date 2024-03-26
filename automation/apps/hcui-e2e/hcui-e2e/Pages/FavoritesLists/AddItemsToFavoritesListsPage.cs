@@ -3,11 +3,11 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
-namespace hcui_e2e.Pages.NewFavoritesLists
+namespace hcui_e2e.Pages.FavoritesLists
 {
-  public class AddItemsToNewFavoritesListsPage : BasePageModel
+  public class AddItemsToFavoritesListsPage : BasePageModel
   {
-    public AddItemsToNewFavoritesListsPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    public AddItemsToFavoritesListsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
 
@@ -31,12 +31,15 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     private By _byModalSubmit = By.Id("modalSubmit");
     private By _byNgOptionLabel = By.CssSelector(".ng-option-label");
     private By _byToastMessage = By.Id("toastSuccess");
+    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
 
     #endregion By locators
 
     #region Methods
 
     public void ClickAddItemsButton() => ActionsHelper.Click(_byaddItemButton);
+
+    public void ClickItemAt(string itemDescriptionText) => ActionsHelper.ClickOnEqualText(_byItemDescription, itemDescriptionText);
 
     public void ClickAddToListButton() => ActionsHelper.Click(_byAddSearchItem);
 
@@ -53,6 +56,8 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     public void ClickGrid(string title) => ActionsHelper.ClickOnEqualText(By.CssSelector($"div[title=\"{title.Replace("\"", "\\\"")}\"]"), title);
 
     public void ClickModalSubmitButton() => ActionsHelper.Click(_byModalSubmit);
+
+    public void WaitForItemDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
 
     public void ClickSearchButton() => ActionsHelper.Click(_byBtnSearch);
 
