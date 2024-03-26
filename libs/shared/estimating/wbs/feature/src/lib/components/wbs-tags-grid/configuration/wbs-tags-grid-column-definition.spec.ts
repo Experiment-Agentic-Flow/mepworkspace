@@ -1,13 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsTagsGridColumnDefinition } from './wbs-tags-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 
 describe('WbsTagsGridColumnDefinition', () => {
+  const wbsFacade = MockService(WbsFacade);
+  wbsFacade.tagsForCategory$ = of<WbsNode[]>([
+    { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
+    { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
+    { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
+  ]);
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         WbsTagsGridColumnDefinition,
+        { provide: WbsFacade, useFactory: () => wbsFacade },
         {
           provide: TranslocoService,
           useValue: {
@@ -33,7 +44,7 @@ describe('WbsTagsGridColumnDefinition', () => {
           allowFiltering: false,
           allowEditing: true,
         },
-      }
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
@@ -47,6 +58,50 @@ describe('WbsTagsGridColumnDefinition', () => {
           expect(columnDefinitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+  });
+
+  describe('validateUserInputTagEmpty', () => {
+    it('should return a resolved promise with true when the input is not empty', async () => {
+      let component = TestBed.inject(WbsTagsGridColumnDefinition);
+      wbsFacade.tagsForCategory$.pipe().subscribe((tags) => {
+        component.wbsTagsNamesList = tags.map((tag) => tag.nodeName);
+      });
+
+      const result = await component.validateUserInputTagEmpty({ value: 'tag' });
+      expect(result).toBe(true);
+    });
+
+    it('should return a resolved promise with false when the input is empty', async () => {
+      let component = TestBed.inject(WbsTagsGridColumnDefinition);
+      wbsFacade.tagsForCategory$.pipe().subscribe((tags) => {
+        component.wbsTagsNamesList = tags.map((tag) => tag.nodeName);
+      });
+
+      const result = await component.validateUserInputTagEmpty({ value: '' });
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('validateUserInputTagAlreadyExists', () => {
+    it('should return a resolved promise with true when the tag does not exist', async () => {
+      let component = TestBed.inject(WbsTagsGridColumnDefinition);
+      wbsFacade.tagsForCategory$.pipe().subscribe((tags) => {
+        component.wbsTagsNamesList = tags.map((tag) => tag.nodeName);
+      });
+
+      const result = await component.validateUserInputTagAlreadyExists({ value: 'newTag' });
+      expect(result).toBe(true);
+    });
+
+    it('should return a resolved promise with false when the tag already exists', async () => {
+      let component = TestBed.inject(WbsTagsGridColumnDefinition);
+      wbsFacade.tagsForCategory$.pipe().subscribe((tags) => {
+        component.wbsTagsNamesList = tags.map((tag) => tag.nodeName);
+      });
+
+      const result = await component.validateUserInputTagAlreadyExists({ value: 'tag1' });
+      expect(result).toBe(false);
     });
   });
 });
