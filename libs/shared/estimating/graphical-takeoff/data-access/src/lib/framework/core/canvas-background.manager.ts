@@ -1,14 +1,14 @@
 import { Injectable, NgZone } from '@angular/core';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { PNG_CONVERSION_DPI, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { PdfLoader, RenderViewport } from '@hcworkspace/shared/utilities/pdf';
 import { fabric } from 'fabric';
 import isEqual from 'lodash/isEqual';
-import { Observable, Subject, combineLatest, of } from 'rxjs';
-import { debounceTime, take, takeUntil } from 'rxjs/operators';
+import { Observable, Subject, combineLatest, firstValueFrom, of } from 'rxjs';
+import { debounceTime, takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
-import { PdfRenderer, RenderViewport } from '../pdf/pdf-renderer';
+import { FabricPdfRenderer } from '../pdf/fabric-pdf-renderer';
 import { RequestUtils } from '../utils/request-utils';
-import { PdfLoader } from '../pdf/pdf-loader';
 
 export const DEFAULT_RENDER_REQUEST_TAG = 'CanvasBackgroundManager.render.default';
 export const PDF_RENDER_REQUEST_TAG = 'CanvasBackgroundManager.render.pdf';
@@ -38,7 +38,7 @@ export class CanvasBackgroundManager {
 
   constructor(
     private ngZone: NgZone,
-    private pdfRenderer: PdfRenderer,
+    private fabricPdfRenderer: FabricPdfRenderer,
     private pdfLoader: PdfLoader,
     private requestUtils: RequestUtils
   ) {
@@ -48,7 +48,16 @@ export class CanvasBackgroundManager {
   reset() {
     this.loadedBackgroundSource = { rotation: 0 };
     this.preferredRenderingMode$ = of('default');
-    this.viewport$ = of({ scale: 1, x: 0, y: 0, width: 0, height: 0 });
+    this.viewport$ = of({
+      scale: 1,
+      left: 0,
+      top: 0,
+      width: 1,
+      height: 1,
+      origin: 'center',
+      xOrientation: 'right-to-left',
+      yOrientation: 'bottom-to-top',
+    });
     this.afterDefaultImageLoadedCallback$ = of(() => {});
     this.cancelPreviousRender$.next();
   }
@@ -65,8 +74,8 @@ export class CanvasBackgroundManager {
     (ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image)?.dispose();
     ActiveCanvas.backgroundCanvas.clear();
 
-    if (source.pdfPath && this.pdfLoader.canLoadPdfFileOnCanvas()) {
-      CanvasBackgroundManager.dpi = Config.PNG_IMAGE_DPI;
+    if (source.pdfPath && this.pdfLoader.isSupported) {
+      CanvasBackgroundManager.dpi = PNG_CONVERSION_DPI;
 
       this.setRenderPngAsDefaultFunc(source);
 
@@ -74,7 +83,7 @@ export class CanvasBackgroundManager {
       if (source.transformMatrix || source.rotation) {
         this.setRenderPdfFuncV1(source);
       } else {
-        const viewport = await this.viewport$.pipe(take(1)).toPromise();
+        const viewport = await firstValueFrom(this.viewport$);
 
         this.setRenderPdfFuncV2(source, viewport);
       }
@@ -93,7 +102,7 @@ export class CanvasBackgroundManager {
         CanvasBackgroundManager.dpi = Config.SVG_IMAGE_DPI;
       } else {
         this.setRenderPngAsDefaultFunc(source);
-        CanvasBackgroundManager.dpi = Config.PNG_IMAGE_DPI;
+        CanvasBackgroundManager.dpi = PNG_CONVERSION_DPI;
       }
 
       this.resetRenderPdfFunc();
@@ -141,7 +150,7 @@ export class CanvasBackgroundManager {
     // running outside Angular for improved performance (UI update is not necessary here)
     return this.ngZone.runOutsideAngular(async () => {
       // attempting to use same DPI as PNG conversions so annotations have the correct position
-      const pdfImage = await this.pdfRenderer.renderPdfV1(source.pdfPath, Config.PNG_IMAGE_DPI);
+      const pdfImage = await this.fabricPdfRenderer.renderPdfV1(source.pdfPath, PNG_CONVERSION_DPI);
 
       if (pdfImage) {
         // `applyImageOptions` applies transform relative to the existing image scale, so we
@@ -178,13 +187,13 @@ export class CanvasBackgroundManager {
     // running outside Angular for improved performance (UI update is not necessary here)
     return this.ngZone.runOutsideAngular(async () => {
       // attempting to use same DPI as PNG conversions so annotations have the correct position
-      const pdfImage = await this.pdfRenderer.renderPdfV2(source.pdfPath, Config.PNG_IMAGE_DPI, viewport, {x: Config.DEFAULT_CENTER_LEFT, y: Config.DEFAULT_CENTER_TOP});
+      const pdfImage = await this.fabricPdfRenderer.renderPdfV2(source.pdfPath, PNG_CONVERSION_DPI, viewport);
 
       if (pdfImage) {
         pdfImage.originX = 'left';
-        pdfImage.left = -viewport.x / viewport.scale;
+        pdfImage.left = -(viewport.left - Config.DEFAULT_CENTER_LEFT * viewport.scale) / viewport.scale;
         pdfImage.originY = 'top';
-        pdfImage.top = -viewport.y / viewport.scale;
+        pdfImage.top = -(viewport.top - Config.DEFAULT_CENTER_TOP * viewport.scale) / viewport.scale;
       }
 
       return pdfImage;
