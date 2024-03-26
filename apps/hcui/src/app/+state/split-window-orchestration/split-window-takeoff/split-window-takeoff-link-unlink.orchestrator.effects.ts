@@ -3,7 +3,7 @@ import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-pr
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map,  withLatestFrom } from 'rxjs/operators';
+import { filter, map,  mergeMap,  withLatestFrom } from 'rxjs/operators';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
