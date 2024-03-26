@@ -54,18 +54,8 @@ export class WbsTagsGridComponent implements OnInit {
   }
 
   private setCreateTagDisable() {
-    this.gridOptions.onInitNewRow = () => this.createTagDisabled$.next(true);
     this.gridOptions.onEditCanceled = () => this.createTagDisabled$.next(false);
     this.gridOptions.onEditingStart = () => this.createTagDisabled$.next(true);
-    this.gridOptions.onRowUpdated = () => this.createTagDisabled$.next(false);
-    this.gridOptions.onRowInserted = () => this.createTagDisabled$.next(false);
-    this.gridOptions.onRowRemoved = () => this.createTagDisabled$.next(false);
-    this.gridOptions.onEditCanceling = () => this.createTagDisabled$.next(false);
-    this.gridOptions.onFocusedCellChanged = () => this.createTagDisabled$.next(false);
-    this.gridOptions.onSelectionChanged = () => this.createTagDisabled$.next(false);
-    this.gridOptions.onEditorPreparing = (e) =>
-      (e.editorOptions.onFocusOut = () => {
-        this.createTagDisabled$.next(false);
-      });
+    this.gridOptions.onSaved = () => this.createTagDisabled$.next(false);
   }
 }

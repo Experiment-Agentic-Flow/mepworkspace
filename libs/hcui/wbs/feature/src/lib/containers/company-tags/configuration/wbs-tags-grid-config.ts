@@ -17,13 +17,8 @@ export class WbsTagsGridConfig {
       editing: createEditingOptions({
         allowAdding: true,
         mode: 'cell',
-        allowUpdating: true,
-        selectTextOnEditStart: true,
+        allowUpdating: false,
       }),
-      selection: createSelectionOptions({
-        showRowSelector: true,
-      }),
-      errorRowEnabled: false,
       repaintChangesOnly: true,
       paging: {
         enabled: false,
