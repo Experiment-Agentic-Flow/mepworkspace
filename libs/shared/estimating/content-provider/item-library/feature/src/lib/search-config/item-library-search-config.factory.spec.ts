@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/shared/content/list-management/data-access';
 
 describe('ItemLibrarySearchConfigFactory', () => {
-  const expectedAdapter = new ListManagementSearchAdapter(undefined, undefined, undefined);
+  const expectedAdapter = new ListManagementSearchAdapter(undefined, undefined, undefined, undefined);
   const expectedColumns = [{ dataField: 'column-a', caption: '' }];
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -82,6 +82,26 @@ describe('ItemLibrarySearchConfigFactory', () => {
       subject.getSearchConfig('US').subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.searchAdapter).toEqual(expectedAdapter);
+    });
+  });
+
+  describe('Search Fields', () => {
+    it(`should create search adapter with allowed search fields`, () => {
+      const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
+      jest.spyOn(listManagementSearchAdapterFactory, 'createAdapter');
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(
+        of([{ dataField: 'column-a', caption: '', allowSearch: true }])
+      );
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      let searchConfig: ContentSearchProviderConfig;
+      subject.getSearchConfig('US').subscribe((result) => (searchConfig = result));
+
+      expect(listManagementSearchAdapterFactory.createAdapter).toHaveBeenCalledWith(
+        ['Estimating:ItemLibrary', 'US'],
+        [],
+        ['column-a']
+      );
     });
   });
 

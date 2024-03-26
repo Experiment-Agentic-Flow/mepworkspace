@@ -24,17 +24,19 @@ export class ItemLibrarySearchConfigFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getSearchConfig(
-    region: Region,
-    sourceFilters: string[] = []
-  ): Observable<ContentSearchProviderConfig> {
+  getSearchConfig(region: Region, sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.columnFactory.getColumns(),
     ]).pipe(
       map(([providerName, columns]) => {
         const listCategories = [this.ITEM_LIBRARY_CATEGORY, region];
-        const searchAdapter = this.listManagementSearchAdapterFactory.createAdapter(listCategories, sourceFilters);
+        const searchFields = columns.filter((x) => x.allowSearch).map((x) => x.dataField);
+        const searchAdapter = this.listManagementSearchAdapterFactory.createAdapter(
+          listCategories,
+          sourceFilters,
+          searchFields
+        );
         searchAdapter.keywordSearchSupported = true;
         const config = {
           searchAdapter: searchAdapter,
