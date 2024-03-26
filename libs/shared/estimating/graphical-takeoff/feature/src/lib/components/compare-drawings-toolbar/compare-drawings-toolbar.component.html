@@ -8,11 +8,9 @@
       {{ drawingNamesText }}
     </div>
     <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step1'">
-      <div class="drawing-name-label">{{ t('drawing') }} 1:&nbsp;</div>
       <div class="drawing-name">{{ originalDrawingName }}</div>
     </div>
     <div id="drawing2Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step2'">
-      <div class="drawing-name-label">{{ t('drawing') }} 2:&nbsp;</div>
       <div class="drawing-name">{{ revisedDrawingName }}</div>
     </div>
 
@@ -20,7 +18,7 @@
       <button
         id="manualAlignButton"
         *ngIf="!isInManualAlignMode"
-        class="theme-button-primary tertiary-color"
+        class="theme-button-secondary manual-align-button"
         (click)="beginManualAlignment()"
         [disabled]="!isAutoAlignComplete$ | async"
       >
@@ -31,11 +29,11 @@
   </div>
 
   <div class="right-division">
-    <button id="cancelButton" *ngIf="isInManualAlignMode" class="theme-button-secondary cancel-button" (click)="onCancel()">
+    <button id="cancelButton" *ngIf="isInManualAlignMode" class="theme-button-tertiary cancel-button" (click)="onCancel()">
       {{ t('cancelButton') }}
     </button>
 
-    <button id="exitButton" *ngIf="!isInManualAlignMode" class="theme-button-secondary cancel-button" (click)="onExit()">
+    <button id="exitButton" *ngIf="!isInManualAlignMode" class="theme-button-tertiary cancel-button" (click)="onExit()">
       {{ t('exitButton') }}
     </button>
 
@@ -46,13 +44,13 @@
       class="theme-button-primary"
       (click)="onManualAlignNext()"
     >
-      {{ t('next') }}
+      {{ isInManualAlignMode && manualAlignStep === 'step2' ? t('finish') : t('next') }}
     </button>
 
     <button
       *ngIf="showSaveOverlayButton"
       id="saveOverlayButton"
-      [ngClass]="[saveOverlayButtonIsPrimary ? 'theme-button-primary' : 'theme-button-secondary', 'manual-align-button']"
+      [ngClass]="['theme-button-secondary save-button', 'save-overlay-button']"
       (click)="onSaveOverlay()"
     >
       {{ t('saveOverlay') }}
@@ -61,7 +59,7 @@
     <button
       *ngIf="showCopyAllAnnotationsButton"
       id="copyAllAnnotationsButton"
-      class="theme-button-primary"
+      class="theme-button-tertiary"
       (click)="onCopyAllAnnotations()"
     >
       {{ (featureDrawingVersioningEnabled$ | async) ? t('copyAnnotationsToNewVersionButton') : t('copyAllAnnotationsButton') }}
