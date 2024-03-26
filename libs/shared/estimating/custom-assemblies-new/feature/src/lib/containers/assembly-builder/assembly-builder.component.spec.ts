@@ -178,7 +178,7 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.selectedList$ = of(expectedContentList);
 
       initComponent();
-      jest.spyOn(component, 'setupBreadCrumb');
+      jest.spyOn(component, 'setupBreadCrumbs');
 
       expect(component.currentCustomerId).toEqual('12345');
     });
@@ -350,7 +350,7 @@ describe('AssemblyBuilderComponent', () => {
   //   });
   // });
 
-  describe('setupBreadCrumb', () => {
+  describe('setupBreadCrumbs', () => {
     it('should set up the breadcrumbs correctly', () => {
       const selectedList = { id: '1', parentId: '2', description: 'Selected List' } as ContentList;
       const parentList1 = { id: '2', parentId: '3', description: 'Parent List 1' } as ContentList;
@@ -362,7 +362,7 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.lists$ = of(lists);
 
       initComponent();
-      component.setupBreadCrumb();
+      component.setupBreadCrumbs();
 
       expect(component.breadCrumbs).toEqual([
         { name: 'Parent List 2', path: null },
@@ -380,7 +380,7 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.lists$ = of(lists);
 
       initComponent();
-      component.setupBreadCrumb();
+      component.setupBreadCrumbs();
 
       expect(component.breadCrumbs).toEqual([
         { name: 'Selected List', path: null }
@@ -396,7 +396,7 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.lists$ = of(lists);
 
       initComponent();
-      component.setupBreadCrumb();
+      component.setupBreadCrumbs();
 
       expect(component.breadCrumbs).toEqual([
         { name: 'Selected List', path: null }
