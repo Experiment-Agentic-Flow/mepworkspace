@@ -135,6 +135,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     spyOnAllFunctions(estimateTakeoffFacade);
     estimateTakeoffFacade.isAuditTrailLoaded$ = EMPTY;
     estimateTakeoffFacade.editAssemblySuccess$ = EMPTY;
+    estimateTakeoffFacade.refreshAuditTrailGrid$ = EMPTY;
 
     const columnDefinitionsStub = {
       laborUnit: {},
