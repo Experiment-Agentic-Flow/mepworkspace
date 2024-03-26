@@ -115,12 +115,12 @@ export class CategoryScopeComponent implements OnInit{
         this.imageLabel.label = item.name;
         break;
       }
-      //case image with description
+      //case image with description instance
       case ImageDescriptionType.IDS:{
         this.imageLabel.label = item.descriptionInstance;
         break;
       }
-      //image with description type
+      //case image with description type
       case ImageDescriptionType.IDT:{
         this.imageLabel.label = item.descriptionType;
         break;
