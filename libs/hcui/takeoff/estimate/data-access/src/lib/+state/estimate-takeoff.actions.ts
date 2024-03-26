@@ -150,7 +150,7 @@ export const linkAnnotation = createAction(
   props<{ selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }>()
 );
 
-export const cancelLinkAnnotation = createAction('[EstimateTakeoff] Cancel Link Annotation');
+export const enabledTakeoff = createAction('[EstimateTakeoff] Enabled Takeoff');
 
 
 const estimateTakeoffActions = union({
@@ -188,7 +188,7 @@ const estimateTakeoffActions = union({
   editAssemblySuccess,
   selectAnnotationByEstimateLineItemId,
   linkAnnotation,
-  cancelLinkAnnotation
+  enabledTakeoff
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
