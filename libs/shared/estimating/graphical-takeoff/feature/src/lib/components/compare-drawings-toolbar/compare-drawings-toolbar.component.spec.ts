@@ -5,8 +5,10 @@ import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeof
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { CompareDrawingsToolbarComponent } from './compare-drawings-toolbar.component';
+import { StateService } from '../../application-services/state.service';
+import { state } from '@angular/animations';
 
 describe('CompareDrawingsToolbarComponent', () => {
   let component: CompareDrawingsToolbarComponent;
@@ -14,6 +16,10 @@ describe('CompareDrawingsToolbarComponent', () => {
 
   let annotationsFacade = MockService(AnnotationsFacade, {
     isAutoAlignComplete$: of(false),
+  });
+
+  let stateService = MockService(StateService, {
+    featureDrawingVersioningEnabled$: EMPTY
   });
 
   beforeEach(async () => {
@@ -31,6 +37,7 @@ describe('CompareDrawingsToolbarComponent', () => {
       declarations: [CompareDrawingsToolbarComponent],
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });
@@ -330,4 +337,32 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
 
+  describe('copyAllAnnotationsButton', () => {
+    it('should show the copy new annotations to new version text if feature flag for drawing versioning is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDrawingVersioningEnabled$ = of(true);
+      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      const component = fixture.componentInstance;
+      component.isInManualAlignMode = false;
+      component.canCopyAllAnnotations = true;
+
+      fixture.detectChanges();
+
+      const element = fixture.debugElement.query(By.css('#copyAllAnnotationsButton'));
+      expect(element.nativeElement.textContent.trim()).toEqual('sharedAnnotations.drawingCompare.copyAnnotationsToNewVersionButton');
+    });
+
+    it('should show the copy all annotations text if feature flag for drawing versioning is not enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDrawingVersioningEnabled$ = of(false);
+      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+      const component = fixture.componentInstance;
+      component.isInManualAlignMode = false;
+      component.canCopyAllAnnotations = true;      
+      fixture.detectChanges();
+
+      const element = fixture.debugElement.query(By.css('#copyAllAnnotationsButton'));
+      expect(element.nativeElement.textContent.trim()).toEqual('sharedAnnotations.drawingCompare.copyAllAnnotationsButton');
+    });
+  });
 });

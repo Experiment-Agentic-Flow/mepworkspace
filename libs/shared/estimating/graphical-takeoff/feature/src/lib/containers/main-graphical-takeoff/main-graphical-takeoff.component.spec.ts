@@ -106,7 +106,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, ReplaySubject, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AddImageWithoutConnectComponent } from '../../components/add-image-without-connect/add-image-without-connect.component';
 import { AddImageComponent } from '../../components/add-image/add-image.component';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -346,7 +345,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     const autoRenameApi = MockService(AutoRenameApi, {
-      cancelAutoRename: () =>{},
+      cancelAutoRename: () => {},
       snapshotTaken: () => {},
       startAutoRename: () => {},
       autoRenameCancelled$: EMPTY,
@@ -5124,6 +5123,179 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(component.currentDrawingOverlay).toBeNull();
       expect(overlaysService.closeOverlayClicked).toHaveBeenCalled();
+    });
+  });
+
+  describe('Custom Symbol Points', () => {
+    describe('patternSearchAreaCallBack', () => {
+      it('should define custom symbol point with pdf path if supported', () => {
+        createComponent();
+        component.activeDrawing.pngPath = 'test-png-path';
+        component.activeDrawing.pdfPath = 'test-pdf-path';
+        component.activeDrawing.rotation = 0; // supported
+        component.activeDrawing.transformMatrix = undefined; // supported
+
+        const area: PatternSearchArea = {
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+          source: toolsProvider.customSymbolPoint.id,
+        };
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+          data: area,
+        } as CanvasCallback);
+
+        expect(symbolPointsFacade.activeContext()).toEqual({
+          type: SymbolPointContextType.defining,
+          area,
+          sourcePngUrl: 'test-png-path',
+          sourcePdfUrl: 'test-pdf-path',
+        });
+      });
+
+      it('should define custom symbol point with pdf path if rotation is not supported', () => {
+        createComponent();
+        component.activeDrawing.pngPath = 'test-png-path';
+        component.activeDrawing.pdfPath = 'test-pdf-path';
+        component.activeDrawing.rotation = 90; // NOT supported
+        component.activeDrawing.transformMatrix = undefined; // supported
+
+        const area: PatternSearchArea = {
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+          source: toolsProvider.customSymbolPoint.id,
+        };
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+          data: area,
+        } as CanvasCallback);
+
+        expect(symbolPointsFacade.activeContext()).toEqual({
+          type: SymbolPointContextType.defining,
+          area,
+          sourcePngUrl: 'test-png-path',
+          sourcePdfUrl: undefined,
+        });
+      });
+
+      it('should define custom symbol point with pdf path if rotation is not supported', () => {
+        createComponent();
+        component.activeDrawing.pngPath = 'test-png-path';
+        component.activeDrawing.pdfPath = 'test-pdf-path';
+        component.activeDrawing.rotation = 0; // supported
+        component.activeDrawing.transformMatrix = { a: 123, b: 0, c: 0, d: 123, tx: 456, ty: 789 }; // NOT supported
+
+        const area: PatternSearchArea = {
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+          source: toolsProvider.customSymbolPoint.id,
+        };
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+          data: area,
+        } as CanvasCallback);
+
+        expect(symbolPointsFacade.activeContext()).toEqual({
+          type: SymbolPointContextType.defining,
+          area,
+          sourcePngUrl: 'test-png-path',
+          sourcePdfUrl: undefined,
+        });
+      });
+
+      it('should define custom symbol point with png path if pdf path is missing', () => {
+        createComponent();
+        component.activeDrawing.pngPath = 'test-png-path';
+        component.activeDrawing.pdfPath = undefined;
+        component.activeDrawing.rotation = 0; // supported
+        component.activeDrawing.transformMatrix = undefined; // supported
+
+        const area: PatternSearchArea = {
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+          source: toolsProvider.customSymbolPoint.id,
+        };
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+          data: area,
+        } as CanvasCallback);
+
+        expect(symbolPointsFacade.activeContext()).toEqual({
+          type: SymbolPointContextType.defining,
+          area,
+          sourcePngUrl: 'test-png-path',
+          sourcePdfUrl: undefined,
+        });
+      });
+
+      it('should NOT define custom symbol point with png path is missing', () => {
+        createComponent();
+        component.activeDrawing.imagePath = 'test-svg-path';
+        component.activeDrawing.pngPath = undefined;
+        component.activeDrawing.rotation = 0; // supported
+        component.activeDrawing.transformMatrix = undefined; // supported
+
+        const area: PatternSearchArea = {
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+          source: toolsProvider.customSymbolPoint.id,
+        };
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+          data: area,
+        } as CanvasCallback);
+
+        expect(symbolPointsFacade.activeContext().type).not.toEqual(SymbolPointContextType.defining);
+      });
+    });
+
+    describe('onManageSymbolPointsCancelled', () => {
+      it('should reset context', () => {
+        createComponent();
+        symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
+
+        component.onManageSymbolPointsCancelled();
+
+        expect(symbolPointsFacade.activeContext().type).toEqual(SymbolPointContextType.none);
+      });
+    });
+
+    describe('handleSymbolPointToolCancelled', () => {
+      it('should reset drawing context when custom symbol point tool cancelled', () => {
+        symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
+        activeCanvasService.activeTool$.next({ source: toolsProvider.customSymbolPoint.id });
+
+        createComponent();
+
+        activeCanvasService.activeTool$.next({ source: undefined });
+
+        expect(symbolPointsFacade.activeContext().type).toEqual(SymbolPointContextType.none);
+      });
+
+      it('should reset defining context even if symbol point tool tool cancelled', () => {
+        symbolPointsFacade.activeContext.set({
+          type: SymbolPointContextType.defining,
+          area: undefined,
+          sourcePngUrl: undefined,
+        });
+        activeCanvasService.activeTool$.next({ source: toolsProvider.customSymbolPoint.id });
+
+        createComponent();
+
+        activeCanvasService.activeTool$.next({ source: undefined });
+
+        expect(symbolPointsFacade.activeContext().type).toEqual(SymbolPointContextType.defining);
+      });
     });
   });
 
