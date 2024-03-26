@@ -171,7 +171,7 @@ export class DistributionboardDiversityComponent {
   onlockDefinedLoadDiversity(lockDefinedLoad: boolean, diversity: Diversity, diversityOptions: DiversityOptions){
     this.distributionBoardFacade.updateLockDefinedLoad(lockDefinedLoad);
     if(lockDefinedLoad){
-      var updateDiversityValues = this.updateLoadCurrent(diversity, diversityOptions) && this.updatePowerFactor(diversity, diversityOptions);
+      let updateDiversityValues = this.updateLoadCurrent(diversity, diversityOptions) && this.updatePowerFactor(diversity, diversityOptions);
       this.distributionBoardFacade.updateApplyEnable(updateDiversityValues);
     }
   }
