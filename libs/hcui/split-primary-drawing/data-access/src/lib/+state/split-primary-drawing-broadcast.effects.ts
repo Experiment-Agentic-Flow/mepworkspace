@@ -211,6 +211,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
             mainLineItem.annotationId == null &&
             mainLineItem.isAutomaticFitting != true;
 
+            console.log("mainLineItem", lineItems.length>1);
           const itemDescription = lineItems[0].itemDescription;
           if (hasAutomaticFittings) {
             const numberOfFittings = lineItems.length - 1;
