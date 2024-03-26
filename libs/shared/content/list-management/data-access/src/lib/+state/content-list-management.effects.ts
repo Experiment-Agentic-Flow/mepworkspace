@@ -6,7 +6,7 @@ import { catchError, concatMap, map, switchMap, tap, withLatestFrom } from 'rxjs
 import { Observable, forkJoin, of, race, throwError } from 'rxjs';
 import { ContentListManagementService } from '../services/content-list-management.service';
 import { Store } from '@ngrx/store';
-import { ErrorMessage, UpdateListResponse } from '@hcworkspace/shared/content/list-management/model';
+import { ErrorMessage, UpdateResponse } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListQuery } from './content-list-management.selectors';
 import { ListItemResolverProvider } from '../..';
 // HON-25727: Split into dedicated list / list items effects
@@ -178,7 +178,7 @@ export class ContentListManagementEffects {
               return ContentListManagementActions.listMovedSuccess();
             }),
             catchError((serviceError) => {
-              const errorResponse = serviceError.error as UpdateListResponse;
+              const errorResponse = serviceError.error as UpdateResponse;
               if (errorResponse?.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
                 return of(ContentListManagementActions.listMovedDuplicateNameFailure());
               }
@@ -204,7 +204,7 @@ export class ContentListManagementEffects {
               });
             }),
             catchError((serviceError) => {
-              const errorResponse = serviceError.error as UpdateListResponse;
+              const errorResponse = serviceError.error as UpdateResponse;
               if (errorResponse?.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
                 return of(ContentListManagementActions.listRenamedDuplicateNameFailure());
               }

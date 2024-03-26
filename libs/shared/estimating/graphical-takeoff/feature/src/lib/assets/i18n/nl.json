@@ -12,7 +12,8 @@
     "nameRequired": "Naam is vereist",
     "duplicateDrawingName": "Voer een unieke tekeningnaam in",
     "cancel": "Annuleren",
-    "save": "Opslaan"
+    "save": "Opslaan",
+    "search": "Zoeken"
   },
   "projectsWithoutConnect": {
     "title": "Afbeelding toevoegen",
