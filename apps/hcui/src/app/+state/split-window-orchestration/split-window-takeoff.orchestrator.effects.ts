@@ -8,7 +8,6 @@ import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/anno
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -187,7 +186,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
         map(([action, _]) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({
-              estimateLineItems: action.takeoffInformation.estimateLineItems,
+              takeoffInformation: action.takeoffInformation,
             })
           );
         })
