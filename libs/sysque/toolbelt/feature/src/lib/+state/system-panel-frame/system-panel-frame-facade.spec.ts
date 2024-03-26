@@ -231,12 +231,11 @@ describe('SystemPanelFrameFacade', () => {
   });
 
   it('should dispatch initializeProjectList action when getProjectList is called', () => {
-    const systemName = 'testSystem';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.getProjectList(systemName);
+    facade.getProjectList();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(initializeProjectList({ systemName }));
+    expect(dispatchSpy).toHaveBeenCalledWith(initializeProjectList());
   });
 
   it('should select dockable panel list when selectDockablePanelList is called', (done) => {

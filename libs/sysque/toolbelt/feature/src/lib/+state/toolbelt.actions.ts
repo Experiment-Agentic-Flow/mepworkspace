@@ -119,8 +119,7 @@ export const InitializeRootPathSuccess = createAction(
 );
 
 export const initializeProjectList = createAction(
-  ToolbeltActionsNames.InitializeProjectList(),
-  props<{ systemName: string }>()
+  ToolbeltActionsNames.InitializeProjectList()
 );
 
 export const initializeProjectListSuccess = createAction(

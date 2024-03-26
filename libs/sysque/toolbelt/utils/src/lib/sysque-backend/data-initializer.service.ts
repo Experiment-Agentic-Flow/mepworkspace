@@ -69,7 +69,8 @@ export class DataInitializerService {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetCircuitList, [projectName, panelName]);
     return of(result as string[]);
   }
-  InitializeProjectList(systemName: string): Observable<string[]> {
+  
+  InitializeProjectList(): Observable<string[]> {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectList);
     return of(result as string[]);
   }

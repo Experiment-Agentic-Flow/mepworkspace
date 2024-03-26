@@ -148,7 +148,7 @@ export class ToolbeltEffects {
       ofType(initializeProjectList),
       concatMap((action) =>
         this.dataInitializerService
-          .InitializeProjectList(action.systemName)
+          .InitializeProjectList()
           .pipe(map((data) => data && initializeProjectListSuccess({ projectList: data })))
       )
     );
