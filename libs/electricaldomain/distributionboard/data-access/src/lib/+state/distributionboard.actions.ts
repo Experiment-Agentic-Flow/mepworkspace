@@ -32,4 +32,8 @@ export const setPowerFactorL1 = createAction('[Set Db Power Factor L1]', props<{
 export const setPowerFactorL2 = createAction('[Set Db Power Factor L2]', props<{ powerFactorL2: number }>());
 export const setPowerFactorL3 = createAction('[Set Db Power Factor L3]', props<{ powerFactorL3: number }>());
 
+export const setThirdHarmonicL1 = createAction('[Set Db Third Harmonic L1]', props<{ thirdHarmonicL1: number }>());
+export const setThirdHarmonicL2 = createAction('[Set Db Third Harmonic L2]', props<{ thirdHarmonicL2: number }>());
+export const setThirdHarmonicL3 = createAction('[Set Db Third Harmonic L3]', props<{ thirdHarmonicL3: number }>());
+
 export const setApplyEnabled = createAction('[Enable Db Apply button]', props<{isApplyEnabled: boolean}>());

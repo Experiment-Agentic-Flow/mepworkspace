@@ -297,6 +297,63 @@ const reducer = createReducer(
     }
   })),
 
+  on(DistributionBoardActions.setThirdHarmonicL1, (state, { thirdHarmonicL1 }) => ({
+    ...state,
+    distributionBoardEntity:
+    {
+      ...state.distributionBoardEntity,
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+        {
+          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleA]]: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleA]], thirdHarmonic: thirdHarmonicL1
+            }
+          }
+        }
+      }
+    }
+  })),
+
+  on(DistributionBoardActions.setThirdHarmonicL2, (state, { thirdHarmonicL2 }) => ({
+    ...state,
+    distributionBoardEntity:
+    {
+      ...state.distributionBoardEntity,
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+        {
+          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleB]]: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleB]], thirdHarmonic: thirdHarmonicL2
+            }
+          }
+        }
+      }
+    }
+  })),
+
+  on(DistributionBoardActions.setThirdHarmonicL3, (state, { thirdHarmonicL3 }) => ({
+    ...state,
+    distributionBoardEntity:
+    {
+      ...state.distributionBoardEntity,
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+        {
+          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleC]]: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleC]], thirdHarmonic: thirdHarmonicL3
+            }
+          }
+        }
+      }
+    }
+  })),
+
   on(DistributionBoardActions.setApplyEnabled, (state, { isApplyEnabled }) => ({ ...state, isApplyEnabled: isApplyEnabled })),
 
 );
