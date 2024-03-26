@@ -97,7 +97,7 @@ export class ContentListManagementService {
 
     return this.httpClient
       .get<{ data: ContentListItem[] }>(
-        `${this.listManagementBaseURI}/contentlist/items/search/${searchTerm}?${queryParams.toString()}`
+        `${this.listManagementBaseURI}/contentlist/items/search/${encodeURIComponent(searchTerm)}?${queryParams.toString()}`
       )
       .pipe(map((response) => response.data));
   }

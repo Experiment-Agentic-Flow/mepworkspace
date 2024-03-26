@@ -308,7 +308,7 @@ describe('ContentListManagementService', () => {
       subject.searchListItems(keyword, ['listA', 'listB'], ['fieldA', 'fieldB']).subscribe((response) => emits.push(response));
 
       const testRequest = httpTestingController.expectOne(
-        `${listManagementURI}/contentlist/items/search/${keyword}?listCategories=listA&listCategories=listB&searchFields=fieldA&searchFields=fieldB`
+        `${listManagementURI}/contentlist/items/search/${encodeURIComponent(keyword)}?listCategories=listA&listCategories=listB&searchFields=fieldA&searchFields=fieldB`
       );
       testRequest.flush({ data });
 
