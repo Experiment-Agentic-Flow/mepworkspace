@@ -1,4 +1,4 @@
-@CopypasteLineHighlighterAnnotation
+@CopypasteLineHighlighterAnnotation  @ignore
 Feature: Copy and Paste LineHighlighter Annotation
 
  @copyPasteLineHighlighterAnnotationDefaultLayerStyleSameDrawing

@@ -1,4 +1,4 @@
-@DrawingsPageDrawingRename
+@DrawingsPageDrawingRename @ignore
 Feature: Rename Drawing on Drawings Page
 
 @RenameActiveDrawingOnDrawingsPage

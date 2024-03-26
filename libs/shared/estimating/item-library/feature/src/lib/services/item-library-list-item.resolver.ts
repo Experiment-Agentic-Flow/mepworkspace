@@ -12,7 +12,7 @@ export class ItemLibraryListItemResolver implements ContentListItemResolver {
   resolveNewItem(): Observable<ResolvedListItem | null> {
     var item = {
       description: undefined,
-      itemProps: { price: 0.00, priceQuantity: 1, laborHours: 0.000, laborQuantity: 1, measureType: 'count' },
+      itemProps: { unitPrice: 0.00, priceQuantity: 1, laborHours: 0.000, laborQuantity: 1, measureType: 'count' },
     }
     return of(item);
   }

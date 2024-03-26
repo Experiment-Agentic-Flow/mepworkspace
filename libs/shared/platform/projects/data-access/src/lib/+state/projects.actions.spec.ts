@@ -86,6 +86,11 @@ describe('Projects Actions', () => {
     expect(fromProjects.selectProject(payload).type).toBe('[Projects] Select Project');
   });
 
+  it('should return setProjectWithoutAccess action', () => {
+    const payload: string = 'projectId';
+    expect(fromProjects.setProjectWithoutAccess(payload).type).toBe('[Projects] Set Project Without Access');
+  });
+
   it('should return resetSelectedProject action', () => {
     expect(fromProjects.resetSelectedProject().type).toBe('[Projects] Reset Selected Project');
   });

@@ -36,7 +36,7 @@ namespace hcui_e2e.Steps.DrawingSteps
       waitHelper.WaitUntilUrlContains("audit-trail");
 
       string URL = _webDriverManager.WebDriver.Url;
-      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff/audit-trail",URL);
+      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff/audit-trail", URL);
       _projectHelper.DeleteAllProjects();
     }
   }

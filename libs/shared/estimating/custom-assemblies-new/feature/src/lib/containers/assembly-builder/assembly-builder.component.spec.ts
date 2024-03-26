@@ -4,15 +4,12 @@ import { Router } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
   Assembly,
-  AssemblyItem,
+  AssemblyItemUi,
   CalculationBaseType,
-  MeasureType,
+  ItemSourceType,
   SplitterConfig,
-  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import {
-  defaultDialogOptions,
-  MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -70,10 +67,10 @@ describe('AssemblyBuilderComponent', () => {
 
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
+    assembliesFacade.lists$ = of([]);
     assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '' } as Assembly);
     assembliesFacade.selectedList$ = of({ id: '', isSeeded: false, } as ContentList);
-    assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
     assembliesFacade.isEditingAssemblyItem$ = of();
     assembliesFacade.isSavingAssembly$ = of();
@@ -160,11 +157,10 @@ describe('AssemblyBuilderComponent', () => {
       component.assemblyName = testCase.assemblyName;
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-          topazId: '23',
-        } as AssemblyItem,
+          id: '1', source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 2
+        } as AssemblyItemUi,
       ];
       component.assemblyItems = assemblyItems;
       component.onValidateAssembly(testCase.onValidateAssembly);
@@ -182,65 +178,12 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.selectedList$ = of(expectedContentList);
 
       initComponent();
-      jest.spyOn(component, 'setupBreadCrumb');
+      jest.spyOn(component, 'setupBreadCrumbs');
 
       expect(component.currentCustomerId).toEqual('12345');
     });
 
-    // TODO breadcrumbs
-    // it('selectedList$ subscription', () => {
-    //   stateService.selectedCustomerId$ = of('12345');
-
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const expectedContentList = { id: '123456' } as ContentList;
-    //   assembliesFacade.selectedList$ = of(expectedContentList);
-    //   assembliesFacade.selectedRootListId$ = of('rootId');
-    //   assembliesFacade.rootLists$ = of([]);
-
-    //   initComponent();
-    //   jest.spyOn(component, 'setupBreadCrumb');
-
-    //   expect(component.selectedListPath).toEqual(expectedContentList.path);
-    // });
-
-    // it('should set breadCrumbs to null when selectedListPath is null', () => {
-    //   assembliesFacade.selectedList$ = of(null);
-
-    //   initComponent();
-    //   component.selectedListPath = null;
-
-    //   expect(component.breadCrumbs).toBeNull();
-    // });
-
-    // it('setupBreadCrumb() should set up the list breadcrumb for current selectedListPath', () => {
-    //   stateService.selectedCustomerId$ = of('1589441609285550');
-
-    //   const selectedList = {
-    //     id: '123456',
-    //     parentId: '1',
-    //   } as ContentList;
-    //   const rootLists = [
-    //     {
-    //       id: '1',
-    //       listName: 'Electrical',
-    //     },
-    //     {
-    //       id: '2',
-    //       parentId: 'Mechanical',
-    //     },
-    //   ] as ContentList[];
-    //   assembliesFacade.selectedList$ = of(selectedList);
-    //   assembliesFacade.selectedRootListId$ = of('1');
-    //   assembliesFacade.rootLists$ = of(rootLists);
-
-    //   initComponent();
-
-    //   expect(component.assembliesHiddenIndustryList).toBe('Electrical');
-    //   expect(component.breadCrumbs[0].name).toBe('Sewerage_0');
-    //   expect(component.breadCrumbs[1].name).toBe('Wire_0');
-    //   expect(component.breadCrumbs.length).toEqual(2);
-    // });
-
+   
     it('should make isAssemblyValid true when assembly has items and name', () => {
       const expectedSelectedAssembly = {
         id: '123456',
@@ -248,10 +191,10 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-        } as AssemblyItem,
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+        } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -268,10 +211,10 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-        } as AssemblyItem,
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+        } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -290,10 +233,10 @@ describe('AssemblyBuilderComponent', () => {
 
         const assemblyItems = [
           {
-            base: CalculationBaseType.Count,
-            quantity: 2,
-            id: '1',
-          } as AssemblyItem,
+            id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+            labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+            itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+          } as AssemblyItemUi,
         ];
         assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
         assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -315,10 +258,10 @@ describe('AssemblyBuilderComponent', () => {
 
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-        } as AssemblyItem,
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+        } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -391,7 +334,7 @@ describe('AssemblyBuilderComponent', () => {
 
       initComponent();
 
-      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'name');
+      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'name', []);
     });
   });
 
@@ -407,16 +350,69 @@ describe('AssemblyBuilderComponent', () => {
   //   });
   // });
 
+  describe('setupBreadCrumbs', () => {
+    it('should set up the breadcrumbs correctly', () => {
+      const selectedList = { id: '1', parentId: '2', description: 'Selected List' } as ContentList;
+      const parentList1 = { id: '2', parentId: '3', description: 'Parent List 1' } as ContentList;
+      const parentList2 = { id: '3', parentId: null, description: 'Parent List 2' } as ContentList;
+      const lists = [selectedList, parentList1, parentList2];
+
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedList$ = of(selectedList);
+      assembliesFacade.lists$ = of(lists);
+
+      initComponent();
+      component.setupBreadCrumbs();
+
+      expect(component.breadCrumbs).toEqual([
+        { name: 'Parent List 2', path: null },
+        { name: 'Parent List 1', path: null },
+        { name: 'Selected List', path: null }
+      ]);
+    });
+
+    it('should set up the breadcrumbs correctly when selectedList has no parent', () => {
+      const selectedList = { id: '1', parentId: null, description: 'Selected List' } as ContentList;
+      const lists = [selectedList];
+      
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedList$ = of(selectedList);
+      assembliesFacade.lists$ = of(lists);
+
+      initComponent();
+      component.setupBreadCrumbs();
+
+      expect(component.breadCrumbs).toEqual([
+        { name: 'Selected List', path: null }
+      ]);
+    });
+
+    it('should set up the breadcrumbs correctly when parentList is not found', () => {
+      const selectedList = { id: '1', parentId: '2', description: 'Selected List' } as ContentList;
+      const lists = [selectedList];
+      
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedList$ = of(selectedList);
+      assembliesFacade.lists$ = of(lists);
+
+      initComponent();
+      component.setupBreadCrumbs();
+
+      expect(component.breadCrumbs).toEqual([
+        { name: 'Selected List', path: null }
+      ]);
+    });
+  });
+
   describe('onChangeAssemblyName', () => {
-    let assemblyItems: AssemblyItem[];
+    let assemblyItems: AssemblyItemUi[];
     beforeEach(() => {
       assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-          topazId: '23',
-        } as AssemblyItem,
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+        } as AssemblyItemUi,
       ];
       initComponent();
       component.assemblyItems = assemblyItems;
@@ -506,7 +502,7 @@ describe('AssemblyBuilderComponent', () => {
 
       component.onSaveAssembly();
 
-      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'assembly name');
+      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'assembly name', []);
     });
   });
 
@@ -530,7 +526,6 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.isEditingAssemblyItem$ = of(true);
       assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
       jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
-
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 

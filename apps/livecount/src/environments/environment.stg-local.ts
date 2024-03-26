@@ -11,7 +11,7 @@ export const environment: IEnvironment = {
   productId: '77a8fe40-dd4b-4c02-b800-2deae40086f5',
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
-  redirectUrl: 'http://localhost:4200/login',
+  redirectUrl: 'http://localhost:4300/login',
   clientIdQ: '&client_id=',
   consumerKey: '09c63cf8-8f33-412c-96db-b0846bec5989',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
@@ -65,6 +65,4 @@ export const environment: IEnvironment = {
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
   trimbleConnectEnvironment: 'stage',
   psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
-  quantityTakeoffURI: '', // TODO: Add URL once it is ready
-  modelsServiceURI:'https://model-api11.stage.connect.trimble.com/models/',
 };

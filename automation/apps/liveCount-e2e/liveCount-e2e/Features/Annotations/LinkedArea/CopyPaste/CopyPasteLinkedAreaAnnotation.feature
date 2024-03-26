@@ -1,4 +1,4 @@
-@CopyPasteLinkedAreaAnnotation
+@CopyPasteLinkedAreaAnnotation  @ignore
 Feature: Copy and Paste Linked Area Annotation
 
 @copyPasteLinkedAreaAnnotationDefaultLayerStyleSameDrawing

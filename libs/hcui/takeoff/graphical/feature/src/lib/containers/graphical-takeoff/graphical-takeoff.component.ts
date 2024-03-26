@@ -88,6 +88,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedAnnotationGroup: AnnotationGroup = null;
   disableGraphicalTakeoff = false;
   isSaveEditedAssembliesEnabled: boolean;
+  autoTakeoffSnackbarBottom: string;
 
   constructor(
     public drawingSnackbarService: DrawingCanvasSnackbarService,
@@ -675,6 +676,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.splitComponent.unit = 'pixel';
       this.bottomPanelSplitSize = this.defaultCollapsedBottomPanelSplitPixel;
       this.isSplitDisabled = true;
+      this.setAutocountSnackbarBottom(this.bottomPanelSplitSize, false);
     }
   }
 
@@ -690,10 +692,24 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     const previousSplitSize = this.localStorageService.get<number>(this.splitSizeStorageKey);
     this.canvasSplitSize = previousSplitSize ? 100 - previousSplitSize : this.defaultCanvasSplit;
     this.bottomPanelSplitSize = previousSplitSize ? previousSplitSize : this.defaultBottomPanelSplit;
+    this.setAutocountSnackbarBottom(this.bottomPanelSplitSize, true);
   }
 
   onDragEnd(e: { sizes: number[] }) {
     this.localStorageService.set(this.splitSizeStorageKey, e.sizes[1]);
+    this.setAutocountSnackbarBottom(e.sizes[1], true)
+  }
+
+  setAutocountSnackbarBottom(value: number, convertFromPercentage: boolean) {
+    if(convertFromPercentage){
+      //Move the snackbar closer to the top of the split bar dragger based on the percentage
+      const offset = value > 60 ? 45 : value > 50 ? 35 : value > 40 ? 25 : value > 30 ? 15 : 10; 
+      this.autoTakeoffSnackbarBottom = `calc(${value}% - ${offset}px)`;
+    }
+    else{
+      //Move the snackbar up 15px to allow for the split bar dragger
+      this.autoTakeoffSnackbarBottom = (value + 20) + "px";
+    }
   }
 
   private setTakeoffTool(estimateLineItemId: string, measureType: ItemMeasureType, itemDescription: string) {

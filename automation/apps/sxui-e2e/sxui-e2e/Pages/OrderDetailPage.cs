@@ -165,7 +165,7 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilEmailOrderToSupplierCheckboxReady() => WaitHelper.WaitUntilElementIsVisible(_byEmailOrderToSupplierCheckboxReady);
 
-    public void WaitUntilItemDeleteDisabledVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDeleteDisabled);
+    public void WaitUntilButtonDeleteItemVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonDeleteItem);
 
     public void WaitUntilItemQuantityVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemQuantity);
     public void WaitUntilItemDescriptionIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemsGridDescription);
