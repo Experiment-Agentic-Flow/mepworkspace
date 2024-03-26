@@ -8,8 +8,7 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { BehaviorSubject, Observable, Subject, combineLatest, filter, map, merge, take, takeUntil, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { SplitPrimaryDrawingApi } from '@hcworkspace/hcui/split-primary-drawing/api';
-import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -37,8 +36,6 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private coreTakeofFacade: CoreTakeoffFacade,
-    private estimateTakeoffApi: EstimateTakeoffApi,
-    private splitPrimaryDrawingApi: SplitPrimaryDrawingApi
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
@@ -93,17 +90,14 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
 
-    this.estimateTakeoffApi.linkAnnotation$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
+    this.estimateTakeoffFacade.linkAnnotation$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
       this.isTakeoffDisabled$.next(true);
     });
 
-    merge(
-      this.splitPrimaryDrawingApi.linkAnnotationFinished$,
-      this.estimateTakeoffApi.cancelLinkAnnotation$
-    ).pipe(takeUntilDestroyed(this.destroy))
-     .subscribe(() => {
-       this.isTakeoffDisabled$.next(false);
-     });
+    this.estimateTakeoffFacade.isEnabledTakeoff$.pipe(takeUntilDestroyed(this.destroy))
+      .subscribe(() => {
+        this.isTakeoffDisabled$.next(false);
+      });
 
   }
 
