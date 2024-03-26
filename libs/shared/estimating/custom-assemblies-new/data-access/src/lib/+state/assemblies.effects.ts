@@ -18,7 +18,7 @@ import { ContentListManagerService } from '../services/content-list-manager.serv
 import { HttpErrorResponse } from '@angular/common/http';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
-//TODO - Move the helper/mapping functions 
+//TODO - Move the helper/mapping functions and improve UTs for them
 function getTopazData(item: DiscoveryItemResponse) {
   const itemSources = discoveryItemMapper.determineModelSources(item);
   const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
