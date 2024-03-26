@@ -61,7 +61,7 @@ export interface ISystemPanelFrameFacade {
 
   selectClearance(): Observable<BooleanObject>;
 
-  getProjectList(systemName: string): void;
+  getProjectList(): void;
 
   selectProjectList(): Observable<string[]>;
 

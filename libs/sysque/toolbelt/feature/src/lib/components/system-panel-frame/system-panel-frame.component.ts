@@ -331,10 +331,10 @@ export class SystemPanelFrameComponent implements OnInit {
       this.dockedState.isCableTrayClearanceNeeded = data[0];
 
     });
-    this.initializeSystemType(selectedSystem);
+    this.initializeSystemType();
   }
 
-  initializeSystemType(selectedSystem: any) {
+  initializeSystemType() {
     this.panelType$ = this.facade.selectPanelType();
     this.panelType$.subscribe((data) => {
       this.isPanelSystem = data.value;
@@ -348,7 +348,7 @@ export class SystemPanelFrameComponent implements OnInit {
       });
       this.facade.updateLocalStorage(GlobalConstants.PANEL_LIST, this.panelsList);
     } else {
-      this.facade.getProjectList(selectedSystem);
+      this.facade.getProjectList();
       this.ProjectList$ = this.facade.selectProjectList();
       this.projectSubscription = this.ProjectList$.subscribe((response) => {
         this.projectList = response;

@@ -152,7 +152,6 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should initialize system type for panel system', () => {
-    const selectedSystem = 'panel';
     const panelType = { value: true };
     const panelList: PanelDetails[] = [
       { PanelName: 'panel1', ProjectName: 'project1' },
@@ -165,7 +164,7 @@ describe('SystemPanelFrameComponent', () => {
     jest.spyOn(facade, 'updateLocalStorage');
     jest.spyOn(facade, 'getConfigurationLocation');
 
-    component.initializeSystemType(selectedSystem);
+    component.initializeSystemType();
 
     expect(facade.selectPanelType).toHaveBeenCalled();
     expect(facade.notifyGetDockablePanelListAction).toHaveBeenCalled();

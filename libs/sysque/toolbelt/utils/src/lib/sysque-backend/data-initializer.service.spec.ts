@@ -92,9 +92,8 @@ describe('DataInitializerService', () => {
   });
 
   it('should send request and return project lsit', (done) => {
-    const systemName = 'selectedSystem';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.InitializeProjectList(systemName);
+    service.InitializeProjectList();
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetProjectList);
     done();
   });

@@ -58,8 +58,8 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.localStorageService.getStorage(key);
   }
 
-  getProjectList(systemName: string) {
-    this.store.dispatch(initializeProjectList({ systemName: systemName }));
+  getProjectList() {
+    this.store.dispatch(initializeProjectList());
   }
 
   selectDockablePanelList(): Observable<PanelDetails[]> {
