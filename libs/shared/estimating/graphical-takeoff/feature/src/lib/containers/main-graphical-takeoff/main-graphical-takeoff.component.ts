@@ -985,10 +985,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
       .pipe(
         filter((isSuccess) => isSuccess),
-        withLatestFrom(this.drawingsFacade.allDrawings$),
         take(1)
       )
-      .subscribe(([_, allDrawings]) => {
+      .subscribe(() => {
         this.isDrawingComparePanelOpen = false;
         this.isDrawingCompareListDialogVisible = true;
       });
