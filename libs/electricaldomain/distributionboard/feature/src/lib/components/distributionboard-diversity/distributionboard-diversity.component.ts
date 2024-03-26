@@ -23,6 +23,7 @@ export class DistributionboardDiversityComponent {
   manualdiversityL1: number | undefined;
   loadCurrentL1: number | undefined;
   powerFactorL1: number | undefined;
+  thirdHarmonicL1: number | undefined;
   
   constructor(private distributionBoardFacade: DistributionBoardFacade) {
     this.diversity = distributionBoardFacade.diversity$;
@@ -103,7 +104,8 @@ export class DistributionboardDiversityComponent {
       return true;
     }
     else if (diversityMode === DiversityMode.DefineLoad && (diversityOptions.boardDiversities![phase].loadCurrent!.available && 
-                  diversityOptions.boardDiversities![phase].powerFactor!.available)) {
+                  diversityOptions.boardDiversities![phase].powerFactor!.available &&
+                  diversityOptions.boardDiversities![phase].thirdHarmonic!.available)) {
       return true;
     }
     return false;
@@ -171,8 +173,10 @@ export class DistributionboardDiversityComponent {
   onlockDefinedLoadDiversity(lockDefinedLoad: boolean, diversity: Diversity, diversityOptions: DiversityOptions){
     this.distributionBoardFacade.updateLockDefinedLoad(lockDefinedLoad);
     if(lockDefinedLoad){
-      let updateDiversityValues = this.updateLoadCurrent(diversity, diversityOptions) && this.updatePowerFactor(diversity, diversityOptions);
-      this.distributionBoardFacade.updateApplyEnable(updateDiversityValues);
+      let loadCurrentUpdated = this.updateLoadCurrent(diversity, diversityOptions);
+      let powerFactorUpdated = this.updatePowerFactor(diversity, diversityOptions);
+      let thirdHarmonicUpdated = this.updateThirdHarmonic(diversity, diversityOptions);
+      this.distributionBoardFacade.updateApplyEnable(loadCurrentUpdated && powerFactorUpdated && thirdHarmonicUpdated);
     }
   }
 
@@ -206,6 +210,21 @@ export class DistributionboardDiversityComponent {
     return false;
   }
 
+  updateThirdHarmonic(diversity: Diversity, diversityOptions: DiversityOptions): boolean{
+    let thirdHarmonicValue = this.thirdHarmonicL1;
+    
+    if(thirdHarmonicValue === undefined || thirdHarmonicValue === null){
+      thirdHarmonicValue = diversity.boardDiversities![Phase[1]].thirdHarmonic;
+    }
+    
+    if(this.checkIfValid(thirdHarmonicValue!, diversityOptions.boardDiversities![Phase[1]].thirdHarmonic!)){
+      this.setThirdHarmonic(thirdHarmonicValue!);
+      return true;
+    }
+
+    return false;
+  }
+
   checkDiversityAvailableForAll(diversityMode: DiversityMode, diversityOptions: DiversityOptions): boolean {
     if(diversityMode === DiversityMode.Manual){
       return (
@@ -223,6 +242,10 @@ export class DistributionboardDiversityComponent {
         diversityOptions.boardDiversities![Phase[1]].powerFactor?.available! &&
         diversityOptions.boardDiversities![Phase[2]].powerFactor?.available! &&
         diversityOptions.boardDiversities![Phase[3]].powerFactor?.available!
+      ) && (
+        diversityOptions.boardDiversities![Phase[1]].thirdHarmonic?.available! &&
+        diversityOptions.boardDiversities![Phase[2]].thirdHarmonic?.available! &&
+        diversityOptions.boardDiversities![Phase[3]].thirdHarmonic?.available!
       );
     }
     return false;
@@ -247,6 +270,12 @@ export class DistributionboardDiversityComponent {
     this.distributionBoardFacade.updatePowerFactorL1(powerFactor);
     this.distributionBoardFacade.updatePowerFactorL2(powerFactor);
     this.distributionBoardFacade.updatePowerFactorL3(powerFactor);
+  }
+
+  setThirdHarmonic(thirdHarmonic: number): void {
+    this.distributionBoardFacade.updateThirdHarmonicL1(thirdHarmonic);
+    this.distributionBoardFacade.updateThirdHarmonicL2(thirdHarmonic);
+    this.distributionBoardFacade.updateThirdHarmonicL3(thirdHarmonic);
   }
 
   onUpdateLoadCurrentL1(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
@@ -361,6 +390,64 @@ export class DistributionboardDiversityComponent {
       this.distributionBoardFacade.updatePowerFactorL3(powerFactorL3);
     }
     this.distributionBoardFacade.updateApplyEnable(isValidPowerFactor);
+  }
+
+
+  onUpdateThirdHarmonicL1(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
+    this.thirdHarmonicL1 = (event.target as HTMLInputElement).valueAsNumber;
+
+    // We manually set the thirdHarmonicL1 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
+    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
+    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
+    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.thirdHarmonicL1,
+      diversityOptions.boardDiversities![Phase[1]].thirdHarmonic!.decimalPlaces);
+
+    let isValidThirdHarmonic = this.checkIfValid(this.thirdHarmonicL1!, diversityOptions!.boardDiversities![Phase[1]].thirdHarmonic!);
+
+    if (isValidThirdHarmonic) {
+      if (diversity.lockDefinedLoads && this.checkDiversityAvailableForAll(diversity.diversityMode!, diversityOptions)) {
+        this.updateThirdHarmonic(diversity, diversityOptions);
+      }
+      else {
+        this.distributionBoardFacade.updateThirdHarmonicL1(this.thirdHarmonicL1);
+      }
+    }
+
+    this.distributionBoardFacade.updateApplyEnable(isValidThirdHarmonic);
+  }
+
+  onUpdateThirdHarmonicL2(event: Event, diversityOptions: DiversityOptions): void {
+    let thirdHarmonicL2 = (event.target as HTMLInputElement).valueAsNumber;
+
+    // We manually set the thirdHarmonicL2 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
+    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
+    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
+    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(thirdHarmonicL2,
+      diversityOptions.boardDiversities![Phase[2]].thirdHarmonic!.decimalPlaces);
+
+    let isValidThirdHarmonic = this.checkIfValid(thirdHarmonicL2, diversityOptions!.boardDiversities![Phase[2]].thirdHarmonic!);
+
+    if (isValidThirdHarmonic) {
+      this.distributionBoardFacade.updateThirdHarmonicL2(thirdHarmonicL2);
+    }
+    this.distributionBoardFacade.updateApplyEnable(isValidThirdHarmonic);
+  }
+
+  onUpdateThirdHarmonicL3(event: Event, diversityOptions: DiversityOptions): void {
+    let thirdHarmonicL3 = (event.target as HTMLInputElement).valueAsNumber;
+
+    // We manually set the thirdHarmonicL3 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
+    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
+    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
+    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(thirdHarmonicL3, 
+      diversityOptions.boardDiversities![Phase[3]].thirdHarmonic!.decimalPlaces);
+
+    let isValidThirdHarmonic = this.checkIfValid(thirdHarmonicL3, diversityOptions!.boardDiversities![Phase[3]].thirdHarmonic!);
+
+    if (isValidThirdHarmonic) {
+      this.distributionBoardFacade.updateThirdHarmonicL3(thirdHarmonicL3);
+    }
+    this.distributionBoardFacade.updateApplyEnable(isValidThirdHarmonic);
   }
 }
 
