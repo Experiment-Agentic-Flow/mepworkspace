@@ -3,7 +3,8 @@ import { WbsTagsGridComponent } from './wbs-tags-grid.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockComponent } from 'ng-mocks';
 
 describe('WbsTagsGridComponent', () => {
   @Component({
@@ -35,7 +36,7 @@ describe('WbsTagsGridComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
-      declarations: [],
+      declarations: [MockComponent(MEPGridComponent),],
     }).compileComponents();
     TestBed.overrideComponent(WbsTagsGridComponent, {
       set: {
@@ -49,6 +50,9 @@ describe('WbsTagsGridComponent', () => {
     const fixture = TestBed.createComponent(WbsTagsGridComponent);
     const component = fixture.componentInstance;
     component.gridOptions = {
+      selection: {
+        showRowSelector: undefined,
+      },
       toolbarOptions: {
         visible: false,
         items: []
@@ -57,16 +61,41 @@ describe('WbsTagsGridComponent', () => {
 
     fixture.detectChanges();
 
-    fixture.detectChanges();
-
     expect(component).toBeTruthy();
   });
 
   describe('onSelectionChanged', () => {
+    it('should call onSelectionChanged() when event.selectedRowsData have data', () => {
+      const fixture = TestBed.createComponent(WbsTagsGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        selection: {
+          showRowSelector: undefined,
+        },
+        toolbarOptions: {
+          visible: false,
+          items: [{
+            disableItem$: of(false),
+          }]
+        },
+        onSelectionChanged: jest.fn() as any
+      } as MEPGridOptions;
+      fixture.detectChanges();
+
+      jest.spyOn(component, 'onSelectionChanged');
+
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] });
+
+      expect(component.onSelectionChanged).toHaveBeenCalled();
+    });
+
     it('should set toolbarItems', () => {
       const fixture = TestBed.createComponent(WbsTagsGridComponent);
       const component = fixture.componentInstance;
       component.gridOptions = {
+        selection: {
+          showRowSelector: undefined,
+        },
         toolbarOptions: {
           visible: false,
           items: []
@@ -91,6 +120,9 @@ describe('WbsTagsGridComponent', () => {
       const fixture = TestBed.createComponent(WbsTagsGridComponent);
       const component = fixture.componentInstance;
       component.gridOptions = {
+        selection: {
+          showRowSelector: undefined,
+        },
         toolbarOptions: {
           visible: false,
           items: [{
@@ -112,6 +144,9 @@ describe('WbsTagsGridComponent', () => {
       const fixture = TestBed.createComponent(WbsTagsGridComponent);
       const component = fixture.componentInstance;
       component.gridOptions = {
+        selection: {
+          showRowSelector: undefined,
+        },
         toolbarOptions: {
           visible: false,
           items: [{
@@ -122,14 +157,14 @@ describe('WbsTagsGridComponent', () => {
 
       fixture.detectChanges();
 
-      component.onSelectionChanged([{ id: '1', name: 'test', forestId: '1', treeId: '1' }]);
+      component.onSelectionChanged({ selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] as any });
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disable) => {
         expect(disable).toEqual(false);
         done();
       });
     });
 
-    test.only('should set tooltip for enable delete button', (done) => {
+    it('should set tooltip for enable delete button', (done) => {
       const translateService = TestBed.inject(TranslocoService);
       jest.spyOn(translateService, 'translate');
 
@@ -137,6 +172,9 @@ describe('WbsTagsGridComponent', () => {
       const component = fixture.componentInstance;
 
       component.gridOptions = {
+        selection: {
+          showRowSelector: undefined,
+        },
         toolbarOptions: {
           visible: false,
           items: [{
@@ -147,7 +185,7 @@ describe('WbsTagsGridComponent', () => {
 
       fixture.detectChanges();
 
-      component.onSelectionChanged([{ id: '1', name: 'test', forestId: '1', treeId: '1' }]);
+      component.onSelectionChanged({ selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] as any });
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
         expect(tooltipText).toEqual("workBreakdownStructure.deleteTag");
         done();
@@ -161,6 +199,9 @@ describe('WbsTagsGridComponent', () => {
       const fixture = TestBed.createComponent(WbsTagsGridComponent);
       const component = fixture.componentInstance;
       component.gridOptions = {
+        selection: {
+          showRowSelector: undefined,
+        },
         toolbarOptions: {
           visible: false,
           items: [{
@@ -171,7 +212,7 @@ describe('WbsTagsGridComponent', () => {
 
       fixture.detectChanges();
 
-      component.onSelectionChanged({});
+      component.onSelectionChanged([]);
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
         expect(tooltipText).toEqual("workBreakdownStructure.selectTagToDelete");
         done();
