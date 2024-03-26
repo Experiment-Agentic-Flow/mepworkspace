@@ -1,7 +1,7 @@
-import { Action, createReducer, on } from '@ngrx/store';
-import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
-import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Action, createReducer, on } from '@ngrx/store';
+import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
+import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 
 export const SPLIT_PRIMARY_DRAWING_FEATURE_KEY = 'splitPrimaryDrawing';
 
@@ -11,7 +11,6 @@ export interface PrimaryDrawingState {
     estimateLineItemId: string;
     measureType: ItemMeasureType;
     itemDescription: string;
-    takeoffIdValue: string;
     isAssembly: boolean;
   };
 }

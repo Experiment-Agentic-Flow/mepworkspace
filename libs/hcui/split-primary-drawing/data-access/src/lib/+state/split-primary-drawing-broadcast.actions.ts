@@ -44,7 +44,6 @@ export const broadcastSetActiveTakeoff = createAction(
     estimateLineItemId: string;
     measureType: ItemMeasureType;
     itemDescription: string;
-    takeoffIdValue: string;
     isAssembly: boolean;
   }) => ({ payload })
 );

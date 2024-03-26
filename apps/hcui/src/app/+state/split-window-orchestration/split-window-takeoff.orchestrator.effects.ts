@@ -62,9 +62,8 @@ export class SplitWindowTakeOffOrchestratorEffects {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff({
               itemDescription: action.details.description,
-              estimateLineItemId: action.details.itemId,
+              estimateLineItemId: takeoffStarted.id,
               measureType: action.details.measureType,
-              takeoffIdValue: takeoffStarted.id,
               isAssembly: action.details.isAssembly,
             })
           );

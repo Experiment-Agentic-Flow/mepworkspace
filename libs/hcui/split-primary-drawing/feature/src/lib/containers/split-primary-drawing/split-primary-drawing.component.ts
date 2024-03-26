@@ -176,12 +176,7 @@ export class SplitPrimaryDrawingComponent {
         filter((activeTakeoff) => !!activeTakeoff)
       )
       .subscribe((activeTakeoff) => {
-        if (activeTakeoff.estimateLineItemId) {
-          this.estimateLineItemId = activeTakeoff.estimateLineItemId;
-        } else {
-          this.estimateLineItemId = activeTakeoff.takeoffIdValue;
-        }
-
+        this.estimateLineItemId = activeTakeoff.estimateLineItemId;
         this.setTakeoffTool(activeTakeoff.measureType, activeTakeoff.itemDescription);
 
         this.takeoffAutomaticFittingService.initFittingsGeneration(
