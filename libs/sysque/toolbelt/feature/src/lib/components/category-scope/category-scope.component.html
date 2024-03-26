@@ -33,7 +33,7 @@
       id="target-button-{{ key }}-{{ i }}"
       [ngClass]="{ 
         'mds-btn-img': getImageLabel(item).hasDescription, 
-        'mds-btn-img-none': !getImageLabel(item).hasDescription,
+        'mds-btn-img-none': !imageLabel.hasDescription,
         'disabled-mode': item.isDisabled
       }"
       [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'" 
@@ -41,8 +41,8 @@
     
       <modus-button 
         [ngClass]="{ 
-          'mds-btn': getImageLabel(item).hasDescription, 
-          'mds-btn-none': !getImageLabel(item).hasDescription
+          'mds-btn': imageLabel.hasDescription, 
+          'mds-btn-none': !imageLabel.hasDescription
         }"
         button-style="borderless" id="modus-button-{{ key }}-{{ i }}" [disabled]="item.isDisabled"> 
         <div style="background-color: transparent" id="s_{{ item.displayPosition }}-{{ key }}-d">
@@ -57,7 +57,7 @@
         </div>
       </modus-button>
     
-      <div *ngIf="getImageLabel(item).hasDescription" class="image-label"> {{ getImageLabel(item).label }} </div>
+      <div *ngIf="imageLabel.hasDescription" class="image-label"> {{ imageLabel.label }} </div>
       <sysque-tooltip
         *ngIf="showTooltip"
         target="#s_{{ item.displayPosition }}-{{ key }}"

@@ -15,8 +15,9 @@ import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
-import { ImageDescriptionType } from '../../../../../data-access/src/lib/domain/image-description-type';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+import { IImageLabel } from '../../models/image-label-interface';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -266,10 +267,11 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: ''
     };
+    const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
+
     const result = component.getImageLabel(item);
 
-    expect(result.label).toEqual(item.name);
-    expect(result.hasDescription).toBeTruthy();
+    expect(result).toEqual(imageLabel);
   });
 
   it('should return correct label and hasDescription when imageDescriptionType is IDS', () => {
@@ -317,10 +319,11 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: ''
     };
+    const imageLabel: IImageLabel = { label: item.description, hasDescription: true };
+
     const result = component.getImageLabel(item);
 
-    expect(result.label).toEqual(item.description);
-    expect(result.hasDescription).toBeTruthy();
+    expect(result).toEqual(imageLabel);
   });
 
   it('should return correct label and hasDescription when imageDescriptionType is IDT', () => {
@@ -368,10 +371,11 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: ''
     };
+    const imageLabel: IImageLabel = { label: item.description, hasDescription: true };
+
     const result = component.getImageLabel(item);
 
-    expect(result.label).toEqual(item.description);
-    expect(result.hasDescription).toBeTruthy();
+    expect(result).toEqual(imageLabel);
   });
 
   it('should return empty label and hasDescription false when imageDescriptionType is INN', () => {
@@ -419,10 +423,11 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: ''
     };
+    const imageLabel: IImageLabel = { label: '', hasDescription: false };
+
     const result = component.getImageLabel(item);
 
-    expect(result.label).toEqual('');
-    expect(result.hasDescription).toBeFalsy();
+    expect(result).toEqual(imageLabel);
   });
 
   it('should close all context menus on document click', () => {

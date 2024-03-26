@@ -1,4 +1,4 @@
-import { ImageDescriptionType } from '../../../../data-access/src/lib/domain/image-description-type';
+import { ImageDescriptionType } from '../../../../../shared/ui/src/lib/enums/image-description-type';
 import { RightClickMenuUpdater } from './right-click-menu-updater';
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
@@ -408,7 +408,7 @@ describe('MenuUpdater', () => {
     );
   });
 
-  it('should add "Copy", "Delete" to menu for Dockable', () => {
+  it('should add "Copy", "Delete", "Download latest fitting" to menu for Dockable', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "ElectricalTypeItems",
@@ -459,6 +459,7 @@ describe('MenuUpdater', () => {
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Download Latest Fitting' }),
         expect.objectContaining({ text: 'Delete' })
       ])
     );

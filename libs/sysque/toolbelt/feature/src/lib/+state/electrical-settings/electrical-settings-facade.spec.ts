@@ -11,7 +11,7 @@ import { ElectricalSettingsState } from "./electrical-settings-reducer";
 import { ElectricalSettingsInformation } from "../../models/electrical-settings-information";
 import { ElectricalSettingsShortcuts } from "../../models/electrical-settings-shortcuts";
 import { selectElectricalInformation, selectElectricalShortcuts, selectInvalidShortcuts } from "./electrical-settings-selector";
-import { ImageDescriptionType } from "../../../../../data-access/src/lib/domain/image-description-type";
+import { ImageDescriptionType } from "../../../../../../shared/ui/src/lib/enums/image-description-type";
 import { Item } from "../../../../../data-access/src/lib/domain/item";
 import { GlobalConstants } from "../../constants/global-constants";
 import { LocalStorageService } from "libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service";
