@@ -264,8 +264,10 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
     });
   });
 
-  describe('broadcastCancelLinkAnnotation$', () => {
-    it('should return enableTakeoff', () => {
+  describe('enableTakeoff$', () => {
+    it('should return EstimateTakeoffActions.enableTakeoff when SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation emit and isPrimaryDrawingDetached is true', () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
       actions$ = hot('a', {
         a: SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
       });
@@ -274,7 +276,60 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
         a: EstimateTakeoffActions.enableTakeoff(),
       });
 
-      expect(effects.broadcastCancelLinkAnnotation$).toBeObservable(expected);
+      expect(effects.enableTakeoff$).toBeObservable(expected);
+    });
+
+
+    it('should not emit EstimateTakeoffActions.enableTakeoff when SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation emit and isPrimaryDrawingDetached is false', () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
+      });
+
+      const emits = [];
+      effects.enableTakeoff$.subscribe((emit) => emits.push(emit));
+      expect(emits.length).toEqual(0);
+    });
+
+    it('should return EstimateTakeoffActions.enableTakeoff when TakeoffOrchestratorActions.linkLineItemAnnotationSuccess emit and isPrimaryDrawingDetached is true', () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+      const linkInformation = {
+        success: true,
+        estimateLineItemId: 'lineItem_id1',
+        annotationGroupId: 'annotationGroup_id1',
+        itemDescription: 'itemDescription',
+      };
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation}),
+      });
+
+      const expected = hot('a', {
+        a: EstimateTakeoffActions.enableTakeoff(),
+      });
+
+      expect(effects.enableTakeoff$).toBeObservable(expected);
+    });
+
+
+    it('should not emit EstimateTakeoffActions.enableTakeoff when TakeoffOrchestratorActions.linkLineItemAnnotationSuccess emit and isPrimaryDrawingDetached is false', () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+      const linkInformation = {
+        success: true,
+        estimateLineItemId: 'lineItem_id1',
+        annotationGroupId: 'annotationGroup_id1',
+        itemDescription: 'itemDescription',
+      };
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation}),
+      });
+
+      const emits = [];
+      effects.enableTakeoff$.subscribe((emit) => emits.push(emit));
+
+      expect(emits.length).toEqual(0);
     });
   });
 });
