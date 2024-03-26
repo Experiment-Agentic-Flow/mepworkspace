@@ -1,20 +1,36 @@
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { takeoffOrchestratorReducer, initialState, TakeoffOrchestratorState } from './takeoff-orchestrator.reducer';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import { TakeoffOrchestratorState, initialState, takeoffOrchestratorReducer } from './takeoff-orchestrator.reducer';
 
 describe('TakeoffOrchestrator Reducer', () => {
-  it('should set takeoffResultInformation when takeoffCreated()', () => {
-    const takeoffInformation = {
-      estimateLineItems: [{ id: '1' } as EstimateLineItem],
-      annotationGroup: { id: '3' } as AnnotationGroup,
-    };
-    const action = TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffInformation });
+  describe('should set takeoffResultInformation', () => {
+    it('takeoffCreated', () => {
+      const takeoffInformation = {
+        estimateLineItems: [{ id: '1' } as EstimateLineItem],
+        annotationGroup: { id: '3' } as AnnotationGroup,
+      };
+      const action = TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffInformation });
 
-    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+      const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
-    expect(result).toBeDefined();
-    expect(result.takeoffResultInformation).toBe(takeoffInformation);
+      expect(result).toBeDefined();
+      expect(result.takeoffResultInformation).toBe(takeoffInformation);
+    });
+
+    it('broadcastTakeoffThroughSagaSuccess', () => {
+      const takeoffInformation = {
+        estimateLineItems: [{ id: '1' } as EstimateLineItem],
+        annotationGroup: { id: '3' } as AnnotationGroup,
+      };
+      const action = SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({ takeoffInformation: takeoffInformation });
+
+      const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.takeoffResultInformation).toBe(takeoffInformation);
+    });
   });
 
   it('should set takeoffErrorInformation when takeoffError()', () => {
