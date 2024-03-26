@@ -52,3 +52,14 @@ Then the order is edited
 Examples:
       | user           |
       | ProjectOwner   |
+
+      
+@Orders
+Scenario: Send Order to ERP
+Given the <user> has logged in
+When the user sends an order to ERP
+Then the order is submitted for ERP Sync
+
+Examples:
+      | user           |
+      | ProjectOwner   |

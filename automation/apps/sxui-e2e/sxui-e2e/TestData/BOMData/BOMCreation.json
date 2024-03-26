@@ -79,5 +79,15 @@
     "Description": "This is a test BOM",
     "Folder": "TestData/BOMImportFiles",
     "FileName": "Accubid_Classic_Four_Items.csv"
+  },
+  {
+    "ItemLesserQuantity": "55",
+    "ItemGreaterQuantity": "333",
+    "Format": "Accubid Classic",
+    "CostCode": "Sort Code 3",
+    "ErpCostCode": "050100",
+    "Description": "A test BOM for Order + ERP Sync",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Accubid_Classic_Four_Items.csv"
   }
 ]
