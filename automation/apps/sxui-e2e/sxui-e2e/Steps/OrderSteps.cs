@@ -49,25 +49,24 @@ namespace sxui_e2e.Steps
                       PriceHelper pricingSupporter, ProjectDetailsPage projectDetailsPage,
                       SetUpTearDownHelper setUpTearDownHelper, WaitHelper waitHelper, WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
-      _projectHelper = projectHelper;
       _bomHelper = bOMHelper;
       _bomdetailPage = bomdetailPage;
+      _bomCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
+      _bomCreationErp = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[9];
+      _bomListPage = bomListPage;
+      _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMData/BOMResults.json"))[0];
+      _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
       _myQuotesOrdersPage = myQuotesOrdersPage;
       _orderDetailPage = orderDetailPage;
       _orderHelper = orderHelper;
       _pricingHelper = pricingHelper;
-      _bomdetailPage = bomdetailPage;
-      _bomListPage = bomListPage;
-      _bomCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
-      _bomCreationErp = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[9];
-      _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
-      _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMData/BOMResults.json"))[0];
-      _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
-      _projectDetailsData = JsonConvert.DeserializeObject<List<ProjectDetailsData>>(File.ReadAllText(@"TestData/ProjectData/ProjectDetailsData.json"))[0];
-      _projectFields = _projectFieldsDataAll[0];
-      _scenarioContext = scenarioContext;
       _pricingSupporter = pricingSupporter;
+      _projectDetailsData = JsonConvert.DeserializeObject<List<ProjectDetailsData>>(File.ReadAllText(@"TestData/ProjectData/ProjectDetailsData.json"))[0];
       _projectDetailsPage = projectDetailsPage;
+      _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
+      _projectFields = _projectFieldsDataAll[0];
+      _projectHelper = projectHelper;
+      _scenarioContext = scenarioContext;
       _setUpTearDownHelper = setUpTearDownHelper;
       _waitHelper = waitHelper;
       _webDriverManager = WebDriverManager;
@@ -75,7 +74,7 @@ namespace sxui_e2e.Steps
 
     public void CreateErpOrder(string projectName, string type = "erpsync")
     {
-      CreateProjectBOMAndPrice(type);
+      CreateProjectBOMAndPrice(type, _bomCreationErp);
       _bomdetailPage.WaitUntilStatusBackgroundInvisible();
       _bomdetailPage.WaitUntilBOMGroupingVisible();
       _bomdetailPage.ClickCheckbox(0);
@@ -91,14 +90,13 @@ namespace sxui_e2e.Steps
 
     public void CreateOrder(string projectName, string type = "manual")
     {
-      CreateProjectBOMAndPrice(type);
+      CreateProjectBOMAndPrice(type, _bomCreation);
       _orderHelper.FillOutOrder(type);
     }
 
-    private void CreateProjectBOMAndPrice(string projectType)
+    private void CreateProjectBOMAndPrice(string projectType, BOMCreation bomCreation)
     {
-      if (projectType == "erpsync") _setUpTearDownHelper.SetupProjectAndBOM(_bomCreationErp, _projectFields);
-      else _setUpTearDownHelper.SetupProjectAndBOM(_bomCreation, _projectFields);
+      _setUpTearDownHelper.SetupProjectAndBOM(bomCreation, _projectFields);
       _bomHelper.InitiatePricing();
       _pricingHelper.GetPrices(projectType);
       _pricingSupporter.WaitForBOMUpdate();
@@ -186,16 +184,7 @@ namespace sxui_e2e.Steps
     {
       Assert.Equal("Ordered", _orderDetailPage.ReturnOrderStatus());
       Assert.Equal("ERP Sync Submitted", _orderDetailPage.ReturnErpSyncText());
-      _orderHelper.DeleteOrder();
-      _waitHelper.PowerNap("small");
-      _webDriverManager.WebDriver.Navigate().Refresh();
-      _bomdetailPage.ClickBreadcrumbProjectName();
-      _projectDetailsPage.ClickShowAllBomsButton();
-      _bomHelper.DeleteBomFromBomList();
-      _projectHelper.NavigateToProjects();
-      _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
     }
-
 
     [When(@"the item quantity is negative")]
     public void WhenTheItemQuantityIsNegative()

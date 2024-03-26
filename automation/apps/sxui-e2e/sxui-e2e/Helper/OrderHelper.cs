@@ -1,12 +1,11 @@
-using System.Collections.Generic;
-using System.IO;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using MEP.automation.core.Values;
 using MEP.automation.navigation.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
+using System.Collections.Generic;
+using System.IO;
 using Xunit;
 
 namespace sxui_e2e.Helper
@@ -242,7 +241,7 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickDeleteOrderButton();
       DeleteConfirmation();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible(Times.TWO_MINUTES);
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     public void OrderSyncToErp()
