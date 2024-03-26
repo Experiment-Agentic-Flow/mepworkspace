@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, Output } from "@angular/core";
 import { OrderResponse, OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
 import { filter, takeUntil } from "rxjs/operators";
 import { RelationshipResponse } from "@hcworkspace/shared/content/distributor/management/model";
@@ -14,7 +14,7 @@ import { FormBuilder, FormGroup } from "@angular/forms";
   styleUrls: ['./order-details-card.component.scss'],
   providers: [DatePipe]
 })
-export class OrderDetailsCardComponent implements OnInit, OnChanges {
+export class OrderDetailsCardComponent implements OnChanges {
 
   @Input() order: OrderResponse = <OrderResponse>{};
   @Input() relationships: RelationshipResponse[] = [];
@@ -35,9 +35,6 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
               private translocoService: TranslocoService,
               private orderStatusService: OrderStatusService,
               private formBuilder: FormBuilder) {
-  }
-
-  ngOnInit() {
     this.setupOrderForm();
   }
 
