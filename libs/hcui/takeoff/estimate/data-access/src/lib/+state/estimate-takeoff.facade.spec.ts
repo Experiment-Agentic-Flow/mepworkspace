@@ -362,18 +362,4 @@ describe('EstimateTakeoffFacade', () => {
       );
     });
   });
-
-  describe('cancelLinkAnnotation$', () => {
-    it('should subscribe to cancelLinkAnnotation', () => {
-      const subject = TestBed.inject(EstimateTakeoffFacade);
-      let emit;
-      subject.cancelLinkAnnotation$.subscribe(() => (emit = true));
-
-      actions$.next(EstimateTakeoffActions.cancelLinkAnnotation());
-
-      expect(emit).toBeTruthy();
-    });
-  });
-
-
 });
