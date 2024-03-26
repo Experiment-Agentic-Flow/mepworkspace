@@ -43,7 +43,9 @@
     "itemCreatedSuccess": "Item successfully added",
     "itemCreatedFailure": "Item was not successfully saved",
     "itemDeletedSuccess": "The item was successfully removed from the list",
-    "itemDeletedFailure": "Failed to remove the item from the list"
+    "itemDeletedFailure": "Failed to remove the item from the list",
+    "itemUpdatedSuccess": "Item was successfully saved",
+    "itemUpdatedFailure": "Item was not successfully saved"
   },
   "contentListManagement": {
     "createNewList": "Create New list",
