@@ -202,7 +202,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
       this.actions$.pipe(
         ofType(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess),
         map((action) => {
-          const lineItems = action.estimateLineItems;
+          const lineItems = action.takeoffInformation.estimateLineItems;
           //check if the takeoff had AF
           const mainLineItem = lineItems[0];
           const hasAutomaticFittings =
