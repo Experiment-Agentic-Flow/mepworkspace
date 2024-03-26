@@ -109,7 +109,6 @@ export class CategoryScopeComponent implements OnInit{
 
   getImageLabel(item: Item): IImageLabel{
     this.imageLabel = {label: '', hasDescription: true};
-    console.log(item.imageDescriptionType);
     switch (item.imageDescriptionType) {
       case ImageDescriptionType.IFN:{
         this.imageLabel.label = item.name;
