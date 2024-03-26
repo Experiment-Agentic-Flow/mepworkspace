@@ -57,7 +57,6 @@ interface IEnvironmentFeatures {
   automateTakeoffTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
-  createJobs: boolean;
   multiPageRuns: boolean;
   debugTools: boolean;
   subJobs: boolean;
