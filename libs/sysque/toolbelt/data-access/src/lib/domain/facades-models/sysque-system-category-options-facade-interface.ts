@@ -4,10 +4,9 @@
 
 import { InjectionToken } from '@angular/core';
 import { SysqueElectricalState, SystemOptionsReturnCodes } from '@hcworkspace/sysque/toolbelt/feature';
-import { SystemState } from 'libs/sysque/toolbelt/feature/src/lib/models/system-state';
 import { Observable } from 'rxjs';
 
-export interface ISystemOptionsFacade {
+export interface ISystemCategoryOptionsFacade {
     requestSystemOptions(nameOfRequest: string, systemName: string, selectedCategory: string, oldSystemName?: string): Observable<SystemOptionsReturnCodes>;
     closeWindow(): void;
     windowResize(height: number): void;    
@@ -16,4 +15,4 @@ export interface ISystemOptionsFacade {
     showWindow(): void;
 }
 
-export const SYSTEM_OPTIONS_FACADE_TOKEN = new InjectionToken<ISystemOptionsFacade>('SYSTEM_OPTIONS_FACADE_TOKEN');
+export const SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN = new InjectionToken<ISystemCategoryOptionsFacade>('SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN');

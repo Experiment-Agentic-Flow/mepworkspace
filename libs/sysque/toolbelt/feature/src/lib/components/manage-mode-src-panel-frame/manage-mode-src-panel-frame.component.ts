@@ -60,7 +60,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
     ];
     this.categoryMenuItems = [
-      { label: GlobalConstants.AddCategory, disabled: false }, 
+      { label: GlobalConstants.CreateCategory, disabled: false }, 
       { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
       { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' },
       { divider : true, disabled: true }, 
@@ -221,15 +221,26 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   handleCategoryContextMenuItem(item: string){
+    this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
+    let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
-      case GlobalConstants.AddCategory:
+      case GlobalConstants.CreateSystem:
+        createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(GlobalConstants.CREATE_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
-      case GlobalConstants.RemoveCategory:
+
+      case GlobalConstants.RenameSystem:
+        createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
-      case GlobalConstants.RenameCategory:
+
+      case GlobalConstants.RemoveSystem:
+        createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
-      case GlobalConstants.CopyCategoryToSystem:
-        break
+
+      default:
+        break;
     }
   }
 
