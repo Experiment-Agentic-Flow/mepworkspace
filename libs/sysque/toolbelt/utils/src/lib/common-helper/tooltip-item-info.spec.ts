@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { TooltipItemInfo } from "./tooltip-item-info";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
