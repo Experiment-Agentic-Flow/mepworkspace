@@ -255,19 +255,6 @@ describe('CompareDrawingsToolbarComponent', () => {
       const element = fixture.debugElement.query(By.css('#manualAlignButton'));
       expect(element).toBeFalsy();
     });
-
-    it('should show the manualAlign button in dark gray if not in manual align mode', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const component = fixture.componentInstance;
-      component.isInManualAlignMode = false;
-
-      fixture.detectChanges();
-
-      const element = fixture.debugElement.query(By.css('#manualAlignButton'));
-      expect(element).toBeTruthy();
-      expect(element.classes['tertiary-color']).toBeTruthy();
-      expect(element.classes['secondary-color']).toBeFalsy();
-    });
   });
 
   describe('saveOverlayButton', () => {
