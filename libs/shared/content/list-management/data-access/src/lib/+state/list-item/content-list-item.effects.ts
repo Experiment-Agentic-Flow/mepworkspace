@@ -40,8 +40,8 @@ export class ContentListItemEffects {
       withLatestFrom(this.store.select(ContentListQuery.getSelectedList)),
       switchMap(([action, selectedList]) =>
         this.contentListManagementService.updateItem(selectedList.id, action.itemId, action.updates).pipe(
-          map((updatedItem) => {
-            return ListItemActions.itemUpdatedSuccess({ item: updatedItem });
+          map(() => {
+            return ListItemActions.itemUpdatedSuccess({ itemId: action.itemId });
           }),
           catchError(() => {
             return of(ListItemActions.itemUpdatedFailure({ itemId: action.itemId }));

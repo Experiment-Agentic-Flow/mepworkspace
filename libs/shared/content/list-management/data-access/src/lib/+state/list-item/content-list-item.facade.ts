@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { Store } from '@ngrx/store';
-import { ListItemActions} from './content-list-item.actions';
+import { ListItemActions } from './content-list-item.actions';
 import { Actions, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 
@@ -19,12 +19,12 @@ export class ContentListItemFacade {
 
   itemUpdatedSuccess$ = this.actions$.pipe(
     ofType(ListItemActions.itemUpdatedSuccess),
-    map((action) => action.item)
+    map((action) => action.itemId)
   );
 
   itemUpdatedFailure$ = this.actions$.pipe(
     ofType(ListItemActions.itemUpdatedFailure),
-    map((action) => ({ itemId: action.itemId }))
+    map((action) => action.itemId)
   );
 
   itemCreated(item: ResolvedListItem) {

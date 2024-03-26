@@ -31,9 +31,9 @@ export class CustomStoreProviderService {
       },
       update: (key, values: Partial<ContentListItem>) => {
         this.listItemFacade.itemUpdated(key, values);
-        const success$ = this.listItemFacade.itemUpdatedSuccess$.pipe(filter((item) => !!item));
+        const success$ = this.listItemFacade.itemUpdatedSuccess$.pipe(filter((itemId) => itemId === key));
         const failure$ = this.listItemFacade.itemUpdatedFailure$.pipe(
-          filter((failure) => failure.itemId === key)
+          filter((itemId) => itemId === key)
         );
         return this.convertToPromise(success$, failure$);
       },

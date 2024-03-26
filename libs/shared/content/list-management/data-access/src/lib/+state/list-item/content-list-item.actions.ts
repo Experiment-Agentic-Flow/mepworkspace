@@ -17,7 +17,7 @@ const itemUpdated = createAction('[Content List Management] Item Updated', props
 
 const itemUpdatedSuccess = createAction(
   '[Content List Management] Item Updated Success',
-  props<{ item: ContentListItem }>()
+  props<{ itemId: string }>()
 );
 
 const itemUpdatedFailure = createAction(
