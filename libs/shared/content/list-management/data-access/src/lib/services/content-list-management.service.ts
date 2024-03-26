@@ -40,9 +40,9 @@ export class ContentListManagementService {
     );
   }
 
-  updateItem(listId: string, itemId: string, itemWithUpdates: Partial<ContentListItem>): Observable<ContentListItem> {
+  updateItem(listId: string, itemId: string, itemWithUpdates: Partial<ContentListItem>): Observable<void> {
     const body = this.generatePatchOperationsFromPartial(itemWithUpdates);
-    return this.httpClient.patch<ContentListItem>(
+    return this.httpClient.patch<void>(
       `${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`,
       body
     );
