@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ConnectFileOrFolderItem, Drawing, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CompareDrawingsListGridConfig } from './configuration/compare-drawings-list-grid-config';
-import { BehaviorSubject, Subject, combineLatest, takeUntil } from 'rxjs';
+import { Subject, combineLatest, takeUntil } from 'rxjs';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -13,8 +13,6 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class CompareDrawingsListComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
-  _drawingsList: Drawing[] = [];
-
 
   @ViewChild(MEPGridComponent, { static: false }) mepGrid: MEPGridComponent;
 
