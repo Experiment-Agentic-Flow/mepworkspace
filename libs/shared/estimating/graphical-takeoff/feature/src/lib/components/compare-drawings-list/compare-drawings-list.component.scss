@@ -1,9 +1,8 @@
-@import 'libs/shared/legacy/ui-common/src/lib/styles/font.scss';
-@import 'libs/shared/legacy/ui-common/src/lib/styles/colors.scss';
 @import 'trimbleThemes/theme.scss';
 
 #drawingCompareGridContainer {
   height: calc(100% - 40px);
+  border-bottom: 1px solid $col_neutral_gray_2;
 }
 
 #compareDrawingsList{
