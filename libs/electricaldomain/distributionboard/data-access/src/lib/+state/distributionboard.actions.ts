@@ -21,13 +21,15 @@ export const setDiversityMode = createAction('[Set Db Diversity Mode]', props<{ 
 export const setManualDiversityL1 = createAction('[Set Db Manual Diversity L1]', props<{ manualDiversityL1: number }>());
 export const setManualDiversityL2 = createAction('[Set Db Manual Diversity L2]', props<{ manualDiversityL2: number }>());
 export const setManualDiversityL3 = createAction('[Set Db Manual Diversity L3]', props<{ manualDiversityL3: number }>());
-export const setManualDiversity = createAction('[Set Db Manual Diversity L1, L2 and L3]', props<{ manualDiversityL1: number }>());
 export const setLockManualDiversity = createAction('[Set Db Lock Manual Diversity]', props<{ lockManualDiversity: boolean }>());
 
 export const setLoadCurrentL1 = createAction('[Set Db Load Current L1]', props<{ loadCurrentL1: number }>());
 export const setLoadCurrentL2 = createAction('[Set Db Load Current L2]', props<{ loadCurrentL2: number }>());
 export const setLoadCurrentL3 = createAction('[Set Db Load Current L3]', props<{ loadCurrentL3: number }>());
-export const setLoadCurrent = createAction('[Set Db Load Current L1, L2 and L3]', props<{ loadCurrentL1: number }>());
-export const setLockDefinedLoad = createAction('[Set Db Lock Load Current]', props<{ lockDefinedLoad: boolean }>());
+export const setLockDefinedLoad = createAction('[Set Db Lock Defined Load]', props<{ lockDefinedLoad: boolean }>());
+
+export const setPowerFactorL1 = createAction('[Set Db Power Factor L1]', props<{ powerFactorL1: number }>());
+export const setPowerFactorL2 = createAction('[Set Db Power Factor L2]', props<{ powerFactorL2: number }>());
+export const setPowerFactorL3 = createAction('[Set Db Power Factor L3]', props<{ powerFactorL3: number }>());
 
 export const setApplyEnabled = createAction('[Enable Db Apply button]', props<{isApplyEnabled: boolean}>());
