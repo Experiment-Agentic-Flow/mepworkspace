@@ -1,7 +1,3 @@
-@ignore
-
-# Ignoring this feature file because the related feature is still in development
-
 Feature: NewFavoritesLists
 
 Tests for FavouritesNewUX
@@ -60,10 +56,13 @@ Examples:
 
 Scenario: Remove a Favorite Item Library Item
   Given the estimator for <regionIndustry> has logged in
-  When the estimator choose to remove a favorite Item Library item
+  And selects the menu from <MyContent>
+  And the estimator creates a new list
+  And the estimator choose to create an item in the list
+  When  the estimator choose to remove a favorite Item Library item
   Then the favorite item is removed
 
 Examples:
   | regionIndustry | MyContent            |
-  | USElec         | Favorites Lists      |
+  | USElec         | Item Library         |
 
