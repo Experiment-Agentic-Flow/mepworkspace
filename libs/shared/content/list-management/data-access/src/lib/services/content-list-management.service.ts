@@ -98,7 +98,7 @@ export class ContentListManagementService {
     return this.httpClient.get<ContentListItem>(`${this.listManagementBaseURI}/contentlist/items/${itemId}`);
   }
 
-  generatePatchOperationsFromPartial(partial: any, basePath: string = ''): any[] {
+ private generatePatchOperationsFromPartial(partial: any, basePath: string = ''): any[] {
     const patchOperations = [];
 
     for (const key in partial) {
