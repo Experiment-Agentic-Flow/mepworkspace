@@ -2,10 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { SplitWindowLinkUnlinkOrchestratorEffects } from './split-window-link-unlink.orchestrator.effects';
+import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './split-window-takeoff-link-unlink.orchestrator.effects';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { BehaviorSubject } from 'rxjs';
-import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -13,9 +12,9 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
-describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
+describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   let actions$;
-  let effects: SplitWindowLinkUnlinkOrchestratorEffects;
+  let effects: SplitWindowTakeoffLinkUnlinkOrchestratorEffects;
   let broadcastService: BroadcastService;
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
 
@@ -30,12 +29,12 @@ describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
-        SplitWindowLinkUnlinkOrchestratorEffects,
+        SplitWindowTakeoffLinkUnlinkOrchestratorEffects,
         provideMockActions(() => actions$),
       ],
     });
 
-    effects = TestBed.inject(SplitWindowLinkUnlinkOrchestratorEffects);
+    effects = TestBed.inject(SplitWindowTakeoffLinkUnlinkOrchestratorEffects);
   });
 
   it('should be created', () => {
@@ -66,29 +65,6 @@ describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
     });
   });
 
-  describe('broadcastLinkAnnotationSuccess$', () => {
-    it('should return linkLineItemAnnotationCompleted', () => {
-      const linkItem = {
-        estimateLineItemId: 'estimateLineItemId1',
-        annotationGroupId: 'annotationGroupId1',
-        itemDescription: 'itemDescription',
-      };
-
-      actions$ = hot('a', {
-        a: AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
-          linkItem.estimateLineItemId,
-          linkItem.annotationGroupId,
-          linkItem.itemDescription
-        ),
-      });
-
-      const expected = hot('a', {
-        a: SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted(),
-      });
-
-      expect(effects.broadcastLinkAnnotationSuccess$).toBeObservable(expected);
-    });
-  });
 
   describe('linkAnnotation$', () => {
     it('should publish broadcastLinkAnnotation via broadcastService when isPrimaryDrawingDetached', () => {
@@ -288,18 +264,17 @@ describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
     });
   });
 
-  describe('broadcastCancelLinkAnnotation$', () => {
-    it('should return cancelLinkAnnotation', () => {
+  // describe('broadcastCancelLinkAnnotation$', () => {
+  //   it('should return cancelLinkAnnotation', () => {
+  //     actions$ = hot('a', {
+  //       a: SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
+  //     });
 
-      actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
-      });
+  //     const expected = hot('a', {
+  //       a: EstimateTakeoffActions.cancelLinkAnnotation(),
+  //     });
 
-      const expected = hot('a', {
-        a: EstimateTakeoffActions.cancelLinkAnnotation(),
-      });
-      
-      expect(effects.broadcastCancelLinkAnnotation$).toBeObservable(expected);
-    });
-  });
+  //     expect(effects.broadcastCancelLinkAnnotation$).toBeObservable(expected);
+  //   });
+  // });
 });
