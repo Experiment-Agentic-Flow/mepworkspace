@@ -4,6 +4,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { CompareDrawingsListGridConfig } from './configuration/compare-drawings-list-grid-config';
 import { BehaviorSubject, Subject, combineLatest, takeUntil } from 'rxjs';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-compare-drawings-list',
@@ -27,7 +28,8 @@ export class CompareDrawingsListComponent implements OnInit, OnDestroy {
 
   constructor(
     private compareDrawingsListGridConfig: CompareDrawingsListGridConfig,
-    private drawingsFacade: DrawingsFacade
+    private drawingsFacade: DrawingsFacade,
+    private translocoService: TranslocoService,
   ) {}
 
   onUnmanagedDrawingSelection() {    
@@ -52,6 +54,7 @@ export class CompareDrawingsListComponent implements OnInit, OnDestroy {
     this.gridOptions.searchPanel = { 
       visible: true, 
       width: 240, 
+      placeholder: this.translocoService.translate('sharedGraphicalTakeoffFeature.drawings.search'),
     }
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }

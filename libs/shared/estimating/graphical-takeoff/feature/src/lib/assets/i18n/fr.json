@@ -14,7 +14,8 @@
     "cancel": "Annuler",
     "save": "Enregistrer",
     "unmanagedDrawings": "Dessins non gérés",
-    "allDrawings": "Tous les dessins"
+    "allDrawings": "Tous les dessins",
+    "search": "Rechercher"
   },
   "projectsWithoutConnect": {
     "title": "Ajouter une image",
