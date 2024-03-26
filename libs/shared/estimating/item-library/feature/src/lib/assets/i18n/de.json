@@ -1,6 +1,9 @@
 {
   "columns": {
-    "description": "Artikelbeschreibung",
+    "description": {
+      "caption": "Artikelbeschreibung",
+      "requiredError": "Bezeichnung ist ein erforderlicher Wert"
+    },
     "material": "Material",
     "itemType": "Artikeltyp",
     "size": "Abmessung",

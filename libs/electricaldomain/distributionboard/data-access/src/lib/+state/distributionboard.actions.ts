@@ -18,5 +18,16 @@ export const setPhase = createAction('[Set Db Phase]', props<{ phase: Phase }>()
 export const setNoOfWays = createAction('[Set Db No Of Ways]', props<{ noOfWays: number}>());
 
 export const setDiversityMode = createAction('[Set Db Diversity Mode]', props<{ diversityMode: DiversityMode }>());
+export const setManualDiversityL1 = createAction('[Set Db Manual Diversity L1]', props<{ manualDiversityL1: number }>());
+export const setManualDiversityL2 = createAction('[Set Db Manual Diversity L2]', props<{ manualDiversityL2: number }>());
+export const setManualDiversityL3 = createAction('[Set Db Manual Diversity L3]', props<{ manualDiversityL3: number }>());
+export const setManualDiversity = createAction('[Set Db Manual Diversity L1, L2 and L3]', props<{ manualDiversityL1: number }>());
+export const setLockManualDiversity = createAction('[Set Db Lock Manual Diversity]', props<{ lockManualDiversity: boolean }>());
+
+export const setLoadCurrentL1 = createAction('[Set Db Load Current L1]', props<{ loadCurrentL1: number }>());
+export const setLoadCurrentL2 = createAction('[Set Db Load Current L2]', props<{ loadCurrentL2: number }>());
+export const setLoadCurrentL3 = createAction('[Set Db Load Current L3]', props<{ loadCurrentL3: number }>());
+export const setLoadCurrent = createAction('[Set Db Load Current L1, L2 and L3]', props<{ loadCurrentL1: number }>());
+export const setLockDefinedLoad = createAction('[Set Db Lock Load Current]', props<{ lockDefinedLoad: boolean }>());
 
 export const setApplyEnabled = createAction('[Enable Db Apply button]', props<{isApplyEnabled: boolean}>());

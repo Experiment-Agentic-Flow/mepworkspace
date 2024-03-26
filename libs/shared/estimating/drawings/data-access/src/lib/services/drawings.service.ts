@@ -1,4 +1,4 @@
-import { HttpClient, HttpEvent, HttpHeaders, HttpRequest } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -9,10 +9,9 @@ import {
   Legend,
   StatusType,
   TransformMatrix,
-  UploadRequestResponse
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
-import { Observable, forkJoin } from 'rxjs';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -116,30 +115,6 @@ export class DrawingsService {
     return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/legend', value: legend },
     ]);
-  }
-
-  uploadDrawings(response: UploadRequestResponse[], files: File[]) {
-    const requests = new Array<Observable<HttpEvent<any>>>();
-
-    for (const prop in response) {
-      if (Object.prototype.hasOwnProperty.call(response, prop)) {
-        const secureUrl = response[prop].sharedUploadUrl;
-        const headers = new HttpHeaders({
-          skipIntercept: 'true',
-          'x-ms-blob-type': 'BlockBlob',
-          'x-ms-meta-drawingdata': JSON.stringify(response[prop].metadata),
-        });
-
-        const req = new HttpRequest('PUT', secureUrl, files[prop], {
-          headers: headers,
-        });
-
-        const executeReq = this.httpClient.request<File>(req);
-        requests.push(executeReq);
-      }
-    }
-
-    return forkJoin(requests);
   }
 
   drawingNameExists(estimateId: string, drawingName: string) {

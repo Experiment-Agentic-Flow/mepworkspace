@@ -1,18 +1,133 @@
-<div *ngIf="{setting: diversity$ | async, opts: diversityOptions$ | async} as dbdiversity">
-        <div class="diversitymode-section"
-            *ngIf="dbdiversity.opts !== undefined && dbdiversity.setting !== undefined && 
-            dbdiversity.opts.diversityMode !== null && dbdiversity.opts.diversityMode.available === true">
-                <label class="common-content-area-section-header-text">Load Diversity Method</label>
-                <mat-chip-list class="common-chips-section">
-                    <mat-chip id="diversityMode_{{opt.value!}}" class="common-chip"
-                            *ngFor="let opt of dbdiversity.opts!.diversityMode.availableOptions"
-                            [editable]="false"
-                            [disabled]="false"
-                            disableRipple="true"
-                            [highlighted]="opt.value === dbdiversity.setting!.diversityMode"
-                            (click)="updateDiversityMode(opt.value!)">
-                            {{opt.displayValue}}
-                    </mat-chip>
-                </mat-chip-list>
+<div class="common-content-area" *ngIf="{setting: diversity | async, opts: diversityOptions | async} as dbdiversity">
+    <div class="diversitymode-section"
+        *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.opts !== undefined && dbdiversity.opts !== null &&
+    dbdiversity.setting.diversityMode !== undefined && dbdiversity.setting.diversityMode !== null && dbdiversity.opts.diversityMode.available === true">
+        <label class="common-content-area-section-header-text">Load Diversity Method</label>
+        <mat-chip-list class="common-chips-section">
+            <mat-chip id="diversityMode_{{opt.value!}}" class="common-chip"
+                *ngFor="let opt of dbdiversity.opts!.diversityMode.availableOptions" [editable]="false"
+                [disabled]="false" disableRipple="true" [highlighted]="opt.value === dbdiversity.setting!.diversityMode"
+                (click)="updateDiversityMode(opt.value!)">
+                {{opt.displayValue}}
+            </mat-chip>
+        </mat-chip-list>
+    </div>
+
+    <div class="diversityheader-section" *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.setting.diversityMode !== undefined
+        && dbdiversity.setting.diversityMode !== null">
+        <div *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[1], dbdiversity.opts!)">
+            <label class="common-content-area-section-header-text">L1</label>
         </div>
+        <div *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[2], dbdiversity.opts!)">
+            <label class="common-content-area-section-header-text">L2</label>
+        </div>
+        <div *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[3], dbdiversity.opts!)">
+            <label class="common-content-area-section-header-text">L3</label>
+        </div>
+    </div>
+
+    <div *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.setting.diversityMode !== undefined
+        && dbdiversity.setting.diversityMode !== null && isManualDiversity(dbdiversity.setting!)">
+        <div class="common-nav-list-item" style="padding: 16px 0px 15px 0px;">
+            <div class="modus-text-input" style="width: 100px; line-height: 30px;">
+                <label class="label-text-normal">Manual Diversity</label>
+            </div>
+
+            <!--L1-->
+            <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[1], dbdiversity.opts!)">
+                <div class="input-container medium"
+                    [ngClass]="{'error' : checkIfValid(manualDiversityL1.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[1]].manualDiversity!) === false}">
+                    <input #manualDiversityL1 id="manualDiversityL1" inputmode="numeric" type="number" maxlength="10"
+                        name="manualDiversityL1" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[1]].manualDiversity!, dbdiversity.opts!.boardDiversities![Phase[1]].manualDiversity!.decimalPlaces)"
+                        (change)="onUpdateManualDiversityL1($event, dbdiversity.setting, dbdiversity.opts!)" />
+                </div>
+                <label *ngIf="!checkIfValid(manualDiversityL1.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[1]].manualDiversity!)"
+                    class="sub-text error">{{getDiversityError('Manual Diversity L1', dbdiversity.opts!.boardDiversities![Phase[1]].manualDiversity!)}}</label>
+            </div>
+
+            <!--L2-->
+            <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[2], dbdiversity.opts!)"
+                [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
+                <div class="input-container medium"
+                    [ngClass]="{'error' : checkIfValid(manualDiversityL2.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[2]].manualDiversity!) === false }">
+                    <input #manualDiversityL2 id="manualDiversityL2" inputmode="numeric" type="number" maxlength="10"
+                        name="manualDiversityL2" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[2]].manualDiversity!, dbdiversity.opts!.boardDiversities![Phase[2]].manualDiversity!.decimalPlaces)"
+                        (change)="onUpdateManualDiversityL2($event, dbdiversity.opts!)" />
+                </div>
+                <label *ngIf="!checkIfValid(manualDiversityL2.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[2]].manualDiversity!)"
+                    class="sub-text error">{{getDiversityError('Manual Diversity L2', dbdiversity.opts!.boardDiversities![Phase[2]].manualDiversity!)}}</label>
+            </div>
+
+            <!--L3-->
+            <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[3], dbdiversity.opts!)"
+                [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
+                <div class="input-container medium"
+                    [ngClass]="{'error' : checkIfValid(manualDiversityL3.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[3]].manualDiversity!) === false}">
+                    <input #manualDiversityL3 id="manualDiversityL3" inputmode="numeric" type="number" maxlength="10"
+                        name="manualDiversityL3" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[3]].manualDiversity!, dbdiversity.opts!.boardDiversities![Phase[3]].manualDiversity!.decimalPlaces)"
+                        (change)="onUpdateManualDiversityL3($event, dbdiversity.opts!)" />
+                </div>
+                <label *ngIf="!checkIfValid(manualDiversityL3.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[3]].manualDiversity!)"
+                    class="sub-text error">{{getDiversityError('Manual Diversity L3', dbdiversity.opts!.boardDiversities![Phase[3]].manualDiversity!)}}</label>
+            </div>
+        </div>
+    </div>
+
+<!--Defined Load -->
+
+    <div *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.setting.diversityMode !== undefined
+    && dbdiversity.setting.diversityMode !== null && !isManualDiversity(dbdiversity.setting!)">
+    <div class="common-nav-list-item" style="padding: 16px 0px 15px 0px;">
+        <div class="modus-text-input" style="width: 100px; line-height: 30px;">
+            <label class="label-text-normal">Load Current</label>
+        </div>
+
+        <!--L1-->
+        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[1], dbdiversity.opts!)">
+            <div class="input-container medium"
+                [ngClass]="{'error' : checkIfValid(loadCurrentL1.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[1]].loadCurrent!) === false}">
+                <input #loadCurrentL1 id="loadCurrentL1" inputmode="numeric" type="number" maxlength="10"
+                    name="loadCurrentL1" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[1]].loadCurrent!, dbdiversity.opts!.boardDiversities![Phase[1]].loadCurrent!.decimalPlaces)"
+                    (change)="onUpdateLoadCurrentL1($event, dbdiversity.setting, dbdiversity.opts!)" />
+            </div>
+            <label *ngIf="!checkIfValid(loadCurrentL1.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[1]].loadCurrent!)"
+                class="sub-text error">{{getDiversityError('Load Current L1', dbdiversity.opts!.boardDiversities![Phase[1]].loadCurrent!)}}</label>
+        </div>
+
+        <!--L2-->
+        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[2], dbdiversity.opts!)"
+            [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
+            <div class="input-container medium"
+                [ngClass]="{'error' : checkIfValid(loadCurrentL2.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[2]].loadCurrent!) === false }">
+                <input #loadCurrentL2 id="loadCurrentL2" inputmode="numeric" type="number" maxlength="10"
+                    name="loadCurrentL2" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[2]].loadCurrent!, dbdiversity.opts!.boardDiversities![Phase[2]].loadCurrent!.decimalPlaces)"
+                    (change)="onUpdateLoadCurrentL2($event, dbdiversity.opts!)"/>
+            </div>
+            <label *ngIf="!checkIfValid(loadCurrentL2.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[2]].loadCurrent!)"
+                class="sub-text error">{{getDiversityError('Load Current L2', dbdiversity.opts!.boardDiversities![Phase[2]].loadCurrent!)}}</label>
+        </div>
+
+        <!--L3-->
+        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[3], dbdiversity.opts!)"
+            [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
+            <div class="input-container medium"
+                [ngClass]="{'error' : checkIfValid(loadCurrentL3.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[3]].loadCurrent!) === false}">
+                <input #loadCurrentL3 id="loadCurrentL3" inputmode="numeric" type="number" maxlength="10"
+                    name="loadCurrentL3" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[3]].loadCurrent!, dbdiversity.opts!.boardDiversities![Phase[3]].loadCurrent!.decimalPlaces)"
+                    (change)="onUpdateLoadCurrentL3($event, dbdiversity.opts!)" />
+            </div>
+            <label *ngIf="!checkIfValid(loadCurrentL3.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[3]].loadCurrent!)"
+                class="sub-text error">{{getDiversityError('Load Current L3', dbdiversity.opts!.boardDiversities![Phase[3]].loadCurrent!)}}</label>
+        </div>
+    </div>
+</div>
+    <div *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.setting.diversityMode !== undefined
+        && dbdiversity.setting.diversityMode !== null">
+        <modus-switch id="lockDiversity" style="padding: 0px 0px 0px 5px;" #alw name="lockDiversity"
+            ngDefaultControl *ngIf="checkDiversityAvailableForAll(dbdiversity.setting!.diversityMode, dbdiversity.opts!)"
+            [checked]="lockDiversityChecked(dbdiversity.setting!)"
+            (switchClick)="onlockDiversity(alw.checked, dbdiversity.setting!, dbdiversity.opts!)"
+            label="Lock diversity">
+        </modus-switch>
+    </div>  
 </div>

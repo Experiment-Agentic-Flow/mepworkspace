@@ -103,7 +103,7 @@ export class ImageService {
   async getCroppedImageData(
     area: { width: number; height: number; x: number; y: number },
     url: string,
-    padding: number,
+    padding: number = 0,
     rotation: number = 0
   ): Promise<ImageData> {
     const img = await this.loadImage(url);

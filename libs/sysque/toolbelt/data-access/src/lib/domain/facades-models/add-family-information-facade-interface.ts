@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { InjectionToken } from "@angular/core";
 
 export interface IAddFamilyInformationFacade {

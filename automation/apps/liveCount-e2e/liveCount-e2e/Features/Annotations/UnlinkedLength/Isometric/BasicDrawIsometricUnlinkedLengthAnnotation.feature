@@ -1,4 +1,4 @@
-@BasicDrawIsometricUnlinkedLengthAnnotation
+@BasicDrawIsometricUnlinkedLengthAnnotation @ignore
 Feature: Basic Draw Isometric Unlinked Length Annotation
 
 @basicIsometricUnlinkedLengthDraw

@@ -3,7 +3,7 @@ import { select, Store, Action } from '@ngrx/store';
 
 import * as DistributionBoardActions from './distributionboard.actions';
 import * as DistributionBoardSelectors from './distributionboard.selectors';
-import { DiversityMode, ViewDistributionBoard } from './distributionboard.models';
+import { Diversity, DiversityMode, ViewDistributionBoard } from './distributionboard.models';
 import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -45,5 +45,45 @@ export class DistributionBoardFacade {
 
   updateDiversityMode(diversityMode: DiversityMode): void {
     this.store.dispatch(DistributionBoardActions.setDiversityMode({diversityMode}))
+  }
+
+  updateManualDiversityL1(manualDiversityL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setManualDiversityL1({manualDiversityL1}))
+  }
+
+  updateManualDiversityL2(manualDiversityL2: number): void {
+    this.store.dispatch(DistributionBoardActions.setManualDiversityL2({manualDiversityL2}))
+  }
+
+  updateManualDiversityL3(manualDiversityL3: number): void {
+    this.store.dispatch(DistributionBoardActions.setManualDiversityL3({manualDiversityL3}))
+  }
+
+  updateManualDiversity(manualDiversityL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setManualDiversity({manualDiversityL1}))
+  }
+
+  updateLockManualDiversity(lockManualDiversity: boolean): void {
+    this.store.dispatch(DistributionBoardActions.setLockManualDiversity({lockManualDiversity}))
+  }
+
+  updateLoadCurrentL1(loadCurrentL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrentL1({loadCurrentL1}))
+  }
+
+  updateLoadCurrentL2(loadCurrentL2: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrentL2({loadCurrentL2}))
+  }
+
+  updateLoadCurrentL3(loadCurrentL3: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrentL3({loadCurrentL3}))
+  }
+
+  updateLoadCurrent(loadCurrentL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrent({loadCurrentL1}))
+  }
+
+  updateLockLoadCurrent(lockDefinedLoad: boolean): void {
+    this.store.dispatch(DistributionBoardActions.setLockDefinedLoad({lockDefinedLoad}))
   }
 }

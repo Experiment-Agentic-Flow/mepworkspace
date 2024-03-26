@@ -17,7 +17,7 @@
       align-items: center;
       font-size: 18px;
       font-weight: 600;
-      font-family: 'Open Sans';
+      font-family: 'Open Sans', sans-serif;
       color: $col_trimble_gray;
     }
 
@@ -42,7 +42,7 @@
       display: flex;
       flex-direction: column;
       font-weight: 600;
-      font-family: 'Open Sans';
+      font-family: 'Open Sans', sans-serif;
       gap: 5px;
 
       .label {

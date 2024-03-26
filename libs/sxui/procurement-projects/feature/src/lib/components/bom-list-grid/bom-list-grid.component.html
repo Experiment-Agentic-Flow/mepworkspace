@@ -55,6 +55,11 @@
   </dxi-toolbar-item>
   </dx-popup>
 
+  <mep-combine-boms-dialog
+    (closeEvent)="onCloseCombineBomsDialogPopup()"
+    (combineCompletedEvent)="onCombineCompleted($event)"
+    [isPopUpVisible]="displayCombineBomsDialog">
+  </mep-combine-boms-dialog>
 </div>
 
 <ng-template #dividerLine>
@@ -65,5 +70,23 @@
   <div class="count-container" *transloco="let t; read: 'procurementProjects'">
     <span id="labelBoms" class="count-label">{{ t('boms') }}:</span>
     <span id="totalBoms" class="count-value">{{ totalBoms }}</span>
+  </div>
+</ng-template>
+
+<ng-template #moreActionsMenu>
+  <div *transloco="let t; read: 'procurementProjects.projectDetails.bomListGrid'">
+    <button 
+      id="moreActionsBtn" 
+      type="menu" 
+      [matMenuTriggerFor]="actionsMenu" 
+      class="theme-input-icon ticons ticons-more_vert action-icon">
+    </button>
+
+    <mat-menu #actionsMenu [xPosition]="'before'">
+      <button id="combineBomsMenuBtn" mat-menu-item (click)="combineBtnClick()">
+        <i id="combineIcon" class="modus-icons menu-item-icon">file_copy</i>
+        <span id="combineText" class="menu-item-text">{{ t('combineBoms')}}</span>
+      </button>
+    </mat-menu>
   </div>
 </ng-template>

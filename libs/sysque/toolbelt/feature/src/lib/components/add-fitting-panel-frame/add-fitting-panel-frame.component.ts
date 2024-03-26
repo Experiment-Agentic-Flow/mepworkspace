@@ -124,7 +124,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.addFittingState.fittingList = [];
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item);
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
         this.addFittingState.fittingList.push(item);
       });
       this.fittingsList = this.addFittingState.fittingList;

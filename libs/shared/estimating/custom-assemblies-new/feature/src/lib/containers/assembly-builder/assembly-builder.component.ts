@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AngularSplitModule } from 'angular-split';
@@ -6,11 +6,12 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/t
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 
-import { AssembliesFacade, ROUTE_PATHS,
+import {
+  AssembliesFacade, ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { AssemblyItem, CalculationBaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemUi, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -55,7 +56,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   breadCrumbs: Breadcrumb[];
   currentCustomerId: string;
   assemblyName: string;
-  assemblyItems: AssemblyItem[];
+  assemblyItems: AssemblyItemUi[];
   isSpinnerVisible$: Observable<boolean>;
   access3DViewer: boolean = false;
   private hasUnsavedChanges = false; // TODO - check how to handle this
@@ -84,40 +85,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
       .subscribe((access3DViewer) => {
         this.access3DViewer = access3DViewer
       });
-
-    this.breadCrumbs = this.setupBreadCrumb();
-
-    // TODO
-    // this.assetManager.assemblyIsSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblySaved) => {
-    //   this.hasUnsavedChanges = !assemblySaved;
-    // });
-
-    // //TODO
-    // this.assetManager.updatedItems$
-    //   .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
-    //   .subscribe(([items, topazItems]) => {
-    //     const assemblyItems = [];
-    //     const searchForTopazItems = [];
-    //     for (const item of items) {
-    //       if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
-    //         searchForTopazItems.push(item.assemblyItemData.sourceId);
-    //       }
-
-    //       const assemblyItem: AssemblyItem = {
-    //         id: item.id,
-    //         topazId: item.assemblyItemData.sourceId,
-    //         quantity: item.assemblyItemData.quantity,
-    //         base: item.assemblyItemData.base as CalculationBaseType,
-    //       };
-    //       assemblyItems.push(assemblyItem);
-    //     }
-
-    //     if (searchForTopazItems.length > 0) {
-    //       this.assembliesFacade.searchForTopazItems(searchForTopazItems);
-    //     }
-
-    //     this.assembliesFacade.updateAssemblyItems(assemblyItems);
-    //   });
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
@@ -146,6 +113,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   ngOnInit() {
+    this.setupBreadCrumbs();
+
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
@@ -183,7 +152,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
           }
           //save assembly when the update is completed
           if (updateStatusAssemblyItemsGrid === UPDATE_STATUS.updateCompleted) {
-            this.assembliesFacade.saveAssembly(this.assemblyName);
+            this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
           }
         }
       });
@@ -203,12 +172,33 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim());
   }
 
-  setupBreadCrumb() : Breadcrumb[] {
-    // TODO - handle the breadcrumbs after support for assembly builder is added
-    let breadcrumbLists = [];
-    breadcrumbLists.push({ name: this.assemblyName, path: null });
+  setupBreadCrumbs() {
+    combineLatest([this.assembliesFacade.selectedList$, this.assembliesFacade.lists$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([selectedList, lists]) => {
 
-    return breadcrumbLists;
+        const parentListId = selectedList?.parentId;
+        const parentLists = [];
+
+        if (parentListId) {
+          let currentListId = parentListId;
+
+          while (currentListId) {
+            const parentList = lists.find(list => list.id === currentListId);
+            if (parentList) {
+              parentLists.unshift(parentList);
+              currentListId = parentList.parentId;
+            } else {
+              currentListId = null;
+            }
+          }
+        }
+
+        //Add the current list
+        parentLists.push(selectedList);
+
+        this.breadCrumbs = parentLists.map(list => ({ name: list.description, path: null }));
+      });
   }
 
   onSaveAssembly() {
@@ -219,7 +209,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         //if one or more assembly items have been edited, ensure the assembly item data grid is updated before saving assembly
         this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateNeeded);
       } else {
-        this.assembliesFacade.saveAssembly(this.assemblyName);
+        this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
       }
     }
   }
