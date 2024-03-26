@@ -46,7 +46,6 @@ export const environment: IEnvironment = {
     automateTakeoffTool: false,
     areaTool: true,
     mergeSplit: true,
-    createJobs: false,
     multiPageRuns: true,
     debugTools: false,
     subJobs: true,
