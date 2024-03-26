@@ -6,11 +6,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable()
 export class WbsTagsGridColumnDefinition {
-  wbsTagsNamesList: string[];
+  wbsTagsNameList: string[];
 
   constructor(private translocoService: TranslocoService, private wbsFacade: WbsFacade) {
     this.wbsFacade.tagsForCategory$.pipe(takeUntilDestroyed()).subscribe((tags) => {
-      this.wbsTagsNamesList = tags.map((tag) => tag.nodeName);
+      this.wbsTagsNameList = tags.map((tag) => tag.nodeName);
     });
   }
 
@@ -49,7 +49,7 @@ export class WbsTagsGridColumnDefinition {
   validateUserInputTagAlreadyExists(event) {
     const userInput = event.value;
 
-    if (!this.wbsTagsNamesList.includes(userInput)) return Promise.resolve(true);
+    if (!this.wbsTagsNameList.includes(userInput)) return Promise.resolve(true);
     else return Promise.resolve(false);
   }
 }
