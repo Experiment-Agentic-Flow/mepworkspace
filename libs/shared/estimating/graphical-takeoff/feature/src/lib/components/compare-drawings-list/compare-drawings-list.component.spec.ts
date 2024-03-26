@@ -104,10 +104,6 @@ describe('CompareDrawingsListComponent', () => {
     },
   };
 
-  const drawingsFacade = MockService(DrawingsFacade,{
-    currentDrawings$: of([]),
-    selectedDrawing$: EMPTY,
-  });
 
   const getMockGridOptions = () => {
     return {
@@ -148,6 +144,11 @@ describe('CompareDrawingsListComponent', () => {
   let fixture: ComponentFixture<CompareDrawingsListComponent>;
 
   beforeEach(async () => {
+    const drawingsFacade = MockService(DrawingsFacade,{
+      currentDrawings$: of([]),
+      selectedDrawing$: EMPTY,
+    });
+
     await TestBed.configureTestingModule({
       imports: [TranslocoLocaleModule, 
         TranslocoTestingModule.forRoot({
