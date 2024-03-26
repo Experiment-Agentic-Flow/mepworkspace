@@ -266,6 +266,7 @@ export class GlobalConstants {
     public static OnAddProjectClick: string = 'OnAddProjectClick'
     public static ApplyPanelData: string = 'ApplyPanelData'
     public static GetVisibleInvisibleSystems: string = 'GetVisibleInvisibleSystems'
+    public static ConfigurationLocationDialogName: string = 'Change Configuration Location';
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -295,14 +296,12 @@ export class GlobalConstants {
     public static CopyCategoryToSystem: string = "Copy Category to System"
 
     //keys for copy fittings
-
     public static CopiedItems : string="copiedItems";
     public static DuplicateItemsUpdate: string = "duplicateItemsUpdate";
     public static ReplaceItemsUpdate: string = "replaceItemsUpdate";
     public static SrcCopiedItems: string ="srcCopiedItems";
     public static IsCustomContent: string = "isCustomContent";
     public static CanExecutePasteLogic: string = "canExecutePasteLogic";
-    
     
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
@@ -334,6 +333,12 @@ export class GlobalConstants {
     public static BodyForDeleteFitting: string = 'Do you want to delete?';
     public static BodyForUnableDelete: string = "Can't delete ";
     public static BodyForErrorDelete: string = 'Error encountered while deleting. Please try again.';
+
+    // Keys for System Manager
+    public static ContainmentKey: string = 'Containment';
+    public static AllSystemKey: string = 'All Systems';
+    public static DialogName: string = 'System Manager';
+
 }
 
 // map between routing and the dialog name
