@@ -54,11 +54,11 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
         return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     }
 
-    updateLocalStorage(key: string, value: any) {
+    updateLocalStorage(key: string, value: any): void {
         this.localStorage.updateStorage(key, value);
     }
 
     getLocalStorage(key: string): any{
         return this.localStorage.getStorage(key);
-      }
+    }
 }

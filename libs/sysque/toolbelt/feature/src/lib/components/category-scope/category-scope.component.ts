@@ -15,7 +15,7 @@ import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-c
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
-import { ImageDescriptionType } from '../../../../../data-access/src/lib/domain/image-description-type';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -108,6 +108,7 @@ export class CategoryScopeComponent implements OnInit{
   getImageLabel(item: Item): {label: string, hasDescription: boolean}{
     let hasDescription = true;
     let label = '';
+    console.log(item.imageDescriptionType);
     switch (item.imageDescriptionType) {
       case ImageDescriptionType.IFN:{
         label = item.name;

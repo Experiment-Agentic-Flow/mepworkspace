@@ -1,5 +1,9 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TooltipItem } from "./tooltip-item"
-import { ImageDescriptionType } from "./image-description-type"
+import { ImageDescriptionType } from "../../../../../shared/ui/src/lib/enums/image-description-type"
 
 export interface Item {
     description: string
