@@ -1,3 +1,7 @@
+@ignore
+
+# Ignoring this feature file because the related feature is still in development
+
 Feature: Favorites TakeOff
  
 Scenario: Full screen Takeoff a favorite Count based Trade Service item
