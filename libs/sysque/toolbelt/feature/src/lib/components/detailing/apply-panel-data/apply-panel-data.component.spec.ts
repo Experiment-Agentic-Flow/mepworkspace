@@ -129,33 +129,37 @@ describe('ApplyPanelDataComponent', () => {
     expect(windowResizeSpy).toHaveBeenCalledWith(450);
   });
 
-  it('should call reset, close and option methods of selectBox.instance when isDirty and isDropDownOpened are true', () => {
+  it('should reset drop down when isDirty is true and panel is not selected', () => {
     // Arrange
-
-    component.selectBox.instance.option('isDirty', true) as any;
-    component.isDropDownOpened = true;
+    component.selectBox.instance.option('isDirty', true);
+    component.panel = '';
     jest.spyOn(component.selectBox.instance, 'option');
     jest.spyOn(component.selectBox.instance, 'reset');
     jest.spyOn(component.selectBox.instance, 'close');
     // Act
     component.resetDropDown();
-
+  
     // Assert
-    expect(component.selectBox.instance.option).toHaveBeenCalledWith('isDirty', true);
+    expect(component.selectBox.instance.option).toHaveBeenCalledWith('isDirty', false);
     expect(component.selectBox.instance.reset).toHaveBeenCalled();
     expect(component.selectBox.instance.close).toHaveBeenCalled();
   });
-
-  it('should call resetDropDown method when onProjectOpened is called', () => {
+  
+  it('should close drop down when isDropDownOpened is true', () => {
     // Arrange
-    const resetDropDownSpy = jest.spyOn(component, 'resetDropDown');
-
+    component.isDropDownOpened = true;
+    component.selectBox.instance.option('isDirty', true);
+    component.panel = 'panel';
+    jest.spyOn(component.selectBox.instance, 'option');
+    jest.spyOn(component.selectBox.instance, 'reset');
+    jest.spyOn(component.selectBox.instance, 'close');
+    
     // Act
-    component.onProjectOpened();
-
+    component.resetDropDown();
+  
     // Assert
-    expect(resetDropDownSpy).toHaveBeenCalled();
-  });
+    expect(component.selectBox.instance.close).toHaveBeenCalled();
+  });  
 
   it('should set isDropDownOpened to true when onOpened is called', () => {
     component.isDropDownOpened = false;

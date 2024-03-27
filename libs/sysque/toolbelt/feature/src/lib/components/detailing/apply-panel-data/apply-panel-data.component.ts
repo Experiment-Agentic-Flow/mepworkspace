@@ -210,7 +210,10 @@ export class ApplyPanelDataComponent implements OnInit {
   resetDropDown() {
     if (this.selectBox.instance.option('isDirty')) {
       this.selectBox.instance.option('isDirty', false);
+      if(!this.panel)
+      {
       this.selectBox.instance.reset();
+      }
       this.selectBox.instance.close();
     }
     if (this.isDropDownOpened) {
