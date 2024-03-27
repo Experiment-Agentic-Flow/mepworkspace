@@ -524,7 +524,6 @@ export class SystemPanelFrameComponent implements OnInit {
 
   showAlertWindow(event: StorageEvent) {
     const response = JSON.parse(event.newValue);
-    const fittingCount = this.facade.getLocalStorage(GlobalConstants.DOCKABLE_PANEL_DATA_FITTING_COUNT);
     let componentAlertTitle = "";
     let msgContent = "";
     switch (response) {
@@ -549,6 +548,7 @@ export class SystemPanelFrameComponent implements OnInit {
         msgContent = GlobalConstants.SelectDockableApplyWireFillErrorBody;
         break;
       case PanelCircuitDataReturnCodes.WireFillApplied:
+        const fittingCount = this.facade.getLocalStorage(GlobalConstants.DOCKABLE_PANEL_DATA_FITTING_COUNT);
         componentAlertTitle = GlobalConstants.SelectDockableApplyWireFillApplied;
         msgContent = GlobalConstants.SelectDockableApplyWireFillAppliedBody + " " + fittingCount + " " + GlobalConstants.SelectDockableApplyWireFillAppliedWithFittingCount;
         break;

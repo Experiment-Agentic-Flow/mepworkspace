@@ -9,9 +9,9 @@ import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
- let localStorageService: LocalStorageService = <LocalStorageService><unknown>{
+  let localStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
     updateDispatchLocalStorage: jest.fn(),
- }
+  });
 
   beforeEach(() => {
     controller = new DockableReceiveController(localStorageService);
@@ -31,17 +31,17 @@ describe('DockableReceiveController', () => {
     });
   });
 
-  describe('ApplyPanelDataStatus', () => {
-    it('should update the dockable panel data response in local storage', () => {
-      const response: PanelCircuitDataReturnCodes = PanelCircuitDataReturnCodes.Success;
-      const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+  it('should update the dockable panel data response and fitting count in local storage', () => {
+    const response: PanelCircuitDataReturnCodes = PanelCircuitDataReturnCodes.Success;
+    const fittingCount = 10;
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
 
-      controller.ApplyPanelDataStatus(response);
+    controller.ApplyPanelDataStatus(response, fittingCount);
 
-      expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(
-        GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
-        response
-      );
-    });
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.DOCKABLE_PANEL_DATA_FITTING_COUNT,
+      fittingCount
+    );
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE, response);
   });
 });

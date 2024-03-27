@@ -14,7 +14,6 @@ export class DockableReceiveController {
     }
 
     ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes , fittingCount: number): void {
-        debugger;
         this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOCKABLE_PANEL_DATA_FITTING_COUNT, fittingCount);   
         this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE, response);  
      

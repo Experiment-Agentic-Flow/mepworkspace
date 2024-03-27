@@ -14,7 +14,7 @@ export class CableTraySystemFacade implements ICableTraySystemFacade {
   constructor(private localStorageService: LocalStorageService, private backendService: BackendService) {}
 
   applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelDataLogic, [
+    this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelDataLogic, [
       panelData,
       isWireFillSpec,
     ]);
