@@ -11,11 +11,11 @@ describe('CreateSystemCategoryDialog', () => {
   let createSystemCategoryDialog: CreateSystemCategoryDialog;
   let sysquePopupConfig: SysquePopupConfig;
   beforeEach(() => {
-    createSystemCategoryDialog = new CreateSystemCategoryDialog();    
+    createSystemCategoryDialog = new CreateSystemCategoryDialog();
     sysquePopupConfig = {} as SysquePopupConfig;
   });
 
-it('should create an instance of CreateSystemComponent', () => {
+  it('should create an instance of CreateSystemComponent', () => {
     createSystemCategoryDialog.create(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(SysqueSystemCategoryOptionsComponent);
   });

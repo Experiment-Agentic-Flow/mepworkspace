@@ -12,11 +12,11 @@ describe('RenameSystemCategoryDialog', () => {
   let renameSystemCategoryDialog: RenameSystemCategoryDialog;
   let sysquePopupConfig: SysquePopupConfig;
   beforeEach(() => {
-    renameSystemCategoryDialog = new RenameSystemCategoryDialog();    
+    renameSystemCategoryDialog = new RenameSystemCategoryDialog();
     sysquePopupConfig = {} as SysquePopupConfig;
   });
 
-it('should create an instance of RenameSystemCategoryComponent', () => {
+  it('should create an instance of RenameSystemCategoryComponent', () => {
     renameSystemCategoryDialog.create(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(SysqueSystemCategoryOptionsComponent);
   });

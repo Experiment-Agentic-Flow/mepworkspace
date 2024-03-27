@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, Component, Inject, Input, OnInit, QueryList, ViewChildren,} from '@angular/core';
+import { AfterViewInit, Component, Inject, Input, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -12,7 +12,10 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import { IManageModePanelFrameFacade, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import {
+  IManageModePanelFrameFacade,
+  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
+} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { SystemCategories } from '../../models/system-categories';
 
@@ -60,11 +63,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
     ];
     this.categoryMenuItems = [
-      { label: GlobalConstants.CreateCategory, disabled: false }, 
+      { label: GlobalConstants.CreateCategory, disabled: false },
       { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' },
-      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
-      { divider : true, disabled: true }, 
-      { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' }
+      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' },
+      { divider: true, disabled: true },
+      { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' },
     ];
   }
 
@@ -220,7 +223,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     }
   }
 
-  handleCategoryContextMenuItem(item: string){
+  handleCategoryContextMenuItem(item: string) {
     this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {

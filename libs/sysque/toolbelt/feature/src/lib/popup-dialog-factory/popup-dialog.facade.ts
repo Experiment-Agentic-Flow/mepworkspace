@@ -16,10 +16,10 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
         case GlobalConstants.ABOUT_ELECTRICAL_NAME_DIALOG: return create(new AboutDialogCreator(), sysquePopupConfig);
         case GlobalConstants.IMPORT_SCHEDULE_NAME_DIALOG: return create(new ImportScheduleDialogCreator(), sysquePopupConfig);
         case GlobalConstants.CREATE_SYSTEM_NAME_DIALOG: return create(new CreateSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
-        case GlobalConstants.CREATE_CATEGORY_NAME_DIALOG: return create(new CreateSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
         case GlobalConstants.RENAME_SYSTEM_NAME_DIALOG: return create(new RenameSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
-        case GlobalConstants.RENAME_CATEGORY_NAME_DIALOG: return create(new RenameSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
         case GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG: return create(new RemoveSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
+        case GlobalConstants.CREATE_CATEGORY_NAME_DIALOG: return create(new CreateSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
+        case GlobalConstants.RENAME_CATEGORY_NAME_DIALOG: return create(new RenameSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
         case GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG: return create(new RemoveSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
         case GlobalConstants.APPLY_PANEL_DATA_NAME_DIALOG: return create(new PanelDataDialogCreator(), sysquePopupConfig);
         case GlobalConstants.CONFIGURATION_LOCATION_NAME_DIALOG: return create(new ConfigurationLocationDialogCreator(), sysquePopupConfig);
