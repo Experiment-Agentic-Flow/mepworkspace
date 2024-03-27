@@ -7,10 +7,7 @@ import { DxSelectBoxComponent } from 'devextreme-angular';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { Observable, Subscription } from 'rxjs';
 import { GlobalConstants } from '../../../constants/global-constants';
-import {
-  CABLE_TRAY_SYSTEM_FACADE_TOKEN,
-  ICableTraySystemFacade,
-} from '../../../../../../data-access/src/lib/domain/facades-models/cable-tray-system-facade-interface';
+import { CABLE_TRAY_SYSTEM_FACADE_TOKEN, ICableTraySystemFacade,} from '../../../../../../data-access/src/lib/domain/facades-models/cable-tray-system-facade-interface';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item';
 
@@ -19,6 +16,7 @@ import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item'
   templateUrl: './cable-tray-system.component.html',
   styleUrls: ['./cable-tray-system.component.scss'],
 })
+
 export class CableTraySystemComponent implements OnInit {
   @Output() updateIsClearance = new EventEmitter<boolean>();
   @Output() onProjectChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -65,8 +63,7 @@ export class CableTraySystemComponent implements OnInit {
     const clickedInside = this.projectBoxContainer.nativeElement.contains(event.target);
     if (!clickedInside) {
       this.projectSelectBox.opened = false;
-      this.disableApplyBtn = true;
-    }
+        }
   }
 
   ngOnInit(): void {
@@ -90,6 +87,7 @@ export class CableTraySystemComponent implements OnInit {
   }
 
   enableApplyBtn(elementSelected: string): void {
+   
     if (elementSelected == 'true' && this.selectedProject && this.selectedWireFill) {
       this.disableApplyBtn = false;
     } else {
@@ -111,6 +109,7 @@ export class CableTraySystemComponent implements OnInit {
       this.selectedProject = event.value;
       this.selectedWireFill = '';
       this.disableApplyBtn = true;
+      this.resetDropDown(this.wireFillSelectBox);
       this.onProjectChanged.emit(event.value);
     }
   }
@@ -127,7 +126,10 @@ export class CableTraySystemComponent implements OnInit {
   resetDropDown(selectBox: DxSelectBoxComponent): void {
     if (selectBox.instance.option('isDirty')) {
       selectBox.instance.option('isDirty', false);
+      if(!this.selectedWireFill) {
       selectBox.instance.reset();
+      this.disableApplyBtn = true;
+      }
       selectBox.instance.close();
     }
     if (this.isWireFillOpened || this.isProjectOpened) {
@@ -136,8 +138,7 @@ export class CableTraySystemComponent implements OnInit {
   }
 
   onProjectOpened(): void {
-    this.isProjectOpened = true;
-    this.disableApplyBtn = true;
+    this.isProjectOpened = true;   
     this.projectSelectBox.instance.option('isDirty', true);
     this.resetDropDown(this.wireFillSelectBox);
   }

@@ -188,7 +188,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.ClearValueOnProjectChange();
     this.dockedState.projectName = event;
-    this.facade.getWireFillList(event,this.dockedState.selectedCategory);
+    this.facade.getWireFillList(event, this.dockedState.selectedCategory);
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
     this.WireSpecList$ = this.facade.selectWireFillList();
     this.wireSpecSubscription = this.WireSpecList$.subscribe((response) => {
@@ -524,6 +524,7 @@ export class SystemPanelFrameComponent implements OnInit {
 
   showAlertWindow(event: StorageEvent) {
     const response = JSON.parse(event.newValue);
+    const fittingCount = this.facade.getLocalStorage(GlobalConstants.DOCKABLE_PANEL_DATA_FITTING_COUNT);
     let componentAlertTitle = "";
     let msgContent = "";
     switch (response) {
@@ -549,7 +550,7 @@ export class SystemPanelFrameComponent implements OnInit {
         break;
       case PanelCircuitDataReturnCodes.WireFillApplied:
         componentAlertTitle = GlobalConstants.SelectDockableApplyWireFillApplied;
-        msgContent = GlobalConstants.SelectDockableApplyWireFillAppliedBody;
+        msgContent = GlobalConstants.SelectDockableApplyWireFillAppliedBody + " " + fittingCount + " " + GlobalConstants.SelectDockableApplyWireFillAppliedWithFittingCount;
         break;
       default:
         break;
