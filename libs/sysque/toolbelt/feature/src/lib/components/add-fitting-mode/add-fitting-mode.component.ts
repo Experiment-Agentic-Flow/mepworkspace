@@ -11,24 +11,25 @@ import { AddFittingTabComponent } from '../add-fitting-tab/add-fitting-tab.compo
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { Subscription } from 'rxjs';
 import { ADD_FITTING_MODE_FACADE_TOKEN, IAddFittingModeFacade } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-mode-facade-interface';
+import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 
 @Component({
   selector: 'sysque-add-fitting-mode',
   templateUrl: './add-fitting-mode.component.html',
   styleUrls: ['./add-fitting-mode.component.scss'],
 })
-export class AddFittingModeComponent implements OnInit, OnDestroy{
+export class AddFittingModeComponent implements OnInit, OnDestroy {
   warningMessage: string = '';
   alertType = AlertType.Warning;
   fittingTreeView: FittingTreeViewComponent;
   subscription: Subscription;
-  
+
   @Input() isManageMode: boolean = false;
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();
   @ViewChild('tabPanel') tabPanel: AddFittingTabComponent;
 
   constructor(private cdr: ChangeDetectorRef,
-    @Inject(ADD_FITTING_MODE_FACADE_TOKEN) public facade: IAddFittingModeFacade){}
+    @Inject(ADD_FITTING_MODE_FACADE_TOKEN) public facade: IAddFittingModeFacade) { }
 
   ngOnInit(): void {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
@@ -49,7 +50,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy{
     if (event.newValue === '') {
       return;
     }
-    
+
     this.warningMessage = JSON.parse(event.newValue);
     this.cdr.detectChanges();
   }
@@ -63,30 +64,43 @@ export class AddFittingModeComponent implements OnInit, OnDestroy{
   }
 
   onShowInEnclosingFolder(item: Item): void {
-    //switch to the second tab
-    this.tabPanel.addFittingtabPanel.dxTabPanel.instance.option('selectedIndex', 1);
+    this.switchTab();
+    this.subscription = this.getTreeViewInstance();
+    let parentItem = this.getParentFolder(item)
+    if (!parentItem) {
+      return;
+    }
+    this.expandItem(parentItem);
+    const itemName = item.itemPath.split('\\').pop().toLocaleLowerCase();
+    const selectedItem = this.selectItemBasedOnName(parentItem, itemName);
+    this.fittingTreeView.showInEnclosingFolder(selectedItem);
+  }
 
-    //get the fitting tree view instance
-    this.subscription = this.facade.getFittingTreeViewInstance().subscribe((fittingTreeView: FittingTreeViewComponent) => { 
+  private switchTab(): void {
+    this.tabPanel.addFittingtabPanel.dxTabPanel.instance.option('selectedIndex', 1);
+  }
+
+  private getTreeViewInstance(): Subscription {
+    return this.facade.getFittingTreeViewInstance().subscribe((fittingTreeView: FittingTreeViewComponent) => {
       this.fittingTreeView = fittingTreeView;
     });
+  }
 
-    //get parent folder
+  private getParentFolder(item: Item): FittingTreeView {
     const itemFolderPath = item.itemPath.split('\\').slice(0, -1).join('\\');
     let parentItem = this.facade.getTreeViewItem(this.fittingTreeView.dataSource, itemFolderPath);
+    return parentItem;
+  }
 
-    //expand the parent folder
-    this.fittingTreeView.expandItem(parentItem);
+  private expandItem(item: FittingTreeView): void {
+    this.fittingTreeView.expandItem(item);
     this.fittingTreeView.treeView.instance.option('items', this.fittingTreeView.dataSource);
- 
-    //get the selectedItem
-    const itemName = item.itemPath.split('\\').pop().toLocaleLowerCase();
-    const selectedItem = parentItem.items.find(x => x.text.toLocaleLowerCase() === itemName);
+  }
+
+  private selectItemBasedOnName(item: FittingTreeView, name: string): FittingTreeView {
+    const selectedItem = item.items.find(x => x.text.toLocaleLowerCase() === name);
     this.fittingTreeView.onItemClick(selectedItem);
     this.fittingTreeView.treeView.instance.selectItem(selectedItem);
-
-    //scroll the tree view to the selected item
-    this.fittingTreeView.showInEnclosingFolder(selectedItem);
-  
+    return selectedItem;
   }
 }
