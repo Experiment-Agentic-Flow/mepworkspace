@@ -296,7 +296,7 @@ describe('ContentListTreeComponent', () => {
         expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.toolbar.editListTooltip`);
       });
 
-      it('should call translate for disabled add tooltip text when seeded list is selected', () => {
+      it('should call translate for add top level only tooltip text when seeded list is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translateService, 'translate');
         contentListTreeFacade.selectedList$ = of({ isSeeded: true } as ContentList);
@@ -305,7 +305,7 @@ describe('ContentListTreeComponent', () => {
         component.toolbarItems[2].tooltipText$.subscribe();
 
         expect(translateSpy).toHaveBeenCalledWith(
-          `${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`
+          `${featureScopeName}.contentListsTree.toolbar.seededListTooltip`
         );
       });
 
@@ -354,16 +354,6 @@ describe('ContentListTreeComponent', () => {
         component.toolbarItems[1].disableItem$.subscribe((value) => (result = value));
 
         expect(result).toBeFalsy();
-      });
-
-      it('should be disabled the add button when seeded list is selected', () => {
-        contentListTreeFacade.selectedList$ = of({ isSeeded: true } as ContentList);
-        initComponent();
-
-        let result: boolean;
-        component.toolbarItems[2].disableItem$.subscribe((value) => (result = value));
-
-        expect(result).toBeTruthy();
       });
 
       it('should set isManageListPopUpVisible to true and isEditModeEnabled to true when edit item clicked', () => {
