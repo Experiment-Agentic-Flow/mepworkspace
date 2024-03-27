@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Injectable } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsTagsGridConfig } from './configuration/wbs-tags-grid-config';
 import { WbsTagsGridColumnDefinition, WbsTagsGridComponent } from '@hcworkspace/shared/estimating/wbs/feature';
@@ -42,6 +42,7 @@ export class CompanyTagsComponent {
           key: 'id',
           data: this.wbsTagsList,
         }),
+      reshapeOnPush: true,
       });
     });
   }

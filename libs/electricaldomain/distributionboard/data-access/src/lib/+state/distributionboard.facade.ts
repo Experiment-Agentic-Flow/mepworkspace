@@ -90,4 +90,16 @@ export class DistributionBoardFacade {
   updatePowerFactorL3(powerFactorL3: number): void {
     this.store.dispatch(DistributionBoardActions.setPowerFactorL3({powerFactorL3}))
   }
+
+  updateThirdHarmonicL1(thirdHarmonicL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setThirdHarmonicL1({thirdHarmonicL1}))
+  }
+
+  updateThirdHarmonicL2(thirdHarmonicL2: number): void {
+    this.store.dispatch(DistributionBoardActions.setThirdHarmonicL2({thirdHarmonicL2}))
+  }
+
+  updateThirdHarmonicL3(thirdHarmonicL3: number): void {
+    this.store.dispatch(DistributionBoardActions.setThirdHarmonicL3({thirdHarmonicL3}))
+  }
 }
