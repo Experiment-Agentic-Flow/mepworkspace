@@ -19,12 +19,11 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private List<EstimateLineItemData> estimateLineItems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
     private List<EstimateLineItemData> itemLibraryList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
-    private List<FavoritesDataModel> favoritesListsData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
     private FavoritesHelper _favoritesHelper;
     private FavoritesListsPage _newFavoritesPage;
     private Spinners _spinner;
-    private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
+    private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
     private string editedFavoriteListName = favoritesData[4].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private string secondFavoriteListName = favoritesData[2].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
@@ -80,7 +79,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [Then(@"the favorite item is removed")]
     public void ThenTheFavoriteItemIsRemoved()
     {
-      Assert.True(_favoritesHelper.CheckFavoriteItemListIsDeleted(favoritesListsData[3]));
+      Assert.True(_favoritesHelper.CheckFavoriteItemListIsDeleted(favoritesData[3]));
     }
 
     [Then(@"the list is moved")]
