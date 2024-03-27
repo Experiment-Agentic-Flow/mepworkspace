@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
 import { RemoveSystem } from '../models/remove-system';
 import { SystemOptionsReturnCodes } from '../sysque-system-category-options/sysque-system-category-options.component';
