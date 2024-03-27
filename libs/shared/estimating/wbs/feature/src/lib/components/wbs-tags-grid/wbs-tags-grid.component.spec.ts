@@ -71,11 +71,11 @@ describe('WbsTagsGridComponent', () => {
   });
 
   describe('Create wbs tag', () => {
-    describe('Toolbar button', () => {
+    describe('Toolbar buttons', () => {
       const queryCreateToolbarButton = () =>
       component.gridOptions.toolbarOptions.items.find((item) => item.id === 'createWbsTag');
 
-      it('should configure the ToolBar on the Grid', () => {
+      it('should have create tag in first position in the ToolBar on the Grid', () => {
         initializeComponent();
 
         expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
@@ -86,7 +86,7 @@ describe('WbsTagsGridComponent', () => {
         );
       });
 
-      it('should the create button based on the create tag configuration option', () => {
+      it('should contain the create button with createAction template', () => {
         initializeComponent(false);
 
         fixture.detectChanges();
@@ -100,9 +100,8 @@ describe('WbsTagsGridComponent', () => {
         initializeComponent();
         const createButton = queryCreateToolbarButton();
 
-        expect(createButton.text).toEqual('workBreakdownStructure.toolbar.createTag');
+        expect(createButton.text).toEqual('wbs.grid.toolbar.createTag');
       });
-
     });
 
     describe('New row', () => {
