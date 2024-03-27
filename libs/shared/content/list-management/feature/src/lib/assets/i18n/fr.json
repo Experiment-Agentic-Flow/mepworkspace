@@ -8,7 +8,7 @@
       "deleteListTooltipDisabled": "Sélectionnez une liste à supprimer",
       "editListTooltip": "Renommer la liste",
       "editListTooltipDisabled": "Sélectionnez une liste à renommer",
-      "seededListTooltip": "Seule une liste de niveau supérieur peut être créée lorsqu'une liste Trimble recommandée est sélectionnée"
+      "seededListTooltipDisabled": "Les listes de recommandations Trimble ne peuvent pas être modifiées"
     },
     "deleteListDialogTitle": "Supprimer la liste?",
     "deleteListDialogDescription": "Cela supprimera définitivement cette liste et toutes les listes enfants.",
@@ -56,7 +56,8 @@
     "createButton": "Créer",
     "renameButton": "Sauvegarder",
     "noValueValidationMessage": "Le nom est obligatoire",
-    "duplicateValueValidationMessage": "Le nom doit être unique au même niveau"
+    "duplicateValueValidationMessage": "Le nom doit être unique au même niveau",
+    "seededListTooltip": "Seule une liste de niveau supérieur peut être créée lorsqu'une liste Trimble recommandée est sélectionnée"
   },
   "contentListItemManagement": {
     "addItemsToList": "Ajouter des éléments à la liste",

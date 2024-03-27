@@ -50,7 +50,6 @@ export class ManageContentListComponent implements OnInit {
   }
 
   onAddTopLevelListChange(): void {
-    this.setAddTopLevelListValue();
     this.manageListForm.controls.listDescription.setErrors(null);
   }
 
@@ -88,10 +87,9 @@ export class ManageContentListComponent implements OnInit {
   }
 
   private setAddTopLevelListValue() {
-    console.log(this.selectedList);
     if (this.selectedList?.isSeeded) {
-      console.log('isSeeded');
       this.manageListForm.controls.addTopLevelList.setValue(true);
+      this.manageListForm.controls.addTopLevelList.disable();
     }
   }
 }
