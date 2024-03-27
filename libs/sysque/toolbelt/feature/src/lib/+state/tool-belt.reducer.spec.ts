@@ -37,6 +37,7 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { BooleanObject } from '../models/boolean-object';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 import { ProjectRecords } from '../models/project-records';
+import { ImageDescriptionType } from '../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('ToolBelt Reducer', () => {
   let state: ToolBeltState;
@@ -175,7 +176,8 @@ describe('ToolBelt Reducer', () => {
         fittingType: '',
         category: '',
         unit: '',
-        description: '',
+        descriptionInstance: '',
+        descriptionType: '',
         id: '',
         isDefault: false,
         displayPosition: '',
@@ -212,6 +214,8 @@ describe('ToolBelt Reducer', () => {
         specId: '',
         defaultFor: '',
         position: '',
+        imageDescriptionType: ImageDescriptionType.INN,
+        itemPath: ''
       },
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
