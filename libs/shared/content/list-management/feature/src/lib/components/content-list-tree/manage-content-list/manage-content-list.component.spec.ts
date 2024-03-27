@@ -78,13 +78,14 @@ describe('ManageContentListComponent', () => {
   });
 
   describe('Add top level list checkbox', () => {
-    it('should initialize the form with addTopLevelList set to true if the list is seeded', () => {
+    it('should initialize the form with addTopLevelList set to true and be disabled if the list is seeded', () => {
       initializeComponent();
       component.selectedList = { id: '1', description: 'test', hasChildren: true, isSeeded: true } as ContentList;
 
       component.ngOnInit();
 
       expect(component.manageListForm.controls.addTopLevelList.value).toBe(true);
+      expect(component.manageListForm.controls.addTopLevelList.disabled).toBe(true);
     });
   });
 
@@ -222,16 +223,6 @@ describe('ManageContentListComponent', () => {
 
       const listNameControl = component.manageListForm.controls.listDescription;
       expect(listNameControl.errors).toBeNull();
-    });
-
-    it('should set the addTopLevelList value to true when the list is seeded', () => {
-      initializeComponent();
-
-      component.selectedList = { id: '1', description: 'test', hasChildren: true, isSeeded: true } as ContentList;
-
-      component.onAddTopLevelListChange();
-
-      expect(component.manageListForm.controls.addTopLevelList.value).toBe(true);
     });
   });
 });

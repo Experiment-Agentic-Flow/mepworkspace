@@ -8,7 +8,7 @@
       "deleteListTooltipDisabled": "Select a list to be deleted",
       "editListTooltip": "Rename List",
       "editListTooltipDisabled": "Select a list to rename",
-      "seededListTooltip": "Only a top level list can be created when a Trimble Recommended list is selected"
+      "seededListTooltipDisabled": "Trimble Recommendations lists cannot be modified"
     },
     "deleteListDialogTitle": "Delete List?",
     "deleteListDialogDescription": "This will permanently delete this list and any child lists.",
@@ -56,7 +56,8 @@
     "createButton": "Create",
     "renameButton": "Save",
     "noValueValidationMessage": "Name is required",
-    "duplicateValueValidationMessage": "Name must be unique at the same level"
+    "duplicateValueValidationMessage": "Name must be unique at the same level",
+    "seededListTooltip": "Only a top level list can be created when a Trimble Recommended list is selected"
   },
   "contentListItemManagement": {
     "addItemsToList": "[Add Items to List]",
