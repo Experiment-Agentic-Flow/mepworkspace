@@ -19,7 +19,7 @@ export class AddFittingModeFacade implements IAddFittingModeFacade {
         return this.fittingTreeViewService.fittingTreeView$;
     }
 
-    getTreeViewItem(treeViewDatasource: FittingTreeView[], itemFolderPath: string): FittingTreeView {
+    getTreeViewItem(treeViewDatasource: FittingTreeView[], itemFolderPath: string): FittingTreeView | null {
         return getTreeViewItem(treeViewDatasource, itemFolderPath)
     }
 }
