@@ -19,11 +19,12 @@ import { MEPToolbarItem, defaultCreateToolbarItem, defaultDeleteToolbarItem } fr
 })
 export class WbsTagsGridComponent implements OnInit, OnDestroy {
   @Input() gridOptions: MEPGridOptions;
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent; private readonly selectedRowsBehavior$ = new BehaviorSubject<{ id: string; name: string; forestId: string; treeId: string }[]>([]);
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  private readonly selectedRowsBehavior$ = new BehaviorSubject<{ id: string; name: string; forestId: string; treeId: string }[]>([]);
   readonly unsubscribe$ = new Subject<void>();
   createTagDisabled$ = new BehaviorSubject(false);
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
   ngOnInit() {
     this.gridOptions.toolbarOptions = this.getToolbarOptions();

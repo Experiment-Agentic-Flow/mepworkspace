@@ -11,13 +11,13 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
 describe('WbsTagsGridComponent', () => {
-   let fixture: ComponentFixture<WbsTagsGridComponent>;
-   let component: WbsTagsGridComponent;
+  let fixture: ComponentFixture<WbsTagsGridComponent>;
+  let component: WbsTagsGridComponent;
   @Component({
     selector: 'mep-grid',
     standalone: true,
   })
-  class MepGridComponentStub {}
+  class MepGridComponentStub { }
 
   beforeEach(async () => {
     const translocoServiceStub: TranslocoService = <any>{
@@ -75,7 +75,7 @@ describe('WbsTagsGridComponent', () => {
         }]
       },
       dataSource: <any>{},
-    } as MEPGridOptions ) as MEPGridOptions;
+    } as MEPGridOptions) as MEPGridOptions;
     if (withDetectChanges) fixture.detectChanges();
   }
 
@@ -98,7 +98,7 @@ describe('WbsTagsGridComponent', () => {
   describe('Create wbs tag', () => {
     describe('Toolbar buttons', () => {
       const queryCreateToolbarButton = () =>
-      component.gridOptions.toolbarOptions.items.find((item) => item.id === 'createWbsTag');
+        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'createWbsTag');
 
       it('should have create tag in first second in the ToolBar on the Grid', () => {
         initializeComponent();
