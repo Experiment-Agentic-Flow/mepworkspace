@@ -25,15 +25,15 @@
       </dx-select-box>
     </div>
   </div>
-
-  <div class="clearance-chbx-container">
-    <modus-checkbox class="modus-checkbox-r" (checkboxClick)="onCableTrayValueChanged($event)" *ngIf="needToShow"
-      [checked]="isClearance" checked label="Cable Tray Clearance"> </modus-checkbox>
-  </div>
   
   <div class="apply-container">
     <dx-button class="button-apply apply-section" text="Apply to Selection" (onClick)="applySelection()"
       [disabled]="disableApplyBtn"></dx-button>
+  </div>
+
+  <div class="clearance-chbx-container">
+    <modus-checkbox class="modus-checkbox-r" (checkboxClick)="onCableTrayValueChanged($event)" *ngIf="needToShow"
+      [checked]="isClearance" checked label="Cable Tray Clearance"> </modus-checkbox>
   </div>
 
   <div class="direction-container" *ngIf="isClearance">
