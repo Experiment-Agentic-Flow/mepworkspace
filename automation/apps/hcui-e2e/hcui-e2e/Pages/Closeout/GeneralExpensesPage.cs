@@ -19,6 +19,7 @@ namespace hcui_e2e.Pages.Closeout
     private By _bySelectRowIndex = By.CssSelector("[aria-rowindex = '3'] [aria-colindex = '1']");
     private By _byTaxTxtbox = By.CssSelector("[aria-colindex = '5'] [class='dx-texteditor-input']");
     private By _byTotalCost = By.CssSelector("div[class='closeout-footer-totalcost'] div[class='closeout-footer-value']");
+
     public GeneralExpensesPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
@@ -61,6 +62,7 @@ namespace hcui_e2e.Pages.Closeout
       ActionsHelper.IsElementVisible(_byQuantityTxtbox, index);
       ActionsHelper.SendKeys(_byQuantityTxtbox, quantity + Keys.Tab);
     }
+
     public void EnterTax(string tax, int index)
     {
       ActionsHelper.IsElementVisible(_byTaxTxtbox, index);
@@ -68,8 +70,11 @@ namespace hcui_e2e.Pages.Closeout
     }
 
     public bool IsAddGeneralExpensesButtonVisible() => ActionsHelper.IsElementVisible(_byAddGeneralExpensesButton);
+
     public string ReturnInitialGeneralExpensesCostInFooter() => ActionsHelper.ReturnText(_byInitialGeneralExpensesCost);
+
     public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byDescription, Times.TEN_SECONDS);
+
     public string ReturnGeneralExpensesTotalCostInFooter() => ActionsHelper.ReturnText(_byTotalCost);
   }
 }
