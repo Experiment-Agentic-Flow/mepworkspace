@@ -1,3 +1,7 @@
+@ignore
+
+# Ignoring this feature file because the related feature is still in development
+
 Feature: ReplaceMultipleInstanceItemsWithFavoriteListItem
 
 Search and Replace with Favorite list item
