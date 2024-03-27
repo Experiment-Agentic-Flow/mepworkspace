@@ -190,4 +190,22 @@ describe('OrderDetailsCardComponent', () => {
 
         });
     });
+
+    it('should changeGlCodeVisible', () => {
+        component.changeGlCodeVisible();
+        expect(component.glCodeVisible).toBeFalse();
+    });
+
+    it('should submitSyncRequest', () => {
+        component.order = mockOrder;
+        const detailsChangedSpy = spyOn(component.detailsChanged, 'emit');
+        const syncOrderValidationChangedSpy = spyOn(component.syncOrderValidationChanged, 'emit');
+        component.statusControl.patchValue({key: OrderStatusEnum.Submitted, translation: OrderStatusEnum.Submitted})
+
+        component.submitSyncRequest();
+
+        expect(component.isSyncSubmitted).toBeTrue();
+        expect(detailsChangedSpy).toHaveBeenCalledWith(component.order);
+        expect(syncOrderValidationChangedSpy).toHaveBeenCalledWith(true);
+    });
 });

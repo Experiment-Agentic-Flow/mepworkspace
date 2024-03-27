@@ -20,6 +20,23 @@
             {{ t('sendToERP') }}
           </dx-tooltip>
         </div>
+        <div class="{{ erpStatusFailed ? 'flex-column-reverse' : 'flex-end' }}"
+             *ngIf="!isSendToERPEnabled || erpStatusFailed" #erpStatusElement>
+
+          <mep-chip
+                  text="{{ erpStatusDisplay }}"
+                  [backgroundColor]="'#FFFFFF'"
+                  [color]="erpStatusColor"
+                  [borderColor]="erpStatusColor"
+                  [showClearButton]="false"
+          ></mep-chip>
+
+          <dx-tooltip *ngIf="erpStatusFailed" [target]="erpStatusElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            {{ erpStatusTooltip }}
+          </dx-tooltip>
+          <div *ngIf="erpStatusFailed" class="sync-data-date-margin"></div>
+          <span *ngIf="erpDateDisplay" id="syncDateTime" class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</span>
+        </div>
       </div>
     </div>
 

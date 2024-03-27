@@ -6,14 +6,16 @@
   <ng-container *ngIf="order">
     <ng-container *ngIf="isSubmitted; else orderDetails">
       <mep-sxui-order-details-card [order]="order"
+                                   [orderLines]="orderLines"
                                    [relationships]="relationships"
                                    [vendorCode]="vendorCode"
                                    [erpJobCode]="erpJobCode"
+                                   (syncOrderValidationChanged)="onSyncOrderValidationChanged($event)"
       ></mep-sxui-order-details-card>
       <mep-sxui-order-items-card [order]="order"
                                  [orderLines]="orderLines"
                                  [isSendToERPEnabled]="isSendToERPEnabled"
-                                 [syncToERPButtonEnabled]="isOrdered"
+                                 [syncToERPButtonEnabled]="isOrdered || isSubmitted"
                                  (synOrderButtonClicked)="onSynOrderButtonClicked()"
       ></mep-sxui-order-items-card>
     </ng-container>
