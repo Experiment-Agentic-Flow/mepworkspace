@@ -26,7 +26,6 @@ namespace hcui_e2e.Helpers.AuditTrail
       _generalExpensesPage.EnterOverhead(addEstimateLineItemData.Overhead, addIndexRow);
       _generalExpensesPage.EnterMarkup(addEstimateLineItemData.Markup, addIndexRow);
     }
-
     public void EditAGeneralExpenses(CloseoutLineItemData editEstimateLineItemData)
     {
       _waitHelper.PowerNap("small");
