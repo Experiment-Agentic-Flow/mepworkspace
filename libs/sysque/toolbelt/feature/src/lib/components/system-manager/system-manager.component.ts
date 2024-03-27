@@ -47,9 +47,7 @@ export class SystemManagerComponent implements OnInit {
   public nonAlertHeight = 750;
 
   constructor(
-    @Inject(SYSTEM_MANAGER_FACADE_TOKEN) private systemManagerFacade: ISystemManagerFacade,
-    public messageHandler: DotNetRequestMessageService
-  ) {}
+    @Inject(SYSTEM_MANAGER_FACADE_TOKEN) private systemManagerFacade: ISystemManagerFacade) {}
 
   ngOnInit(): void {
     this.systemManagerFacade.showWindow();

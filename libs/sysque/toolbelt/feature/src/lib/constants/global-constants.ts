@@ -266,7 +266,7 @@ export class GlobalConstants {
     public static OnAddProjectClick: string = 'OnAddProjectClick'
     public static ApplyPanelData: string = 'ApplyPanelData'
     public static GetVisibleInvisibleSystems: string = 'GetVisibleInvisibleSystems'
-    public static onExportButtonClicked: string = 'OnExportButtonClicked'
+    public static OnExportButtonClicked: string = 'OnExportButtonClicked'
     public static ConfigurationLocationDialogName: string = 'Change Configuration Location';
 
     //general Keys 
