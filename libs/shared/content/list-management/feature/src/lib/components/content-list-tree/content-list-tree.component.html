@@ -1,6 +1,3 @@
-<div class="content-list-tree-spinner">
-  <div class="h-100" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre"></div>
-</div>
 <mep-toolbar id="contentListTreeActionToolbar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
 <div class="separator"></div>
 <mep-manage-content-list
@@ -12,66 +9,73 @@
   (listEdited)="onListEdited($event)"
 >
 </mep-manage-content-list>
-<dx-tree-list
-  #treeList
-  id="contentListTree"
-  [dataSource]="contentListTreeDataSource"
-  [noDataText]="noDataText"
-  keyExpr="id"
-  parentIdExpr="parentId"
-  hasItemsExpr="hasChildren"
-  [showColumnHeaders]="false"
-  [autoNavigateToFocusedRow]="true"
-  [selectedRowKeys]="[selectedList?.id]"
-  [expandedRowKeys]="expandedRowKeys"
-  focusedRowEnabled="true"
-  (onSelectionChanged)="onSelectionChanged($event)"
-  (onRowExpanded)="onRowExpanded($event)"
-  (onRowCollapsed)="onRowCollapsed($event)"
+<div
+  id="contentListTreeView"
+  [mepSpinner]="isSpinnerVisible$ | async"
+  mepSpinnerSize="medium"
+  mepSpinnerPosition="centre"
 >
-  <dxo-row-dragging
-    [allowDropInsideItem]="true"
-    [allowReordering]="false"
-    [showDragIcons]="false"
-    [onAdd]="onAdd"
-    [group]="'none'"
-  ></dxo-row-dragging>
-  <dxo-selection mode="single"></dxo-selection>
-  <dxi-column
-    dataField="description"
-    [visible]="true"
-    cellTemplate="defaultCell"
-    sortOrder="desc"
-    calculateSortValue="isSeeded"
-  ></dxi-column>
-  <dxi-column
-    dataField="_"
-    [visible]="true"
-    fixed="true"
-    fixedPosition="right"
-    width="20"
-    cellTemplate="selectedListCheckMarkCellTemplate"
-  ></dxi-column>
+  <dx-tree-list
+    #treeList
+    id="contentListTree"
+    [dataSource]="contentListTreeDataSource"
+    [noDataText]="noDataText"
+    keyExpr="id"
+    parentIdExpr="parentId"
+    hasItemsExpr="hasChildren"
+    [showColumnHeaders]="false"
+    [autoNavigateToFocusedRow]="true"
+    [selectedRowKeys]="[selectedList?.id]"
+    [expandedRowKeys]="expandedRowKeys"
+    focusedRowEnabled="true"
+    (onSelectionChanged)="onSelectionChanged($event)"
+    (onRowExpanded)="onRowExpanded($event)"
+    (onRowCollapsed)="onRowCollapsed($event)"
+  >
+    <dxo-row-dragging
+      [allowDropInsideItem]="true"
+      [allowReordering]="false"
+      [showDragIcons]="false"
+      [onAdd]="onAdd"
+      [group]="'none'"
+    ></dxo-row-dragging>
+    <dxo-selection mode="single"></dxo-selection>
+    <dxi-column
+      dataField="description"
+      [visible]="true"
+      cellTemplate="defaultCell"
+      sortOrder="desc"
+      calculateSortValue="isSeeded"
+    ></dxi-column>
+    <dxi-column
+      dataField="_"
+      [visible]="true"
+      fixed="true"
+      fixedPosition="right"
+      width="20"
+      cellTemplate="selectedListCheckMarkCellTemplate"
+    ></dxi-column>
 
-  <div *dxTemplate="let cell of 'selectedListCheckMarkCellTemplate'">
-    <i
-      *ngIf="isRowSelected(cell.key, cell.component)"
-      class="ticons ticons-check"
+    <div *dxTemplate="let cell of 'selectedListCheckMarkCellTemplate'">
+      <i
+        *ngIf="isRowSelected(cell.key, cell.component)"
+        class="ticons ticons-check"
+        [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-id]="cell.data.id"
+        [attr.data-test-parentId]="cell.data.parentId"
+        [attr.data-test-description]="cell.data.description"
+      ></i>
+    </div>
+
+    <div
+      *dxTemplate="let cell of 'defaultCell'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-id]="cell.data.id"
       [attr.data-test-parentId]="cell.data.parentId"
-      [attr.data-test-description]="cell.data.description"
-    ></i>
-  </div>
-
-  <div
-    *dxTemplate="let cell of 'defaultCell'"
-    [attr.data-test-row]="cell.rowIndex"
-    [attr.data-test-id]="cell.data.id"
-    [attr.data-test-parentId]="cell.data.parentId"
-    [attr.data-test-field]="cell.column.dataField"
-    [attr.data-test-isSeeded]="cell.data.isSeeded"
-  >
-    {{ setCellDescription(cell) }}
-  </div>
-</dx-tree-list>
+      [attr.data-test-field]="cell.column.dataField"
+      [attr.data-test-isSeeded]="cell.data.isSeeded"
+    >
+      {{ setCellDescription(cell) }}
+    </div>
+  </dx-tree-list>
+</div>

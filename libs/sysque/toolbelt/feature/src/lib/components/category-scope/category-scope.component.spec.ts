@@ -15,7 +15,9 @@ import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+import { IImageLabel } from '../../models/image-label-interface';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -36,30 +38,144 @@ describe('CategoryScopeComponent', () => {
     deleteItem: jest.fn().mockRejectedValue(DeleteItemReturnCodes.Success),
   };
 
-  const fittingItem1: Item = {    description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',
-    sizeRange: 'Test Size Range',    serviceColor: 'Test Service Color',    shape: 'Test Shape',    serviceType: 'Test Service Type',    leadLength: '5',    bendRadius: '2',
-    id: '123',    isDefault: false,    image: '',    isDisabled: false,    tooltipItems: [],    lengthTooltip: '10',    name: 'Test Name',    fittingType: 'Elbow',    category: 'Test Category',
-    unit: '',    spacing: '',    distFromFittings: '',    distFromCouplings: '',    distFromBeam: '',    diameter: '',    depth: '',    width: '',    errorRodLength: '',
-    errorHangerColor: '',    rodDiameter: '',    noOverride: false,    tooltipVisible: true,    itemType: '',    isEditViewSettings: false,    isHanger: '',    isSysQueConnectOn: false,
-    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: '',  };
+  const fittingItem1: Item = {
+    descriptionInstance: 'Test Description',
+    descriptionType: 'Test Description',
+    angle: '45',
+    connectors: '2',
+    displayPosition: 'Test Position',
+    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    tooltipVisible: true,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    imageDescriptionType: ImageDescriptionType.INN
+  };
 
   const fittingItem2: Item = {
-    description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',    sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',    shape: 'Test Shape',    serviceType: 'Test Service Type',    leadLength: '5',    bendRadius: '2',    id: '123',    isDefault: false,
-    image: '',    isDisabled: false,    tooltipItems: [],    lengthTooltip: '10',    name: 'Test Name',    fittingType: 'Elbow',    category: 'Test Category',    unit: '',
-    spacing: '',    distFromFittings: '',    distFromCouplings: '',    distFromBeam: '',    diameter: '',    depth: '',    width: '',    errorRodLength: '',    errorHangerColor: '',
-    rodDiameter: '',    noOverride: false,    tooltipVisible: false,    itemType: '',    isEditViewSettings: false,    isHanger: '',    isSysQueConnectOn: false,
-    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: '',  };
+    descriptionInstance: 'Test Description',
+    descriptionType: 'Test Description',
+    angle: '45',
+    connectors: '2',
+    displayPosition: 'Test Position',
+    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    tooltipVisible: false,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    imageDescriptionType: ImageDescriptionType.INN
+  };
   const item: Item = {
-    displayPosition: 'testPosition',    description: '',    id: '',    isDefault: false,    defaultFor: '',    position: '',    image: '',    isDisabled: false,    tooltipItems: [],
-    specId: '',    name: '',    fittingType: '',    connectors: '',    shape: '',    lengthTooltip: '',    manufacturer: '',    sizeRange: '',    serviceType: '',    serviceColor: '',
-    bendRadius: '',    leadLength: '',    angle: '',    category: '',    unit: '',    spacing: '',    distFromFittings: '',    distFromCouplings: '',    distFromBeam: '',
-    diameter: '',    depth: '',    width: '',    errorRodLength: '',    errorHangerColor: '',    rodDiameter: '',    noOverride: false,    itemType: '',    isEditViewSettings: false,
-    isHanger: '',    isSysQueConnectOn: false,    offSetType: '',    bendType: '',  };
-
-  let event: MouseEvent;
-  let contextMenu: DxContextMenuComponent;
-  let selectBoxContainer: { nativeElement: { contains: jest.Mock } };
+    displayPosition: 'testPosition',
+    descriptionInstance: '',
+    descriptionType: '',
+    id: '',
+    isDefault: false,
+    defaultFor: '',
+    position: '',
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    specId: '',
+    name: '',
+    fittingType: '',
+    connectors: '',
+    shape: '',
+    lengthTooltip: '',
+    manufacturer: '',
+    sizeRange: '',
+    serviceType: '',
+    serviceColor: '',
+    bendRadius: '',
+    leadLength: '',
+    angle: '',
+    category: '',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    imageDescriptionType: ImageDescriptionType.INN
+  };
 
   beforeEach(() => {
     jest.useFakeTimers();
@@ -107,6 +223,218 @@ describe('CategoryScopeComponent', () => {
     component.onCategoryChanged(event);
 
     expect(spy).toHaveBeenCalledWith(event);
+  });
+
+  it('should return correct label and hasDescription when imageDescriptionType is IFN', () => {
+    const item: Item = {
+      name: 'Test Item',
+      imageDescriptionType: ImageDescriptionType.IFN,
+      descriptionInstance: 'Test Description Instance',
+      descriptionType: 'Test Description Type',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
+
+    const result = component.getImageLabel(item);
+
+    expect(result).toEqual(imageLabel);
+  });
+
+  it('should return correct label and hasDescription when imageDescriptionType is IDS', () => {
+    const item: Item = {
+      name: 'Test Item',
+      imageDescriptionType: ImageDescriptionType.IDS,
+      descriptionInstance: 'Test Description Instance',
+      descriptionType: 'Test Description Type',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
+
+    const result = component.getImageLabel(item);
+
+    expect(result).toEqual(imageLabel);
+  });
+
+  it('should return correct label and hasDescription when imageDescriptionType is IDT', () => {
+    const item: Item = {
+      name: 'Test Item',
+      imageDescriptionType: ImageDescriptionType.IDT,
+      descriptionInstance: 'Test Description Instance',
+      descriptionType: 'Test Description Type',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
+
+    const result = component.getImageLabel(item);
+
+    expect(result).toEqual(imageLabel);
+  });
+
+  it('should return empty label and hasDescription false when imageDescriptionType is INN', () => {
+    const item: Item = {
+      name: 'Test Item',
+      imageDescriptionType: ImageDescriptionType.INN,
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const imageLabel: IImageLabel = { label: '', hasDescription: false };
+
+    const result = component.getImageLabel(item);
+
+    expect(result).toEqual(imageLabel);
   });
 
   it('should close all context menus on document click', () => {
@@ -217,7 +545,8 @@ describe('CategoryScopeComponent', () => {
     const item: Item = {
       itemType: 'ElectricalTypeItems',
       isSysQueConnectOn: false,
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: '',
@@ -256,6 +585,7 @@ describe('CategoryScopeComponent', () => {
       specId: '',
       defaultFor: '',
       position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     component.updateMenuItems(item);
 
@@ -274,7 +604,8 @@ describe('CategoryScopeComponent', () => {
       itemType: 'AddDefaultItem',
       isSysQueConnectOn: false,
       shape: 'Conduit',
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: '',
@@ -312,6 +643,7 @@ describe('CategoryScopeComponent', () => {
       specId: '',
       defaultFor: '',
       position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     component.updateMenuItems(item);
 
@@ -324,7 +656,8 @@ describe('CategoryScopeComponent', () => {
     const item: Item = {
       itemType: 'ElectricalTypeItems',
       isSysQueConnectOn: false,
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: '',
@@ -363,6 +696,7 @@ describe('CategoryScopeComponent', () => {
       specId: '',
       defaultFor: '',
       position: '',
+      imageDescriptionType: ImageDescriptionType.INN
     };
     component.updateMenuItems(item);
 
@@ -391,7 +725,7 @@ describe('CategoryScopeComponent', () => {
     component.onContextMenuItemClick($event, fittingItem1, i);
 
     expect(component.alertType).toBe(AlertType.Info);
-    expect(component.loadingMessage).toBe(fittingItem1.description);
+    expect(component.loadingMessage).toBe(fittingItem1.name);
   });
 
   it('should handle "set as default"', () => {
@@ -518,7 +852,7 @@ describe('CategoryScopeComponent', () => {
     component.itemName = null;
     component.selectedSystem = null;
     component.defaultCategory = null;
-    jest.spyOn(component, 'caseErrorDelete'); 
+    jest.spyOn(component, 'caseErrorDelete');
 
     component.deleteItemYes();
 
@@ -526,11 +860,11 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle option YES for delete with parameters not null', () => {
-    component.itemName = "Test Name";
-    component.selectedSystem = "Test System";
-    component.defaultCategory = "Test Category";
+    component.itemName = 'Test Name';
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
     component.rightClickOption = GlobalConstants.Delete;
-    jest.spyOn(component, 'responsesOfDelete'); 
+    jest.spyOn(component, 'responsesOfDelete');
     const spy = jest.spyOn(component, 'updateManageDest');
 
     component.deleteItemYes();
@@ -543,9 +877,9 @@ describe('CategoryScopeComponent', () => {
     component.isError = true;
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
-    component.itemName = "Test Name";
-    component.defaultCategory = "Test Category";
-    component.defaultCategory = "Test Category";
+    component.itemName = 'Test Name';
+    component.defaultCategory = 'Test Category';
+    component.defaultCategory = 'Test Category';
     const spy = jest.spyOn(component, 'updateItemsList');
 
     component.responsesOfDelete(DeleteItemReturnCodes.Success);
@@ -557,9 +891,9 @@ describe('CategoryScopeComponent', () => {
   it('should handle DeleteItemReturnCodes.NotAvailable', () => {
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
-    component.itemName = "Test Name";
-    component.defaultCategory = "Test Category";
-    component.defaultCategory = "Test Category";
+    component.itemName = 'Test Name';
+    component.defaultCategory = 'Test Category';
+    component.defaultCategory = 'Test Category';
     const spy = jest.spyOn(component, 'caseNotAvailableDelete');
 
     component.responsesOfDelete(DeleteItemReturnCodes.NotAvailable);
@@ -570,9 +904,9 @@ describe('CategoryScopeComponent', () => {
   it('should handle DeleteItemReturnCodes.Error', () => {
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
-    component.itemName = "Test Name";
-    component.defaultCategory = "Test Category";
-    component.defaultCategory = "Test Category";
+    component.itemName = 'Test Name';
+    component.defaultCategory = 'Test Category';
+    component.defaultCategory = 'Test Category';
     const spy = jest.spyOn(component, 'caseErrorDelete');
 
     component.responsesOfDelete(DeleteItemReturnCodes.Error);
@@ -646,10 +980,10 @@ describe('CategoryScopeComponent', () => {
       { header: 'Bend Radius', value: fittingItem1.bendRadius, valueAsArray: [] },
     ]);
     component.fittingsList = [fittingItem1];
-    const itemDescription = 'Test Description';
+    const itemName = 'Test Name';
     const i = 0;
 
-    component.updateTootltip(itemDescription, i);
+    component.updateTootltip(itemName, i);
 
     expect(component.fittingsList[i].tooltipItems.length).toBeGreaterThan(0);
   });
@@ -838,7 +1172,7 @@ describe('CategoryScopeComponent', () => {
     // Arrange
     const value = 'copy';
     component.copiedItemNameList = [];
-   
+
     const imgElement = document.createElement('img');
     imgElement.id = 's_testPosition-src';
     const divElement = document.createElement('div');
@@ -862,12 +1196,11 @@ describe('CategoryScopeComponent', () => {
     expect(replaceItemSpy).toHaveBeenCalledWith(fitting);
   });
 
-  
   it('should call updateLocalStorage with correct parameters when addFittingClickedNotification is called', () => {
     const updateLocalStorageSpy = jest.spyOn(mockCategoryScopeFacade, 'updateLocalStorage');
 
     component.addFittingClickedNotification();
 
-    expect(updateLocalStorageSpy).toHaveBeenCalled()
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
   });
 });
