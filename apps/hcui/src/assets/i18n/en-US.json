@@ -980,7 +980,6 @@
   },
   "workBreakdownStructure": {
     "addTag": "Add Tag",
-    "createTag": "Create Tag",
     "deleteTag": "Delete Tag",
     "tagName": "Tag Name",
     "toolbar": {
