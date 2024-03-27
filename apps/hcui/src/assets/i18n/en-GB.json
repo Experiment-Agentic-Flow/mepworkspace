@@ -1017,9 +1017,7 @@
     },
     "workBreakdownValidations": {
       "emptyTagName": "Tag name is required",
-      "alreadyExists": "This tag is already available",
-      "nameRequired": "Tag name is required",
-      "nameAlreadyExists": "Tag name already exists in this breakdown"
+      "alreadyExists": "This tag is already available"
     }
   },
   "countries": {
@@ -1345,6 +1343,10 @@
     "grid": {
       "name": "Name",
       "industry": "Industry"
+    },
+    "validationMessage": {
+      "nameRequired": "Tag name is required",
+      "nameAlreadyExists": "Tag name already exists in this breakdown"
     }
   }
 }

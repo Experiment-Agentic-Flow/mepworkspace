@@ -1017,9 +1017,7 @@
     },
     "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",
-      "alreadyExists": "Cette étiquette est déjà disponible",
-      "nameRequired": "Le nom de l'étiquette est requis",
-      "nameAlreadyExists": "Le nom de l'étiquette existe déjà dans cette subdivision"
+      "alreadyExists": "Cette étiquette est déjà disponible"
     }
   },
   "countries": {
@@ -1345,6 +1343,10 @@
     "grid": {
       "name": "Nom",
       "industry": "Secteur"
+    },
+    "validationMessage": {
+      "nameRequired": "Le nom de l'étiquette est requis",
+      "nameAlreadyExists": "Le nom de l'étiquette existe déjà dans cette subdivision"
     }
   }
 }
