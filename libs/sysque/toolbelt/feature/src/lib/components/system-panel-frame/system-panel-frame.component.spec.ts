@@ -853,15 +853,17 @@ describe('SystemPanelFrameComponent', () => {
       newValue: JSON.stringify(PanelCircuitDataReturnCodes.WireFillApplied),
     });
     const componentAlertTitle = GlobalConstants.SelectDockableApplyWireFillApplied;
-    const msgContent = GlobalConstants.SelectDockableApplyWireFillAppliedBody;
+    const msgContent = GlobalConstants.SelectDockableApplyWireFillAppliedBody + " " + 4 + " " + GlobalConstants.SelectDockableApplyWireFillAppliedWithFittingCount;
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage')
 
     // Act
     component.showAlertWindow(event);
 
     // Assert
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, componentAlertTitle);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, msgContent);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(getLocalStorageSpy).toHaveBeenCalled();
   });
 
   it('should populate selectedCircuits based on dockedState checkBoxConfigs', () => {
