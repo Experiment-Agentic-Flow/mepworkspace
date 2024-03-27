@@ -434,7 +434,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
     });
 
-    it(`should refresh grid when refreshAuditTrailGrid$ is emitted`, () => {
+    it(`should refresh grid when broadcastRefreshAuditTrailGrid$ is emitted`, () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$ = new BehaviorSubject(undefined);
