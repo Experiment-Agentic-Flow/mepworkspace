@@ -238,6 +238,7 @@ describe('Assemblies Reducer', () => {
       },
     ];
     initialState.lists = lists;
+    initialState.selectedList = lists[0];
 
     const newState = reducer(initialState, editListSuccessAction);
     expect(newState).toEqual({
