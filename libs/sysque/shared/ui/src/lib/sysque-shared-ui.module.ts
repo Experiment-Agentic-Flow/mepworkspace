@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -28,7 +32,7 @@ import { SysqueMsgPopupComponent } from './components/sysque-msg-popup/sysque-ms
 import { SysqueTabComponent } from './components/sysque-tab/sysque-tab.component';
 import { SysqueOptionsLineComponent } from './components/sysque-options-line/sysque-options-line.component';
 import { SysqueProgressBarComponent } from './components/sysque-progress-bar/sysque-progress-bar.component';
-import { ContextMenuComponent } from './components/context-menu/context-menu.component';
+import { SysQueContextMenuComponent } from './components/sysque-context-menu/sysque-context-menu.component';
 import { SysqueDropdownOptionsLineComponent } from './components/sysque-dropdown-options-line/sysque-dropdown-options-line.component';
 import { SysqueRadioButtonOptionsLineComponent } from './components/sysque-radio-button-options-line/sysque-radio-button-options-line.component';
 import { SysqueLocationOptionsLineComponent } from './components/sysque-location-options-line/sysque-location-options-line.component';
@@ -70,7 +74,7 @@ import { SysqueToggleButtonComponent } from './components/sysque-switch-button/s
     SysqueProgressBarComponent,
     SysqueMsgPopupComponent,
     SysqueProgressBarComponent,
-    ContextMenuComponent,
+    SysQueContextMenuComponent,
     SysqueOptionsLineComponent,
     SysqueDropdownOptionsLineComponent,
     SysqueNumberBoxOptionsLineComponent,
@@ -95,7 +99,7 @@ import { SysqueToggleButtonComponent } from './components/sysque-switch-button/s
     SysqueMsgPopupComponent,
     DxButtonModule,
     SysqueProgressBarComponent,
-    ContextMenuComponent,
+    SysQueContextMenuComponent,
     SysqueOptionsLineComponent,
     SysqueDropdownOptionsLineComponent,
     SysqueNumberBoxOptionsLineComponent,

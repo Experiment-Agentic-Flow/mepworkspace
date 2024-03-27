@@ -21,7 +21,10 @@ export class CompanyTagsComponent {
   gridOptions: MEPGridOptions;
   wbsTagsList: { id: string; name: string; forestId: string; treeId: string }[];
 
-  constructor(private wbsTagsGridConfig: WbsTagsGridConfig, private wbsFacade: WbsFacade) {
+  constructor(
+    private wbsTagsGridConfig: WbsTagsGridConfig,
+    private wbsFacade: WbsFacade
+  ) {
     this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
 
     this.wbsFacade.tagsForCategory$.pipe(takeUntilDestroyed()).subscribe((tags) => {

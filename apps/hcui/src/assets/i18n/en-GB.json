@@ -982,6 +982,7 @@
     "addTag": "Add Tag",
     "deleteTag": "Delete Tag",
     "tagName": "Tag Name",
+    "selectTagToDelete": "To delete a tag, select a row",
     "treeNames": {
       "Work Breakdown": "Work Breakdown",
       "WorkBreakdown2": "System",
@@ -1339,7 +1340,10 @@
     "companyCategoryBreadcrumb": "Company Breakdowns",
     "grid": {
       "name": "Name",
-      "industry": "Industry"
+      "industry": "Industry",
+      "toolbar": {
+        "createTag": "Create Tag"
+      }
     },
     "validationMessage": {
       "nameRequired": "Tag name is required",

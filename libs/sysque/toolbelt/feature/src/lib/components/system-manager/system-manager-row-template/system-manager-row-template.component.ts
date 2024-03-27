@@ -1,4 +1,8 @@
-import { Component, Input } from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SystemManagerRowVm } from '../../../models/system-manager-row-vm';
 
 @Component({
@@ -8,8 +12,15 @@ import { SystemManagerRowVm } from '../../../models/system-manager-row-vm';
 })
 export class SystemManagerRowTemplateComponent {
   @Input() rowVm: SystemManagerRowVm;
+  @Input() isChecked: boolean;
+  @Input() exportClicked: boolean;
+  @Output() checkedChange = new EventEmitter<any>();
 
-  switchClick(event: any) {
-    console.log('switchClick', event);
+  // This is used only to emit the label of the row where the checkbox was checked
+  public onCheckedChange(event: any) {
+    // This is to check that the checkbox was checked, not unchecked
+    if (event.detail) {
+      this.checkedChange.emit(this.rowVm.label);
+    }
   }
 }
