@@ -16,12 +16,11 @@ export class CreateSystemCategoryDialog implements PopupDialog {
         sysquePopupConfig.data = systemOptions;
         sysquePopupConfig.dragEnabled = true;
         sysquePopupConfig.visible = true;
+        sysquePopupConfig.width = 505;
         if(componentTitle === GlobalConstants.CREATE_CATEGORY_NAME_DIALOG){
-            sysquePopupConfig.width = 493;
-            sysquePopupConfig.height = 223;//143+80;
+            sysquePopupConfig.height = 223;
         }else{
-            sysquePopupConfig.width = 493;
-            sysquePopupConfig.height = 295;
+            sysquePopupConfig.height = 277;
         }
         sysquePopupConfig.componentTitle = componentTitle;
         sysquePopupConfig.hideOnOutsideClick = false;

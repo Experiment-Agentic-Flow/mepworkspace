@@ -4,12 +4,12 @@
 
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { SystemCategoryOptionsFacade } from "./sysque-system-options-facade";
+import { SystemCategoryOptionsFacade } from "./sysque-system-category-options-facade";
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Store } from '@ngrx/store';
-import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
+import { BackendService } from '../../../../../utils/src';
 
-describe('SystemOptionsFacade', () => {
+describe('SystemCategoryOptionsFacade', () => {
   let facade: SystemCategoryOptionsFacade;
   let localStorageService: LocalStorageService;
   let backendService: BackendService;
@@ -36,26 +36,9 @@ describe('SystemOptionsFacade', () => {
         },
       ],
     });
-    beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [],
-            providers: [
-                SystemCategoryOptionsFacade,
-                {
-                    provide: LocalStorageService,
-                    useClass: localStorageService,
-                },
-                {
-                    provide: BackendService,
-                    useClass: backendService,
-                }
-            ],
-        });
 
     facade = new SystemCategoryOptionsFacade(localStorageService, store, backendService);
   });
-        facade = new SystemCategoryOptionsFacade(localStorageService, store, backendService);
-    });
 
   it('should be created', () => {
     expect(facade).toBeTruthy();

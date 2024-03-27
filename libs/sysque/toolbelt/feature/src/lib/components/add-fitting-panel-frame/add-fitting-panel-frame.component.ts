@@ -48,8 +48,8 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     ];
     this.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false }, 
-      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
-      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' }
+      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' },
+      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }
     ];
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.fittingsList$ = of(this.addFittingState.fittingList)

@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 @Component({
-  selector: 'sysque-system-options',
+  selector: 'sysque-system-category-options',
   templateUrl: './sysque-system-category-options.component.html',
   styleUrls: ['./sysque-system-category-options.component.scss'],
 })
@@ -30,10 +30,11 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   alertMessage: string;
   alertType: string;
   alertName: string;
-  alertHeightSystem = 355;
-  alertHeightCategory = 315;
-  nonAlertHeightSystem = 295;
-  nonAlertHeightCategory = 255;
+  alertHeightSystem = 330;
+  alertHeightCategory = 283;
+  nonAlertHeightSystem = 277;
+  nonAlertHeightCategory = 223;
+  contentHeight: number;
   showOrNotShow = false;
   showClose = false;
   selectedCategory: string;
@@ -51,13 +52,14 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
 
 
   ngOnInit(): void {
-    const words = this.componentTitle.split(' ');
-    this.message = words[words.length - 1];
+    this.message = this.componentTitle && this.componentTitle.includes('System') ? 'System' : 'Category';
     if(this.message === 'Category'){
       this.shown = true;
       this.textboxPlaceHolder = 'Category Name';
+      this.contentHeight = 83;
     } else{
       this.textboxPlaceHolder = 'System Name';
+      this.contentHeight = 117;
     }
     this.systemCategoryOptionsFacade.showWindow();
     this.systemState = this.systemCategoryOptionsFacade.getSystemState();      
@@ -88,6 +90,9 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   validateCreateButton() {
+    if(!this.systemName){
+      this.hideAlert();
+    }
     this.isCreateButtonDisabled = !/^[a-zA-Z]/.test(this.systemName);
     if (this.isCreateButtonDisabled || this.systemName.trim() === '') {
       this.showAlert();
@@ -108,13 +113,15 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   showAlert() {
-    this.systemCategoryOptionsFacade.windowResize(this.alertHeightSystem);
-    this.showOrNotShow = true;
     if(this.message === 'Category'){
       this.height = this.alertHeightCategory;
+      this.contentHeight = 153;
     }else{
       this.height = this.alertHeightSystem;
+      this.contentHeight = 197;
     }
+    this.systemCategoryOptionsFacade.windowResize(this.height);
+    this.showOrNotShow = true;
     this.showAlertInput();
   }
 
@@ -142,6 +149,13 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   hideAlert() {
+    if(this.message === 'Category'){
+      this.height = this.alertHeightCategory;
+      this.contentHeight = 83;
+    }else{
+      this.height = this.alertHeightSystem;
+      this.contentHeight = 117;
+    }
     this.setNonAlertHeight();
     this.showOrNotShow = false;
     this.showClose = false;
@@ -151,20 +165,11 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
 
   setNonAlertHeight(){
     if(this.message === 'Category'){
-      this.systemCategoryOptionsFacade.windowResize(this.nonAlertHeightCategory);
       this.height = this.nonAlertHeightCategory;
     }else{
-      this.systemCategoryOptionsFacade.windowResize(this.nonAlertHeightSystem);
       this.height = this.nonAlertHeightSystem;
     }
-  }
-
-  create(){
-    if(this.message === 'Category'){
-      this.createCategory();
-    } else{
-      this.createSystem();
-    }
+    this.systemCategoryOptionsFacade.windowResize(this.height);
   }
 
   createSystem() {
@@ -178,7 +183,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
           this.showAlertOnSystemExists();
         } else {
           this.systemCategoryOptionsFacade.updateSystemInfo(this.systemName);
-          this.notifyForUpdateSystemCategoryList();
+          this.notifyForUpdateSystemList();
 
           this.closeWindow();
         }
@@ -186,30 +191,17 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     }
   }
 
-  createCategory(){
-
-  }
-
-  notifyForUpdateSystemCategoryList() {
-    if(this.message === 'Category'){
-
-    }else{
-      this.updateSystemList();
+  notifyForUpdateSystemList() {
+    if(this.data.buttonLabel == 'Create'){
+    localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS) ;
+    localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true')}
+    else{
+      localStorage.removeItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS) ;
+      localStorage.setItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS, 'true')
     }
-    
   }
 
   updateSystemList(){
-    if(this.data.buttonLabel == 'Create'){
-      localStorage.removeItem(GlobalConstants.CATEGORY_CREATION_SUCCESS) ;
-      localStorage.setItem(GlobalConstants.CATEGORY_CREATION_SUCCESS, 'true')
-    }else{
-      localStorage.removeItem(GlobalConstants.CATEGORY_RENAMED_SUCCESS) ;
-      localStorage.setItem(GlobalConstants.CATEGORY_RENAMED_SUCCESS, 'true')
-    }
-  }
-
-  updateCategoryList(){
     if(this.data.buttonLabel == 'Create'){
       localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS) ;
       localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true')

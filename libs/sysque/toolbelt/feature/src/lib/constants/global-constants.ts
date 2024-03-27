@@ -38,7 +38,6 @@ export class GlobalConstants {
     public static ADD_FITTING_INFO: string = "addToSystemResponse";
     public static MANAGE_MODE_SYSTEM_STATE: string = "manageModeSystemState";
     public static SYSTEM_CREATION_SUCCESS: string = "systemCreationSuccess";
-    public static CATEGORY_CREATION_SUCCESS: string = "categoryCreationSuccess";
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
     public static PANEL_DATA_RESPONSE: string = 'applyPanelDataResponse';

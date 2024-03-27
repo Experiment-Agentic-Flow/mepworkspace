@@ -28,7 +28,7 @@ import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.com
 import { AppShellComponent } from './app-shell/app-shell.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
 import { SysqueSystemCategoryOptionsComponent } from './sysque-system-options/sysque-system-category-options.component';
-import { RemoveSystemComponent } from './remove-system/remove-system.component';
+import { RemoveSystemCategoryComponent } from './remove-system/remove-system-category.component';
 import { FormsModule } from '@angular/forms';
 import { AboutDialogComponent } from './components/workspace/about-dialog/about-dialog.component';
 import { ImportScheduleComponent } from './components/tools/import-schedule/import-schedule.component';
@@ -133,7 +133,7 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     RootPathSelectorComponent,
     ApplyPanelDataComponent,
     SysqueSystemCategoryOptionsComponent,
-    RemoveSystemComponent,
+    RemoveSystemCategoryComponent,
     ConfigurationLocationComponent,
     AddFittingTabComponent,
     CurateSearchComponent,
@@ -192,7 +192,7 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     PanelSystemComponent,
     CableTraySystemComponent,
     SysqueSystemCategoryOptionsComponent,
-    RemoveSystemComponent,
+    RemoveSystemCategoryComponent,
     ConfigurationLocationComponent,
     AddFittingTabComponent,
     CurateSearchComponent,

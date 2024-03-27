@@ -9,9 +9,9 @@ import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/
 import { Store } from "@ngrx/store";
 import { UpdateSystemInfoSuccess } from "../toolbelt.actions";
 import { selectSystemInfo } from "../tool-belt.selector";
-import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
+import { BackendService } from '../../../../../utils/src';
 import { SystemOptionsReturnCodes } from "../../sysque-system-options/sysque-system-category-options.component";
-import { SystemInfo } from "../../../../../../../sysque/toolbelt/data-access/src/lib/domain/system-info";
+import { SystemInfo } from "../../../../../data-access/src/lib/domain/system-info";
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 
 @Injectable({

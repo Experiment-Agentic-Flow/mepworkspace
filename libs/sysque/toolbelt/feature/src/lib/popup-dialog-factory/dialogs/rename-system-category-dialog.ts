@@ -16,12 +16,11 @@ export class RenameSystemCategoryDialog implements PopupDialog {
         sysquePopupConfig.data = systemOptions;
         sysquePopupConfig.dragEnabled = true;
         sysquePopupConfig.visible = true;
-        if(componentTitle === GlobalConstants.CREATE_CATEGORY_NAME_DIALOG){
-            sysquePopupConfig.width = 493;
+        sysquePopupConfig.width = 505;
+        if(componentTitle === GlobalConstants.RENAME_CATEGORY_NAME_DIALOG){
             sysquePopupConfig.height = 223;
         }else{
-            sysquePopupConfig.width = 493;
-            sysquePopupConfig.height = 301;
+            sysquePopupConfig.height = 277;
         }
         sysquePopupConfig.componentTitle = componentTitle;
         sysquePopupConfig.hideOnOutsideClick = false;
