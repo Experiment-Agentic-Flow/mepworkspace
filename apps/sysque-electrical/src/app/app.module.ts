@@ -43,7 +43,7 @@ import { SelectCategoryFacade } from 'libs/sysque/toolbelt/feature/src/lib/+stat
 import { SelectSystemFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/select-system/select-system-facade';
 import { AboutDialogFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/about-dialog/about-dialog-facade';
 import { SystemCategoryOptionsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/sysque-system-category-options/sysque-system-category-options-facade';
-import { RemoveSystemFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/remove-system/remove-system-facade';
+import { RemoveSystemCategoryFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/remove-system-category/remove-system-category-facade';
 import { CategoryScopeFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/category-scope/category-scope-facade';
 import { SysqueTooltipFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/sysque-tooltip/sysque-tooltip-facade';
 import { SpecificationSettingsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/specification-settings/specification-settings-facade';
@@ -54,7 +54,7 @@ import { ROOT_PATH_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib
 import { SELECT_CATEGORY_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/select-category-facade-interface';
 import { SELECT_SYSTEM_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/select-system-facade-interface';
 import { SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
-import { REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/remove-system-facade-interface';
+import { REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
 import { ABOUT_DIALOG_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { SYSQUE_TOOLTIP_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/sysque-tooltip-facade-interface';
@@ -139,7 +139,7 @@ import { ADD_NEW_SPECIFICATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-ac
         { provide: SELECT_SYSTEM_FACADE_TOKEN, useClass: SelectSystemFacade },
         { provide: ABOUT_DIALOG_FACADE_TOKEN, useClass: AboutDialogFacade },
         { provide: SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN, useClass: SystemCategoryOptionsFacade },
-        { provide: REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN, useClass: RemoveSystemFacade },
+        { provide: REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN, useClass: RemoveSystemCategoryFacade },
         { provide: CATEGORY_SCOPE_FACADE_TOKEN, useClass: CategoryScopeFacade },
         { provide: SYSQUE_TOOLTIP_FACADE_TOKEN, useClass: SysqueTooltipFacade },
         { provide: ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, useClass: AddFittingPanelFrameFacade },
