@@ -16,17 +16,20 @@ import { AssetManagerService } from '../services/assetmanager.service';
 import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 function mapDiscoveryItemResponseToTopazItem(item: DiscoveryItemResponse): TopazItem {
   const itemSources = discoveryItemMapper.determineModelSources(item);
   const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
+
+  let labor = priceLaborDetail?.laborValues[LaborUnits.TrimbleLabor] || 0;
 
   const topazItem: TopazItem = {
     id: item.componentId,
     itemDescription: item.product.name,
     size: discoveryItemMapper.componentSize(item),
     price: priceLaborDetail.unitPrice ?? 0,
-    labor: priceLaborDetail.laborHours ?? 0,
+    labor: labor,
     priceUnit: priceLaborDetail.priceQuantity ?? 1,
     laborUnit: priceLaborDetail.laborQuantity ?? 1,
     measureType: item.attributes.measureType as MeasureType,
