@@ -3,9 +3,17 @@
  */
 
 export class SystemManagerRowVm {
-    order: string;
-    switchValue: boolean;
-    label: string;
-    index: string;
-    dragButtonVisible: boolean = false;
+  public order: string;
+  public switchValue: boolean;
+  public label: string;
+  public index: string;
+  public shape: string;
+
+  constructor(order: string, shape: string, switchValue: boolean = false, label: string = '', index: string = '') {
+    this.order = order;
+    this.shape = shape;
+    this.switchValue = switchValue;
+    this.label = label;
+    this.index = index;
+  }
 }
