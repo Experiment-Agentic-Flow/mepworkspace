@@ -53,7 +53,7 @@ Examples:
       | user           |
       | ProjectOwner   |
 
-      
+
 @Orders
 Scenario: Send Order to ERP
 Given the <user> has logged in
