@@ -243,6 +243,7 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({
       ...initialState,
       lists: expectedLists,
+      selectedList: expectedLists[0],
       error: null,
       saveListStatus: ListStatusMode.Done,
       isSpinnerVisible: false,
