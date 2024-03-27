@@ -49,4 +49,5 @@ export interface Item {
     isSysQueConnectOn: boolean
     offSetType: string
     bendType: string
+    itemPath: string
 }

@@ -41,7 +41,7 @@ describe('CategoryScopeComponent', () => {
     id: '123',    isDefault: false,    image: '',    isDisabled: false,    tooltipItems: [],    lengthTooltip: '10',    name: 'Test Name',    fittingType: 'Elbow',    category: 'Test Category',
     unit: '',    spacing: '',    distFromFittings: '',    distFromCouplings: '',    distFromBeam: '',    diameter: '',    depth: '',    width: '',    errorRodLength: '',
     errorHangerColor: '',    rodDiameter: '',    noOverride: false,    tooltipVisible: true,    itemType: '',    isEditViewSettings: false,    isHanger: '',    isSysQueConnectOn: false,
-    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: '',  };
+    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: '', itemPath: ''};
 
   const fittingItem2: Item = {
     description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',    sizeRange: 'Test Size Range',
@@ -49,13 +49,13 @@ describe('CategoryScopeComponent', () => {
     image: '',    isDisabled: false,    tooltipItems: [],    lengthTooltip: '10',    name: 'Test Name',    fittingType: 'Elbow',    category: 'Test Category',    unit: '',
     spacing: '',    distFromFittings: '',    distFromCouplings: '',    distFromBeam: '',    diameter: '',    depth: '',    width: '',    errorRodLength: '',    errorHangerColor: '',
     rodDiameter: '',    noOverride: false,    tooltipVisible: false,    itemType: '',    isEditViewSettings: false,    isHanger: '',    isSysQueConnectOn: false,
-    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: '',  };
+    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: '', itemPath: ''};
   const item: Item = {
     displayPosition: 'testPosition',    description: '',    id: '',    isDefault: false,    defaultFor: '',    position: '',    image: '',    isDisabled: false,    tooltipItems: [],
     specId: '',    name: '',    fittingType: '',    connectors: '',    shape: '',    lengthTooltip: '',    manufacturer: '',    sizeRange: '',    serviceType: '',    serviceColor: '',
     bendRadius: '',    leadLength: '',    angle: '',    category: '',    unit: '',    spacing: '',    distFromFittings: '',    distFromCouplings: '',    distFromBeam: '',
     diameter: '',    depth: '',    width: '',    errorRodLength: '',    errorHangerColor: '',    rodDiameter: '',    noOverride: false,    itemType: '',    isEditViewSettings: false,
-    isHanger: '',    isSysQueConnectOn: false,    offSetType: '',    bendType: '',  };
+    isHanger: '',    isSysQueConnectOn: false,    offSetType: '',    bendType: '',  itemPath: ''};
 
   let event: MouseEvent;
   let contextMenu: DxContextMenuComponent;
@@ -256,6 +256,7 @@ describe('CategoryScopeComponent', () => {
       specId: '',
       defaultFor: '',
       position: '',
+      itemPath: ''
     };
     component.updateMenuItems(item);
 
@@ -312,6 +313,7 @@ describe('CategoryScopeComponent', () => {
       specId: '',
       defaultFor: '',
       position: '',
+      itemPath: ''
     };
     component.updateMenuItems(item);
 
@@ -363,6 +365,7 @@ describe('CategoryScopeComponent', () => {
       specId: '',
       defaultFor: '',
       position: '',
+      itemPath: ''
     };
     component.updateMenuItems(item);
 

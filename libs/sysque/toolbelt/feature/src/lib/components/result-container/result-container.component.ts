@@ -72,6 +72,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     defaultFor: '',
     position: '',
     specId: '',
+    itemPath: ''
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -266,6 +267,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       defaultFor: '',
       position: '',
       specId: '',
+      itemPath: ''
     };
     return itemAdedd;
   }

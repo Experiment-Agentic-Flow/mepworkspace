@@ -51,7 +51,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -105,7 +106,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -161,7 +163,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -217,7 +220,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -272,7 +276,8 @@ describe('MenuUpdater', () => {
       offSetType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -329,7 +334,8 @@ describe('MenuUpdater', () => {
       offSetType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -386,7 +392,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -444,6 +451,7 @@ describe('MenuUpdater', () => {
       specId: '',
       defaultFor: '',
       position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -499,7 +507,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -511,7 +520,7 @@ describe('MenuUpdater', () => {
     );
   });
 
-  it('should add "Copy", "Delete", "Edit", "Go to this folder" to menu for AddFittings', () => {
+  it('should add "Copy", "Delete", "Edit", "Show in Enclosing Folder" to menu for AddFittings', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "ElectricalTypeItems",
@@ -554,7 +563,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -563,12 +573,12 @@ describe('MenuUpdater', () => {
         expect.objectContaining({ text: 'Copy' }),
         expect.objectContaining({ text: 'Delete' }),
         expect.objectContaining({ text: 'Edit' }),
-        expect.objectContaining({ text: 'Go to this folder' }),
+        expect.objectContaining({ text: 'Show in Enclosing Folder' }),
       ])
     );
   });
 
-  it('should add "Copy", "Delete", "Edit", "Go to this folder", "Disable", "Set as default" to menu for AddFittings', () => {
+  it('should add "Copy", "Delete", "Edit", "Show in Enclosing Folder", "Disable", "Set as default" to menu for AddFittings', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "AddDefaultItem",
@@ -611,14 +621,15 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
-        expect.objectContaining({ text: 'Go to this folder' }),
+        expect.objectContaining({ text: 'Show in Enclosing Folder' }),
         expect.objectContaining({ text: 'Delete' }),
         expect.objectContaining({ text: 'Edit' }),
         expect.objectContaining({ text: 'Disable' }),
@@ -670,7 +681,8 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -683,7 +695,7 @@ describe('MenuUpdater', () => {
     );
   });
 
-  it('should add "Copy", "Delete", "Edit", "Go to this folder", "Disable", "Remove default" to menu for AddFittings', () => {
+  it('should add "Copy", "Delete", "Edit", "Show in Enclosing Folder", "Disable", "Remove default" to menu for AddFittings', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "AddDefaultItem",
@@ -726,14 +738,15 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
-        expect.objectContaining({ text: 'Go to this folder' }),
+        expect.objectContaining({ text: 'Show in Enclosing Folder' }),
         expect.objectContaining({ text: 'Delete' }),
         expect.objectContaining({ text: 'Edit' }),
         expect.objectContaining({ text: 'Disable' }),
@@ -742,7 +755,7 @@ describe('MenuUpdater', () => {
     );
   });
 
-  it('should add "Copy", "Delete", "Go to this folder", "Edit" to menu for AddFittings', () => {
+  it('should add "Copy", "Delete", "Show in Enclosing Folder", "Edit" to menu for AddFittings', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "AddDefaultItem",
@@ -785,14 +798,15 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
-        expect.objectContaining({ text: 'Go to this folder' }),
+        expect.objectContaining({ text: 'Show in Enclosing Folder' }),
         expect.objectContaining({ text: 'Delete' }),
         expect.objectContaining({ text: 'Edit' })
       ])
@@ -842,7 +856,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -897,7 +912,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -953,7 +969,8 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -1011,7 +1028,8 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -1069,7 +1087,8 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 

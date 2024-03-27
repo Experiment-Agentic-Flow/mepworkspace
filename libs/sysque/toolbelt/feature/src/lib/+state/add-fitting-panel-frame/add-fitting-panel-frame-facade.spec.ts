@@ -248,7 +248,8 @@ describe('AddFittingPanelFrameFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: '',
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, "Conduit");
@@ -298,7 +299,8 @@ describe('AddFittingPanelFrameFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      itemPath: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

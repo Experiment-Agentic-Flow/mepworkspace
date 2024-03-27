@@ -2,9 +2,16 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import { FittingTreeViewComponent } from '../add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
+
+import { AddFittingTabComponent } from '../add-fitting-tab/add-fitting-tab.component';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Subscription } from 'rxjs';
+import { ADD_FITTING_MODE_FACADE_TOKEN, IAddFittingModeFacade } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-mode-facade-interface';
+
 @Component({
   selector: 'sysque-add-fitting-mode',
   templateUrl: './add-fitting-mode.component.html',
@@ -13,10 +20,15 @@ import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types
 export class AddFittingModeComponent implements OnInit, OnDestroy{
   warningMessage: string = '';
   alertType = AlertType.Warning;
+  fittingTreeView: FittingTreeViewComponent;
+  subscription: Subscription;
+  
   @Input() isManageMode: boolean = false;
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();
+  @ViewChild('tabPanel') tabPanel: AddFittingTabComponent;
 
-  constructor(private cdr: ChangeDetectorRef){}
+  constructor(private cdr: ChangeDetectorRef,
+    @Inject(ADD_FITTING_MODE_FACADE_TOKEN) public facade: IAddFittingModeFacade){}
 
   ngOnInit(): void {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
@@ -24,6 +36,9 @@ export class AddFittingModeComponent implements OnInit, OnDestroy{
 
   ngOnDestroy(): void {
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
   }
 
   handleStorageEvent(event: StorageEvent): void {
@@ -45,5 +60,33 @@ export class AddFittingModeComponent implements OnInit, OnDestroy{
 
   onDoneClick() {
     this.notifyDoneClick.emit();
+  }
+
+  onShowInEnclosingFolder(item: Item): void {
+    //switch to the second tab
+    this.tabPanel.addFittingtabPanel.dxTabPanel.instance.option('selectedIndex', 1);
+
+    //get the fitting tree view instance
+    this.subscription = this.facade.getFittingTreeViewInstance().subscribe((fittingTreeView: FittingTreeViewComponent) => { 
+      this.fittingTreeView = fittingTreeView;
+    });
+
+    //get parent folder
+    const itemFolderPath = item.itemPath.split('\\').slice(0, -1).join('\\');
+    let parentItem = this.facade.getTreeViewItem(this.fittingTreeView.dataSource, itemFolderPath);
+
+    //expand the parent folder
+    this.fittingTreeView.expandItem(parentItem);
+    this.fittingTreeView.treeView.instance.option('items', this.fittingTreeView.dataSource);
+ 
+    //get the selectedItem
+    const itemName = item.itemPath.split('\\').pop().toLocaleLowerCase();
+    const selectedItem = parentItem.items.find(x => x.text.toLocaleLowerCase() === itemName);
+    this.fittingTreeView.onItemClick(selectedItem);
+    this.fittingTreeView.treeView.instance.selectItem(selectedItem);
+
+    //scroll the tree view to the selected item
+    this.fittingTreeView.showInEnclosingFolder(selectedItem);
+  
   }
 }

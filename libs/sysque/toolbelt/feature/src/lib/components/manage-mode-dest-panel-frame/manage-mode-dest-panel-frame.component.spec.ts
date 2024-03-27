@@ -24,7 +24,7 @@ describe('ManageModePanelFrameComponent', () => {
     serviceColor: 'Test Service Color', shape: 'Test Shape', serviceType: 'Test Service Type', leadLength: '5', bendRadius: '2', id: '123', isDefault: false, image: '',
     isDisabled: false, tooltipItems: [], lengthTooltip: '10', name: 'Test Name', fittingType: 'Elbow', category: 'Test Category', unit: '', spacing: '', distFromFittings: '',
     distFromCouplings: '', distFromBeam: '', diameter: '', depth: '', width: '', errorRodLength: '', errorHangerColor: '', rodDiameter: '', noOverride: false,
-    tooltipVisible: true, itemType: '', isEditViewSettings: false, isHanger: '', isSysQueConnectOn: false, offSetType: '', bendType: '', specId: '', defaultFor: '', position: ''
+    tooltipVisible: true, itemType: '', isEditViewSettings: false, isHanger: '', isSysQueConnectOn: false, offSetType: '', bendType: '', specId: '', defaultFor: '', position: '', itemPath: ''
   };
 
   const item2: Item = {
@@ -33,7 +33,7 @@ describe('ManageModePanelFrameComponent', () => {
     id: '123', isDefault: false, image: '', isDisabled: false, tooltipItems: [], lengthTooltip: '10', name: 'Test Name', fittingType: 'Elbow', category: 'Test Category',
     unit: '', spacing: '', distFromFittings: '', distFromCouplings: '', distFromBeam: '', diameter: '', depth: '', width: '', errorRodLength: '',
     errorHangerColor: '', rodDiameter: '', noOverride: false, tooltipVisible: false, itemType: '', isEditViewSettings: false, isHanger: '', isSysQueConnectOn: false,
-    offSetType: '', bendType: '', specId: '', defaultFor: '', position: ''
+    offSetType: '', bendType: '', specId: '', defaultFor: '', position: '',   itemPath: ''
   };
   const destState: SysqueElectricalState = {
     selectedSystem: 'System1', selectedCategory: 'Category1', systemList: [], categoryList: [], fittingList: [], checkBoxConfigs: [],
