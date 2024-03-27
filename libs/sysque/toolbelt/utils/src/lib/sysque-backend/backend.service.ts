@@ -27,6 +27,7 @@ import { AddProjectInfo } from '../../../../feature/src/lib/models/add-project-i
 import { DeleteItemReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/delete-item-return-codes';
 import { DisplayUnit } from '@hcworkspace/sysque/toolbelt/feature';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { SystemManagerExportReturnCodes } from '@hcworkspace/sysque/shared/ui';
 
 @Injectable({
   providedIn: 'root',
@@ -54,7 +55,7 @@ export class BackendService {
   getDisplayUnits(): Observable<DisplayUnit> {
     const result = this.messageHandler.sendRequest(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME) as DisplayUnit;
     return of(result);
-}
+  }
 
   onShowWindow() {
     this.messageHandler.sendRequest(GlobalConstants.ShowWindow);
@@ -234,8 +235,13 @@ export class BackendService {
   }
 
   // System Manager
-  getVisibleInvisibleSystems(): Observable<SystemInfo[]>{
+  getVisibleInvisibleSystems(): Observable<SystemInfo[]> {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetVisibleInvisibleSystems);
     return of(result as SystemInfo[]);
+  }
+
+  onExportButtonClicked(selectedSystems: string[]): Observable<SystemManagerExportReturnCodes> {
+    const result = this.messageHandler.sendRequest(GlobalConstants.onExportButtonClicked, [selectedSystems]);
+    return of(result as SystemManagerExportReturnCodes);
   }
 }
