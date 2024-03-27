@@ -38,5 +38,13 @@
   //Green Toast Message after successfully moving a list
   {
     "Message": "List was successfully moved"
+  },
+  //Green Toast Message after successfully adding an item
+  {
+    "Message": "Item successfully added"
+  },
+  //Green Toast Message after successfully adding an item
+  {
+    "Message": "The item was successfully removed from the list"
   }
 ]

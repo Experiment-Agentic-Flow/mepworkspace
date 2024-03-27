@@ -5,7 +5,7 @@ import { ContentList, ContentListItem, ResolvedListItem } from '@hcworkspace/sha
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 import { map } from 'rxjs/operators';
 
-@Injectable({ providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class ContentListManagementService {
   constructor(@Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI, private httpClient: HttpClient) {}
 
@@ -36,6 +36,14 @@ export class ContentListManagementService {
     };
     return this.httpClient.post<ContentListItem>(
       `${this.listManagementBaseURI}/contentlist/lists/${listId}/items`,
+      body
+    );
+  }
+
+  updateItem(listId: string, itemId: string, itemWithUpdates: Partial<ContentListItem>): Observable<void> {
+    const body = this.generatePatchOperationsFromPartial(itemWithUpdates);
+    return this.httpClient.patch<void>(
+      `${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`,
       body
     );
   }
@@ -88,5 +96,23 @@ export class ContentListManagementService {
 
   getItem(itemId: string): Observable<ContentListItem> {
     return this.httpClient.get<ContentListItem>(`${this.listManagementBaseURI}/contentlist/items/${itemId}`);
+  }
+
+ private generatePatchOperationsFromPartial(partial: any, basePath: string = ''): any[] {
+    const patchOperations = [];
+
+    for (const key in partial) {
+      if (partial.hasOwnProperty(key)) {
+        const value = partial[key];
+        const path = basePath ? `${basePath}/${key}` : `/${key}`;
+
+        if (typeof value === 'object' && value !== null) {
+          patchOperations.push(...this.generatePatchOperationsFromPartial(value, path));
+        } else {
+          patchOperations.push({ op: 'replace', path: path, value: value });
+        }
+      }
+    }
+    return patchOperations;
   }
 }

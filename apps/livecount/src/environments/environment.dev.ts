@@ -69,5 +69,4 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects/project',
   trimbleConnectEnvironment: 'stage',
   psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
-  modelsServiceURI:'https://model-api11.stage.connect.trimble.com/models/',
 };
