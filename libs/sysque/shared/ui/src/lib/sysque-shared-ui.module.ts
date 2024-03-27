@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -15,6 +19,7 @@ import {
   DxRadioGroupModule,
   DxCheckBoxModule,
   DxTextBoxModule,
+  DxTextAreaModule,
 } from 'devextreme-angular';
 
 import { SysQuePopupComponent } from './components/sysque-popup/sysque-popup.component';
@@ -27,7 +32,7 @@ import { SysqueMsgPopupComponent } from './components/sysque-msg-popup/sysque-ms
 import { SysqueTabComponent } from './components/sysque-tab/sysque-tab.component';
 import { SysqueOptionsLineComponent } from './components/sysque-options-line/sysque-options-line.component';
 import { SysqueProgressBarComponent } from './components/sysque-progress-bar/sysque-progress-bar.component';
-import { ContextMenuComponent } from './components/context-menu/context-menu.component';
+import { SysQueContextMenuComponent } from './components/sysque-context-menu/sysque-context-menu.component';
 import { SysqueDropdownOptionsLineComponent } from './components/sysque-dropdown-options-line/sysque-dropdown-options-line.component';
 import { SysqueRadioButtonOptionsLineComponent } from './components/sysque-radio-button-options-line/sysque-radio-button-options-line.component';
 import { SysqueLocationOptionsLineComponent } from './components/sysque-location-options-line/sysque-location-options-line.component';
@@ -35,6 +40,8 @@ import { SysqueCheckboxOptionsLineComponent } from './components/sysque-check-bo
 import { SysqueNumberBoxOptionsLineComponent } from './components/sysque-number-box-options-line/sysque-number-box-options-line.component';
 import { SysquePropertiesListComponent } from './components/sysque-properties-list/sysque-properties-list.component';
 import { SysqueDropdownServiceTypeComponent } from './components/sysque-dropdown-service-type/sysque-dropdown-service-type.component';
+import { SysqueTextBoxDescriptionComponent } from './components/sysque-text-area-description/sysque-text-area-description.component';
+import { SysqueToggleButtonComponent } from './components/sysque-switch-button/sysque-switch-button.component';
 
 @NgModule({
   imports: [
@@ -53,6 +60,7 @@ import { SysqueDropdownServiceTypeComponent } from './components/sysque-dropdown
     DxRadioGroupModule,
     DxCheckBoxModule,
     DxTextBoxModule,
+    DxTextAreaModule,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
@@ -66,7 +74,7 @@ import { SysqueDropdownServiceTypeComponent } from './components/sysque-dropdown
     SysqueProgressBarComponent,
     SysqueMsgPopupComponent,
     SysqueProgressBarComponent,
-    ContextMenuComponent,
+    SysQueContextMenuComponent,
     SysqueOptionsLineComponent,
     SysqueDropdownOptionsLineComponent,
     SysqueNumberBoxOptionsLineComponent,
@@ -75,6 +83,8 @@ import { SysqueDropdownServiceTypeComponent } from './components/sysque-dropdown
     SysqueLocationOptionsLineComponent,
     SysquePropertiesListComponent,
     SysqueDropdownServiceTypeComponent,
+    SysqueTextBoxDescriptionComponent,
+    SysqueToggleButtonComponent,
   ],
   exports: [
     SysQuePopupComponent,
@@ -89,7 +99,7 @@ import { SysqueDropdownServiceTypeComponent } from './components/sysque-dropdown
     SysqueMsgPopupComponent,
     DxButtonModule,
     SysqueProgressBarComponent,
-    ContextMenuComponent,
+    SysQueContextMenuComponent,
     SysqueOptionsLineComponent,
     SysqueDropdownOptionsLineComponent,
     SysqueNumberBoxOptionsLineComponent,
@@ -97,7 +107,9 @@ import { SysqueDropdownServiceTypeComponent } from './components/sysque-dropdown
     SysqueCheckboxOptionsLineComponent,
     SysqueLocationOptionsLineComponent,
     SysquePropertiesListComponent,
-    SysqueDropdownServiceTypeComponent
+    SysqueDropdownServiceTypeComponent,
+    SysqueTextBoxDescriptionComponent,
+    SysqueToggleButtonComponent
   ],
 })
 export class SysQueSharedUiModule {}

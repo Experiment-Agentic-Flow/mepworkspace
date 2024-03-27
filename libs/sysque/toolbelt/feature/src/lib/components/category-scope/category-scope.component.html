@@ -26,32 +26,42 @@
       'width.px': '-webkit-fill-available',
       'height.vh': addFittingMode || manageMode ? 55 : 80
     }"
-    [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode ? true : false }"
+    [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode }"
   >
     <div
-      [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
       *ngFor="let item of fittingsList; let i = index"
+      id="target-button-{{ key }}-{{ i }}"
+      [ngClass]="{ 
+        'mds-btn-img': getImageLabel(item).hasDescription, 
+        'mds-btn-img-none': !imageLabel.hasDescription,
+        'disabled-mode': item.isDisabled
+      }"
+      [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'" 
     >
     
-      <modus-button button-style="borderless" id="modus-button-{{ key }}-{{ i }}" [disabled]="item.isDisabled">
+      <modus-button 
+        [ngClass]="{ 
+          'mds-btn': imageLabel.hasDescription, 
+          'mds-btn-none': !imageLabel.hasDescription
+        }"
+        button-style="borderless" id="modus-button-{{ key }}-{{ i }}" [disabled]="item.isDisabled"> 
         <div style="background-color: transparent" id="s_{{ item.displayPosition }}-{{ key }}-d">
-        <img
-          [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'"
-          id="s_{{ item.displayPosition }}-{{ key }}"
-          [src]="item.image === '' ? 'assets/img/unavailable-content.png' : 'data:image/png;base64,' + item.image"
-          class="img-borderless"
-          alt="logo"
-          (mouseenter)="tooltipMouseEnter(i)"
-          (mouseleave)="tooltipMouseLeave($event, i)"
-        />
-      </div>
+          <img
+            id="s_{{ item.displayPosition }}-{{ key }}"
+            [src]="item.image ? 'data:image/png;base64,' + item.image : 'assets/img/unavailable-content.png'"
+            class="img-borderless"
+            alt="logo"
+            (mouseenter)="tooltipMouseEnter(i)"
+            (mouseleave)="tooltipMouseLeave($event, i)"
+          />
+        </div>
       </modus-button>
     
-      <div class="image-label">{{ item.description }}</div>
+      <div *ngIf="imageLabel.hasDescription" class="image-label"> {{ imageLabel.label }} </div>
       <sysque-tooltip
         *ngIf="showTooltip"
         target="#s_{{ item.displayPosition }}-{{ key }}"
-        [tooltipItems]="categoryFacade.getTooltipItemInfo(item)"
+        [tooltipItems]="categoryFacade.getTooltipItemInfo(item, firstCategory)"
         [fittingName]="item.description"
         [hide]="item.tooltipVisible"
       >
@@ -60,18 +70,18 @@
       <dx-context-menu
         class="context-menu"
         [dataSource]="defaultItems"
-        target="#modus-button-{{ key }}-{{ i }}"
+        target="#target-button-{{ key }}-{{ i }}"
         (onShowing)="onContextMenuShowing($event)"
         (onShown)="updateMenuItems(item)"
         (onItemClick)="onContextMenuItemClick($event, item, i)"
       >
         <div *dxTemplate="let e of 'item'">
-          <div class="item-container" style="display: flex; align-items: center">
+          <div class="sysque-item-container">
             <div></div>
             <div>
               {{ e.text }}
             </div>
-            <span *ngIf="e.items" class="dx-icon-spinright menu-icon-font-size" style="margin-left: auto"></span>
+            <span *ngIf="e.items" class="dx-icon-spinright menu-icon-font-size"></span>
           </div>
         </div>
       </dx-context-menu>

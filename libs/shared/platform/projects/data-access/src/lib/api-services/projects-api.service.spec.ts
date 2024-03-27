@@ -42,4 +42,14 @@ describe('ProjectsApiService', () => {
       expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.resetSelectedProject());
     });
   });
+
+  describe('setProjectWithoutAccess', () => {
+    it('should set a project without access in state', () => {
+      store.dispatch = jasmine.createSpy('dispatch');      
+  
+      projectsApiService.setProjectWithoutAccess('testId');
+  
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setProjectWithoutAccess('testId'));
+    });
+  });
 });

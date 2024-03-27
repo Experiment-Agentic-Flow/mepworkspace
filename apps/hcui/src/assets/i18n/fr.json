@@ -1339,7 +1339,10 @@
     "companyCategoryBreadcrumb": "Subdivisions d'entreprise",
     "grid": {
       "name": "Nom",
-      "industry": "Secteur"
+      "industry": "Secteur",
+      "toolbar": {
+       "createTag": "Créer une étiquette"
+      }
     }
   }
 }

@@ -2,13 +2,12 @@ import { Injectable } from '@angular/core';
 import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { PdfAnnotator, PdfLoader, PdfUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { Drawing, DrawingOverlay, PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
 import { DownloadUtils } from '@hcworkspace/shared/utilities/download';
+import { PdfAnnotator, PdfLoader, PdfUtils } from '@hcworkspace/shared/utilities/pdf';
 import { saveAs } from 'file-saver';
 import jsPDF from 'jspdf';
 import JSZip from 'jszip';
-import Config from 'libs/shared/estimating/graphical-takeoff/data-access/src/lib/framework/config/config';
 import { map, take } from 'rxjs/operators';
 import { ExportProcessor } from './export.processor';
 
@@ -74,7 +73,7 @@ export class ExportService {
   }
 
   private supportExportPdfVersion(drawing: Drawing) {
-    return drawing.pdfPath && !drawing.rotation && !drawing.transformMatrix && this.pdfLoader.canLoadPdfFileOnCanvas();
+    return drawing.pdfPath && !drawing.rotation && !drawing.transformMatrix && this.pdfLoader.isSupported;
   }
 
   async exportOverlay(overlay: DrawingOverlay): Promise<void> {
@@ -92,7 +91,7 @@ export class ExportService {
   }
 
   private async exportFromPdf(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
-    const dimensions = await this.pdfUtils.getDimensions(drawing.pdfPath, Config.PNG_IMAGE_DPI);
+    const dimensions = await this.pdfUtils.getDimensions(drawing.pdfPath, PNG_CONVERSION_DPI);
     const image = await this.exportProcessor.getAnnotationsImage(drawing, annotations, dimensions);
     const blob = await this.pdfAnnotator.annotatePdf(drawing.pdfPath, image);
 
