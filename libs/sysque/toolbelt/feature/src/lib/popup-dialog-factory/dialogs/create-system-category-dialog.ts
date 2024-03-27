@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { SysqueSystemCategoryOptionsComponent } from '../../sysque-system-options/sysque-system-category-options.component';
+import { SysqueSystemCategoryOptionsComponent } from '../../sysque-system-category-options/sysque-system-category-options.component';
 import { SystemOptions } from '../../models/system-options';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { PopupDialog } from '../popup-dialog.interface';

@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
 import { RemoveSystem } from '../models/remove-system';
-import { SystemOptionsReturnCodes } from '../sysque-system-options/sysque-system-category-options.component';
+import { SystemOptionsReturnCodes } from '../sysque-system-category-options/sysque-system-category-options.component';
 import { Observable } from 'rxjs';
-import { IRemoveSystemFacade, REMOVE_SYSTEM_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface';
+import { IRemoveSystemCategoryFacade, REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
 
@@ -24,9 +24,9 @@ export class RemoveSystemCategoryComponent {
   @Output() close = new EventEmitter();
   result: Observable<SystemOptionsReturnCodes>;
   systemState: SysqueElectricalState;
-  message: string = '';
+  message = '';
 
-  constructor(@Inject(REMOVE_SYSTEM_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemFacade) { }
+  constructor(@Inject(REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemCategoryFacade) { }
 
   ngOnInit(): void {
     this.message = this.componentTitle.includes('System') ? 'System' : 'Category';

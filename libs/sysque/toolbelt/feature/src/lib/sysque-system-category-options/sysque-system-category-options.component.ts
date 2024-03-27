@@ -26,9 +26,9 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   @Input() data: SystemOptions;
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
-  systemName: string = '';
-  oldSystemName: string = '';
-  isCreateButtonDisabled: boolean = true;
+  systemName = '';
+  oldSystemName = '';
+  isCreateButtonDisabled = true;
   alertMessage: string;
   alertType: string;
   alertName: string;
@@ -42,13 +42,13 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   selectedCategory: string;
   result: Observable<SystemOptionsReturnCodes>;
   systemState: SysqueElectricalState;
-  categoryIndex: number = -1;
-  disabled: boolean = false;
-  shown: boolean = false;
-  displayExpr: string = '';
+  categoryIndex = -1;
+  disabled = false;
+  shown = false;
+  displayExpr = '';
   categories = SystemCategories.getSystemCategories();
-  message: string = '';
-  textboxPlaceHolder: string = '';
+  message = '';
+  textboxPlaceHolder = '';
 
   constructor(
     @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade
