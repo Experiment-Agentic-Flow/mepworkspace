@@ -982,6 +982,7 @@
     "addTag": "Ajouter une étiquette",
     "deleteTag": "Supprimer une étiquette",
     "tagName": "Nom de l'étiquette",
+    "selectTagToDelete": "Pour supprimer une étiquette, sélectionnez une ligne",
     "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
@@ -1339,7 +1340,10 @@
     "companyCategoryBreadcrumb": "Subdivisions d'entreprise",
     "grid": {
       "name": "Nom",
-      "industry": "Secteur"
+      "industry": "Secteur",
+      "toolbar": {
+       "createTag": "Créer une étiquette"
+      }
     }
   }
 }
