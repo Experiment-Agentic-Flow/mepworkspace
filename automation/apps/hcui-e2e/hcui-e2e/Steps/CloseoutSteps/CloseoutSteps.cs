@@ -20,7 +20,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [Given(@"the estimator takeoff an item and navigates to closeout")]
     public void GivenTheEstimatorTakeoffAnItemAndNavigatesToCloseout()
     {
-      _commonHelper.CommonStepsToTakeoffItemAndNavigateToCloseout();
+      _commonHelper.CommonStepsToTakeoffCustomItemAndNavigateToCloseout();
     }
   }
 }
