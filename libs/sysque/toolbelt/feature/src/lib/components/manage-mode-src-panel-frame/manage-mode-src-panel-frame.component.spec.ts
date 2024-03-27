@@ -283,7 +283,8 @@ describe('ManageModePanelFrameComponent', () => {
       defaultFor: '',
       position: '',
       specId: '',
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
   });
 
@@ -366,7 +367,8 @@ describe('ManageModePanelFrameComponent', () => {
       defaultFor: 'testDefaultFor',
       position: 'testPosition',
       specId: 'testSpecId',
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     component.selectedItems = [];
     jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
