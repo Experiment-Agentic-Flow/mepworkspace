@@ -33,6 +33,8 @@ import { SxuiProjectsActions } from '@hcworkspace/sxui/procurement-projects/data
 import { Actions, ofType } from '@ngrx/effects';
 import { ProcurementProjectResponse, UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
+import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
+import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
 
 @Component({
   selector: 'mep-orders',
@@ -43,7 +45,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
   @ViewChild('backToPreviousPage', { static: true }) backToPreviousPage: TemplateRef<any>;
   @ViewChild(OrderDetailsComponent) orderDetailsComponent: OrderDetailsComponent;
+  @ViewChild(OrderDetailsCardComponent) orderDetailsCardComponent: OrderDetailsCardComponent;
   @ViewChild(OrderItemsComponent) orderItemsComponent: OrderItemsComponent;
+  @ViewChild(OrderItemsCardComponent) orderItemsCardComponent: OrderItemsCardComponent;
 
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
@@ -828,12 +832,20 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onSyncOrderValidationChanged(event) {
     if (event) {
-      this.orderItemsComponent.syncOrder();
+      if (this.isSubmitted) {
+        this.orderItemsCardComponent.syncOrder();
+      } else {
+        this.orderItemsComponent.syncOrder();
+      }
     }
   }
 
   onSynOrderButtonClicked() {
-    this.orderDetailsComponent.submitSyncRequest();
+    if (this.isSubmitted) {
+      this.orderDetailsCardComponent.submitSyncRequest();
+    } else {
+      this.orderDetailsComponent.submitSyncRequest();
+    }
   }
 
   checkChangesPendingButtonsEnabled() {

@@ -44,6 +44,8 @@ import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-addre
 import { PROCUREMENT_ORDER_BASE_URI } from "@hcworkspace/sxui/orders/tokens";
 import { ProcurementProjectResponse } from "@hcworkspace/sxui/procurement-projects/model";
 import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
+import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
+import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -325,6 +327,8 @@ describe('OrdersComponent', () => {
         MockComponent(MepToolbarComponent),
         MockDirective(SpinnerDirective),
         MockComponent(OrderSelectionComponent),
+        MockComponent(OrderItemsCardComponent),
+        MockComponent(OrderDetailsCardComponent),
       ],
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
@@ -1006,7 +1010,7 @@ describe('OrdersComponent', () => {
 
         component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
-        component.hasUnsavedChanges$.next(false);
+        component.onClearOrderChanges();
         const dialogFacade = TestBed.inject(MepDialogService);
         spyOn(dialogFacade, 'customDialog').and.returnValue({ afterClosed$: of(true) });
         saveSuccessSubject.next(true);
@@ -2635,6 +2639,63 @@ describe('OrdersComponent', () => {
 
       const result = spyOn(component.orderItemsComponent, 'syncOrder');
       component.onSyncOrderValidationChanged(true);
+
+      expect(result).toHaveBeenCalled();
+    });
+
+    it('should call the syncOrder function from OrderItemsCardComponent component when isSubmitted=true', () => {
+      const fixture = TestBed.createComponent(OrdersComponent);
+      const component = fixture.componentInstance;
+      component.order = mockOrder;
+      component.isSubmitted = true;
+      fixture.detectChanges();
+
+      const orderItemsCardComponent = fixture.debugElement
+          .query(By.directive(OrderItemsCardComponent))
+          .injector.get(OrderItemsCardComponent);
+
+      component.orderItemsCardComponent = orderItemsCardComponent;
+
+      const result = spyOn(component.orderItemsCardComponent, 'syncOrder');
+      component.onSyncOrderValidationChanged(true);
+
+      expect(result).toHaveBeenCalled();
+    });
+
+    it('should call submitSyncRequest on SynOrderButton clicked when isSubmitted=true', () => {
+      const fixture = TestBed.createComponent(OrdersComponent);
+      const component = fixture.componentInstance;
+      component.order = mockOrder;
+      component.isSubmitted = true;
+      fixture.detectChanges();
+
+      const orderDetailsCardComponent = fixture.debugElement
+          .query(By.directive(OrderDetailsCardComponent))
+          .injector.get(OrderDetailsCardComponent);
+
+      component.orderDetailsCardComponent = orderDetailsCardComponent;
+
+      const result = spyOn(component.orderDetailsCardComponent, 'submitSyncRequest');
+      component.onSynOrderButtonClicked();
+
+      expect(result).toHaveBeenCalled();
+    });
+
+    it('should call submitSyncRequest on SynOrderButton clicked when isSubmitted=false', () => {
+      const fixture = TestBed.createComponent(OrdersComponent);
+      const component = fixture.componentInstance;
+      component.order = mockOrder;
+      component.isSubmitted = false;
+      fixture.detectChanges();
+
+      const orderDetailsComponent = fixture.debugElement
+          .query(By.directive(OrderDetailsComponent))
+          .injector.get(OrderDetailsComponent);
+
+      component.orderDetailsComponent = orderDetailsComponent;
+
+      const result = spyOn(component.orderDetailsComponent, 'submitSyncRequest');
+      component.onSynOrderButtonClicked();
 
       expect(result).toHaveBeenCalled();
     });

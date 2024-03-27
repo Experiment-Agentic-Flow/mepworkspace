@@ -2,11 +2,10 @@
   <div class="order-details-card" id="orderDetailsCard" *transloco="let t; read: 'orders'" [formGroup]="orderForm">
     <div class="order-details" id="orderDetails">
       <div class="fx-layout-row">
-        <h2 id="orderDetailsTitle">Order details</h2>
+        <h2 id="orderDetailsTitle">{{ t('orderDetails') }}</h2>
         <div id="dropDownOrderStatusWrapper" #statusTooltipTarget>
           <ng-select
             id="dropDownOrderStatus"
-            [ngClass]="isStatusDisabled ? 'order-status-select-disabled' : 'order-status-select'"
             bindLabel="translation"
             name="status"
             formControlName="status"
@@ -56,15 +55,22 @@
           <div class="pair-label">{{ t('erpJobCode') }}</div>
           <div class="pair-value">{{ getValue(erpJobCode) }}</div>
         </div>
-        <div class="pair fx-flex-15" id="glCode">
+        <div class="pair fx-flex-15" id="glCode" (mouseenter)="changeGlCodeVisible()" (mouseleave)="changeGlCodeVisible()">
           <div class="pair-label">{{ t('glCode') }}</div>
-          <div class="pair-value">{{ getValue(order.erpSync?.glCode) }}</div>
+          <div class="pair-value">
+            <span *ngIf="glCodeVisible">
+              {{ getValue(order.erpSync?.glCode) }}
+            </span>
+            <span *ngIf="!glCodeVisible">
+              <input class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="orderWasSync ? true : undefiend" />
+            </span>
+          </div>
         </div>
       </div>
     </div>
     <div class="delivery-details">
       <div class="delivery-details-heading fx-layout-align-space-between-center">
-        <div id="deliveryDetailsTitle">Delivery Details</div>
+        <div id="deliveryDetailsTitle">{{ t('deliveryDetails') }}</div>
         <div>
           <img src="assets/icons/chevron-filled.svg" id="deliveryDetailsArrow"
                [ngClass]="deliveryDetailsVisible ? 'delivery-details-arrow-down' : 'delivery-details-arrow-up'"

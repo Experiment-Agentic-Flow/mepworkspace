@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { MockService } from "ng-mocks";
-import { of } from "rxjs";
-import { TranslocoTestingModule } from "@ngneat/transloco";
+import { EMPTY, of, Subject } from "rxjs";
+import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { provideTranslocoLocale, TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import {
     ErpSync,
@@ -15,6 +15,14 @@ import { CivicAddress } from "@hcworkspace/shared/user-interface/mep-civic-addre
 import { OrdersTranslocoLoadService } from "../../orders-transloco-load.service";
 import { OrderItemsCardComponent } from "./order-items-card.component";
 import { OrderItemsCardGridConfig } from "./configuration/order-items-card-grid.config";
+import { OrderService, OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
+import { By } from "@angular/platform-browser";
+import { StateService } from "@hcworkspace/sxui/orders/feature";
+import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
+import {
+    MepDialogService
+} from "@hcworkspace/shared/user-interface/mep-dialog";
+import { MepAuthenticateFacade, SessionToken } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
 
 describe('OrderItemsCardComponent', () => {
     let component: OrderItemsCardComponent;
@@ -22,6 +30,7 @@ describe('OrderItemsCardComponent', () => {
     let mockOrder: OrderResponse;
     let mockAddress: CivicAddress;
     let mockErp: ErpSync;
+    let mockOrderLines: Paginated<OrderLineResponse>;
     let mockOrderLine: Paginated<OrderLineResponse>;
 
     beforeEach(() => {
@@ -66,6 +75,52 @@ describe('OrderItemsCardComponent', () => {
             lastModified: new Date(),
         } as OrderResponse;
 
+        mockOrderLines = {
+            items: [
+                {
+                    bomLineId: 'bom-line-id-1',
+                    catalogNumber: 'catalog-number-1',
+                    componentId: 'component-id-1',
+                    catalog: "catalog-1",
+                    componentName: 'componentName-1',
+                    id: 'id-1',
+                    manufacturerName: 'manufacturer-1',
+                    orderId: 'order-id-1',
+                    size: 'size-1',
+                    isDeleted: false,
+                    requestPricing: {
+                        currency: 'USD',
+                        unitPrice: 10,
+                        uomQuantity: 1,
+                        quantity: 10,
+                        totalPrice: 100
+                    }
+                },
+                {
+                    bomLineId: 'bom-line-id-2',
+                    catalogNumber: 'catalog-number-2',
+                    catalog: "catalog-1",
+                    componentId: 'component-id-2',
+                    componentName: 'compnentName-2',
+                    id: 'id-2',
+                    manufacturerName: 'manufacturer-name-2',
+                    orderId: 'order-id-2',
+                    size: 'size-2',
+                    isDeleted: true,
+                    requestPricing: {
+                        currency: 'USD',
+                        unitPrice: 10,
+                        uomQuantity: 1,
+                        quantity: 10,
+                        totalPrice: 100
+                    }
+                },
+            ],
+            totalItems: 2,
+            totalPages: 1,
+            itemCount: 2,
+        } as Paginated<OrderLineResponse>;
+
         mockOrderLine = {
             items: [
                 {
@@ -98,6 +153,26 @@ describe('OrderItemsCardComponent', () => {
             isTranslationLoaded$: of(true),
         });
 
+        const ordersFacadeStub = MockService(OrdersFacade, {
+            orderLines$: EMPTY,
+            order$: EMPTY,
+            isSyncOrderSuccess$: EMPTY,
+            isSyncOrderFailure$: EMPTY,
+            activeOrderLines$: EMPTY,
+            deleteOrderLine: () => {
+            },
+            orderLineQuantityUpdated: () => {
+            },
+            syncOrder: () => {
+            },
+            saveOrder: () => {
+            },
+            orderSelected: () => {
+            },
+            setOrderLinesResolution: () => {
+            },
+        });
+
         const mockGridOptions = () => ({
             height: '500px',
             editing: {},
@@ -107,6 +182,22 @@ describe('OrderItemsCardComponent', () => {
 
         const gridConfigFactoryStub = MockService(OrderItemsCardGridConfig, {
             getGridOptions: () => mockGridOptions(),
+        });
+
+        const dialogServiceStub = MockService(MepDialogService, {
+            customDialog: () => ({afterClosed$: EMPTY}),
+        });
+
+        const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
+            sessionToken$: EMPTY,
+        });
+
+        const stateServiceStub = MockService(StateService, {
+            isSendToERPEnabled$: EMPTY,
+        });
+
+        const orderServiceStub = MockService(OrderService, {
+            getOrderLinesByOrderId: () => EMPTY,
         });
 
         TestBed.configureTestingModule({
@@ -127,6 +218,11 @@ describe('OrderItemsCardComponent', () => {
                 {provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub},
                 provideTranslocoLocale(),
                 {provide: OrderItemsCardGridConfig, useFactory: () => gridConfigFactoryStub},
+                {provide: OrdersFacade, useFactory: () => ordersFacadeStub},
+                {provide: OrderService, useFactory: () => orderServiceStub},
+                {provide: MepDialogService, useFactory: () => dialogServiceStub},
+                {provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub},
+                {provide: StateService, useFactory: () => stateServiceStub},
             ],
         }).compileComponents();
 
@@ -173,5 +269,286 @@ describe('OrderItemsCardComponent', () => {
         expect(component.gridOptions.editing.allowUpdating).toBeFalse();
         expect(component.gridOptions.toolbarOptions.visible).toBeTrue();
         expect(component.gridOptions.toolbarOptions.showColumnPicker).toBeTrue();
+    });
+
+    it('should initializeERPStatus', () => {
+        const initializeERPStatusSpy = spyOn(component, 'initializeERPStatus');
+        component.order = mockOrder;
+
+        component.ngOnChanges();
+
+        expect(initializeERPStatusSpy).toHaveBeenCalledWith(component.order);
+    });
+
+    describe('Sync Order Event', () => {
+        it('should call the syncOrderEvent when the ErpSync button was clicked', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+
+            mockOrder.erpSync.status = {value: ProgressStatusEnum.Pending};
+            ordersFacade.order$ = of(mockOrder);
+
+            const fixture = TestBed.createComponent(OrderItemsCardComponent);
+            component = fixture.componentInstance;
+            component.syncToERPButtonEnabled = false;
+            component.isSendToERPEnabled = true;
+
+            fixture.detectChanges();
+            spyOn(component, 'syncOrderEvent').and.callThrough();
+
+            const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP'));
+            btnSyncToERP.triggerEventHandler('click', null);
+
+            expect(component.syncOrderEvent).toHaveBeenCalled();
+        });
+
+        it('should set the synOrderButtonClicked to true when was emit syncOrderEvent', () => {
+            const synOrderButtonClickedSpy = spyOn(component.synOrderButtonClicked, 'emit');
+            component.syncOrderEvent();
+
+            expect(synOrderButtonClickedSpy).toHaveBeenCalledWith();
+        });
+    });
+
+    describe('Sync to ERP button', () => {
+        it('should be visible when isSendToERPEnabled is true', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+
+            mockOrder.erpSync.status = {value: ProgressStatusEnum.Pending};
+            ordersFacade.order$ = of(mockOrder);
+
+            const translocoService = TestBed.inject(TranslocoService);
+            translocoService.translate = jasmine
+                .createSpy('translate')
+                .and.returnValue('')
+                .withArgs('orders.orderItems.sendToERP', undefined, 'en')
+                .and.returnValue('translated-label');
+
+            const fixture = TestBed.createComponent(OrderItemsCardComponent);
+            component = fixture.componentInstance;
+            component.isSendToERPEnabled = true;
+            fixture.detectChanges();
+
+            const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP')).nativeElement as HTMLButtonElement;
+            expect(btnSyncToERP.textContent).toContain('translated-label');
+        });
+
+        it('should not be visible when isSendToERPEnabled is false', () => {
+            const fixture = TestBed.createComponent(OrderItemsCardComponent);
+            component = fixture.componentInstance;
+            component.isSendToERPEnabled = false;
+            fixture.detectChanges();
+
+            const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP'));
+            expect(btnSyncToERP).toBeNull();
+        });
+
+        it('should be disable when order status is not "Ordered"', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+
+            mockOrder.erpSync = new ErpSync();
+            ordersFacade.order$ = of(mockOrder);
+
+            const fixture = TestBed.createComponent(OrderItemsCardComponent);
+            fixture.componentInstance.syncToERPButtonEnabled = false;
+            component = fixture.componentInstance;
+            component.isSendToERPEnabled = true;
+            fixture.detectChanges();
+
+            const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP')).nativeElement as HTMLButtonElement;
+            expect(btnSyncToERP.disabled).toBeTruthy();
+        });
+
+        it('should be enabled when order status is "Ordered"', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+
+            mockOrder.erpSync.status = {value: ProgressStatusEnum.Pending};
+            ordersFacade.order$ = of(mockOrder);
+
+            const fixture = TestBed.createComponent(OrderItemsCardComponent);
+            fixture.componentInstance.syncToERPButtonEnabled = true;
+            component = fixture.componentInstance;
+            component.isSendToERPEnabled = true;
+            fixture.detectChanges();
+
+            const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP')).nativeElement as HTMLButtonElement;
+            expect(btnSyncToERP.disabled).toBeFalsy();
+        });
+
+        it('should display the error-toast message when order items don`t have a valid cost code', () => {
+            const toastService = TestBed.inject(MepToastService);
+            spyOn(toastService, 'error');
+
+            const translocoService = TestBed.inject(TranslocoService);
+
+            const translocoServiceSpy = spyOn(translocoService, 'translate');
+
+            mockOrderLine.items[0].costCode = undefined;
+            component.orderLines = mockOrderLine.items;
+
+            component.syncOrder();
+            fixture.detectChanges();
+
+            expect(translocoServiceSpy).toHaveBeenCalledWith('orders.orderItems.costCodeItemsWarning');
+        });
+
+        it('should display the error-toast message when order contains an item with invalid price', () => {
+            const toastService = TestBed.inject(MepToastService);
+            spyOn(toastService, 'error');
+
+            const translocoService = TestBed.inject(TranslocoService);
+            const translocoServiceSpy = spyOn(translocoService, 'translate');
+
+            mockOrderLine.items[0].requestPricing.totalPrice = 0;
+            component.orderLines = mockOrderLine.items;
+
+            component.syncOrder();
+            fixture.detectChanges();
+
+            expect(translocoServiceSpy).toHaveBeenCalledWith('orders.orderItems.priceOfItemWarning');
+        });
+
+        it('should display the error-toast message when order contains an items with invalid price', () => {
+            const toastService = TestBed.inject(MepToastService);
+            spyOn(toastService, 'error');
+
+            const translocoService = TestBed.inject(TranslocoService);
+            const translocoServiceSpy = spyOn(translocoService, 'translate');
+
+            component.orderLines = mockOrderLines.items.map(item => {
+                item.requestPricing.totalPrice = 0;
+                return item;
+            });
+
+            component.syncOrder();
+            fixture.detectChanges();
+
+            expect(translocoServiceSpy).toHaveBeenCalledWith('orders.orderItems.priceOfItemsWarning');
+        });
+    });
+
+    describe('Sync Order', () => {
+        let ordersFacade: OrdersFacade;
+        let toastService: MepToastService;
+        let dialogConfirmation: Subject<boolean>;
+        let dialogService: MepDialogService;
+        let mepAuthenticate: MepAuthenticateFacade;
+        let stateService: StateService;
+        let isSyncOrderSuccessSubject: Subject<any>;
+        let isSyncOrderFailureSubject: Subject<any>;
+
+        beforeEach(() => {
+            isSyncOrderSuccessSubject = new Subject();
+            isSyncOrderFailureSubject = new Subject();
+
+            toastService = TestBed.inject(MepToastService);
+            spyOn(toastService, 'error');
+
+            ordersFacade = TestBed.inject(OrdersFacade);
+            spyOn(ordersFacade, 'syncOrder');
+            spyOn(ordersFacade, 'saveOrder');
+            spyOn(ordersFacade, 'orderSelected');
+
+            const sessionToken = {
+                uuid: 'uuid-test',
+                name: 'name-test',
+                email: 'email-test',
+            } as SessionToken;
+
+            mepAuthenticate = TestBed.inject(MepAuthenticateFacade);
+            mepAuthenticate.sessionToken$ = of(sessionToken);
+
+            stateService = TestBed.inject(StateService);
+            stateService.isSendToERPEnabled$ = of(true);
+
+            ordersFacade.isSyncOrderSuccess$ = isSyncOrderSuccessSubject.asObservable();
+            ordersFacade.isSyncOrderFailure$ = isSyncOrderFailureSubject.asObservable();
+
+            dialogConfirmation = new Subject<boolean>();
+            dialogService = TestBed.inject(MepDialogService);
+            spyOn(dialogService, 'customDialog').and.returnValue({
+                afterClosed$: dialogConfirmation.asObservable(),
+            });
+
+            ordersFacade.order$ = of(mockOrder);
+            component.order = mockOrder;
+            component.orderLines = mockOrderLine.items;
+            component.syncDateTime = undefined;
+
+            component.syncOrder();
+        });
+
+        describe('sync confirmed dialog', () => {
+            beforeEach(() => {
+                dialogConfirmation.next(true);
+            });
+
+            it('should sync order and save on dataBase that sync was made', () => {
+                const fixture = TestBed.createComponent(OrderItemsCardComponent);
+                const component = fixture.componentInstance;
+
+                isSyncOrderSuccessSubject.next(true);
+                ordersFacade.order$ = of(mockOrder);
+                component.order = mockOrder;
+
+                fixture.detectChanges();
+
+                expect(ordersFacade.syncOrder).toHaveBeenCalled();
+                expect(component.syncDateTime).toEqual(undefined);
+            });
+
+            it('should display error-toast message', () => {
+                const translocoService = TestBed.inject(TranslocoService);
+                const translocoServiceSpy = spyOn(translocoService, 'translate');
+
+                isSyncOrderFailureSubject.next({reason: 'reason', type: 'action'});
+                fixture.detectChanges();
+
+                expect(component.syncDateTime).toEqual(undefined);
+                expect(translocoServiceSpy).toHaveBeenCalledWith('orders.orderItems.syncFailed', {orderNumber: component.order.number, reason: 'reason'});
+            });
+        });
+
+        describe('sync cancelled dialog', () => {
+            beforeEach(() => {
+                dialogConfirmation.next(false);
+            });
+
+            it('should not sync order and not save on dataBase that sync was made', () => {
+                isSyncOrderFailureSubject.next(true);
+                fixture.detectChanges();
+
+                expect(ordersFacade.syncOrder).not.toHaveBeenCalled();
+                expect(component.syncDateTime).toEqual(undefined);
+            });
+
+            it('should display error-toast message', () => {
+                expect(component.syncDateTime).toEqual(undefined);
+                expect(toastService.error).not.toHaveBeenCalled();
+            });
+        });
+    });
+
+    describe('initializeERPStatus', () => {
+        [
+            [ProgressStatusEnum.Completed, 'orders.orderItems.erpSyncedCompleted'],
+            [ProgressStatusEnum.Failed, 'orders.orderItems.erpSyncedFailed'],
+            [ProgressStatusEnum.InProgress, 'orders.orderItems.erpSyncedSubmitted'],
+            [ProgressStatusEnum.Pending, ''],
+        ].forEach((status) => {
+            it(`should handle the status when = ${status}`, () => {
+                const order = new OrderResponse();
+                order.erpSync = {
+                    status: {value: ProgressStatusEnum[status[0]], reason: ''},
+                    erpJobCode: '',
+                    vendorCode: '',
+                    glCode: '',
+                    syncDateTime: new Date(),
+                };
+
+                component.initializeERPStatus(order);
+
+                expect(component.erpStatusDisplay).toEqual(status[1]);
+            });
+        });
     });
 });
