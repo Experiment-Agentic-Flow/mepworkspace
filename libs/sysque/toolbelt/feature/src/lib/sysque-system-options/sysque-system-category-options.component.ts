@@ -2,7 +2,10 @@ import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular
 import { SystemOptions } from '../models/system-options';
 import { SystemCategories } from '../models/system-categories';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
-import { SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN, ISystemCategoryOptionsFacade } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
+import {
+  SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN,
+  ISystemCategoryOptionsFacade,
+} from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
 import { Observable } from 'rxjs';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
@@ -12,7 +15,6 @@ import { SysqueElectricalState } from '../models/sysque-electrical-state';
   templateUrl: './sysque-system-category-options.component.html',
   styleUrls: ['./sysque-system-category-options.component.scss'],
 })
-
 export class SysqueSystemCategoryOptionsComponent implements OnInit {
   @Input() visible: boolean;
   @Input() button: string;
@@ -48,28 +50,29 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   message: string = '';
   textboxPlaceHolder: string = '';
 
-  constructor(@Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade) { }
-
+  constructor(
+    @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade
+  ) {}
 
   ngOnInit(): void {
     this.message = this.componentTitle && this.componentTitle.includes('System') ? 'System' : 'Category';
-    if(this.message === 'Category'){
+    if (this.message === 'Category') {
       this.shown = true;
       this.textboxPlaceHolder = 'Category Name';
       this.contentHeight = 83;
-    } else{
+    } else {
       this.textboxPlaceHolder = 'System Name';
       this.contentHeight = 117;
     }
     this.systemCategoryOptionsFacade.showWindow();
-    this.systemState = this.systemCategoryOptionsFacade.getSystemState();      
+    this.systemState = this.systemCategoryOptionsFacade.getSystemState();
 
     this.validateApply();
   }
 
   validateApply() {
     if (this.data.buttonLabel === 'Apply') {
-      this.systemState = this.systemCategoryOptionsFacade.getSystemState();      
+      this.systemState = this.systemCategoryOptionsFacade.getSystemState();
       this.systemName = this.oldSystemName = this.systemState?.selectedSystem;
       this.selectedCategory = this.systemState?.selectedCategory;
       this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.selectedCategory.trim());
@@ -90,33 +93,32 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   validateCreateButton() {
-    if(!this.systemName){
+    if (!this.systemName) {
       this.hideAlert();
     }
     this.isCreateButtonDisabled = !/^[a-zA-Z]/.test(this.systemName);
     if (this.isCreateButtonDisabled || this.systemName.trim() === '') {
       this.showAlert();
-    }
-    else {
+    } else {
       this.hideAlert();
     }
   }
 
   onDismissClick(event: any) {
     if (event) {
-      if(this.message === 'Category'){
+      if (this.message === 'Category') {
         this.height = this.nonAlertHeightCategory;
-      }else{
+      } else {
         this.height = this.nonAlertHeightSystem;
       }
     }
   }
 
   showAlert() {
-    if(this.message === 'Category'){
+    if (this.message === 'Category') {
       this.height = this.alertHeightCategory;
       this.contentHeight = 153;
-    }else{
+    } else {
       this.height = this.alertHeightSystem;
       this.contentHeight = 197;
     }
@@ -129,7 +131,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     this.showClose = false;
     this.alertType = AlertType.Info;
     this.alertName = '';
-    this.alertMessage = "Name must start with alphabetic character";
+    this.alertMessage = 'Name must start with alphabetic character';
   }
 
   showAlertSelection() {
@@ -137,7 +139,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     this.showClose = true;
     this.alertType = AlertType.Warning;
     this.alertName = 'Failure';
-    this.alertMessage = "Please select " + this.message + " Type";
+    this.alertMessage = 'Please select ' + this.message + ' Type';
   }
 
   showAlertOnSystemExists() {
@@ -145,14 +147,14 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     this.showClose = false;
     this.alertType = AlertType.Warning;
     this.alertName = 'Failure';
-    this.alertMessage = this.message + " name already exists";
+    this.alertMessage = this.message + ' name already exists';
   }
 
   hideAlert() {
-    if(this.message === 'Category'){
+    if (this.message === 'Category') {
       this.height = this.alertHeightCategory;
       this.contentHeight = 83;
-    }else{
+    } else {
       this.height = this.alertHeightSystem;
       this.contentHeight = 117;
     }
@@ -163,10 +165,10 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     this.alertMessage = '';
   }
 
-  setNonAlertHeight(){
-    if(this.message === 'Category'){
+  setNonAlertHeight() {
+    if (this.message === 'Category') {
       this.height = this.nonAlertHeightCategory;
-    }else{
+    } else {
       this.height = this.nonAlertHeightSystem;
     }
     this.systemCategoryOptionsFacade.windowResize(this.height);
@@ -174,9 +176,8 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
 
   createSystem() {
     if (typeof this.selectedCategory == 'undefined' && !this.selectedCategory) {
-      this.showAlertSelection()
-    }
-    else {
+      this.showAlertSelection();
+    } else {
       this.hideAlert();
       this.requestSystemOptions().subscribe((result) => {
         if (result === SystemOptionsReturnCodes.SystemExists) {
@@ -192,29 +193,38 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   notifyForUpdateSystemList() {
-    if(this.data.buttonLabel == 'Create'){
-    localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS) ;
-    localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true')}
-    else{
-      localStorage.removeItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS) ;
-      localStorage.setItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS, 'true')
+    if (this.data.buttonLabel == 'Create') {
+      localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS);
+      localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true');
+    } else {
+      localStorage.removeItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS);
+      localStorage.setItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS, 'true');
     }
   }
 
-  updateSystemList(){
-    if(this.data.buttonLabel == 'Create'){
-      localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS) ;
-      localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true')
-    }else{
-      localStorage.removeItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS) ;
-      localStorage.setItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS, 'true')
+  updateSystemList() {
+    if (this.data.buttonLabel == 'Create') {
+      localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS);
+      localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true');
+    } else {
+      localStorage.removeItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS);
+      localStorage.setItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS, 'true');
     }
   }
 
   requestSystemOptions() {
     return this.data.buttonLabel == 'Create'
-      ? this.systemCategoryOptionsFacade.requestSystemOptions('OnCreateSystemDialogClick', this.systemName, this.selectedCategory)
-      : this.systemCategoryOptionsFacade.requestSystemOptions('OnRenameSystemDialogClick', this.systemName, this.selectedCategory, this.oldSystemName);   
+      ? this.systemCategoryOptionsFacade.requestSystemOptions(
+          'OnCreateSystemDialogClick',
+          this.systemName,
+          this.selectedCategory
+        )
+      : this.systemCategoryOptionsFacade.requestSystemOptions(
+          'OnRenameSystemDialogClick',
+          this.systemName,
+          this.selectedCategory,
+          this.oldSystemName
+        );
   }
 
   closeWindow() {
@@ -227,5 +237,5 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
 export enum SystemOptionsReturnCodes {
   SystemExists = 0,
   Success = 1,
-  Failed = 2
+  Failed = 2,
 }

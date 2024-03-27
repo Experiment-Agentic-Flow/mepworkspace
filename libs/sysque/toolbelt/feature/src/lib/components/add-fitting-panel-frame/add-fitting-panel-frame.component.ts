@@ -230,7 +230,3 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     }
   }
 }
-function createDialogGeneric(sysquePopupConfig: SysquePopupConfig, CREATE_SYSTEM_NAME_DIALOG: string, arg2: string) {
-  throw new Error('Function not implemented.');
-}
-

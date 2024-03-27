@@ -50,7 +50,6 @@ export class GlobalConstants {
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
     public static SYSTEM_DELETED_SUCCESS: string = "systemDeletedSuccess";
     public static SYSTEM_RENAMED_SUCCESS: string = "systemRenamedSuccess";
-    public static CATEGORY_RENAMED_SUCCESS: string = "systemRenamedSuccess";
     public static PLACECOUPLING_RESPONSE: string = "PlaceCouplingResponse";
     public static CONVERTSYSTEM_RESPONSE: string = "ConvertSystemResponse";
     public static CONVERT_OPTION_TITLE: string = "convertOptionTitle";
@@ -354,10 +353,10 @@ export const dialogMap = new Map<string, string>([
     ["about-dialog", GlobalConstants.ABOUT_ELECTRICAL_NAME_DIALOG],
     ["import-schedule-dialog", GlobalConstants.IMPORT_SCHEDULE_NAME_DIALOG],
     ["create-system-dialog", GlobalConstants.CREATE_SYSTEM_NAME_DIALOG],
-    ["create-category-dialog", GlobalConstants.CREATE_CATEGORY_NAME_DIALOG],
     ["rename-system-dialog", GlobalConstants.RENAME_SYSTEM_NAME_DIALOG],
-    ["rename-category-dialog", GlobalConstants.RENAME_CATEGORY_NAME_DIALOG],
     ["remove-system-dialog", GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG],
+    ["create-category-dialog", GlobalConstants.CREATE_CATEGORY_NAME_DIALOG],
+    ["rename-category-dialog", GlobalConstants.RENAME_CATEGORY_NAME_DIALOG],
     ["remove-category-dialog", GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG],
     ["apply-panel-data-dialog", GlobalConstants.APPLY_PANEL_DATA_NAME_DIALOG],
     ["configuration-location-dialog", GlobalConstants.CONFIGURATION_LOCATION_NAME_DIALOG],

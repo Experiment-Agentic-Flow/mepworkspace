@@ -11,11 +11,11 @@ describe('RemoveSysteCategorymDialog', () => {
   let removeSystemCategoryDialog: RemoveSystemCategoryDialog;
   let sysquePopupConfig: SysquePopupConfig;
   beforeEach(() => {
-    removeSystemCategoryDialog = new RemoveSystemCategoryDialog();    
+    removeSystemCategoryDialog = new RemoveSystemCategoryDialog();
     sysquePopupConfig = {} as SysquePopupConfig;
   });
 
-it('should create an instance of RemoveSystemComponent', () => {
+  it('should create an instance of RemoveSystemComponent', () => {
     removeSystemCategoryDialog.create(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(RemoveSystemCategoryComponent);
   });
@@ -27,7 +27,7 @@ it('should create an instance of RemoveSystemComponent', () => {
   });
 
   it('should set the correct properties for SysquePopupConfig', () => {
-  removeSystemCategoryDialog.create(sysquePopupConfig, 'Remove System');
+    removeSystemCategoryDialog.create(sysquePopupConfig, 'Remove System');
     expect(sysquePopupConfig.dragEnabled).toEqual(true);
     expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(505);
