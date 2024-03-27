@@ -2,7 +2,7 @@
   <mep-estimate-grid
     [dataSource]="allEstimates"
     [gridOptions]="gridOptions"
-    [hideCreateEstimateButton]="hideCreateEstimateButton"
+    [hideCreateEstimateButton]="false"
     [hideCopyEstimateButton]="hideCopyEstimateButton"
     (createEstimateEvent)="onCreateEstimate()"
     (copyEstimateEvent)="onCopyEstimate($event)"

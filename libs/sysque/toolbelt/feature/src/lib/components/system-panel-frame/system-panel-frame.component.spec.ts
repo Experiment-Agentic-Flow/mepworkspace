@@ -20,6 +20,7 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 import { PanelDetails } from '../../models/panel-detail';
 import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
 import { CircuitList } from '../../models/paneldata-info';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
@@ -496,13 +497,15 @@ describe('SystemPanelFrameComponent', () => {
           errorHangerColor: '',
           rodDiameter: '',
           noOverride: false,
-          description: '',
+          descriptionInstance: '',
+          descriptionType: '',
           itemType: '',
           isEditViewSettings: false,
           isHanger: '',
           isSysQueConnectOn: false,
           offSetType: '',
           bendType: '',
+          imageDescriptionType: ImageDescriptionType.INN
         },
       ] as Item[];
 

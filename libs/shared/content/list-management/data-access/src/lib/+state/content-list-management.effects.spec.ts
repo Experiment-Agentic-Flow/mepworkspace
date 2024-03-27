@@ -5,7 +5,7 @@ import {
   ContentListItem,
   ErrorMessage,
   ResolvedListItem,
-  UpdateListResponse,
+  UpdateResponse,
 } from '@hcworkspace/shared/content/list-management/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -427,7 +427,7 @@ describe('ContentListManagementEffects', () => {
       const errorResponse = new HttpErrorResponse({
         error: {
           error: 'ListWithSameDescriptionAlreadyExists',
-        } as UpdateListResponse,
+        } as UpdateResponse,
         status: 400,
         statusText: 'Bad Request',
       });
@@ -521,7 +521,7 @@ describe('ContentListManagementEffects', () => {
       const errorResponse = new HttpErrorResponse({
         error: {
           error: ErrorMessage.ListWithSameDescriptionAlreadyExists,
-        } as UpdateListResponse,
+        } as UpdateResponse,
         status: 404,
         statusText: 'Not Found',
       });
