@@ -62,7 +62,7 @@
     font-weight: 400;
     font-size: 10px;
     line-height: 15px;
-    font-family: 'Open Sans';
+    font-family: $primary-font;
 
     letter-spacing: 0.005em;
   }
@@ -90,7 +90,7 @@
 
         ::ng-deep .dx-placeholder {
           color: $col_neutral_gray_2;
-          font-family: "Open Sans";
+          font-family: $primary-font;
           font-weight: 400;
           font-size: 12px;
           line-height: 18px;
@@ -100,7 +100,7 @@
 
         ::ng-deep .dx-texteditor-input {
           color: $col_trimble_gray;
-          font-family: "Open Sans";
+          font-family: $primary-font;
           font-weight: 400;
           font-size: 12px;
           line-height: 18px;
@@ -219,7 +219,7 @@
       display: block;
       width: inherit;
       font-size: 12px;
-      font-family: "Open Sans";
+      font-family: $primary-font;
       line-height: 18px;
       letter-spacing: 0.0025em;
     }

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core;
-using MEP.automation.core.Pages;
 using MEP.automation.pricing.Helpers;
 using MEP.automation.pricing.Pages;
 using MEP.automation.project.Helper;
@@ -18,7 +17,6 @@ namespace sxui_e2e.Steps
   [Binding]
   public class PricingSteps : BaseSteps
   {
-    public int previousItemCount;
     private static List<BOMCreation> _bomCreationDataAll;
     private static List<PricingResultsFields> _pricingResultsFieldsDataAll;
     private BOMDetailPage _bOMDetailPage;
@@ -27,6 +25,7 @@ namespace sxui_e2e.Steps
     private BOMListPage _bOMListPage;
     private PricingResultsFields _initalPricingResultsFieldsWithAlternates;
     private PricingResultsFields _initalPricingResultsFieldsWithoutAlternates;
+    private PricingResultsFields _stockImages;
     private PickSuppliersPage _pickSuppliersPage;
     private PricingAssertHelper _pricingAssertHelper;
     private PricingFields _pricingFields;
@@ -60,6 +59,7 @@ namespace sxui_e2e.Steps
       _pricingResultsPage = pricingResultsPage;
       _pricingSupporter = pricingSupporter;
       _setupTearDownHelper = setUpTearDownHelper;
+      _stockImages = _pricingResultsFieldsDataAll[3];
     }
 
     [Then(@"the BOM Detail page is valid")]
@@ -100,6 +100,14 @@ namespace sxui_e2e.Steps
     public void ThenThePricingResultsPageIsValid()
     {
       _pricingAssertHelper.AssertPricingResults(_pricingResultsAfterLowestPriceSelectionFields);
+      ClickBreadcrumbBOMElement();
+      DeleteBOMDeleteProject();
+    }
+
+    [Then(@"the Pricing Results page for Digital Supplier is valid")]
+    public void ThenThePricingResultsPageForDigitalSupplierIsValid()
+    {
+      _pricingAssertHelper.VerifyExpectedStockStatus(_stockImages);
       ClickBreadcrumbBOMElement();
       DeleteBOMDeleteProject();
     }

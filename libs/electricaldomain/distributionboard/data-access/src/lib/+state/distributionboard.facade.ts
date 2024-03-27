@@ -59,11 +59,35 @@ export class DistributionBoardFacade {
     this.store.dispatch(DistributionBoardActions.setManualDiversityL3({manualDiversityL3}))
   }
 
-  updateManualDiversity(diversity: Diversity): void {
-    this.store.dispatch(DistributionBoardActions.setManualDiversity({diversity}))
-  }
-
   updateLockManualDiversity(lockManualDiversity: boolean): void {
     this.store.dispatch(DistributionBoardActions.setLockManualDiversity({lockManualDiversity}))
+  }
+
+  updateLoadCurrentL1(loadCurrentL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrentL1({loadCurrentL1}))
+  }
+
+  updateLoadCurrentL2(loadCurrentL2: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrentL2({loadCurrentL2}))
+  }
+
+  updateLoadCurrentL3(loadCurrentL3: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrentL3({loadCurrentL3}))
+  }
+
+  updateLockDefinedLoad(lockDefinedLoad: boolean): void {
+    this.store.dispatch(DistributionBoardActions.setLockDefinedLoad({lockDefinedLoad}))
+  }
+
+  updatePowerFactorL1(powerFactorL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setPowerFactorL1({powerFactorL1}))
+  }
+
+  updatePowerFactorL2(powerFactorL2: number): void {
+    this.store.dispatch(DistributionBoardActions.setPowerFactorL2({powerFactorL2}))
+  }
+
+  updatePowerFactorL3(powerFactorL3: number): void {
+    this.store.dispatch(DistributionBoardActions.setPowerFactorL3({powerFactorL3}))
   }
 }

@@ -1,13 +1,13 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
-import { estimateCloseoutRoutes, HcuiCloseoutFeatureModule } from './hcui-closeout-feature.module';
+import { TestBed } from '@angular/core/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { HcuiCloseoutFeatureModule, estimateCloseoutRoutes } from './hcui-closeout-feature.module';
 
 describe('HcuiCloseoutFeatureModule', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [HcuiCloseoutFeatureModule],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     expect(HcuiCloseoutFeatureModule).toBeDefined();
@@ -65,17 +65,15 @@ describe('HcuiCloseoutFeatureModule', () => {
         data: {
           breadcrumbData: [testcase.expectedBreadcrumb],
         },
-        fragment: testcase.fragment
-      }
+        fragment: testcase.fragment,
+      };
       const menuType = {
         estimates: 'Estimates',
       };
       const routes = estimateCloseoutRoutes(menuType)[0].children;
       const route = routes.find((route) => route.path === 'labor');
       const label = route.data.breadcrumb.label({}, activatedRouteSnapshot);
-      expect(label).toEqual(
-        [testcase.expectedBreadcrumb]
-      );
+      expect(label).toEqual([testcase.expectedBreadcrumb]);
     });
   });
 });
@@ -95,8 +93,8 @@ describe('HcuiCloseoutFeatureModule', () => {
     const activatedRouteSnapshot = {
       data: {
         breadcrumbData: [closeoutBreadCrumb],
-      }
-    }
+      },
+    };
 
     const menuType = {
       estimates: 'Estimates',
@@ -104,8 +102,6 @@ describe('HcuiCloseoutFeatureModule', () => {
     const routes = estimateCloseoutRoutes(menuType)[0].children;
     const route = routes.find((route) => route.path === testcase.path);
     const label = route.data.breadcrumb.label({}, activatedRouteSnapshot);
-    expect(label).toEqual(
-      [closeoutBreadCrumb]
-    );
+    expect(label).toEqual([closeoutBreadCrumb]);
   });
 });

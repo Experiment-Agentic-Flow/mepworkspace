@@ -59,4 +59,45 @@ describe('ContentListItemFacade', () => {
       expect(emits[0]).toEqual({ item: failedItem });
     });
   });
+
+  describe('Item Updated', () => {
+    it('should dispatch an itemUpdated action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ContentListItemFacade);
+      const updates = { description: 'item', itemProps: { propA: 'propA' } } as any;
+      const itemId = 'item-id';
+
+      // Act
+      subject.itemUpdated(itemId, updates);
+
+      // Assert
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ListItemActions.itemUpdated({ itemId, updates }));
+    });
+
+    it('should expose a success stream that emits the id of the item that was successfully updated', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+      const updatedItemId = 'id';
+      subject.itemUpdatedSuccess$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.itemUpdatedSuccess({ itemId: updatedItemId }));
+
+      // Assert
+      expect(emits[0]).toEqual(updatedItemId);
+    });
+
+    it('should expose a failure stream that emits the id of the item that failed to be updated', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+      subject.itemUpdatedFailure$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.itemUpdatedFailure({ itemId: 'failed-item-id' }));
+
+      // Assert
+      expect(emits[0]).toEqual('failed-item-id');
+    });
+  });
 });
