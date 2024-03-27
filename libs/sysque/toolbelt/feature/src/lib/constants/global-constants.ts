@@ -57,6 +57,7 @@ export class GlobalConstants {
     public static DOCKABLE_PANEL_DATA_RESPONSE: string = 'dockableApplyPanelDataResponse';
     public static ADD_FITTING_MODE_CLICKED: string = "addFittingModeClicked";
     public static SELECTED_SYSTEM_NAME: string = "SelectedSystemName";
+    static DOCKABLE_PANEL_DATA_FITTING_COUNT: string = "dockablePanelDataFittingCount";
 
     //#region Annotation Settings data
 
@@ -330,7 +331,8 @@ export class GlobalConstants {
 
     //Keys for messages for Apply Wire Fill Spec Data from Dockable
     public static SelectDockableApplyWireFillErrorBody: string = 'Invalid fitting(s) selection to Apply Wire Fill Spec';
-    public static SelectDockableApplyWireFillAppliedBody: string = 'Wire Fill Spec applied for fitting(s) successfully.';
+    public static SelectDockableApplyWireFillAppliedBody: string = 'Wire Fill Spec applied for';
+    public static SelectDockableApplyWireFillAppliedWithFittingCount: string = 'fitting(s) successfully.';
     public static SelectDockableApplyWireFillErrorTitle: string = 'Wire Fill Spec failed';
     public static SelectDockableApplyWireFillApplied: string = 'Wire Fill Spec applied';
     
@@ -354,6 +356,7 @@ export class GlobalConstants {
     public static ContainmentKey: string = 'Containment';
     public static AllSystemKey: string = 'All Systems';
     public static DialogName: string = 'System Manager';
+ 
 
 }
 
