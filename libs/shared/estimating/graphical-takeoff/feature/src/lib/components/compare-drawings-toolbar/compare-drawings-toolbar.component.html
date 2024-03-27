@@ -22,8 +22,7 @@
         (click)="beginManualAlignment()"
         [disabled]="!isAutoAlignComplete$ | async"
       >
-        <div *ngIf="drawingCompareMode === DrawingCompareMode.auto">{{ t('manualAlignButton') }}</div>
-        <div *ngIf="drawingCompareMode === DrawingCompareMode.manual">{{ t('manualAlignAgainButton') }}</div>
+        {{ t('manualAlignButton') }}
       </button>
     </div>
   </div>
