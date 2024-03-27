@@ -4,7 +4,7 @@
 
 import { RemoveSystemCategoryDialog } from './remove-system-category-dialog';
 import { RemoveSystem } from '../../models/remove-system';
-import { RemoveSystemCategoryComponent } from '../../remove-system/remove-system-category.component';
+import { RemoveSystemCategoryComponent } from '../../remove-system-category/remove-system-category.component';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 
 describe('RemoveSysteCategorymDialog', () => {

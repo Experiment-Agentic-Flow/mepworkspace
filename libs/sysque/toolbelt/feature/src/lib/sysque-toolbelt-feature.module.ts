@@ -27,8 +27,8 @@ import { SysQueSharedUiModule } from '../../../../shared/ui/src/lib/sysque-share
 import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
 import { AppShellComponent } from './app-shell/app-shell.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
-import { SysqueSystemCategoryOptionsComponent } from './sysque-system-options/sysque-system-category-options.component';
-import { RemoveSystemCategoryComponent } from './remove-system/remove-system-category.component';
+import { SysqueSystemCategoryOptionsComponent } from './sysque-system-category-options/sysque-system-category-options.component';
+import { RemoveSystemCategoryComponent } from './remove-system-category/remove-system-category.component';
 import { FormsModule } from '@angular/forms';
 import { AboutDialogComponent } from './components/workspace/about-dialog/about-dialog.component';
 import { ImportScheduleComponent } from './components/tools/import-schedule/import-schedule.component';

@@ -5,7 +5,7 @@
 import { RenameSystemCategoryDialog } from './rename-system-category-dialog';
 import { SystemOptions } from '../../models/system-options';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
-import { SysqueSystemCategoryOptionsComponent } from '../../sysque-system-options/sysque-system-category-options.component';
+import { SysqueSystemCategoryOptionsComponent } from '../../sysque-system-category-options/sysque-system-category-options.component';
 import { GlobalConstants } from '../../constants/global-constants';
 
 describe('RenameSystemCategoryDialog', () => {

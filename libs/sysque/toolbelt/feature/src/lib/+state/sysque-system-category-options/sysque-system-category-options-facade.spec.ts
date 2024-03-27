@@ -4,7 +4,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { SystemCategoryOptionsFacade } from "./sysque-system-category-options-facade";
+import { SystemCategoryOptionsFacade } from './sysque-system-category-options-facade';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Store } from '@ngrx/store';
 import { BackendService } from '../../../../../utils/src';

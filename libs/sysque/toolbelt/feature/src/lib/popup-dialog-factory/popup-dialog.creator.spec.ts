@@ -8,8 +8,8 @@ import { AboutDialogComponent } from '../components/workspace/about-dialog/about
 import { ApplyPanelDataComponent } from '../components/detailing/apply-panel-data/apply-panel-data.component';
 import { ConfigurationLocationComponent } from '../components/workspace/configuration-location/configuration-location.component';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { RemoveSystemCategoryComponent } from '../remove-system/remove-system-category.component';
-import { SysqueSystemCategoryOptionsComponent } from '../sysque-system-options/sysque-system-category-options.component';
+import { RemoveSystemCategoryComponent } from '../remove-system-category/remove-system-category.component';
+import { SysqueSystemCategoryOptionsComponent } from '../sysque-system-category-options/sysque-system-category-options.component';
 import { AboutDialogCreator, CreateSystemCategoryDialogCreator, RemoveSystemCategoryDialogCreator, RenameSystemCategoryDialogCreator, ImportScheduleDialogCreator, 
   PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, ElectricalSettingsDialogCreator, 
   AnnotationSettingsDialogCreator, SpecificationSettingsDialogCreator, AddNewProjectDialogCreator } from './popup-dialog.creator';

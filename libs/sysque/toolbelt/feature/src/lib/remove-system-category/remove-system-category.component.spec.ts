@@ -6,18 +6,18 @@ import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/component
 import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import {
-  IRemoveSystemFacade,
-  REMOVE_SYSTEM_FACADE_TOKEN,
-} from '../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface';
+  IRemoveSystemCategoryFacade,
+  REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN,
+} from '../../../../data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 
 describe('RemoveSystemCategoryComponent', () => {
   let component: RemoveSystemCategoryComponent;
   let fixture: ComponentFixture<RemoveSystemCategoryComponent>;
-  let facade: IRemoveSystemFacade;
+  let facade: IRemoveSystemCategoryFacade;
   const localStorage = <LocalStorageService>{};
   const msgSystemName = 'system name';
-  facade = {} as IRemoveSystemFacade;
+  facade = {} as IRemoveSystemCategoryFacade;
   facade.getSystemState = jest.fn().mockReturnValue('test');
   facade.updateSystemInfo = jest.fn();
   facade.closeWindow = jest.fn().mockReturnValue(of(true));
@@ -34,7 +34,7 @@ describe('RemoveSystemCategoryComponent', () => {
           provide: LocalStorageService,
           useValue: localStorage,
         },
-        { provide: REMOVE_SYSTEM_FACADE_TOKEN, useValue: facade },
+        { provide: REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN, useValue: facade },
       ],
     }).compileComponents();
 
