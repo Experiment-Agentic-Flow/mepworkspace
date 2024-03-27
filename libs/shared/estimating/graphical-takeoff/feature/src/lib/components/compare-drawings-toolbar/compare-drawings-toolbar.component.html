@@ -50,7 +50,7 @@
     <button
       *ngIf="showSaveOverlayButton"
       id="saveOverlayButton"
-      [ngClass]="['theme-button-secondary save-button', 'save-overlay-button']"
+      [ngClass]="[saveOverlayButtonIsPrimary ? 'theme-button-primary' : 'theme-button-secondary', 'manual-align-button']"
       (click)="onSaveOverlay()"
     >
       {{ t('saveOverlay') }}
@@ -59,7 +59,7 @@
     <button
       *ngIf="showCopyAllAnnotationsButton"
       id="copyAllAnnotationsButton"
-      class="theme-button-tertiary"
+      class="theme-button-primary"
       (click)="onCopyAllAnnotations()"
     >
       {{ (featureDrawingVersioningEnabled$ | async) ? t('copyAnnotationsToNewVersionButton') : t('copyAllAnnotationsButton') }}
