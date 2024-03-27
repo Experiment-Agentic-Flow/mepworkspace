@@ -10,9 +10,8 @@ import { SystemInfo } from '../system-info';
 import { BooleanObject, SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
 import { TooltipItem } from '../tooltip-item';
 import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-detail';
-import { DownloadFamiliesReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes";
+import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
 import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-item';
-
 
 export interface ISystemPanelFrameFacade {
   getAddFittingState(): SysqueElectricalState;
@@ -65,7 +64,7 @@ export interface ISystemPanelFrameFacade {
 
   selectProjectList(): Observable<string[]>;
 
-  getWireFillList(projectName: string,categoryName:string): void;
+  getWireFillList(projectName: string, categoryName: string): void;
 
   selectWireFillList(): Observable<string[]>;
 
@@ -79,7 +78,7 @@ export interface ISystemPanelFrameFacade {
 
   getConfigurationLocation(): void;
 
-  applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec:boolean): void 
+  applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void;
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(

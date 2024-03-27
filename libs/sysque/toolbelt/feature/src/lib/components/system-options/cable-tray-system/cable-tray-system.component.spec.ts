@@ -7,7 +7,10 @@ import { CableTraySystemComponent } from './cable-tray-system.component';
 import { DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { CABLE_TRAY_SYSTEM_FACADE_TOKEN, ICableTraySystemFacade } from '../../../../../../data-access/src/lib/domain/facades-models/cable-tray-system-facade-interface';
+import {
+  CABLE_TRAY_SYSTEM_FACADE_TOKEN,
+  ICableTraySystemFacade,
+} from '../../../../../../data-access/src/lib/domain/facades-models/cable-tray-system-facade-interface';
 import { of } from 'rxjs';
 
 describe('CableTraySystemComponent', () => {
@@ -125,7 +128,7 @@ describe('CableTraySystemComponent', () => {
   it('should update selectedWireFill and emit onWireFillChanged event when onWireFillSpecValueChanged is called with a valid value', () => {
     // Arrange
     const event = { value: 'test value' };
-    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage').mockReturnValue("true");
+    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage').mockReturnValue('true');
     const emitSpy = jest.spyOn(component.onWireFillChanged, 'emit');
 
     // Act
@@ -141,7 +144,7 @@ describe('CableTraySystemComponent', () => {
   it('should not update selectedWireFill and disable apply button when onWireFillSpecValueChanged is called with an empty value', () => {
     // Arrange
     const event = { value: '' };
-    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage').mockReturnValue("true");
+    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage').mockReturnValue('true');
     const emitSpy = jest.spyOn(component.onWireFillChanged, 'emit');
 
     // Act
@@ -156,7 +159,7 @@ describe('CableTraySystemComponent', () => {
   it('should not update selectedWireFill and disable apply button when onWireFillSpecValueChanged is called with a falsy value', () => {
     // Arrange
     const event = { value: null };
-    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage').mockReturnValue("true");
+    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage').mockReturnValue('true');
     const emitSpy = jest.spyOn(component.onWireFillChanged, 'emit');
 
     // Act
@@ -199,6 +202,7 @@ describe('CableTraySystemComponent', () => {
     const projectBoxContainer = fixture.nativeElement.querySelector('.project-box-container');
     const projectSelectBox = fixture.componentInstance.projectSelectBox;
     projectSelectBox.opened = true;
+    const resetProjectDropDownSpy = jest.spyOn(component, 'resetProjectDropDown');
 
     // Act
     component.onDocumentClick(event);
@@ -206,6 +210,25 @@ describe('CableTraySystemComponent', () => {
     // Assert
     expect(projectSelectBox.opened).toBe(false);
     expect(component.disableApplyBtn).toBe(true);
+    expect(resetProjectDropDownSpy).toHaveBeenCalledWith(event);
+  });
+
+  it('should close wire fill select box and enable apply button when clicked outside wire fill select box', () => {
+    // Arrange
+    const event = new MouseEvent('click');
+    const wireFillBoxContainer = fixture.nativeElement.querySelector('.wire-fill-box-container');
+    const wireFillSelectBox = fixture.componentInstance.wireFillSelectBox;
+    wireFillSelectBox.opened = true;
+    component.selectedWireFill = 'test value';
+    const resetWireFillDropDownSpy = jest.spyOn(component, 'resetWireFillDropDown');
+
+    // Act
+    component.onDocumentClick(event);
+
+    // Assert
+    expect(wireFillSelectBox.opened).toBe(false);
+    expect(component.disableApplyBtn).toBe(false);
+    expect(resetWireFillDropDownSpy).toHaveBeenCalledWith(event);
   });
 
   it('should close wire fill select box and enable apply button when clicked outside wire fill select box', () => {
@@ -217,13 +240,29 @@ describe('CableTraySystemComponent', () => {
     component.selectedWireFill = 'test value';
 
     // Act
-    component.onDocumentClick(event);
+    component.resetWireFillDropDown(event);
 
     // Assert
     expect(wireFillSelectBox.opened).toBe(false);
     expect(component.disableApplyBtn).toBe(false);
   });
 
+  it('should close wire fill select box and enable apply button when clicked outside wire fill select box', () => {
+    // Arrange
+    const event = new MouseEvent('click');
+    const wireFillBoxContainer = fixture.nativeElement.querySelector('.wire-fill-box-container');
+    const wireFillSelectBox = fixture.componentInstance.wireFillSelectBox;
+    wireFillSelectBox.opened = true;
+    component.selectedWireFill = 'test value';
+
+    // Act
+    component.resetWireFillDropDown(event);
+
+    // Assert
+    expect(wireFillSelectBox.opened).toBe(false);
+    expect(component.disableApplyBtn).toBe(false);
+  });
+  
   it('should enable apply button when ELEMENT_SELECTION_STATUS is set to true', () => {
     // Arrange
     const event = new StorageEvent('storage', {
@@ -308,7 +347,7 @@ describe('CableTraySystemComponent', () => {
     const checkBoxConfigs = [];
     const selectedProjectName = 'test project';
     const selectedPanelName = '';
-    const selectedCircuitLists= [];
+    const selectedCircuitLists = [];
     const selectedSystemName = 'test system';
     const selectedCategory = 'test category';
     const selectedWireFillSpec = '';
@@ -332,5 +371,4 @@ describe('CableTraySystemComponent', () => {
     });
     expect(applyPanelDataLogicSpy).toHaveBeenCalledWith(component.selectedItem, true);
   });
-
 });
