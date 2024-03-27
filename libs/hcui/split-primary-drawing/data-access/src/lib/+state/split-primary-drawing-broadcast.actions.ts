@@ -112,9 +112,7 @@ export const broadcastTakeoffSuccess = createAction(
 
 export const broadcastTakeoffThroughSagaSuccess = createAction(
   '[Split Primary Drawing Broadcast] Takeoff Through Saga Success',
-  props<{
-    takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup };
-  }>()
+  props<{ estimateLineItems: EstimateLineItem[] }>()
 );
 
 export const broadcastTakeoffFailure = createAction('[Split Primary Drawing Broadcast] Takeoff Commit Failure');
