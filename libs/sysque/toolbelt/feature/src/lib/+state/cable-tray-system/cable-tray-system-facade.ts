@@ -11,14 +11,16 @@ import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 
 @Injectable({ providedIn: 'root' })
 export class CableTraySystemFacade implements ICableTraySystemFacade {
+  constructor(private localStorageService: LocalStorageService, private backendService: BackendService) {}
 
-    constructor(private localStorageService: LocalStorageService, private backendService: BackendService) { }
+  applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelDataLogic, [
+      panelData,
+      isWireFillSpec,
+    ]);
+  }
 
-    applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec:boolean): void {
-        return this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelDataLogic, [panelData,isWireFillSpec]);
-      }
-
-    getLocalStorage(key: string): any {
-        return this.localStorageService.getStorage(key);
-    }
+  getLocalStorage(key: string): any {
+    return this.localStorageService.getStorage(key);
+  }
 }
