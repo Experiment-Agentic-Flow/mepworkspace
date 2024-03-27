@@ -34,7 +34,7 @@ namespace MEP.automation.pricing.Helpers
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _pricingResultsPage.WaitUntilStatusContainerVisible();
       _pricingResultsPage.WaitUntilStatusContainerInvisible();
-      if (ordertype == "manual") _pricingResultsPage.WaitUntilLowestPriceVisibleDist1();
+      if (ordertype == "manual" || ordertype == "erpsync") _pricingResultsPage.WaitUntilLowestPriceVisibleDist1();
       else _pricingResultsPage.WaitUntilLowestPriceVisibleDist2();
       _pricingResultsPage.WaitUntilLowestPriceIconVisible();
     }
@@ -56,7 +56,7 @@ namespace MEP.automation.pricing.Helpers
       var supplierCount = _pickSuppliersPage.ReturnNumberOfSuppliers();
       string supplierChoice;
 
-      if (ordertype == "manual") supplierChoice = _pricingFields.ManualSupplierName;
+      if (ordertype == "manual" || ordertype == "erpsync") supplierChoice = _pricingFields.ManualSupplierName;
       else supplierChoice = _pricingFields.DigitalSupplierName;
 
       for (int i = 0; i < supplierCount; i++)

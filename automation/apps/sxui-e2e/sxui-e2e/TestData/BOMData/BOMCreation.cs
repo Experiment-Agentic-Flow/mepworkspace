@@ -4,6 +4,7 @@ namespace sxui_e2e.TestData
   {
     public string CostCode { get; set; }
     public string Description { get; set; }
+    public string ErpCostCode { get; set; }
     public string FileName { get; set; }
     public string Folder { get; set; }
     public string Format { get; set; }
