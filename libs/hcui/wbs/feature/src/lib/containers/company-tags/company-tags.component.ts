@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Injectable } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsTagsGridConfig } from './configuration/wbs-tags-grid-config';
 import { WbsTagsGridColumnDefinition, WbsTagsGridComponent } from '@hcworkspace/shared/estimating/wbs/feature';
@@ -23,8 +23,6 @@ export class CompanyTagsComponent {
 
   constructor(private wbsTagsGridConfig: WbsTagsGridConfig, private wbsFacade: WbsFacade) {
     this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
-    this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.toolbarOptions.items = [];
 
     this.wbsFacade.tagsForCategory$.pipe(takeUntilDestroyed()).subscribe((tags) => {
       this.wbsTagsList = cloneDeep(
@@ -41,6 +39,7 @@ export class CompanyTagsComponent {
           key: 'id',
           data: this.wbsTagsList,
         }),
+      reshapeOnPush: true,
       });
     });
   }

@@ -73,6 +73,7 @@
         "supports": "No. of Supports",
         "supportsPerGroup": "Number of supports per group",
         "simOverLoad": "Liable to simultaneous overload",
+        "notApplicable": "N.v.t.",
         "errors":{
          "spacing": "Spacing should be a number between {{min}} and {{max}}." ,
          "noInGroup": "No. in group should be an integar between {{min}} and {{max}}.",

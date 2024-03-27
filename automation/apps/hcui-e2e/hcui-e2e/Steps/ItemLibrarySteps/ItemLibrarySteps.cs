@@ -17,7 +17,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     private ItemLibraryHelper _itemLibraryHelper;
     private ItemLibraryPage _itemLibraryPage;
     private ItemsPage _itemsPage;
-    private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ItemLibrary.json"));
+    private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
 
     public ItemLibrarySteps(
       CommonHelper commonHelper, ItemsPage itemsPage, ItemLibraryHelper itemLibraryHelper,

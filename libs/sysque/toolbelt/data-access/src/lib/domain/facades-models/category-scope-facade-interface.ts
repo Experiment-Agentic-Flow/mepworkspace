@@ -16,7 +16,7 @@ export interface ICategoryScopeFacade {
     menuItemsUpdate(item: Item, defaultCategory: string, windowName: string): any;
     downloadFitting(itemId: string): boolean;
     getFittings(systemName: string, categoryName: string): Item[];
-    getTooltipItemInfo(fittingItem: Item): TooltipItem[];
+    getTooltipItemInfo(item: Item, category: string): TooltipItem[];
     setRemoveDefaultFitting(menuItemProperties: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes;
     getLocalStorageUpdateForManageDest(): void;
     enableDisableFitting(menuItemProperties: MenuItemProperties): FittingEnableDisableReturnCodes;

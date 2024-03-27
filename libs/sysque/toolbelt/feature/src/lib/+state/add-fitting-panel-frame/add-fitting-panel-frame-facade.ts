@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { IAddFittingPanelFrameFacade } from "@hcworkspace/sysque/toolbelt/data-access";
 import { Store } from "@ngrx/store";
 import { Injectable } from "@angular/core";
@@ -92,7 +96,7 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
         return of(state.systemList)
     }
 
-    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
-        return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
+    getTooltipItemInfo(item: Item, category: string): TooltipItem[]{
+        return new TooltipItemInfo().getTooltipItemInfo(item, category);
     }
 }
