@@ -91,6 +91,7 @@ namespace sxui_e2e.Pages
 
     public void ClickCreateQuoteButton() => ActionsHelper.Click(_buttonCreateQuote);
     public void ClickEditBomLineButton() => ActionsHelper.Click(_buttonEditBomLine);
+    public void ClickEditBomItemsSaveButton() => ActionsHelper.Click(_buttonSaveEditBomItems);
     public void ClickGetPricesButton() => ActionsHelper.Click(_buttonGetPricesButton);
 
     public void ClickKebabMenu() => ActionsHelper.Click(_kebabMenu);
@@ -108,7 +109,6 @@ namespace sxui_e2e.Pages
     public void EnterBomName(string name) => ActionsHelper.SendKeys(_modalBomName, name);
 
     public void EnterBOMNameSearch(string name) => ActionsHelper.SendKeys(_modalBOMNameSearch, name);
-    public void ClickEditBomItemsSaveButton() => ActionsHelper.Click(_buttonSaveEditBomItems);
     public void EnterCostCode(string costCode) => ActionsHelper.SendKeys(_editBomItemsCostCode, costCode);
     public void EnterDescription(string description) => ActionsHelper.SendKeys(_modalBomDescription, description);
 
@@ -144,7 +144,6 @@ namespace sxui_e2e.Pages
     public void WaitUntilBOmDeleteItemButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_bomDeleteItem);
 
     public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_columnGrouping);
-
     public void WaitUntilButtonDisabledInvisible() => WaitHelper.WaitUntilElementIsInvisible(_buttonDisabled);
 
     public void WaitUntilCheckboxChecked() => WaitHelper.WaitUntilElementIsVisible(_checkboxChecked);

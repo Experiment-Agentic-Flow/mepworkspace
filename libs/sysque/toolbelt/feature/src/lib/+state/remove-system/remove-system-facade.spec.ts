@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { RemoveSystemFacade } from './remove-system-facade';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { of } from 'rxjs';
@@ -52,15 +56,17 @@ describe('RemoveSystemFacade', () => {
         const data: SystemInfo[] = [
             {
                 name: 'test1',
-                type: 'test2',
+                unitType: 'test2',
                 id: '1',
                 inVisibility: 'test3',
+                systemShape: 'test'
             },
             {
                 name: 'test3',
-                type: 'test2',
+                unitType: 'test2',
                 id: '2',
                 inVisibility: 'test3',
+                systemShape: 'test'
             },
         ];
         const dispatch = jest.spyOn(store, 'dispatch');
