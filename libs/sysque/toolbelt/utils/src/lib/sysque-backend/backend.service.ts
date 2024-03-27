@@ -241,7 +241,7 @@ export class BackendService {
   }
 
   onExportButtonClicked(selectedSystems: string[]): Observable<SystemManagerExportReturnCodes> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.onExportButtonClicked, [selectedSystems]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.OnExportButtonClicked, [selectedSystems]);
     return of(result as SystemManagerExportReturnCodes);
   }
 }

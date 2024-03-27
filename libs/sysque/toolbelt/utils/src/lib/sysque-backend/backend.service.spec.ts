@@ -507,6 +507,6 @@ describe('BackendService', () => {
 
     service.onExportButtonClicked(selectedSystems);
 
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.onExportButtonClicked, [selectedSystems]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.OnExportButtonClicked, [selectedSystems]);
   });
 });
