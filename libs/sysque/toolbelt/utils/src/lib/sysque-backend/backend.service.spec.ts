@@ -500,4 +500,13 @@ describe('BackendService', () => {
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetVisibleInvisibleSystems);
   });
+
+  it('should send request for onExportButtonClicked', () => {
+    const selectedSystems = ['test', 'test1', 'test2'];
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest');
+
+    service.onExportButtonClicked(selectedSystems);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.onExportButtonClicked, [selectedSystems]);
+  });
 });

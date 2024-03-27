@@ -266,6 +266,7 @@ export class GlobalConstants {
     public static OnAddProjectClick: string = 'OnAddProjectClick'
     public static ApplyPanelData: string = 'ApplyPanelData'
     public static GetVisibleInvisibleSystems: string = 'GetVisibleInvisibleSystems'
+    public static onExportButtonClicked: string = 'OnExportButtonClicked'
     public static ConfigurationLocationDialogName: string = 'Change Configuration Location';
 
     //general Keys 
@@ -333,12 +334,23 @@ export class GlobalConstants {
     public static BodyForDeleteFitting: string = 'Do you want to delete?';
     public static BodyForUnableDelete: string = "Can't delete ";
     public static BodyForErrorDelete: string = 'Error encountered while deleting. Please try again.';
+    public static SystemExportSuccess: string = "SysQue Systems exported successfully";
+    public static NoSysQueSystem: string = 'Please select SysQue Systems';
 
     // Keys for System Manager
     public static ContainmentKey: string = 'Containment';
     public static AllSystemKey: string = 'All Systems';
     public static DialogName: string = 'System Manager';
+    public static ImportButton: string = 'Import System(s)';
+    public static ExportButton: string = 'Export System(s)';
+    public static CancelRequestButton: string = 'Cancel Request';
+    public static AddSystemButton: string = 'Add System';
+    public static ColumnsName: string[] = ['Order', 'Visible', 'Description'];
 
+    // Keys for Change Configuration Location
+    public static PathLabel: string = 'Current path';
+    public static ApplyButton: string = 'Apply';
+    public static RevertButton: string = 'Revert to default';
 }
 
 // map between routing and the dialog name
