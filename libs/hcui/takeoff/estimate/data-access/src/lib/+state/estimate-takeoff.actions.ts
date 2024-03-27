@@ -185,7 +185,7 @@ const estimateTakeoffActions = union({
   editAssembly,
   editAssemblySuccess,
   selectAnnotationByEstimateLineItemId,
-  linkAnnotation,  
+  linkAnnotation
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

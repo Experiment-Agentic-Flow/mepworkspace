@@ -363,9 +363,9 @@ describe('EstimateTakeoffFacade', () => {
       );
     });
   });
-   
-  describe('refreshAuditTrailGrid$', () => {
-    it('should emit when edit assembly was successful', () => {
+
+  describe('broadcastRefreshAuditTrailGrid$', () => {
+    it('should dispatch an action to refresh audit trail grid', () => {
       const subject = TestBed.inject(EstimateTakeoffFacade);
       const emits = [];
 
@@ -373,7 +373,7 @@ describe('EstimateTakeoffFacade', () => {
 
       actions$.next(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid());
 
-      expect(emits.length).toEqual(1);
+      expect(emits[0]).toEqual({ type: '[EstimateTakeoff Broadcast] Refresh Audit Trail Grid' });
     });
   });
 });
