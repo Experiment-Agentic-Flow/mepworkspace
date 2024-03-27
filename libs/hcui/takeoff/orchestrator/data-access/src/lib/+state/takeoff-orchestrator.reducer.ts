@@ -1,4 +1,3 @@
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createReducer, on } from '@ngrx/store';
@@ -38,7 +37,6 @@ export const takeoffOrchestratorReducer = createReducer(
   initialState,
   on(
     TakeoffOrchestratorActions.takeoffCreated,
-    SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess,
     (state, action) => ({
       ...state,
       takeoffResultInformation: action.takeoffInformation,

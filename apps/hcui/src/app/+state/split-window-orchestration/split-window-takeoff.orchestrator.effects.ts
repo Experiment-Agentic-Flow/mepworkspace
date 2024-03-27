@@ -185,7 +185,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
         map(([action, _]) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({
-              takeoffInformation: action.takeoffInformation,
+              estimateLineItems: action.takeoffInformation.estimateLineItems,
             })
           );
         })
