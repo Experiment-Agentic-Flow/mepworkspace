@@ -10,4 +10,4 @@ export enum CableTrayConduitBase {
     WireMeshCableTray = "Wire Mesh Cable Tray",
     BusWay = "BusWay",
     WireWay = "WireWay"
-  }
+}
