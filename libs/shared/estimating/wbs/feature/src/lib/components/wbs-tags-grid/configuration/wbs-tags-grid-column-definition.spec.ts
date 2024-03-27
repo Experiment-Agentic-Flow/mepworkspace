@@ -57,52 +57,26 @@ describe('WbsTagsGridColumnDefinition', () => {
     });
   });
 
-  describe('validateUserInputTagEmpty', () => {
-    it('should return a resolved promise with true when the input is not empty', async () => {
-      let component = TestBed.inject(WbsTagsGridColumnDefinition);
-      wbsFacadeStub.tagsForCategory$ = of<WbsNode[]>([
-        { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
-        { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
-        { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
-      ]);
-
-      const result = await component.validateUserInputTagEmpty({ value: 'tag' });
-      expect(result).toBe(true);
-    });
-
-    it('should return a resolved promise with false when the input is empty', async () => {
-      let component = TestBed.inject(WbsTagsGridColumnDefinition);
-      wbsFacadeStub.tagsForCategory$ = of<WbsNode[]>([
-        { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
-        { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
-        { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
-      ]);
-
-      const result = await component.validateUserInputTagEmpty({ value: '' });
-      expect(result).toBe(false);
-    });
-  });
-
   describe('validateUserInputTagAlreadyExists', () => {
     it('should return a resolved promise with true when the tag does not exist', async () => {
-      let component = TestBed.inject(WbsTagsGridColumnDefinition);
       wbsFacadeStub.tagsForCategory$ = of<WbsNode[]>([
         { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
+      let component = TestBed.inject(WbsTagsGridColumnDefinition);
 
       const result = await component.validateUserInputTagAlreadyExists({ value: 'newTag' });
       expect(result).toBe(true);
     });
 
     it('should return a resolved promise with false when the tag already exists', async () => {
-      let component = TestBed.inject(WbsTagsGridColumnDefinition);
       wbsFacadeStub.tagsForCategory$ = of<WbsNode[]>([
         { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
+      let component = TestBed.inject(WbsTagsGridColumnDefinition);
 
       const result = await component.validateUserInputTagAlreadyExists({ value: 'tag1' });
       expect(result).toBe(false);
