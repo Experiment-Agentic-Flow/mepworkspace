@@ -18,62 +18,66 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { GlobalConstants } from '../../constants/global-constants';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('ManageModePanelFrameFacade', () => {
   let facade: ManageModePanelFrameFacade;
   let store: Store;
-  let localStorageService: LocalStorageService = <LocalStorageService><unknown>{
-    updateDispatchLocalStorage: jest.fn()
-  }
-  let backendService = <BackendService><unknown>{
+  let localStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
+    updateDispatchLocalStorage: jest.fn(),
+  });
+  let backendService = <BackendService>(<unknown>{
     messageHandler: {
       sendRequest: jest.fn(),
     },
-  };
+  });
   let stateManager: SystemStateManager;
 
   const item: Item = {
-    description: 'Test Description', 
-    angle: '45', 
-    connectors: '2', 
-    displayPosition: 'Test Position', 
-    manufacturer: 'Test Manufacturer', 
+    descriptionInstance: 'Test Description',
+    descriptionType: '',
+    angle: '45',
+    connectors: '2',
+    displayPosition: 'Test Position',
+    manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color', 
-    shape: 'Test Shape', 
-    serviceType: 'Test Service Type', 
-    leadLength: '5', 
-    bendRadius: '2', 
-    id: '123', 
-    isDefault: false, 
+    serviceColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
     image: '',
-    isDisabled: false, 
-    tooltipItems: [], 
-    lengthTooltip: '10', 
-    name: 'Test Name', 
-    fittingType: 'Elbow', 
-    category: 'Test Category', 
-    unit: '', spacing: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
     distFromFittings: '',
-    distFromCouplings: '', 
-    distFromBeam: '', 
-    diameter: '', 
-    depth: '', 
-    width: '', 
-    errorRodLength: '', 
-    errorHangerColor: '', 
-    rodDiameter: '', 
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
     noOverride: false,
-    tooltipVisible: true, 
-    itemType: '', 
-    isEditViewSettings: false, 
-    isHanger: '', 
-    isSysQueConnectOn: false, 
-    offSetType: '', 
-    bendType: '', 
-    specId: '', 
-    defaultFor: '', 
-    position: '', 
+    tooltipVisible: true,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    imageDescriptionType: ImageDescriptionType.INN,
     itemPath: ''
   };
 
@@ -83,16 +87,18 @@ describe('ManageModePanelFrameFacade', () => {
         ManageModePanelFrameFacade,
         { provide: Store, useValue: { dispatch: jest.fn() } },
         {
-          provide: LocalStorageService, useValue: {
+          provide: LocalStorageService,
+          useValue: {
             updateStorage: jest.fn(),
             updateDispatchLocalStorage: jest.fn(),
             getStorage: jest.fn(),
-            localStorageUpdate$: of('test')
-          }
+            localStorageUpdate$: of('test'),
+          },
         },
         { provide: BackendService, useValue: { messageHandler: { sendRequest: jest.fn() } } },
         {
-          provide: SystemStateManager, useValue: {
+          provide: SystemStateManager,
+          useValue: {
             selectSystemsForDestination: jest.fn().mockReturnValue(of([])),
             selectSystemsForSource: jest.fn().mockReturnValue(of([])),
             selectFittingForDestination: jest.fn().mockReturnValue(of([])),
@@ -111,7 +117,7 @@ describe('ManageModePanelFrameFacade', () => {
             checkIfAlreadyExistsInDestination: jest.fn(),
             getReplaceItemsUpdate: jest.fn(),
             getLocalStorageUpdateForCopiedItems: jest.fn(),
-          }
+          },
         },
       ],
     });
@@ -196,7 +202,7 @@ describe('ManageModePanelFrameFacade', () => {
   });
 
   it('should get manage mode destination state', () => {
-    const state: SysqueElectricalState = new SysqueElectricalState()
+    const state: SysqueElectricalState = new SysqueElectricalState();
     stateManager.getManageModeDestinationState = jest.fn().mockReturnValue(state);
 
     const result = facade.getManageModeDestinationState();
@@ -270,7 +276,10 @@ describe('ManageModePanelFrameFacade', () => {
 
     const result = facade.notifyGetFittingsListAction(systemName, categoryName);
 
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith('GetFittingsBySystemNameAndCategory', [systemName, categoryName]);
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith('GetFittingsBySystemNameAndCategory', [
+      systemName,
+      categoryName,
+    ]);
     expect(result).toEqual(items);
   });
 
@@ -310,10 +319,10 @@ describe('ManageModePanelFrameFacade', () => {
     });
   });
 
-
   it('should select systems', (done) => {
     const mockState: SysqueElectricalState = new SysqueElectricalState();
-    const mockSystemInfo: SystemInfo[] = []; mockState.systemList = mockSystemInfo;
+    const mockSystemInfo: SystemInfo[] = [];
+    mockState.systemList = mockSystemInfo;
     stateManager.getAddFittingModeState = jest.fn().mockReturnValue(mockState);
 
     facade.selectSystems().subscribe((result) => {
@@ -330,12 +339,12 @@ describe('ManageModePanelFrameFacade', () => {
     const result = facade.notifyGetCategoryListAction(systemName);
 
     expect(sendRequestSpy).not.toHaveBeenCalled();
-
   });
 
   it('should send request in backend service when getFittings is called', () => {
     const result: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       defaultFor: '',
@@ -376,6 +385,7 @@ describe('ManageModePanelFrameFacade', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
       itemPath: ''
     };
     const mockResult: Item[] = [result];
@@ -405,25 +415,44 @@ describe('ManageModePanelFrameFacade', () => {
 
     facade.executePasteItemsAction(replaceFitting);
 
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.LogicToExecuteForPasteItems, [replaceFitting]);
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
+      GlobalConstants.LogicToExecuteForPasteItems,
+      [replaceFitting]
+    );
   });
 
   it('should check clearance type', () => {
     const srcSystem = 'sourceSystem';
     const destSystem = 'destinationSystem';
     const result = facade.CheckIfClearanceTypeMatchForBothSystems(srcSystem, destSystem);
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [srcSystem, destSystem]);
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
+      GlobalConstants.CheckIfClearanceTypeMatchForBothSystems,
+      [srcSystem, destSystem]
+    );
     expect(result).toBeFalsy();
   });
 
   it('should check if fitting already exists in destination', () => {
-    const pastedItemInfo: PastedItemsInfo[] = [{ srcSystemName: 'sourceSystem', destSystemName: 'DestSystem', category: 'Sourcecategory', copiedItem: item, isDuplicate: false, isReplace: false, isReplaceAll: false, isCancel: false }];
+    const pastedItemInfo: PastedItemsInfo[] = [
+      {
+        srcSystemName: 'sourceSystem',
+        destSystemName: 'DestSystem',
+        category: 'Sourcecategory',
+        copiedItem: item,
+        isDuplicate: false,
+        isReplace: false,
+        isReplaceAll: false,
+        isCancel: false,
+      },
+    ];
     const fittingStatus: PastedItemsInfo[] = [];
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(fittingStatus);
 
     const result = facade.checkForDuplicateItemsInDestination(pastedItemInfo);
 
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [pastedItemInfo]);
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
+      pastedItemInfo,
+    ]);
     expect(result).toEqual(fittingStatus);
   });
 
@@ -450,7 +479,8 @@ describe('ManageModePanelFrameFacade', () => {
 
   it('should get tooltip item info', () => {
     const item: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: 'Position',
@@ -491,10 +521,11 @@ describe('ManageModePanelFrameFacade', () => {
       specId: '',
       defaultFor: '',
       position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
       itemPath: ''
     };
 
-    const result: TooltipItem[] = facade.getTooltipItemInfo(item, "Conduit");
+    const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
 
     expect(result.length).toBeGreaterThan(0);
   });

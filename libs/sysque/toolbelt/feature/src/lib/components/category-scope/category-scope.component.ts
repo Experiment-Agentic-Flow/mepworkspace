@@ -15,6 +15,9 @@ import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-c
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { IImageLabel } from '../../models/image-label-interface';
+
 @Component({
   selector: 'sysque-category-scope',
   templateUrl: './category-scope.component.html',
@@ -53,6 +56,7 @@ export class CategoryScopeComponent implements OnInit{
   targetWidth: number = window.innerWidth - 300;
   targetHeight: number;
   imageContainerWidth: number;
+  imageLabel: IImageLabel;
   // this one can be any,
   // because will be used in the clearTimeout-browser-function
   tooltipTimeout: any;
@@ -102,6 +106,34 @@ export class CategoryScopeComponent implements OnInit{
   onDocumentRightClick(event: MouseEvent) {
     this.isMenuUpdated = false;
     this.showTooltip = false;
+  }
+
+  getImageLabel(item: Item): IImageLabel{
+    this.imageLabel = {label: '', hasDescription: true};
+    switch (item.imageDescriptionType) {
+      //case image with family name
+      case ImageDescriptionType.IFN:{
+        this.imageLabel.label = item.name;
+        break;
+      }
+      //case image with description instance
+      case ImageDescriptionType.IDS:{
+        this.imageLabel.label = item.descriptionInstance;
+        break;
+      }
+      //case image with description type
+      case ImageDescriptionType.IDT:{
+        this.imageLabel.label = item.descriptionType;
+        break;
+      }
+      //case image with no description
+      default:{
+        this.imageLabel.label = '';
+        this.imageLabel.hasDescription = false;
+        break;
+      }
+    }
+    return this.imageLabel;
   }
 
   updateMenuItems(item: Item) {
@@ -162,7 +194,7 @@ export class CategoryScopeComponent implements OnInit{
         this.categoryFacade.createAddFamilyInformationBasedOnItemType();
         break;
       }
-      case  GlobalConstants.Delete: {
+      case GlobalConstants.Delete: {
         this.deleteItemlogic(item.name);
         break;
       }
@@ -182,7 +214,7 @@ export class CategoryScopeComponent implements OnInit{
   //#region Download fitting logic
 
   downloadFittingLogic(item: Item, i: number) {
-    this.setDialogProperties(item.description);
+    this.setDialogProperties(item.name);
 
     this.downloadProgress = 10;
     const intervalId = setInterval(() => {
@@ -192,7 +224,7 @@ export class CategoryScopeComponent implements OnInit{
           clearInterval(intervalId);
           this.isError = !this.categoryFacade.downloadFitting(item.id);
           if (!this.isError) {
-            this.updateTootltip(item.description, i);
+            this.updateTootltip(item.name, i);
           } else {
             this.setErrorDialogMessages();
           }
@@ -202,18 +234,18 @@ export class CategoryScopeComponent implements OnInit{
     }, 1500);
   }
 
-  setDialogProperties(itemDescription: string) {
+  setDialogProperties(itemName: string) {
     this.isLoading = true;
-    this.loadingMessage = itemDescription;
+    this.loadingMessage = itemName;
     this.showClose = false;
     this.alertType = AlertType.Info;
-    this.alertMessage = '<strong>Downloading</strong>' + '  ' + itemDescription;
+    this.alertMessage = '<strong>Downloading</strong>' + '  ' + itemName;
   }
 
-  updateTootltip(itemDescription: string, i: number) {
+  updateTootltip(itemName: string, i: number) {
     this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
     for (let index = 0; index < this.fittings.length; index++) {
-      if (this.fittings[index].description === itemDescription) {
+      if (this.fittings[index].name === itemName) {
         this.fittingsList[i] = this.fittings[index];
         this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i], this.firstCategory);
       }

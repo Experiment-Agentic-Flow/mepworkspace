@@ -1339,7 +1339,10 @@
     "companyCategoryBreadcrumb": "Company Breakdowns",
     "grid": {
       "name": "Name",
-      "industry": "Industry"
+      "industry": "Industry",
+      "toolbar": {
+       "createTag": "Create Tag"
+      }
     }
   }
 }

@@ -13,5 +13,6 @@ export class WbsTagsGridColumnDefinition {
     allowSorting: false,
     allowSearch: false,
     allowFiltering: false,
+    allowEditing: true,
   });
 }

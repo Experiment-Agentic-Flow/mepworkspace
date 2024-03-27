@@ -23,7 +23,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private Spinners _spinner;
-    private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\ItemLibrary.json"));
+    private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private string quantity = "10";
 
     public ItemLibrary_Takeoff_Steps(

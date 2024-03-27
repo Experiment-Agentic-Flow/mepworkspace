@@ -13,28 +13,31 @@ import {
   QueryList,
   TemplateRef,
   Type,
-  ViewChild,
+  ViewChild
 } from '@angular/core';
+import { MEPToolbarItem, defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { ContentHostDirective } from './templates/content-host.directive';
-import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './options/column-options';
-import { MEPTemplateDirective } from './templates/mep-template.directive';
-import { MEPGridOptions } from './options/grid-options';
-import $ from 'jquery';
-import dxDataGrid, { CellPreparedEvent, Column, EditorPreparingEvent } from 'devextreme/ui/data_grid';
+import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
+import dxDataGrid, { CellPreparedEvent, Column, EditorPreparingEvent } from 'devextreme/ui/data_grid';
+import $ from 'jquery';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { map, takeUntil, tap } from 'rxjs/operators';
-import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { MepGridApi } from '../../models/mep-grid-api';
+import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
-import CustomStore from 'devextreme/data/custom_store';
 import { GroupingSelectionModel } from '../grouping-selection/grouping-selection.model';
+import { MEPColumnOptions, addOrRemoveReadOnlyCSS, rowSelectorColumn } from './options/column-options';
+import { MEPGridOptions } from './options/grid-options';
+import { ContentHostDirective } from './templates/content-host.directive';
+import { MEPTemplateDirective } from './templates/mep-template.directive';
 
 @Component({
   selector: 'mep-grid',
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss'],
+  providers: [MepGridRowEditingService],
 })
 export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
@@ -48,6 +51,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // HON-12954: Remove this event, consumer should use native selectionChanged event to determine if there is a selected row
   @Output() selectedRowEvent = new EventEmitter();
+  @Output() gridApiReady = new EventEmitter<MepGridApi>();
 
   isGroupingApplied = false;
   private isDataGridEmpty$ = new BehaviorSubject(false);
@@ -66,10 +70,41 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly toolbarHeightOffset = 45;
   private readonly disabledColor = '#F1F1F6';
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService) {}
+  constructor(
+    private componentFactoryResolver: ComponentFactoryResolver,
+    private translocoService: TranslocoService,
+    private mepGridRowEditingService: MepGridRowEditingService
+  ) {
+  }
+
+  onSaved(e) {
+    this.mepGridRowEditingService.onSaved(e);
+  }
+
+  onEditCanceled(e) {
+    this.mepGridRowEditingService.onEditCanceled(e);
+  }
+
+  onNewRowInitialized(e) {
+    this.mepGridRowEditingService.onNewRowInitialized(e);
+  }
+
+  onFocusedCellChanging(e) {
+    this.mepGridRowEditingService.onFocusedCellChanging(e);
+  }
+
+  onRowValidating(e: any) {
+    this.mepGridRowEditingService.onRowValidating(e);
+  }
 
   ngOnInit() {
+    this.gridApiReady.emit({
+      isNewRowActive: this.mepGridRowEditingService.isNewRowActive,
+    });
+
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
+
+    this.mepGridRowEditingService.setEditingOptions(this.gridOptions.editing);
 
     if (this.gridOptions.selection?.showRowSelector && this.gridOptions.selection.mode === 'single') {
       const columns = this.gridOptions.columns.filter((column) => column.name !== rowSelectorColumn.name);
@@ -106,7 +141,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   onCellPrepared(event: CellPreparedEvent) {
     if (event.rowType === 'header') {
       if (this.gridOptions.showColumnHeaderTooltips && event.columnIndex < this.gridOptions?.columns?.length) {
-        event.cellElement.addEventListener('mouseover', (mouseEvent: MouseEvent) => this.mouseOverCellHandler(event.cellElement, this.gridOptions.columns[event.columnIndex]));
+        event.cellElement.addEventListener('mouseover', (mouseEvent: MouseEvent) =>
+          this.mouseOverCellHandler(event.cellElement, this.gridOptions.columns[event.columnIndex])
+        );
       }
     } else if (event.rowType === 'data') {
       if (this.gridOptions.disableCellEditor) {
@@ -123,10 +160,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     if (textElement) {
       const disabledValue = 'disabled'; // disabled is funny, the "true" state is set with *any* string value
 
-      cellElement.style.backgroundColor = this.disabledColor;     
+      cellElement.style.backgroundColor = this.disabledColor;
       cellElement.setAttribute('disabled', disabledValue);
-      
-      textElement.style.backgroundColor = this.disabledColor;          
+
+      textElement.style.backgroundColor = this.disabledColor;
       textElement.setAttribute('disabled', disabledValue);
     }
   }
@@ -143,14 +180,16 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
+  // HON-25923 - Move disableCellEditor to editing options and compose functionality using the grid row editing service
   onEditorPreparing(event: EditorPreparingEvent) {
+    this.mepGridRowEditingService.onEditorPreparing(event);
     if (event.parentType === 'dataRow') {
       if (this.gridOptions.disableCellEditor) {
         const disabled = this.gridOptions.disableCellEditor(event.dataField, event.row.rowIndex, event.row.data);
         if (disabled) {
-          this.setEditorEventDisabled (event);
+          this.setEditorEventDisabled(event);
         }
-      }    
+      }
     }
   }
 
@@ -291,6 +330,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
+  // HON-25924 - Move responsibility into a custom cell templater loader service
   /**
    * Dynamically load any custom templates defined in the specified column options and set
    * the appropriate cellTemplate name to match that of the custom template.
@@ -379,6 +419,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     } as MEPToolbarItem);
   }
 
+  // HON-25925 - Move functionality into column picker setup service
   private setupGridColumnPickerItems() {
     this.columnPickerItems = [];
     let visibleColumns = this.dxGrid.instance.getVisibleColumns();
@@ -425,7 +466,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     const isParent = !!column.columns;
     const isVisibleColumn = (item) => visibleColumns.find((visibleColumn) => visibleColumn.name === item.name);
     const notAllChildrenSelected = isParent && column.columns.some((child) => !isVisibleColumn(child));
-  
+
     return {
       key: column.name,
       text: column.caption,
@@ -433,7 +474,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       expanded: !!parentColumn,
       isSelected: !!isVisibleColumn(column),
       children: parentColumn ? column.columns : [],
-      isIndeterminate: notAllChildrenSelected && !!isVisibleColumn(column)
+      isIndeterminate: notAllChildrenSelected && !!isVisibleColumn(column),
     };
   }
 
@@ -512,6 +553,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
+  // HON-25927 - Create a filter row configuration service to handle this
   private performFilterRowTranslations() {
     this.gridOptions.filterRow.operationDescriptions = {
       between: this.translocoService.translate('mepGrid.filterRow.between'),
@@ -530,6 +572,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions.filterRow.showAllText = '(' + this.translocoService.translate('allText') + ')';
   }
 
+  // HON-25926 - Move trimValues to editing options and compose functionality using the grid row editing service
   onRowUpdating(event) {
     if (this.gridOptions.trimValues) {
       const key = Object.keys(event.newData)[0];

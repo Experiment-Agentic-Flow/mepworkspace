@@ -15,6 +15,7 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ResultItemInformation } from '../../models/result-item-information';
 import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 @Component({
   selector: 'sysque-result-container',
@@ -31,7 +32,8 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   value = '0';
   visibility = false;
   item: Item = {
-    description: '',
+    descriptionInstance: '',
+    descriptionType: '',
     id: '',
     isDefault: false,
     displayPosition: '',
@@ -72,6 +74,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     defaultFor: '',
     position: '',
     specId: '',
+    imageDescriptionType: ImageDescriptionType.INN,
     itemPath: ''
   };
   errorMap = new Map<number, string>([
@@ -181,7 +184,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       FittingIdNumber: item.FittingIdNumber,
     };
 
-    this.item.description = itemInfo.NameResult;
+    this.item.descriptionInstance = itemInfo.NameResult;
     this.item.id = itemInfo.FittingIdNumber;
     this.item.image = itemInfo.ImagePath;
     this.item.name = itemInfo.NameResult;
@@ -226,7 +229,8 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
 
   setItemProperties(): Item {
     const itemAdedd: Item = {
-      description: this.item.description,
+      descriptionInstance: this.item.descriptionInstance,
+      descriptionType: this.item.descriptionType,
       id: this.item.id,
       isDefault: false,
       displayPosition: '',
@@ -267,6 +271,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       defaultFor: '',
       position: '',
       specId: '',
+      imageDescriptionType: ImageDescriptionType.INN,
       itemPath: ''
     };
     return itemAdedd;

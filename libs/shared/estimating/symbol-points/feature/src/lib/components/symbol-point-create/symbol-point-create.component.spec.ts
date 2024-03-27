@@ -6,6 +6,7 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ImageService, ImageToSvgConverter } from '@hcworkspace/shared/utilities/image';
+import { PdfLoader, PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { SymbolPointCreateComponent } from './symbol-point-create.component';
@@ -21,18 +22,24 @@ class UniqueItemNameStubDirective {
 }
 
 describe('SymbolPointCreateComponent', () => {
-  let symbolPointsFacade: SymbolPointsFacade;
   let imageService: ImageService;
   let imageToSvgConverter: ImageToSvgConverter;
+  let pdfLoader: PdfLoader;
+  let pdfRenderer: PdfRenderer;
+  let symbolPointsFacade: SymbolPointsFacade;
 
   beforeEach(() => {
-    symbolPointsFacade = MockService(SymbolPointsFacade, {
-      activeContext: signal<SymbolPointContext>({ type: SymbolPointContextType.none }),
-    });
-
     imageService = MockService(ImageService, {});
 
     imageToSvgConverter = MockService(ImageToSvgConverter, {});
+
+    pdfLoader = MockService(PdfLoader, {});
+
+    pdfRenderer = MockService(PdfRenderer, {});
+
+    symbolPointsFacade = MockService(SymbolPointsFacade, {
+      activeContext: signal<SymbolPointContext>({ type: SymbolPointContextType.none }),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -49,9 +56,11 @@ describe('SymbolPointCreateComponent', () => {
       ],
       declarations: [SymbolPointCreateComponent, UniqueItemNameStubDirective],
       providers: [
-        { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: ImageService, useValue: imageService },
         { provide: ImageToSvgConverter, useValue: imageToSvgConverter },
+        { provide: PdfLoader, useValue: pdfLoader },
+        { provide: PdfRenderer, useValue: pdfRenderer },
+        { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
       ],
     });
 
@@ -79,38 +88,129 @@ describe('SymbolPointCreateComponent', () => {
     expect(createComponent()).toBeTruthy();
   });
 
-  it('should call getCroppedImageData and convert image to svg when the context type is defining', async () => {
-    const context = {
-      type: SymbolPointContextType.defining,
-      area: {
-        patternWidth: 100,
-        patternHeight: 100,
-        patternX: 0,
-        patternY: 0,
-      },
-      sourcePngUrl: 'url-to-source-png',
-    };
+  describe('when the context type is defining', () => {
+    it('should call getImageDataFromPng and convert image to svg when sourcePdfUrl is not defined', async () => {
+      const pdfLoaderIsSupportedSpy = jest.spyOn(pdfLoader, 'isSupported', 'get').mockReturnValue(false);
 
-    jest
-      .spyOn(imageService, 'getCroppedImageData')
-      .mockResolvedValue({ data: 'test', colorSpace: '', width: '', height: '' } as any);
+      const context: SymbolPointContext = {
+        type: SymbolPointContextType.defining,
+        area: {
+          patternWidth: 100,
+          patternHeight: 100,
+          patternX: 0,
+          patternY: 0,
+        },
+        sourcePngUrl: 'url-to-source-png',
+      };
 
-    jest.spyOn(imageToSvgConverter, 'imageDataToSvg').mockResolvedValue('svg-image');
+      jest
+        .spyOn(imageService, 'getCroppedImageData')
+        .mockResolvedValue({ data: 'test', colorSpace: '', width: '', height: '' } as any);
 
-    createComponent();
+      jest.spyOn(imageToSvgConverter, 'imageDataToSvg').mockResolvedValue('svg-image');
 
-    symbolPointsFacade.activeContext.set(context);
+      createComponent();
 
-    fixture.detectChanges();
-    await flushPromises();
+      symbolPointsFacade.activeContext.set(context);
 
-    expect(imageService.getCroppedImageData).toHaveBeenCalledWith(
-      { width: 100, height: 100, x: 0, y: 0 },
-      'url-to-source-png',
-      0,
-      0
-    );
-    expect(component.svgSymbolContent).toBe('svg-image');
+      fixture.detectChanges();
+      await flushPromises();
+
+      expect(imageService.getCroppedImageData).toHaveBeenCalledWith(
+        { width: 100, height: 100, x: 0, y: 0 },
+        'url-to-source-png'
+      );
+      expect(component.svgSymbolContent).toBe('svg-image');
+      expect(pdfLoaderIsSupportedSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call getImageDataFromPng and convert image to svg when sourcePdfUrl is defined but pdfLoader is not supported', async () => {
+      const pdfLoaderIsSupportedSpy = jest.spyOn(pdfLoader, 'isSupported', 'get').mockReturnValue(false);
+
+      const context: SymbolPointContext = {
+        type: SymbolPointContextType.defining,
+        area: {
+          patternWidth: 100,
+          patternHeight: 100,
+          patternX: 0,
+          patternY: 0,
+        },
+        sourcePngUrl: 'url-to-source-png',
+        sourcePdfUrl: 'url-to-source-pdf',
+      };
+
+      jest
+        .spyOn(imageService, 'getCroppedImageData')
+        .mockResolvedValue({ data: 'test', colorSpace: '', width: '', height: '' } as any);
+
+      jest.spyOn(imageToSvgConverter, 'imageDataToSvg').mockResolvedValue('svg-image');
+
+      createComponent();
+
+      symbolPointsFacade.activeContext.set(context);
+
+      fixture.detectChanges();
+      await flushPromises();
+
+      expect(pdfLoaderIsSupportedSpy).toHaveBeenCalledTimes(1);
+      expect(imageService.getCroppedImageData).toHaveBeenCalledWith(
+        { width: 100, height: 100, x: 0, y: 0 },
+        'url-to-source-png'
+      );
+      expect(component.svgSymbolContent).toBe('svg-image');
+    });
+
+    it('should call renderPdfToCanvas and convert canvas to image when sourcePdfUrl is defined and pdfLoader is supported', async () => {
+      const pdfLoaderIsSupportedSpy = jest.spyOn(pdfLoader, 'isSupported', 'get').mockReturnValue(true);
+
+      const context: SymbolPointContext = {
+        type: SymbolPointContextType.defining,
+        area: {
+          patternWidth: 100,
+          patternHeight: 100,
+          patternX: 0,
+          patternY: 0,
+        },
+        sourcePdfUrl: 'url-to-source-pdf',
+        sourcePngUrl: 'url-to-source-png',
+      };
+
+      jest.spyOn(pdfRenderer, 'renderPdfToCanvas').mockResolvedValue({
+        getContext: () => ({
+          getImageData: () => ({ data: 'test', colorSpace: '', width: '', height: '' } as any),
+        }),
+        width: 100,
+        height: 100,
+      } as any);
+
+      jest.spyOn(imageToSvgConverter, 'imageDataToSvg').mockResolvedValue('svg-image');
+
+      createComponent();
+
+      symbolPointsFacade.activeContext.set(context);
+
+      fixture.detectChanges();
+      await flushPromises();
+
+      expect(pdfLoaderIsSupportedSpy).toHaveBeenCalledTimes(1);
+      expect(pdfRenderer.renderPdfToCanvas).toHaveBeenCalledWith('url-to-source-pdf', 150, {
+        height: 300,
+        left: -150,
+        origin: 'bottom-left',
+        scale: 3,
+        top: 150,
+        width: 300,
+        xOrientation: 'left-to-right',
+        yOrientation: 'bottom-to-top',
+      });
+      expect(imageToSvgConverter.imageDataToSvg).toHaveBeenCalledWith({
+        data: 'test',
+        colorSpace: '',
+        width: '',
+        height: '',
+      });
+      expect(component.svgSymbolContent).toBe('svg-image');
+    });
   });
 
   describe('cancel', () => {

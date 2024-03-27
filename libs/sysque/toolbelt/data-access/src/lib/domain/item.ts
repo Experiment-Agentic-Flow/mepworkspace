@@ -1,7 +1,13 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TooltipItem } from "./tooltip-item"
+import { ImageDescriptionType } from "../../../../../shared/ui/src/lib/enums/image-description-type"
 
 export interface Item {
-    description: string
+    descriptionInstance: string
+    descriptionType: string
     id: string
     isDefault: boolean
     defaultFor: string
@@ -49,5 +55,6 @@ export interface Item {
     isSysQueConnectOn: boolean
     offSetType: string
     bendType: string
+    imageDescriptionType: ImageDescriptionType
     itemPath: string
 }
