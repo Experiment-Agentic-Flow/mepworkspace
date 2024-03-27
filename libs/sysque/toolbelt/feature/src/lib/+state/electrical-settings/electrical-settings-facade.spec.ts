@@ -185,7 +185,8 @@ describe('ElectricalSettingsFacade', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '', 
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
