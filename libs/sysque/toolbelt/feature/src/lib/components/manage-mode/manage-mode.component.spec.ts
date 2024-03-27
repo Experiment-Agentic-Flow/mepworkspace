@@ -59,6 +59,7 @@ describe('ManageModeComponent', () => {
     specId: '',
     defaultFor: '',
     position: '',
+    itemPath: ''
   };
 
   beforeEach(async () => {

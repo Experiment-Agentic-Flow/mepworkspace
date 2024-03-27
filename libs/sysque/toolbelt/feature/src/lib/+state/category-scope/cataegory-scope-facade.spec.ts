@@ -88,7 +88,8 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -143,7 +144,8 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -199,7 +201,8 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -255,7 +258,8 @@ describe('CategoryScopeFacade', () => {
       offSetType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -311,7 +315,8 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -371,7 +376,8 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      itemPath: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, "Conduit");
@@ -446,7 +452,8 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      itemPath: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -522,7 +529,8 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      itemPath: ''
     };
     const item2: Item = {
       description: '',
@@ -565,7 +573,8 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      itemPath: ''
     };
     const copiedItems = [{item1}, {item2}];
     jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue(copiedItems);

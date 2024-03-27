@@ -1,0 +1,25 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Injectable } from "@angular/core";
+import { FittingTreeViewService } from "../../../../../utils/src/lib/fitting-tree-view.service";
+import { FittingTreeViewComponent } from "../../components/add-fitting-tab/fitting-tree-view/fitting-tree-view.component";
+import { Observable } from "rxjs";
+import { IAddFittingModeFacade } from "../../../../../data-access/src/lib/domain/facades-models/add-fitting-mode-facade-interface";
+import { FittingTreeView } from "../../models/fitting-tree-view-vm";
+import { getTreeViewItem } from "../../../../../utils/src/lib/file-folder.utils";
+
+@Injectable({ providedIn: 'root' })
+export class AddFittingModeFacade implements IAddFittingModeFacade {
+
+    constructor(public fittingTreeViewService: FittingTreeViewService) { }
+
+    getFittingTreeViewInstance(): Observable<FittingTreeViewComponent> {
+        return this.fittingTreeViewService.fittingTreeView$;
+    }
+
+    getTreeViewItem(treeViewDatasource: FittingTreeView[], itemFolderPath: string): FittingTreeView {
+        return getTreeViewItem(treeViewDatasource, itemFolderPath)
+    }
+}

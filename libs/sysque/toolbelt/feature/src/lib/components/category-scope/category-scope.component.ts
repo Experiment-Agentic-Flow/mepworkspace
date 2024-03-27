@@ -15,7 +15,6 @@ import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-c
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
-
 @Component({
   selector: 'sysque-category-scope',
   templateUrl: './category-scope.component.html',
@@ -31,6 +30,7 @@ export class CategoryScopeComponent implements OnInit{
   @Input() selectedSystem: any;
   @Input() key: string;
   @Output() copiedItemListChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() showInEnclosingFolder: EventEmitter<Item> = new EventEmitter<Item>();
   windowName: string;
   fittings: Item[];
   defaultItems: any;
@@ -164,6 +164,10 @@ export class CategoryScopeComponent implements OnInit{
       }
       case  GlobalConstants.Delete: {
         this.deleteItemlogic(item.name);
+        break;
+      }
+      case GlobalConstants.ShowInEnclosingFolder:{
+        this.showInEnclosingFolder.emit(item);
         break;
       }
     }

@@ -268,7 +268,8 @@ describe('ResultContainerComponent', () => {
       bendType: '',
       defaultFor: '',
       position: '',
-      specId: ''
+      specId: '',
+      itemPath: ''
     };
 
     const item = component.setItemProperties();

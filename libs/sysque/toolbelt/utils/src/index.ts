@@ -10,3 +10,4 @@ export * from './lib/local-storage/local-storage.service';
 export * from './lib/system-state-manager.service';
 export * from './lib/sysque-backend/annotation-settings.service';
 export * from './lib/common-helper/annotation-settings-labels-manager';
+export * from './lib/fitting-tree-view.service';
