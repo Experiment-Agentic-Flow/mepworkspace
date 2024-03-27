@@ -5,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, ReplaySubject, of } from 'rxjs';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.actions';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -368,9 +369,9 @@ describe('EstimateTakeoffFacade', () => {
       const subject = TestBed.inject(EstimateTakeoffFacade);
       const emits = [];
 
-      subject.refreshAuditTrailGrid$.subscribe((emit) => emits.push(emit));
+      subject.broadcastRefreshAuditTrailGrid$.subscribe((emit) => emits.push(emit));
 
-      actions$.next(EstimateTakeoffActions.refreshAuditTrailGrid());
+      actions$.next(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid());
 
       expect(emits.length).toEqual(1);
     });

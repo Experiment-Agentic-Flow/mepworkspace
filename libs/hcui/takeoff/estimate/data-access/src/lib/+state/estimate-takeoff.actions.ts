@@ -150,7 +150,6 @@ export const linkAnnotation = createAction(
   props<{ selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }>()
 );
 
-export const refreshAuditTrailGrid = createAction('[EstimateTakeoff] Refresh Audit Trail Grid');
 
 const estimateTakeoffActions = union({
   clearSelectedLineItem,
@@ -186,8 +185,7 @@ const estimateTakeoffActions = union({
   editAssembly,
   editAssemblySuccess,
   selectAnnotationByEstimateLineItemId,
-  linkAnnotation,
-  refreshAuditTrailGrid
+  linkAnnotation,  
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
