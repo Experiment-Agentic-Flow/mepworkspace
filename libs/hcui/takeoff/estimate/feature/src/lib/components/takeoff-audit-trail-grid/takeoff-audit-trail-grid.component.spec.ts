@@ -135,7 +135,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     spyOnAllFunctions(estimateTakeoffFacade);
     estimateTakeoffFacade.isAuditTrailLoaded$ = EMPTY;
     estimateTakeoffFacade.editAssemblySuccess$ = EMPTY;
-    estimateTakeoffFacade.refreshAuditTrailGrid$ = EMPTY;
+    estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$ = EMPTY;
 
     const columnDefinitionsStub = {
       laborUnit: {},
@@ -437,7 +437,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it(`should refresh grid when refreshAuditTrailGrid$ is emitted`, () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.refreshAuditTrailGrid$ = new BehaviorSubject(undefined);
+      estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$ = new BehaviorSubject(undefined);
 
       const component = fixture.componentInstance;
       component.refreshGrid = jasmine.createSpy('refreshGrid');

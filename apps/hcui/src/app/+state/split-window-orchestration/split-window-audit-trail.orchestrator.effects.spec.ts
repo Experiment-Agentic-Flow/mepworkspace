@@ -5,7 +5,7 @@ import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/d
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { MockService } from 'ng-mocks';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { BehaviorSubject } from 'rxjs';
 
@@ -50,7 +50,7 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledWith(
-        EstimateTakeoffActions.refreshAuditTrailGrid()
+        EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()
       );
     });
 
