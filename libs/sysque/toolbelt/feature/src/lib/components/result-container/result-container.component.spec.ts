@@ -17,6 +17,7 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes';
 import { Subscription } from 'rxjs';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('ResultContainerComponent', () => {
   let component: ResultContainerComponent;
@@ -164,7 +165,7 @@ describe('ResultContainerComponent', () => {
     component.addFittingState.categoryList = [{ tabName: 'test', isCustomContent: 'true', tabType: 'custom' }];
     component.addFittingState.selectedCategory = 'test';
     component.itemClick(item);
-    expect(component.item.description).toBe('test');
+    expect(component.item.descriptionInstance).toBe('test');
     expect(component.item.id).toBe('123');
     expect(component.item.image).toBe('test.jpg');
     expect(component.item.name).toBe('test');
@@ -228,7 +229,8 @@ describe('ResultContainerComponent', () => {
 
   it('should set item properties', ()=> {
     component.item = {
-      description: 'Test description',
+      descriptionInstance: 'Test description',
+      descriptionType: 'Test description type',
       id: 'Test id',
       isDefault: false,
       displayPosition: '',
@@ -269,12 +271,13 @@ describe('ResultContainerComponent', () => {
       defaultFor: '',
       position: '',
       specId: '',
+      imageDescriptionType: ImageDescriptionType.IDS,
       itemPath: ''
     };
 
     const item = component.setItemProperties();
 
-    expect(item.description).toBe(component.item.description);
+    expect(item.descriptionInstance).toBe(component.item.descriptionInstance);
     expect(item.id).toBe(component.item.id);
     expect(item.image).toBe(component.item.image);
     expect(item.name).toBe(component.item.name);

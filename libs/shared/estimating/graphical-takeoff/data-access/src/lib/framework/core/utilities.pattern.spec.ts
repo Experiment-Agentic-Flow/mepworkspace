@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   PolygonWorkspaceAnnotation,
   RectangularWorkspaceAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { PATTERN_IMAGE_DPI } from '@hcworkspace/shared/estimating/autocount/model';
+import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { CanvasManager } from '../canvas-manager';
-import Config from '../config/config';
 import Calculate from './calculate';
 import { CanvasBackgroundManager } from './canvas-background.manager';
 import { ObjectFactory } from './object-factory';
@@ -173,11 +173,11 @@ describe('PatternUtils', () => {
         let expectedWidth = is90DegreesRotation
           ? command.tool.secondarySearchArea.height
           : command.tool.secondarySearchArea.width;
-        expectedWidth = expectedWidth / (Config.PNG_IMAGE_DPI / 96);
+        expectedWidth = expectedWidth / (PATTERN_IMAGE_DPI / 96);
         let expectedHeight = is90DegreesRotation
           ? command.tool.secondarySearchArea.width
           : command.tool.secondarySearchArea.height;
-        expectedHeight = expectedHeight / (Config.PNG_IMAGE_DPI / 96);
+        expectedHeight = expectedHeight / (PATTERN_IMAGE_DPI / 96);
 
         expect(spyBuildRectangle).toHaveBeenCalledWith(options, coords.y, coords.x, expectedWidth, expectedHeight);
       })

@@ -31,14 +31,7 @@ export class SupplyFaultLevelsComponentSd implements OnInit {
     this.supplyFacade.fetchedPhaseFaultLevelsOptions$.pipe().subscribe(phaseFaultLvlOpts => {this.phaseFaultLevelsOptions = phaseFaultLvlOpts});
     this.supplyFacade.fetchedEarthFaultLevelsOptions$.pipe().subscribe(earthFaultLvlOpts => {this.earthFaultLevelsOptions = earthFaultLvlOpts});
     this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarthOpts => {this.systemEarthingOptions = sysEarthOpts});
-
-    this.chipTn.selected = this.systemEarthing === SystemEarthing.Tn;
-    this.chipTt.selected = this.systemEarthing === SystemEarthing.Tt;
-
   }
-
-  chipTn = {selected: true, name: 'TN'};
-  chipTt = {selected: true, name: 'TT'}
 
   sizes = [{ selected: true, name: 'Foo', selectable: true }, { selected: true, name: 'Bar', selectable: true }];
 
@@ -51,7 +44,8 @@ export class SupplyFaultLevelsComponentSd implements OnInit {
   //@Input() earthFaultLevelsOptions: FaultLevelOptions | undefined;
   earthFaultLevelsOptions: FaultLevelOptions | undefined;
 
-systemEarthing: SystemEarthing | undefined
+  SystemEarthing = SystemEarthing;
+  systemEarthing: SystemEarthing | undefined
 
   systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
   ttEarthingSettings: TtEarthingSettings | undefined;
@@ -82,10 +76,6 @@ systemEarthing: SystemEarthing | undefined
 this.supplyFacade.fetchedPhaseFaultLevelsOptions$.pipe().subscribe(phaseFaultLvlOpts => {this.phaseFaultLevelsOptions = phaseFaultLvlOpts});
 this.supplyFacade.fetchedEarthFaultLevelsOptions$.pipe().subscribe(earthFaultLvlOpts => {this.earthFaultLevelsOptions = earthFaultLvlOpts});
 this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarthOpts => {this.systemEarthingOptions = sysEarthOpts});
-
-this.chipTn.selected = this.systemEarthing === SystemEarthing.Tn;
-this.chipTt.selected = this.systemEarthing === SystemEarthing.Tt;
-
 
     this.isValidPhaseFaultLevelFaultCurrent = isNumberValid(this.phaseFaultLevelFaultCurrent, this.phaseFaultLevelsOptions!.faultCurrent);
     this.isValidPhaseFaultLevelPowerFactor = isNumberValid(this.phaseFaultLevelPowerFactor, this.phaseFaultLevelsOptions!.powerFactor);
@@ -428,18 +418,19 @@ this.chipTt.selected = this.systemEarthing === SystemEarthing.Tt;
     this.updateIsValidEarthFaultLevels();
   }
   
+  showSystemNetworkType(): boolean {
+    return this.systemEarthingOptions !== undefined && this.systemEarthingOptions !== null &&
+      this.systemEarthingOptions.available;
+  }
+
   onClickTN(): void {
     console.log("TN chip clicked");
     this.systemEarthing = SystemEarthing.Tn;
-    this.chipTn.selected = true;
-    this.chipTt.selected = false;
     this.store.dispatch(setSystemEarthing({systemEarthing: this.systemEarthing!}));
   }
 
   onClickTT(): void {
     console.log("TT chip clicked");
-    this.chipTn.selected = false;
-    this.chipTt.selected = true;
     this.systemEarthing = SystemEarthing.Tt;
     this.store.dispatch(setSystemEarthing({systemEarthing: this.systemEarthing!}));
   }

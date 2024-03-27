@@ -10,10 +10,10 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
-import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { QueryList } from '@angular/core';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
@@ -35,8 +35,8 @@ describe('ManageModePanelFrameComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         ManageModeSrcPanelFrameComponent,
-        { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade }
-      ]
+        { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
+      ],
     });
     component = TestBed.inject(ManageModeSrcPanelFrameComponent);
   });
@@ -113,13 +113,17 @@ describe('ManageModePanelFrameComponent', () => {
   it('should handle context menu item', () => {
     component.handleContextMenuItem('Create System');
 
-    expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(GlobalConstants.CREATE_SYSTEM_NAME_DIALOG, expect.any(Number), expect.any(Number));
+    expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(
+      GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
+      expect.any(Number),
+      expect.any(Number)
+    );
   });
 
   it('should handle storage event', () => {
     const testEvent = new StorageEvent('storage', {
       key: GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE,
-      newValue: JSON.stringify(new SysqueElectricalState())
+      newValue: JSON.stringify(new SysqueElectricalState()),
     });
 
     component.storageEventListener(testEvent);
@@ -133,7 +137,7 @@ describe('ManageModePanelFrameComponent', () => {
 
     component.ngAfterViewInit();
 
-    component.systemInfo$.subscribe(value => {
+    component.systemInfo$.subscribe((value) => {
       expect(value).toEqual(testSystemList);
     });
   });
@@ -145,7 +149,7 @@ describe('ManageModePanelFrameComponent', () => {
 
     component.ngAfterViewInit();
 
-    component.categoryList$.subscribe(value => {
+    component.categoryList$.subscribe((value) => {
       expect(value).toEqual(testCategoryList);
     });
   });
@@ -167,7 +171,7 @@ describe('ManageModePanelFrameComponent', () => {
 
     component.ngAfterViewInit();
 
-    component.fittingsList$.subscribe(value => {
+    component.fittingsList$.subscribe((value) => {
       expect(value).toEqual(testFittingList);
     });
   });
@@ -237,27 +241,55 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should filter out empty tooltip items', () => {
     const fittingItem: Item = {
-      fittingType: '', angle: null, connectors: undefined, displayPosition: 'Top', manufacturer: 'Manufacturer1', sizeRange: '1-2',
-      shape: 'Round', lengthTooltip: '5', serviceType: 'Type2', serviceColor: 'Red', leadLength: '3', bendRadius: '1', description: '', id: '',
-      isDefault: false, image: '', isDisabled: false, tooltipItems: [], name: '', category: '', unit: '', spacing: '', distFromFittings: '',
-      distFromCouplings: '', distFromBeam: '', diameter: '', depth: '', width: '', errorRodLength: '', errorHangerColor: '', rodDiameter: '',
-      noOverride: false, itemType: '', isEditViewSettings: false, isHanger: '', isSysQueConnectOn: false, offSetType: '', bendType: '', defaultFor: '', position: '', specId: '', tooltipVisible: true, itemPath: ''
+      fittingType: '',
+      angle: null,
+      connectors: undefined,
+      displayPosition: 'Top',
+      manufacturer: 'Manufacturer1',
+      sizeRange: '1-2',
+      shape: 'Round',
+      lengthTooltip: '5',
+      serviceType: 'Type2',
+      serviceColor: 'Red',
+      leadLength: '3',
+      bendRadius: '1',
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      name: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: '',
+      defaultFor: '',
+      position: '',
+      specId: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
-
-    const expectedTooltipItems: TooltipItem[] = [
-      { header: 'Position', value: fittingItem.displayPosition, valueAsArray: [] },
-      { header: 'Manufacturer', value: fittingItem.manufacturer, valueAsArray: [] },
-      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray: [] },
-      { header: 'Shape', value: fittingItem.shape, valueAsArray: [] },
-      { header: 'Length', value: fittingItem.lengthTooltip, valueAsArray: [] },
-      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray: [] },
-      { header: 'Service Color', value: fittingItem.serviceColor, valueAsArray: [] },
-      { header: 'Lead Length', value: fittingItem.leadLength, valueAsArray: [] },
-    ]
   });
 
   it('should set default category and fitting list', (done) => {
-    const mockCategories = [{ tabName: "test", tabType: "test", isCustomContent: "true" }];
+    const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'true' }];
     const mockFittings = [];
     component.categoryList$ = of(mockCategories);
     facade.getFittings = jest.fn().mockReturnValue(mockFittings);
@@ -294,7 +326,7 @@ describe('ManageModePanelFrameComponent', () => {
   it('should update fitting list', () => {
     const e: Item = {
       fittingType: 'testFittingType',
-      angle: "45",
+      angle: '45',
       connectors: 'connector1',
       displayPosition: 'Top',
       manufacturer: 'testManufacturer',
@@ -305,7 +337,8 @@ describe('ManageModePanelFrameComponent', () => {
       serviceColor: 'Red',
       leadLength: '3',
       bendRadius: '1',
-      description: 'testDescription',
+      descriptionInstance: 'testDescription',
+      descriptionType: '',
       id: 'testId',
       isDefault: false,
       image: 'testImage',
@@ -334,8 +367,8 @@ describe('ManageModePanelFrameComponent', () => {
       defaultFor: 'testDefaultFor',
       position: 'testPosition',
       specId: 'testSpecId',
-      tooltipVisible: true,
-      itemPath: 'testItemPath'
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     component.selectedItems = [];
     jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);

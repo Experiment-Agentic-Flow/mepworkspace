@@ -1,16 +1,20 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ContextMenuComponent } from './context-menu.component';
+import { SysQueContextMenuComponent } from './sysque-context-menu.component';
 
 describe('ContextMenuComponent', () => {
-  let component: ContextMenuComponent;
-  let fixture: ComponentFixture<ContextMenuComponent>;
+  let component: SysQueContextMenuComponent;
+  let fixture: ComponentFixture<SysQueContextMenuComponent>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ContextMenuComponent],
+      declarations: [SysQueContextMenuComponent],
     });
 
-    fixture = TestBed.createComponent(ContextMenuComponent);
+    fixture = TestBed.createComponent(SysQueContextMenuComponent);
     component = fixture.componentInstance;
   });
 

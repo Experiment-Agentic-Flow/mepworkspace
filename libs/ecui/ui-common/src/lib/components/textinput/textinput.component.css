@@ -60,26 +60,26 @@
     height: 32px;
     width: 100%;
     color: #363545;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 14px;
     line-height: 19px;
 }
 
 ::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
     font-style: italic;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     color: #9D9DA6;
 }
 
 :-ms-input-placeholder { /* Internet Explorer 10-11 */
     font-style: italic;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     color: #9D9DA6;
 }
 
 ::-webkit-input-placeholder { /* Microsoft Edge */
     font-style: italic;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     color: #9D9DA6;
 }
 
