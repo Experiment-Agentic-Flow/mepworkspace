@@ -8,9 +8,11 @@ import { AboutDialogComponent } from '../components/workspace/about-dialog/about
 import { ApplyPanelDataComponent } from '../components/detailing/apply-panel-data/apply-panel-data.component';
 import { ConfigurationLocationComponent } from '../components/workspace/configuration-location/configuration-location.component';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { RemoveSystemComponent } from '../remove-system/remove-system.component';
+import { RemoveSystemCategoryComponent } from '../remove-system/remove-system-category.component';
 import { SysqueSystemCategoryOptionsComponent } from '../sysque-system-options/sysque-system-category-options.component';
-import { AboutDialogCreator, CreateSystemDialogCreator, RemoveSystemDialogCreator, RenameSystemDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, ElectricalSettingsDialogCreator, AnnotationSettingsDialogCreator, SpecificationSettingsDialogCreator, AddNewProjectDialogCreator } from './popup-dialog.creator';
+import { AboutDialogCreator, CreateSystemCategoryDialogCreator, RemoveSystemCategoryDialogCreator, RenameSystemCategoryDialogCreator, ImportScheduleDialogCreator, 
+  PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, ElectricalSettingsDialogCreator, 
+  AnnotationSettingsDialogCreator, SpecificationSettingsDialogCreator, AddNewProjectDialogCreator } from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
 import { CircuitParameterContainerComponent } from '../components/circuit-parameter-container/circuit-parameter-container.component';
@@ -39,9 +41,9 @@ describe('PopupDialogCreator', () => {
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
     importScheduleDialogCreator = new ImportScheduleDialogCreator();
-    createSystemDialogCreator = new CreateSystemDialogCreator();
-    renameSystemDialogCreator = new RenameSystemDialogCreator();
-    removeSystemDialogCreator = new RemoveSystemDialogCreator();
+    createSystemDialogCreator = new CreateSystemCategoryDialogCreator();
+    renameSystemDialogCreator = new RenameSystemCategoryDialogCreator();
+    removeSystemDialogCreator = new RemoveSystemCategoryDialogCreator();
     configurationLocationDialogCreator = new ConfigurationLocationDialogCreator();
     panelDataDialogCreator = new PanelDataDialogCreator();
     applyConduitIdDialogCreator = new ApplyConduitIdDialogCreator();
@@ -83,7 +85,7 @@ describe('PopupDialogCreator', () => {
 
   it('should create an instance of RemoveSystemDialog', () => {
     removeSystemDialogCreator.createDialog(sysquePopupConfig);
-    expect(sysquePopupConfig.component).toEqual(RemoveSystemComponent);
+    expect(sysquePopupConfig.component).toEqual(RemoveSystemCategoryComponent);
   });
 
   it('should create an instance of PanelDataDialog', () => {

@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { LocalStorageService } from "../../../../utils/src/lib/local-storage/local-storage.service";
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 
-describe('SysqueSystemOptionsComponent', () => {
+describe('SysqueSystemCategoryOptionsComponent', () => {
   let component: SysqueSystemCategoryOptionsComponent;
   let fixture: ComponentFixture<SysqueSystemCategoryOptionsComponent>;
   const buttonLabel = "button label"
@@ -50,6 +50,7 @@ describe('SysqueSystemOptionsComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SysqueSystemCategoryOptionsComponent);
     component = fixture.componentInstance;
+    component.componentTitle = 'Create System';
     const data = new SystemOptions();
     data.buttonLabel = buttonLabel;
     component.data = data;
@@ -128,14 +129,14 @@ describe('SysqueSystemOptionsComponent', () => {
   it('should set height to nonAlertHeight when onDismissClick is called with an event', () => {
     // Arrange
     const event = { someProperty: 'someValue' };
-    component.nonAlertHeight = 100;
+    component.nonAlertHeightSystem = 100;
     component.height = 200;
 
     // Act
     component.onDismissClick(event);
 
     // Assert
-    expect(component.height).toBe(component.nonAlertHeight);
+    expect(component.height).toBe(component.nonAlertHeightSystem);
   });
 
   it('should call showAlertSelection when selectedCategory is undefined', () => {
@@ -310,6 +311,6 @@ describe('SysqueSystemOptionsComponent', () => {
   
     // Assert
     expect(component.requestSystemOptions).not.toHaveBeenCalled();
-  });  
+  }); 
 });
 

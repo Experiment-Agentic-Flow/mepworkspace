@@ -1,7 +1,7 @@
 <sysque-popup [visible]="visible" [componentTitle]="componentTitle" [width]="width" [height]="height"
   [dragEnabled]="dragEnabled" [hideOnOutsideClick]="hideOnOutsideClick" [showCloseButton]="showCloseButton"
   (onHiding)="closeWindow()">
-  <div class="content-container">
+  <div class="content-container" [style.height]="contentHeight">
 
     <div class="text-name-container">
       <input type="text" [placeholder]="textboxPlaceHolder" [(ngModel)]="systemName" class="text-name-input"
@@ -23,7 +23,7 @@
 
   <div class="bottom-container">
     <dx-button class="system-button" [ngClass]="{ 'disabled-system-button': isCreateButtonDisabled }"
-      [disabled]="isCreateButtonDisabled" (click)="create()" text="{{data.buttonLabel}}">
+      [disabled]="isCreateButtonDisabled" (click)="createSystem()" text="{{data.buttonLabel}}">
     </dx-button>
   </div>
 </sysque-popup>

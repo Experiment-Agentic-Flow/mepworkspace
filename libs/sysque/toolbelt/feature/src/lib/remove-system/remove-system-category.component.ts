@@ -7,11 +7,11 @@ import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
 
 @Component({
-  selector: 'sysque-remove-system',
-  templateUrl: './remove-system.component.html',
-  styleUrls: ['./remove-system.component.scss'],
+  selector: 'sysque-remove-system-category',
+  templateUrl: './remove-system-category.component.html',
+  styleUrls: ['./remove-system-category.component.scss'],
 })
-export class RemoveSystemComponent {
+export class RemoveSystemCategoryComponent {
   @Input() visible: boolean;
   @Input() button: string;
   @Input() width: number;
@@ -29,8 +29,7 @@ export class RemoveSystemComponent {
   constructor(@Inject(REMOVE_SYSTEM_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemFacade) { }
 
   ngOnInit(): void {
-    const words = this.componentTitle.split(' ');
-    this.message = words[words.length - 1];
+    this.message = this.componentTitle.includes('System') ? 'System' : 'Category';
     this.removeSystemFacade.showWindow();
     this.systemState = this.removeSystemFacade.getSystemState();
     this.data.msgSystemName = this.systemState?.selectedSystem;
@@ -42,14 +41,6 @@ export class RemoveSystemComponent {
     this.close.emit();
   }
 
-  remove(){
-    if(this.message === 'System'){
-      this.removeSystem();
-    } else {
-      this.removeCategory();
-    }
-  }
-
   removeSystem() {
     this.result = this.removeSystemFacade.removeSystem('OnRemoveSystemDialogClick', this.data.msgSystemName);
     if (this.result != null) {
@@ -59,8 +50,6 @@ export class RemoveSystemComponent {
       this.closeWindow();
     }
   }
-
-  removeCategory(){}
 }
 
 
