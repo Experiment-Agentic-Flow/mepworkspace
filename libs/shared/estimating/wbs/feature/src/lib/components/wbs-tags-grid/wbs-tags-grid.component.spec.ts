@@ -1,18 +1,51 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagsGridComponent } from './wbs-tags-grid.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
+import { DxDataGridComponent } from 'devextreme-angular';
+import dxDataGrid from 'devextreme/ui/data_grid';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
 describe('WbsTagsGridComponent', () => {
+  let fixture: ComponentFixture<WbsTagsGridComponent>;
+  let component: WbsTagsGridComponent;
   @Component({
     selector: 'mep-grid',
     standalone: true,
   })
-  class MepGridComponentStub {}
+  class MepGridComponentStub { }
 
   beforeEach(async () => {
+    const translocoServiceStub: TranslocoService = <any>{
+      translateObject() {
+        return {};
+      },
+      translate(item) {
+        return item;
+      },
+      getActiveLang() {
+        return '';
+      },
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+
     await TestBed.configureTestingModule({
-      imports: [WbsTagsGridComponent],
-      declarations: [],
+      imports: [
+        WbsTagsGridComponent,
+      ],
+      providers: [
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+      ],
+      declarations: [MockComponent(MEPGridComponent), MockComponent(MepToolbarComponent)],
     }).compileComponents();
     TestBed.overrideComponent(WbsTagsGridComponent, {
       set: {
@@ -22,11 +55,238 @@ describe('WbsTagsGridComponent', () => {
     });
   });
 
+  function initializeComponent(withDetectChanges = true) {
+    fixture = TestBed.createComponent(WbsTagsGridComponent);
+    component = fixture.componentInstance;
+
+    component.gridOptions = (<any>{
+      columns: [],
+      editing: {
+        mode: 'cell',
+      },
+      selection: {
+        showRowSelector: undefined,
+      },
+      toolbarOptions: {
+        visible: false,
+        items: [{
+          disableItem$: of(false),
+          tooltipText$: of(''),
+        }]
+      },
+      dataSource: <any>{},
+    } as MEPGridOptions) as MEPGridOptions;
+    if (withDetectChanges) fixture.detectChanges();
+  }
+
+  function getMockDxDataGrid() {
+    return {
+      instance: MockService(dxDataGrid, {
+        addRow: jest.fn(),
+        cancelEditData: jest.fn(),
+        refresh: jest.fn(),
+      }),
+    } as DxDataGridComponent;
+  }
+
   it('should create', () => {
-    const fixture = TestBed.createComponent(WbsTagsGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+    initializeComponent();
 
     expect(component).toBeTruthy();
+  });
+
+  describe('Create wbs tag', () => {
+    describe('Toolbar buttons', () => {
+      const queryCreateToolbarButton = () =>
+        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'createWbsTag');
+
+      it('should have create tag in first second in the ToolBar on the Grid', () => {
+        initializeComponent();
+
+        expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
+          expect.objectContaining({
+            template: 'createAction',
+            location: 'after',
+          })
+        );
+      });
+
+      it('should contain the create button with createAction template', () => {
+        initializeComponent(false);
+
+        fixture.detectChanges();
+
+        const createButton = queryCreateToolbarButton();
+
+        expect(createButton).toEqual(expect.objectContaining({ template: 'createAction' }));
+      });
+
+      it('should display the button with translated text', () => {
+        initializeComponent();
+        const createButton = queryCreateToolbarButton();
+
+        expect(createButton.text).toEqual('wbs.grid.toolbar.createTag');
+      });
+    });
+
+    describe('New row', () => {
+      it('should add a new row when the create tag button is clicked', () => {
+        initializeComponent();
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'createWbsTag').itemClicked({});
+
+        expect(component.mepGrid.dxGrid.instance.addRow).toHaveBeenCalled();
+      });
+    });
+
+    describe('Disable create tag', () => {
+      it('should set createTagDisabled$ to false by default', () => {
+        initializeComponent();
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+
+      it('should set createTagDisabled$ to false when onEditCanceled is called', () => {
+        initializeComponent();
+        component.gridOptions.onEditCanceled({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+
+      it('should set createTagDisabled$ to true when onEditingStart is called', () => {
+        initializeComponent();
+        component.gridOptions.onEditingStart({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(true);
+      });
+
+      it('should set createTagDisabled$ to false when onSaved is called', () => {
+        initializeComponent();
+        component.gridOptions.onSaved({} as any);
+
+        expect(component.createTagDisabled$.value).toEqual(false);
+      });
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should call onSelectionChanged() when event.selectedRowsData have data', () => {
+      initializeComponent();
+
+      fixture.detectChanges();
+
+      jest.spyOn(component, 'onSelectionChanged');
+
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] });
+
+      expect(component.onSelectionChanged).toHaveBeenCalled();
+    });
+
+    it('should set toolbarItems', () => {
+      initializeComponent();
+
+      fixture.detectChanges();
+
+      component.ngOnInit()
+
+      expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
+        expect.objectContaining({
+          id: 'deleteEstimate',
+          location: 'after',
+          showPopupOnClick: false,
+          template: 'deleteAction',
+        })
+      );
+    });
+
+    it('should disable delete button if there is no selection', (done) => {
+      const fixture = TestBed.createComponent(WbsTagsGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        selection: {
+          showRowSelector: undefined,
+        },
+        toolbarOptions: {
+          visible: false,
+          items: [{
+            disableItem$: of(false),
+          }]
+        }
+      } as MEPGridOptions;
+
+      fixture.detectChanges();
+
+      component.onSelectionChanged([]);
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disable) => {
+        expect(disable).toEqual(true);
+        done();
+      });
+    });
+
+    it('should enable delete button if there is a selection', (done) => {
+      initializeComponent();
+
+      fixture.detectChanges();
+
+      component.onSelectionChanged({ selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] as any });
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disable) => {
+        expect(disable).toEqual(false);
+        done();
+      });
+    });
+
+    it('should set tooltip for enable delete button', (done) => {
+      const translateService = TestBed.inject(TranslocoService);
+      jest.spyOn(translateService, 'translate');
+
+      const fixture = TestBed.createComponent(WbsTagsGridComponent);
+      const component = fixture.componentInstance;
+
+      component.gridOptions = {
+        selection: {
+          showRowSelector: undefined,
+        },
+        toolbarOptions: {
+          visible: false,
+          items: [{
+            tooltipText$: of(''),
+          }]
+        }
+      } as MEPGridOptions;
+
+      fixture.detectChanges();
+
+      component.onSelectionChanged({ selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] as any });
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
+        expect(tooltipText).toEqual("workBreakdownStructure.deleteTag");
+        done();
+      });
+    });
+
+    it('should set tooltip for disabled delete button', (done) => {
+      const translateService = TestBed.inject(TranslocoService);
+      jest.spyOn(translateService, 'translate');
+
+      const fixture = TestBed.createComponent(WbsTagsGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        selection: {
+          showRowSelector: undefined,
+        },
+        toolbarOptions: {
+          visible: false,
+          items: [{
+            tooltipText$: of(''),
+          }]
+        }
+      } as MEPGridOptions;
+
+      fixture.detectChanges();
+
+      component.onSelectionChanged([]);
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
+        expect(tooltipText).toEqual("workBreakdownStructure.selectTagToDelete");
+        done();
+      });
+    });
   });
 });
