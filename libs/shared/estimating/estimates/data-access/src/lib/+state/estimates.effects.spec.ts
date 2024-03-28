@@ -94,7 +94,6 @@ describe('EstimatesEffects', () => {
     });
 
     spyOn(console, 'error');
-    projectsApi = TestBed.inject(ProjectsApi);
   });
 
   it('should be created', () => {

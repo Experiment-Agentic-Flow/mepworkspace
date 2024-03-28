@@ -416,6 +416,15 @@ describe('Projects Reducer', () => {
 
       expect(newState.deletedProjectsIds).toEqual(['id1', 'id2']);
     });
+
+    it('should not add the projectId to the deletedProjectsIds list if  USER_NOT_IN_PROJECT error is received when retrieving the project from Connect', () => {
+      initialState.deletedProjectsIds = ['id1', 'id2'];
+
+      const action = ProjectsActions.getProjectFailure({ errorMessage: { error: { errorcode: 'USER_NOT_IN_PROJECT'} }, projectId: 'id3' });
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.deletedProjectsIds).toEqual(['id1', 'id2']);
+    });
   });
 
   describe('getFilesAndFoldersSuccess', () => {

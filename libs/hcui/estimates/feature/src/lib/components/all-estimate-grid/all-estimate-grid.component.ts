@@ -90,12 +90,12 @@ export class HcuiAllEstimateGridComponent implements OnInit {
 
     combineLatest([this.projectsApi.deletedProjectsIds$, this.estimatesFacade.selectedEstimateProjectId$])
       .pipe(
-        distinctUntilChanged(([prevArray, prevString], [currArray, currString]) => {
+        distinctUntilChanged(([prevDeletedProjectsIds, prevSelectedEstimateProjectId], [currDeletedProjectsIds, currSelectedEstimateProjectId]) => {
           // Check if selectedEstimateProjectId is different, the length or content of the deletedProjectsIds array are different
           return !(
-            prevString !== currString ||
-            prevArray.length !== currArray.length ||
-            prevArray.some((item, index) => item !== currArray[index])
+            prevSelectedEstimateProjectId !== currSelectedEstimateProjectId ||
+            prevDeletedProjectsIds.length !== currDeletedProjectsIds.length ||
+            prevDeletedProjectsIds.some((item, index) => item !== currDeletedProjectsIds[index])
           );
         }),
         filter(([_, selectedEstimateProjectId]) => !!selectedEstimateProjectId),
