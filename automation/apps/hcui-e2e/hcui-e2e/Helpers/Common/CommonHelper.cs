@@ -1065,5 +1065,12 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.CreateEstimate();
       _navigationMenuPage.ClickCloseoutLink();
     }
+    public void CommonStepsToTakeoffCustomItemAndNavigateToCloseout()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _auditTrailPage.ClickCustomItemsLink();
+      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
+      _navigationMenuPage.ClickCloseoutLink();
+    }
   }
 }

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { AddListItemComponent } from './add-list-item.component';
 import { AddListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, Subject } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
@@ -17,7 +17,11 @@ describe('AddListItemComponent', () => {
   let fixture: ComponentFixture<AddListItemComponent>;
 
   beforeEach(waitForAsync(() => {
-    const addListItemFacade = MockService(AddListItemFacade, { addItemSuccess$: EMPTY, addItemFailure$: EMPTY });
+    const addListItemFacade = MockService(AddListItemFacade, {
+      addItemSuccess$: EMPTY,
+      addItemFailure$: EMPTY,
+      isAddItemSpinnerVisible$: EMPTY,
+    });
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -45,6 +49,20 @@ describe('AddListItemComponent', () => {
   it('should create', () => {
     setupFixture().detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('should show spinner on the panel when adding item to list', () => {
+    const addListItemFacade = TestBed.inject(AddListItemFacade);
+    addListItemFacade.isAddItemSpinnerVisible$ = of(true);
+    setupFixture().detectChanges();
+
+    // Act
+    component.isOpen = true;
+    fixture.detectChanges();
+
+    // Assert
+    const sliderPanel = fixture.debugElement.query(By.directive(SliderPanelTestDoubleComponent)).injector.get(SliderPanelTestDoubleComponent);
+    expect(sliderPanel.showMepBusy).toBeTruthy();
   });
 
   describe('ngOnChanges', () => {

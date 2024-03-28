@@ -104,6 +104,10 @@ export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAct
   '[Split Primary Drawing Broadcast] Update Line Item Annotation Group Failure'
 );
 
+export const broadcastCancelLinkAnnotation = createAction(
+  '[Split Primary Drawing Broadcast] Cancel Link Annotation' ,
+);
+
 export const broadcastTakeoffSuccess = createAction(
   '[Split Primary Drawing Broadcast] Takeoff Success',
   props<{ description: string }>()

@@ -211,6 +211,7 @@ const assembliesReducer = createReducer(
       }
       return list;
     }),
+    selectedList: { ...state.selectedList, description: action.newListDescription},
     error: null,
     saveListStatus: ListStatusMode.Done,
     isSpinnerVisible: false,

@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { AddFittingPanelFrameComponent } from './add-fitting-panel-frame.component';
@@ -12,6 +16,7 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
@@ -286,5 +291,12 @@ describe('AddFittingPanelFrameComponent', () => {
     component.ngOnInit();
   
     expect(component.defaultCategory).toBeUndefined();
+  });
+it('show in enclosing folder', () => {
+    const item = { id: '1' } as Item;
+
+    jest.spyOn(component.onShowInEnclosingFolder, 'emit');
+    component.showInEnclosingFolder(item);
+    expect(component.onShowInEnclosingFolder.emit).toHaveBeenCalledWith(item);
   });
 });

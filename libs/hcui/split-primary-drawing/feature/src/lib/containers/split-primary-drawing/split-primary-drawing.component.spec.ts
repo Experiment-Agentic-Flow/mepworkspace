@@ -808,12 +808,13 @@ describe('SplitPrimaryDrawingComponent', () => {
   });
 
   describe('onAnnotationLinkCancelled', () => {
-    it('should close the snackbar by calling toggleAnnotationLink in drawingSnackbarService with false', () => {
+    it('should close the snackbar by calling toggleAnnotationLink in drawingSnackbarService with false and calling cancelLinkAnnotation in primaryDrawingFacade', () => {
       initComponent();
 
       component.onAnnotationLinkCancelled();
 
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
+      expect(splitPrimaryDrawingFacade.cancelLinkAnnotation).toHaveBeenCalled();
     });
 
     it('should allow subsequent selection of annotations for different item type in the canvas', () => {
