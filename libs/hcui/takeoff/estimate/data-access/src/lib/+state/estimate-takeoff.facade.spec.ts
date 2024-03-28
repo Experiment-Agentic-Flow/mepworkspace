@@ -376,4 +376,17 @@ describe('EstimateTakeoffFacade', () => {
       expect(emits[0]).toEqual({ type: '[EstimateTakeoff Broadcast] Refresh Audit Trail Grid' });
     });
   });
+
+  describe('enableTakeoff$', () => {
+    it('should emit when EstimateTakeoffActions.enableTakeoff is called', () => {
+      const subject = TestBed.inject(EstimateTakeoffFacade);
+      const emits = [];
+
+      subject.enableTakeoff$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(EstimateTakeoffActions.enableTakeoff());
+
+      expect(emits.length).toEqual(1);
+    });
+  });
 });

@@ -216,10 +216,10 @@ describe('SearchComponent', () => {
             searchItemsAdded$: addItemSubject.asObservable(),
           },
         };
-  
+
         fixture.componentInstance.onContentSearchReady(options);
         fixture.componentInstance.searchOpenedFromBomPage = true;
-  
+
         addItemSubject.next(searchItemAdded);
 
         expect(ordersFacade.addNewBreadcrumb).toHaveBeenCalledTimes(2);
@@ -239,9 +239,9 @@ describe('SearchComponent', () => {
             searchItemsAdded$: addItemSubject.asObservable(),
           },
         };
-  
+
         fixture.componentInstance.onContentSearchReady(options);
-  
+
         addItemSubject.next(searchItemAdded);
 
         expect(ordersFacade.setOrdersBreadcrumbs).toHaveBeenCalled();
@@ -251,7 +251,7 @@ describe('SearchComponent', () => {
       it('should call addNewBomLines when a search item is added from a BOM page', () => {
         const fixture = TestBed.createComponent(SearchComponent);
         const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
-  
+
         const addItemSubject = new Subject();
         const options = new ContentSearchOptions();
         options.api = <any>{
@@ -259,12 +259,12 @@ describe('SearchComponent', () => {
             searchItemsAdded$: addItemSubject.asObservable(),
           },
         };
-  
+
         fixture.componentInstance.onContentSearchReady(options);
         fixture.componentInstance.searchOpenedFromBomPage = true;
-  
+
         addItemSubject.next(searchItemAdded);
-  
+
         expect(addNewBomLines).toHaveBeenCalledWith('123', [mapped]);
       });
 
@@ -272,7 +272,7 @@ describe('SearchComponent', () => {
         const fixture = TestBed.createComponent(SearchComponent);
         const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
         const openDialogSpy = spyOn(fixture.componentInstance, 'openAddItemsPopup');
-  
+
         const addItemSubject = new Subject();
         const options = new ContentSearchOptions();
         options.api = <any>{
@@ -280,11 +280,11 @@ describe('SearchComponent', () => {
             searchItemsAdded$: addItemSubject.asObservable(),
           },
         };
-  
+
         fixture.componentInstance.onContentSearchReady(options);
-  
+
         addItemSubject.next(searchItemAdded);
-  
+
         expect(addNewBomLines).not.toHaveBeenCalled();
         expect(openDialogSpy).toHaveBeenCalled();
       });
@@ -363,19 +363,42 @@ describe('SearchComponent', () => {
   });
 
   describe('isAddNewBomLinesSuccess$ subscription', () => {
-    it('should show success toaster', fakeAsync(() => {
+    it('should show success toaster and close add items to bom modal', fakeAsync(() => {
       let isAddNewBomLinesSuccess$ = new Subject<any>();
       const stateService: StateService = TestBed.inject(StateService);
 
       stateService.isAddNewBomLinesSuccess$ = isAddNewBomLinesSuccess$.asObservable();
       const toastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
+      component.isAddBomLinesPopupVisible = true
+      const closeAddItemsBomSpy = spyOn(component, 'closeAddItemsPopup')
       component.ngOnInit();
 
       component.addNewBomLines('1', []);
       isAddNewBomLinesSuccess$.next({});
+
       tick()
       expect(toastServiceStub.success).toHaveBeenCalledWith(`${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
+      expect(closeAddItemsBomSpy).toHaveBeenCalled();
+    }));
+
+    it('should show success toaster and close add new bom modal', fakeAsync(() => {
+      let isAddNewBomLinesSuccess$ = new Subject<any>();
+      const stateService: StateService = TestBed.inject(StateService);
+
+      stateService.isAddNewBomLinesSuccess$ = isAddNewBomLinesSuccess$.asObservable();
+      const toastService = TestBed.inject(MepToastService);
+      toastService.success = jasmine.createSpy('success');
+      component.isAddBomPopupVisible = true
+      const closeAddBomSpy = spyOn(component, 'closeAddBomPopup')
+      component.ngOnInit();
+
+      component.addNewBomLines('1', []);
+      isAddNewBomLinesSuccess$.next({});
+
+      tick()
+      expect(toastServiceStub.success).toHaveBeenCalledWith(`${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
+      expect(closeAddBomSpy).toHaveBeenCalled();
     }));
   });
 

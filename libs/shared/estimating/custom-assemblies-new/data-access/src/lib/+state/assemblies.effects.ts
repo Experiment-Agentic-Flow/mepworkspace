@@ -16,18 +16,21 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
-//TODO - Move the helper/mapping functions 
+//TODO - Move the helper/mapping functions and improve UTs for them
 function getTopazData(item: DiscoveryItemResponse) {
   const itemSources = discoveryItemMapper.determineModelSources(item);
   const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
+
+  let labor = priceLaborDetail?.laborValues[LaborUnits.TrimbleLabor] || 0;
 
   const topazData = {
     sourceId: item.componentId,
     itemDescription: item.product.name,
     size: discoveryItemMapper.componentSize(item),
     price: priceLaborDetail.unitPrice ?? 0,
-    labor: priceLaborDetail.laborHours ?? 0,
+    labor: labor,
     priceUnit: priceLaborDetail.priceQuantity ?? 1,
     laborUnit: priceLaborDetail.laborQuantity ?? 1,
     hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
@@ -271,7 +274,7 @@ export class AssembliesEffects {
           .filter((item) => item.source === ItemSourceType.Topaz)
           .map((item) => item.sourceId);
 
-        //TODO - Use forkjoin to add support for retriving the items from ContentListManager 
+        //Use forkjoin to add support for retriving the items from ContentListManager 
         // const contentListItemIds = action.assemblyItems
         // .filter((item) => item.source === ItemSourceType.ContentListManager)
         // .map((item) => item.sourceId);
@@ -371,22 +374,24 @@ export class AssembliesEffects {
             })),
           ]).pipe(
             switchMap(([saveItemsResponse, editAssemblyResponse]) => {
-              let errorMessage: string;
               if (saveItemsResponse instanceof HttpErrorResponse && editAssemblyResponse instanceof HttpErrorResponse) {
                 this.toastService.error(
                   this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly')
                 );
                 // Directly return failure as both requests failed
-                return of(AssembliesActions.saveAssemblyFailure({ error: new Error(errorMessage) }));
+                const error = new Error(saveItemsResponse.toString() + editAssemblyResponse.toString());
+                return of(AssembliesActions.saveAssemblyFailure({ error }));
               }
 
               if (editAssemblyResponse instanceof HttpErrorResponse) {
-                errorMessage = 'Error saving assembly name'; //TODO - Messages
-                this.toastService.error(errorMessage);
+                this.toastService.error(
+                  this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssemblyEditAssembly')
+                );
                 return of(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure(saveItemsResponse));
               } else if (saveItemsResponse instanceof HttpErrorResponse) {
-                errorMessage = 'Error saving assembly items'; //TODO - Messages
-                this.toastService.error(errorMessage);
+                this.toastService.error(
+                  this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssemblyItems')
+                );
                 const assembly: Assembly = {
                   id: selectedAssembly.id,
                   description: replaceAssemblyRequest.description,
@@ -494,7 +499,7 @@ export class AssembliesEffects {
         const deleteAssemblyId = action.assemblyId;
         return this.assembliesService.deleteAssembly(deleteAssemblyId).pipe(
           map(() => {
-            this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.success1'));
+            this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDelete'));
             return AssembliesActions.deleteAssemblySuccess({ assemblyId: deleteAssemblyId });
           }),
           catchError(() => {
@@ -536,7 +541,7 @@ export class AssembliesEffects {
   );
 }
 
-function computeItemRequests(updatedAssemblyItems: AssemblyItemUi[], trackingAssemblyItems: AssemblyItemUi[]) : ItemRequest[]{
+function computeItemRequests(updatedAssemblyItems: AssemblyItemUi[], trackingAssemblyItems: AssemblyItemUi[]): ItemRequest[] {
   let createdItems: AssemblyItemUi[] = []; // Newly created items
   let updatedItems: AssemblyItemUi[] = []; // Updated items
   let deletedItemIds: string[] = []; // Deleted items
@@ -545,26 +550,30 @@ function computeItemRequests(updatedAssemblyItems: AssemblyItemUi[], trackingAss
     .filter(trackingItem => !updatedAssemblyItems.some(item => item.id === trackingItem.id))
     .map(trackingItem => trackingItem.id);
 
-  createdItems = updatedAssemblyItems
-    .filter(updatedItem => !trackingAssemblyItems.some(item => item.id === updatedItem.id));
+  const trackingItemIds = trackingAssemblyItems.map(item => item.id);
 
-  updatedItems = updatedAssemblyItems
-    .filter(updatedItem => {
-        const originalItem = trackingAssemblyItems.find(item => item.id === updatedItem.id);
-        return originalItem && JSON.stringify(updatedItem) !== JSON.stringify(originalItem);
-  });
+  for (const updatedItem of updatedAssemblyItems) {
+    if (trackingItemIds.includes(updatedItem.id)) {
+      const originalItem = trackingAssemblyItems.find(item => item.id === updatedItem.id);
+      if (originalItem && JSON.stringify(updatedItem) !== JSON.stringify(originalItem)) {
+        updatedItems.push(updatedItem);
+        continue;
+      }
+    } else {
+      createdItems.push(updatedItem);
+      continue;
+    }
+  }
 
-  let itemCreateRequests = assemblyItemUiToItemRequest(OperationType.Create, createdItems);
-  let itemUpdateRequests = assemblyItemUiToItemRequest(OperationType.Update, updatedItems);
-  let itemDeleteRequests = deletedItemIds.map((id) => {
-    return {
-      operation: OperationType.Delete,
-      itemId: id,
-      item: null
-    } as ItemRequest;
-  });
+  const itemCreateRequests = assemblyItemUiToItemRequest(OperationType.Create, createdItems);
+  const itemUpdateRequests = assemblyItemUiToItemRequest(OperationType.Update, updatedItems);
+  const itemDeleteRequests = deletedItemIds.map(id => ({
+    operation: OperationType.Delete,
+    itemId: id,
+    item: null
+  }));
 
-  return itemCreateRequests.concat(itemUpdateRequests).concat(itemDeleteRequests);
+  return [...itemCreateRequests, ...itemUpdateRequests, ...itemDeleteRequests];
 }
 
 //Convert the processed assembly items list to ItemRequest

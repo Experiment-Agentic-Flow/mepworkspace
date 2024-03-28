@@ -17,7 +17,7 @@ describe('SymbolPointsOverviewComponent', () => {
   let symbolPointsFacade: SymbolPointsFacade;
   let stateService: StateService;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     symbolPointsFacade = MockService(SymbolPointsFacade, {
       allSymbolPoints$: EMPTY,
       selectedCompanySymbolPointIds$: EMPTY,
@@ -28,7 +28,7 @@ describe('SymbolPointsOverviewComponent', () => {
       region$: EMPTY,
     });
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
         TranslocoLocaleModule,
         TranslocoTestingModule.forRoot({
@@ -45,7 +45,7 @@ describe('SymbolPointsOverviewComponent', () => {
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: StateService, useValue: stateService },
       ],
-    }).compileComponents();
+    });
 
     // reset created component so that the one from a previous test is not used accidentally
     component = undefined;

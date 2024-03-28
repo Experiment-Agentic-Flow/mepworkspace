@@ -25,4 +25,8 @@ export class ProjectsApiService implements ProjectsApi {
   constructor(private store: Store) {
     this.isProjectDeleted$ = store.select(projectsQuery.getIsProjectDeleted);
   }
+
+  setProjectWithoutAccess(projectId: string): void {
+    this.store.dispatch(ProjectsActions.setProjectWithoutAccess(projectId));
+  }
 }

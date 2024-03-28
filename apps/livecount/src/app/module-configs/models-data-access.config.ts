@@ -4,5 +4,4 @@ import { environment } from '../../environments/environment';
 export const models3DConfig: Models3DConfig = {
   psetsURI: environment.psetsURI,
   connectURI: environment.connectURI,
-  modelsServiceURI: environment.modelsServiceURI,
 };

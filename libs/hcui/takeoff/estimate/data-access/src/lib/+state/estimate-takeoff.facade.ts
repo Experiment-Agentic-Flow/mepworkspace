@@ -32,6 +32,8 @@ export class EstimateTakeoffFacade {
   }>;
   broadcastRefreshAuditTrailGrid$: Observable<void>;
 
+  enableTakeoff$: Observable<void> = this.actions$.pipe(ofType(EstimateTakeoffActions.enableTakeoff));
+
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>, private actions$: Actions) {
     this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));
     this.linkAnnotation$ = this.actions$.pipe(ofType(EstimateTakeoffActions.linkAnnotation));

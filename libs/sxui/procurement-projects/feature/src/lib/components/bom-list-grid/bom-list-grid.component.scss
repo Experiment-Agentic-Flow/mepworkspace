@@ -32,13 +32,13 @@
   font-weight: 400;
   margin-right: 4px;
   margin-left: 8px;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
 }
 
 .count-value {
   size: 12px;
   font-weight: 700;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
 }
 
 :host ::ng-deep #bomGridContainer mep-grid .dx-sort {
@@ -138,7 +138,7 @@
 
     label {
       &.theme-input-label {
-        font-family: 'Open Sans';
+        font-family: $primary-font;
         font-weight: $font-weight-regular;
         font-size: $font-size-14;
         line-height: 21px;
@@ -152,7 +152,7 @@
       font-weight: $font-weight-bold;
       font-size: $font-size-14;
       line-height: 24px;
-      font-family: 'Open Sans';
+      font-family: $primary-font;
       color: $col_trimble_brand_blue;
     }
   }
@@ -164,7 +164,7 @@
 }
 
 .menu-item-text {
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 14px;
   font-weight: 400;
   text-align: left;

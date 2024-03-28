@@ -43,6 +43,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\Closeout\GeneralExpenses.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\ContentSearch\DrillDown Search.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\DeleteAnItemFromGraphicalTakeoff - Copy.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\GraphicalTakeOff_ContentSearch - Copy.feature.cs" />
@@ -89,6 +90,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\AssemblyLibrary\AssemblyLibraryData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\Closeout\DirectLabor.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\customAssembly\Assemblies.json">
@@ -151,6 +155,9 @@
     <None Update="TestData\Closeout\RentalEquipment.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\Closeout\GeneralExpenses.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="DefaultEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -178,6 +185,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <SpecFlowFeatureFiles Update="Features\Closeout\GeneralExpenses.feature">
+      <Visible>$(UsingMicrosoftNETSdk)</Visible>
+      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
+    </SpecFlowFeatureFiles>
     <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\LinkAnnotation.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
@@ -197,6 +208,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Features\Closeout\GeneralExpenses.feature.cs">
+      <DependentUpon>GeneralExpenses.feature</DependentUpon>
+    </Compile>
     <Compile Update="Features\GraphicalTakeoff\LinkAnnotation.feature.cs">
       <DependentUpon>LinkAnnotation.feature</DependentUpon>
     </Compile>
@@ -235,8 +249,6 @@
     </Compile>
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Features\TakeoffOnSeparateWindow\" />
-  </ItemGroup>
+  <ProjectExtensions><VisualStudio><UserProperties appexecutionenv_1json__JsonSchema="https://alec016.github.io/Custom-Machinery/Json%20Schema/src/main/resources/schemas/custom_machinery_recipe.json" /></VisualStudio></ProjectExtensions>
 
 </Project>
