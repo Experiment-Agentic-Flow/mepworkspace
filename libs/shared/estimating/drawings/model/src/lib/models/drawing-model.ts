@@ -38,6 +38,9 @@ export interface Drawing {
   transformMatrix?: TransformMatrix;
   legend?: Legend;
   connectFileId?: string;
+  versionNumber?: number;
+  versionText?: string;
+  originalDrawingId?: string;
 }
 
 /**

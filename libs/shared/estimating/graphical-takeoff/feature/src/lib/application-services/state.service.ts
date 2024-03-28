@@ -68,7 +68,7 @@ export abstract class StateService {
   abstract setDrawingsListFilterText(filteredText: string);
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract setSelectedSearchId(searchId: string);
-  abstract swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
+  abstract swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix, currentDrawingVersionNumber);
   abstract updateCounts(drawingUrl: string, counts: Count[]);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
