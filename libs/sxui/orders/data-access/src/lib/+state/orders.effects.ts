@@ -249,7 +249,7 @@ export class OrdersEffects {
               OrdersActions.orderLineRecalculateSuccess({
                 lineId: action.lineId,
                 newQuantity: action.newQuantity,
-                newTotalCost: totalPrice,
+                newTotalCost: totalPrice.totalPrice,
               })
             ),
             catchError(() => {
