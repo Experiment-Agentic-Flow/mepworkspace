@@ -64,7 +64,8 @@ describe('ManageModePanelFrameComponent', () => {
     specId: '',
     defaultFor: '',
     position: '',
-    imageDescriptionType: ImageDescriptionType.INN
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: ''
   };
 
   const item2: Item = {
@@ -111,7 +112,8 @@ describe('ManageModePanelFrameComponent', () => {
     specId: '',
     defaultFor: '',
     position: '',
-    imageDescriptionType: ImageDescriptionType.INN
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: ''
   };
   const destState: SysqueElectricalState = {
     selectedSystem: 'System1',

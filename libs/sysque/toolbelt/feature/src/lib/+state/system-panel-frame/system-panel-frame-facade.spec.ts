@@ -177,7 +177,8 @@ describe('SystemPanelFrameFacade', () => {
       defaultFor: '',
       position: '5',
       isDisabled: false,
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
 
     const result = facade.getTooltipItemInfo(item, "Conduit");
@@ -427,7 +428,8 @@ describe('SystemPanelFrameFacade', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
