@@ -1147,7 +1147,7 @@ describe('DrawingsEffects', () => {
       const mockLoadDrawingAction = new LoadDrawings('estimate-id');
 
       actions$ = hot('a', {
-        a: new SwapDrawings('orig_id', 'rev_id', 'orig name_old', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
+        a: new SwapDrawings('orig_id', 'rev_id', 'orig name_old', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }, 7),
       });
 
       expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsSuccess() }));
@@ -1158,7 +1158,7 @@ describe('DrawingsEffects', () => {
         d: 4,
         tx: 5,
         ty: 6,
-      });
+      },7);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(mockStore.dispatch).toHaveBeenCalledWith(mockLoadDrawingAction);
     });
@@ -1168,7 +1168,7 @@ describe('DrawingsEffects', () => {
       const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
       const serviceSpy = spyOn(drawingsService, 'swapDrawings').and.returnValue(throwError('swap drawing error'));
       actions$ = hot('a', {
-        a: new SwapDrawings('orig_id', 'rev_id', 'orig name_old', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
+        a: new SwapDrawings('orig_id', 'rev_id', 'orig name_old', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },7),
       });
 
       expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsError() }));
@@ -1180,7 +1180,7 @@ describe('DrawingsEffects', () => {
         d: 4,
         tx: 5,
         ty: 6,
-      });
+      },7);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
