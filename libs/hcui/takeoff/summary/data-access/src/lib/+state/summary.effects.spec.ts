@@ -25,12 +25,9 @@ import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { summaryQuery } from './summary.selectors';
-import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/takeoff/summary/tokens';
 
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;
-
-  const pricingUpdateHubConfig = { hubName: 'pricingUpdateTest', url: 'test_url' };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -68,7 +65,6 @@ describe('SummaryEffects', () => {
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: SummaryFacade, useFactory: () => summaryFacade },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryService },
-        { provide: PRICING_UPDATE_SIGNALR_BASE_CONFIG, useFactory: () => pricingUpdateHubConfig },
       ],
     });
   });
