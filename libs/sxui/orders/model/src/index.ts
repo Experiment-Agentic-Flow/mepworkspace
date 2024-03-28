@@ -1,3 +1,4 @@
+export * from './lib/models/calculate-total-price-response.model';
 export * from './lib/models/create-orders-request';
 export * from './lib/models/create-order-line-view.model';
 export * from './lib/models/update-order-request.model';
