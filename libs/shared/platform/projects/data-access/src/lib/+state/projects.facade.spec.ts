@@ -9,7 +9,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { ReplaySubject } from 'rxjs';
+import { ReplaySubject, of } from 'rxjs';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
@@ -27,7 +27,7 @@ describe('ProjectsFacade', () => {
     filesAndFolders: [],
     address: undefined,
     loaded: false,
-    isProjectDeleted: false,
+    deletedProjectsIds: [],
   };
 
   let actions$: ReplaySubject<any>;
@@ -249,14 +249,13 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  [true, false].forEach((isProjectDeleted) => {
-    it('isProjectDeleted$ should return isProjectDeleted', () => {
-      store.overrideSelector(projectsQuery.getIsProjectDeleted, isProjectDeleted);
+  it('deletedProjectsIds$ should return the list with the projects that are deleted in Connect for which an estimate belonging to one of them has been opened', () => {
+    const deletedProjects = ['id1', 'id2'];
+    store.overrideSelector(projectsQuery.getDeletedProjectsIds, deletedProjects);
 
-      const emits = [];
-      projectsFacade.isProjectDeleted$.subscribe((result) => emits.push(result));
+    const emits = [];
+    projectsFacade.deletedProjectsIds$.subscribe((result) => emits.push(result));
 
-      expect(emits[0]).toEqual(isProjectDeleted);
-    });
+    expect(emits[0]).toEqual(deletedProjects);
   });
 });
