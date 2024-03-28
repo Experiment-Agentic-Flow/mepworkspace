@@ -1,7 +1,12 @@
 import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as ContentListManagementActions from './content-list-management.actions';
 import * as ContentListItemActions from './list-item/content-list-item.actions';
-import { ContentList, ContentListItem, ContentListTreeState, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
+import {
+  ContentList,
+  ContentListItem,
+  ContentListTreeState,
+  ResolvedListItem,
+} from '@hcworkspace/shared/content/list-management/model';
 import cloneDeep from 'lodash/cloneDeep';
 
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
@@ -13,6 +18,7 @@ export interface ContentListManagementState {
   listsLoaded?: boolean;
   categories: string[];
   isSpinnerVisible: boolean;
+  isAddItemSpinnerVisible: boolean;
   contentListTreeStatesByCategory: { [key: string]: ContentListTreeState };
 }
 
@@ -27,6 +33,7 @@ export const initialState: ContentListManagementState = {
   listsLoaded: false,
   categories: [],
   isSpinnerVisible: false,
+  isAddItemSpinnerVisible: false,
   contentListTreeStatesByCategory: {},
 };
 
@@ -191,7 +198,20 @@ const contentListManagementReducer = createReducer(
   on(ContentListManagementActions.listsReloadedFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
-  }))
+  })),
+  on(ContentListManagementActions.itemSelectedToAdd, (state) => ({
+    ...state,
+    isAddItemSpinnerVisible: true,
+  })),
+  on(
+    ContentListManagementActions.itemResolveFailure,
+    ContentListManagementActions.itemAddedToListSuccess,
+    ContentListManagementActions.itemAddedToListFailure,
+    (state) => ({
+      ...state,
+      isAddItemSpinnerVisible: false,
+    })
+  )
 );
 
 export function getDescendants(lists: ContentList[], listId: string) {

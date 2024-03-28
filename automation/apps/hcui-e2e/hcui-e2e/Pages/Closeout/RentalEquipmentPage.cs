@@ -25,6 +25,7 @@ namespace hcui_e2e.Pages.Closeout
     private By _bySelectRowIndex = By.CssSelector("[aria-rowindex = '3'] [aria-colindex = '1']");
     private By _byTaxTxtbox = By.CssSelector("[aria-colindex = '7'] [class='dx-texteditor-input']");
     private By _byTotalCost = By.CssSelector("div[class='closeout-footer-totalcost'] div[class='closeout-footer-value']");
+
     public RentalEquipmentPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
@@ -73,6 +74,7 @@ namespace hcui_e2e.Pages.Closeout
       ActionsHelper.IsElementVisible(_byQuantityTxtbox, index);
       ActionsHelper.SendKeys(_byQuantityTxtbox, quantity + Keys.Tab);
     }
+
     public void EnterRate(string rate, int index)
     {
       ActionsHelper.IsElementVisible(_byRateTxtbox, index);
