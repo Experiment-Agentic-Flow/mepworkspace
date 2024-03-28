@@ -14,7 +14,6 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { SplitPrimaryDrawingApi } from '@hcworkspace/hcui/split-primary-drawing/api';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -22,7 +21,6 @@ describe('SplitWindowTakeoffComponent', () => {
   let stateService: jasmine.SpyObj<StateService>;
   let coreTakeoffFacade: CoreTakeoffFacade;
   let estimateTakeoffFacade: EstimateTakeoffFacade;
-  let splitPrimaryDrawingApi: SplitPrimaryDrawingApi;
 
   beforeEach(async () => {
     stateService = jasmine.createSpyObj<StateService>('StateService', [
@@ -51,13 +49,10 @@ describe('SplitWindowTakeoffComponent', () => {
 
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
     estimateTakeoffFacade.linkAnnotation$ = EMPTY;
-    estimateTakeoffFacade.enableTakeoff$ = EMPTY;
+    estimateTakeoffFacade.toggleTakeoff$ = EMPTY;
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade);
     spyOnAllFunctions(coreTakeoffFacade);
-
-    splitPrimaryDrawingApi = MockService(SplitPrimaryDrawingApi);
-    splitPrimaryDrawingApi.toggleTakeoffOnDrawingCompare$ = EMPTY;
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -70,7 +65,6 @@ describe('SplitWindowTakeoffComponent', () => {
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
-        { provide: SplitPrimaryDrawingApi, useValue: splitPrimaryDrawingApi },
       ],
     });
     fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
@@ -238,12 +232,12 @@ describe('SplitWindowTakeoffComponent', () => {
     });
 
     [true, false].forEach((toggleTakeoff) => {
-      it('should toggle Takeoff when toggleTakeoffOnDrawingCompare emits', () => {
+      it('should toggle Takeoff when estimateTakeoffFacade.toggleTakeoff$ emits', () => {
         const spy = spyOn(component.isTakeoffDisabled$, 'next');
-        splitPrimaryDrawingApi.toggleTakeoffOnDrawingCompare$ = of({ payload: { toggleTakeoff } });
-  
+        estimateTakeoffFacade.toggleTakeoff$ = of({ toggleTakeoff });
+
         component.ngOnInit();
-  
+
         expect(spy).toHaveBeenCalledOnceWith(toggleTakeoff);
       });
     });
@@ -360,21 +354,5 @@ describe('SplitWindowTakeoffComponent', () => {
     component.ngOnInit();
 
     expect(emit).toBeTruthy();
-  });
-
-  it('should set isTakeoffDisabled on false when estimateTakeoffFacade.enableTakeoff$ emits', () => {
-    const isEnableTakeoffSubject = new Subject<void>();
-    estimateTakeoffFacade.enableTakeoff$ = isEnableTakeoffSubject.asObservable();
-
-    component.ngOnInit();
-
-    let emit = true;
-    component.isTakeoffDisabled$.subscribe(x => {
-      emit = x;
-    })
-
-    isEnableTakeoffSubject.next();
-
-    expect(emit).toBeFalsy();
   });
 });

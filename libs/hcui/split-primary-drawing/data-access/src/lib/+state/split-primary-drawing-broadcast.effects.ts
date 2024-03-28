@@ -184,7 +184,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
   broadcastToggleTakeoffToolbar$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare), //schimba aici
+        ofType(SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare),
         map((action) =>
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare({ toggleTakeoff: action.payload.toggleTakeoff })
