@@ -12,9 +12,6 @@ import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-ty
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
 import { of } from 'rxjs';
 import { IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { ImportScheduleReceiveController } from '../../../receive-controllers/import-schedule-receive-controller';
-import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
 
 describe('ImportScheduleComponent', () => {
   let component: ImportScheduleComponent;
@@ -25,23 +22,13 @@ describe('ImportScheduleComponent', () => {
     browseImportSchedule: jest.fn(),
     showWindow: jest.fn(),
   };
-
-  let localStorageService = <LocalStorageService>(<unknown>{
-    updateDispatchLocalStorage: jest.fn(),
-  });
-
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ImportScheduleComponent],
       imports: [SysQueSharedUiModule, DxFileUploaderModule, FormsModule, DxButtonModule],
       providers: [
-        { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade },
-        {
-          provide: ReceiveMessageHandler,
-          useValue: {
-            registerController: jest.fn(() => new ImportScheduleReceiveController(localStorageService))
-          }
-        }
+        { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade }
       ]
     }).compileComponents();
   });

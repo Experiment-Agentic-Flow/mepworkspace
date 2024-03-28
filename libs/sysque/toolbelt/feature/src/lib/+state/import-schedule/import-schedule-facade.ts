@@ -9,12 +9,17 @@ import { selectFileName } from './import-schedule-selector';
 import { IImportScheduleFacade } from '../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 import { Injectable } from '@angular/core';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { ImportScheduleReceiveController } from '../../receive-controllers/import-schedule-receive-controller';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ImportScheduleFacade implements IImportScheduleFacade {
-  constructor(private store: Store<ImportScheduleState>,  public backendService: BackendService,) {}
+  constructor(private store: Store<ImportScheduleState>,  public backendService: BackendService, private readonly receiveMessageService: ReceiveMessageHandler, localStorage: LocalStorageService) {
+    this.receiveMessageService.registerController(new ImportScheduleReceiveController(localStorage));
+  }
 
   importSchedule(scheduleName: string) {
     localStorage.setItem('applyScheduleResult', '');
