@@ -230,6 +230,7 @@ export class SplitPrimaryDrawingComponent {
   onAnnotationLinkCancelled() {
     this.activeCanvasService.clearNextTakeoff();
     this.drawingSnackbarService.toggleAnnotationLink(false);
+    this.primaryDrawingFacade.cancelLinkAnnotation();
   }
 
   onScaleChanged(scaleData) {
