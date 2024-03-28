@@ -30,7 +30,7 @@ export class EstimateTakeoffFacade {
     lineItemType: AnnotationGroupType;
   }>;
 
-  enableTakeoff$: Observable<void> = this.actions$.pipe(ofType(EstimateTakeoffActions.enableTakeoff));
+  toggleTakeoff$: Observable<{ toggleTakeoff: boolean }> = this.actions$.pipe(ofType(EstimateTakeoffActions.toggleTakeoff));
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>, private actions$: Actions) {
     this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));

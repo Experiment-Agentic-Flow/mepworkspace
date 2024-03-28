@@ -5,10 +5,9 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { BehaviorSubject, Observable, Subject, combineLatest, filter, map, merge, take, takeUntil, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { SplitPrimaryDrawingApi } from '@hcworkspace/hcui/split-primary-drawing/api';
 
 
 @Component({
@@ -36,8 +35,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private coreTakeofFacade: CoreTakeoffFacade,
-    private splitPrimaryDrawingApi: SplitPrimaryDrawingApi
+    private coreTakeofFacade: CoreTakeoffFacade
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
@@ -96,14 +94,10 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       this.isTakeoffDisabled$.next(true);
     });
 
-    this.estimateTakeoffFacade.enableTakeoff$.pipe(takeUntilDestroyed(this.destroy))
-      .subscribe(() => {
-        this.isTakeoffDisabled$.next(false);
+    this.estimateTakeoffFacade.toggleTakeoff$.pipe(takeUntilDestroyed(this.destroy))
+      .subscribe((toggleTakeoff) => {
+        this.isTakeoffDisabled$.next(toggleTakeoff.toggleTakeoff);
       });
-
-    this.splitPrimaryDrawingApi.toggleTakeoffOnDrawingCompare$.pipe(takeUntilDestroyed(this.destroy)).subscribe((toggleTakeoff) => {
-      this.isTakeoffDisabled$.next(toggleTakeoff.payload.toggleTakeoff);
-    });
   }
 
   private combinePrimaryDrawingWindow() {

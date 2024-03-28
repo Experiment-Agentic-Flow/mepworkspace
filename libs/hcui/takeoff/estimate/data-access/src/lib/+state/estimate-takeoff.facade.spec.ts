@@ -363,16 +363,18 @@ describe('EstimateTakeoffFacade', () => {
     });
   });
 
-  describe('enableTakeoff$', () => {
-    it('should emit when EstimateTakeoffActions.enableTakeoff is called', () => {
-      const subject = TestBed.inject(EstimateTakeoffFacade);
-      const emits = [];
+  describe('toggleTakeoff$', () => {
+    [true, false].forEach((toggleTakeoff) => {
+      it('should emit when EstimateTakeoffActions.toggleTakeoff is called', () => {
+        const subject = TestBed.inject(EstimateTakeoffFacade);
+        const emits = [];
 
-      subject.enableTakeoff$.subscribe((emit) => emits.push(emit));
+        subject.toggleTakeoff$.subscribe((emit) => emits.push(emit));
 
-      actions$.next(EstimateTakeoffActions.enableTakeoff());
+        actions$.next(EstimateTakeoffActions.toggleTakeoff({ toggleTakeoff }));
 
-      expect(emits.length).toEqual(1);
+        expect(emits.length).toEqual(1);
+      });
     });
   });
 });
