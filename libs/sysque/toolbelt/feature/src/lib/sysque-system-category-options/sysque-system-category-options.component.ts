@@ -59,13 +59,13 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.message = this.componentTitle && this.componentTitle.includes('System') ? 'System' : 'Category';
-    if (this.message === 'Category') {
+    this.message = this.componentTitle && this.componentTitle.includes(GlobalConstants.System) ? GlobalConstants.System : GlobalConstants.Category;
+    if (this.message === GlobalConstants.Category) {
       this.shown = true;
-      this.textboxPlaceHolder = 'Category Name';
+      this.textboxPlaceHolder = GlobalConstants.CategoryName;
       this.contentHeight = 83;
     } else {
-      this.textboxPlaceHolder = 'System Name';
+      this.textboxPlaceHolder = GlobalConstants.SystemName;
       this.contentHeight = 117;
     }
     this.systemCategoryOptionsFacade.showWindow();
@@ -170,7 +170,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   setNonAlertHeight() {
-    if (this.message === 'Category') {
+    if (this.message === GlobalConstants.Category) {
       this.height = this.nonAlertHeightCategory;
     } else {
       this.height = this.nonAlertHeightSystem;
