@@ -175,6 +175,7 @@
         "libs/hcui/split-primary-drawing/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/split-primary-drawing/feature": ["libs/hcui/split-primary-drawing/feature/src/index.ts"],
+      "@hcworkspace/hcui/split-primary-drawing/api": ["libs/hcui/split-primary-drawing/api/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/data-access": ["libs/hcui/takeoff/assemblies/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/feature": ["libs/hcui/takeoff/assemblies/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/model": ["libs/hcui/takeoff/assemblies/model/src/index.ts"],
