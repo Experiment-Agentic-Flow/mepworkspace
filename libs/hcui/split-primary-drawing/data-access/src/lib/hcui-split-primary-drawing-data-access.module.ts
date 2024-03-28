@@ -10,6 +10,8 @@ import { EffectsModule } from '@ngrx/effects';
 import { SplitPrimaryDrawingBroadcastEffects } from './+state/split-primary-drawing-broadcast.effects';
 import { featureScopeFactory } from './transloco.scope';
 import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { SplitPrimaryDrawingApi } from '@hcworkspace/hcui/split-primary-drawing/api';
+import { SplitPrimaryDrawingApiService } from './api-services/split-primary-drawing-api.service';
 
 
 @NgModule({
@@ -26,6 +28,7 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
       useFactory: featureScopeFactory,
       multi: true,
     },
+    { provide: SplitPrimaryDrawingApi, useExisting: SplitPrimaryDrawingApiService }
   ],
 })
 export class HcuiSplitPrimaryDrawingDataAccessModule {}
