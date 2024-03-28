@@ -290,6 +290,7 @@ export class GlobalConstants {
     public static Enable: string = 'enable';
     public static Disable: string = 'disable';
     public static Delete: string = 'delete';
+    public static ShowInEnclosingFolder: string = 'show in enclosing folder';
     public static CreateSystem: string = "Create System"
     public static RenameSystem: string = "Rename System"
     public static RemoveSystem: string = "Remove System"
@@ -297,6 +298,7 @@ export class GlobalConstants {
     public static RemoveCategory: string = "Remove Category"
     public static RenameCategory: string = "Rename Category"
     public static CopyCategoryToSystem: string = "Copy Category to System"
+    public static ShowInEnclosingFolderLabel: string = "Show in Enclosing Folder"
 
     //keys for copy fittings
     public static CopiedItems : string="copiedItems";

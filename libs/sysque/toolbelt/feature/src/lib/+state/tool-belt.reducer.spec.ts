@@ -214,7 +214,8 @@ describe('ToolBelt Reducer', () => {
         specId: '',
         defaultFor: '',
         position: '',
-        imageDescriptionType: ImageDescriptionType.INN
+        imageDescriptionType: ImageDescriptionType.INN,
+        itemPath: ''
       },
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });

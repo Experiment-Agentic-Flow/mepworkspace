@@ -310,6 +310,7 @@ describe('ManageModePanelFrameComponent', () => {
     const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
 
     component.updateCopiedItemList(e);
+
     expect(component.selectedItems).toEqual([e]);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, [e]);
   });

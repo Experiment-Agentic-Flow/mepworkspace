@@ -16,6 +16,7 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 
 describe('AddFittingPanelFrameComponent', () => {
@@ -310,6 +311,13 @@ describe('AddFittingPanelFrameComponent', () => {
     component.ngOnInit();
   
     expect(component.defaultCategory).toBeUndefined();
+  });
+it('show in enclosing folder', () => {
+    const item = { id: '1' } as Item;
+
+    jest.spyOn(component.onShowInEnclosingFolder, 'emit');
+    component.showInEnclosingFolder(item);
+    expect(component.onShowInEnclosingFolder.emit).toHaveBeenCalledWith(item);
   });
 
   it('should close other context menu', () => {
