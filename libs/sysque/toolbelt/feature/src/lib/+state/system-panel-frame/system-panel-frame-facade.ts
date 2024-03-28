@@ -36,10 +36,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private localStorageService: LocalStorageService,
     private stateManager: SystemStateManager,
     private backendService: BackendService
-  ) { }
+  ) {}
 
-  getWireFillList(projectName: string, categoryName:string): void {
-    this.store.dispatch(initializeWireFillList({ projectName: projectName,categoryName: categoryName }));
+  getWireFillList(projectName: string, categoryName: string): void {
+    this.store.dispatch(initializeWireFillList({ projectName: projectName, categoryName: categoryName }));
   }
 
   getConfigurationLocation(): void {
@@ -157,7 +157,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   getFittings(systemName: string, categoryName: string): Item[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+      systemName,
+      categoryName,
+    ]);
   }
 
   downloadUnreferencedFamilies(systemName: string): boolean {
@@ -172,7 +175,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     this.store.dispatch(InitializeSystemInfo());
   }
 
-  applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec:boolean): void {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelDataLogic, [panelData,isWireFillSpec]);
+  applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelDataLogic, [
+      panelData,
+      isWireFillSpec,
+    ]);
   }
 }
