@@ -203,6 +203,17 @@ describe('CompareDrawingsListComponent', () => {
     });
   });
 
+  describe('onUnmanagedDrawingSelection', () => {
+    it('should set the Current Drawings Selection to unmanaged', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.setCurrentDrawingsSelection = jasmine.createSpy();
+      
+      component.onUnmanagedDrawingSelection();
+
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledWith({ type: DrawingsSelectionOptions.unmanaged  });
+    });
+  });
+
   describe('onFolderSelectionChanged', () => {
     it('should set the Current Drawings Selection to all when the folder is null', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
