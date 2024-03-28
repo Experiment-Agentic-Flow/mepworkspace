@@ -1,3 +1,8 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { ImageDescriptionType } from '../../../../../shared/ui/src/lib/enums/image-description-type';
 import { RightClickMenuUpdater } from './right-click-menu-updater';
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
@@ -13,7 +18,8 @@ describe('MenuUpdater', () => {
     const item: Item = {
       itemType: "ElectricalTypeItems",
       isSysQueConnectOn: true,
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       id: '',
       isDefault: false,
       displayPosition: '',
@@ -51,7 +57,9 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -70,7 +78,8 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "Conduit",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       isDefault: false,
       displayPosition: '',
       image: 'image',
@@ -105,7 +114,9 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -127,7 +138,8 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: "Test Offset Type",
       fittingType: "MultiPort",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       id: '',
       isDefault: false,
       displayPosition: '',
@@ -161,7 +173,9 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -183,7 +197,8 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: "Test Offset Type",
       fittingType: "MultiPort",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       id: '',
       isDefault: false,
       displayPosition: '',
@@ -217,7 +232,9 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -240,7 +257,8 @@ describe('MenuUpdater', () => {
       fittingType: "MultiPort",
       bendType: 'bendType',
       isDefault: false,
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       id: '',
       displayPosition: '',
       image: 'image',
@@ -272,7 +290,9 @@ describe('MenuUpdater', () => {
       offSetType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -297,7 +317,8 @@ describe('MenuUpdater', () => {
       fittingType: "MultiPort",
       bendType: 'bendType',
       isDefault: true,
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       id: '',
       displayPosition: '',
       image: 'image',
@@ -329,7 +350,9 @@ describe('MenuUpdater', () => {
       offSetType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -352,7 +375,8 @@ describe('MenuUpdater', () => {
       isHanger: 'true',
       isDisabled: false,
       isEditViewSettings: false,
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       id: 'id',
       isDefault: false,
       displayPosition: '',
@@ -386,7 +410,9 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -408,7 +434,8 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "Conduit",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       isDefault: false,
       displayPosition: '',
       image: '',
@@ -444,14 +471,16 @@ describe('MenuUpdater', () => {
       specId: '',
       defaultFor: '',
       position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
-        expect.objectContaining({ text: 'Delete' }),
-        expect.objectContaining({ text: 'Download Latest Fitting' })
+        expect.objectContaining({ text: 'Download Latest Fitting' }),
+        expect.objectContaining({ text: 'Delete' })
       ])
     );
   });
@@ -464,7 +493,8 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "Conduit",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       isDefault: false,
       displayPosition: '',
       image: '',
@@ -499,7 +529,9 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -511,7 +543,7 @@ describe('MenuUpdater', () => {
     );
   });
 
-  it('should add "Copy", "Delete", "Edit", "Go to this folder" to menu for AddFittings', () => {
+  it('should add "Copy", "Delete", "Edit", "Show in Enclosing Folder" to menu for AddFittings', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "ElectricalTypeItems",
@@ -519,7 +551,8 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "Conduit",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       isDefault: false,
       displayPosition: '',
       image: 'image',
@@ -554,7 +587,9 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -563,12 +598,12 @@ describe('MenuUpdater', () => {
         expect.objectContaining({ text: 'Copy' }),
         expect.objectContaining({ text: 'Delete' }),
         expect.objectContaining({ text: 'Edit' }),
-        expect.objectContaining({ text: 'Go to this folder' }),
+        expect.objectContaining({ text: 'Show in Enclosing Folder' }),
       ])
     );
   });
 
-  it('should add "Copy", "Delete", "Edit", "Go to this folder", "Disable", "Set as default" to menu for AddFittings', () => {
+  it('should add "Copy", "Delete", "Edit", "Show in Enclosing Folder", "Disable", "Set as default" to menu for AddFittings', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "AddDefaultItem",
@@ -576,7 +611,8 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "Conduit",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       isDefault: false,
       displayPosition: '',
       image: 'image',
@@ -611,14 +647,16 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
-        expect.objectContaining({ text: 'Go to this folder' }),
+        expect.objectContaining({ text: 'Show in Enclosing Folder' }),
         expect.objectContaining({ text: 'Delete' }),
         expect.objectContaining({ text: 'Edit' }),
         expect.objectContaining({ text: 'Disable' }),
@@ -635,7 +673,8 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "CustomContent",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       isDefault: false,
       displayPosition: '',
       image: 'image',
@@ -670,7 +709,9 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -683,7 +724,7 @@ describe('MenuUpdater', () => {
     );
   });
 
-  it('should add "Copy", "Delete", "Edit", "Go to this folder", "Disable", "Remove default" to menu for AddFittings', () => {
+  it('should add "Copy", "Delete", "Edit", "Show in Enclosing Folder", "Disable", "Remove default" to menu for AddFittings', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "AddDefaultItem",
@@ -691,7 +732,8 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "Conduit",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       isDefault: true,
       displayPosition: '',
       image: 'image',
@@ -726,14 +768,16 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
-        expect.objectContaining({ text: 'Go to this folder' }),
+        expect.objectContaining({ text: 'Show in Enclosing Folder' }),
         expect.objectContaining({ text: 'Delete' }),
         expect.objectContaining({ text: 'Edit' }),
         expect.objectContaining({ text: 'Disable' }),
@@ -742,7 +786,7 @@ describe('MenuUpdater', () => {
     );
   });
 
-  it('should add "Copy", "Delete", "Go to this folder", "Edit" to menu for AddFittings', () => {
+  it('should add "Copy", "Delete", "Show in Enclosing Folder", "Edit" to menu for AddFittings', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "AddDefaultItem",
@@ -750,7 +794,8 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "CustomContent",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       isDefault: true,
       displayPosition: '',
       image: 'image',
@@ -785,14 +830,16 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
-        expect.objectContaining({ text: 'Go to this folder' }),
+        expect.objectContaining({ text: 'Show in Enclosing Folder' }),
         expect.objectContaining({ text: 'Delete' }),
         expect.objectContaining({ text: 'Edit' })
       ])
@@ -807,7 +854,8 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "Conduit",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       isDefault: false,
       displayPosition: '',
       image: '',
@@ -842,7 +890,9 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -862,7 +912,8 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "Conduit",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       isDefault: false,
       displayPosition: '',
       image: 'image',
@@ -897,7 +948,9 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -918,7 +971,8 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "Conduit",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       isDefault: false,
       displayPosition: '',
       image: 'image',
@@ -953,7 +1007,9 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -976,7 +1032,8 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "Conduit",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       isDefault: true,
       displayPosition: '',
       image: 'image',
@@ -1011,7 +1068,9 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -1034,7 +1093,8 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "CustomContent",
-      description: '',
+      descriptionInstance: "",
+      descriptionType: "",
       isDefault: true,
       displayPosition: '',
       image: 'image',
@@ -1069,7 +1129,9 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 

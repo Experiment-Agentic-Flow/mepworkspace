@@ -1,15 +1,4 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnDestroy,
-  OnInit,
-  Output,
-  Signal,
-  ViewChild,
-  computed,
-  signal,
-} from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ContentListGridFacade,
@@ -24,17 +13,15 @@ import {
   MEPGridOptions,
   createEditingOptions,
   createGridOptions,
-  createSelectionOptions
+  createSelectionOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import {
-  getPrimaryToolbarItem,
-  getDeleteToolbarItem
-} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { getDeleteToolbarItem, getPrimaryToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
+import { MepGridApi } from 'libs/shared/user-interface/mep-grid/src/lib/models/mep-grid-api';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -46,7 +33,8 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
   private readonly selectedItemId = signal(null);
   private readonly isReadonlyContentList = signal(false);
-  private mepGridApi;
+  private mepGridApi: MepGridApi;
+  
   hasNoLists = false;
   selectedListId: string;
   gridOptions: MEPGridOptions;
@@ -59,7 +47,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   @Input() listItemOptions: ListItemOptions;
   @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  
+
   constructor(
     private translocoService: TranslocoService,
     private toastService: MepToastService,
@@ -73,6 +61,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.toastOnOperationFailure({
       created: { stream$: this.contentListItemFacade.itemCreatedFailure$, translationKey: 'itemCreatedFailure' },
       deleted: { stream$: this.contentListGridFacade.itemDeletedFailure$, translationKey: 'itemDeletedFailure' },
+      updated: { stream$: this.contentListItemFacade.itemUpdatedFailure$, translationKey: 'itemUpdatedFailure' },
     });
 
     this.toastOnOperationSuccess({
@@ -82,6 +71,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         translationKey: 'itemDeletedSuccess',
         refresh: true,
       },
+      updated: { stream$: this.contentListItemFacade.itemUpdatedSuccess$, translationKey: 'itemUpdatedSuccess' },
     });
   }
 
@@ -119,7 +109,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
 
     this.gridOptions.onSelectionChanged = (e) => {
-      this.selectedItemId.set(e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0].id : null);
+      this.selectedItemId.set(e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0] : null);
     };
 
     this.gridOptions.onInitNewRow = (e) => {
@@ -197,9 +187,11 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.toolbarOptions.items = [
       getDeleteToolbarItem({
         id: 'deleteContentListItem',
-        isDisabled: computed(() => this.isReadonlyContentList() || !this.selectedItemId() && !this.mepGridApi.isNewRowActive()),
+        isDisabled: computed(
+          () => this.isReadonlyContentList() || (!this.selectedItemId() && !this.mepGridApi.isNewRowActive())
+        ),
         tooltip: computed(() => this.getDeleteTooltip()),
-        itemClicked: (e) => this.onDeleteItemClicked(e)
+        itemClicked: (e) => this.onDeleteItemClicked(e),
       }),
       getPrimaryToolbarItem({
         id: 'addContentListItem',
@@ -207,7 +199,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         isDisabled: this.isReadonlyContentList.asReadonly(),
         isVisible: this.listItemOptions.isAddItemEnabled,
         tooltip: computed(() => this.getAddTooltip()),
-        itemClicked: (e) => this.addItemClicked.emit(true)
+        itemClicked: (e) => this.addItemClicked.emit(true),
       }),
       getPrimaryToolbarItem({
         id: 'createContentListItem',
@@ -215,7 +207,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         isDisabled: computed(() => this.mepGridApi.isNewRowActive() || this.isReadonlyContentList()),
         isVisible: this.listItemOptions.isCreateItemEnabled,
         tooltip: computed(() => this.getCreateTooltip()),
-        itemClicked: () => this.mepGrid.dxGrid.instance.addRow()
+        itemClicked: () => this.mepGrid.dxGrid.instance.addRow(),
       }),
     ];
   }
@@ -231,7 +223,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   private onDeleteItemClicked(e) {
     if (this.mepGridApi.isNewRowActive()) {
-      this.mepGrid.dxGrid.instance.cancelEditData()
+      this.mepGrid.dxGrid.instance.cancelEditData();
     } else {
       this.deleteListItem();
     }

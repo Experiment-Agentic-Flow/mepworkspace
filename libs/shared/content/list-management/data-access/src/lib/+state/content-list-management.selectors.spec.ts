@@ -75,6 +75,14 @@ describe('ContentListManagement Selectors', () => {
     expect(result).toBeTruthy();
   });
 
+  it("getIsAddItemSpinnerVisible should return the 'isAddItemSpinnerVisible", () => {
+    storeState.contentListManagement.isAddItemSpinnerVisible = true;
+
+    const result = ContentListQuery.getIsAddItemSpinnerVisible(storeState);
+
+    expect(result).toBeTruthy();
+  });
+
   it("getContentListTreeStatesByCategory should return the 'contentListTreeStatesByCategory", () => {
     const contentListTreeStatesByCategory = { Electrical: { selectedListId: '1234', expandedListIds: ['4567', '5678'] } };
     storeState.contentListManagement.contentListTreeStatesByCategory = contentListTreeStatesByCategory;
