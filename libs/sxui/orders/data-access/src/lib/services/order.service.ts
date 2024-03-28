@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import {
+  CalculateTotalPriceResponse,
   CreateOrdersRequest,
   CreateOrderResponse,
   OrderSummaryResponse,
@@ -117,13 +118,13 @@ export class OrderService {
     return this.httpClient.post<boolean>(`${this.baseUri}/${secondVersion}/orders/${order.id}?action=Send`, sendOrderRequest);
   }
 
-  calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {
+  calculateOrderLineTotalPrice(unitPrice: number, uomQuantity: number, newQuantity: number): Observable<CalculateTotalPriceResponse> {
     const request = {
       unitPrice: unitPrice,
-      uom: uom,
+      uomQuantity: uomQuantity,
       quantity: newQuantity,
     };
-    return this.httpClient.post<number>(`${this.baseUri}/${defaultVersion}/orderline/calculatetotalprice`, request);
+    return this.httpClient.post<CalculateTotalPriceResponse>(`${this.baseUri}/${secondVersion}/functions/calculatetotalprice`, request);
   }
 
   private mapOrderLines(orderLines: OrderLineResponse[]): UpdateOrderLineView[] {
