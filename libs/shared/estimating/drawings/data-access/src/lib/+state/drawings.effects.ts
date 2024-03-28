@@ -310,7 +310,8 @@ export class DrawingsEffects implements OnInitEffects {
             action.originalDrawingId,
             action.revisedDrawingId,
             action.originalDrawingNewName,
-            action.revisedDrawingMatrix
+            action.revisedDrawingMatrix,
+            action.currentDrawingVersionNumber
           )
           .pipe(
             map((data) => {

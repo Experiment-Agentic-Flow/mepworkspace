@@ -63,12 +63,14 @@ export class DrawingsService {
     originalDrawingId: string,
     revisedDrawingId: string,
     originalDrawingNewName: string,
-    revisedDrawingMatrix: TransformMatrix
+    revisedDrawingMatrix: TransformMatrix,
+    currentDrawingVersionNumber: number
   ) {
     return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/drawingcompare/${revisedDrawingId}`, [
       { op: 'replace', path: '/name', value: originalDrawingNewName },
       { op: 'replace', path: '/id', value: originalDrawingId },
       { op: 'replace', path: '/transformMatrix', value: revisedDrawingMatrix },
+      { op: 'replace', path: '/versionNumber', value: currentDrawingVersionNumber },
     ]);
   }
 
