@@ -1341,6 +1341,8 @@
     "grid": {
       "name": "Nom",
       "industry": "Secteur",
+      "noItems": "Aucune étiquette trouvée",
+      "noItemsDescription": "Ajoutez des étiquettes pour vous aider à organiser et à filtrer votre estimation en segments logiques. <br/> Cliquez sur le bouton <b>Créer une étiquette</b> pour ajouter une nouvelle étiquette.",
       "toolbar": {
        "createTag": "Créer une étiquette"
       }

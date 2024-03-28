@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { WbsTagsGridComponent } from './wbs-tags-grid.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -165,6 +166,29 @@ describe('WbsTagsGridComponent', () => {
 
         expect(component.createTagDisabled$.value).toEqual(false);
       });
+    });
+  });
+
+  describe('No data infographic', () => {
+    it('should set a translate no data infographic title', () => {
+      initializeComponent();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual('wbs.grid.noItems');
+    });
+
+    it('should set a translate no data infographic message', () => {
+      initializeComponent();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual('wbs.grid.noItemsDescription');
+    });
+
+    it('should configure no data infographic to show always', () => {
+      initializeComponent();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
     });
   });
 
