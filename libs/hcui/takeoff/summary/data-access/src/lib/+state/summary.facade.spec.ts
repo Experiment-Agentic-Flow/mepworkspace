@@ -11,9 +11,6 @@ import {
   FilterSummaryMissingPriceItems,
   FilterSummaryMissingLaborItems,
   ClearNotificationsFilter,
-  ManufacturerPricingUpdate,
-  SummaryLoaded,
-  SummaryUnloaded,
 } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 
@@ -27,41 +24,6 @@ describe('SummaryFacade', () => {
       },
       dispatch(action: any) {},
     };
-  });
-
-  it('summaryLoaded should dispatch a summaryLoaded action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-
-    const subject = new SummaryFacade(<any>storeStub);
-
-    subject.summaryLoaded('manufacturerPriceUpdateId');
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(new SummaryLoaded('manufacturerPriceUpdateId'));
-  });
-
-  it('summaryUnloaded should dispatch a summaryUnloaded action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-
-    const subject = new SummaryFacade(<any>storeStub);
-
-    subject.summaryUnloaded('manufacturerPriceUpdateId');
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(new SummaryUnloaded('manufacturerPriceUpdateId'));
-  });
-
-  [true, false].forEach((acceptMockPriceUpdates) => {
-    it('manufacturerPricingUpdate should dispatch a summary ManufacturerPricingUpdate action', () => {
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-
-      const subject = new SummaryFacade(<any>storeStub);
-
-      subject.manufacturerPricingUpdate('groupId', 'estimateId', acceptMockPriceUpdates);
-      const action = dispatchSpy.calls.first().args[0];
-
-      expect(action).toEqual(new ManufacturerPricingUpdate('groupId', 'estimateId', acceptMockPriceUpdates));
-    });
   });
 
   it('loadContacts should dispatch a summary LoadContacts action', () => {
