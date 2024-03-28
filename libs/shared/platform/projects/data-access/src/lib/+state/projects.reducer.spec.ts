@@ -260,7 +260,6 @@ describe('Projects Reducer', () => {
     it('should reset selected project', () => {
       initialState.selectedProjectId = '123456';
       initialState.selectedProject = { name: 'test', id: '123456' } as ProjectResponse;
-      initialState.isProjectDeleted = true;
 
       // Act
       const action = ProjectsActions.resetSelectedProject();
@@ -269,7 +268,6 @@ describe('Projects Reducer', () => {
       // Assert
       expect(newState.selectedProjectId).toEqual(undefined);
       expect(newState.selectedProject).toEqual(undefined);
-      expect(newState.isProjectDeleted).toBeFalse();
     });
 
     it('should reset the files and folders', () => {
@@ -330,17 +328,6 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.selectedProjectUsers).toBeUndefined();
-    });
-  });
-
-  describe('getProject ', () => {
-    it('should set isProjectDeleted on false', () => {
-      initialState.isProjectDeleted = true;
-
-      const action = ProjectsActions.getProject('id');
-      const newState = projectsReducer(initialState, action);
-
-      expect(newState.isProjectDeleted).toBeFalse();
     });
   });
 
@@ -412,24 +399,22 @@ describe('Projects Reducer', () => {
   });
 
   describe('getProjectFailure ', () => {
-    it('should set isProjectDeleted on true if PROJECT_DELETED error is received when retrieving the project from Connect', () => {
-      initialState.isProjectDeleted = false;
+    it('should add the projectId to the deletedProjectsIds list if PROJECT_DELETED error is received when retrieving the project from Connect and the projectId is not found in the deletedProjectsIds list', () => {
+      initialState.deletedProjectsIds = ['id1', 'id2'];
 
-      const action = ProjectsActions.getProjectFailure({ errorMessage: { error: { errorcode: 'PROJECT_DELETED' } } });
+      const action = ProjectsActions.getProjectFailure({ errorMessage: { error: { errorcode: 'PROJECT_DELETED'} }, projectId: 'id3' });
       const newState = projectsReducer(initialState, action);
 
-      expect(newState.isProjectDeleted).toBeTrue();
+      expect(newState.deletedProjectsIds).toEqual(['id1', 'id2', 'id3']);
     });
 
-    it('should set isProjectDeleted on false if other error than PROJECT_DELETED is received when retrieving the project from Connect', () => {
-      initialState.isProjectDeleted = true;
+    it('should not add the projectId to the deletedProjectsIds list if PROJECT_DELETED error is received when retrieving the project from Connect and the projectId is found in the deletedProjectsIds list', () => {
+      initialState.deletedProjectsIds = ['id1', 'id2'];
 
-      const action = ProjectsActions.getProjectFailure({
-        errorMessage: { error: { errorcode: 'USER_NOT_IN_PROJECT' } },
-      });
+      const action = ProjectsActions.getProjectFailure({ errorMessage: { error: { errorcode: 'PROJECT_DELETED'} }, projectId: 'id1' });
       const newState = projectsReducer(initialState, action);
 
-      expect(newState.isProjectDeleted).toBeFalse();
+      expect(newState.deletedProjectsIds).toEqual(['id1', 'id2']);
     });
   });
 
