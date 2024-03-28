@@ -66,6 +66,7 @@
 
     .pair-wrapper {
       border-bottom: 1px solid $col_neutral_gray_1;
+      height: 70px;
     }
   }
 
@@ -117,6 +118,9 @@
           font-weight: 700;
           line-height: 24px;
           letter-spacing: 0.15px;
+          .theme-input-error-message {
+            margin-top: 0 !important;
+          }
         }
       }
 
