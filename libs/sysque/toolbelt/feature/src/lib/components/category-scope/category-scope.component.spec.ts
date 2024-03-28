@@ -82,7 +82,8 @@ describe('CategoryScopeComponent', () => {
     specId: '',
     defaultFor: '',
     position: '',
-    imageDescriptionType: ImageDescriptionType.INN
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: ''
   };
 
   const fittingItem2: Item = {
@@ -129,7 +130,8 @@ describe('CategoryScopeComponent', () => {
     specId: '',
     defaultFor: '',
     position: '',
-    imageDescriptionType: ImageDescriptionType.INN
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: ''
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -174,7 +176,8 @@ describe('CategoryScopeComponent', () => {
     isSysQueConnectOn: false,
     offSetType: '',
     bendType: '',
-    imageDescriptionType: ImageDescriptionType.INN
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: ''
   };
 
   beforeEach(() => {
@@ -269,7 +272,8 @@ describe('CategoryScopeComponent', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      itemPath: ''
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -322,7 +326,8 @@ describe('CategoryScopeComponent', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      itemPath: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -375,7 +380,8 @@ describe('CategoryScopeComponent', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      itemPath: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -428,7 +434,8 @@ describe('CategoryScopeComponent', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      itemPath: ''
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -585,7 +592,8 @@ describe('CategoryScopeComponent', () => {
       specId: '',
       defaultFor: '',
       position: '',
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     component.updateMenuItems(item);
 
@@ -643,7 +651,8 @@ describe('CategoryScopeComponent', () => {
       specId: '',
       defaultFor: '',
       position: '',
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     component.updateMenuItems(item);
 
@@ -696,7 +705,8 @@ describe('CategoryScopeComponent', () => {
       specId: '',
       defaultFor: '',
       position: '',
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     component.updateMenuItems(item);
 
