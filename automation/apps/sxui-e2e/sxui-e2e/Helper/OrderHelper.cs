@@ -131,6 +131,7 @@ namespace sxui_e2e.Helper
     public void EnterQuantity(string quantity, int index = 0)
     {
       _orderDetailPage.ClickItemQuantity(index);
+      _waitHelper.PowerNap("large");
       _orderDetailPage.EnterItemQuantity(quantity);
       _waitHelper.PowerNap("large");
       if (quantity != "0" && quantity != "-10")

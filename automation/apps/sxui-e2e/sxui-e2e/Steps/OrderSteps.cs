@@ -112,19 +112,18 @@ namespace sxui_e2e.Steps
       Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
-      //_orderHelper.DeleteAllOrders();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"BOM lesser quantities are accurate")]
     public void ThenBOMLesserQuantitiesAreAccurate()
     {
-      _bomdetailPage.MoveScrollbarToRight(xyCoords);
       Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity(0));
       Assert.Equal(_bomCreation.ItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity(0));
       Assert.Equal(_bOMResults.ItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
-      //_orderHelper.DeleteAllOrders();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the digital order is submitted")]
@@ -138,14 +137,14 @@ namespace sxui_e2e.Steps
     public void ThenTheErrorMessageIsDisplayed()
     {
       Assert.Equal(_messages.InvalidQuantityMessage, _orderDetailPage.ReturnInvalidQuantityMessage());
-      //_orderHelper.DeleteAllOrders();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the item is deleted from the order")]
     public void ThenTheItemIsDeletedFromTheOrder()
     {
       Assert.Equal((previousItemCount - 1), _orderDetailPage.ReturnItemCount());
-      //_orderHelper.DeleteAllOrders();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the order is created")]
