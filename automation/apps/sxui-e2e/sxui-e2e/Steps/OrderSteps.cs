@@ -153,7 +153,6 @@ namespace sxui_e2e.Steps
     public void ThenTheOrderIsCreated()
     {
       _orderHelper.AssertOrderDetails();
-      //_orderHelper.DeleteAllOrders();
       _setUpTearDownHelper.DeleteOrderBOMAndProject();
     }
 
@@ -171,8 +170,7 @@ namespace sxui_e2e.Steps
     public void ThenTheOrderIsEdited()
     {
       _orderHelper.AssertOrderDetails(true);
-      //_orderHelper.DeleteAllOrders();
-      //_setUpTearDownHelper.DeleteOrderBOMAndProject();
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
     }
 
     [Then(@"the order is submitted")]
