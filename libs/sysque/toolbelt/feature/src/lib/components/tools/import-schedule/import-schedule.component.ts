@@ -8,7 +8,9 @@ import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-ty
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
 import { Observable, Subscription } from 'rxjs';
 import { IImportScheduleFacade, IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
-import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { ImportScheduleReceiveController } from '../../../receive-controllers/import-schedule-receive-controller';
+import { LocalStorageService } from "../../../../../../utils/src/lib/local-storage/local-storage.service";
 
 @Component({
   selector: 'sysque-import-schedule',
@@ -38,12 +40,12 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   selectedFileName$: Observable<string>;
   selectedFileNameSub: Subscription;
 
-  constructor(@Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade,
-  @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) {
+  constructor(@Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade, private readonly receiveMessageService: ReceiveMessageHandler, localStorage: LocalStorageService) {
+    this.receiveMessageService.registerController(new ImportScheduleReceiveController(localStorage));
   }
 
   ngOnInit(): void {
-    this.toolbeltFacade.showWindow();
+    this.importScheduleFacade.showWindow();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
