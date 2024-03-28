@@ -54,13 +54,8 @@ public class SetUpTearDownHelper
   public void DeleteOrderBOMAndProject()
   {
     _orderHelper.DeleteOrder();
-    _waitHelper.PowerNap("small");
-    _webDriverManager.WebDriver.Navigate().Refresh();
     _spinner.WaitForBigBlueSpinnerToBeInvisible();
-    _bomDetailPage.ClickBreadcrumbProjectName();
-    _projectDetailsPage.ClickShowAllBomsButton();
-    _spinner.WaitForBigBlueSpinnerToBeInvisible();
-    _bomHelper.DeleteBomFromBomList();
+    _bomHelper.DeleteBOMFromProject(_scenarioContext.ScenarioInfo.Title);
     _projectHelper.NavigateToProjects();
     _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
   }

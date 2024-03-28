@@ -111,7 +111,6 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.WaitUntilTotalOrderCostVisible();
       EnterDeliveryDetails(_orderFieldsDataEdits);
-      EnterQuantity("100");
     }
 
     public void EnterDeliveryDetails(OrderFieldsData orderFieldsData)
@@ -242,7 +241,9 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickDeleteOrderButton();
       DeleteConfirmation();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible(Times.TWO_MINUTES);
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _toast.WaitForToastSuccessToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     public void OrderSyncToErp()

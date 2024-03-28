@@ -64,7 +64,6 @@ namespace sxui_e2e.Helper
       _bomListPage.UploadFile(bOMFields.Folder, bOMFields.FileName);
       _bomListPage.ClickCreateBOMButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible(Times.TWO_MINUTES);
-      //_spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForSmallBlueSpinnerToBeVisible();
       _spinner.WaitForSmallBlueSpinnerToBeInvisible();
       WaitForToast();
