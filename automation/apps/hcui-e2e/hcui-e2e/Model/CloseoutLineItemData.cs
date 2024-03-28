@@ -26,7 +26,7 @@ namespace hcui_e2e.Model
     public string TotalLaborHours { get; set; }
     public string ProjectTotal { get; set; }
     public string GeneralExpense { get; set; }
-    public string Cost { get; set; }
+    //public string Cost { get; set; }
     public string InitialCostInFooter { get; set; }
   }
 }

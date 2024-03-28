@@ -111,6 +111,7 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.WaitUntilTotalOrderCostVisible();
       EnterDeliveryDetails(_orderFieldsDataEdits);
+      EnterQuantity("100");
     }
 
     public void EnterDeliveryDetails(OrderFieldsData orderFieldsData)
