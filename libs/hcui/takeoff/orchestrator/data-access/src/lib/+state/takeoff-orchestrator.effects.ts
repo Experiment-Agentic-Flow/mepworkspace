@@ -48,35 +48,8 @@ export class TakeoffOrchestratorEffects {
             'CreateLineItemsAnnotationCompleted'
           )
           .pipe(
-            map((takeoffResultInformation) => {
-              const lineItems = takeoffResultInformation.estimateLineItems;
-              //check if the takeoff had AF
-              const mainLineItem = lineItems[0];
-              const hasAutomaticFittings =
-                lineItems.length > 1 &&
-                mainLineItem.annotationGroupId != null &&
-                mainLineItem.annotationId == null &&
-                mainLineItem.isAutomaticFitting != true;
-
-              const itemDescription = lineItems[0].itemDescription;
-              if (hasAutomaticFittings) {
-                const numberOfFittings = lineItems.length - 1;
-                this.toastService.success(
-                  this.translocoService.translate('estimateTakeoffFeature.insertItem.automaticFittingsSuccess', {
-                    itemDescription,
-                    numberOfFittings,
-                  })
-                );
-
-                this.automaticFittingsFacade.clearSolutionsFromState();
-              } else {
-                this.toastService.success(
-                  this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', {
-                    itemDescription,
-                  })
-                );
-              }
-              return TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffResultInformation });
+            map((takeoffInformation) => {
+              return TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation });
             })
           );
 
@@ -171,6 +144,48 @@ export class TakeoffOrchestratorEffects {
         );
       })
     )
+  );
+
+  takeoffCreated$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.takeoffCreated),
+        map((action) => {
+          const lineItems = action.takeoffInformation.estimateLineItems;
+          const mainLineItem = lineItems[0];
+          const hasAutomaticFittings =
+            lineItems.length > 1 &&
+            mainLineItem.annotationGroupId != null &&
+            mainLineItem.annotationId == null &&
+            mainLineItem.isAutomaticFitting != true;
+
+          const itemDescription = lineItems[0].itemDescription;
+          if (hasAutomaticFittings) {
+            const numberOfFittings = lineItems.length - 1;
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.insertItem.automaticFittingsSuccess', {
+                itemDescription,
+                numberOfFittings,
+              })
+            );
+            this.automaticFittingsFacade.clearSolutionsFromState();
+
+            return TakeoffOrchestratorActions.takeoffThroughSagaWithAutomaticFittingsSuccess({
+              itemDescription,
+              numberOfFittings: numberOfFittings,
+            });
+          } else {
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', {
+                itemDescription,
+              })
+            );
+
+            return TakeoffOrchestratorActions.takeoffThroughSagaSuccess({ itemDescription });
+          }
+        })
+      ),
+    { dispatch: false }
   );
 
   //the response from createLineItemsAnnotations is done using SignalR, so no action is dispatched as part of this effect

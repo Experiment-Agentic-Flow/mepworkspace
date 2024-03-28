@@ -202,35 +202,31 @@ export class SplitPrimaryDrawingBroadcastEffects {
       this.actions$.pipe(
         ofType(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess),
         map((action) => {
-          const lineItems = action.takeoffInformation.estimateLineItems;
-          //check if the takeoff had AF
-          const mainLineItem = lineItems[0];
-          const hasAutomaticFittings =
-            lineItems.length > 1 &&
-            mainLineItem.annotationGroupId != null &&
-            mainLineItem.annotationId == null &&
-            mainLineItem.isAutomaticFitting != true;
+          const itemDescription = action.itemDescription;
+          this.toastService.success(
+            this.translocoService.translate('splitPrimaryDrawingDataAccess.takeoff.takeoffSuccess', { itemDescription })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
 
-            console.log("mainLineItem", lineItems.length>1);
-          const itemDescription = lineItems[0].itemDescription;
-          if (hasAutomaticFittings) {
-            const numberOfFittings = lineItems.length - 1;
-            this.toastService.success(
-              this.translocoService.translate(
-                'splitPrimaryDrawingDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess',
-                {
-                  itemDescription,
-                  numberOfFittings,
-                }
-              )
-            );
-          } else {
-            this.toastService.success(
-              this.translocoService.translate('splitPrimaryDrawingDataAccess.takeoff.takeoffSuccess', {
+  broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess),
+        map((action) => {
+          const itemDescription = action.itemDescription;
+          const numberOfFittings = action.numberOfFittings;
+          this.toastService.success(
+            this.translocoService.translate(
+              'splitPrimaryDrawingDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess',
+              {
                 itemDescription,
-              })
-            );
-          }
+                numberOfFittings,
+              }
+            )
+          );
         })
       ),
     { dispatch: false }

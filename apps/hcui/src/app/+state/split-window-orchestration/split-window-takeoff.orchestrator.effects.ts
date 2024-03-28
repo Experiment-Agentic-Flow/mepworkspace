@@ -179,13 +179,31 @@ export class SplitWindowTakeOffOrchestratorEffects {
   takeoffThroughSagaSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(TakeoffOrchestratorActions.takeoffCreated),
+        ofType(TakeoffOrchestratorActions.takeoffThroughSagaSuccess),
         withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
         filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({
-              estimateLineItems: action.takeoffInformation.estimateLineItems,
+              itemDescription: action.itemDescription,
+            })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  takeoffThroughSagaWithAutomaticFittingsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.takeoffThroughSagaWithAutomaticFittingsSuccess),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
+              itemDescription: action.itemDescription,
+              numberOfFittings: action.numberOfFittings,
             })
           );
         })
