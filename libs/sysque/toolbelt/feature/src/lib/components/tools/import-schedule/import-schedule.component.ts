@@ -7,10 +7,10 @@ import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
 import { Observable, Subscription } from 'rxjs';
-import { IImportScheduleFacade, IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { ImportScheduleReceiveController } from '../../../receive-controllers/import-schedule-receive-controller';
-import { LocalStorageService } from "../../../../../../utils/src/lib/local-storage/local-storage.service";
+import {
+  IImportScheduleFacade,
+  IMPORT_SCHEDULE_FACADE_TOKEN,
+} from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 
 @Component({
   selector: 'sysque-import-schedule',
@@ -40,9 +40,7 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   selectedFileName$: Observable<string>;
   selectedFileNameSub: Subscription;
 
-  constructor(@Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade, private readonly receiveMessageService: ReceiveMessageHandler, localStorage: LocalStorageService) {
-    this.receiveMessageService.registerController(new ImportScheduleReceiveController(localStorage));
-  }
+  constructor(@Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade) {}
 
   ngOnInit(): void {
     this.importScheduleFacade.showWindow();
@@ -59,7 +57,7 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   onBrowseClick() {
     this.selectedFileName$ = this.importScheduleFacade.browseImportSchedule();
     this.selectedFileNameSub = this.selectedFileName$.subscribe((response) => {
-      if(response === ImportScheduleReturnCodes[ImportScheduleReturnCodes.NoFileSelected]){
+      if (response === ImportScheduleReturnCodes[ImportScheduleReturnCodes.NoFileSelected]) {
         return;
       }
 
@@ -131,7 +129,10 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
       } else if (result == ImportScheduleReturnCodes.DataNotFound) {
         this.showAlert('File does not contain importable data', AlertType.Warning);
       } else if (result == ImportScheduleReturnCodes.DuplicateName) {
-        this.showAlert('<b>"' + this.scheduleName + '"</b> is already in use, please input a unique unused name', AlertType.Warning);
+        this.showAlert(
+          '<b>"' + this.scheduleName + '"</b> is already in use, please input a unique unused name',
+          AlertType.Warning
+        );
       } else if (result == ImportScheduleReturnCodes.GeneralError) {
         this.showAlert('Something went wrong, please try again', AlertType.Warning);
       }
