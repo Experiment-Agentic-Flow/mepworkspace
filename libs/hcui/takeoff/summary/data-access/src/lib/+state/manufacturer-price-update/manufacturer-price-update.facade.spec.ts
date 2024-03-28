@@ -2,7 +2,7 @@ import { Store } from '@ngrx/store';
 import { ManufacturerPriceUpdateFacade } from './manufacturer-price-update.facade';
 import { ManufacturerPriceUpdateState } from './manufacturer-price-update.reducer';
 import * as ManufacturerPriceUpdateActions from './manufacturer-price-update.actions';
-import { of, EMPTY } from 'rxjs';
+import { EMPTY } from 'rxjs';
 
 describe('ManufacturerPriceUpdateFacade', () => {
   let storeStub: Store<ManufacturerPriceUpdateState>;
@@ -31,7 +31,7 @@ describe('ManufacturerPriceUpdateFacade', () => {
     );
   });
 
-  it('summaryUnloaded should dispatch a summaryUnloaded action', () => {
+  it('disconnectManufacturerPriceUpdate should dispatch a disconnectManufacturerPriceUpdate action', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
     const subject = new ManufacturerPriceUpdateFacade(<any>storeStub);
