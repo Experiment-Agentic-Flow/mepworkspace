@@ -6,7 +6,8 @@ import { Subject } from "rxjs";
 import { DatePipe } from "@angular/common";
 import { TranslocoService } from "@ngneat/transloco";
 import { OrderStatusService } from "../../services/order-status.service";
-import { FormBuilder, FormGroup } from "@angular/forms";
+import { AbstractControl, FormBuilder, FormGroup } from "@angular/forms";
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-sxui-order-details-card',
@@ -22,7 +23,10 @@ export class OrderDetailsCardComponent implements OnChanges {
   @Input() erpJobCode: string;
   @Input() orderLines: OrderLineResponse[];
   @Output() detailsChanged = new EventEmitter();
+  @Output() changedSubmittedToOrdered = new EventEmitter();
+  @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
   @Output() syncOrderValidationChanged = new EventEmitter<boolean>();
+  syncOrderEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
   deliveryDetailsVisible = true;
   private unsubscribe$ = new Subject<void>();
   isStatusDisabled: boolean = false;
@@ -31,6 +35,9 @@ export class OrderDetailsCardComponent implements OnChanges {
   orderWasSync = false;
   glCodeVisible = true;
   isSyncSubmitted = false;
+  isSendSubmitted = false;
+  isDraft = false;
+  enableERPValidation = false;
 
   get statusControl() {
     return this.orderForm?.get('status');
@@ -58,9 +65,15 @@ export class OrderDetailsCardComponent implements OnChanges {
   }
 
   private setupOrderForm() {
+    const ERPFieldRequiredValidator = (control: AbstractControl) => {
+      if (this.enableERPValidation) {
+        return this.requiredValidator(control);
+      }
+      return null;
+    };
     this.orderForm = this.formBuilder.group({
       status: null,
-      glCode: null,
+      glCode: [null, [ERPFieldRequiredValidator]],
     });
 
     this.orderForm.valueChanges
@@ -69,12 +82,33 @@ export class OrderDetailsCardComponent implements OnChanges {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.order.erpSync.glCode = this.glCodeControl.value;
-        if (!this.order.isDigital) {
-          this.order.status.value = this.statusControl.value?.key;
+        const order = cloneDeep(this.order);
+        order.erpSync.glCode = this.glCodeControl.value;
+        if (!order.isDigital) {
+          order.status.value = this.statusControl.value?.key;
+          const emitValue = order.status.value === OrderStatusEnum.Ordered;
+          this.changedSubmittedToOrdered.emit(emitValue);
         }
+        this.order = order;
         this.detailsChanged.emit(this.order);
       });
+    this.orderForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+      this.validationChanged.emit({ isValid: this.orderForm.valid });
+    });
+  }
+
+  requiredValidator(control: AbstractControl) {
+    const value = control?.value;
+    const isEmpty = !value || (typeof value === 'string' && value.trim() === '');
+
+    if (isEmpty && this.isFormValidationEnabled()) {
+      return { required: true };
+    }
+    return null;
+  }
+
+  private isFormValidationEnabled() {
+    return (this.order.status && this.order.status.value !== OrderStatusEnum.Draft) || this.order.isDigital;
   }
 
   private onOrderChange() {
@@ -94,15 +128,17 @@ export class OrderDetailsCardComponent implements OnChanges {
     }
   }
 
-  changeGlCodeVisible() {
-    this.glCodeVisible = !this.glCodeVisible;
+  changeGlCodeVisible(value: boolean) {
+    this.glCodeVisible = value;
   }
 
   submitSyncRequest() {
+    this.enableERPValidation = true;
     this.isSyncSubmitted = true;
     this.detailsChanged.emit(this.order);
-    let isOrderDetailFormValid = this.glCodeControl.valid;
-    this.syncOrderValidationChanged.emit(isOrderDetailFormValid);
+    this.validateERPFields();
+    this.syncOrderEvent.emit(true);
+    this.syncOrderValidationChanged.emit(this.glCodeControl.valid);
   }
 
   getValue(value: string | Date): string | Date {
@@ -124,5 +160,18 @@ export class OrderDetailsCardComponent implements OnChanges {
         order.requiredByDate = null;
       }
     }
+  }
+
+  onStatusChanged(_: any) {
+    this.isSendSubmitted = false;
+    this.isSyncSubmitted = false;
+    this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
+    this.syncOrderValidationChanged.emit(false);
+    this.syncOrderEvent.emit(false);
+    this.validateERPFields();
+  }
+
+  private validateERPFields() {
+    this.glCodeControl.updateValueAndValidity();
   }
 }

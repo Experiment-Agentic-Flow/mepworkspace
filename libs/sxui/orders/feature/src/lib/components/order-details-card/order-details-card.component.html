@@ -12,6 +12,7 @@
             [multiple]="false"
             [clearable]="false"
             [searchable]="false"
+            (change)="onStatusChanged($event)"
           >
             <ng-option *ngFor="let status of orderStatuses" [value]="status">
               <div [ngClass]="'order-status-select-' + status.key.toLowerCase()">
@@ -47,23 +48,50 @@
           <div class="pair-label">{{ t('account') }}</div>
           <div class="pair-value">{{ getValue(order.accountNumber) }}</div>
         </div>
-        <div class="pair fx-flex-15" id="vendorCode">
-          <div class="pair-label">{{ t('erpVendorCode') }}</div>
-          <div class="pair-value">{{ getValue(vendorCode) }}</div>
+        <div class="pair fx-flex-15" id="vendorCode" #vendorCodeTooltipTarget>
+          <div class="pair-label" data-test-label="vendor-code">{{ t('erpVendorCode') }}</div>
+          <div class="pair-value">
+            <span>
+              {{ getValue(vendorCode) }}
+            </span>
+            <dx-tooltip *ngIf="!vendorCode" [target]="vendorCodeTooltipTarget" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+              {{ t('orderItems.enterVendorCode') }}
+            </dx-tooltip>
+            <div *ngIf="!vendorCode && isSyncSubmitted"
+                class="theme-input-error-message"
+                data-test-error="vendor-code">
+              {{ t('orderItems.requiredWarning') }}
+            </div>
+          </div>
         </div>
-        <div class="pair fx-flex-15" id="erpJobCode">
-          <div class="pair-label">{{ t('erpJobCode') }}</div>
-          <div class="pair-value">{{ getValue(erpJobCode) }}</div>
+        <div class="pair fx-flex-15" id="erpJobCode" #erpJobCodeTooltipTarget>
+          <div class="pair-label" data-test-label="erp-job-code">{{ t('erpJobCode') }}</div>
+          <div class="pair-value">
+            <span>
+              {{ getValue(erpJobCode) }}
+            </span>
+            <dx-tooltip *ngIf="!erpJobCode" [target]="erpJobCodeTooltipTarget" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+              {{ t('orderItems.enterErpJobCodeOnProjectPage') }}
+            </dx-tooltip>
+            <div *ngIf="!erpJobCode && isSyncSubmitted"
+                class="theme-input-error-message"
+                data-test-error="erp-job-code">
+              {{ t('orderItems.requiredWarning') }}
+            </div>
+          </div>
         </div>
-        <div class="pair fx-flex-15" id="glCode" (mouseenter)="changeGlCodeVisible()" (mouseleave)="changeGlCodeVisible()">
-          <div class="pair-label">{{ t('glCode') }}</div>
+        <div class="pair fx-flex-15" id="glCode" (mouseenter)="changeGlCodeVisible(false)">
+          <div class="pair-label" data-test-label="gl-code">{{ t('glCode') }}</div>
           <div class="pair-value">
             <span *ngIf="glCodeVisible">
               {{ getValue(order.erpSync?.glCode) }}
             </span>
-            <span *ngIf="!glCodeVisible">
-              <input class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="orderWasSync ? true : undefiend" />
-            </span>
+            <input *ngIf="!glCodeVisible" class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="orderWasSync" />
+            <div *ngIf="orderForm.get('glCode').errors?.required && isSyncSubmitted"
+                class="theme-input-error-message"
+                data-test-error="gl-code">
+              {{ t('orderItems.requiredWarning') }}
+            </div>
           </div>
         </div>
       </div>

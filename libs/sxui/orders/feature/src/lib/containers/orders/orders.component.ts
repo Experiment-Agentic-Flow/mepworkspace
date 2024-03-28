@@ -80,6 +80,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   relationships: RelationshipResponse[] = [];
   vendorCode: string;
   erpJobCode: string;
+  changedSubmittedToOrdered: boolean = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -195,6 +196,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onOrderDetailsValidationChanged(e: { isValid: boolean }) {
     this.isInvalid$.next(!e.isValid);
+  }
+
+  handleChangedSubmittedToOrdered($event: boolean) {
+    this.changedSubmittedToOrdered = $event;
   }
 
   calculateSendButtonStatus(isEmailToSupplier: boolean, isDigitalOrder) {
@@ -832,7 +837,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onSyncOrderValidationChanged(event) {
     if (event) {
-      if (this.isSubmitted) {
+      if (this.isSubmitted || this.changedSubmittedToOrdered) {
         this.orderItemsCardComponent.syncOrder();
       } else {
         this.orderItemsComponent.syncOrder();
@@ -841,7 +846,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onSynOrderButtonClicked() {
-    if (this.isSubmitted) {
+    if (this.isSubmitted || this.changedSubmittedToOrdered) {
       this.orderDetailsCardComponent.submitSyncRequest();
     } else {
       this.orderDetailsComponent.submitSyncRequest();
