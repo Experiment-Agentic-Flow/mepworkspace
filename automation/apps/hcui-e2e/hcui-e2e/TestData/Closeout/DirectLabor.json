@@ -1,0 +1,35 @@
+[
+  //Add Average Crew Rate
+  {
+    "Cost": "6",
+    "Burden": "2",
+    "Fringe": "2.3",
+    "AvgRatePerManHour": "$8.42",
+    "TotalHours": "999.900",
+    "TotalLaborCost": "$8,419.16",
+    "TotalLaborHours": "999.900",
+    "ProjectTotal": "$8,863.16"
+  },
+  //Edit Average Crew Rate
+  {
+    "Cost": "3",
+    "Burden": "3",
+    "Fringe": "1",
+    "AvgRatePerManHour": "$4.09",
+    "TotalHours": "999.900",
+    "TotalLaborCost": "$4,089.59",
+    "TotalLaborHours": "999.900",
+    "ProjectTotal": "$4,533.59"
+  },
+  //Delete Average Crew Rate
+  {
+    "Cost": "0",
+    "Burden": "0",
+    "Fringe": "0",
+    "AvgRatePerManHour": "$0.00",
+    "TotalHours": "999.900",
+    "TotalLaborCost": "$0.00",
+    "TotalLaborHours": "999.900",
+    "ProjectTotal": "$444.00"
+  }
+]

@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AddListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
-import { ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { featureScopeName } from '../../transloco.scope';
 import { TranslocoService } from '@ngneat/transloco';
@@ -20,6 +19,7 @@ export class AddListItemComponent implements OnChanges{
   @Input() searchConfigs: ContentSearchProviderConfig[];
 
   contentSearchOptions = new ContentSearchOptions();
+  isAddItemSpinnerVisible$ = this.addListItemFacade.isAddItemSpinnerVisible$;
 
   constructor(
     private addListItemFacade: AddListItemFacade,
