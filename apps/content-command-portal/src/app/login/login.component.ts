@@ -7,6 +7,7 @@ import { IdentityService } from '../../../src/app/services/identity.service';
 import { ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 import { StateService } from '../../../src/app/services/state.service';
 import { AuthExchangeResponseModel } from '../models/auth-exchange-response-model.model';
+import { log } from 'console';
 
 @Component({
   selector: 'app-login',
@@ -47,7 +48,6 @@ export class LoginComponent implements OnInit {
   // this is to store the user's access token and id token in the state service so we
   // can display the name, set permissions, and other things
   public async initSubscriptions(authCode: string): Promise<void> {
-    console.log('attempting to exchange authCode', authCode, ' for access token and id token');
     this.subscriptions.push(
       this.identityService.exchangeAuthCode(authCode).subscribe(
         async (response: AuthExchangeResponseModel) => {
