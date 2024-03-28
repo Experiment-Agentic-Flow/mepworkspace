@@ -15,6 +15,7 @@ const getContentListTreeStatesByCategory = createSelector(
   getContentListManagementState,
   (state) => state.contentListTreeStatesByCategory
 );
+const getIsAddItemSpinnerVisible = createSelector(getContentListManagementState, (state) => state.isAddItemSpinnerVisible);
 
 export const ContentListQuery = {
   getLists,
@@ -24,4 +25,5 @@ export const ContentListQuery = {
   getCategories,
   getIsSpinnerVisible,
   getContentListTreeStatesByCategory,
+  getIsAddItemSpinnerVisible
 };

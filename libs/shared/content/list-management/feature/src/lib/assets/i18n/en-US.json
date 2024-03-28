@@ -43,7 +43,9 @@
     "itemCreatedSuccess": "Item successfully added",
     "itemCreatedFailure": "Item was not successfully saved",
     "itemDeletedSuccess": "The item was successfully removed from the list",
-    "itemDeletedFailure": "Failed to remove the item from the list"
+    "itemDeletedFailure": "Failed to remove the item from the list",
+    "itemUpdatedSuccess": "Item was successfully saved",
+    "itemUpdatedFailure": "Item was not successfully saved"
   },
   "contentListManagement": {
     "createNewList": "Create New list",
@@ -56,7 +58,8 @@
     "createButton": "Create",
     "renameButton": "Save",
     "noValueValidationMessage": "Name is required",
-    "duplicateValueValidationMessage": "Name must be unique at the same level"
+    "duplicateValueValidationMessage": "Name must be unique at the same level",
+    "seededListTooltip": "Only a top level list can be created when a Trimble Recommended list is selected"
   },
   "contentListItemManagement": {
     "addItemsToList": "Add Items to List",

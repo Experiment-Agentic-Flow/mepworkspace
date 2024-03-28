@@ -1,6 +1,11 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { TooltipItemInfo } from "./tooltip-item-info";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { ImageDescriptionType } from "../../../../../shared/ui/src/lib/enums/image-description-type";
 
 describe('TooltipItemInfo', () => {
   let tooltipItemInfo: TooltipItemInfo;
@@ -29,7 +34,8 @@ describe('TooltipItemInfo', () => {
       leadLength: '5, 10, 15',
       serviceType: 'ServiceType',
       serviceColor: 'ServiceColor',
-      description: "",
+      descriptionInstance: "",
+      descriptionType: "",
       id: "",
       isDefault: false,
       defaultFor: "",
@@ -62,7 +68,9 @@ describe('TooltipItemInfo', () => {
       isHanger: "",
       isSysQueConnectOn: false,
       offSetType: "",
-      bendType: ""
+      bendType: "",
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -88,7 +96,8 @@ describe('TooltipItemInfo', () => {
       leadLength: '5, 10, 15',
       serviceType: 'ServiceType',
       serviceColor: 'ServiceColor',
-      description: "",
+      descriptionInstance: "",
+      descriptionType: "",
       id: "",
       isDefault: false,
       defaultFor: "",
@@ -121,7 +130,9 @@ describe('TooltipItemInfo', () => {
       isHanger: "",
       isSysQueConnectOn: false,
       offSetType: "",
-      bendType: ""
+      bendType: "",
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -147,7 +158,8 @@ describe('TooltipItemInfo', () => {
       leadLength: '5, 10, 15',
       serviceType: 'ServiceType',
       serviceColor: 'ServiceColor',
-      description: "",
+      descriptionInstance: "",
+      descriptionType: "",
       id: "",
       isDefault: false,
       defaultFor: "",
@@ -180,7 +192,9 @@ describe('TooltipItemInfo', () => {
       isHanger: "",
       isSysQueConnectOn: false,
       offSetType: "",
-      bendType: ""
+      bendType: "",
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -206,7 +220,8 @@ describe('TooltipItemInfo', () => {
       leadLength: '5, 10, 15',
       serviceType: 'ServiceType',
       serviceColor: 'ServiceColor',
-      description: "",
+      descriptionInstance: "",
+      descriptionType: "",
       id: "",
       isDefault: false,
       defaultFor: "",
@@ -239,7 +254,9 @@ describe('TooltipItemInfo', () => {
       isHanger: "",
       isSysQueConnectOn: false,
       offSetType: "",
-      bendType: "BendType"
+      bendType: "BendType",
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -262,7 +279,8 @@ describe('TooltipItemInfo', () => {
       leadLength: '5, 10, 15',
       serviceType: 'ServiceType',
       serviceColor: 'ServiceColor',
-      description: "",
+      descriptionInstance: "",
+      descriptionType: "",
       id: "",
       isDefault: false,
       defaultFor: "",
@@ -295,7 +313,9 @@ describe('TooltipItemInfo', () => {
       isHanger: "",
       isSysQueConnectOn: false,
       offSetType: "",
-      bendType: "BendType"
+      bendType: "BendType",
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
