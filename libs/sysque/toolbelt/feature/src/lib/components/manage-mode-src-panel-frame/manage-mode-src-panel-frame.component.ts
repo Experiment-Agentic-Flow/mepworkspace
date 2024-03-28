@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, Component, Inject, Input, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { AfterViewInit, Component, Inject, Input, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -18,6 +18,7 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { SystemCategories } from '../../models/system-categories';
+import { SysQueContextMenuComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 
 @Component({
   selector: 'sysque-manage-src-mode-panel-frame',
@@ -91,6 +92,17 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.contextMenus.forEach((contextMenu) => {
       if (contextMenu !== event.component) {
         contextMenu.visible = false;
+      }
+    });
+  }
+
+  @ViewChild('systemContextMenu') systemContextMenu: SysQueContextMenuComponent;
+  @ViewChild('categoryContextMenu') categoryContextMenu: SysQueContextMenuComponent;
+  closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent) {
+    // Close other context menu
+    [this.systemContextMenu, this.categoryContextMenu].forEach(contextMenu => {
+      if (contextMenu !== currentContextMenu) {
+        contextMenu.hideContextMenu();
       }
     });
   }

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit, ViewChild } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -14,6 +14,7 @@ import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-i
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, IAddFittingPanelFrameFacade } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { SysQueContextMenuComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 
 @Component({
   selector: 'sysque-add-fitting-panel-frame',
@@ -150,6 +151,17 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.fittingsList$ = of(result);
     this.addFittingState.selectedCategory = e.value;
     this.updateState();
+  }
+
+  @ViewChild('systemContextMenu') systemContextMenu: SysQueContextMenuComponent;
+  @ViewChild('categoryContextMenu') categoryContextMenu: SysQueContextMenuComponent;
+  closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent) {
+    // Close other context menu
+    [this.systemContextMenu, this.categoryContextMenu].forEach(contextMenu => {
+      if (contextMenu !== currentContextMenu) {
+        contextMenu.hideContextMenu();
+      }
+    });
   }
 
   handleContextMenuItem(item: string) {
