@@ -14,6 +14,7 @@ import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { QueryList } from '@angular/core';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
@@ -418,5 +419,18 @@ describe('ManageModePanelFrameComponent', () => {
 
     expect(facade.sendPopupRoutingAction).toHaveBeenCalledTimes(0);
   });
-});
 
+  it('should close other context menu', () => {
+    const mockSystemMenu: SysQueContextMenuComponent = new SysQueContextMenuComponent();
+    const mockCategoryMenu: SysQueContextMenuComponent = new SysQueContextMenuComponent();
+    jest.spyOn(mockSystemMenu, 'hideContextMenu');
+    jest.spyOn(mockCategoryMenu, 'hideContextMenu');
+    component.systemContextMenu = mockSystemMenu;
+    component.categoryContextMenu = mockCategoryMenu;
+
+    component.closeOtherContextMenu(mockCategoryMenu);
+
+    expect(component.systemContextMenu.hideContextMenu).toHaveBeenCalled();
+    expect(component.categoryContextMenu.hideContextMenu).not.toHaveBeenCalled();
+  });
+});
