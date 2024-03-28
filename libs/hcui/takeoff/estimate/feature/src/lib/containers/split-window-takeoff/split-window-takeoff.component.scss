@@ -3,21 +3,25 @@
   :host .split-window-takeoff {
     background-color: $col_white;
     height: 100%;
-  
+
     &.hasBreadcrumbs {
       height: calc(100% - 34px);
     }
-  
+
     .col-12 {
       padding-right: 0px;
       padding-left: 0px;
     }
-  
+
     .takeoff-container {
       height: calc(100% - 64px);
     }
+
+    .disabled-takeoff-panel {
+      pointer-events: none;
+    }
   }
-  
+
   :host ::ng-deep .split-window-takeoff {
     .takeoff-toolbar-container {
       .toolbar-button {
