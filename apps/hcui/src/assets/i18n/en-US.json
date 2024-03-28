@@ -1342,8 +1342,12 @@
       "name": "Name",
       "industry": "Industry",
       "toolbar": {
-       "createTag": "Create Tag"
+        "createTag": "Create Tag"
       }
+    },
+    "validationMessage": {
+      "nameRequired": "Tag name is required",
+      "nameAlreadyExists": "Tag name already exists in this breakdown"
     }
   }
 }

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, HostListener, Inject, Input, OnInit, Output } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -31,6 +31,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   @Input() fittingsList$: Observable<Item[]>;
   @Input() showAddFittingBtn: boolean;
   @Input() showRootPath: boolean;
+  @Output() onShowInEnclosingFolder: EventEmitter<Item> = new EventEmitter();
 
   tooltipItems: TooltipItem[] = [];
   defaultCategory: string;
@@ -223,6 +224,10 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.facade.resetManageState();
     this.facade.resetFittingModeState();
     this.cdr.detectChanges();
+  }
+
+  showInEnclosingFolder(item: Item): void {
+    this.onShowInEnclosingFolder.emit(item);
   }
 
   storageEventListener(event: StorageEvent) {
