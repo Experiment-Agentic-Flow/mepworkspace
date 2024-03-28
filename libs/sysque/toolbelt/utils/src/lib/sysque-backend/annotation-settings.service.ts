@@ -17,6 +17,11 @@ export class AnnotationSettingsService {
     constructor(private messageHandler: DotNetRequestMessageService,
         private localStorageService: LocalStorageService) { }
 
+    onShowWindow() {
+        this.messageHandler.sendRequest(GlobalConstants.ShowWindow);
+        return of(true);
+    }
+
     // Get all the data from the xml file
     getAnnotationSettings(): Observable<AnnotationSettings> {
         const result = this.messageHandler.sendRequest(GlobalConstants.GET_ANNOTATION_SETTINGS_INFO_METHOD_NAME) as AnnotationSettings;
@@ -230,7 +235,7 @@ export class AnnotationSettingsService {
         }
         return tabName === GlobalConstants.CABLE_TRAY_TAB_NAME ? this.localStorageService.getStorage(GlobalConstants.CABLE_TRAY_TAGS_STATE) as TagsState
             : this.localStorageService.getStorage(GlobalConstants.CONDUIT_SETTINGS_TAGS_STATE) as TagsState;
-    
+
     }
 
     setActiveInStorageBySelection(selectionName: string, value: string): void {
@@ -312,11 +317,11 @@ export class AnnotationSettingsService {
             annotation.showLeader = value ? GlobalConstants.TRUE : GlobalConstants.FALSE;
         } else if (label === GlobalConstants.HORIZONTAL_TEXT) {
             annotation.horizontal = value ? GlobalConstants.TRUE : GlobalConstants.FALSE;
-        } else if (label === GlobalConstants.SHOW_BORDER){
+        } else if (label === GlobalConstants.SHOW_BORDER) {
             annotation.showBorder = value ? GlobalConstants.TRUE : GlobalConstants.FALSE;
-        }else if (label === GlobalConstants.PER_SPOOL){
-            annotation.option = value? GlobalConstants.ONE_ITEM : '';
-        }else{
+        } else if (label === GlobalConstants.PER_SPOOL) {
+            annotation.option = value ? GlobalConstants.ONE_ITEM : '';
+        } else {
             return;
         }
         // Step 3: Store the updated object back into local storage
