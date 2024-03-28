@@ -20,21 +20,33 @@ import { MEPToolbarItem, defaultCreateToolbarItem, defaultDeleteToolbarItem } fr
 export class WbsTagsGridComponent implements OnInit, OnDestroy {
   @Input() gridOptions: MEPGridOptions;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  private readonly selectedRowsBehavior$ = new BehaviorSubject<{ id: string; name: string; forestId: string; treeId: string }[]>([]);
+  private readonly selectedRowsBehavior$ = new BehaviorSubject<
+    { id: string; name: string; forestId: string; treeId: string }[]
+  >([]);
   readonly unsubscribe$ = new Subject<void>();
   createTagDisabled$ = new BehaviorSubject(false);
 
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService) {}
 
   ngOnInit() {
     this.gridOptions.toolbarOptions = this.getToolbarOptions();
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.toolbarOptions.visible = true;
 
+    this.setupNoDataInfoGraphic();
+
     this.setCreateTagDisable();
 
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+  }
 
+  private setupNoDataInfoGraphic() {
+    this.gridOptions.noDataInfoGraphic = {
+      imageSrc: 'assets/estimation/images/sad-faces.svg',
+      title: this.translocoService.translate('wbs.grid.noItems'),
+      message: this.translocoService.translate('wbs.grid.noItemsDescription'),
+      showOnlyOnInitialLoad: false,
+    };
   }
 
   private getToolbarOptions() {
@@ -45,9 +57,11 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
         {
           ...defaultDeleteToolbarItem,
           id: 'deleteEstimate',
-          disableItem$: this.selectedRowsBehavior$.pipe(map((rows: { id: string; name: string; forestId: string; treeId: string }[]) => {
-            return !(rows.length > 0)
-          })),
+          disableItem$: this.selectedRowsBehavior$.pipe(
+            map((rows: { id: string; name: string; forestId: string; treeId: string }[]) => {
+              return !(rows.length > 0);
+            })
+          ),
           tooltipText$: this.deleteTooltip(),
         },
         {
