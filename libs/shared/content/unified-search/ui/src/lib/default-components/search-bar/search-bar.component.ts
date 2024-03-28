@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input } from '@angular/core';
 import { ISearchPanelComponent } from '../../models/search-panel-component';
 import { SearchComponentConfig } from '../../models/search-component-config';
+import { TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-content-search-search-bar',
@@ -19,10 +21,25 @@ export class SearchBarComponent implements ISearchPanelComponent {
   selectedSearchProviderId = '';
   hideProviderDropdown = false;
 
-  constructor() {}
+  constructor(private toastService: MepToastService, private translocoService: TranslocoService) {}
 
   onSearch() {
-    this.searchTermChange.emit(this.searchText);
+    const searchTerm = this.searchText?.trim();
+    const searchTermMinLength = this.config?.searchTermMinLength ?? 3;
+
+    if (!searchTerm) {
+      this.toastService.error(
+        this.translocoService.translate('contentSearch.defaultComponents.searchBar.searchTermRequired')
+      );
+    } else if (searchTerm.length < searchTermMinLength) {
+      this.toastService.error(
+        this.translocoService.translate('contentSearch.defaultComponents.searchBar.minSearchTermLength', {
+          length: searchTermMinLength,
+        })
+      );
+    } else {
+      this.searchTermChange.emit(searchTerm);
+    }
   }
 
   onSearchTextChange(searchText) {

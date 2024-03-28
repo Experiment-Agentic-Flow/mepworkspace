@@ -327,4 +327,13 @@ describe('PrimaryDrawingFacade', () => {
 
     expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.cancelTakeoff());
   });
+
+  it('should dispatch cancelLinkAnnotation action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.cancelLinkAnnotation();
+
+    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.cancelLinkAnnotation());
+  });
 });

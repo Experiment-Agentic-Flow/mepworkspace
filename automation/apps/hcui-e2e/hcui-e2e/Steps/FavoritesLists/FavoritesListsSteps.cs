@@ -2,7 +2,6 @@ using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.favoritesHelper;
 using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.TestData;
-using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System;
 using System.Collections;

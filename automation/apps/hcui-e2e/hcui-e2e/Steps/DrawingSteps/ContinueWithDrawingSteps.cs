@@ -37,8 +37,7 @@ namespace hcui_e2e.Steps.DrawingSteps
       waitHelper.WaitUntilUrlContains("drawings");
 
       string URL = _webDriverManager.WebDriver.Url;
-      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/drawings",URL);
+      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/drawings", URL);
     }
-
   }
 }

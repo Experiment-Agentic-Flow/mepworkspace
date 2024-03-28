@@ -12,6 +12,8 @@ import { selectTreeViewItems, selectUpdatedTreeViewItem } from './fitting-tree-v
 import { ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { FittingTreeViewState } from './fitting-tree-view-reducer';
+import { FittingTreeViewComponent } from '../../components/add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
+import { FittingTreeViewService } from '../../../../../../toolbelt/utils/src/lib/fitting-tree-view.service';
 
 @Injectable({
   providedIn: 'root',
@@ -20,8 +22,9 @@ export class FittingTreeViewFacade implements IFittingTreeViewFacade {
   constructor(
     private store: Store<FittingTreeViewState>,
     @Inject(ADD_FITTING_TAB_FACADE_TOKEN) private addFittingTabFacade: IAddFittingTabFacade,
-    public localStorageService: LocalStorageService
-  ) {}
+    public localStorageService: LocalStorageService,
+    private fittingTreeViewService: FittingTreeViewService
+  ) { }
 
   getResultInformationFromTreeViewFolder(validItems: FittingTreeView[]) {
     this.store.dispatch(GetResultInformationFromTreeViewFolder({ treeViewItems: validItems }));
@@ -43,5 +46,9 @@ export class FittingTreeViewFacade implements IFittingTreeViewFacade {
 
   getLocalStorageUpdate(): BehaviorSubject<string> {
     return this.localStorageService.localStorageUpdate$;
+  }
+
+  setFittingTreeViewInstance(fittingTreeView: FittingTreeViewComponent): void {
+    this.fittingTreeViewService.setFittingTreeViewInstance(fittingTreeView);
   }
 }
