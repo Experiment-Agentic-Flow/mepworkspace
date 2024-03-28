@@ -4,38 +4,56 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.pricing.Pages;
 using Newtonsoft.Json;
+using sxui_e2e.Pages;
+using sxui_e2e.TestData.PricingData;
 
-namespace MEP.automation.pricing.Helpers
+namespace sxui_e2e.Helper
 {
   public class PricingHelper
   {
     private static List<PricingFields> _pricingDataAll;
+    private BOMDetailPage _bOMDetailPage;
     private PickSuppliersPage _pickSuppliersPage;
     private PricingFields _pricingFields;
     private PricingResultsPage _pricingResultsPage;
-    private Spinners _spinner;
+    private Spinners _spinners;
     private WaitHelper _waitHelper;
 
     public PricingHelper(PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage,
-                         Spinners spinner, WaitHelper waitHelper)
+                         Spinners spinner, WaitHelper waitHelper, BOMDetailPage bOMDetailPage)
     {
       _pickSuppliersPage = pickSuppliersPage;
       _pricingResultsPage = pricingResultsPage;
-      _spinner = spinner;
+      _spinners = spinner;
       _waitHelper = waitHelper;
       _pricingDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData/PricingData.json"));
       _pricingFields = _pricingDataAll[0];
+      _bOMDetailPage = bOMDetailPage;
     }
 
     public void ApplyPickedSuppliers(string ordertype = "manual")
     {
       _pickSuppliersPage.ClickGetPrices();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _pricingResultsPage.WaitUntilStatusContainerVisible();
       _pricingResultsPage.WaitUntilStatusContainerInvisible();
-      if (ordertype == "manual" || ordertype == "erpsync") _pricingResultsPage.WaitUntilLowestPriceVisibleDist1();
-      else _pricingResultsPage.WaitUntilLowestPriceVisibleDist2();
+
+      switch (ordertype)
+      {
+        case "manual":
+        case "erpsync":
+          _pricingResultsPage.WaitUntilLowestPriceVisible("SX - Test Distributor - Manual ($)");
+          break;
+
+        case "sysque":
+          _pricingResultsPage.WaitUntilLowestPriceVisible("AVERAGE MARKET PRICE - ELECTRICAL ($)");
+          break;
+
+        default:
+          _pricingResultsPage.WaitUntilLowestPriceVisible("SX - Test Distributor - Digital/Boomi ($)");
+          break;
+      }
       _pricingResultsPage.WaitUntilLowestPriceIconVisible();
     }
 
@@ -51,13 +69,26 @@ namespace MEP.automation.pricing.Helpers
 
     public void PickSuppliers(string ordertype = "manual")
     {
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       var supplierCount = _pickSuppliersPage.ReturnNumberOfSuppliers();
       string supplierChoice;
 
-      if (ordertype == "manual" || ordertype == "erpsync") supplierChoice = _pricingFields.ManualSupplierName;
-      else supplierChoice = _pricingFields.DigitalSupplierName;
+      switch (ordertype)
+      {
+        case "manual":
+        case "erpsync":
+          supplierChoice = _pricingFields.ManualSupplierName;
+          break;
+
+        case "sysque":
+          supplierChoice = _pricingFields.SysqueSupplierName;
+          break;
+
+        default:
+          supplierChoice = _pricingFields.DigitalSupplierName;
+          break;
+      }
 
       for (int i = 0; i < supplierCount; i++)
       {
@@ -79,9 +110,18 @@ namespace MEP.automation.pricing.Helpers
       _pricingResultsPage.ClickItemDescriptionSearch();
       _waitHelper.PowerNap("medium");
       _pricingResultsPage.ClickSelectLowestPriceButton();
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _waitHelper.PowerNap("medium");
+    }
+
+    public void WaitForBOMUpdate()
+    {
+      _bOMDetailPage.WaitUntilUpdatingPricingPopupVisible();
+      _bOMDetailPage.WaitUntilUpdatingPricingPopupInvisible();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
   }
 }
