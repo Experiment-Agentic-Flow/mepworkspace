@@ -16,3 +16,5 @@ export * from '../../application-services/state.service';
 export * from './lib/models/replaced-item-detail.model';
 export * from './lib/+state/alternate-items/alternate-items.facade';
 export * from './lib/models/manufacturer-price-update-status.model';
+export * from './lib/services/manufacturer-price-update.service';
+export * from './lib/+state/manufacturer-price-update/manufacturer-price-update.facade';
