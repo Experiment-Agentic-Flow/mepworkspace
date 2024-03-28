@@ -56,4 +56,5 @@ export interface Item {
     offSetType: string
     bendType: string
     imageDescriptionType: ImageDescriptionType
+    itemPath: string
 }

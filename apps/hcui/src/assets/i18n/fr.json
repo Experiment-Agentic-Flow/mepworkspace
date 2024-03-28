@@ -1342,8 +1342,12 @@
       "name": "Nom",
       "industry": "Secteur",
       "toolbar": {
-       "createTag": "Créer une étiquette"
+        "createTag": "Créer une étiquette"
       }
+    },
+    "validationMessage": {
+      "nameRequired": "Le nom de l'étiquette est requis",
+      "nameAlreadyExists": "Le nom de l'étiquette existe déjà dans cette subdivision"
     }
   }
 }

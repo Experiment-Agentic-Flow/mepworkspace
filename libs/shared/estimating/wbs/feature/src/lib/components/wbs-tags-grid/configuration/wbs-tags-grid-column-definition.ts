@@ -1,10 +1,18 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createAsyncRule, createColumnOptions, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable()
 export class WbsTagsGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  wbsTagsNames: string[];
+
+  constructor(private translocoService: TranslocoService, private wbsFacade: WbsFacade) {
+    this.wbsFacade.tagsForCategory$.pipe(takeUntilDestroyed()).subscribe((tags) => {
+      this.wbsTagsNames = tags.map((tag) => tag.nodeName);
+    });
+  }
 
   name = createColumnOptions({
     dataField: 'name',
@@ -14,5 +22,24 @@ export class WbsTagsGridColumnDefinition {
     allowSearch: false,
     allowFiltering: false,
     allowEditing: true,
+
+    validationRules: [
+      createRequiredRule({
+        message: this.translocoService.translate('wbs.validationMessage.nameRequired'),
+      }),
+      createAsyncRule({
+        type: 'async',
+        message: this.translocoService.translate('wbs.validationMessage.nameAlreadyExists'),
+        validationCallback: this.validateUserInputTagAlreadyExists.bind(this),
+        reevaluate: true,
+      }),
+    ],
   });
+
+  validateUserInputTagAlreadyExists(event) {
+    const userInput = event.value;
+
+    if (!this.wbsTagsNames.includes(userInput.trim())) return Promise.resolve(true);
+    else return Promise.resolve(false);
+  }
 }
