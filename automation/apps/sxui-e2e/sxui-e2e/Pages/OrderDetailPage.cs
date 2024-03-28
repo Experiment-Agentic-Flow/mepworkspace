@@ -75,9 +75,7 @@ namespace sxui_e2e.Pages
     public void ClickDeleteOrderButton() => ActionsHelper.Click(_byButtonDeleteOrder);
 
     public void ClickDeliveryDetailsTab() => ActionsHelper.ClickShadowRoot(_byTabParent, _byTabInactive);
-    //public void ClickOrderStatusDropdown() => ActionsHelper.Click(_byOrderStatusDropdownArrow);
-    //public void ClickOrderStatus(int index) => ActionsHelper.Click(_byOrderStatusDropdownList, index: index);
-    //public void ClickOrderSyncToErpButton() => ActionsHelper.Click(_byButtonSyncToErp);
+
     public void ClickEmailOrderToSupplierCheckbox() => ActionsHelper.Click(_byEmailOrderToSupplierCheckbox);
 
     public void ClickItemQuantity(int index) => ActionsHelper.Click(_byItemQuantity, index: index);
