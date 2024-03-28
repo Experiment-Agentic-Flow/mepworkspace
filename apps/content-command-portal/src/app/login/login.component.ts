@@ -7,7 +7,6 @@ import { IdentityService } from '../../../src/app/services/identity.service';
 import { ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 import { StateService } from '../../../src/app/services/state.service';
 import { AuthExchangeResponseModel } from '../models/auth-exchange-response-model.model';
-import { log } from 'console';
 
 @Component({
   selector: 'app-login',
@@ -28,15 +27,12 @@ export class LoginComponent implements OnInit {
   ngOnInit(): void {
     let authCode = '';
     this.route.queryParams.subscribe(params => {
-      console.log('params', params)
       if('code' in params) {
         authCode = params['code'];
-        console.log('code in params');
         this.stateService.setIsAuthenticated(true);
         this.router.navigateByUrl('/');
       }
       else {
-        console.log('code not in params');
         this.router.navigateByUrl('/');
       }
     });
