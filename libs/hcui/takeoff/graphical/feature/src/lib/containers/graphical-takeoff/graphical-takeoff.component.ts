@@ -23,7 +23,7 @@ import {
   CanvasManager,
   NextTakeoff,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { DrawingCanvasSnackbarService, LinkedViewService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -99,6 +99,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private autocountFacade: AutocountFacade,
     private autoRenameApi: AutoRenameApi,
     private canvasManager: CanvasManager,
+    private linkedViewService: LinkedViewService,    
     private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
@@ -113,6 +114,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
     this.closeAndOpenBottomPanelDuringReviewOnDrawing();
+    this.closeAndOpenBottomPanelDuringLinkedView();
 
     //We need this code for the breadcrumb component. When you click on the name of an estimate in the breadcrumb, a navigation starts with the following path: /estimate-takeoff/audit-trail.
     //And when the navigation starts we have to set activeBottomPanel with AuditTrail.
@@ -777,6 +779,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isReviewOnDrawingInProgress) => {
         if (isReviewOnDrawingInProgress) {
+          this.closeAndDisableBottomPanel();
+        } else {
+          this.openAndEnableBottomPanel();
+        }
+      });
+  }
+
+  private closeAndOpenBottomPanelDuringLinkedView() {
+    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe$)).subscribe((isLinkingViewInProgress) => {
+        if (isLinkingViewInProgress) {
           this.closeAndDisableBottomPanel();
         } else {
           this.openAndEnableBottomPanel();
