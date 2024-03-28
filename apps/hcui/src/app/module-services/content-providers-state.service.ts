@@ -16,6 +16,7 @@ export class ContentProvidersStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
   isFlagsLoaded$: Observable<boolean>;
   laborUnits$: Observable<LaborUnits>;
+  isTopazExtendedAttributesEnabled$: Observable<boolean>;
 
   constructor(licenseFacade: LicenseFacade, estimateFacade: EstimatesFacade) {
     super();
@@ -32,5 +33,6 @@ export class ContentProvidersStateService extends StateService {
           : selectedEstimate.laborUnits
       )
     );
+    this.isTopazExtendedAttributesEnabled$ = licenseFacade.featureTopazExtendedAttributes$;
   }
 }
