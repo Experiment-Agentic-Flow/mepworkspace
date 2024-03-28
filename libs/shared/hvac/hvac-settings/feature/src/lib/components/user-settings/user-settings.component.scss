@@ -27,11 +27,10 @@
     box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
 
     & .card-body {
-      padding: 0px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      padding: 16px;
     }
   }
 }
