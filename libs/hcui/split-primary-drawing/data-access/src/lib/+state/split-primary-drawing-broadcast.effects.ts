@@ -171,4 +171,13 @@ export class SplitPrimaryDrawingBroadcastEffects {
       ),
     { dispatch: false }
   );
+
+  broadcastCancelLinkAnnotation$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.cancelLinkAnnotation),
+        map(() => this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation()))
+      ),
+    { dispatch: false }
+  );
 }
