@@ -12,6 +12,7 @@ import { BackendService } from '../../../../../utils/src/lib/sysque-backend/back
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { ImportScheduleReceiveController } from '../../receive-controllers/import-schedule-receive-controller';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -21,20 +22,20 @@ export class ImportScheduleFacade implements IImportScheduleFacade {
     this.receiveMessageService.registerController(new ImportScheduleReceiveController(localStorage));
   }
 
-  importSchedule(scheduleName: string) {
+  importSchedule(scheduleName: string): void {
     localStorage.setItem('applyScheduleResult', '');
     this.store.dispatch(ImportScheduleClick({ scheduleName: scheduleName }));
   }
 
-  showWindow() {
+  showWindow(): void {
     this.backendService.onShowWindow();
   }
 
-  windowResize(height: number) {
+  windowResize(height: number): void {
     this.store.dispatch(ChangeDialogHeight({ height: height }));
   }
 
-  browseImportSchedule() {
+  browseImportSchedule(): Observable<string> {
     this.store.dispatch(BrowseClick());
     return this.store.select(selectFileName);
   }
