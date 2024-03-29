@@ -7,6 +7,7 @@ import { Annotation, AnnotationSettings, AnnotationSettingsTabType, CurrentSelec
 import { Observable } from "rxjs";
 
 export interface IAnnotationSettingsFacade {
+    showWindow(): void;
     getAnnotationSettings(): Observable<AnnotationSettings>;
     saveAnnotationSettings(annotationSettings: AnnotationSettings): void;
     getDisplayUnits(): void;
