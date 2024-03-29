@@ -40,43 +40,63 @@ export class CableTrayComponent implements OnInit {
   }
 
   getSizeDataToLoad(): Annotation {
-    //retrieve data selections from local storage
-    const cableTraySizeDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
-    //get data to load for each tag based on the selection
-    const sizeDataToLoad = cableTraySizeDataSelection === null ?
-      this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME) :
-      cableTraySizeDataSelection;
-    return sizeDataToLoad;
+       //retrieve data selections from local storage
+       const cableTraySizeDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
+  
+       if (cableTraySizeDataSelection !== null) {
+         return cableTraySizeDataSelection;
+       }
+       //get data to load for each tag based on the selection
+       const sizeDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME)
+       this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(sizeDataFromXml, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME,
+         GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
+     
+       return sizeDataFromXml;
   }
 
   getElevationDataToLoad(): Annotation {
     //retrieve data selections from local storage
     const cableTrayElevationDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME);
+  
+    if (cableTrayElevationDataSelection !== null) {
+      return cableTrayElevationDataSelection;
+    }
     //get data to load for each tag based on the selection
-    const elevationDataToLoad = cableTrayElevationDataSelection === null ?
-      this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME) :
-      cableTrayElevationDataSelection;
-    return elevationDataToLoad;
+    const elevationDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME);
+    this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(elevationDataFromXml, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME,
+      GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME);
+  
+    return elevationDataFromXml;
   }
 
   getItemNumberDataToLoad(): Annotation {
     //retrieve data selections from local storage
     const cableTrayItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
+  
+    if (cableTrayItemNumberDataSelection !== null) {
+      return cableTrayItemNumberDataSelection;
+    }
     //get data to load for each tag based on the selection
-    const itemNumberDataToLoad = cableTrayItemNumberDataSelection === null ?
-      this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME) :
-      cableTrayItemNumberDataSelection;
-    return itemNumberDataToLoad;
+    const itemNumberDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME);
+    this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(itemNumberDataFromXml, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
+      GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
+  
+    return itemNumberDataFromXml;
   }
 
   getSpoolDataToLoad(): Annotation {
-    //retrieve data selections from local storage
-    const cableTraySpoolDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);
-    //get data to load for each tag based on the selection
-    const spoolDataToLoad = cableTraySpoolDataSelection === null ?
-      this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME) :
-      cableTraySpoolDataSelection;
-    return spoolDataToLoad;
+        //retrieve data selections from local storage
+        const cableTraySpoolDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);
+  
+        if (cableTraySpoolDataSelection !== null) {
+          return cableTraySpoolDataSelection;
+        }
+        //get data to load for each tag based on the selection
+        const spoolDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME);
+        this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(spoolDataFromXml, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME,
+          GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);
+      
+        return spoolDataFromXml;
   }
 
   loadData(data: Annotation[]) {
