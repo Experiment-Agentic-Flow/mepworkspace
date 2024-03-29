@@ -1,3 +1,4 @@
+import { WbsTreeResponse } from './../../../../../data-access/src/lib/models/wbsTreeResponse';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -69,7 +70,7 @@ export class CompanyWbsComponent {
     });
   }
 
-  openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; forestId: string }) {
+  openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry }) {
     this.wbsFacade.setSelectedCategory(wbsCategory);
     this.router.navigate(['/mycontent/companywbs/', wbsCategory.name]);
   }

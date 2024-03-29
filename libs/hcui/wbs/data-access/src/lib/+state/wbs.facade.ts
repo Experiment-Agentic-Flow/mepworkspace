@@ -10,6 +10,7 @@ import { wbsQuery } from './wbs.selectors';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsRegion } from '../models/wbsRegion';
 import * as cloneDeep from 'lodash/cloneDeep';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
@@ -29,7 +30,17 @@ export class WbsFacade {
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
   tagsForCategory$ = this.store.select(wbsQuery.getTagsForCategory);
 
-  constructor(private store: Store<WbsPartialState>) {}
+  tagCreatedSuccess$ = this.actions$.pipe(
+    ofType(WbsActions.createTagSuccess),
+    map((action) => action.node)
+  );
+
+  tagCreatedFailure$ = this.actions$.pipe(
+    ofType(WbsActions.createTagFailure),
+    map(() => false)
+  );
+
+  constructor(private actions$: Actions, private store: Store<WbsPartialState>) {}
 
   bulkUpdateNodes(wbsNodes: WbsNode[], forestId: string, treeId: string) {
     this.store.dispatch(WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId }));
@@ -71,7 +82,7 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: wbsNodesExtended }));
   }
 
-  setSelectedCategory(selectedCategory: { id: string; name: string; treeName: string; forestId: string }) {
+  setSelectedCategory(selectedCategory: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry }) {
     this.store.dispatch(WbsActions.categorySelected({ category: selectedCategory }));
   }
 

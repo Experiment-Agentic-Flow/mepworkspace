@@ -3,6 +3,7 @@ import { createAction, props, union } from '@ngrx/store';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 export const bulkUpdateNodes = createAction(
   '[Wbs] Bulk Update Nodes',
@@ -115,7 +116,7 @@ export const setSelectedNodesExtended = createAction(
 
 export const categorySelected = createAction(
   '[Wbs] Category Selected',
-  props<{ category: { id: string; name: string; treeName: string; forestId: string } }>()
+  props<{ category: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry } }>()
 );
 
 export const loadTagsForCategory = createAction(
@@ -129,6 +130,10 @@ export const loadTagsForCategorySuccess = createAction(
 );
 
 export const loadTagsForCategoryError = createAction('[Wbs] Load Tags For Category Error');
+
+export const createTag = createAction('[Wbs] Create Tag', props<{ node: WbsNode }>());
+export const createTagSuccess = createAction('[Wbs] Create Tag Success', props<{ node: WbsNode }>());
+export const createTagFailure = createAction('[Wbs] Create Tag Failure');
 
 const wbsActions = union({
   bulkUpdateNodes,
@@ -158,7 +163,10 @@ const wbsActions = union({
   bulkUpdateDefaultNodesSuccess,
   noDefaultNodeToUpdate,
   setSelectedNodesExtended,
-  categorySelected
+  categorySelected,
+  createTag,
+  createTagSuccess,
+  createTagFailure
 });
 
 export type WbsActionsUnion = typeof wbsActions;
