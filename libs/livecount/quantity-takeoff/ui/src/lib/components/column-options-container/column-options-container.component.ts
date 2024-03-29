@@ -6,11 +6,11 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   styleUrls: ['./column-options-container.component.scss'],
 })
 export class ColumnOptionsContainerComponent {
-  @Input() visibleColumnsList: { name: string; caption: string }[] = [];
-  @Input() hiddenColumnsList: { name: string; caption: string }[] = [];
+  @Input() visibleColumnsList: { id: string; text: string }[] = [];
+  @Input() hiddenColumnsList: { id: string; text: string }[] = [];
 
   @Output() columnOptionsPanelClosed = new EventEmitter<void>();
-  @Output() columnOptionsApplyChanges = new EventEmitter<{ visibleList: { name: string; caption: string }[] }>();
+  @Output() columnOptionsApplyChanges = new EventEmitter<{ visibleList: { id: string; text: string }[] }>();
 
   constructor() {}
 
@@ -19,14 +19,14 @@ export class ColumnOptionsContainerComponent {
   }
 
   addColumnNameToVisibleList(columnName: string) {
-    let columnIndex = this.hiddenColumnsList?.findIndex((col) => col.caption === columnName);
+    let columnIndex = this.hiddenColumnsList?.findIndex((col) => col.text === columnName);
     let visibleItem = this.hiddenColumnsList.splice(columnIndex, 1);
     this.visibleColumnsList.push(visibleItem[0]);
   }
 
   addColumnNameToHiddenList(columnName: string) {
     if (this.visibleColumnsList.length > 1) {
-      let columnIndex = this.visibleColumnsList?.findIndex((col) => col.caption === columnName);
+      let columnIndex = this.visibleColumnsList?.findIndex((col) => col.text === columnName);
       let hiddenItem = this.visibleColumnsList.splice(columnIndex, 1);
       this.hiddenColumnsList.push(hiddenItem[0]);
     }

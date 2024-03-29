@@ -1,5 +1,19 @@
 @import 'trimbleThemes/theme.scss';
 
+::ng-deep .dx-list .dx-empty-message {
+  border-top: none;
+  padding-bottom: 5px;
+}
+
+::ng-deep .dx-list .dx-list-item {
+  border-top: none;
+  padding-bottom: 5px;
+}
+
+::ng-deep .dx-list .dx-list-item .dx-state-hover {
+  background-color: unset !important;
+}
+
 .column-option-row {
   display: flex;
   height: 48px;
