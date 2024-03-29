@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableGroupingComponent } from './cable-grouping.component';
-import { CableEntity, CableFacade, ParallelCablesSettings, ParallelCablesSettingsOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEntity, CableFacade, GroupingArrangement, ParallelCablesSettings, ParallelCablesSettingsOptions, spacingOpts } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { CableArrangementUi } from '../cable-arrangement/cable-arrangement.ui';
@@ -10,8 +10,9 @@ import { CableGroupedSpacingComponent } from '../cable-grouped-spacing/cable-gro
 import { CableParallelCablesUi } from '../cable-parallel-cables/cable-parallel-cables.ui';
 import { CableSupportUi } from '../cable-support/cable-support.ui';
 import { provideMockStore } from '@ngrx/store/testing';
+import { BooleanOptions, NumberOptions, SelectionOptions, SpacingOptions, SpacingOptionsMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
-xdescribe('CableGroupingComponent', () => {
+describe('CableGroupingComponent', () => {
   let component: CableGroupingComponent;
   let fixture: ComponentFixture<CableGroupingComponent>;
   let paraCbl: ParallelCablesSettings = {
@@ -19,7 +20,7 @@ xdescribe('CableGroupingComponent', () => {
     isSpacedMoreThanTwo: false
   }
 
-  let paraCblOpts : ParallelCablesSettingsOptions = {
+  let paraCblOpts: ParallelCablesSettingsOptions = {
     noInParallel: {
       minValue: 0,
       minValueInclusive: false,
@@ -35,19 +36,84 @@ xdescribe('CableGroupingComponent', () => {
       notAvailableReason: ''
     }
   }
+  let grpNoInGrpOpts: NumberOptions = {
+    minValue: 1,
+    minValueInclusive: true,
+    maxValue: 20,
+    maxValueInclusive: true,
+    available: true,
+    notAvailableReason: '',
+    decimalPlaces: 0,
+    additionalInfo: null
+  }
+  let grpSimOverloadOpts: BooleanOptions = {
+    available: true,
+    notAvailableReason: ''
+  }
+  let spcOpts: SelectionOptions<number> = {
+    availableOptions: [{
+      available: true,
+      displayValue: "2",
+      notAvailableReason: '',
+      value: 2
+    }],
+    available: true,
+    notAvailableReason: ''
+  }
+
+  let arrOpts: SelectionOptions<GroupingArrangement> = {
+    availableOptions: [{
+      available: true,
+      displayValue: "Horizontal Spaced",
+      notAvailableReason: '',
+      value: GroupingArrangement.HorizontalSpaced
+    }],
+    available: true,
+    notAvailableReason: ''
+  }
+
+  let spacingOpts: SpacingOptions = {
+    available: true,
+    notAvailableReason: '',
+    mode: SpacingOptionsMode.Range,
+    selectionOptions: {
+      availableOptions: [],
+      available: false,
+      notAvailableReason: ''
+    },
+    rangeOptions: {
+      minValue: 0.1,
+      minValueInclusive: true,
+      maxValue: 0.6,
+      maxValueInclusive: true,
+      available: true,
+      notAvailableReason: '',
+      decimalPlaces: 2,
+      additionalInfo: null
+    }
+  }
+
   let cableFacade: Partial<CableFacade> = {
     parallelCables$: of({ noInParallel: 0, isSpacedMoreThanTwo: true }),
-    fetchedParallelCablesSettingsOptions$: of(paraCblOpts)
+    fetchedParallelCablesSettingsOptions$: of(paraCblOpts),
+    groupedNoInGroup$: of(1),
+    groupedNoInGroupOpts$: of(grpNoInGrpOpts),
+    groupedIsLiableToSimLoad$: of(true),
+    groupedIsLiableToSimLoadOpts$: of(grpSimOverloadOpts),
+    groupedNoOfSupportsOpts$: of(spcOpts),
+    groupingArrangementOpts$: of(arrOpts),
+    spacingOpts$: of(spacingOpts)
   }
+
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CableGroupingComponent,
         TranslocoTestingModule.forRoot({
-        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-      })],
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        })],
       providers: [{ provide: CableFacade, useValue: cableFacade }]
-      
+
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableGroupingComponent);
