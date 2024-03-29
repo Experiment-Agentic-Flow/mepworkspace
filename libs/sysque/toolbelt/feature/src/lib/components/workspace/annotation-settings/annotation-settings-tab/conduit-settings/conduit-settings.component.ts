@@ -28,75 +28,17 @@ export class ConduitSettingsComponent implements OnInit {
     //retrieve data from xml file
     this.conduitSettingsItems = this.annotationSettingsFacade.getConduitSettingsDataFromXml();
 
-    const data: Annotation[] = [
-      this.getSizeDataToLoad(),
-      this.getElevationDataToLoad(),
-      this.getItemNumberDataToLoad(),
-      this.getSpoolDataToLoad(),
-    ];
-
     //load data for each tag
-    this.loadData(data);
+    this.loadData(this.GetAnnotationData());
   }
 
-  getSizeDataToLoad(): Annotation {
-   //retrieve data selections from local storage
-   const conduitSettingsSizeDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);
-  
-   if (conduitSettingsSizeDataSelection !== null) {
-     return conduitSettingsSizeDataSelection;
-   }
-   //get data to load for each tag based on the selection
-   const sizeDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME)
-   this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(sizeDataFromXml, GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME,
-     GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);
- 
-   return sizeDataFromXml;
-  }
-
-  getElevationDataToLoad(): Annotation {
-    //retrieve data selections from local storage
-    const conduitSettingsElevationDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME);
-  
-    if (conduitSettingsElevationDataSelection !== null) {
-      return conduitSettingsElevationDataSelection;
-    }
-    //get data to load for each tag based on the selection
-    const elevationDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME);
-    this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(elevationDataFromXml, GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME,
-      GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME);
-  
-    return elevationDataFromXml;
-  }
-
-  getItemNumberDataToLoad(): Annotation {
-     //retrieve data selections from local storage
-     const conduitSettingsItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_ITEM_NUMBER_DATA_SELECTION_NAME);
-  
-     if (conduitSettingsItemNumberDataSelection !== null) {
-       return conduitSettingsItemNumberDataSelection;
-     }
-     //get data to load for each tag based on the selection
-     const itemNumberDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME);
-     this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(itemNumberDataFromXml, GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
-       GlobalConstants.CONDUIT_SETTINGS_ITEM_NUMBER_DATA_SELECTION_NAME);
-   
-     return itemNumberDataFromXml;
-  }
-
-  getSpoolDataToLoad(): Annotation {
-           //retrieve data selections from local storage
-           const conduitSettingsSpoolDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME);
-  
-           if (conduitSettingsSpoolDataSelection !== null) {
-             return conduitSettingsSpoolDataSelection;
-           }
-           //get data to load for each tag based on the selection
-           const spoolDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME);
-           this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(spoolDataFromXml, GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME,
-             GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME);
-         
-           return spoolDataFromXml;
+  private GetAnnotationData(): Annotation[] {
+    return [
+      this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME),
+      this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME),
+      this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME),
+      this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME),
+    ];
   }
 
   loadData(data: Annotation[]) {
@@ -141,12 +83,7 @@ export class ConduitSettingsComponent implements OnInit {
   }
 
   onSwitchClicked(item: SysqueOptionLineVM) {
-    const data: Annotation[] = [
-      this.getSizeDataToLoad(),
-      this.getElevationDataToLoad(),
-      this.getItemNumberDataToLoad(),
-      this.getSpoolDataToLoad(),
-    ];
+    const data: Annotation[] = this.GetAnnotationData();
     switch (item.title) {
       case GlobalConstants.SIZE_TAG_NAME:
         this.tagsState.sizeTag = !item.enabled;
