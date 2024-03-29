@@ -28,15 +28,17 @@ namespace hcui_e2e.Pages.NewItemLibrary
     private By _byNoItemsMessage = By.Id("noDataInfographic");
     private By _byPrice = By.CssSelector("[data-test-field = 'itemProps.unitPrice']");
     private By _byPriceUnit = By.CssSelector("[data-test-field = 'itemProps.priceQuantity']");
-    private By _bySelectCountBasedFromDropDown = By.CssSelector("div[class='dx-item dx-list-item dx-list-item-selected'] div[class='dx-item-content dx-list-item-content']");
-    private By _bySelectLengthBasedFromDropDown = By.CssSelector("div[class='dx-item dx-list-item'] div[class='dx-item-content dx-list-item-content']");
+    private By _bySelectMeasureTypeFromDropDown = By.CssSelector(".dx-item-content.dx-list-item-content");
     private By _bySize = By.CssSelector("[data-test-field = 'itemProps.size']");
     private By _byTextBox = By.CssSelector(".dx-texteditor-input");
     private By _byYesRemoveButton = By.Id("modalSubmit");
+    private By _byUniqueWarningMessage = By.CssSelector("div[class='dx-overlay-wrapper dx-invalid-message dx-invalid-message-always dx-datagrid-invalid-message'] div[class='dx-overlay-content']");
 
     #endregion By locators
 
     #region Methods
+
+    public bool IsUniqueWarningMessageDisplayed() => ActionsHelper.IsElementVisible(_byUniqueWarningMessage, Times.FIVE_SECONDS);
 
     public void ClickCreateItemButton()
     {
@@ -79,6 +81,12 @@ namespace hcui_e2e.Pages.NewItemLibrary
     public void EnterCatalogNumber(string catalogNumber) => ActionsHelper.SendKeys(_byTextBox, catalogNumber + Keys.Tab);
 
     public void EnterItemDescription(string itemDescription) => ActionsHelper.SendKeys(_byTextBox, itemDescription + Keys.Tab);
+
+    public void UpdateItemDescription()
+    {
+      ActionsHelper.Click(_byItemDescription);
+      ActionsHelper.Clear(_byTextBox);
+    }
 
     public void EnterItemType(string itemType) => ActionsHelper.SendKeys(_byTextBox, itemType + Keys.Tab);
 
@@ -129,16 +137,18 @@ namespace hcui_e2e.Pages.NewItemLibrary
     public void SelectCountQuantityIs(string measureType)
     {
       ActionsHelper.Click(_byTextBox);
-      ActionsHelper.ClickOnEqualText(_bySelectCountBasedFromDropDown, measureType);
+      ActionsHelper.ClickOnEqualText(_bySelectMeasureTypeFromDropDown, measureType);
     }
 
     public void SelectLengthQuantityIs(string measureType)
     {
       ActionsHelper.Click(_byTextBox);
-      ActionsHelper.ClickOnEqualText(_bySelectLengthBasedFromDropDown, measureType);
+      ActionsHelper.ClickOnEqualText(_bySelectMeasureTypeFromDropDown, measureType);
     }
 
     public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
+
+    public void VerifyValidationErrorMessage(string errorMessage) => WaitHelper.WaitUntilElementTextIsEqual(_byUniqueWarningMessage, errorMessage);
 
     public void WaitForGreenToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byGreenToastMessage);
 

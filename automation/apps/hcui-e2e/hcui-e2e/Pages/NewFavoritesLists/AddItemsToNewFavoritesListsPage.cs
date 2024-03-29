@@ -16,9 +16,9 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     private By _byaddItemButton = By.Id("addContentListItem");
     private By _byAddSearchItem = By.Id("buttonAddItem");
     private By _byAddToListButtonDisabled = By.CssSelector(".theme-button-primary action-item btn-disabled");
-    private By _byBeginYourSearchImg = By.Id("beginYourSearchImg");
+    private By _byBeginYourSearchImg = By.Id("begin-your-search");
     private By _byBtnSearch = By.Id("btnSearch");
-    private By _byCatalogueNumber = By.CssSelector("[data-test-field='catalogNumber']");
+    private By _byCatalogueNumber = By.CssSelector("[data-test-field='itemProps.catalogNumber']");
     private By _byCloseIcon = By.Id("closePanel");
     private By _byClosePanel = By.Id("closePanel");
     private By _byContentSearchInput = By.Id("contentSearchInput");
