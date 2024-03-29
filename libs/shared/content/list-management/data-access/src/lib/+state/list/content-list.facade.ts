@@ -1,15 +1,16 @@
 import { Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { ContentListManagementPartialState } from './content-list-management.reducer';
-import * as ContentListManagementActions from './content-list-management.actions';
-import { ContentListQuery } from './content-list-management.selectors';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
+import * as ContentListSelectors from './content-list.selectors';
+import * as ContentListManagementActions from './content-list.actions';
+import * as ContentListAction from './content-list.actions';
 
 @Injectable()
-export class ContentListTreeFacade {
-  constructor(private actions$: Actions, private store: Store<ContentListManagementPartialState>) {}
-  listAddedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listAddedSuccess)); 
+export class ContentListFacade {
+  selectedList$ = this.store.select(ContentListSelectors.getSelectedList);
+  listsLoaded$ = this.store.select(ContentListSelectors.getListsLoadedStatus);
+  listAddedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listAddedSuccess));
   listAddedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listAddedFailure));
   listDeletedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listDeletedSuccess));
   listDeletedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listDeletedFailure));
@@ -20,13 +21,13 @@ export class ContentListTreeFacade {
   );
   listRenamedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listRenamedSuccess));
   listRenamedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listRenamedFailure));
-
-  lists$ = this.store.select(ContentListQuery.getLists);
-  selectedList$ = this.store.select(ContentListQuery.getSelectedList);
-  expandedListIds$ = this.store.select(ContentListQuery.getExpandedListIds);
-  listsLoaded$ = this.store.select(ContentListQuery.getListsLoadedStatus);
-  categories$ = this.store.select(ContentListQuery.getCategories);
-  isSpinnerVisible$ = this.store.select(ContentListQuery.getIsSpinnerVisible);
+  lists$ = this.store.select(ContentListSelectors.getLists);
+  expandedListIds$ = this.store.select(ContentListSelectors.getExpandedListIds);
+  categories$ = this.store.select(ContentListSelectors.getCategories);
+  isSpinnerVisible$ = this.store.select(ContentListSelectors.getIsSpinnerVisible);
+  isListNotUnique$ = this.actions$.pipe(
+    ofType(ContentListAction.listAddedDuplicateNameFailure, ContentListAction.listRenamedDuplicateNameFailure)
+  );
 
   loadLists(categories: string[]) {
     this.store.dispatch(ContentListManagementActions.loadLists({ categories }));
@@ -64,4 +65,6 @@ export class ContentListTreeFacade {
       })
     );
   }
+
+  constructor(private actions$: Actions, private store: Store) {}
 }
