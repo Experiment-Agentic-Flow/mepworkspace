@@ -11,7 +11,7 @@ export class ItemLibraryListItemResolver implements ContentListItemResolver {
 
   resolveNewItem(): Observable<ResolvedListItem | null> {
     var item = {
-      description: '',
+      description: undefined,
       itemProps: {
         catalogNumber: '',
         material: '',
