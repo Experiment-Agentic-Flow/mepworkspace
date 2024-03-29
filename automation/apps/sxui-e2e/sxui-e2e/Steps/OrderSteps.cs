@@ -113,6 +113,9 @@ namespace sxui_e2e.Steps
       Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
+      _bomListPage.ClickProjectNameBreadCrumb();
+      _myQuotesOrdersPage.ClickOrderNumber();
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -124,6 +127,9 @@ namespace sxui_e2e.Steps
       Assert.Equal(_bOMResults.ItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
+      _bomListPage.ClickProjectNameBreadCrumb();
+      _myQuotesOrdersPage.ClickOrderNumber();
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -138,6 +144,7 @@ namespace sxui_e2e.Steps
     public void ThenTheErrorMessageIsDisplayed()
     {
       Assert.Equal(_messages.InvalidQuantityMessage, _orderDetailPage.ReturnInvalidQuantityMessage());
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -145,6 +152,7 @@ namespace sxui_e2e.Steps
     public void ThenTheItemIsDeletedFromTheOrder()
     {
       Assert.Equal((previousItemCount - 1), _orderDetailPage.ReturnItemCount());
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
       _projectHelper.DeleteAllProjects();
     }
 
