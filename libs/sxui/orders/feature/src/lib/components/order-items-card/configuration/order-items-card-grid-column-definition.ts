@@ -53,6 +53,8 @@ export class OrderItemsCardGridColumnDefinitions {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.costCode`),
       dataField: 'costCode',
       name: 'costCode',
+      allowEditing: true,
+      editorOptions: { format: '#0', step: 0, showClearButton: true },
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
         component: OrderItemsCellTemplateComponent
