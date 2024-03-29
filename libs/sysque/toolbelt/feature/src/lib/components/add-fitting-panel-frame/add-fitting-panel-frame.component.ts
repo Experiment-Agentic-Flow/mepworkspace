@@ -14,7 +14,7 @@ import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-i
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, IAddFittingPanelFrameFacade } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
-import { SysQueContextMenuComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
+import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 
 @Component({
   selector: 'sysque-add-fitting-panel-frame',
@@ -156,7 +156,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
   @ViewChild('systemContextMenu') systemContextMenu: SysQueContextMenuComponent;
   @ViewChild('categoryContextMenu') categoryContextMenu: SysQueContextMenuComponent;
-  closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent) {
+  closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent): void {
     // Close other context menu
     [this.systemContextMenu, this.categoryContextMenu].forEach(contextMenu => {
       if (contextMenu !== currentContextMenu) {
