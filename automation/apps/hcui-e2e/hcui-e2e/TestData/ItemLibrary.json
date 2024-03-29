@@ -16,7 +16,7 @@
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
-    "Price": "2,804.82",
+    "Price": "2.80",
     "Labor": "0.500",
     "LaborUnit": "1",
     "PriceUnit": "100",
@@ -32,18 +32,18 @@
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
     "WorkBreakdown": "WBS",
-    "NetPrice": "2,804.82",
+    "NetPrice": "2.80",
     "Count": "10.00",
     "Length": "",
     "Size": "2xDx1/2",
     "TotalLabor": "5.000",
-    "TotalPrice": "280.48"
+    "TotalPrice": "0.28"
   },
   // Length based Item Library item - Sample Data 1
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
-    "Price": "2,804.82",
+    "Price": "2.80",
     "Labor": "0.500",
     "LaborUnit": "1",
     "PriceUnit": "100",
@@ -59,12 +59,12 @@
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
     "WorkBreakdown": "WBS",
-    "NetPrice": "2,804.82",
+    "NetPrice": "2.80",
     "Length": "10.00",
     "Count": "",
     "Size": "2xDx1/2",
     "TotalLabor": "5.000",
-    "TotalPrice": "280.48"
+    "TotalPrice": "0.28"
   },
   // Count based Item Library item - Sample Data 2
   {
