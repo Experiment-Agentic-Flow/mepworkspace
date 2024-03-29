@@ -173,22 +173,19 @@ describe('WbsTagsGridComponent', () => {
     it('should set a translate no data infographic title', () => {
       initializeComponent();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual('wbs.grid.noItems');
+      expect(component.gridOptions.noDataInfoGraphic.title).toEqual('wbs.grid.noItems');
     });
 
     it('should set a translate no data infographic message', () => {
       initializeComponent();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual('wbs.grid.noItemsDescription');
+      expect(component.gridOptions.noDataInfoGraphic.message).toEqual('wbs.grid.noItemsDescription');
     });
 
     it('should configure no data infographic to show always', () => {
       initializeComponent();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
+      expect(component.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
     });
   });
 
