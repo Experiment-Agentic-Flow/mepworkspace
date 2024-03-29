@@ -224,16 +224,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       createToolbarItem({
         ...defaultAddToolbarItem,
         id: 'addListButton',
-        disableItem$: this.contentListFacade.selectedList$.pipe(map((list) => list?.isSeeded)),
-        tooltipText$: this.contentListFacade.selectedList$.pipe(
-          map((list) =>
-            this.translocoService.translate(
-              `${featureScopeName}.contentListsTree.toolbar.${
-                list?.isSeeded ? 'seededListTooltipDisabled' : 'addListTooltip'
-              }`
-            )
-          )
-        ),
+        tooltipText: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`),
         itemClicked: (action: MEPToolbarItem) => {
           this.isEditModeEnabled = false;
           this.isManageListPopUpVisible = true;

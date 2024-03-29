@@ -33,6 +33,7 @@ export class CategoryScopeComponent implements OnInit{
   @Input() selectedSystem: any;
   @Input() key: string;
   @Output() copiedItemListChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() showInEnclosingFolder: EventEmitter<Item> = new EventEmitter<Item>();
   windowName: string;
   fittings: Item[];
   defaultItems: any;
@@ -195,6 +196,10 @@ export class CategoryScopeComponent implements OnInit{
       }
       case GlobalConstants.Delete: {
         this.deleteItemlogic(item.name);
+        break;
+      }
+      case GlobalConstants.ShowInEnclosingFolder:{
+        this.showInEnclosingFolder.emit(item);
         break;
       }
     }

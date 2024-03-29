@@ -32,6 +32,7 @@ export class ManageContentListComponent implements OnInit {
   ngOnInit(): void {
     const description = this.isEditModeEnabled ? this.selectedList.description : '';
     this.manageListForm.controls.listDescription.setValue(description);
+    this.setAddTopLevelListValue();
   }
 
   onSubmit(): void {
@@ -83,5 +84,12 @@ export class ManageContentListComponent implements OnInit {
     } as listEditedEvent;
 
     this.listEdited.emit(editListData);
+  }
+
+  private setAddTopLevelListValue() {
+    if (this.selectedList?.isSeeded) {
+      this.manageListForm.controls.addTopLevelList.setValue(true);
+      this.manageListForm.controls.addTopLevelList.disable();
+    }
   }
 }

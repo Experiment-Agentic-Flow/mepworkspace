@@ -2,7 +2,6 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Store } from '@ngrx/store';
 import { ToolbeltFacade } from './toolbelt-facade';
 import { getProcessFittingStatus, sendPopupRoutingAction, updateOnlyFitting } from '../toolbelt.actions';
 import { Observable, of } from 'rxjs';

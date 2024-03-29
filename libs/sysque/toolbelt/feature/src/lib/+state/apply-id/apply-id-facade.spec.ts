@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { ApplyIdFacade } from './apply-id-facade';
 import { ApplyIdState } from './apply-id-reducer';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -14,6 +14,7 @@ import { ApplyIdReceiveController } from '../../receive-controllers/apply-id-rec
 import { ApplyIdClick, ChangeDialogDimensions } from './apply-id-actions';
 import { selectValidSelection } from './apply-id-selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service'
 
 describe('ApplyIdFacade', () => {
     let actions$: Observable<any>;
@@ -21,6 +22,12 @@ describe('ApplyIdFacade', () => {
     let store: MockStore<ApplyIdState>;
     let state: ApplyIdState;
     let messageService: ReceiveMessageHandler;
+    let backendService: BackendService;
+    backendService = {
+        messageHandler: { sendRequest: jest.fn() },
+        onShowWindow: jest.fn(() => of(true)),
+    } as unknown as BackendService;
+
     const initialState = {
         validSelection: ApplyConduitIdReturnCodes.ValidSelection
     }
@@ -40,19 +47,29 @@ describe('ApplyIdFacade', () => {
                         registerController: jest.fn(() => new ApplyIdReceiveController(localStorageService)),
                     }
                 },
+                {
+                    provide: BackendService, useValue: backendService
+                },
                 { provide: LocalStorageService, useValue: localStorageService },
                 provideMockStore({ initialState })],
         });
+
         store = TestBed.inject(MockStore);
 
         messageService = TestBed.inject(ReceiveMessageHandler);
 
-        facade = new ApplyIdFacade(store, messageService, localStorageService);
+        facade = new ApplyIdFacade(store, messageService, localStorageService, backendService);
 
         state = {
             validSelection: ApplyConduitIdReturnCodes.ValidSelection
         };
         store.setState(state);
+    });
+
+    it('should show the window', () => {
+        const dispatch = jest.spyOn(store, 'dispatch');
+        facade.showWindow();
+        expect(backendService.onShowWindow).toHaveBeenCalled();
     });
 
     it('should resize the window', () => {

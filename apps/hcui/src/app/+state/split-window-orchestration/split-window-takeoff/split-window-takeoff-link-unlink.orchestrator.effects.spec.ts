@@ -2,10 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { SplitWindowLinkUnlinkOrchestratorEffects } from './split-window-link-unlink.orchestrator.effects';
+import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './split-window-takeoff-link-unlink.orchestrator.effects';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { BehaviorSubject } from 'rxjs';
-import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -13,9 +12,9 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
-describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
+describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   let actions$;
-  let effects: SplitWindowLinkUnlinkOrchestratorEffects;
+  let effects: SplitWindowTakeoffLinkUnlinkOrchestratorEffects;
   let broadcastService: BroadcastService;
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
 
@@ -30,12 +29,12 @@ describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
-        SplitWindowLinkUnlinkOrchestratorEffects,
+        SplitWindowTakeoffLinkUnlinkOrchestratorEffects,
         provideMockActions(() => actions$),
       ],
     });
 
-    effects = TestBed.inject(SplitWindowLinkUnlinkOrchestratorEffects);
+    effects = TestBed.inject(SplitWindowTakeoffLinkUnlinkOrchestratorEffects);
   });
 
   it('should be created', () => {
@@ -66,29 +65,6 @@ describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
     });
   });
 
-  describe('broadcastLinkAnnotationSuccess$', () => {
-    it('should return linkLineItemAnnotationCompleted', () => {
-      const linkItem = {
-        estimateLineItemId: 'estimateLineItemId1',
-        annotationGroupId: 'annotationGroupId1',
-        itemDescription: 'itemDescription',
-      };
-
-      actions$ = hot('a', {
-        a: AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
-          linkItem.estimateLineItemId,
-          linkItem.annotationGroupId,
-          linkItem.itemDescription
-        ),
-      });
-
-      const expected = hot('a', {
-        a: SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted(),
-      });
-
-      expect(effects.broadcastLinkAnnotationSuccess$).toBeObservable(expected);
-    });
-  });
 
   describe('linkAnnotation$', () => {
     it('should publish broadcastLinkAnnotation via broadcastService when isPrimaryDrawingDetached', () => {
@@ -285,6 +261,75 @@ describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('enableTakeoff$', () => {
+    it('should return EstimateTakeoffActions.enableTakeoff when SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation emit and isPrimaryDrawingDetached is true', () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
+      });
+
+      const expected = hot('a', {
+        a: EstimateTakeoffActions.enableTakeoff(),
+      });
+
+      expect(effects.enableTakeoff$).toBeObservable(expected);
+    });
+
+
+    it('should not emit EstimateTakeoffActions.enableTakeoff when SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation emit and isPrimaryDrawingDetached is false', () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
+      });
+
+      const emits = [];
+      effects.enableTakeoff$.subscribe((emit) => emits.push(emit));
+      expect(emits.length).toEqual(0);
+    });
+
+    it('should return EstimateTakeoffActions.enableTakeoff when TakeoffOrchestratorActions.linkLineItemAnnotationSuccess emit and isPrimaryDrawingDetached is true', () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+      const linkInformation = {
+        success: true,
+        estimateLineItemId: 'lineItem_id1',
+        annotationGroupId: 'annotationGroup_id1',
+        itemDescription: 'itemDescription',
+      };
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation}),
+      });
+
+      const expected = hot('a', {
+        a: EstimateTakeoffActions.enableTakeoff(),
+      });
+
+      expect(effects.enableTakeoff$).toBeObservable(expected);
+    });
+
+
+    it('should not emit EstimateTakeoffActions.enableTakeoff when TakeoffOrchestratorActions.linkLineItemAnnotationSuccess emit and isPrimaryDrawingDetached is false', () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+      const linkInformation = {
+        success: true,
+        estimateLineItemId: 'lineItem_id1',
+        annotationGroupId: 'annotationGroup_id1',
+        itemDescription: 'itemDescription',
+      };
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation}),
+      });
+
+      const emits = [];
+      effects.enableTakeoff$.subscribe((emit) => emits.push(emit));
+
+      expect(emits.length).toEqual(0);
     });
   });
 });

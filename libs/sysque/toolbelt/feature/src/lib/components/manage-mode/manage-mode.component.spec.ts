@@ -61,7 +61,8 @@ describe('ManageModeComponent', () => {
     specId: '',
     defaultFor: '',
     position: '',
-    imageDescriptionType: ImageDescriptionType.INN
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: ''
   };
 
   beforeEach(async () => {

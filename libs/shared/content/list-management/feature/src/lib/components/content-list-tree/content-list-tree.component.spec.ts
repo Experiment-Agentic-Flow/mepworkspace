@@ -296,16 +296,12 @@ describe('ContentListTreeComponent', () => {
         expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.toolbar.editListTooltip`);
       });
 
-      it('should call translate for disabled add tooltip text when seeded list is selected', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
+      it('should set translate for add top level only tooltip text when seeded list is selected', () => {
         contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
         initComponent();
 
-        component.toolbarItems[2].tooltipText$.subscribe();
-
-        expect(translateSpy).toHaveBeenCalledWith(
-          `${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`
+        expect(component.toolbarItems[2].tooltipText).toEqual(
+          `${featureScopeName}.contentListsTree.toolbar.addListTooltip`
         );
       });
 
@@ -354,16 +350,6 @@ describe('ContentListTreeComponent', () => {
         component.toolbarItems[1].disableItem$.subscribe((value) => (result = value));
 
         expect(result).toBeFalsy();
-      });
-
-      it('should be disabled the add button when seeded list is selected', () => {
-        contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
-        initComponent();
-
-        let result: boolean;
-        component.toolbarItems[2].disableItem$.subscribe((value) => (result = value));
-
-        expect(result).toBeTruthy();
       });
 
       it('should set isManageListPopUpVisible to true and isEditModeEnabled to true when edit item clicked', () => {
@@ -959,9 +945,9 @@ describe('ContentListTreeComponent', () => {
     });
 
     it('should show error toast when a list has not been renamed', () => {
-      const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({ id: 'id-1' } as ContentList);
-      contentListFacade.listRenamedFailure$ = of({} as any);
+      const contentListTreeFacade = TestBed.inject(ContentListFacade);
+      contentListTreeFacade.selectedList$ = of({ id: 'id-1' } as ContentList);
+      contentListTreeFacade.listRenamedFailure$ = of({} as any);
 
       const toastService = TestBed.inject(MepToastService);
       jest.spyOn(toastService, 'error');
