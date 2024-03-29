@@ -4,31 +4,66 @@ import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, take, switchMap, of, throwError, merge } from 'rxjs';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Tier } from '@hcworkspace/hcui/wbs/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CompanyWbsTagsResolver {
-  constructor(private wbsFacade: WbsFacade, private actions$: Actions) {}
+  constructor(
+    private wbsFacade: WbsFacade,
+    private wbsStateService: WbsActions.WbsStateService,
+    private actions$: Actions
+  ) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot) {
-    combineLatest([this.wbsFacade.selectedCategory$])
+    combineLatest([
+      this.wbsFacade.selectedCategory$,
+      this.wbsFacade.allWbsReferenceData$,
+      this.wbsStateService.companySettings$,
+      this.wbsStateService.featureProFixedWBS$,
+    ])
       .pipe(take(1))
-      .subscribe(([categoryInfo]) => {
-        this.wbsFacade.loadTagsForCategory({
-          forestId: categoryInfo.forestId,
-          treeId: categoryInfo.id,
-          deletedTags: false,
-        });
+      .subscribe(([categoryInfo, allWbsReferenceData, companySettings, featureProFixedWBS]) => {
+        const treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] = [
+          {
+            forestId: categoryInfo.forestId,
+            treeId: categoryInfo.id,
+            deletedNodes: true,
+          },
+        ];
+
+        if (
+          (companySettings.region === 'US' || companySettings.region === 'CA') &&
+          categoryInfo.industry == DiscriminatorIndustry.Mechanical &&
+          (categoryInfo.treeName === 'WorkBreakdown2' || categoryInfo.treeName === 'WorkBreakdown')
+        ) {
+          const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
+          const systemWbsReferenceDataTree = allWbsReferenceData.find(
+            (data) =>
+              data.region === companySettings.region &&
+              data.industry === categoryInfo.industry &&
+              data.tier === tier &&
+              data.treeName === categoryInfo.treeName
+          );
+          treeInformationList.push({
+            forestId: systemWbsReferenceDataTree.forestId,
+            treeId: categoryInfo.id,
+            deletedNodes: false,
+          });
+        }
+
+        this.wbsFacade.loadNodes(treeInformationList);
       });
 
     const success$ = this.actions$.pipe(
-      ofType(WbsActions.loadTagsForCategorySuccess),
+      ofType(WbsActions.loadNodesSuccess),
       switchMap(() => of(true))
     );
 
     const error$ = this.actions$.pipe(
-      ofType(WbsActions.loadTagsForCategoryError),
+      ofType(WbsActions.loadNodesError),
       switchMap((error) => throwError(() => error))
     );
 

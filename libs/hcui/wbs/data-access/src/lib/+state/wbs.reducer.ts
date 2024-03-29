@@ -4,6 +4,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as WbsActions from './wbs.actions';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 export const WBS_FEATURE_KEY = 'workBreakdownStructures';
 
@@ -22,7 +23,7 @@ export interface WbsState {
   additionalTreesToCreate: { treeId: string; treeName: string }[];
   isWbsUpdateInProgress: boolean;
   defaultNodeCopies: WbsNode[]; //this list contains both deleted and active default node copies
-  selectedCategory: { id: string; name: string; treeName: string; forestId: string };
+  selectedCategory: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry };
 }
 
 export interface WbsPartialState {
@@ -106,6 +107,7 @@ export const reducer = createReducer(
       activeNodes: [...state.activeNodes, action.node],
       deletedNodes: state.deletedNodes.filter((node) => node.id !== reactivatedNodeByCategory?.id),
       lastCreatedNode: action.node,
+      tagsForCategory: [...state.tagsForCategory, action.node]
     };
   }),
   on(WbsActions.wbsError, (state) => ({

@@ -8,6 +8,9 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs/operators';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 
 @Component({
   selector: 'mep-company-tags',
@@ -20,21 +23,28 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class CompanyTagsComponent {
   gridOptions: MEPGridOptions;
   wbsTagsList: { id: string; name: string; forestId: string; treeId: string }[];
+  defaultTagsCopies: WbsNode[];
+  deletedWbsNodes: WbsNode[] = [];
+  categoryDetails: { id: string; name: string; treeName: string; forestId: string };
+  isTagCreated$ = this.wbsFacade.tagCreatedSuccess$;
 
   constructor(
     private wbsTagsGridConfig: WbsTagsGridConfig,
-    private wbsFacade: WbsFacade
+    private wbsFacade: WbsFacade,
+    private toastService: ToastService
   ) {
     this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
 
-    this.wbsFacade.tagsForCategory$.pipe(takeUntilDestroyed()).subscribe((tags) => {
+    this.wbsFacade.customerWbsNodes$.pipe(takeUntilDestroyed()).subscribe((tags) => {
       this.wbsTagsList = cloneDeep(
-        tags.map((tag) => ({
-          id: tag.id,
-          name: tag.nodeName,
-          forestId: tag.forestId,
-          treeId: tag.treeId,
-        }))
+        tags
+          .filter((tag) => !tag.deleted)
+          .map((tag) => ({
+            id: tag.id,
+            name: tag.nodeName,
+            forestId: tag.forestId,
+            treeId: tag.treeId,
+          }))
       );
       this.sortTagsByName(this.wbsTagsList);
       this.gridOptions.dataSource = new DataSource({
@@ -42,9 +52,47 @@ export class CompanyTagsComponent {
           key: 'id',
           data: this.wbsTagsList,
         }),
-      reshapeOnPush: true,
       });
     });
+
+    this.wbsFacade.defaultNodeCopies$.pipe(takeUntilDestroyed()).subscribe((defaultNodeCopies) => {
+      this.defaultTagsCopies = cloneDeep(defaultNodeCopies);
+    });
+
+    this.wbsFacade.deletedWbsNodes$.pipe(takeUntilDestroyed()).subscribe((deletedWbsNodes) => {
+      this.deletedWbsNodes = cloneDeep(deletedWbsNodes);
+    });
+
+    this.wbsFacade.selectedCategory$
+      .pipe(takeUntilDestroyed())
+      .subscribe((selectedCategory) => (this.categoryDetails = selectedCategory));
+
+    this.wbsFacade.tagCreatedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.toastService.success('success');
+    });
+  }
+
+  onSaveTag(tag: { id: string; name: string }) {
+    let newTag: WbsNode = {
+      id: tag.id,
+      nodeName: tag.name,
+      forestId: this.categoryDetails.forestId,
+      treeId: this.categoryDetails.id,
+      deleted: false,
+    };
+
+    //Check if the node being inserted was either a deleted customer node or a deleted default node.
+    //If it is then it is a node to be reactivated so set it to deleted=false otherwise it is a completely new node.
+    const nodeForReactivation =
+      this.deletedWbsNodes.find((node) => node.nodeName === newTag.nodeName && node.treeId === newTag.treeId) ||
+      this.defaultTagsCopies.find(
+        (node) => node.nodeName === newTag.nodeName && node.deleted === true && node.treeId === newTag.treeId
+      );
+    if (nodeForReactivation != null) {
+      newTag = nodeForReactivation;
+      newTag.deleted = false;
+    }
+    this.wbsFacade.bulkUpdateNodes([newTag], this.categoryDetails.forestId, this.categoryDetails.id);
   }
 
   private sortTagsByName(tagList: { id: string; name: string; forestId: string; treeId: string }[]) {
