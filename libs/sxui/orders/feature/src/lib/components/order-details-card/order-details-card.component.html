@@ -49,7 +49,11 @@
           <div class="pair-value">{{ getValue(order.accountNumber) }}</div>
         </div>
         <div class="pair fx-flex-15" id="vendorCode" #vendorCodeTooltipTarget>
-          <div class="pair-label" data-test-label="vendor-code">{{ t('erpVendorCode') }}</div>
+          <div class="pair-label"
+               data-test-label="vendor-code"
+               [class.theme-input-required-asterisk]="!vendorCode && isSyncSubmitted">
+            {{ t('erpVendorCode') }}
+          </div>
           <div class="pair-value">
             <span>
               {{ getValue(vendorCode) }}
@@ -65,7 +69,11 @@
           </div>
         </div>
         <div class="pair fx-flex-15" id="erpJobCode" #erpJobCodeTooltipTarget>
-          <div class="pair-label" data-test-label="erp-job-code">{{ t('erpJobCode') }}</div>
+          <div class="pair-label"
+               data-test-label="erp-job-code"
+               [class.theme-input-required-asterisk]="!erpJobCode && isSyncSubmitted">
+            {{ t('erpJobCode') }}
+          </div>
           <div class="pair-value">
             <span>
               {{ getValue(erpJobCode) }}
@@ -81,7 +89,11 @@
           </div>
         </div>
         <div class="pair fx-flex-15" id="glCode" (mouseenter)="changeGlCodeVisible(false)">
-          <div class="pair-label" data-test-label="gl-code">{{ t('glCode') }}</div>
+          <div class="pair-label"
+               data-test-label="gl-code"
+               [class.theme-input-required-asterisk]="orderForm.get('glCode').errors?.required && isSyncSubmitted">
+            {{ t('glCode') }}
+          </div>
           <div class="pair-value">
             <span *ngIf="glCodeVisible">
               {{ getValue(order.erpSync?.glCode) }}
