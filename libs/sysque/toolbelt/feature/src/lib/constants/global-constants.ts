@@ -203,10 +203,10 @@ export class GlobalConstants {
     public static HangerSpecification: string    = "hangerSpecifications";
 
     // Create/Remove/Rename System/Category Keys
-    public static CategoryName: string = 'Category Name';
-    public static SystemName: string = 'System Name';
-    public static System: string = 'System';
-    public static Category: string = 'Category';
+    public static CategoryName = 'Category Name';
+    public static SystemName = 'System Name';
+    public static System = 'System';
+    public static Category = 'Category';
 
     //Keys for message handler
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";

@@ -98,7 +98,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
 
   @ViewChild('systemContextMenu') systemContextMenu: SysQueContextMenuComponent;
   @ViewChild('categoryContextMenu') categoryContextMenu: SysQueContextMenuComponent;
-  closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent) {
+  closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent): void {
     // Close other context menu
     [this.systemContextMenu, this.categoryContextMenu].forEach(contextMenu => {
       if (contextMenu !== currentContextMenu) {
