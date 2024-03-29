@@ -1,9 +1,13 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.NewFavoritesLists;
 using hcui_e2e.Helpers.NewItemLibrary;
+using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
+using hcui_e2e.Pages.NewFavoritesLists;
 using hcui_e2e.Pages.NewItemLibrary;
 using hcui_e2e.TestData;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
@@ -15,20 +19,27 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
   public class NewItemLibrarySteps
   {
     private AssertHelper _assertHelper;
+    private CommonHelper _commonHelper;
     private NewItemLibraryHelper _newItemLibraryHelper;
+    private NewFavoritesListsHelper _newFavoritesListsHelper;
     private NewItemsPage _newItemsPage;
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private int rowIndex = 0;
     private string rowIndexOfItem = "1";
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+    private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    private static List<NewFavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
 
     public NewItemLibrarySteps(
-      AssertHelper assertHelper,
+      AssertHelper assertHelper, CommonHelper commonHelper,
+      NewFavoritesListsHelper newFavoritesListsHelper,
      NewItemLibraryHelper newItemLibraryHelper, NewItemsPage newItemsPage
       )
     {
       _assertHelper = assertHelper;
+      _commonHelper = commonHelper;
       _newItemLibraryHelper = newItemLibraryHelper;
+      _newFavoritesListsHelper = newFavoritesListsHelper;
       _newItemsPage = newItemsPage;
     }
 
@@ -44,6 +55,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       Assert.Equal(itemlibraryData[10].NoData, _newItemsPage.NoItemsMessageValue());
     }
 
+    [Given(@"the estimator choose to create an item in the list")]
     [When(@"the estimator choose to create an item in the list")]
     public void WhenTheEstimatorChooseToCreateAnItem()
     {
@@ -55,6 +67,15 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     {
       WhenTheEstimatorChooseToCreateAnItem();
       _newItemLibraryHelper.DeleteAnItem(rowIndexOfItem, toastMessageDataList[11]);
+    }
+
+    [Given(@"the estimator creates a new length based item in an item list")]
+    public void WhenTheEstimatorCreatesALengthBasedItemInAnItemList()
+    {
+      _commonHelper.SelectMenuFromMyContent("Item Library");
+      _newFavoritesListsHelper.DeleteAllLists(toastMessageDataList[4]);
+      _newFavoritesListsHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
+      _newItemLibraryHelper.CreateAnItem(itemlibraryData[3], rowIndex, toastMessageDataList[10], true);
     }
   }
 }

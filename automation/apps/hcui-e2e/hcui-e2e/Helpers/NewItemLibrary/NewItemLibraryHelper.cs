@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.NewFavoritesLists;
 using hcui_e2e.Pages.NewItemLibrary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
