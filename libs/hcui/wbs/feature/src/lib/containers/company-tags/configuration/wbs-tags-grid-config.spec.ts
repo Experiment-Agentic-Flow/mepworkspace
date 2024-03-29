@@ -2,13 +2,19 @@ import { TestBed } from '@angular/core/testing';
 import { WbsTagsGridConfig } from './wbs-tags-grid-config';
 import { WbsTagsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { TranslocoService } from '@ngneat/transloco';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { EMPTY } from 'rxjs';
 
 describe('WbsTagsGridConfig', () => {
+  const wbsFacadeStub: WbsFacade = <any>{
+    tagsForCategory$: EMPTY,
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         WbsTagsGridConfig,
         WbsTagsGridColumnDefinition,
+        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         {
           provide: TranslocoService,
           useValue: {

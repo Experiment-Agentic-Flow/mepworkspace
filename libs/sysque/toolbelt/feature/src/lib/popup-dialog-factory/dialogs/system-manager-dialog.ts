@@ -12,11 +12,11 @@ export class SystemManagerDialog implements PopupDialog {
   create(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = SystemManagerComponent;
     sysquePopupConfig.data = new SystemManagerInfo();
-    (sysquePopupConfig.data as SystemManagerInfo).importButton = 'Import System(s)';
-    (sysquePopupConfig.data as SystemManagerInfo).columnsName = ['Order', 'Visible', 'Description'];
-    (sysquePopupConfig.data as SystemManagerInfo).addButton = 'Add System';
-    (sysquePopupConfig.data as SystemManagerInfo).exportButton = 'Export System(s)';
-    (sysquePopupConfig.data as SystemManagerInfo).cancelRequestButton = 'Cancel Request';
+    (sysquePopupConfig.data as SystemManagerInfo).importButton = GlobalConstants.ImportButton;
+    (sysquePopupConfig.data as SystemManagerInfo).columnsName = GlobalConstants.ColumnsName;
+    (sysquePopupConfig.data as SystemManagerInfo).addButton = GlobalConstants.AddSystemButton;
+    (sysquePopupConfig.data as SystemManagerInfo).exportButton = GlobalConstants.ExportButton;
+    (sysquePopupConfig.data as SystemManagerInfo).cancelRequestButton = GlobalConstants.CancelRequestButton;
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 900;
