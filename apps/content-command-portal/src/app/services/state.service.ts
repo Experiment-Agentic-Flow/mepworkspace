@@ -6,11 +6,12 @@ import { BehaviorSubject, Observable } from 'rxjs';
 })
 export class StateService {
   public isAuthenticated$: Observable<boolean>;
+  public isValidUser$: Observable<boolean>;
 
+  private readonly isValidUserBehaviorSubject = new BehaviorSubject<boolean>(false);
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
   private readonly accessTokenBehaviorSubject = new BehaviorSubject<string>(null);
   private readonly idTokenBehaviorSubject = new BehaviorSubject<string>(null);
-
   constructor()
   {
     this.isAuthenticated$ = this.subjectIsAuthenticated.asObservable();
@@ -20,8 +21,16 @@ export class StateService {
     return this.subjectIsAuthenticated.getValue();
   }
 
+  public get isValidUser(): boolean {
+    return this.isValidUserBehaviorSubject.getValue();
+  }
+
   public setIsAuthenticated(isAuthenticated: boolean) {
     this.subjectIsAuthenticated.next(isAuthenticated);
+  }
+
+  public setIsValidUser(isValidUser: boolean) {
+    this.isValidUserBehaviorSubject.next(isValidUser);
   }
 
   // emits a new value to the accessTokenBehaviorSubject!
