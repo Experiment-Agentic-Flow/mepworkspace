@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
@@ -12,11 +12,11 @@ describe('ManageContentListComponent', () => {
   let component: ManageContentListComponent;
   let fixture: ComponentFixture<ManageContentListComponent>;
 
-  beforeEach(async () => {
+  beforeEach(waitForAsync(() => {
     const manageContentListFacade = MockService(ManageContentListFacade, {
       isListNotUnique$: EMPTY,
     });
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
         DevExtremeModule,
         FormsModule,
@@ -43,7 +43,7 @@ describe('ManageContentListComponent', () => {
         },
       })
       .compileComponents();
-  });
+  }));
 
   function initializeComponent() {
     fixture = TestBed.createComponent(ManageContentListComponent);
@@ -75,7 +75,19 @@ describe('ManageContentListComponent', () => {
 
       expect(component.manageListForm.controls.listDescription.value).toBe('');
     });
-  })
+  });
+
+  describe('Add top level list checkbox', () => {
+    it('should initialize the form with addTopLevelList set to true and be disabled if the list is seeded', () => {
+      initializeComponent();
+      component.selectedList = { id: '1', description: 'test', hasChildren: true, isSeeded: true } as ContentList;
+
+      component.ngOnInit();
+
+      expect(component.manageListForm.controls.addTopLevelList.value).toBe(true);
+      expect(component.manageListForm.controls.addTopLevelList.disabled).toBe(true);
+    });
+  });
 
   describe('closePopUp', () => {
     it('should call closeEstimatePopUp', () => {
