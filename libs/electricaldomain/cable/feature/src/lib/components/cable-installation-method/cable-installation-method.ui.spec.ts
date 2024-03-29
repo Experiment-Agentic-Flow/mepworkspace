@@ -1,13 +1,31 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableInstallationMethodUi } from './cable-installation-method.ui';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CableFacade, InstallationMethod, InstallationMethodOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { of } from 'rxjs';
 
 describe('CableInstallationMethodUi', () => {
   let component: CableInstallationMethodUi;
   let fixture: ComponentFixture<CableInstallationMethodUi>;
+  let instMethod: InstallationMethod = {
+    id: 72
+  }
+  let instMethodOpts : InstallationMethodOptions = {
+    id: {
+      availableOptions: []
+    }
+  }
+  let cableFacade : Partial<CableFacade> = {
+    installMethod$: of(instMethod),
+    fetchedInstallationMethodOptions$: of(instMethodOpts)
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CableInstallationMethodUi],
+      imports: [CableInstallationMethodUi, TranslocoTestingModule.forRoot({
+        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+      })],
+      providers: [{provide: CableFacade, useValue: cableFacade}]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableInstallationMethodUi);
