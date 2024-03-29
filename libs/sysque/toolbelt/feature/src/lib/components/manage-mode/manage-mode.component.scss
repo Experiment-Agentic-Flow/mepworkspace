@@ -271,3 +271,29 @@ dx-dialog {
     font-weight: 400;
 
   }
+
+  .done-button {
+	background: #005FB8;
+	border-radius: 4px;
+	border: 1px white solid;
+	flex-direction: column;
+	text-align: center;
+	color: white;
+	font-size: 14px;
+	font-family:$primary-font;
+	font-weight: 400;
+	line-height: 20px;
+	width: 120px;
+	height: 32px;	
+}
+
+.bottom-container {
+	display: flex;
+	width: 100%;
+	height: 90px;
+	padding: 24px;
+	justify-content: right;
+	align-items: flex-end;
+	padding-right: 5px;
+
+}
