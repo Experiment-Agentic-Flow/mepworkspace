@@ -5,13 +5,12 @@ import * as CoreTakeoffAction from '../core-takeoff.actions';
 import { TakeoffMeasure } from '@hcworkspace/hcui/takeoff/core/model';
 
 export interface TakeoffMeasureState extends TakeoffMeasure {
-  isLinked: boolean | null;
 }
 
 export const initialMeasureState: TakeoffMeasureState = {
   count: null,
   length: null,
-  measureType: ItemMeasureType.Count,
+  measureType: null,
   isLinked: null,
 };
 
@@ -65,8 +64,8 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
   on(CoreTakeoffAction.detailsLoaded, (state, action) => ({
     ...state,
     measureType: action.details.measureType,
-    length: action.isLinked ? action.length || null : action.length,
-    count: action.isLinked ? action.count || null : action.count,
+    length: action.length,
+    count: action.count,
     isLinked: action.isLinked
   })),
   on(CoreTakeoffAction.measureTypeChanged, (state, action) => ({

@@ -16,6 +16,8 @@ export interface AssemblyTakeoffState {
   assemblyCount: number;
   assemblyLength: number;
   annotationGroupId: string;
+  isExistingAssembly: boolean;
+  isRecommendedAssembly: boolean;
 }
 
 export const initialState: AssemblyTakeoffState = {
@@ -25,6 +27,8 @@ export const initialState: AssemblyTakeoffState = {
   assemblyCount: undefined,
   assemblyLength: undefined,
   annotationGroupId: undefined,
+  isExistingAssembly: false,
+  isRecommendedAssembly: false
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -36,10 +40,23 @@ export const assemblyTakeoffReducer = createReducer(
   on(
     AssemblyAction.assemblySelected, 
     SharedAssemblyTakeoffAction.takeoffAssembly,
-    SharedAssemblyTakeoffAction.takeoffRecommendedAssembly,
     (state, action) => ({
     ...state,
     contentCatalog: action.catalog,
+    isExistingAssembly: false,
+    isRecommendedAssembly: false
+  })),
+  on(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly,
+    (state, action) => ({
+    ...state,
+    contentCatalog: action.catalog,
+    isExistingAssembly: false,
+    isRecommendedAssembly: true
+  })),
+  on(SharedAssemblyTakeoffAction.assemblySelectedForEdit, (state) => ({
+    ...state,
+    isExistingAssembly: true,
+    isRecommendedAssembly: false
   })),
   on(AssemblyAction.assemblyLoaded, (state, action) => ({
     ...state,
@@ -196,13 +213,18 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.assemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    let measureType = action.item.measureType;
+    let itemMeasureType = action.item.measureType;
 
-     // TODO - WHAT IS THIS DOING ??
-    // if (action.inEditOrLinkingMode && state.annotationGroupId) {
-    //   measureType = state.assemblyType === AssemblyType.Count ? ItemMeasureType.Count 
-    //   : state.assemblyType === AssemblyType.Length ? ItemMeasureType.Length : action.item.measureType
-    // }
+    if(state.annotationGroupId && (state.isExistingAssembly || state.isRecommendedAssembly)) {
+      if(state.assemblyType === AssemblyType.Count)
+      {
+        itemMeasureType = ItemMeasureType.Count; // All items must be count based
+      }
+      if(state.assemblyType === AssemblyType.Length) 
+      {
+        itemMeasureType === ItemMeasureType.Length // All items must be length based
+      }
+    }
 
     const assemblyItem: AssemblyItem = {
       ...action.item,
@@ -211,7 +233,7 @@ export const assemblyTakeoffReducer = createReducer(
       laborQuantity: action.item.laborQuantity ?? 1,
       frequency: 1,
       quantity: action.item.quantity ?? 1,
-      measureType: measureType
+      measureType: itemMeasureType
     };
 
     let totalQuantity = 0;
@@ -242,19 +264,22 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.assemblyCustomItemAdded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
+    let itemMeasureType = action.item.measureType;
+
+    if(state.annotationGroupId && (state.isExistingAssembly || state.isRecommendedAssembly)) {
+      if(state.assemblyType === AssemblyType.Count)
+      {
+        itemMeasureType = ItemMeasureType.Count; // All items must be count based
+      }
+      if(state.assemblyType === AssemblyType.Length) 
+      {
+        itemMeasureType === ItemMeasureType.Length // All items must be length based
+      }
+    }
     const assemblyItem :AssemblyItem = cloneDeep(action.item);
     assemblyItem.frequency = 1;
     assemblyItem.quantity = 1;
-
-    let measureType = action.item.measureType;
-
-    // TODO - WHAT IS THIS DOING ??
-    // if (action.inEditOrLinkingMode && state.annotationGroupId){
-    //   measureType = state.assemblyType === AssemblyType.Count ? ItemMeasureType.Count 
-    //   : state.assemblyType === AssemblyType.Length ? ItemMeasureType.Length : action.item.measureType
-    // }
-
-    assemblyItem.measureType = measureType;
+    assemblyItem.measureType = itemMeasureType;
 
     let totalQuantity = 0;
     if (assemblyItem.measureType === ItemMeasureType.Count) {

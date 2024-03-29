@@ -45,7 +45,7 @@
           formControlName="length"
           data-test-field="quantity"
           data-test-input="length"
-          format="#,##0.##"
+          [format]="measureForm.controls.length.disabled ? disabledFormatter : '#,##0.##'"
           mepClearButton
           [readOnly]="measureForm.controls.length.disabled || (isMeasureLinked$ | async)"
           [min]="minLengthValue"
@@ -77,7 +77,7 @@
           formControlName="count"
           data-test-field="quantity"
           data-test-input="count"
-          format="#,##0.##"
+          [format]="measureForm.controls.count.disabled ? disabledFormatter : '#,##0.##'"
           mepClearButton
           [readOnly]="measureForm.controls.count.disabled || (isMeasureLinked$ | async)"
           [min]="minCountValue"

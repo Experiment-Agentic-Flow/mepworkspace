@@ -1,4 +1,4 @@
-import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
+import { TakeoffContext, TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
 import { Action, ActionReducer, combineReducers, createFeatureSelector, createReducer, INIT, on } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import * as CoreTakeoffAction from './core-takeoff.actions';
@@ -20,6 +20,22 @@ export interface TakeoffIdState {
   value: string;
 }
 
+export interface TakeoffContextState {
+  value: TakeoffContext;
+}
+
+export const takeoffContextReducer = createReducer(
+  { value: undefined },
+  on(CoreTakeoffAction.contentLoading, (state) => ({
+    ...state,
+    value: TakeoffContext.Add
+  })),
+  on(CoreTakeoffAction.contentLoadingForEdit, (state, action) => ({
+    ...state,
+    value: TakeoffContext.Edit
+  })),
+);
+
 export const takeoffIdReducer = createReducer(
   { value: undefined },
   on(CoreTakeoffAction.contentLoading, (state) => ({
@@ -34,6 +50,7 @@ export const takeoffIdReducer = createReducer(
 
 export interface CoreTakeoffState {
   id: TakeoffIdState;
+  context: TakeoffContextState,
   detail: TakeoffDetail;
   labor: TakeoffLaborState;
   measure: TakeoffMeasureState;
@@ -43,6 +60,7 @@ export interface CoreTakeoffState {
 
 export const coreTakeoffReducer = combineReducers<CoreTakeoffState>({
   id: takeoffIdReducer,
+  context: takeoffContextReducer,
   detail: takeoffDetailReducer,
   labor: takeoffLaborReducer,
   measure: takeoffMeasureReducer,

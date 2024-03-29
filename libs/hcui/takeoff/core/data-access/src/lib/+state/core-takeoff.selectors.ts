@@ -10,6 +10,7 @@ export const getTakeoff = createSelector(getCoreTakeoffState, (state: CoreTakeof
   const { ...measureDetail } = state.measure;
   return {
     id: state.id.value,
+    context: state.context.value,
     ...state.detail,
     ...measureDetail,
     labor: state.labor,
