@@ -1,4 +1,4 @@
-  {
+{
   "name": "hcworkspace",
   "version": "1.0.0",
   "license": "MIT",
@@ -188,7 +188,7 @@
     "jest-environment-jsdom": "29.4.1",
     "jest-html-reporter": "3.10.2",
     "jest-junit": "12.0.0",
-    "jest-marbles": "3.0.5",
+    "jest-marbles": "3.0.6",
     "jest-preset-angular": "13.1.1",
     "karma": "6.4.0",
     "karma-chrome-launcher": "3.1.0",

@@ -110,7 +110,7 @@ namespace hcui_e2e.Pages.NewFavoritesLists
       ActionsHelper.DragAndDrop(_byfirstFavoriteList, _bySecondFavoriteList, indexSource: dataTestRow, indexTarget: dataTestRow + 1);
     }
 
-    public void EnterFavoriteListName(string listName) => ActionsHelper.SendKeys(_byListName, listName);
+    public void EnterListName(string listName) => ActionsHelper.SendKeys(_byListName, listName);
 
     public bool IsCreateListButtonEnabled() => ActionsHelper.IsElementEnabled(_byCreateListButton, Times.ONE_SECOND);
 
@@ -144,7 +144,7 @@ namespace hcui_e2e.Pages.NewFavoritesLists
 
     public void WaitForFavoritesListsToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNewFavoritesMenu);
 
-    public void WaitForFavoritesNameInputToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byListName);
+    public void WaitForInputTextBoxToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byListName);
 
     public void WaitForGreenToastMessageToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
 

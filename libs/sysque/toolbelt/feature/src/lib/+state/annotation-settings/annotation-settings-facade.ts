@@ -22,10 +22,14 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
   constructor(private store: Store,
     private localStorageService: LocalStorageService,
     private annotationSettingsService: AnnotationSettingsService,
-    private readonly receiveMessageService: ReceiveMessageHandler, 
+    private readonly receiveMessageService: ReceiveMessageHandler,
     private readonly annotationSettingsLabelsManager: AnnotationSettingsLabelsManager) {
-      this.receiveMessageService.registerController(new AnnotationSettingsReceiveController( localStorageService));
-     }
+    this.receiveMessageService.registerController(new AnnotationSettingsReceiveController(localStorageService));
+  }
+
+  showWindow(): void {
+    this.annotationSettingsService.onShowWindow();
+  }
 
   getAnnotationSettings(): Observable<AnnotationSettings> {
     this.store.dispatch(GetAnnotationSettingsFromXMLFile());
@@ -58,7 +62,7 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
     return this.store.select(selectCurrentSelectionResult);
   }
 
-  applyData(selectedTab: AnnotationSettingsTabType){
+  applyData(selectedTab: AnnotationSettingsTabType) {
     this.store.dispatch(ApplyData({ selectedTab }));
   }
 
