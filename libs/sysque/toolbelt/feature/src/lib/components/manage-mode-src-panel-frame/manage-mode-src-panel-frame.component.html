@@ -24,6 +24,7 @@
         #systemContextMenu
         target="#system-button"
         (contextMenuItemSelected)="handleContextMenuItem($event)"
+        (contextMenuOpened)="closeOtherContextMenu(systemContextMenu)"
         [menuItems]="menuItems"
       ></sysque-context-menu>
     </div>
@@ -34,14 +35,15 @@
       <sysque-select-category (valueChanged)="onCategoryChanged($event)" [categories$]="categoryList$" [selectedCategory]="defaultCategory"></sysque-select-category>
       <div class="group-context-menu">
         <div class="group-btn">
-          <modus-button id="category-button" button-style="borderless" (click)="contextMenuCategory.showContextMenu($event)">
+          <modus-button id="category-button" button-style="borderless" (click)="categoryContextMenu.showContextMenu($event)">
             <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
           </modus-button>
         </div>
         <sysque-context-menu
-          #contextMenuCategory
+          #categoryContextMenu
           target="#category-button"
           (contextMenuItemSelected)="handleCategoryContextMenuItem($event)"
+          (contextMenuOpened)="closeOtherContextMenu(categoryContextMenu)"
           [menuItems]="categoryMenuItems"
         ></sysque-context-menu>
       </div>

@@ -12,9 +12,6 @@ import {
   ClearNotificationsFilter,
   CheckingPriceUpdateForEstimateLineItems,
   PriceUpdateEstimateLineItemsLoaded,
-  ManufacturerPricingUpdate,
-  SummaryLoaded,
-  SummaryUnloaded,
 } from './summary.actions';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 
@@ -40,21 +37,7 @@ export class SummaryFacade {
 
   summaryGridLoaded$ = this.store.select(summaryQuery.getSummaryGridLoaded);
 
-  pricingUpdateStatus$ = this.store.select(summaryQuery.getPricingUpdateStatus);
-
   constructor(private store: Store<SummaryPartialState>) {}
-
-  summaryLoaded(manufacturerPriceUpdateId: string) {
-    this.store.dispatch(new SummaryLoaded(manufacturerPriceUpdateId));
-  }
-
-  summaryUnloaded(manufacturerPriceUpdateId: string) {
-    this.store.dispatch(new SummaryUnloaded(manufacturerPriceUpdateId));
-  }
-
-  manufacturerPricingUpdate(groupId: string, estimateId: string, acceptMockPriceUpdates: boolean) {
-    this.store.dispatch(new ManufacturerPricingUpdate(groupId, estimateId, acceptMockPriceUpdates));
-  }
 
   loadSummaryNotifications() {
     this.store.dispatch(new LoadSummaryNotification());

@@ -10,11 +10,3 @@ export const loader = availableLanguages.reduce((acc: any, lang) => {
   return acc;
 }, {});
 
-
-export function loaderfn(path: string) : any {
-  ['en', 'nl'].reduce((acc: any, lang, path) => {
-    acc[lang] = () => import(`./${path}/assets/i18n/${lang}.json`);
-    return acc;
-  }, {});
-}
-

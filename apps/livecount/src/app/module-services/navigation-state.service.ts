@@ -1,13 +1,12 @@
-import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { Injectable } from '@angular/core';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-import { combineLatest, Observable, of } from 'rxjs';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { Observable, combineLatest, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from './../menu/menu-config-factory';
@@ -28,14 +27,10 @@ export class NavigationStateService implements StateService {
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
     private licenseFacade: LicenseFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
     private menuConfigFactory: MenuConfigFactory,
     private navigationFacade: NavigationFacade,
     private estimateFacade: EstimatesFacade
   ) {
-    const featureFlagData$ = licenseFacade.featureFlagData$;
-    const environmentFeatures = environment.features;
-
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = this.mepAuthenticationFacade.hasIdToken$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
