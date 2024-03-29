@@ -442,12 +442,11 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('saveNonTakeoffAnnotationsSuccess, saveAnnotationGroupBySagaSuccess, commitPendingAnnotationGroupSuccess and AnnotationBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess', () => {
+  describe('saveNonTakeoffAnnotationsSuccess, saveAnnotationGroupBySagaSuccess, commitPendingAnnotationGroupSuccess', () => {
     [
       annotationsActions.commitPendingAnnotationGroupSuccess,
       annotationsActions.saveNonTakeoffAnnotationsSuccess,
-      annotationsActions.saveAnnotationGroupBySagaSuccess,
-      annotationsBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess
+      annotationsActions.saveAnnotationGroupBySagaSuccess
     ].forEach((annotationAction) => {
       it('should add a new annotation group in annotationGroups', () => {
         const mockNewAnnotationGroup: AnnotationGroup = {
