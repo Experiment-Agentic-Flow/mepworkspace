@@ -39,7 +39,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   ) {}
 
   getWireFillList(projectName: string, categoryName: string): void {
-    this.store.dispatch(initializeWireFillList({ projectName: projectName, categoryName: categoryName }));
+    this.store.dispatch(initializeWireFillList({ projectName, categoryName }));
   }
 
   getConfigurationLocation(): void {
@@ -79,7 +79,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   getCircuitList(projectName: string, panelName: string): void {
-    this.store.dispatch(getDockableCircuitList({ projectName: projectName, panelName: panelName }));
+    this.store.dispatch(getDockableCircuitList({ projectName, panelName }));
   }
 
   selectCircuitList(): Observable<string[]> {
@@ -95,7 +95,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   updateHangerNeeded(systemName: string, isChecked: boolean): void {
-    this.store.dispatch(updateIsHangerNeeded({ systemName: systemName, isChecked: isChecked }));
+    this.store.dispatch(updateIsHangerNeeded({ systemName, isChecked }));
   }
 
   selectHangerNeeded(): Observable<BooleanObject> {
@@ -103,7 +103,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   updateClearance(systemName: string, isChecked: boolean): void {
-    this.store.dispatch(updateIsClearance({ systemName: systemName, isChecked: isChecked }));
+    this.store.dispatch(updateIsClearance({ systemName, isChecked }));
   }
 
   selectClearance(): Observable<BooleanObject> {
