@@ -8,7 +8,6 @@ import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/anno
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
-import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
@@ -21,33 +20,6 @@ export class SplitWindowTakeOffOrchestratorEffects {
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
     private coreTakeoffFacade: CoreTakeoffFacade
   ) {}
-
-  broadcastSetCurrentAnnotationGroup$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup),
-      map((action) => {
-        return AnnotationsActions.setCurrentAnnotationGroup(action.payload.currentAnnotation);
-      })
-    )
-  );
-
-  broadcastCommitTakeoff$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing),
-      map(() => {
-        return CoreTakeoffAction.commitTakeoff();
-      })
-    )
-  );
-
-  broadcastCancelTakeoff$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing),
-      map(() => {
-        return CoreTakeoffAction.cancelTakeoff();
-      })
-    )
-  );
 
   setActiveTakeoff$ = createEffect(
     () =>
@@ -85,20 +57,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateLineItemByChangingAnnotationGroup$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup),
-      map((action) => {
-        const itemIds = action.payload.itemIds;
-        const annotationDetails = action.payload.annotationDetails;
-        return GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
-          itemIds: itemIds,
-          annotationDetails: annotationDetails,
-        });
-      })
-    )
-  );
-
+  //toDo find a better place for this; it's not related to takeoff
   selectAnnotationByEstimateLineItemId$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -211,6 +170,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
     { dispatch: false }
   );
 
+  //toDo find a better place for this; it's not related to takeoff
   saveAnnotationGroupBySagaSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
