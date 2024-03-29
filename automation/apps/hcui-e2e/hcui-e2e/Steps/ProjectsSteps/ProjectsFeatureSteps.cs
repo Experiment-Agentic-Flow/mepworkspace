@@ -125,7 +125,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [When(@"the estimator click on the project and click on delete icon and click Yes,Delete button in the prompt")]
     public void WhenTheEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickYesDeleteButtonInThePrompt()
     {
-      _projectHelper.CreateProject(DeleteProjectName, projectFields, true);
+      _projectHelper.CreateProject(DeleteProjectName, null, true);
       _estimatesPage.IsEstimatesPageVisible();
       _projectHelper.NavigateToProjects();
       NoOfProjectsBeforeDeletion = _projectsPage.ReturnNumberOfProjects();
@@ -135,7 +135,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [When(@"the estimator click on the project and click on edit icon and update data in the fields and click on cancel button")]
     public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnCancelButton()
     {
-      _projectHelper.CreateProject(CancelEditProjectName1, projectFields, true);
+      _projectHelper.CreateProject(CancelEditProjectName1, null, true);
       _estimatesPage.IsEstimatesPageVisible();
       _projectHelper.NavigateToProjects();
       _projectHelper.CancelEditProject(CancelEditProjectName1, CancelEditProjectName2);
@@ -144,7 +144,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [When(@"the estimator click on the project and click on edit icon and update data in the fields and click on save button")]
     public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnSaveButton()
     {
-      _projectHelper.CreateProject(EditProjectName1, projectFields, true);
+      _projectHelper.CreateProject(EditProjectName1, null, true);
       _estimatesPage.IsEstimatesPageVisible();
       _projectHelper.NavigateToProjects();
       _projectHelper.EditProject(EditProjectName1, EditProjectName2);
@@ -165,7 +165,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [When(@"the estimator double click on the project in the grid")]
     public void WhenTheEstimatorDoubleClickOnTheProjectInTheGrid()
     {
-      _projectHelper.CreateProject(OpenProjectName, projectFields, true);
+      _projectHelper.CreateProject(OpenProjectName, null, true);
       _estimatesPage.IsEstimatesPageVisible();
       _projectHelper.NavigateToProjects();
       _projectsPage.OpenProject(OpenProjectName);
