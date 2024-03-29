@@ -1,17 +1,21 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
 import { RemoveSystem } from '../models/remove-system';
-import { SystemOptionsReturnCodes } from '../sysque-system-options/sysque-system-options.component';
+import { SystemOptionsReturnCodes } from '../sysque-system-category-options/sysque-system-category-options.component';
 import { Observable } from 'rxjs';
-import { IRemoveSystemFacade, REMOVE_SYSTEM_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface';
+import { IRemoveSystemCategoryFacade, REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
 
 @Component({
-  selector: 'sysque-remove-system',
-  templateUrl: './remove-system.component.html',
-  styleUrls: ['./remove-system.component.scss'],
+  selector: 'sysque-remove-system-category',
+  templateUrl: './remove-system-category.component.html',
+  styleUrls: ['./remove-system-category.component.scss'],
 })
-export class RemoveSystemComponent {
+export class RemoveSystemCategoryComponent {
   @Input() visible: boolean;
   @Input() button: string;
   @Input() width: number;
@@ -24,9 +28,12 @@ export class RemoveSystemComponent {
   @Output() close = new EventEmitter();
   result: Observable<SystemOptionsReturnCodes>;
   systemState: SysqueElectricalState;
-  constructor(@Inject(REMOVE_SYSTEM_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemFacade) { }
+  message = '';
+
+  constructor(@Inject(REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemCategoryFacade) { }
 
   ngOnInit(): void {
+    this.message = this.componentTitle.includes(GlobalConstants.System) ? GlobalConstants.System : GlobalConstants.Category;
     this.removeSystemFacade.showWindow();
     this.systemState = this.removeSystemFacade.getSystemState();
     this.data.msgSystemName = this.systemState?.selectedSystem;
@@ -48,9 +55,3 @@ export class RemoveSystemComponent {
     }
   }
 }
-
-
-
-
-
-
