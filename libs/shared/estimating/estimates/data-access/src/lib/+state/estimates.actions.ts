@@ -29,12 +29,8 @@ export const loadEstimateSuccess = createAction('[Estimates] Load Estimate Succe
 
 export const loadEstimateFailure = createAction('[Estimates] Load Estimate Failure', props<{ error: any }>());
 
-// export const loadEstimateFirstDrawingSuccess = createAction(
-//   '[Estimates] Load Estimate First Drawing Success',
-//   props<{ drawing: { estimateId: string; thumbnailPath: string; rotation: number } }>()
-// );
-
-export const loadThumbNails = createAction('[Estimates] Load Thumbnails', props<{ estimateIds: string[] }>());
+//loadThumbNails is used from estimate-component but loadThumbNailsSuccess is never dispatched from effects 
+//export const loadThumbNails = createAction('[Estimates] Load Thumbnails', props<{ estimateIds: string[] }>());
 
 // export const loadThumbNailsSuccess = createAction(
 //   '[Estimates] Load Thumbnails Success',

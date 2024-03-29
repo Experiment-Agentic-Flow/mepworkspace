@@ -50,23 +50,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  loadEstimatesByProjectId$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(HcuiEstimateActions.loadEstimatesByProjectId),
-      switchMap((action) => {
-        return this.estimateDataService.getEstimatesByProjectId(action.projectId).pipe(
-          map((estimatesList) => {
-            return EstimateActions.loadEstimatesSuccess({ estimates: estimatesList });
-          }),
-          catchError((error) => {
-            console.error('Estimates Load Error', error);
-            this.apiErrorRaise(error, 'loadEstimates');
-            return of(EstimateActions.loadEstimatesFailure({ error }));
-          })
-        );
-      })
-    )
-  );
 
   loadEstimatesWithoutAProject$ = createEffect(() =>
     this.actions$.pipe(
@@ -242,30 +225,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       })
     )
   );
-
-  // private updateProjectNameForEstimates(estimates, projects) {
-  //   const allEstimatesInfo: EstimateInfo[] = [];
-
-  //   let projectMap = new Map(projects.map((project) => [project.id, project.name]));
-
-  //   estimates.forEach((estimate) => {
-  //     let newEstimate = {
-  //       ...estimate,
-  //     };
-  //     newEstimate.hasAccessToProject = true;
-
-  //     if (projectMap.has(estimate.projectId)) {
-  //       newEstimate.projectName = projectMap.get(estimate.projectId);
-  //     } else if (estimate.projectId) {
-  //       newEstimate.projectName = this.translocoService.translate('mepEstimates.notInvitedToProject');
-  //       newEstimate.hasAccessToProject = false;
-  //     }
-
-  //     allEstimatesInfo.push(newEstimate);
-  //   });
-
-  //   return allEstimatesInfo;
-  // }
 
   constructor(
     protected estimateDataService: EstimateDataService,

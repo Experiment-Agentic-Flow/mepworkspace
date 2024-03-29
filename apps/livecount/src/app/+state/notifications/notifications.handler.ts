@@ -314,32 +314,35 @@ export class NotificationsHandler {
   }
 
   private updateJob(id: string, name: string, systemOfMeasurement: string, industry: string) {
-    const estimate$ = this.estimatesFacade.allEstimates$.pipe(
-      map((estimates) => estimates.find((estimate) => estimate.id === id))
-    );
+    //TODO: get current estimate and use it for update.  
 
-    estimate$.pipe(take(1)).subscribe((estimate) => {
-      const measurementSystem =
-        systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
-      const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
+    
+    // const estimate$ = this.estimatesFacade.allEstimatesInfo$.pipe(
+    //   map((estimates) => estimates.find((estimate) => estimate.id === id))
+    // );
 
-      if (estimate) {
-        const anyChanges =
-          estimate.name !== name ||
-          estimate.industry !== industryEnum ||
-          estimate.measurementSystem !== measurementSystem;
+    // estimate$.pipe(take(1)).subscribe((estimate) => {
+    //   const measurementSystem =
+    //     systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
+    //   const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
 
-        if (anyChanges) {
-          estimate.name = name;
-          estimate.industry = industryEnum;
-          estimate.measurementSystem = measurementSystem;
+    //   if (estimate) {
+    //     const anyChanges =
+    //       estimate.name !== name ||
+    //       estimate.industry !== industryEnum ||
+    //       estimate.measurementSystem !== measurementSystem;
 
-          this.estimatesFacade.editEstimate(estimate);
-        }
-      } else {
-        this.estimatesFacade.updateMeasurementAndIndustry(id, measurementSystem, industryEnum);
-      }
-    });
+    //     if (anyChanges) {
+    //       estimate.name = name;
+    //       estimate.industry = industryEnum;
+    //       estimate.measurementSystem = measurementSystem;
+
+    //       this.estimatesFacade.editEstimate(estimate);
+    //     }
+    //   } else {
+    //     this.estimatesFacade.updateMeasurementAndIndustry(id, measurementSystem, industryEnum);
+    //   }
+    // });
   }
 
   private setOrCreateActiveLayer(layerName: string) {
