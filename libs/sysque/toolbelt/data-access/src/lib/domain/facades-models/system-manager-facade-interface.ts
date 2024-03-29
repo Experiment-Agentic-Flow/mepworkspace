@@ -3,13 +3,15 @@
  */
 
 import { InjectionToken } from '@angular/core';
-import { DisplayUnit } from '@hcworkspace/sysque/toolbelt/feature';
+import { SystemManagerExportReturnCodes } from '@hcworkspace/sysque/shared/ui';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { Observable } from 'rxjs';
 
 export interface ISystemManagerFacade {
   showWindow(): void;
+  onWindowResize(height: number): void;
   getVisibleInvisibleSystems(): Observable<SystemInfo[]>;
+  onExportClick(selectedSystems: string[]): Observable<SystemManagerExportReturnCodes>;
 }
 
 export const SYSTEM_MANAGER_FACADE_TOKEN = new InjectionToken<ISystemManagerFacade>('SYSTEM_MANAGER_FACADE_TOKEN');
