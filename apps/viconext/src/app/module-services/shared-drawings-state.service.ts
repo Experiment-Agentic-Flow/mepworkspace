@@ -19,7 +19,7 @@ export class SharedDrawingsStateService extends StateService {
   featureFlags$: Observable<any>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateLoaded$: Observable<boolean>;
-  isSelectedEstimateImperial$: Observable<boolean>;
+  // isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
@@ -46,7 +46,7 @@ export class SharedDrawingsStateService extends StateService {
      this.selectedEstimateLoaded$ = of(true);
     this.featureFlags$ =of({});
     this.physicalDrawings$ = of(<PhysicalDrawing[]>[]);
-    this.isSelectedEstimateImperial$ = of(false);
+    // this.isSelectedEstimateImperial$ = of(false);
     this.selectedPhysicalDrawing$ = of(<PhysicalDrawing>{});
     this.selectedPhysicalDrawingId$ = of(this.mockService.loadDrawings()[0].id);
     this.isMetric$ = of(false);

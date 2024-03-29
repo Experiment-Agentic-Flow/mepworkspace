@@ -66,14 +66,10 @@ const getSelectedEstimateMeasurementSystem = createSelector(getSelectedEstimate,
   // return target ? target.measurementSystem : undefined;
 });
 
-// const getSelectedEstimateMeasurementSystem = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-//   const target = estimates.find((pkp) => pkp['id'] === id);
-//   return target ? target.measurementSystem : undefined;
-// });
 
-const getIsSelectedEstimateImperial = createSelector(getSelectedEstimateMeasurementSystem, (uom) => {
-  return uom === MeasurementSystem.UsScale ? true : false;
-});
+// const getIsSelectedEstimateImperial = createSelector(getSelectedEstimateMeasurementSystem, (uom) => {
+//   return uom === MeasurementSystem.UsScale ? true : false;
+// });
 
 const getEstimateLaborChangeSaving = createSelector(getEstimatesState, (state: EstimatesState) => {
   return state.estimateLaborChangeSaving;
@@ -107,8 +103,8 @@ const getCurrentStatus = createSelector(getEstimatesInfo, (estimates: Estimate[]
   return estimate ? estimate.status : '';
 });
 
-const getCurrentLaborUnits = createSelector(getSelectedEstimate, (estimates) => {
-  if (estimates) return estimates.laborUnits;
+const getCurrentLaborUnits = createSelector(getSelectedEstimate, (estimate) => {
+  if (estimate) return estimate.laborUnits;
   else return undefined;
 });
 
@@ -131,14 +127,10 @@ const getSpinnerState = createSelector(getEstimatesState, (state) => state.isSpi
 
 const getActionResultState = createSelector(getEstimatesState, (state) => state.isActionResultSuccessfull);
 
-const getIsMetric = createSelector(getSelectedEstimate, getSelectedId, (estimates, id) => {
-  if (estimates) return estimates.measurementSystem === MeasurementSystem.MetricScale;
+const getIsMetric = createSelector(getSelectedEstimate, (estimate) => {
+  if (estimate) return estimate.measurementSystem === MeasurementSystem.MetricScale;
   else return false;
 });
-
-// const getIsMetric = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-//   return estimates.find((estimate) => estimate.id === id)?.measurementSystem === MeasurementSystem.MetricScale;
-// });
 
 const getSubJobs = createSelector(getSelectedEstimate, (estimate: Estimate) => {
   if (estimate) return estimate.subJobs ? estimate.subJobs : [];
@@ -162,7 +154,7 @@ export const estimatesQuery = {
   isEstimateLinkedToProject,
   getSelectedEstimatePhysicalDrawings,
   getSelectedEstimateMeasurementSystem,
-  getIsSelectedEstimateImperial,
+  // getIsSelectedEstimateImperial,
   getEstimateLaborChangeSaving,
   getCurrency,
   getSelectedPhysicalDrawingId,

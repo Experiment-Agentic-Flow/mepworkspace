@@ -21,7 +21,7 @@ export class SharedDrawingsStateService extends StateService {
   featureFlags$: Observable<any>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateLoaded$: Observable<boolean>;
-  isSelectedEstimateImperial$: Observable<boolean>;
+  // isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
