@@ -26,7 +26,7 @@ export class ToolbeltFacade implements IToolbeltFacade {
   updateLocalStorage(key: string, value: any) {
     this.localStorageService.updateStorage(key, value);
   }
-  
+
   getLocalStorage(key: string) {
     return this.localStorageService.getStorage(key);
   }
@@ -53,7 +53,7 @@ export class ToolbeltFacade implements IToolbeltFacade {
 
   updateOnlyFitting(categoryName: string, isChecked: boolean): void {
     if (categoryName && categoryName != '' && isChecked != undefined) {
-      this.store.dispatch(updateOnlyFitting({ categoryName: categoryName, isChecked: isChecked }));
+      this.store.dispatch(updateOnlyFitting({ categoryName, isChecked }));
     }
   }
   selectOnlyUpdatedFitting(): Observable<BooleanObject> {
