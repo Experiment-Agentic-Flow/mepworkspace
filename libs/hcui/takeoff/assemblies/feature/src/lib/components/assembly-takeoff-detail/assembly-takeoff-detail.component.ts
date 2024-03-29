@@ -60,8 +60,8 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       });
 
     // We're only interested in changing the core measure when the assembly has been changed
-    // i.e. it should be ignore when first loaded or when unloaded.
-    // This could be handled with an effect using a Core API command action "changeMeasureType"
+    // it should not change when the assembly is first loaded or when it is unloaded.
+    // This could may be better handled within effects using core action "changeMeasureType"
     this.assemblyFacade.assemblyType$
       .pipe(
         filter((assemblyType) => !!assemblyType),

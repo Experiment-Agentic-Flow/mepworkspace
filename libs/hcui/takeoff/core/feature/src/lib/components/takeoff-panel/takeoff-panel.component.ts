@@ -7,11 +7,10 @@ import {
   OnInit,
   Output,
   QueryList,
-  Signal,
   ViewChild,
   signal
 } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
+import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
@@ -52,27 +51,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.isPanelBusy$ = this.takeoffPanelFacade.isTakeoffPanelBusy$;
     this.setupTakeoffForm();
   }
-
-  listInvalidControls(control: AbstractControl, path: string = ''): string[] {
-    const invalidControls: string[] = [];
-
-    // Check if control is a nested form group
-    if (control instanceof FormGroup) {
-      // Recursively iterate over nested controls
-      Object.keys(control.controls).forEach(key => {
-        const nestedPath = path ? `${path}.${key}` : key;
-        const nestedInvalidControls = this.listInvalidControls(control.get(key), nestedPath);
-        invalidControls.push(...nestedInvalidControls);
-      });
-    } else {
-      // Check if control is invalid
-      if (control.invalid) {
-        invalidControls.push(path);
-      }
-    }
-
-    return invalidControls;
-  }
   
   ngOnInit(): void {
     // Purposely subscribing to status updates immediately instead of a binding within the template.
@@ -84,8 +62,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
         distinctUntilChanged()
       )
       .subscribe((isFormInvalid) => {
-        console.log("isFormInvalid", isFormInvalid);
-        console.log(this.listInvalidControls(this.takeoffPanelForm));
         this.isFormInvalid.set(isFormInvalid);
       });
 
