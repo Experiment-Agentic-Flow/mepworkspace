@@ -8,7 +8,7 @@
   (onHiding)="closeWindow()"
 >
   <div class="info-container">
-    <div class="content-container">
+    <div [ngClass]="{ 'content-container': warningMessage === '', 'content-container-alert': warningMessage !== '' }">
       <div class="left-panel" style="background: var(--light-background-fill-color-layer-alt, #fff)">
         <div class="left-panel-content">
           <dx-menu
@@ -107,13 +107,17 @@
       </div>
     </div>
 
+    <!-- <div class="sysque-alert"> -->
     <sysque-alert
       [showAlertName]="true"
       [alertType]="alertType"
       [message]="warningMessage"
       [isDissmisible]="true"
-      *ngIf="this.warningMessage"
+      (closeButtonClicked)="onDismissClick()"
+      *ngIf="warningMessage"
+      style="margin-bottom: 20px; width: 100%"
     ></sysque-alert>
+    <!-- </div> -->
   </div>
   <div class="bottom-container">
     <dx-button id="discard-button" class="discard-button" text="Discard"></dx-button>

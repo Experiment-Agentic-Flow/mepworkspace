@@ -1,14 +1,14 @@
 <sysque-popup [visible]="visible" [componentTitle]="componentTitle" [width]="width" [height]="height"
   [dragEnabled]="dragEnabled" [hideOnOutsideClick]="hideOnOutsideClick" [showCloseButton]="showCloseButton"
   (onHiding)="closeWindow()">
-  <div class="content-container">
+  <div class="content-container" [style.height]="contentHeight">
 
     <div class="text-name-container">
-      <input type="text" [placeholder]="'System Name'" [(ngModel)]="systemName" class="text-name-input"
+      <input type="text" [placeholder]="textboxPlaceHolder" [(ngModel)]="systemName" class="text-name-input"
         pattern="[a-zA-Z].*" (input)="onUserInputChanged()" />
 
     </div>
-    <dx-select-box class="input-selectbox" [items]="categories" displayExpr="text" [showClearButton]="true"
+    <dx-select-box *ngIf="!shown" class="input-selectbox" [items]="categories" displayExpr="text" [showClearButton]="true"
        [placeholder]="'System Type'" (onValueChanged)="getSelectedVal($event)" [disabled]="disabled" [value]="categories[categoryIndex]">
       <div *dxTemplate="let data of 'item'">
         {{ data.text }}

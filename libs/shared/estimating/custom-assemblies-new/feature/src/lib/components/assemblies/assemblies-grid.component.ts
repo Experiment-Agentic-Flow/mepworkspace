@@ -44,6 +44,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   hasNoLists: boolean;
   hasAssemblies = false;
   isSpinnerVisible = false;
+  sortedAssemblies: Assembly[] = [];
   gridOptions: MEPGridOptions;
   selectedListId: string;
   private selectedAssembly: Assembly;
@@ -88,20 +89,20 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         }
       });
 
-      combineLatest([this.assembliesFacade.assemblies$, this.assembliesFacade.selectedAssembly$])
+      this.assembliesFacade.assemblies$
         .pipe(takeUntil(this.unsubscribe$))
-        .subscribe(([assemblies, selectedAssembly]) => {
-          // TODO - why do we reset the grid source when a new assembly is selected?
-
+        .subscribe((assemblies) => {
           // Sort by modified descending
-          let sortedAssemblies = [...assemblies].sort((a, b) => a.modified < b.modified ? 1 : -1);
-
-          this.selectedAssembly = selectedAssembly; // Can be null
+          this.sortedAssemblies = [...assemblies].sort((a, b) => (a.modified < b.modified ? 1 : -1));
           this.hasAssemblies = assemblies.length > 0;
+          this.gridOptions.dataSource = this.sortedAssemblies;
+        });
 
-          this.gridOptions.dataSource = sortedAssemblies;
-          const hasSelectedKey =
-            this.selectedAssembly?.id && sortedAssemblies.filter((item) => item.id === this.selectedAssembly.id).length > 0;
+      this.assembliesFacade.selectedAssembly$
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe((selectedAssembly) => {
+          this.selectedAssembly = selectedAssembly; // Can be null
+          const hasSelectedKey = this.selectedAssembly?.id && this.sortedAssemblies.some(item => item.id === this.selectedAssembly.id);
 
           if (hasSelectedKey) {
             this.gridOptions.selectedRowKeys = [this.selectedAssembly.id];
@@ -112,8 +113,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
             this.gridOptions.selectedRowKeys = [];
             this.assembliesFacade.selectAssembly(null);
           }
-
-        });
+      });
 
       this.assembliesLoaded$ = this.assembliesFacade.assembliesLoaded$;
 
