@@ -166,6 +166,7 @@ const estimatesReducer = createReducer(
   })),
   on(HcuiEstimateActions.getEstimateDataSuccess, (state, action) => {
     //TODO: need to check if this is the correct way to load the estimate
+    //check if can be used EstimateActions.loadEstimate instead
     const loadedEstimates = [action.estimate];
 
     return {

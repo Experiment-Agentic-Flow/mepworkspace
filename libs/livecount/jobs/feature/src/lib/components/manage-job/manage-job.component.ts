@@ -119,6 +119,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
         this.livecountJobsFacade.manageJobWithNewProject(job);
       } else {
+        job.version = 2;
         this.stateService.createEstimate(job);
       }
       this.isNoProjectSelected = false;

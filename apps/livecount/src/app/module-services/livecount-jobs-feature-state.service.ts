@@ -9,7 +9,7 @@ import { LivecountConnectLicenseService } from './livecount-connect-license.serv
 
 @Injectable({ providedIn: 'root' })
 export class LivecountJobsFeatureStateService extends StateService {
-  allEstimates$ = this.estimatesFacade.allEstimates$;
+  allEstimates$ = this.estimatesFacade.allEstimatesInfo$;
   hasProjectsFeatureOnLC$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
   featureFlagData$ = this.licenseFacade.featureFlagData$;
   isSpinnerVisible$ = this.estimatesFacade.isSpinnerVisible$;
@@ -33,7 +33,7 @@ export class LivecountJobsFeatureStateService extends StateService {
   }
 
   loadAllEstimates() {
-    this.estimatesFacade.loadAll();
+    this.estimatesFacade.loadAll(null); //TODO: check if need projects  
   }
 
   selectEstimate(estimateId) {

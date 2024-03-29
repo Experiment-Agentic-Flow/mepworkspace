@@ -21,7 +21,6 @@ export const deleteAllEstimatesForProjectFailure = createAction(
 
 export const hasEstimatesWithoutProjectError = createAction('[Estimates] Check Estimates Without Project Id Failure', props<{ error: any }>());
 
-export const loadEstimatesByProjectId = createAction('[Estimates] Load Estimates By ProjectId', props<{ projectId: string }>());
 
 export const manageEstimateWithNewProject = createAction(
   '[Estimates] Manage Estimate With New Project',

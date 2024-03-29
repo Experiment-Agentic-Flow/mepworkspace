@@ -36,9 +36,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode, managedEstimatePageFrom }));
   }
 
-  loadByProjectId(projectId: string) {
-    this.store.dispatch(HcuiEstimateActions.loadEstimatesByProjectId({ projectId: projectId }));
-  }
 
   checkEstimatesWithoutProject() {
     this.store.dispatch(HcuiEstimateActions.checkEstimatesWithoutProject());

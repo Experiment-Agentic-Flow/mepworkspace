@@ -6,8 +6,8 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Actions, ofType } from '@ngrx/effects';
-import { merge, throwError } from 'rxjs';
-import { filter, switchMap, switchMapTo, take } from 'rxjs/operators';
+import { merge, of, throwError } from 'rxjs';
+import { filter, map, switchMap, switchMapTo, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -28,19 +28,23 @@ export class ProjectEstimatesResolverService {
     this.layersFacade.resetActiveLayer();
     const projectId = route.paramMap.get('projectId');
 
-    this.estimatesFacade.loadByProjectId(projectId);
+    //TODO: check if need to take in account this.estimatesFacade.loaded$ and decide 
+    //in case the estimates are not loaded what should we do: 
+    //return to all estimates or try load here allEstimatesinfo in which case we need also projects 
 
-    const success$ = this.actions$.pipe(
-      ofType(EstimateActions.loadEstimatesSuccess),
-      switchMapTo(this.estimatesFacade.loaded$),
-      filter((loaded) => loaded)
-    );
+    //this.estimatesFacade.loadByProjectId(projectId);       
+    
+    // const success$ = this.actions$.pipe(
+    //   ofType(EstimateActions.loadEstimatesSuccess),
+    //   switchMapTo(this.estimatesFacade.loaded$),
+    //   filter((loaded) => loaded)
+    // );
 
-    const error$ = this.actions$.pipe(
-      ofType(EstimateActions.loadEstimatesFailure),
-      switchMap((error) => throwError(error))
-    );
+    // const error$ = this.actions$.pipe(
+    //   ofType(EstimateActions.loadEstimatesFailure),
+    //   switchMap((error) => throwError(error))
+    // );
 
-    return merge(success$, error$).pipe(take(1));
+    //return merge(success$, error$).pipe(take(1));
   }
 }

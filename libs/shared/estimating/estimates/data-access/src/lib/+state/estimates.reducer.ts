@@ -91,17 +91,6 @@ const estimatesReducer = createReducer(
     };
   }),
   on(EstimateActions.updateEstimates, (state, action) => ({ ...state, loadedEstimates: action.updatedEstimates })),
-  // on(EstimateActions.loadEstimateFirstDrawingSuccess, (state, action) => {
-  //   const index = state.loadedEstimates.findIndex((estimate: Estimate) => estimate.id === action.drawing.estimateId);
-  //   const loadedEstimates = [...state.loadedEstimates];
-  //   loadedEstimates[index] = {
-  //     ...loadedEstimates[index],
-  //     firstDrawingThumbUri: action.drawing.thumbnailPath,
-  //     firstDrawingRotation: action.drawing.rotation,
-  //   };
-
-  //   return { ...state, loadedEstimates };
-  // }),
   // on(EstimateActions.loadThumbNailsSuccess, (state, action) => {
   //   const loadedEstimates = cloneDeep(state.loadedEstimates);
   //   action.drawingViews.forEach((a) => {
