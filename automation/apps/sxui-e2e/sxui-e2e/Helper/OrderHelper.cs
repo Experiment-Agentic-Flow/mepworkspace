@@ -1,5 +1,6 @@
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using MEP.automation.navigation.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
@@ -242,6 +243,8 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickDeleteOrderButton();
       DeleteConfirmation();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _toast.WaitForToastSuccessToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
