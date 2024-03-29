@@ -14,6 +14,7 @@ import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { QueryList } from '@angular/core';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
@@ -42,9 +43,10 @@ describe('ManageModePanelFrameComponent', () => {
   });
 
   it('should initialize state on ngOnInit', () => {
-    component.ngOnInit();
     const spy = jest.spyOn(component, 'clearFittingsAndCategories');
+
     component.ngOnInit();
+    
     expect(spy).toHaveBeenCalled();
   });
 
@@ -179,7 +181,9 @@ describe('ManageModePanelFrameComponent', () => {
   it('should handle "Create System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
+
     component.handleContextMenuItem(GlobalConstants.CreateSystem);
+
     expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -190,7 +194,9 @@ describe('ManageModePanelFrameComponent', () => {
   it('should handle "Rename System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
+
     component.handleContextMenuItem(GlobalConstants.RenameSystem);
+
     expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.RENAME_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -201,7 +207,9 @@ describe('ManageModePanelFrameComponent', () => {
   it('should handle "Remove System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
+
     component.handleContextMenuItem(GlobalConstants.RemoveSystem);
+
     expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(
       GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
@@ -211,80 +219,8 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should not handle unknown context menu item', () => {
     component.handleContextMenuItem('Unknown Item');
+
     expect(facade.sendPopupRoutingAction).not.toHaveBeenCalled();
-  });
-
-  it('should handle "Add Category" category context menu item', () => {
-    //TODO: implement test
-    component.handleCategoryContextMenuItem(GlobalConstants.AddCategory);
-  });
-
-  it('should handle "Remove Category" category context menu item', () => {
-    //TODO: implement test
-    component.handleCategoryContextMenuItem(GlobalConstants.RemoveCategory);
-  });
-
-  it('should handle "Rename Category" category context menu item', () => {
-    //TODO: implement test
-    component.handleCategoryContextMenuItem(GlobalConstants.RenameCategory);
-  });
-
-  it('should handle "Copy Category to System" category context menu item', () => {
-    //TODO: implement test
-    component.handleCategoryContextMenuItem(GlobalConstants.CopyCategoryToSystem);
-  });
-
-  it('should should not handle unknown category context menu item', () => {
-    //TODO: implement test
-    component.handleCategoryContextMenuItem('item');
-  });
-
-  it('should filter out empty tooltip items', () => {
-    const fittingItem: Item = {
-      fittingType: '',
-      angle: null,
-      connectors: undefined,
-      displayPosition: 'Top',
-      manufacturer: 'Manufacturer1',
-      sizeRange: '1-2',
-      shape: 'Round',
-      lengthTooltip: '5',
-      serviceType: 'Type2',
-      serviceColor: 'Red',
-      leadLength: '3',
-      bendRadius: '1',
-      descriptionInstance: '',
-      descriptionType: '',
-      id: '',
-      isDefault: false,
-      image: '',
-      isDisabled: false,
-      tooltipItems: [],
-      name: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offSetType: '',
-      bendType: '',
-      defaultFor: '',
-      position: '',
-      specId: '',
-      imageDescriptionType: ImageDescriptionType.INN
-    };
   });
 
   it('should set default category and fitting list', (done) => {
@@ -322,6 +258,7 @@ describe('ManageModePanelFrameComponent', () => {
       expect(facade.selectSystems).toHaveBeenCalled();
     });
   });
+
   it('should update fitting list', () => {
     const e: Item = {
       fittingType: 'testFittingType',
@@ -366,14 +303,137 @@ describe('ManageModePanelFrameComponent', () => {
       defaultFor: 'testDefaultFor',
       position: 'testPosition',
       specId: 'testSpecId',
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     component.selectedItems = [];
     jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
     const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
 
     component.updateCopiedItemList(e);
+
     expect(component.selectedItems).toEqual([e]);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, [e]);
+  });
+
+  it('should update fitting list', () => {
+    const e: Item = {
+      fittingType: 'testFittingType',
+      angle: '45',
+      connectors: 'connector1',
+      displayPosition: 'Top',
+      manufacturer: 'testManufacturer',
+      sizeRange: '1-2',
+      shape: 'Round',
+      lengthTooltip: '5',
+      serviceType: 'Type2',
+      serviceColor: 'Red',
+      leadLength: '3',
+      bendRadius: '1',
+      descriptionInstance: 'testDescription',
+      descriptionType: '',
+      id: 'testId',
+      isDefault: false,
+      image: 'testImage',
+      isDisabled: false,
+      tooltipItems: [],
+      name: 'testName',
+      category: 'testCategory',
+      unit: 'testUnit',
+      spacing: 'testSpacing',
+      distFromFittings: 'testDistFromFittings',
+      distFromCouplings: 'testDistFromCouplings',
+      distFromBeam: 'testDistFromBeam',
+      diameter: 'testDiameter',
+      depth: 'testDepth',
+      width: 'testWidth',
+      errorRodLength: 'testErrorRodLength',
+      errorHangerColor: 'testErrorHangerColor',
+      rodDiameter: 'testRodDiameter',
+      noOverride: false,
+      itemType: 'testItemType',
+      isEditViewSettings: false,
+      isHanger: 'testIsHanger',
+      isSysQueConnectOn: false,
+      offSetType: 'testOffsetType',
+      bendType: 'testBendType',
+      defaultFor: 'testDefaultFor',
+      position: 'testPosition',
+      specId: 'testSpecId',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: 'testItemPath'
+    };
+    component.selectedItems = [];
+    jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
+    const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
+
+    component.updateCopiedItemList(e);
+
+    expect(component.selectedItems).toEqual([e]);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, [e]);
+  });
+
+  it('should handle "Create Category" category context menu item', () => {
+    const sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.CREATE_CATEGORY_NAME_DIALOG);
+
+    component.handleCategoryContextMenuItem(GlobalConstants.CreateCategory);
+
+    expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(
+      GlobalConstants.CREATE_CATEGORY_NAME_DIALOG,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  });
+
+  it('should handle "Remove Category" category context menu item', () => {
+    const sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG);
+
+    component.handleCategoryContextMenuItem(GlobalConstants.RemoveCategory);
+
+    expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(
+      GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  });
+
+  it('should handle "Rename Category" category context menu item', () => {
+    const sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.RENAME_CATEGORY_NAME_DIALOG);
+
+    component.handleCategoryContextMenuItem(GlobalConstants.RenameCategory);
+
+    expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(
+      GlobalConstants.RENAME_CATEGORY_NAME_DIALOG,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  });
+
+  it('should handle "Copy Category to System" category context menu item', () => {
+    //TODO: implement test
+    component.handleCategoryContextMenuItem(GlobalConstants.CopyCategoryToSystem);
+  });
+
+  it('should should not handle unknown category context menu item', () => {
+    component.handleCategoryContextMenuItem('item');
+
+    expect(facade.sendPopupRoutingAction).toHaveBeenCalledTimes(0);
+  });
+
+  it('should close other context menu', () => {
+    const mockSystemMenu: SysQueContextMenuComponent = new SysQueContextMenuComponent();
+    const mockCategoryMenu: SysQueContextMenuComponent = new SysQueContextMenuComponent();
+    jest.spyOn(mockSystemMenu, 'hideContextMenu');
+    jest.spyOn(mockCategoryMenu, 'hideContextMenu');
+    component.systemContextMenu = mockSystemMenu;
+    component.categoryContextMenu = mockCategoryMenu;
+
+    component.closeOtherContextMenu(mockCategoryMenu);
+
+    expect(component.systemContextMenu.hideContextMenu).toHaveBeenCalled();
+    expect(component.categoryContextMenu.hideContextMenu).not.toHaveBeenCalled();
   });
 });

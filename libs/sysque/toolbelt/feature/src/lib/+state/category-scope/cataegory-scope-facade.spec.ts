@@ -91,7 +91,8 @@ describe('CategoryScopeFacade', () => {
       specId: '',
       defaultFor: '',
       position: '', 
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -148,7 +149,8 @@ describe('CategoryScopeFacade', () => {
       specId: '',
       defaultFor: '',
       position: '', 
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -206,7 +208,8 @@ describe('CategoryScopeFacade', () => {
       specId: '',
       defaultFor: '',
       position: '', 
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -264,7 +267,8 @@ describe('CategoryScopeFacade', () => {
       specId: '',
       defaultFor: '',
       position: '', 
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -322,7 +326,8 @@ describe('CategoryScopeFacade', () => {
       specId: '',
       defaultFor: '',
       position: '', 
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -382,7 +387,8 @@ describe('CategoryScopeFacade', () => {
       specId: '',
       defaultFor: '',
       position: '', 
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, "Conduit");
@@ -459,7 +465,8 @@ describe('CategoryScopeFacade', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '', 
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -537,7 +544,8 @@ describe('CategoryScopeFacade', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '', 
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const item2: Item = {
       descriptionInstance: '',
@@ -582,7 +590,8 @@ describe('CategoryScopeFacade', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '', 
-      imageDescriptionType: ImageDescriptionType.INN
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const copiedItems = [{item1}, {item2}];
     jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue(copiedItems);

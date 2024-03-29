@@ -271,7 +271,8 @@ describe('ResultContainerComponent', () => {
       defaultFor: '',
       position: '',
       specId: '',
-      imageDescriptionType: ImageDescriptionType.IDS
+      imageDescriptionType: ImageDescriptionType.IDS,
+      itemPath: ''
     };
 
     const item = component.setItemProperties();

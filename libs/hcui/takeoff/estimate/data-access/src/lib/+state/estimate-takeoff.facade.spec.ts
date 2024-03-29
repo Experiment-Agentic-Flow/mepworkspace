@@ -5,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, ReplaySubject, of } from 'rxjs';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.actions';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -360,6 +361,32 @@ describe('EstimateTakeoffFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         EstimateTakeoffActions.linkAnnotation({ selectedLineItemId, itemDescription, lineItemType })
       );
+    });
+  });
+
+  describe('broadcastRefreshAuditTrailGrid$', () => {
+    it('should dispatch an action to refresh audit trail grid', () => {
+      const subject = TestBed.inject(EstimateTakeoffFacade);
+      const emits = [];
+
+      subject.broadcastRefreshAuditTrailGrid$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid());
+
+      expect(emits[0]).toEqual({ type: '[EstimateTakeoff Broadcast] Refresh Audit Trail Grid' });
+    });
+  });
+
+  describe('enableTakeoff$', () => {
+    it('should emit when EstimateTakeoffActions.enableTakeoff is called', () => {
+      const subject = TestBed.inject(EstimateTakeoffFacade);
+      const emits = [];
+
+      subject.enableTakeoff$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(EstimateTakeoffActions.enableTakeoff());
+
+      expect(emits.length).toEqual(1);
     });
   });
 });

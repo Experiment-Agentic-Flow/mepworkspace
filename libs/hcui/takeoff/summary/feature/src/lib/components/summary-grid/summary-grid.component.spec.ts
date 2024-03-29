@@ -6,6 +6,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   EstimateLineItemSummaryService,
   MantaEmailRequestModel,
+  ManufacturerPriceUpdateFacade,
   QuoteCreateRequestModel,
   StateService,
   SummaryFacade,
@@ -93,12 +94,15 @@ describe('SummaryGridComponent', () => {
       priceUpdateEstimateLineItemsLoaded$: EMPTY,
       priceUpdateEstimateLineItems$: EMPTY,
       summaryGridLoaded$: EMPTY,
-      pricingUpdateStatus$: EMPTY,
 
       areMissingLaborItemsFiltered$: EMPTY,
       areMissingPriceItemsFiltered$: EMPTY,
       arePricingUpdateItemsFiltered$: EMPTY,
       clearNotificationsFilter() {},
+    });
+
+    const manufacturerPriceUpdateFacadeStub = MockService(ManufacturerPriceUpdateFacade, {
+      pricingUpdateStatus$: EMPTY,
     });
 
     const estimateLineItemSummaryServiceStub = MockService(EstimateLineItemSummaryService, {
@@ -157,6 +161,7 @@ describe('SummaryGridComponent', () => {
         { provide: FilteringService, useFactory: () => filteringServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: NotificationService, useFactory: () => notificationServiceStub },
+        { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
         provideTranslocoLocale(),
       ],
     })
@@ -2506,15 +2511,15 @@ describe('SummaryGridComponent', () => {
   describe('pricingUpdateStatus$', () => {
     it('should refresh the grid once the price update got success', () => {
       const pricingUpdateStatusSubject = new Subject<any>();
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricingUpdateStatus$ = pricingUpdateStatusSubject.asObservable();
+      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
+      manufacturerPriceUpdateFacade.pricingUpdateStatus$ = pricingUpdateStatusSubject.asObservable();
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{ instance: { refresh: () => {} } };
       spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
-      pricingUpdateStatusSubject.next({progress: 100});
+      pricingUpdateStatusSubject.next({ progress: 100 });
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
