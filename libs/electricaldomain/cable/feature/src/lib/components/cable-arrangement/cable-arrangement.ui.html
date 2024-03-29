@@ -1,7 +1,7 @@
 <ng-container *ngIf="{arrangement: groupingArrangement$ | async, opts: groupingArrangementOpts$ | async} as grp">
     <div *ngIf="grp.opts !== undefined && grp.arrangement !== undefined && grp.opts.available"  style="display: flex;">
-        <div class="grp-arrangement-container">
-            <label class="cable-label-text arrangement-text-container">Arrangement</label>
+        <div class="grp-arrangement-container" *transloco="let t">
+            <label class="cable-label-text arrangement-text-container">{{t('cable.grouping.arrangement')}}</label>
             <div class="dropdown-container">
                 <div class="dropdown-input-container" style="flex-direction: column; width: 552px;">
                     <mat-select id="arrangement" class="dropdown-input-text dropdown-icon-16"

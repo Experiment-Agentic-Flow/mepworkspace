@@ -11,28 +11,23 @@ import { ApplyIdInfo } from '../../../models/apply-id-model';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
 import { of } from 'rxjs';
 import { APPLY_ID_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade';
-import { TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 describe('ApplyIdComponent', () => {
   let component: ApplyIdComponent;
   let fixture: ComponentFixture<ApplyIdComponent>;
   const mockApplyIdFacade = {
+    showWindow: jest.fn(),
     windowResize: jest.fn(),
     validateApplySelection: jest.fn().mockReturnValue(of(true)),
     applyIdClick: jest.fn()
   };
-
-  const mockToolbeltFacade = {
-    showWindow: jest.fn()
-  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ApplyIdComponent],
       imports: [SysQueSharedUiModule, FormsModule, DxButtonModule],
       providers: [
-        { provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade },
-        {provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade}],
+        { provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade }],
     }).compileComponents();
   });
 
@@ -50,7 +45,7 @@ describe('ApplyIdComponent', () => {
 
   it('should call showWindow method of toolbeltFacade on initialization', () => {
     createComponent();
-    expect(mockToolbeltFacade.showWindow).toHaveBeenCalled();
+    expect(mockApplyIdFacade.showWindow).toHaveBeenCalled();
   });
   
   it('should add an event listener for storage events on initialization', () => {
