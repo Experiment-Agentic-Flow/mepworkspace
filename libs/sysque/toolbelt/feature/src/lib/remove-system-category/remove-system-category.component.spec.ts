@@ -1,44 +1,50 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RemoveSystemComponent } from './remove-system.component';
+import { RemoveSystemCategoryComponent } from './remove-system-category.component';
 import { FormsModule } from '@angular/forms';
 import { RemoveSystem } from '../models/remove-system';
 import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
-import { DxButtonModule, DxPopupModule} from 'devextreme-angular';
+import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { of } from 'rxjs';
-import { IRemoveSystemFacade, REMOVE_SYSTEM_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface';
-import { LocalStorageService } from "../../../../utils/src/lib/local-storage/local-storage.service";
+import {
+  IRemoveSystemCategoryFacade,
+  REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN,
+} from '../../../../data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
+import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 
-describe('RemoveSystemComponent', () => {
-  let component: RemoveSystemComponent;
-  let fixture: ComponentFixture<RemoveSystemComponent>;
-  let facade: IRemoveSystemFacade;
+describe('RemoveSystemCategoryComponent', () => {
+  let component: RemoveSystemCategoryComponent;
+  let fixture: ComponentFixture<RemoveSystemCategoryComponent>;
+  let facade: IRemoveSystemCategoryFacade;
   const localStorage = <LocalStorageService>{};
-  const msgSystemName = "system name";
-  facade = {} as IRemoveSystemFacade;
+  const msgSystemName = 'system name';
+  facade = {} as IRemoveSystemCategoryFacade;
   facade.getSystemState = jest.fn().mockReturnValue('test');
   facade.updateSystemInfo = jest.fn();
-  facade.closeWindow = jest.fn().mockReturnValue(of(true))
+  facade.closeWindow = jest.fn().mockReturnValue(of(true));
   facade.removeSystem = jest.fn().mockReturnValue(of('test'));
   facade.showWindow = jest.fn();
 
   beforeEach(async () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
     await TestBed.configureTestingModule({
-      declarations: [RemoveSystemComponent, SysQuePopupComponent],
+      declarations: [RemoveSystemCategoryComponent, SysQuePopupComponent],
       imports: [FormsModule, DxPopupModule, DxButtonModule],
       providers: [
         {
           provide: LocalStorageService,
           useValue: localStorage,
         },
-        { provide: REMOVE_SYSTEM_FACADE_TOKEN,
-          useValue: facade,
-        }
+        { provide: REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN, useValue: facade },
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(RemoveSystemComponent);
+    fixture = TestBed.createComponent(RemoveSystemCategoryComponent);
     component = fixture.componentInstance;
+    component.componentTitle = 'Remove System';
     const data = new RemoveSystem();
     data.msgSystemName = msgSystemName;
     component.data = data;
@@ -47,13 +53,17 @@ describe('RemoveSystemComponent', () => {
 
   it('should call showWindow method on ngOnInit', () => {
     jest.spyOn(facade, 'showWindow');
+
     component.ngOnInit();
+
     expect(facade.showWindow).toHaveBeenCalled();
   });
 
   it('should get systemState from localStorage on ngOnInit', () => {
     jest.spyOn(localStorage, 'getStorage').mockReturnValue('test');
+
     component.ngOnInit();
+
     expect(component.systemState).toEqual('test');
   });
 

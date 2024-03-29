@@ -10,6 +10,9 @@ export class GlobalConstants {
     public static CREATE_SYSTEM_NAME_DIALOG: string = 'Create System';
     public static RENAME_SYSTEM_NAME_DIALOG: string = 'Rename System';
     public static REMOVE_SYSTEM_NAME_DIALOG: string = 'Remove System';
+    public static CREATE_CATEGORY_NAME_DIALOG: string = 'Create Category';
+    public static RENAME_CATEGORY_NAME_DIALOG: string = 'Rename Category';
+    public static REMOVE_CATEGORY_NAME_DIALOG: string = 'Remove Category';
     public static APPLY_PANEL_DATA_NAME_DIALOG: string = 'Apply Panel/Circuit Data';
     public static CONFIGURATION_LOCATION_NAME_DIALOG: string = 'Configuration Location';
     public static PLACE_COUPLING_DIALOG: string = 'Place Coupling';
@@ -199,6 +202,11 @@ export class GlobalConstants {
     public static GetSystems: string    = "GetSystems";
     public static HangerSpecification: string    = "hangerSpecifications";
 
+    // Create/Remove/Rename System/Category Keys
+    public static CategoryName = 'Category Name';
+    public static SystemName = 'System Name';
+    public static System = 'System';
+    public static Category = 'Category';
 
     //Keys for message handler
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
@@ -292,7 +300,7 @@ export class GlobalConstants {
     public static CreateSystem: string = "Create System"
     public static RenameSystem: string = "Rename System"
     public static RemoveSystem: string = "Remove System"
-    public static AddCategory: string = "Add Category"
+    public static CreateCategory: string = "Create Category"
     public static RemoveCategory: string = "Remove Category"
     public static RenameCategory: string = "Rename Category"
     public static CopyCategoryToSystem: string = "Copy Category to System"
@@ -366,6 +374,9 @@ export const dialogMap = new Map<string, string>([
     ["create-system-dialog", GlobalConstants.CREATE_SYSTEM_NAME_DIALOG],
     ["rename-system-dialog", GlobalConstants.RENAME_SYSTEM_NAME_DIALOG],
     ["remove-system-dialog", GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG],
+    ["create-category-dialog", GlobalConstants.CREATE_CATEGORY_NAME_DIALOG],
+    ["rename-category-dialog", GlobalConstants.RENAME_CATEGORY_NAME_DIALOG],
+    ["remove-category-dialog", GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG],
     ["apply-panel-data-dialog", GlobalConstants.APPLY_PANEL_DATA_NAME_DIALOG],
     ["configuration-location-dialog", GlobalConstants.CONFIGURATION_LOCATION_NAME_DIALOG],
     ["place-coupling-dialog", GlobalConstants.PLACE_COUPLING_DIALOG],
