@@ -10,9 +10,6 @@ import { CircuitList } from '../../../models/paneldata-info';
 import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
-import { ApplyPanelDataReceiveController } from '../../../receive-controllers/apply-paneldata-receive-controller';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
 import { DxSelectBoxComponent } from 'devextreme-angular';
 
 @Component({
@@ -62,7 +59,6 @@ export class ApplyPanelDataComponent implements OnInit {
     private readonly receiveMessageHandler: ReceiveMessageHandler,
     private localStorageService: LocalStorageService
   ) {
-    this.receiveMessageHandler.registerController(new ApplyPanelDataReceiveController(this.localStorageService));
   }
 
   ngOnInit(): void {
