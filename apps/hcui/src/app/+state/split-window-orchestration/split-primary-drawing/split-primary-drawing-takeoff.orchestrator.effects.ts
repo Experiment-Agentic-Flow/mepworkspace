@@ -43,4 +43,16 @@ export class SplitPrimaryDrawingTakeoffOrchestratorEffects {
       })
     )
   );
+
+  /// This effect is used to dispatch saveAnnotationGroupBySagaSuccess from Annotations module when broadcastSaveAnnotationGroupBySagaSuccess action is dispatched
+  /// broadcastSaveAnnotationGroupBySagaSuccess action is broadcasted in SplitWindowTakeOffOrchestratorEffects on AnnotationsActions.saveAnnotationGroupBySagaSuccess action
+  /// this is done because split primary drawing state must be synchronized with main application state so that drawing legend displays the correct annotations
+  broadcastSaveAnnotationGroupBySagaSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess),
+      map((action) => {
+        return AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.payload);
+      })
+    )
+  );
 }

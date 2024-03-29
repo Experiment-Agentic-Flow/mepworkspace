@@ -104,9 +104,7 @@ export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAct
   '[Split Primary Drawing Broadcast] Update Line Item Annotation Group Failure'
 );
 
-export const broadcastCancelLinkAnnotation = createAction(
-  '[Split Primary Drawing Broadcast] Cancel Link Annotation' ,
-);
+export const broadcastCancelLinkAnnotation = createAction('[Split Primary Drawing Broadcast] Cancel Link Annotation');
 
 export const broadcastTakeoffSuccess = createAction(
   '[Split Primary Drawing Broadcast] Takeoff Success',
@@ -126,5 +124,6 @@ export const broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess = createAct
 export const broadcastTakeoffFailure = createAction('[Split Primary Drawing Broadcast] Takeoff Commit Failure');
 
 export const broadcastSaveAnnotationGroupBySagaSuccess = createAction(
-  '[Split Primary Drawing Broadcast] Save Annotations Group By Saga Success'
+  '[Split Primary Drawing Broadcast] Save Annotations Group By Saga Success',
+  (payload: AnnotationGroup) => ({ payload })
 );

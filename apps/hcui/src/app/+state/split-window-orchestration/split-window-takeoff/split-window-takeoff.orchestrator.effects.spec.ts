@@ -7,7 +7,6 @@ import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-acce
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff, TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
@@ -406,7 +405,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AnnotationBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess(annotationGroup)
+        SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess(annotationGroup)
       );
     });
 
