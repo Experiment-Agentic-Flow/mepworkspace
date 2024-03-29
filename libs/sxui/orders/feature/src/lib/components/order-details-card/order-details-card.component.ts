@@ -135,10 +135,12 @@ export class OrderDetailsCardComponent implements OnChanges {
   submitSyncRequest() {
     this.enableERPValidation = true;
     this.isSyncSubmitted = true;
+    this.order.erpSync.erpJobCode = this.erpJobCode;
+    this.order.erpSync.vendorCode = this.vendorCode;
     this.detailsChanged.emit(this.order);
     this.validateERPFields();
     this.syncOrderEvent.emit(true);
-    this.syncOrderValidationChanged.emit(this.glCodeControl.valid);
+    this.syncOrderValidationChanged.emit(this.glCodeControl.valid && !!this.erpJobCode && !!this.vendorCode);
   }
 
   getValue(value: string | Date): string | Date {
