@@ -62,11 +62,4 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   ngOnDestroy() {
     this.isDestroyed$.next();
   }
-
-  ngAfterViewInit() {
-    // When an assembly is loaded for editing we want to force the user to
-    // Make a change before we allow saving. This is adding a temporary error
-    // on first load which gets cleared as soon as a value is changed.
-    this.detailComponent.takeoffForm.setErrors({ nochanges: true });
-  }
 }

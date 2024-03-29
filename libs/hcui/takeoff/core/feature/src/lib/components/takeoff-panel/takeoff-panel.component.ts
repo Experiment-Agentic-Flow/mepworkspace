@@ -7,10 +7,11 @@ import {
   OnInit,
   Output,
   QueryList,
+  Signal,
   ViewChild,
   signal
 } from '@angular/core';
-import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
@@ -21,7 +22,7 @@ import { MEPFormTemplateDirective } from '../../directives/mep-form-template.dir
   selector: 'mep-takeoff-panel',
   templateUrl: './takeoff-panel.component.html',
   styleUrls: ['./takeoff-panel.component.scss'],
-  providers: [TakeoffPanelFacade]
+  providers: [TakeoffPanelFacade],
 })
 export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @ContentChildren(MEPFormTemplateDirective) mepTemplateDirectives: QueryList<MEPFormTemplateDirective>;
@@ -51,16 +52,42 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.isPanelBusy$ = this.takeoffPanelFacade.isTakeoffPanelBusy$;
     this.setupTakeoffForm();
   }
+
+  listInvalidControls(control: AbstractControl, path: string = ''): string[] {
+    const invalidControls: string[] = [];
+
+    // Check if control is a nested form group
+    if (control instanceof FormGroup) {
+      // Recursively iterate over nested controls
+      Object.keys(control.controls).forEach(key => {
+        const nestedPath = path ? `${path}.${key}` : key;
+        const nestedInvalidControls = this.listInvalidControls(control.get(key), nestedPath);
+        invalidControls.push(...nestedInvalidControls);
+      });
+    } else {
+      // Check if control is invalid
+      if (control.invalid) {
+        invalidControls.push(path);
+      }
+    }
+
+    return invalidControls;
+  }
   
   ngOnInit(): void {
     // Purposely subscribing to status updates immediately instead of a binding within the template.
     // When we subscribe from within the template we become a late subscriber and miss status changes from projected content.
-    this.takeoffPanelForm.statusChanges.pipe(
-      filter((status) => status !== 'PENDING'),
-      map((status) => status === 'INVALID'),
-    ).subscribe((isFormInvalid) => {
-      this.isFormInvalid.set(isFormInvalid);
-    });
+    this.takeoffPanelForm.statusChanges
+      .pipe(
+        filter((status) => status !== 'PENDING'),
+        map((status) => status === 'INVALID'),
+        distinctUntilChanged()
+      )
+      .subscribe((isFormInvalid) => {
+        console.log("isFormInvalid", isFormInvalid);
+        console.log(this.listInvalidControls(this.takeoffPanelForm));
+        this.isFormInvalid.set(isFormInvalid);
+      });
 
     this.toggleVisibilityOnOpenChange();
 

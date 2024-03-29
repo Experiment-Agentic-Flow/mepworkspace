@@ -5,7 +5,7 @@ import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeof
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { Subject, of } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 @Component({
@@ -59,12 +59,16 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         this.takeoffForm.controls.description.updateValueAndValidity();
       });
 
+    // We're only interested in changing the core measure when the assembly has been changed
+    // i.e. it should be ignore when first loaded or when unloaded.
+    // This could be handled with an effect using a Core API command action "changeMeasureType"
     this.assemblyFacade.assemblyType$
       .pipe(
+        filter((assemblyType) => !!assemblyType),
+        distinctUntilChanged(),
         takeUntil(this.isDestroyed$),
-        filter((assemblyType) => !!assemblyType)
       )
-      .subscribe((assemblyType) => {
+      .subscribe(assemblyType => {
         if (assemblyType === AssemblyType.Count) {
           this.coreTakeoffFacade.measureTypeChanged(ItemMeasureType.Count);
         } else {
@@ -74,13 +78,13 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
-        filter(takeoff => !!takeoff?.description),
+        filter((takeoff) => !!takeoff?.description),
         distinctUntilChanged((prev, curr) => prev.id === curr.id),
         map((takeoff) => takeoff.description),
         takeUntil(this.isDestroyed$)
       )
       .subscribe((description) => {
-        if ( ! this.initialDescription) {
+        if (!this.initialDescription) {
           this.initialDescription = description;
         }
 
@@ -88,15 +92,15 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       });
 
     this.coreTakeoffFacade.activeTakeoff$
-    .pipe(
-      filter(takeoff => takeoff?.catalog === Catalog.EstimateAssembly),
-      takeUntil(this.isDestroyed$)
-    )
-    .subscribe((takeoff) => {
-      if(!this.originalItemId) {
-        this.originalItemId = takeoff?.itemId;
-      }
-    });
+      .pipe(
+        filter((takeoff) => takeoff?.catalog === Catalog.EstimateAssembly),
+        takeUntil(this.isDestroyed$)
+      )
+      .subscribe((takeoff) => {
+        if (!this.originalItemId) {
+          this.originalItemId = takeoff?.itemId;
+        }
+      });
 
     this.updateTakeoffOnFormEdit();
   }
