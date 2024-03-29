@@ -8,6 +8,7 @@ import { ICableTraySystemFacade } from '../../../../../data-access/src/lib/domai
 import { GlobalConstants } from '../../constants/global-constants';
 import { Injectable } from '@angular/core';
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 @Injectable({ providedIn: 'root' })
 export class CableTraySystemFacade implements ICableTraySystemFacade {
@@ -17,7 +18,7 @@ export class CableTraySystemFacade implements ICableTraySystemFacade {
     this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelDataLogic, [panelData, isWireFillSpec]);
   }
 
-  getLocalStorage(key: string): any {
+  getLocalStorage(key: string): string | SysqueElectricalState {
     return this.localStorageService.getStorage(key);
   }
 }
