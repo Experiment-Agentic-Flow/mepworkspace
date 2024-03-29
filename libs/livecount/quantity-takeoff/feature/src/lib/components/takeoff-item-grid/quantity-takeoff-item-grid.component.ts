@@ -80,8 +80,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   groupKeys: string[];
   quantityTakeoffItemDetailColumns: string[];
   rowSelector: string = 'rowSelector';
-  visibleColumnsList: { name: string; caption: string }[] = [];
-  hiddenColumnsList: { name: string; caption: string }[] = [];
+  visibleColumnsList: { id: string; text: string }[] = [];
+  hiddenColumnsList: { id: string; text: string }[] = [];
 
   columnsToShow: string[];
   model3DProperties: string[];
@@ -530,7 +530,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.isGroupingApplied = this.groupKeys.length > 0;
       this.viewGroupingAndHiddenColumnInfo.emit({
         groupInfo: this.isGroupingApplied ? this.groupKeys : undefined,
-        hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.name) : [],
+        hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
       });
     }
     this.validateIsGridEditEvent(event);
@@ -605,7 +605,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.stateService.updateMepGridView(this.selectedView.id, 'Value', {
       gridConfig: this.currentGridStateInfo,
       groupInfo: this.groupKeys,
-      hiddenColumnsInfo: this.hiddenColumnsList?.map((col) => col.name),
+      hiddenColumnsInfo: this.hiddenColumnsList?.map((col) => col.id),
     });
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
@@ -614,7 +614,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     let allVisibleColumns = this.getCurrentApplicableVisibleColumns();
     if (allVisibleColumns) {
       this.visibleColumnsList = allVisibleColumns.map((column) => {
-        return { caption: column.name.includes(',') ? column.name : column.caption, name: column.name };
+        return { text: column.name.includes(',') ? column.name : column.caption, id: column.name };
       });
     }
   }
@@ -626,19 +626,19 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
     if (allColumnNames) {
       let hiddenColumnsNameList = allColumnNames
-        .filter((column) => this.visibleColumnsList.findIndex((col) => col.name === column) == -1)
+        .filter((column) => this.visibleColumnsList.findIndex((col) => col.id === column) == -1)
         .filter((column) => groupedColumnNames?.findIndex((col) => col.name === column) == -1);
 
       hiddenColumnsNameList.forEach((column) => {
         let columnDetails = this.gridOptions.columns.find((col) => col?.name === column);
 
         if (columnDetails) {
-          this.hiddenColumnsList.push({ caption: columnDetails.caption, name: columnDetails.name });
+          this.hiddenColumnsList.push({ text: columnDetails.caption, id: columnDetails.name });
         } else {
-          this.hiddenColumnsList.push({ caption: column, name: column });
+          this.hiddenColumnsList.push({ text: column, id: column });
         }
       });
-      this.hiddenColumnsList.sort((a, b) => a.caption.localeCompare(b.caption));
+      this.hiddenColumnsList.sort((a, b) => a.text.localeCompare(b.text));
       
     }
   }
@@ -669,7 +669,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.quantityTakeoffManagerFacade.setGridEdited(true);
       this.viewGroupingAndHiddenColumnInfo.emit({
         groupInfo: this.isGroupingApplied ? this.groupKeys : undefined,
-        hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.name) : [],
+        hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
       });
       this.updateVisibleAndHiddenList();
     }

@@ -1,10 +1,46 @@
-<div id="row col-12 column-option-row" class="column-option-row">
-  <label class="col-11 label-style">
-    <span *ngFor="let properties of column.split(','); let i = index" [ngClass]="[i == 1 ? 'output' : 'label-style']">{{
-      properties
-    }}</span>
-  </label>
-  <div class="col-1 btn image-button" (click)="onRowButtonClick(column)">
-    <i class="modus-icons">{{ imageSrc }}</i>
+<!-- <dx-list #list [dataSource]="columnDetails" keyExpr="id"
+  ><dxo-item-dragging
+    group="id"
+    [allowReordering]="true"
+    [onDragStart]="onDragStart"
+    [onAdd]="onAdd"
+    [onRemove]="onRemove"
+    [onReorder]="onReorder"
+  >
+  </dxo-item-dragging>
+  <div *dxTemplate="let item of 'item'" id="row col-12 column-option-row" class="column-option-row">
+    <label class="col-11 label-style">
+      <span
+        *ngFor="let properties of item.text.split(','); let i = index"
+        [ngClass]="[i == 1 ? 'output' : 'label-style']"
+        >{{ properties }}</span
+      >
+    </label>
+    <div class="col-1 btn image-button" (click)="onRowButtonClick(item.text)">
+      <i class="modus-icons">{{ imageSrc }}</i>
+    </div>
   </div>
-</div>
+</dx-list> -->
+
+<dx-list #list [dataSource]="columnDetails" keyExpr="id">
+  <dxo-item-dragging
+    group="id"
+    [allowReordering]="true"
+    [onDragStart]="onDragStart"
+    [onAdd]="onAdd"
+    [onRemove]="onRemove"
+    [onReorder]="onReorder">
+  </dxo-item-dragging>
+  <div *dxTemplate="let item of 'item'; let i = index" class="row col-12 column-option-row">
+    <label class="col-11 label-style">
+      <ng-container *ngFor="let properties of item.text.split(','); let j = index">
+        <span [ngClass]="{'output': j == 1, 'label-style': j != 1}">
+          {{ properties }}
+        </span>
+      </ng-container>
+    </label>
+    <div class="col-1 btn image-button" (click)="onRowButtonClick(item.text)">
+      <i class="modus-icons">{{ imageSrc }}</i>
+    </div>
+  </div>
+</dx-list>
