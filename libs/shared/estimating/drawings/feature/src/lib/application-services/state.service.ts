@@ -12,7 +12,7 @@ export abstract class StateService {
   abstract featureFlags$: Observable<any>;
   abstract selectedEstimateLoaded$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
-  abstract isSelectedEstimateImperial$: Observable<boolean>;
+  // abstract isSelectedEstimateImperial$: Observable<boolean>;
   abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   abstract selectedPhysicalDrawingId$: Observable<string>;
