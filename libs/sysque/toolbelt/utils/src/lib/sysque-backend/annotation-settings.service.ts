@@ -17,9 +17,8 @@ export class AnnotationSettingsService {
     constructor(private messageHandler: DotNetRequestMessageService,
         private localStorageService: LocalStorageService) { }
 
-    onShowWindow() {
+    onShowWindow(): void {
         this.messageHandler.sendRequest(GlobalConstants.ShowWindow);
-        return of(true);
     }
 
     // Get all the data from the xml file
