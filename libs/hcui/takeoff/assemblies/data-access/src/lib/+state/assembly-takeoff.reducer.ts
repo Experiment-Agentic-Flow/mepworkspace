@@ -28,7 +28,7 @@ export const initialState: AssemblyTakeoffState = {
   assemblyLength: undefined,
   annotationGroupId: undefined,
   isExistingAssembly: false,
-  isRecommendedAssembly: false
+  isRecommendedAssembly: false,
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -37,26 +37,22 @@ export interface AssemblyTakeoffPartialState {
 
 export const assemblyTakeoffReducer = createReducer(
   initialState,
-  on(
-    AssemblyAction.assemblySelected, 
-    SharedAssemblyTakeoffAction.takeoffAssembly,
-    (state, action) => ({
+  on(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly, (state, action) => ({
     ...state,
     contentCatalog: action.catalog,
     isExistingAssembly: false,
-    isRecommendedAssembly: false
+    isRecommendedAssembly: false,
   })),
-  on(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly,
-    (state, action) => ({
+  on(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly, (state, action) => ({
     ...state,
     contentCatalog: action.catalog,
     isExistingAssembly: false,
-    isRecommendedAssembly: true
+    isRecommendedAssembly: true,
   })),
   on(SharedAssemblyTakeoffAction.assemblySelectedForEdit, (state) => ({
     ...state,
     isExistingAssembly: true,
-    isRecommendedAssembly: false
+    isRecommendedAssembly: false,
   })),
   on(AssemblyAction.assemblyLoaded, (state, action) => ({
     ...state,
@@ -68,21 +64,21 @@ export const assemblyTakeoffReducer = createReducer(
       let totalQuantity = item.totalQuantity ?? 0;
 
       if (item.measureType === ItemMeasureType.Count) {
-        if (typeof action.assembly.count === "number" && !Number.isNaN(action.assembly.count)) {
+        if (typeof action.assembly.count === 'number' && !Number.isNaN(action.assembly.count)) {
           totalQuantity = (item.quantity * action.assembly.count) / item.frequency;
         } else {
           totalQuantity = 0;
         }
       }
-      
+
       if (item.measureType === ItemMeasureType.Length) {
-        if (typeof action.assembly.length === "number" && !Number.isNaN(action.assembly.length)) {
+        if (typeof action.assembly.length === 'number' && !Number.isNaN(action.assembly.length)) {
           totalQuantity = (item.quantity * action.assembly.length) / item.frequency;
         } else {
           totalQuantity = 0;
         }
       }
-      
+
       return {
         ...item,
         totalQuantity: totalQuantity,
@@ -97,7 +93,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyItems: (state.assemblyItems ?? []).map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;
       if (item.measureType === ItemMeasureType.Count) {
-        if (typeof action.count === "number" && ! Number.isNaN(action.count)) {
+        if (typeof action.count === 'number' && !Number.isNaN(action.count)) {
           totalQuantity = (item.quantity * action.count) / item.frequency;
         } else {
           totalQuantity = 0;
@@ -113,7 +109,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyItems: (state.assemblyItems ?? []).map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;
       if (item.measureType === ItemMeasureType.Length) {
-        if (typeof action.length === "number" && ! Number.isNaN(action.length)) {
+        if (typeof action.length === 'number' && !Number.isNaN(action.length)) {
           totalQuantity = (item.quantity * action.length) / item.frequency;
         } else {
           totalQuantity = 0;
@@ -213,19 +209,8 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.assemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    let itemMeasureType = action.item.measureType;
-
-    if(state.annotationGroupId && (state.isExistingAssembly || state.isRecommendedAssembly)) {
-      if(state.assemblyType === AssemblyType.Count)
-      {
-        itemMeasureType = ItemMeasureType.Count; // All items must be count based
-      }
-      if(state.assemblyType === AssemblyType.Length) 
-      {
-        itemMeasureType === ItemMeasureType.Length // All items must be length based
-      }
-    }
-
+    alignItemMeasureType(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
+    
     const assemblyItem: AssemblyItem = {
       ...action.item,
       totalQuantity: 0,
@@ -233,7 +218,6 @@ export const assemblyTakeoffReducer = createReducer(
       laborQuantity: action.item.laborQuantity ?? 1,
       frequency: 1,
       quantity: action.item.quantity ?? 1,
-      measureType: itemMeasureType
     };
 
     let totalQuantity = 0;
@@ -264,22 +248,11 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.assemblyCustomItemAdded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    let itemMeasureType = action.item.measureType;
+    alignItemMeasureType(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
 
-    if(state.annotationGroupId && (state.isExistingAssembly || state.isRecommendedAssembly)) {
-      if(state.assemblyType === AssemblyType.Count)
-      {
-        itemMeasureType = ItemMeasureType.Count; // All items must be count based
-      }
-      if(state.assemblyType === AssemblyType.Length) 
-      {
-        itemMeasureType === ItemMeasureType.Length // All items must be length based
-      }
-    }
-    const assemblyItem :AssemblyItem = cloneDeep(action.item);
+    const assemblyItem: AssemblyItem = cloneDeep(action.item);
     assemblyItem.frequency = 1;
     assemblyItem.quantity = 1;
-    assemblyItem.measureType = itemMeasureType;
 
     let totalQuantity = 0;
     if (assemblyItem.measureType === ItemMeasureType.Count) {
@@ -307,7 +280,9 @@ export const assemblyTakeoffReducer = createReducer(
     };
   }),
   on(AssemblyItemsAction.assemblyItemDeleted, (state, action) => {
-    const assemblyItems = state.assemblyItems.filter((assemblyItem) => assemblyItem.assemblyItemId !== action.assemblyItemId);
+    const assemblyItems = state.assemblyItems.filter(
+      (assemblyItem) => assemblyItem.assemblyItemId !== action.assemblyItemId
+    );
 
     return {
       ...state,
@@ -321,3 +296,19 @@ export const assemblyTakeoffReducer = createReducer(
     contentCatalog: Catalog.EstimateAssembly,
   }))
 );
+
+/**
+ * When adding an item into an existing / recommended assembly that is linked to an annotation we must 
+ * enforce the incoming item measure type to match that of the assembly when dealing with a count only or length only assembly
+ * as we cannot change the assembly type once it is linked.
+ */
+const alignItemMeasureType = (item: AssemblyItem, assemblyType: AssemblyType, annotationGroupId: string, isExistingAssembly: boolean, isRecommendedAssembly: boolean) => {
+  if (annotationGroupId && (isExistingAssembly || isRecommendedAssembly)) {
+    if (assemblyType === AssemblyType.Count) {
+      item.measureType = ItemMeasureType.Count; // All items must be count based
+    }
+    if (assemblyType === AssemblyType.Length) {
+      item.measureType = ItemMeasureType.Length; // All items must be length based
+    }
+  }
+};

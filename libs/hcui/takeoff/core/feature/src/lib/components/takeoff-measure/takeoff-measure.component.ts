@@ -15,11 +15,10 @@ import {
   AbstractControlOptions,
   FormBuilder,
   FormControl,
-  FormGroup,
-  ValidationErrors,
+  FormGroup
 } from '@angular/forms';
-import { Observable, Subject, combineLatest, merge } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeUntil, takeWhile, tap, withLatestFrom } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
+import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
