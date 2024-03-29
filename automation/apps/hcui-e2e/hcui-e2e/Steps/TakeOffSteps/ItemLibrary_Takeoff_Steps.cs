@@ -120,6 +120,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the updated item is displayed in the audit trail")]
+    public void ThenTheUpdatedCountBasedItemIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemlibraryData[11], 0);
+    }
+
     [When(@"the estimator take off a count item without drawing")]
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawing()
     {
