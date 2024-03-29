@@ -17,7 +17,7 @@ import { estimatesQuery } from './estimates.selectors';
 })
 export class EstimatesFacade {
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
-  allEstimates$ = this.store.select(estimatesQuery.getAllEstimates);
+  
   allEstimatesInfo$ = this.store.select(estimatesQuery.getEstimatesInfo);
 
   selectedEstimateLoaded$ = this.store.select(estimatesQuery.getSelectedEstimateLoaded);
@@ -61,21 +61,18 @@ export class EstimatesFacade {
 
   constructor(protected store: Store<EstimatePartialState>) {}
 
-  loadAll() {
-    this.store.dispatch(EstimateActions.loadEstimates());
+  loadAll(userProjects) {
+    this.store.dispatch(EstimateActions.loadEstimates({userProjects}));
   }
 
-  loadEstimatesInfo() {
-    this.store.dispatch(EstimateActions.loadEstimatesInfo());
-  }
 
   loadEstimate(id: string) {
     this.store.dispatch(EstimateActions.loadEstimate({ id }));
   }
 
-  loadThumbNails(estimateIds: string[]) {
-    this.store.dispatch(EstimateActions.loadThumbNails({ estimateIds }));
-  }
+  // loadThumbNails(estimateIds: string[]) {
+  //   this.store.dispatch(EstimateActions.loadThumbNails({ estimateIds }));
+  // }
 
   createEstimate(estimate: Estimate) {
     this.store.dispatch(EstimateActions.createEstimate({ estimate }));

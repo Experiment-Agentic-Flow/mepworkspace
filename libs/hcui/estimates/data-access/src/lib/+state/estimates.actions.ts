@@ -55,20 +55,6 @@ export const duplicateEstimateFailed = createAction(
 
 export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob Orchestrator Disconnected');
 
-export const loadCustomerEstimates = createAction(
-  '[Estimates] Load Customer Estimates',
-  props<{ userProjects }>()
-);
-
-export const loadCustomerEstimatesSuccess = createAction(
-  '[Estimates] Load Customer Estimates Success',
-  props<{ allEstimates: EstimateInfo[] }>()
-);
-
-export const loadCustomerEstimatesFailed = createAction(
-  '[Estimates] Load Customer Estimates Failed',
-  props<{ errorMessage: string }>()
-);
 
 //TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
 export const manageEstimate = createAction('[Estimates] Manage Estimate', props<{ id: string }>());

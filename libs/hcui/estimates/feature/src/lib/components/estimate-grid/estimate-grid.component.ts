@@ -3,13 +3,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject } from 'rxjs';
 import { filter, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Component({
   selector: 'mep-hcui-estimate-grid',
@@ -22,7 +22,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
   gridOptions: MEPGridOptions;
-  allEstimates: HcuiEstimateViewModel[] = [];
+  allEstimates: EstimateInfo[] =[] //HcuiEstimateViewModel[] = []; TODO: check if need here HcuiEstimateViewModel
 
   hideCreateEstimateButton = true;
   hideEditEstimateButton = true;
@@ -88,7 +88,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.estimatesFacade.allEstimates$
+    this.estimatesFacade.allEstimatesInfo$
       .pipe(
         withLatestFrom(
           this.estimatesFacade.loaded$,

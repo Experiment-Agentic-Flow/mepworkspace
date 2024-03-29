@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { EstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge, throwError } from 'rxjs';
 import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
@@ -22,19 +23,19 @@ export class AllEstimatesResolverService {
         withLatestFrom(this.stateService.allUserProjects$)
       )
       .subscribe(([, allUserProjects]) => {
-        this.estimatesFacade.loadCustomerEstimates(allUserProjects);
+        this.estimatesFacade.loadAll(allUserProjects);
       });
 
 
     const success$ =
       this.estimatesFacade.loaded$ ||
       this.actions$.pipe(
-        ofType(EstimateActions.loadCustomerEstimatesSuccess),
+        ofType(EstimateActions.loadEstimateSuccess),
         map(() => true)
       );
 
     const error$ = this.actions$.pipe(
-      ofType(EstimateActions.loadCustomerEstimatesFailed),
+      ofType(EstimateActions.loadEstimateFailure),
       switchMap((error) => throwError(error))
     );
 

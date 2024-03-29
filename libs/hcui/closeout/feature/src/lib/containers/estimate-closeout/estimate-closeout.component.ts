@@ -5,7 +5,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { combineLatest } from 'rxjs';
 import { NavigationEnd, Router } from '@angular/router';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -25,7 +25,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   alive = true;
   finalPricingState: FinalPricingPayloadModel;
   isOnFinalPricing = false;
-  selectedEstimate: Estimate;
+  selectedEstimate: EstimateInfo;
   selectedEstimateId: string;
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
@@ -100,7 +100,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive),
         filter(([estimates, finalPricing]) => finalPricing != null)
       )
-      .subscribe(([estimates, finalPricing]) => {
+      .subscribe(([estimates, finalPricing]) => {        
         this.selectedEstimate = estimates.find((estimate) => estimate.id === finalPricing.estimateId);
       });
 
