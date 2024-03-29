@@ -10,9 +10,6 @@ import { CircuitList} from '../../../models/paneldata-info';
 import { SelectedPanelDataItem } from '../../../models/selected-panel-data-items';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
-import { ApplyPanelDataReceiveController } from '../../../receive-controllers/apply-paneldata-receive-controller';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
 import { DxSelectBoxComponent } from 'devextreme-angular';
 
 @Component({
@@ -58,11 +55,8 @@ export class ApplyPanelDataComponent implements OnInit {
   isDropDownOpened: boolean = false;
   @ViewChild('panelSelectBoxRef', { static: false }) selectBox: DxSelectBoxComponent;
   constructor(
-    @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
-    private readonly receiveMessageHandler: ReceiveMessageHandler,
-    private localStorageService: LocalStorageService,
+    @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade
   ) {
-    this.receiveMessageHandler.registerController(new ApplyPanelDataReceiveController(this.localStorageService));
   }
 
   ngOnInit(): void {
