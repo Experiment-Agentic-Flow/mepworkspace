@@ -2,14 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { hot } from 'jasmine-marbles';
 import { Observable } from 'rxjs';
 
-import * as CableActions from './cable.actions';
 import { CableEffects } from './cable.effects';
 import { CableFacade } from './cable.facade';
 import { HttpClientModule } from '@angular/common/http';
 import { CableDataAccessConfig } from '../config/cable.config';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('CableEffects', () => {
   let actions: Observable<Action>;
@@ -17,7 +16,15 @@ describe('CableEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientModule],
+      imports: [HttpClientModule
+        ,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',   }
+        })
+      ],
       providers: [CableFacade, CableEffects, provideMockActions(() => actions), provideMockStore(), CableDataAccessConfig],
     });
 
@@ -26,6 +33,6 @@ describe('CableEffects', () => {
 
   // TODO add tests.
   it('should create', () => {
-    expect(true).toBeTruthy();
+    expect(effects).toBeDefined();
   });
 });

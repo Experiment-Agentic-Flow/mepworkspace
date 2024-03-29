@@ -88,7 +88,7 @@ namespace sxui_e2e.Steps
       _orderHelper.FillOutOrder(type);
     }
 
-    public void CreateOrder(string projectName, string type = "manual")
+      public void CreateOrder(string projectName, string type = "manual")
     {
       CreateProjectBOMAndPrice(type, _bomCreation);
       _orderHelper.FillOutOrder(type);
@@ -100,6 +100,7 @@ namespace sxui_e2e.Steps
       _bomHelper.InitiatePricing();
       _pricingHelper.GetPrices(projectType);
       _pricingSupporter.WaitForBOMUpdate();
+      _bomHelper.WaitForToast();
       _bomdetailPage.WaitUntilCheckBoxVisible();
     }
 
@@ -152,7 +153,7 @@ namespace sxui_e2e.Steps
     public void ThenTheOrderIsCreated()
     {
       _orderHelper.AssertOrderDetails();
-      //_orderHelper.DeleteAllOrders();
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
     }
 
     [Then(@"the order is deleted")]
@@ -169,7 +170,7 @@ namespace sxui_e2e.Steps
     public void ThenTheOrderIsEdited()
     {
       _orderHelper.AssertOrderDetails(true);
-      //_orderHelper.DeleteAllOrders();
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
     }
 
     [Then(@"the order is submitted")]

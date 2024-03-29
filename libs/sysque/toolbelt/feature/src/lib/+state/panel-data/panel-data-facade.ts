@@ -12,6 +12,8 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { ApplyPanelDataState } from './panel-data-reducer';
 import { ChangeApplyPanelDialogSize, InitializeCircuitData, InitializePanelData, InitializeProjectData, ValidatePanelCircuitData } from './panel-data-actions';
 import { selectCircuitList, selectPanelList, selectProjectList, selectValidElementSelection } from './panel-data-selector';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { ApplyPanelDataReceiveController } from '../../receive-controllers/apply-paneldata-receive-controller';
 
 @Injectable({
   providedIn: 'root',
@@ -20,8 +22,11 @@ export class PanelDataFacade implements IPanelDataFacade {
   constructor(
     private panelStore: Store<ApplyPanelDataState>,
     private panelDataService: PanelDataService,
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
     private localStorageService: LocalStorageService,
-  ) { }
+  ) {
+    this.receiveMessageHandler.registerController(new ApplyPanelDataReceiveController(this.localStorageService));
+   }
 
   applyPanelData(item: SelectedPanelDataItem): Observable<any> {
     return this.panelDataService.ApplyPanelData(item);
