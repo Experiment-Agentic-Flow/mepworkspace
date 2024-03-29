@@ -3,7 +3,10 @@
  */
 
 import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { IPanelDataFacade,PANEL_DATA_FACADE_TOKEN} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import {
+  IPanelDataFacade,
+  PANEL_DATA_FACADE_TOKEN,
+} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
 import { CircuitList } from '../../../models/paneldata-info';
@@ -54,12 +57,7 @@ export class ApplyPanelDataComponent implements OnInit {
   showDismissBtn: boolean = true;
   isDropDownOpened: boolean = false;
   @ViewChild('panelSelectBoxRef', { static: false }) selectBox: DxSelectBoxComponent;
-  constructor(
-    @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
-    private readonly receiveMessageHandler: ReceiveMessageHandler,
-    private localStorageService: LocalStorageService
-  ) {
-  }
+  constructor(@Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade) {}
 
   ngOnInit(): void {
     this.panelDataFacade.localStorageUpdate(GlobalConstants.PANEL_DATA_RESPONSE, '');
