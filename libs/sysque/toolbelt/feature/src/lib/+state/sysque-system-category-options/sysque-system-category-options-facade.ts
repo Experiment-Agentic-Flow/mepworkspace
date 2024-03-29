@@ -13,6 +13,7 @@ import { BackendService } from '../../../../../utils/src';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { CategoryOptionsReturnCodes } from '../../models/category-options-return-codes';
 
 @Injectable({
   providedIn: 'root',
@@ -35,6 +36,12 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
         ? this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedCategory])
         : this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, oldSystemName, selectedCategory]);
     return of(result) as Observable<SystemOptionsReturnCodes>;
+  }
+
+  requestCategoryOptions(requestName: string, newCategoryName: string, systemName: string, oldCategoryName?: string): CategoryOptionsReturnCodes{
+    return requestName === 'CreateCategory'
+      ? this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName])
+      : this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName, oldCategoryName]);
   }
 
   closeWindow() {

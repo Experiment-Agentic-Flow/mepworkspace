@@ -189,7 +189,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     }
   }
 
-  handleCategoryContextMenuItem(item: string){
+  handleCategoryContextMenuItem(item: string): void{
     this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {

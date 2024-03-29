@@ -272,7 +272,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.alertMessage = '';
   
     // Act
-    component.showAlertOnSystemExists();
+    component.showAlertOnExists();
   
     // Assert
     expect(component.showAlert).toHaveBeenCalled();
