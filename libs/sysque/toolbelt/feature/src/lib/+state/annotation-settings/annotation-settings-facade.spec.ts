@@ -33,6 +33,7 @@ describe('AnnotationSettingsEffects', () => {
                 {
                     provide: AnnotationSettingsService,
                     useValue: {
+                        onShowWindow: jest.fn(() => { }),
                         getAnnotationSettings: jest.fn(() => { }),
                         saveAnnotationSettings: jest.fn(() => { }),
                         getDisplayUnits: jest.fn(() => { }),
@@ -72,6 +73,12 @@ describe('AnnotationSettingsEffects', () => {
         facade = new AnnotationSettingsFacade(store, localStorageService, annotationSettingsService, messageService, annotationsSettingsLabelsManager);
         annotationSettingsLabelsManager = TestBed.inject(AnnotationSettingsLabelsManager);
         annotationSettingsLabelsManager.loadImageByTabAndState = jest.fn(() => { });
+    });
+
+    it('showWindow should call onShowWindow', () => {
+        const showWindow = jest.spyOn(annotationSettingsService, 'onShowWindow');
+        facade.showWindow();
+        expect(showWindow).toHaveBeenCalled();
     });
 
     it('should dispatch GetAnnotationSettingsFromXMLFile action on getAnnotationSettings', () => {
