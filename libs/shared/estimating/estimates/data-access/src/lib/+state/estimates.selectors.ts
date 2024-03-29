@@ -10,25 +10,33 @@ const getLoaded = createSelector(getEstimatesState, (state: EstimatesState) => s
 
 const getError = createSelector(getEstimatesState, (state: EstimatesState) => state.error);
 
-const getAllEstimates = createSelector(getEstimatesState, getLoaded, (state: EstimatesState, isLoaded) => {
-  return isLoaded ? state.loadedEstimates : [];
-});
+// const getAllEstimates = createSelector(getEstimatesState, getLoaded, (state: EstimatesState, isLoaded) => {
+//   return isLoaded ? state.loadedEstimates : [];
+// });
 
 const getEstimatesInfo = createSelector(getEstimatesState, getLoaded, (state: EstimatesState, isLoaded) => {
   return isLoaded ? state.allEstimatesInfo : [];
 });
 
-const getSelectedId = createSelector(getEstimatesState, (state: EstimatesState) => state.selectedId);
+//TODO: rename in currentEstimate
+const getSelectedEstimate = createSelector(getEstimatesState, (state: EstimatesState) => state.currentEstimate);
+
+const getSelectedId = createSelector(getSelectedEstimate, (estimates) => {
+  if (estimates) return estimates.id;
+  else return undefined;
+});
+
+//const getSelectedId = createSelector(getEstimatesState, (state: EstimatesState) => state.selectedId);
 
 const getSelectedEstimateLoaded = createSelector(
   getEstimatesState,
   (state: EstimatesState) => state.selectedEstimateLoaded
 );
 
-const getSelectedEstimate = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-  const result = estimates.find((it) => it['id'] === id);
-  return result ? Object.assign({}, result) : undefined;
-});
+// const getSelectedEstimate = createSelector(getEstimatesInfo, getSelectedId, (estimates, id) => {
+//   const result = estimates.find((it) => it['id'] === id);
+//   return result ? Object.assign({}, result) : undefined;
+// });
 
 const getSelectedEstimateProjectId = createSelector(getSelectedEstimate, (estimate) => {
   if (!estimate) {
@@ -51,10 +59,17 @@ const getSelectedEstimatePhysicalDrawings = createSelector(getSelectedEstimate, 
   else return [];
 });
 
-const getSelectedEstimateMeasurementSystem = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-  const target = estimates.find((pkp) => pkp['id'] === id);
-  return target ? target.measurementSystem : undefined;
+const getSelectedEstimateMeasurementSystem = createSelector(getSelectedEstimate, (estimates) => {
+  if (estimates) return estimates.measurementSystem;
+  else return undefined;
+  // const target = estimates.find((pkp) => pkp['id'] === id);
+  // return target ? target.measurementSystem : undefined;
 });
+
+// const getSelectedEstimateMeasurementSystem = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
+//   const target = estimates.find((pkp) => pkp['id'] === id);
+//   return target ? target.measurementSystem : undefined;
+// });
 
 const getIsSelectedEstimateImperial = createSelector(getSelectedEstimateMeasurementSystem, (uom) => {
   return uom === MeasurementSystem.UsScale ? true : false;
@@ -87,15 +102,20 @@ const getSelectedPhysicalDrawing = createSelector(
   }
 );
 
-const getCurrentStatus = createSelector(getAllEstimates, (estimates: Estimate[]) => (id: string) => {
+const getCurrentStatus = createSelector(getEstimatesInfo, (estimates: Estimate[]) => (id: string) => {
   const estimate = estimates.find((estimate) => estimate.id === id);
   return estimate ? estimate.status : '';
 });
 
-const getCurrentLaborUnits = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-  const target = estimates.find((pkp) => pkp['id'] === id);
-  return target ? target.laborUnits : undefined;
+const getCurrentLaborUnits = createSelector(getSelectedEstimate, (estimates) => {
+  if (estimates) return estimates.laborUnits;
+  else return undefined;
 });
+
+// const getCurrentLaborUnits = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
+//   const target = estimates.find((pkp) => pkp['id'] === id);
+//   return target ? target.laborUnits : undefined;
+// });
 
 const getRegion = createSelector(getSelectedEstimate, getLoaded, (estimate: Estimate, isLoaded) => {
   const selectedEstimateRegion = isLoaded && estimate ? estimate.region : null;
@@ -111,9 +131,14 @@ const getSpinnerState = createSelector(getEstimatesState, (state) => state.isSpi
 
 const getActionResultState = createSelector(getEstimatesState, (state) => state.isActionResultSuccessfull);
 
-const getIsMetric = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-  return estimates.find((estimate) => estimate.id === id)?.measurementSystem === MeasurementSystem.MetricScale;
+const getIsMetric = createSelector(getSelectedEstimate, getSelectedId, (estimates, id) => {
+  if (estimates) return estimates.measurementSystem === MeasurementSystem.MetricScale;
+  else return false;
 });
+
+// const getIsMetric = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
+//   return estimates.find((estimate) => estimate.id === id)?.measurementSystem === MeasurementSystem.MetricScale;
+// });
 
 const getSubJobs = createSelector(getSelectedEstimate, (estimate: Estimate) => {
   if (estimate) return estimate.subJobs ? estimate.subJobs : [];
@@ -128,8 +153,7 @@ const getNextEstimate = createSelector(getEstimatesState, (state: EstimatesState
 
 export const estimatesQuery = {
   getLoaded,
-  getError,
-  getAllEstimates,
+  getError,  
   getEstimatesInfo,
   getSelectedEstimateLoaded,
   getSelectedId,

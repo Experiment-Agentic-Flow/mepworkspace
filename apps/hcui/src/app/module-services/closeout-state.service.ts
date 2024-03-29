@@ -7,15 +7,15 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { map } from 'rxjs/operators';
+
 
 @Injectable({ providedIn: 'root' })
 export class CloseoutStateApiService extends CloseoutStateService {
-  allEstimates$: Observable<Estimate[]>;
+  allEstimates$: Observable<EstimateInfo[]>;
   currency$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
   selectedEstimate$: Observable<Estimate>;
@@ -34,7 +34,7 @@ export class CloseoutStateApiService extends CloseoutStateService {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
-    this.allEstimates$ = this.estimateFacade.allEstimates$;
+    this.allEstimates$ = this.estimateFacade.allEstimatesInfo$;
     this.currency$ = this.estimateFacade.currency$;
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.selectedEstimate$ = this.estimateFacade.selectedEstimate$;

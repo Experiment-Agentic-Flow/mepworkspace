@@ -6,9 +6,8 @@ export function stateSanitizer(state: any): any {
       list: undefined,
     },
     estimates: {
-      ...state.estimates,
-      loadedEstimates: undefined,
-      allEstimatesInfo: undefined,
+      ...state.estimates,      
+     // allEstimatesInfo: undefined, //TODO: uncomment this line
     },
     drawings: {
       ...state.drawings,

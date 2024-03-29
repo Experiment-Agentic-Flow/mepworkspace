@@ -14,6 +14,7 @@ import { aptrinsicConstants } from '../constants/aptrinsic-constants';
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable()
 export class EstimatesEffects implements OnInitEffects, OnDestroy {
@@ -22,10 +23,16 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
   loadEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.loadEstimates),
-      switchMap(() => {
-        return this.estimateDataService.getEstimates().pipe(
+      switchMap((action) => {
+        return this.estimateDataService.loadCustomerEstimates().pipe(
           map((estimatesList) => {
-            return EstimateActions.loadEstimatesSuccess({ estimates: estimatesList });
+            let allEstimates = estimatesList;
+            const projects = action.userProjects;
+            if (projects && projects.length > 0) {
+              allEstimates = this.updateProjectNameForEstimates(estimatesList, projects);
+            }
+            
+            return EstimateActions.loadEstimatesSuccess({ estimates: allEstimates });
           }),
           catchError((error) => {
             console.error('Estimates Load Error', error);
@@ -37,23 +44,6 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  loadEstimatesInfo$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateActions.loadEstimatesInfo),
-      switchMap(() => {
-        return this.estimateDataService.getEstimates().pipe(
-          map((estimatesList) => {
-            return EstimateActions.loadEstimatesInfoSuccess({ estimates: estimatesList });
-          }),
-          catchError((error) => {
-            console.error('Estimates Load Error', error);
-            this.apiErrorRaise(error, 'loadEstimatesInfo');
-            return of(EstimateActions.loadEstimatesInfoFailure({ error }));
-          })
-        );
-      })
-    )
-  );
 
   loadEstimate$ = createEffect(() =>
     this.actions$.pipe(
@@ -99,11 +89,10 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
   editEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.editEstimate),
-      withLatestFrom(this.estimatesFacade.allEstimates$),
+      withLatestFrom(this.estimatesFacade.allEstimatesInfo$),
       switchMap(([action, estimates]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
           mergeMap((data) => {
-
             const emits: Action[] = [
               EstimateActions.editEstimateSuccess({
                 estimate: data,
@@ -114,12 +103,13 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
             if (
               action.estimate.region === 'US' &&
               action.estimate.industry === DiscriminatorIndustry.Mechanical &&
-              action.estimate.version === 2 &&
-              action.estimate.laborUnits !== estimate.laborUnits
+              action.estimate.version === 2 //&&
+              // action.estimate.laborUnits !== estimate.laborUnits
             ) {
-              emits.push(
-                EstimateActions.changeLaborUnits({ estimate: action.estimate, oldLaborUnits: estimate.laborUnits })
-              );
+              //TODO: check if can use CurrentEstimate for comparison
+              // emits.push(
+              //   EstimateActions.changeLaborUnits({ estimate: action.estimate, oldLaborUnits: estimate.laborUnits })
+              // );
             } else {
               emits.push(EstimateActions.changeLaborSavingStatus({ change: false }));
             }
@@ -241,6 +231,30 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
       this.errorMessage.error = JSON.stringify(error.message);
     }
     this.estimatesFacade.raiseApiError(this.errorMessage);
+  }
+
+  private updateProjectNameForEstimates(estimates, projects) {
+    const allEstimatesInfo: EstimateInfo[] = [];
+
+    let projectMap = new Map(projects.map((project) => [project.id, project.name]));
+
+    estimates.forEach((estimate) => {
+      let newEstimate = {
+        ...estimate,
+      };
+      newEstimate.hasAccessToProject = true;
+
+      if (projectMap.has(estimate.projectId)) {
+        newEstimate.projectName = projectMap.get(estimate.projectId);
+      } else if (estimate.projectId) {
+        newEstimate.projectName = this.translocoService.translate('mepEstimates.notInvitedToProject');
+        newEstimate.hasAccessToProject = false;
+      }
+
+      allEstimatesInfo.push(newEstimate);
+    });
+
+    return allEstimatesInfo;
   }
 
   ngOnDestroy(): void {

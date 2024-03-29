@@ -47,9 +47,6 @@ const estimatesReducer = createReducer(
   })),
   on(HcuiEstimateActions.deleteAllEstimatesForProjectSuccess, (state, action) => ({
     ...state,
-    loadedEstimates: [
-      ...state.loadedEstimates.filter((estimate) => (estimate as HcuiEstimate).projectId !== action.projectId),
-    ],
     allEstimatesInfo: [...state.allEstimatesInfo.filter((estimate) => estimate.projectId !== action.projectId)],
     estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess,
   })),
@@ -106,14 +103,14 @@ const estimatesReducer = createReducer(
   })),
   on(HcuiEstimateActions.duplicateEstimateSuccess, (state, action) => ({
     ...state,
-    duplicateEstimateInformation: action.duplicateEstimateInformation,
-    loadedEstimates: [...state.loadedEstimates, action.duplicateEstimateInformation.estimate],
+    duplicateEstimateInformation: action.duplicateEstimateInformation,   
     allEstimatesInfo: [
       ...state.allEstimatesInfo,
+      //TODO: have to check if not need to add all the information about the estimate
       {
         id: action.duplicateEstimateInformation.estimate.id,
         name: action.duplicateEstimateInformation.estimate.name,
-        projectId: action.duplicateEstimateInformation.estimate.projectId,
+        projectId: action.duplicateEstimateInformation.estimate.projectId,        
       },
     ],
     selectedId: action.duplicateEstimateInformation.estimate.id,
@@ -127,12 +124,6 @@ const estimatesReducer = createReducer(
     duplicateEstimateInformation: action.duplicateEstimateInformation,
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
-  })),
-  on(HcuiEstimateActions.loadCustomerEstimates, (state) => ({ ...state, loaded: false })),
-  on(HcuiEstimateActions.loadCustomerEstimatesSuccess, (state, action) => ({
-    ...state,
-    allEstimatesInfo: action.allEstimates,
-    loaded: true,
   })),
   on(HcuiEstimateActions.manageEstimateSuccess, (state, action) => ({
     ...state,
@@ -174,11 +165,12 @@ const estimatesReducer = createReducer(
     selectedEstimateLoaded: false,
   })),
   on(HcuiEstimateActions.getEstimateDataSuccess, (state, action) => {
+    //TODO: need to check if this is the correct way to load the estimate
     const loadedEstimates = [action.estimate];
 
     return {
-      ...state,
-      loadedEstimates: [...loadedEstimates],
+      ...state,      
+      allEstimatesInfo: [...loadedEstimates],
       selectedEstimateLoaded: true,
     };
   }),

@@ -79,9 +79,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
-  loadCustomerEstimates(userProjects) {
-    this.store.dispatch(HcuiEstimateActions.loadCustomerEstimates({ userProjects }));
-  }
 
   manageEstimate(id: string) {
     this.store.dispatch(HcuiEstimateActions.manageEstimate({ id }));

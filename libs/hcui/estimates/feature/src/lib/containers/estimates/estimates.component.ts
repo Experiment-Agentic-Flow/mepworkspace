@@ -81,7 +81,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       .pipe(
         takeWhile(() => this.alive),
         filter((loaded) => loaded),
-        withLatestFrom(this.estimatesFacade.allEstimates$)
+        withLatestFrom(this.estimatesFacade.allEstimatesInfo$)
       )
       .subscribe(([, allEstimates]) => {
         const autoCreateEstimateId = this.autoCreateEstimateMode ? this.queryParamsEstimateId : undefined;
@@ -90,8 +90,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         if (openExistingEstimate) {
           this.estimatesFacade.selectEstimate(autoCreateEstimateId);
         } else {
-          const estimateIdList = allEstimates.map((a) => a.id);
-          this.estimatesFacade.loadThumbNails(estimateIdList);
+          //const estimateIdList = allEstimates.map((a) => a.id);
+          //this.estimatesFacade.loadThumbNails(estimateIdList); //TODO: check if need 
         }
       });
 
