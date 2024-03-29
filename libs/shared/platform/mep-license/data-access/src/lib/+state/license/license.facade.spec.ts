@@ -579,4 +579,19 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([value]);
     });
   });
+
+  [true, false].forEach((value) => {
+    it('featureEstimateLevelWBS$ should return TruEst_DEV_EstimateLevelWBS FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_EstimateLevelWBS: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const emits = [];
+      facade.featureEstimateLevelWBS$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
 });
