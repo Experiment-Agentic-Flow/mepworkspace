@@ -1322,7 +1322,8 @@
     "attachments": "Document Manager",
     "projects": "Projects",
     "allEstimates": "All Estimates",
-    "companyWBS": "Work Breakdown"
+    "companyWBS": "Work Breakdown",
+    "estimateWBS": "Work Breakdown"
   },
   "linkedView": {
     "nextStepToast": {
