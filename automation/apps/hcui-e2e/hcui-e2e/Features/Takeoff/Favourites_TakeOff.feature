@@ -114,7 +114,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@ignore
+ @ignore
 Scenario: Full screen Takeoff a favorite assembly 
   Given the estimator for <regionIndustry> has logged in
   When the estimator takeoff a length and count based Assembly from Favorites in Full screen Takeoff
