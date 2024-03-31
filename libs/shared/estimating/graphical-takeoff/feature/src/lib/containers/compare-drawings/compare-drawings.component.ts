@@ -171,7 +171,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
   private copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName) {
     this.toggleSpinner.emit(true);
-    this.stateService.swapDrawings(originalDrawing.id, revisedDrawing.id, originalDrawingNewName, this.currentMatrix, originalDrawing.versionNumber || 1);
+    this.stateService.swapDrawings(originalDrawing.id, revisedDrawing.id, originalDrawingNewName, this.currentMatrix);
     this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
 
     combineLatest([

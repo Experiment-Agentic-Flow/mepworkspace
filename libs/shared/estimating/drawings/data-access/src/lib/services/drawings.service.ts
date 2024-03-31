@@ -63,15 +63,15 @@ export class DrawingsService {
     originalDrawingId: string,
     revisedDrawingId: string,
     originalDrawingNewName: string,
-    revisedDrawingMatrix: TransformMatrix,
-    currentDrawingVersionNumber: number
+    revisedDrawingMatrix: TransformMatrix
   ) {
-    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/drawingcompare/${revisedDrawingId}`, [
-      { op: 'replace', path: '/name', value: originalDrawingNewName },
-      { op: 'replace', path: '/id', value: originalDrawingId },
-      { op: 'replace', path: '/transformMatrix', value: revisedDrawingMatrix },
-      { op: 'replace', path: '/versionNumber', value: currentDrawingVersionNumber },
-    ]);
+    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/createversion`, 
+      { 
+      originalDrawingId: originalDrawingId, 
+      revisedDrawingId: revisedDrawingId, 
+      revisedDrawingTransformMatrix: revisedDrawingMatrix
+      }
+    );
   }
 
   getDrawingsWithAnnotations(estimateId: string) {

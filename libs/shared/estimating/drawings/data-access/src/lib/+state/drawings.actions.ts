@@ -315,7 +315,6 @@ export class SwapDrawings implements Action {
     public revisedDrawingId: string,
     public originalDrawingNewName,
     public revisedDrawingMatrix: TransformMatrix,
-    public currentDrawingVersionNumber: number
   ) {}
 }
 
