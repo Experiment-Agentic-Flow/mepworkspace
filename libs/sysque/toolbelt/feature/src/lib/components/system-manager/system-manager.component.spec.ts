@@ -9,6 +9,9 @@ import { of } from 'rxjs';
 import { SystemManagerRowVm } from '../../models/system-manager-row-vm';
 import { ContainmentTypes } from '../../../../../../shared/ui/src/lib/enums/containment-items';
 import { SystemManagerInfo } from '../../models/system-manager-model';
+import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
+import { GlobalConstants } from '../../constants/global-constants';
+import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
@@ -20,6 +23,8 @@ describe('SystemManagerComponent', () => {
     systemManagerFacade = {
       showWindow: jest.fn(),
       getVisibleInvisibleSystems: jest.fn().mockReturnValue(of([])),
+      onExportClick: jest.fn(),
+      onWindowResize: jest.fn()
     };
 
     TestBed.configureTestingModule({
@@ -34,9 +39,7 @@ describe('SystemManagerComponent', () => {
     fixture = TestBed.createComponent(SystemManagerComponent);
     component = fixture.componentInstance;
     component.data = new SystemManagerInfo();
-    component.visibleInvisibleSystems = [
-      new SystemManagerRowVm('1', 'Shape1', false, 'System1', '1')
-    ]
+    component.visibleInvisibleSystems = [new SystemManagerRowVm('1', 'Shape1', false, 'System1', '1')];
     event = new Event('click');
     fixture.detectChanges();
   });
@@ -132,7 +135,7 @@ describe('SystemManagerComponent', () => {
       new SystemManagerRowVm('System3', 'Shape1'),
     ];
     component.getShapes();
-    const shapeNames = component.menuItems.map(item => item.name);
+    const shapeNames = component.menuItems.map((item) => item.name);
     expect(shapeNames).toEqual(['All Systems', 'Shape1', 'Shape2']);
   });
 
@@ -142,7 +145,7 @@ describe('SystemManagerComponent', () => {
       new SystemManagerRowVm('System2', ContainmentTypes.ChannelCableTray),
     ];
     component.getShapes();
-    const containmentItem = component.menuItems.find(item => item.name === 'Containment');
+    const containmentItem = component.menuItems.find((item) => item.name === 'Containment');
     expect(containmentItem?.subItems).toEqual([ContainmentTypes.LadderCableTray, ContainmentTypes.ChannelCableTray]);
   });
 
@@ -152,7 +155,7 @@ describe('SystemManagerComponent', () => {
       new SystemManagerRowVm('System2', ContainmentTypes.LadderCableTray),
     ];
     component.getShapes();
-    const containmentItem = component.menuItems.find(item => item.name === 'Containment');
+    const containmentItem = component.menuItems.find((item) => item.name === 'Containment');
     expect(containmentItem?.subItems).toEqual([ContainmentTypes.LadderCableTray]);
   });
 
@@ -163,15 +166,47 @@ describe('SystemManagerComponent', () => {
   });
 
   it('should add systemChecked to systemsChecked array when onRowCheckedChange is called', () => {
-    const systemChecked = 'Test System';
-    component.onRowCheckedChange(systemChecked);
-    expect(component.systemsChecked).toContain(systemChecked);
+    const label = 'Test System';
+    component.onRowCheckedChange({ label, detail: true });
+    expect(component.systemsChecked).toContain(label);
   });
 
-  it('should set exportButtonClicked to true when onExportClick is called', () => {
+  it('should remove label from systemsChecked array when onRowCheckedChange is called with detail as false', () => {
+    const label = 'Test Label';
+    component.systemsChecked = [label];
+    component.onRowCheckedChange({ label, detail: false });
+    expect(component.systemsChecked).not.toContain(label);
+  });
+
+  it('should set exportButtonClicked to true and return when it is initially false', () => {
+    const spy = jest.spyOn(systemManagerFacade, 'onExportClick');
     component.exportButtonClicked = false;
     component.onExportClick();
     expect(component.exportButtonClicked).toBe(true);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should call onExportClick on the facade when exportButtonClicked is true', () => {
+    const spy = jest.spyOn(systemManagerFacade, 'onExportClick').mockReturnValue(of(SystemManagerExportReturnCodes.Success));
+    component.exportButtonClicked = true;
+    component.onExportClick();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call showAlert with success message when export is successful', () => {
+    jest.spyOn(systemManagerFacade, 'onExportClick').mockReturnValue(of(SystemManagerExportReturnCodes.Success));
+    component.exportButtonClicked = true;
+    component.showAlert = jest.fn();
+    component.onExportClick();
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.SystemExportSuccess, AlertType.Success);
+  });
+
+  it('should call showAlert with warning message when export is not successful', () => {
+    jest.spyOn(systemManagerFacade, 'onExportClick').mockReturnValue(of(SystemManagerExportReturnCodes.NotSysQueSystem));
+    component.exportButtonClicked = true;
+    component.showAlert = jest.fn();
+    component.onExportClick();
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.NoSysQueSystem, AlertType.Warning);
   });
 
   it('should set exportButtonClicked to false when onCancelRequestClick is called', () => {
@@ -189,5 +224,26 @@ describe('SystemManagerComponent', () => {
     const event = { target: { checked: false } } as unknown as Event;
     component.onCheckboxChange(event as unknown as Event);
     expect(component.isChecked).toBe(false);
+  });
+
+  it('should call onWindowResize on the facade with nonAlertHeight and set height and warningMessage when onDismissClick is called', () => {
+    const spy = jest.spyOn(systemManagerFacade, 'onWindowResize');
+    component.nonAlertHeight = 100;
+    component.onDismissClick();
+    expect(spy).toHaveBeenCalledWith(component.nonAlertHeight);
+    expect(component.height).toBe(component.nonAlertHeight);
+    expect(component.warningMessage).toBe('');
+  });
+
+  it('should call onWindowResize on the facade with alertHeight and set height, warningMessage, and alertType when showAlert is called', () => {
+    const spy = jest.spyOn(systemManagerFacade, 'onWindowResize');
+    const message = 'Test Message';
+    const alertType = 'Test Alert Type';
+    component.alertHeight = 200;
+    component.showAlert(message, alertType);
+    expect(spy).toHaveBeenCalledWith(component.alertHeight);
+    expect(component.height).toBe(component.alertHeight);
+    expect(component.warningMessage).toBe(message);
+    expect(component.alertType).toBe(alertType);
   });
 });

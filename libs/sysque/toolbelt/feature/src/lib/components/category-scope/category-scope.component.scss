@@ -139,7 +139,7 @@
         margin-top: 2px;
     }
 
-    .dx-context-menu {
+    dx-context-menu {
         border-radius: 8px;
         width: 200px;
     }
@@ -174,18 +174,26 @@
         align-content: flex-start;
     }
 
-    modus-button {
+    .mds-btn {
         display: flex;
         justify-content: center;
         align-items: center;
         height: 40px;
-      
-        .img-borderless {
-            max-width: 40px;
-            max-height: 40px;
-            object-fit: contain;
-            border-radius: 4px;
-        }
+    }
+
+    .mds-btn-none{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        width: 100%;
+    }
+
+    .img-borderless {
+        max-width: 40px;
+        max-height: 35px;
+        object-fit: contain;
+        border-radius: 4px;
     }
 
     .image-label {
@@ -198,17 +206,10 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        margin-left: 5px;
     }
 
-    .item-container {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        height: 40px;
-        gap: 15px;
-        vertical-align: middle;
-        padding: 10px;
-    }
+    
 
     .menu-icon-font-size {
         font-size: 20px !important;
@@ -222,14 +223,29 @@
         display: block;
     }
 
+    .disabled-mode{
+        cursor: not-allowed;
+        opacity: 0.4;
+    }
+
     .mds-btn-img {
         width: 90px;
-        height: 110px;
+        height: 90px;
         position: relative;
+        margin-bottom: 10px;
     }
 
     .dx-icon-spinright menu-icon-font-size{
         margin-left: auto
+    }
+
+    .mds-btn-img-none {
+        display: flex;
+        justify-content: center;
+        width: 70px;
+        height: 60px;
+        position: relative;
+        margin-bottom: 10px;
     }
 
     .dropdown-toggle-c {
@@ -301,12 +317,7 @@
     height: 410px;
 
     .category-img-container-manage-mode {
-         width: 510px;
+        width: 510px;
         margin-top: 30px;
-    }
-
-    .mds-btn-img-manage-mode {
-        margin-left: 8px;
-        gap: 10px;
     }
 }

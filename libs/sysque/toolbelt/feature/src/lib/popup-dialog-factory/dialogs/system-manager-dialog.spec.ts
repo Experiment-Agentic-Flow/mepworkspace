@@ -3,6 +3,7 @@
  */
 
 import { SystemManagerComponent } from '../../components/system-manager/system-manager.component';
+import { GlobalConstants } from '../../constants/global-constants';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { SystemManagerInfo } from '../../models/system-manager-model';
 import { SystemManagerDialog } from './system-manager-dialog';
@@ -32,11 +33,11 @@ describe('SystemManagerDialog', () => {
     it('should set the correct data for SystemManagerInfo', () => {
       dialog.create(config);
       const systemManagerInfo = config.data as SystemManagerInfo;
-      expect(systemManagerInfo.importButton).toEqual('Import System(s)');
-      expect(systemManagerInfo.columnsName).toEqual(['Order', 'Visible', 'Description']);
-      expect(systemManagerInfo.addButton).toEqual('Add System');
-      expect(systemManagerInfo.exportButton).toEqual('Export System(s)');
-      expect(systemManagerInfo.cancelRequestButton).toEqual('Cancel Request');
+      expect(systemManagerInfo.importButton).toEqual(GlobalConstants.ImportButton);
+      expect(systemManagerInfo.columnsName).toEqual(GlobalConstants.ColumnsName);
+      expect(systemManagerInfo.addButton).toEqual(GlobalConstants.AddSystemButton);
+      expect(systemManagerInfo.exportButton).toEqual(GlobalConstants.ExportButton);
+      expect(systemManagerInfo.cancelRequestButton).toEqual(GlobalConstants.CancelRequestButton);
     });
 
     it('should set the correct properties for SysquePopupConfig', () => {
@@ -45,7 +46,7 @@ describe('SystemManagerDialog', () => {
       expect(config.visible).toEqual(true);
       expect(config.width).toEqual(900);
       expect(config.height).toEqual(750);
-      expect(config.componentTitle).toEqual('System Manager');
+      expect(config.componentTitle).toEqual(GlobalConstants.SYSTEM_MANAGER_DIALOG);
       expect(config.hideOnOutsideClick).toEqual(false);
       expect(config.showCloseButton).toEqual(true);
     });
