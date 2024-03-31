@@ -219,9 +219,9 @@ export class DrawingsFacade {
     this.store.dispatch(new EditDrawingStatus(drawingId, newStatus, oldStatus));
   }
 
-  swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix, currentDrawingVersionNumber) {
+  swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) {
     this.store.dispatch(
-      new SwapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix, currentDrawingVersionNumber)
+      new SwapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix)
     );
   }
 

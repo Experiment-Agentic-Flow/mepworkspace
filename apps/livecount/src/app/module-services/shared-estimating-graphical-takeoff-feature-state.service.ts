@@ -115,8 +115,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
   setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);
   setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
-  swapDrawings = (originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix, currentDrawingVersionNumber) =>
-    this.drawingsFacade.swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix, currentDrawingVersionNumber);
+  swapDrawings = (originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) =>
+    this.drawingsFacade.swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
   updateCounts = (drawingUrl: string, counts: Count[]) => this.autocountFacade.updateCounts(drawingUrl, counts);
   updateCurrentAdderOrElevationValue = (currentAdderOrElevationValue?: number) =>
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
