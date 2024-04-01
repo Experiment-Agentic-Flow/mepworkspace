@@ -5,6 +5,7 @@ import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationsBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -120,8 +121,9 @@ export class SplitWindowTakeOffOrchestratorEffects {
     { dispatch: false }
   );
 
-  /// This effect is used to dispatch broadcastTakeoffSuccess action from split-primary-drawing module when createLineItemSuccess or createAssemblySuccess is dispatched
-  /// This is needed only in separate window mode. broadcastTakeoffSuccess action is handled in split-primary-drawing module in order to show toast message in split-primary-drawing window
+  /* This effect is used to dispatch broadcastTakeoffSuccess action from split-primary-drawing module when createLineItemSuccess or createAssemblySuccess is dispatched
+   * This is needed only in separate window mode. broadcastTakeoffSuccess action is handled in split-primary-drawing module in order to show toast message in split-primary-drawing window
+   */
   takeoffLineItemSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -136,9 +138,10 @@ export class SplitWindowTakeOffOrchestratorEffects {
     { dispatch: false }
   );
 
-  /// This effect is used to dispatch broadcastTakeoffThroughSagaSuccess action from split-primary-drawing module when takeoffThroughSagaSuccess is dispatched
-  /// This is needed only in separate window mode.
-  /// broadcastTakeoffThroughSagaSuccess action is handled in split-primary-drawing module in order to show toast message in split-primary-drawing window
+  /* This effect is used to dispatch broadcastTakeoffThroughSagaSuccess action from split-primary-drawing module when takeoffThroughSagaSuccess is dispatched
+   * This is needed only in separate window mode.
+   * broadcastTakeoffThroughSagaSuccess action is handled in split-primary-drawing module in order to show toast message in split-primary-drawing window
+   */
   takeoffThroughSagaSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -156,9 +159,10 @@ export class SplitWindowTakeOffOrchestratorEffects {
     { dispatch: false }
   );
 
-  /// This effect is used to dispatch broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess action from split-primary-drawing module when takeoffThroughSagaWithAutomaticFittingsSuccess is dispatched
-  /// This is needed only in separate window mode.
-  /// broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess action is handled in split-primary-drawing module in order to show toast message in split-primary-drawing window for automatic fittings
+  /* This effect is used to dispatch broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess action from split-primary-drawing module when takeoffThroughSagaWithAutomaticFittingsSuccess is dispatched
+   * This is needed only in separate window mode.
+   * broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess action is handled in split-primary-drawing module in order to show toast message in split-primary-drawing window for automatic fittings
+   */
   takeoffThroughSagaWithAutomaticFittingsSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -186,16 +190,17 @@ export class SplitWindowTakeOffOrchestratorEffects {
         filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess(action.payload)
+            AnnotationsBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess(action.payload)
           );
         })
       ),
     { dispatch: false }
   );
 
-  /// This effect is used to dispatch broadcastTakeoffFailure action from split-primary-drawing module when takeoffCommitFailure is dispatched
-  /// This is needed only in separate window mode.
-  /// broadcastTakeoffFailure action is handled in split-primary-drawing module in order to show toast message in split-primary-drawing window when takeoff failed
+  /** This effect is used to dispatch broadcastTakeoffFailure action from split-primary-drawing module when takeoffCommitFailure is dispatched
+   * This is needed only in separate window mode.
+   * broadcastTakeoffFailure action is handled in split-primary-drawing module in order to show toast message in split-primary-drawing window when takeoff failed
+   */
   takeoffFailure$ = createEffect(
     () =>
       this.actions$.pipe(
