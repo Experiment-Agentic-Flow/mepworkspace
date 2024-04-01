@@ -47,7 +47,7 @@ describe('ManageModePanelFrameComponent', () => {
     const spy = jest.spyOn(component, 'clearFittingsAndCategories');
 
     component.ngOnInit();
-    
+
     expect(spy).toHaveBeenCalled();
   });
 
@@ -305,7 +305,7 @@ describe('ManageModePanelFrameComponent', () => {
       position: 'testPosition',
       specId: 'testSpecId',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
     };
     component.selectedItems = [];
     jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
@@ -362,7 +362,7 @@ describe('ManageModePanelFrameComponent', () => {
       position: 'testPosition',
       specId: 'testSpecId',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: 'testItemPath'
+      itemPath: 'testItemPath',
     };
     component.selectedItems = [];
     jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
@@ -441,16 +441,16 @@ describe('ManageModePanelFrameComponent', () => {
   it('should update addFittingState.categoryList when storage event key is CATEGORY_RENAMED_SUCCESS', () => {
     const mockCategories: TabDescription[] = [
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
     ];
     const mockEvent = new StorageEvent('storage', {
       key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
       newValue: JSON.stringify({ test: 'test' }),
     });
     jest.spyOn(facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
-  
+
     component.storageEventListener(mockEvent);
-  
+
     expect(component.state.categoryList).toEqual(mockCategories);
   });
 });

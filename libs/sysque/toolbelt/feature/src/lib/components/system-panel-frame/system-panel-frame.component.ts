@@ -87,12 +87,11 @@ export class SystemPanelFrameComponent implements OnInit {
   selectedCircuits: CircuitList[] = [];
   showApplyBtn = false;
 
-
   constructor(
     @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade,
     private zone: NgZone,
     private cd: ChangeDetectorRef
-  ) { }
+  ) {}
 
   ProjectList$: Observable<string[]>;
   projectSubscription: Subscription;
@@ -329,7 +328,6 @@ export class SystemPanelFrameComponent implements OnInit {
       this.isHangerNeed = data[1];
       this.dockedState.isHangerNeeded = this.isHangerNeed;
       this.dockedState.isCableTrayClearanceNeeded = data[0];
-
     });
     this.initializeSystemType();
   }
@@ -484,7 +482,6 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   storageEventListener(event: StorageEvent) {
-
     this.fittingsList = this.facade.getFittings(this.dockedState.selectedSystem, this.dockedState.selectedCategory);
 
     if (!event) return;
@@ -525,21 +522,21 @@ export class SystemPanelFrameComponent implements OnInit {
         console.log('Unhandled storage event key:', event.key);
     }
   }
-  
-  storageEventListenerForCategories(key: string): void{
+
+  storageEventListenerForCategories(key: string): void {
     let categoryList: TabDescription[];
     this.categoryList$.subscribe((categories) => {
       categoryList = categories;
     });
     this.retrieveCategories(this.dockedState.selectedSystem);
-    if(key === GlobalConstants.CATEGORY_CREATION_SUCCESS){
+    if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
       this.categoryList$.subscribe((categories) => {
         categories.forEach((category) => {
           this.dockedState.selectedCategory = category.tabName;
         });
-      })
+      });
     }
-    if(key === GlobalConstants.CATEGORY_RENAMED_SUCCESS){
+    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
       for (let i = 0; i < categoryList.length; i++) {
         if (categoryList[i].tabName !== this.dockedState.categoryList[i].tabName) {
           this.dockedState.selectedCategory = this.dockedState.categoryList[i].tabName;
@@ -551,8 +548,8 @@ export class SystemPanelFrameComponent implements OnInit {
 
   showAlertWindow(event: StorageEvent) {
     const response = JSON.parse(event.newValue);
-    let componentAlertTitle = "";
-    let msgContent = "";
+    let componentAlertTitle = '';
+    let msgContent = '';
     switch (response) {
       case PanelCircuitDataReturnCodes.InvalidSelection:
         componentAlertTitle = GlobalConstants.SelectDockableApplyPanelErrorTitle;
@@ -577,7 +574,12 @@ export class SystemPanelFrameComponent implements OnInit {
       case PanelCircuitDataReturnCodes.WireFillApplied:
         const fittingCount = this.facade.getLocalStorage(GlobalConstants.DOCKABLE_PANEL_DATA_FITTING_COUNT);
         componentAlertTitle = GlobalConstants.SelectDockableApplyWireFillApplied;
-        msgContent = GlobalConstants.SelectDockableApplyWireFillAppliedBody + " " + fittingCount + " " + GlobalConstants.SelectDockableApplyWireFillAppliedWithFittingCount;
+        msgContent =
+          GlobalConstants.SelectDockableApplyWireFillAppliedBody +
+          ' ' +
+          fittingCount +
+          ' ' +
+          GlobalConstants.SelectDockableApplyWireFillAppliedWithFittingCount;
         break;
       default:
         break;
