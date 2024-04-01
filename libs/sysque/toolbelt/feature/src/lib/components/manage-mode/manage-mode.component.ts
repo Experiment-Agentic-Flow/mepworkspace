@@ -22,6 +22,7 @@ import { PastedItemsInfo } from '../../models/pasted-items-info';
 export class ManageModeComponent implements OnInit {
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();
   @Output() replaceStatus = new EventEmitter<boolean[]>();
+  @Output() CopyCategoryToDestSystem: EventEmitter<void> = new EventEmitter();
   @Input() isManageMode: boolean = false;
   stateCategoryList$: Observable<TabDescription[]>;
   stateFittingsList$: Observable<Item[]>;
@@ -151,6 +152,9 @@ export class ManageModeComponent implements OnInit {
     }
   }
 
+  onCopyCategoryToDestSystem() {
+   this.child.validateCopyCategory();
+  }
   updateItemsOnReplaceAllCheck() {
     this.showDialog = false;
     this.pasteItemInfoList = this.pasteItemInfoList.map((item) => {

@@ -54,6 +54,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   copiedItemInfo: PastedItemsInfo = new PastedItemsInfo();
   copiedItemList: PastedItemsInfo[] = [];
   categories = SystemCategories.getSystemCategories().slice(2, 7);
+  IsCopyCategory= false;
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
   constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
@@ -86,6 +87,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.defaultCategory = undefined;
     this.system = undefined;
     this.state = undefined;
+    this.IsCopyCategory = false;
     this.facade.getLocalStorageUpdate().subscribe((data) => {
       if (data === GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) {
         this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
@@ -104,8 +106,10 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   onContextMenuItemClick(event) {
+    debugger;
     if (event.itemData.text === 'Paste') {
       this.warningMsg = '';
+      this.IsCopyCategory = false;
       this.copiedItemInfo = new PastedItemsInfo();
       this.sourceState = this.facade.getManageModeSourceState();
       if (this.validatePasteScenario(this.state, this.sourceState) === false) {
@@ -115,6 +119,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       }
     }
   }
+
+ 
 
   removeItem(item: Item) {
     this.resetItemStyle(item, true);
@@ -149,21 +155,18 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
   validatePasteScenario(destState: SysqueElectricalState, sourceState: SysqueElectricalState): boolean {
     if (destState.selectedSystem == sourceState.selectedSystem) {
-      this.warningMsg = GlobalConstants.BothSelectedSystemSame;
+      this.IsCopyCategory? this.warningMsg = GlobalConstants.CopyCategorySameSystem: this.warningMsg = GlobalConstants.BothSelectedSystemSame;
       return false;
     }
     if (sourceState.selectedCategory != GlobalConstants.IsCustomContent) {
       if (sourceState.selectedCategory != destState.selectedCategory) {
-        this.warningMsg =
-          "Fittings belong to '" +
-          sourceState.selectedCategory +
-          "' tab.Please paste in '" +
-          sourceState.selectedCategory +
-          "' tab.";
+        this.IsCopyCategory? this.warningMsg = "Please drop in "+sourceState.selectedCategory+" tab.": this.warningMsg ="Fittings belong to '" + sourceState.selectedCategory + "' tab.Please paste in '" + sourceState.selectedCategory +"' tab.";
+        
         return false;
       }
     } else {
       if (destState.selectedCategory != GlobalConstants.IsCustomContent) {
+        this.IsCopyCategory? this.warningMsg = GlobalConstants.CopyCategoryCustomContentFittingBody:
         this.warningMsg = GlobalConstants.CustomContentFitting;
         return false;
       }
@@ -362,5 +365,16 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
   updateState() {
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
+  }
+
+  validateCopyCategory() {
+    debugger;
+    this.sourceState = this.facade.getManageModeSourceState();
+    this.IsCopyCategory = true;
+    if (this.validatePasteScenario(this.state, this.sourceState) === false) {
+      this.pasteError.emit(this.warningMsg);
+    } else {
+      this.checkForDuplicateItems();
+    }
   }
 }
