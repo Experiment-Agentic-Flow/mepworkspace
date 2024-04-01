@@ -354,6 +354,23 @@ const reducer = createReducer(
     }
   })),
 
+  on(DistributionBoardActions.setLocalDemandThreshold, (state, { localDemandThreshold }) => ({
+    ...state,
+    distributionBoardEntity:
+    {
+      ...state.distributionBoardEntity,
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+        {
+          ...state.distributionBoardEntity?.currentState?.diversity, demandThreshold: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.demandThreshold, localDemandThreshold : localDemandThreshold
+          }
+        }
+      }
+    }
+  })),
+
   on(DistributionBoardActions.setApplyEnabled, (state, { isApplyEnabled }) => ({ ...state, isApplyEnabled: isApplyEnabled })),
 
 );
