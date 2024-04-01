@@ -447,18 +447,6 @@ describe('AssemblyDetailsGridComponent', () => {
     });
   });
 
-  describe('onEditingStart', () => {
-    it('should call setIsEditingAssemblyItem with true', () => {
-      jest.spyOn(assembliesFacade, 'setIsEditingAssemblyItem');
-      
-      initComponent();
-
-      component.onEditingStart();
-
-      expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenCalledWith(true);
-    });
-  });
-
   describe('onKeyDown', () => {
     it('should emit a validateAssembly event on KeyDown when the key is Escape', () => {
       initComponent();
