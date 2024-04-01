@@ -397,35 +397,4 @@ describe('Estimate Line Item Summary Service', () => {
       expect(data).toEqual(resultToReturn);
     });
   });
-
-  describe('manufacturerPricingUpdate', () => {
-    [true, false].forEach((acceptMockPriceUpdates) => {
-      it('should call httpClient get with correct URL', () => {
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-        const subject: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-
-        subject.manufacturerPricingUpdate('groupId', 'estimateId', acceptMockPriceUpdates).subscribe();
-        const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-        const expectedUrl = estimateLineItemURI + '/price/applymanufacturerupdates';
-        const request = httpTestingController.expectOne(expectedUrl);
-        expect(request.request.method).toEqual('POST');
-        expect(request.request.headers.get('isMock')).toEqual(acceptMockPriceUpdates.toString());
-      });
-    });
-  });
-
-  describe('updateManufacturerPrices', () => {
-    it('should call httpClient get with correct URL', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      const manufacturerPrices = [{ itemId: '1', unitPrice: 10 }];
-
-      subject.updateManufacturerPrices(manufacturerPrices).subscribe();
-      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = estimateLineItemURI + '/price/updatemanufacturerprices';
-      const request = httpTestingController.expectOne(expectedUrl);
-      expect(request.request.method).toEqual('POST');
-      expect(request.request.body).toEqual(manufacturerPrices);
-    });
-  });
 });

@@ -239,6 +239,7 @@ import { SplitPrimaryDrawingLinkUnlinkOrchestratorEffects } from './+state/split
 import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff-automatic-fittings.orchestrator.effects';
 import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff.orchestrator.effects';
 import { SplitWindowUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-update.orchestrator.effect';
+import { SplitWindowAuditTrailOrchestratorEffects } from './+state/split-window-orchestration/split-window-audit-trail.orchestrator.effects';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
@@ -570,6 +571,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       SplitWindowTakeOffOrchestratorEffects,
       SplitWindowUpdateOrchestratorEffects,
       SplitWindowTakeoffAutomaticFittingsOrchestratorEffects,
+      SplitWindowAuditTrailOrchestratorEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
