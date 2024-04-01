@@ -49,8 +49,8 @@ Examples:
   Scenario: Create an item
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
-  When the estimator creates a new list
-  And the estimator choose to create an item in the list
+  And the estimator creates a new list
+  When the estimator choose to create an item in the list
   Then the item is created
 
 Examples:
@@ -60,8 +60,8 @@ Examples:
   Scenario: Delete an item
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
-  When the estimator creates a new list
-  And the estimator choose to delete an item in the list
+  And the estimator creates a new list
+  When the estimator choose to delete an item in the list
   Then the item is deleted
 
 Examples:
