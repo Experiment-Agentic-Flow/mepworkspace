@@ -31,18 +31,7 @@ describe('ManageContentListComponent', () => {
       ],
       providers: [{ provide: ContentListFacade, useFactory: () => contentListFacade }],
       declarations: [ManageContentListComponent],
-    })
-      .overrideComponent(ManageContentListComponent, {
-        set: {
-          providers: [
-            {
-              provide: ContentListFacade,
-              useFactory: () => contentListFacade,
-            },
-          ],
-        },
-      })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   function initializeComponent() {

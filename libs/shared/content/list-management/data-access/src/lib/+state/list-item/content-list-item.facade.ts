@@ -6,7 +6,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import { getIsAddItemSpinnerVisible } from './content-list-item.selectors';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ContentListItemFacade {
   addItemSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListSuccess));
   addItemFailure$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListFailure));

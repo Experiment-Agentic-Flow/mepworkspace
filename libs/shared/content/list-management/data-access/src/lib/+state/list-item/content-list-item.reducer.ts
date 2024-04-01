@@ -1,5 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
-import * as  ListItemActions  from './content-list-item.actions';
+import * as  ContentListActions  from './content-list-item.actions';
 
 export interface ContentListItemState {
   isAddItemSpinnerVisible: boolean;
@@ -11,14 +11,14 @@ export const initialState: ContentListItemState = {
 
 export const contentListItemReducer = createReducer<ContentListItemState>(
   initialState,
-  on(ListItemActions.itemSelectedToAdd, (state) => ({
+  on(ContentListActions.itemSelectedToAdd, (state) => ({
     ...state,
     isAddItemSpinnerVisible: true,
   })),
   on(
-    ListItemActions.itemResolveFailure,
-    ListItemActions.itemAddedToListSuccess,
-    ListItemActions.itemAddedToListFailure,
+    ContentListActions.itemResolveFailure,
+    ContentListActions.itemAddedToListSuccess,
+    ContentListActions.itemAddedToListFailure,
     (state) => ({
       ...state,
       isAddItemSpinnerVisible: false,

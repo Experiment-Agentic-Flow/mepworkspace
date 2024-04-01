@@ -22,7 +22,6 @@ import { Observable } from 'rxjs';
   selector: 'mep-content-list-tree',
   templateUrl: './content-list-tree.component.html',
   styleUrls: ['./content-list-tree.component.scss'],
-  providers: [ContentListFacade],
 })
 export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];

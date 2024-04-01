@@ -6,7 +6,7 @@ import * as ContentListSelectors from './content-list.selectors';
 import * as ContentListManagementActions from './content-list.actions';
 import * as ContentListAction from './content-list.actions';
 
-@Injectable()
+@Injectable({providedIn: 'root'})
 export class ContentListFacade {
   selectedList$ = this.store.select(ContentListSelectors.getSelectedList);
   listsLoaded$ = this.store.select(ContentListSelectors.getListsLoadedStatus);

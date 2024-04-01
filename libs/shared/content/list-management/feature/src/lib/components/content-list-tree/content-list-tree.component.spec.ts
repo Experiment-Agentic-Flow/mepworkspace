@@ -74,18 +74,7 @@ describe('ContentListTreeComponent', () => {
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    })
-      .overrideComponent(ContentListTreeComponent, {
-        set: {
-          providers: [
-            {
-              provide: ContentListFacade,
-              useFactory: () => contentListFacade,
-            },
-          ],
-        },
-      })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   function initComponent() {
