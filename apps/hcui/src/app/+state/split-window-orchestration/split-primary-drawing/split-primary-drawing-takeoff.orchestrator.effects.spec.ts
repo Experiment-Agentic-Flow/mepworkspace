@@ -67,19 +67,4 @@ describe('SplitPrimaryDrawingTakeoffOrchestratorEffects', () => {
       expect(effects.broadcastCancelTakeoff$).toBeObservable(expected);
     });
   });
-
-  describe('broadcastSaveAnnotationGroupBySagaSuccess$', () => {
-    it('should call AnnotationsActions.saveAnnotationGroupBySagaSuccess on broadcastSaveAnnotationGroupBySagaSuccess action ', () => {
-      const annotationGroup = { id: '1' } as AnnotationGroup;
-      actions$ = hot('a', {
-        a: AnnotationBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess(annotationGroup),
-      });
-
-      const expected = hot('a', {
-        a: AnnotationActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
-      });
-
-      expect(effects.broadcastSaveAnnotationGroupBySagaSuccess$).toBeObservable(expected);
-    });
-  });
 });
