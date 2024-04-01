@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -27,8 +31,8 @@ import { SysQueSharedUiModule } from '../../../../shared/ui/src/lib/sysque-share
 import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
 import { AppShellComponent } from './app-shell/app-shell.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
-import { SysqueSystemOptionsComponent } from './sysque-system-options/sysque-system-options.component';
-import { RemoveSystemComponent } from './remove-system/remove-system.component';
+import { RemoveSystemCategoryComponent } from './remove-system-category/remove-system-category.component';
+import { SysqueSystemCategoryOptionsComponent } from './sysque-system-category-options/sysque-system-category-options.component';
 import { FormsModule } from '@angular/forms';
 import { AboutDialogComponent } from './components/workspace/about-dialog/about-dialog.component';
 import { ImportScheduleComponent } from './components/tools/import-schedule/import-schedule.component';
@@ -132,8 +136,6 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     CategoryScopeComponent,
     RootPathSelectorComponent,
     ApplyPanelDataComponent,
-    SysqueSystemOptionsComponent,
-    RemoveSystemComponent,
     ConfigurationLocationComponent,
     AddFittingTabComponent,
     CurateSearchComponent,
@@ -176,7 +178,9 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     FieldFabFamilyInformation,
     SystemManagerComponent,
     SystemManagerRowTemplateComponent,
-    AddNewSpecificationComponent
+    AddNewSpecificationComponent,
+    RemoveSystemCategoryComponent,
+    SysqueSystemCategoryOptionsComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -191,8 +195,6 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     CategoryScopeComponent,
     PanelSystemComponent,
     CableTraySystemComponent,
-    SysqueSystemOptionsComponent,
-    RemoveSystemComponent,
     ConfigurationLocationComponent,
     AddFittingTabComponent,
     CurateSearchComponent,
@@ -233,7 +235,9 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     FieldFabFamilyInformation,
     SystemManagerComponent,
     SystemManagerRowTemplateComponent,
-    AddNewSpecificationComponent
+    AddNewSpecificationComponent,
+    RemoveSystemCategoryComponent,
+    SysqueSystemCategoryOptionsComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

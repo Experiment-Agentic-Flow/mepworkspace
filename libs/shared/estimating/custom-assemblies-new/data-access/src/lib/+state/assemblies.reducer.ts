@@ -509,7 +509,6 @@ const assembliesReducer = createReducer(
     ...state,
     assemblies: [],
     isSpinnerVisible: false,
-    error: action.error,
   })),
   on(AssembliesActions.deleteAssembly, (state) => ({
     ...state,

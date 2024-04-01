@@ -102,5 +102,10 @@ export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAct
 );
 
 export const broadcastCancelLinkAnnotation = createAction(
-  '[Split Primary Drawing Broadcast] Cancel Link Annotation' ,
+  '[Split Primary Drawing Broadcast] Cancel Link Annotation',
+);
+
+export const broadcastToggleTakeoffOnDrawingCompare = createAction(
+  '[Split Primary Drawing Broadcast] Toggle Takeoff on Drawing Compare',
+  ((payload: { toggleTakeoff: boolean }) => ({ payload }))
 );

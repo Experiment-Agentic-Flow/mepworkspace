@@ -3,17 +3,18 @@
  */
 
 import { MockStore, provideMockStore } from "@ngrx/store/testing";
-import { Observable } from "rxjs";
+import { Observable, of } from "rxjs";
 import { ImportScheduleState } from "./import-schedule-reducer";
 import { ImportScheduleFacade } from "./import-schedule-facade";
 import { ImportScheduleReturnCodes } from "../../models/import-schedule-return-codes";
-import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
 import { TestBed } from "@angular/core/testing";
 import { provideMockActions } from "@ngrx/effects/testing";
-import { ImportScheduleReceiveController } from "../../receive-controllers/import-schedule-receive-controller";
 import { selectFileName } from "./import-schedule-selector";
 import { ChangeDialogHeight, ImportScheduleClick } from "./import-schedule-actions";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
+import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
+import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
+import { ImportScheduleReceiveController } from "../../receive-controllers/import-schedule-receive-controller";
 
 describe('ImportScheduleFacade', () => {
     let actions$: Observable<any>;
@@ -21,6 +22,7 @@ describe('ImportScheduleFacade', () => {
     let store: MockStore<ImportScheduleState>;
     let state: ImportScheduleState;
     let messageService: ReceiveMessageHandler;
+    let backendService: BackendService;
     const initialState = {
         folderPath: 'test',
         statusCode: ImportScheduleReturnCodes.Success
@@ -38,9 +40,9 @@ describe('ImportScheduleFacade', () => {
                 {
                     provide: ReceiveMessageHandler,
                     useValue: {
-                        registerController: jest.fn(() => new ImportScheduleReceiveController(localStorageService)),
+                      registerController: jest.fn(() => new ImportScheduleReceiveController(localStorageService))
                     }
-                },
+                  },
                 { provide: LocalStorageService, useValue: localStorageService },
                 provideMockStore({ initialState })],
         });
@@ -48,7 +50,12 @@ describe('ImportScheduleFacade', () => {
 
         messageService = TestBed.inject(ReceiveMessageHandler);
 
-        facade = new ImportScheduleFacade(store, messageService, localStorageService);
+        backendService = {
+            messageHandler: { sendRequest: jest.fn() },
+            onShowWindow: jest.fn(() => of(true)),
+          } as unknown as BackendService;
+
+        facade = new ImportScheduleFacade(store, backendService, messageService, localStorageService);
 
         state = {
             fileName: 'initial file name'
@@ -64,6 +71,12 @@ describe('ImportScheduleFacade', () => {
         expect(localStorageSpy).toHaveBeenCalledWith('applyScheduleResult', '');
         expect(dispatch).toHaveBeenCalledWith(ImportScheduleClick({ scheduleName }));
     });
+
+    it('should dispatch show window when is called', () => {
+        const spy = jest.spyOn(backendService, 'onShowWindow');
+        facade.showWindow();
+        expect(spy).toHaveBeenCalled();
+      });
 
     it('should resized the window', () => {
         const height = 500;

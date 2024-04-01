@@ -1,19 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { cold } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { menuType } from '../menu/menu-type';
 import { NavigationStateService } from './navigation-state.service';
-import { environment } from '../../environments/environment';
-import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
-import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -38,14 +35,9 @@ describe('NavigationStateService', () => {
               featureFlagData$: EMPTY,
               featureLMP$: EMPTY,
               isEmsV4$: of(false),
-              license$: EMPTY
+              license$: EMPTY,
             }),
         },
-        {
-          provide: ApplicationSettingsFacade,
-          useFactory: () => MockService(ApplicationSettingsFacade, { applicationSettings$: EMPTY }),
-        },
-        { provide: McaaFacade, useFactory: () => MockService(McaaFacade, { mcaaAuthDetails$: EMPTY }) },
         {
           provide: MenuConfigFactory,
           useFactory: () =>
