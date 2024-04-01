@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
-  ContentListGridFacade,
+  ContentListFacade,
   ContentListItemFacade,
   CustomStoreProviderService,
   ListItemResolverProvider,
@@ -29,16 +29,16 @@ describe('ContentListItemsGridComponent', () => {
   beforeEach(async () => {
     const listItemResolverProvider = MockService(ListItemResolverProvider);
     const customStoreProviderService = MockService(CustomStoreProviderService);
-    const contentListGridFacade = MockService(ContentListGridFacade, {
+    const contentListFacade = MockService(ContentListFacade, {
       selectedList$: new Subject<ContentList>(),
-      itemDeletedFailure$: EMPTY,
-      itemDeletedSuccess$: EMPTY,
     });
     const contentListItemFacade = MockService(ContentListItemFacade, {
       itemCreatedSuccess$: EMPTY,
       itemCreatedFailure$: EMPTY,
       itemUpdatedSuccess$: EMPTY,
       itemUpdatedFailure$: EMPTY,
+      itemDeletedFailure$: EMPTY,
+      itemDeletedSuccess$: EMPTY,
     });
 
     const mepDialogService = MockService(MepDialogService, {
@@ -67,8 +67,8 @@ describe('ContentListItemsGridComponent', () => {
           useFactory: () => contentListItemFacade,
         },
         {
-          provide: ContentListGridFacade,
-          useFactory: () => contentListGridFacade,
+          provide: ContentListFacade,
+          useFactory: () => contentListFacade,
         },
         {
           provide: CustomStoreProviderService,
@@ -87,10 +87,6 @@ describe('ContentListItemsGridComponent', () => {
       .overrideComponent(ContentListItemsGridComponent, {
         set: {
           providers: [
-            {
-              provide: ContentListGridFacade,
-              useFactory: () => contentListGridFacade,
-            },
             {
               provide: CustomStoreProviderService,
               useFactory: () => customStoreProviderService,
@@ -137,8 +133,8 @@ describe('ContentListItemsGridComponent', () => {
 
   describe('Grid datasource', () => {
     it('should set the dataSource to a CustomStore configured with the current listId', () => {
-      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-      contentListGridFacade.selectedList$ = of({
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList$ = of({
         id: '1234',
         description: 'test1',
       } as ContentList);
@@ -161,8 +157,8 @@ describe('ContentListItemsGridComponent', () => {
 
   describe('No data infographic', () => {
     it('should set a translate no data infographic title', () => {
-      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-      contentListGridFacade.selectedList$ = of({
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList$ = of({
         id: '1234',
         description: 'test1',
       } as ContentList);
@@ -174,8 +170,8 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     it('should set a translate no data infographic message', () => {
-      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-      contentListGridFacade.selectedList$ = of({
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList$ = of({
         id: '1234',
         description: 'test1',
       } as ContentList);
@@ -187,8 +183,8 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     it('should configure no data infographic to show always', () => {
-      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-      contentListGridFacade.selectedList$ = of({
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList$ = of({
         id: '1234',
         description: 'test1',
       } as ContentList);
@@ -202,12 +198,12 @@ describe('ContentListItemsGridComponent', () => {
 
   describe('Grid refresh', () => {
     it('should refresh the entire grid when selectedList is changed', () => {
-      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+      const contentListFacade = TestBed.inject(ContentListFacade);
       const listMock = {
         id: '1234',
       } as ContentList;
       const listSubject = new BehaviorSubject(listMock);
-      contentListGridFacade.selectedList$ = listSubject.asObservable();
+      contentListFacade.selectedList$ = listSubject.asObservable();
 
       initializeComponent();
       component.mepGrid.dxGrid = getMockDxDataGrid();
@@ -245,8 +241,8 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     it('should set the tooltip text to the correct translation when disabled', () => {
-      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-      contentListGridFacade.selectedList$ = of({
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList$ = of({
         id: '1234',
         description: 'test1',
         isSeeded: true,
@@ -258,8 +254,8 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     it('should set the tooltip text to the correct translation when enabled', () => {
-      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-      contentListGridFacade.selectedList$ = of({
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList$ = of({
         id: '1234',
         description: 'test1',
         isSeeded: false,
@@ -350,8 +346,8 @@ describe('ContentListItemsGridComponent', () => {
         { isSeeded: false, isDisabled: false },
       ].forEach((testCase) => {
         it('should enable / disable the button based on if the selected list is a seed list', () => {
-          const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-          contentListGridFacade.selectedList$ = of({
+          const contentListFacade = TestBed.inject(ContentListFacade);
+          contentListFacade.selectedList$ = of({
             isSeeded: testCase.isSeeded,
           } as ContentList);
 
@@ -399,8 +395,8 @@ describe('ContentListItemsGridComponent', () => {
 
       describe('Tooltips', () => {
         it('should display a readonly tooltip when the the button is disabled due to a seed list being selected', () => {
-          const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-          contentListGridFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          const contentListFacade = TestBed.inject(ContentListFacade);
+          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
 
           initializeComponent();
 
@@ -410,8 +406,8 @@ describe('ContentListItemsGridComponent', () => {
         });
 
         it('should display a default tooltip when the the button is enabled', () => {
-          const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-          contentListGridFacade.selectedList$ = of({ isSeeded: false } as ContentList);
+          const contentListFacade = TestBed.inject(ContentListFacade);
+          contentListFacade.selectedList$ = of({ isSeeded: false } as ContentList);
 
           initializeComponent();
 
@@ -421,8 +417,8 @@ describe('ContentListItemsGridComponent', () => {
         });
 
         it('should display a disabled tooltip when the user is creating a new item already', () => {
-          const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-          contentListGridFacade.selectedList$ = of({ isSeeded: false } as ContentList);
+          const contentListFacade = TestBed.inject(ContentListFacade);
+          contentListFacade.selectedList$ = of({ isSeeded: false } as ContentList);
 
           initializeComponent();
           const isNewRowActive = signal(true);
@@ -467,12 +463,12 @@ describe('ContentListItemsGridComponent', () => {
       });
 
       it('should remove the new row when the selected list changes', () => {
-        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        const contentListFacade = TestBed.inject(ContentListFacade);
         const listMock = {
           id: '1234',
         } as ContentList;
         const listSubject = new BehaviorSubject(listMock);
-        contentListGridFacade.selectedList$ = listSubject.asObservable();
+        contentListFacade.selectedList$ = listSubject.asObservable();
 
         initializeComponent();
         component.mepGrid.dxGrid = getMockDxDataGrid();
@@ -534,61 +530,61 @@ describe('ContentListItemsGridComponent', () => {
         it('should be disabled when there is no item selected', () => {
           initializeComponent();
 
-          const deleteToobarItem = queryDeleteToolbarItem();
+          const deleteToolbarItem = queryDeleteToolbarItem();
 
-          expect(deleteToobarItem.isDisabled()).toEqual(true);
+          expect(deleteToolbarItem.isDisabled()).toEqual(true);
         });
 
         it('should be disabled when an item is deselected', () => {
           initializeComponent();
           component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
 
-          const deleteToobarItem = queryDeleteToolbarItem();
+          const deleteToolbarItem = queryDeleteToolbarItem();
 
           // Act
           component.gridOptions.onSelectionChanged({ selectedRowKeys: [] } as any);
 
           // Assert
-          expect(deleteToobarItem.isDisabled()).toEqual(true);
+          expect(deleteToolbarItem.isDisabled()).toEqual(true);
         });
 
         it('should be disabled when the selected item belongs to a readonly list', () => {
-          const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-          contentListGridFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          const contentListFacade = TestBed.inject(ContentListFacade);
+          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
           initializeComponent();
           component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
 
-          const deleteToobarItem = queryDeleteToolbarItem();
+          const deleteToolbarItem = queryDeleteToolbarItem();
 
-          expect(deleteToobarItem.isDisabled()).toEqual(true);
+          expect(deleteToolbarItem.isDisabled()).toEqual(true);
         });
 
         it('should be enabled when the selected item does NOT belong to a readonly list', () => {
-          const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+          const contentListFacade = TestBed.inject(ContentListFacade);
           const listSubject = new BehaviorSubject({ isSeeded: false } as ContentList);
-          contentListGridFacade.selectedList$ = listSubject.asObservable();
+          contentListFacade.selectedList$ = listSubject.asObservable();
           initializeComponent();
           component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
 
-          const deleteToobarItem = queryDeleteToolbarItem();
+          const deleteToolbarItem = queryDeleteToolbarItem();
 
-          expect(deleteToobarItem.isDisabled()).toEqual(false);
+          expect(deleteToolbarItem.isDisabled()).toEqual(false);
         });
 
         it('should be enabled when adding a new row', () => {
-          const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+          const contentListFacade = TestBed.inject(ContentListFacade);
           const listSubject = new BehaviorSubject({ isSeeded: false } as ContentList);
-          contentListGridFacade.selectedList$ = listSubject.asObservable();
+          contentListFacade.selectedList$ = listSubject.asObservable();
           initializeComponent();
           const isNewRowActive = signal(false);
           component.onGridApiReady({ isNewRowActive });
 
-          const deleteToobarItem = queryDeleteToolbarItem();
+          const deleteToolbarItem = queryDeleteToolbarItem();
 
           // Act
           isNewRowActive.set(true);
 
-          expect(deleteToobarItem.isDisabled()).toEqual(false);
+          expect(deleteToolbarItem.isDisabled()).toEqual(false);
         });
       });
 
@@ -598,12 +594,12 @@ describe('ContentListItemsGridComponent', () => {
           const isNewRowActive = signal(false);
           component.onGridApiReady({ isNewRowActive });
 
-          const deleteToobarItem = queryDeleteToolbarItem();
+          const deleteToolbarItem = queryDeleteToolbarItem();
 
           // Act
           isNewRowActive.set(true);
 
-          expect(deleteToobarItem.tooltip()).toEqual(`${translationScope}.toolbar.deleteItemTooltip`);
+          expect(deleteToolbarItem.tooltip()).toEqual(`${translationScope}.toolbar.deleteItemTooltip`);
         });
 
         it('should show a default translated tooltip when an item is selected', () => {
@@ -612,28 +608,28 @@ describe('ContentListItemsGridComponent', () => {
           // Act
           component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
 
-          const deleteToobarItem = queryDeleteToolbarItem();
-          expect(deleteToobarItem.tooltip()).toEqual(`${translationScope}.toolbar.deleteItemTooltip`);
+          const deleteToolbarItem = queryDeleteToolbarItem();
+          expect(deleteToolbarItem.tooltip()).toEqual(`${translationScope}.toolbar.deleteItemTooltip`);
         });
 
         it('should show a translated tooltip when disabled due to no item being selected', () => {
           initializeComponent();
 
-          const deleteToobarItem = queryDeleteToolbarItem();
-          expect(deleteToobarItem.tooltip()).toEqual(`${translationScope}.toolbar.deleteItemTooltipDisabled`);
+          const deleteToolbarItem = queryDeleteToolbarItem();
+          expect(deleteToolbarItem.tooltip()).toEqual(`${translationScope}.toolbar.deleteItemTooltipDisabled`);
         });
 
         it('should show a translated tooltip when disabled due to the item belonging to a readonly list', () => {
-          const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-          contentListGridFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          const contentListFacade = TestBed.inject(ContentListFacade);
+          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
 
           initializeComponent();
           component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
           fixture.detectChanges();
 
-          const deleteToobarItem = queryDeleteToolbarItem();
+          const deleteToolbarItem = queryDeleteToolbarItem();
 
-          expect(deleteToobarItem.tooltip()).toEqual(`${translationScope}.toolbar.itemReadonlyTooltip`);
+          expect(deleteToolbarItem.tooltip()).toEqual(`${translationScope}.toolbar.itemReadonlyTooltip`);
         });
       });
     });
@@ -646,10 +642,10 @@ describe('ContentListItemsGridComponent', () => {
         const confirmationDialogSpy = jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
           afterClosed$: of(false),
         });
-        const deleteToobarItem = queryDeleteToolbarItem();
+        const deleteToolbarItem = queryDeleteToolbarItem();
 
         // Act
-        deleteToobarItem.itemClicked('test');
+        deleteToolbarItem.itemClicked('test');
 
         expect(confirmationDialogSpy).toHaveBeenCalled();
         expect(mepDialogService.customDialog).toHaveBeenCalledWith(
@@ -667,9 +663,10 @@ describe('ContentListItemsGridComponent', () => {
           afterClosed$: of(true),
         });
 
-        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-        const deleteItemSpy = jest.spyOn(contentListGridFacade, 'itemDeleted');
-        contentListGridFacade.selectedList$ = of({
+        const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+        const contentListFacade = TestBed.inject(ContentListFacade);
+        const deleteItemSpy = jest.spyOn(contentListItemFacade, 'itemDeleted');
+        contentListFacade.selectedList$ = of({
           id: '1234',
           description: 'test1',
         } as ContentList);
@@ -677,8 +674,8 @@ describe('ContentListItemsGridComponent', () => {
         initializeComponent();
 
         component.gridOptions.onSelectionChanged({ selectedRowKeys: ['4567'] } as any);
-        const deleteToobarItem = queryDeleteToolbarItem();
-        deleteToobarItem.itemClicked({});
+        const deleteToolbarItem = queryDeleteToolbarItem();
+        deleteToolbarItem.itemClicked({});
 
         expect(deleteItemSpy).toHaveBeenCalledWith('1234', '4567');
       });
@@ -689,9 +686,10 @@ describe('ContentListItemsGridComponent', () => {
           afterClosed$: of(false),
         });
 
-        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-        const deleteItemSpy = jest.spyOn(contentListGridFacade, 'itemDeleted');
-        contentListGridFacade.selectedList$ = of({
+        const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+        const contentListFacade = TestBed.inject(ContentListFacade);
+        const deleteItemSpy = jest.spyOn(contentListItemFacade, 'itemDeleted');
+        contentListFacade.selectedList$ = of({
           id: '1234',
           description: 'test1',
         } as ContentList);
@@ -699,8 +697,8 @@ describe('ContentListItemsGridComponent', () => {
         initializeComponent();
 
         component.gridOptions.onSelectionChanged({ selectedRowKeys: ['4567'] } as any);
-        const deleteToobarItem = queryDeleteToolbarItem();
-        deleteToobarItem.itemClicked({});
+        const deleteToolbarItem = queryDeleteToolbarItem();
+        deleteToolbarItem.itemClicked({});
 
         expect(deleteItemSpy).not.toHaveBeenCalled();
       });
@@ -714,10 +712,10 @@ describe('ContentListItemsGridComponent', () => {
         const isNewRowActive = signal(false);
         component.onGridApiReady({ isNewRowActive });
 
-        const deleteToobarItem = queryDeleteToolbarItem();
+        const deleteToolbarItem = queryDeleteToolbarItem();
         isNewRowActive.set(true);
         // Act
-        deleteToobarItem.itemClicked({});
+        deleteToolbarItem.itemClicked({});
 
         expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
       });
@@ -725,9 +723,9 @@ describe('ContentListItemsGridComponent', () => {
 
     describe('Toasts', () => {
       it('should show success toast when an item has been deleted with success and refresh the grid', () => {
-        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const deleteSuccessSubject = new Subject<any>();
-        contentListGridFacade.itemDeletedSuccess$ = deleteSuccessSubject;
+        contentListItemFacade.itemDeletedSuccess$ = deleteSuccessSubject;
         const toastService = TestBed.inject(MepToastService);
         jest.spyOn(toastService, 'success');
 
@@ -745,9 +743,9 @@ describe('ContentListItemsGridComponent', () => {
       });
 
       it('should show error toast when an item failed to be deleted', () => {
-        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const deleteFailureSubject = new Subject<any>();
-        contentListGridFacade.itemDeletedFailure$ = deleteFailureSubject;
+        contentListItemFacade.itemDeletedFailure$ = deleteFailureSubject;
         const toastService = TestBed.inject(MepToastService);
         jest.spyOn(toastService, 'error');
 

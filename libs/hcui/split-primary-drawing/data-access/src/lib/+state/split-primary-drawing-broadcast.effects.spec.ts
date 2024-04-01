@@ -260,6 +260,20 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
     });
   });
 
+  describe('broadcastToggleTakeoffToolbar$', () => {
+    it('should publish broadcastToggleTakeoffToolbar action when toggleTakeoffOnDrawingCompare action has been dispatched', () => {
+      const action = SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff: true });
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastToggleTakeoffToolbar$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare({ toggleTakeoff: true })
+      );
+    });
+  });
+
   describe('broadcastCommitTakeoff$', () => {
     it('should publish broadcastCommitTakeoffFromSplitDrawing action when commitTakeoff action has been dispatched', () => {
       actions$ = hot('-a', { a: SplitPrimaryDrawingActions.commitTakeoff() });

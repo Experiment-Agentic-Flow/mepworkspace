@@ -340,6 +340,34 @@ describe('AnnotationSettingsEffects', () => {
         expect(result).toEqual(annotations[0]);
     });
 
+    it('should get data to load by tab and annotation name', () => {
+        const tabName = 'test';
+        const annotationName = 'test';
+        const dataSelectionName = 'test';
+        const annotations: Annotation[] = [
+            {
+                id: '1',
+                annotationName: 'Conduit',
+                annotationID: '1',
+                active: 'true',
+                option: 'test',
+                location: 'test',
+                xOffset: '1',
+                yOffset: '1',
+                tagPath: 'test',
+                showLeader: 'true',
+                horizontal: 'true',
+                showBorder: 'true',
+                fittingTagPath: 'test',
+                ignoreLength: 'true'
+
+            }
+        ];
+        annotationSettingsService.getDataToLoadByTabAndAnnonationName = jest.fn(() => annotations[0]);
+        const result = facade.getDataToLoadByTabAndAnnonationName(tabName, annotationName, dataSelectionName);
+        expect(result).toEqual(annotations[0]);
+    });
+
     it('should set active value to local storage by tab name and tag name', () => {
         const tabName = 'test';
         const tagName = 'test';

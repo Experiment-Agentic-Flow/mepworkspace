@@ -697,7 +697,7 @@ describe('SplitPrimaryDrawingComponent', () => {
   });
 
   describe('onActivateDrawingCompareMode', () => {
-    it('should set the drawing config and set the spinner and drawing compare flag to true', () => {
+    it('should set the drawing config, set the spinner and drawing compare flag to true and disable Takeoff', () => {
       initComponent();
       const input = { originalDrawing: undefined, revisedDrawing: undefined };
       component.onActivateDrawingCompareMode(input);
@@ -705,17 +705,19 @@ describe('SplitPrimaryDrawingComponent', () => {
       expect(component.drawingCompareConfig).toEqual(input);
       expect(component.isSpinnerVisible).toEqual(true);
       expect(component.isDrawingCompareMode).toEqual(true);
+      expect(splitPrimaryDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(true);
     });
   });
 
   describe('onDeactivateDrawingCompareMode', () => {
-    it('should set the drawing config to undefined and set the spinner and drawing compare flag to false', () => {
+    it('should set the drawing config to undefined, set the spinner and drawing compare flag to false and enable Takeoff', () => {
       initComponent();
       component.onDeactivateDrawingCompareMode();
 
       expect(component.drawingCompareConfig).toEqual(undefined);
       expect(component.isSpinnerVisible).toEqual(false);
       expect(component.isDrawingCompareMode).toEqual(false);
+      expect(splitPrimaryDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(false);
     });
   });
 
