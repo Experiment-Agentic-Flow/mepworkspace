@@ -9,7 +9,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { ReplaySubject, of } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
@@ -27,6 +27,7 @@ describe('ProjectsFacade', () => {
     filesAndFolders: [],
     address: undefined,
     loaded: false,
+    deletedProjectsIds: [],
   };
 
   let actions$: ReplaySubject<any>;
