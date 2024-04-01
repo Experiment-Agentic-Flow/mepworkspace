@@ -101,8 +101,8 @@ export class HcuiAllEstimateGridComponent implements OnInit {
         filter(([_, selectedEstimateProjectId]) => !!selectedEstimateProjectId),
         takeUntilDestroyed(this.destroy)
       )
-      .subscribe(([deletedProjectsIds, selectedEstimate]) => {
-        if (deletedProjectsIds.includes(selectedEstimate)) {
+      .subscribe(([deletedProjectsIds, selectedEstimateProjectId]) => {
+        if (deletedProjectsIds.includes(selectedEstimateProjectId)) {
           this.isSelectedEstimateProjectDeleted = true;
           this.showEstimateUnavailableDialog();
         }
