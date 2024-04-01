@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
@@ -249,7 +248,6 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
 
   describe('broadcastCancelLinkAnnotation$', () => {
     it('should publish broadcastCancelLinkAnnotation action when cancelLinkAnnotation action has been dispatched', () => {
-
       const action = SplitPrimaryDrawingActions.cancelLinkAnnotation();
       actions$ = hot('-a', { a: action });
 
@@ -293,201 +291,44 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   });
 
   describe('broadcastTakeoffThroughSagaSuccess$', () => {
-    [
-      {
-        id: '1',
-        annotationGroupId: '11345',
-        annotationId: null,
-        isAutomaticFitting: false,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-      {
-        id: '1',
-        annotationGroupId: null,
-        annotationId: null,
-        isAutomaticFitting: false,
-        itemDescription: 'description',
-      } as EstimateLineItem,
+    it('should show success toast message for line item on SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess action', () => {
+      const message = 'Successfully added to Audit Trail';
+      const args = 'splitPrimaryDrawingDataAccess.takeoff.takeoffSuccess';
+      const itemDescription = 'line item description';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
 
-      {
-        id: '1',
-        annotationGroupId: '12345',
-        annotationId: '12',
-        isAutomaticFitting: null,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-      {
-        id: '1',
-        annotationGroupId: '1234',
-        annotationId: null,
-        isAutomaticFitting: true,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-      {
-        id: '1',
-        annotationGroupId: null,
-        annotationId: '12',
-        isAutomaticFitting: true,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-      {
-        id: '1',
-        annotationGroupId: '123',
-        annotationId: '12',
-        isAutomaticFitting: true,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-      {
-        id: '1',
-        annotationGroupId: null,
-        annotationId: null,
-        isAutomaticFitting: true,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-      {
-        id: '1',
-        annotationGroupId: null,
-        annotationId: '12',
-        isAutomaticFitting: null,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-      { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
-    ].forEach((lineItem) => {
-      it('should show success toast message for line item on SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess action', () => {
-        const message = 'Successfully added to Audit Trail';
-        const args = 'splitPrimaryDrawingDataAccess.takeoff.takeoffSuccess';
-        const description = lineItem.itemDescription;
-        const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
-          estimateLineItems: [lineItem],
-          annotationGroup: { id: '3' } as AnnotationGroup,
-        };
-
-        actions$ = hot('-a', {
-          a: SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({ takeoffInformation }),
-        });
-
-        effects.broadcastTakeoffThroughSagaSuccess$.subscribe();
-        getTestScheduler().flush();
-
-        expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
-        expect(translateSpy).toHaveBeenCalledOnceWith(args, Object({ itemDescription: description }));
+      actions$ = hot('-a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({ itemDescription }),
       });
+
+      effects.broadcastTakeoffThroughSagaSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args, Object({ itemDescription: itemDescription }));
     });
+  });
 
-    [
-      {
-        id: '1',
-        annotationGroupId: null,
-        annotationId: null,
-        isAutomaticFitting: false,
-        itemDescription: 'description',
-      } as EstimateLineItem,
+  describe('broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess$', () => {
+    it('should show success toast message for item with fittings on SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess action', () => {
+      const message = 'Successfully added to Audit Trail';
+      const args = 'splitPrimaryDrawingDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess';
+      const itemDescription = 'line item with fittings description';
+      const numberOfFittings = 1;
+      const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
 
-      {
-        id: '1',
-        annotationGroupId: '12345',
-        annotationId: '12',
-        isAutomaticFitting: null,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-      {
-        id: '1',
-        annotationGroupId: '1234',
-        annotationId: null,
-        isAutomaticFitting: true,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-      {
-        id: '1',
-        annotationGroupId: null,
-        annotationId: '12',
-        isAutomaticFitting: true,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-      {
-        id: '1',
-        annotationGroupId: '123',
-        annotationId: '12',
-        isAutomaticFitting: true,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-      {
-        id: '1',
-        annotationGroupId: null,
-        annotationId: null,
-        isAutomaticFitting: true,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-      {
-        id: '1',
-        annotationGroupId: null,
-        annotationId: '12',
-        isAutomaticFitting: null,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-    ].forEach((lineItem) => {
-      it('should show success toast message for line item on SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess action', () => {
-        const message = 'Successfully added to Audit Trail';
-        const args = 'splitPrimaryDrawingDataAccess.takeoff.takeoffSuccess';
-        const description = lineItem.itemDescription;
-        const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
-          estimateLineItems: [
-            lineItem,
-            { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
-          ],
-          annotationGroup: { id: '3' } as AnnotationGroup,
-        };
-
-        actions$ = hot('-a', {
-          a: SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({ takeoffInformation }),
-        });
-
-        effects.broadcastTakeoffThroughSagaSuccess$.subscribe();
-        getTestScheduler().flush();
-
-        expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
-        expect(translateSpy).toHaveBeenCalledOnceWith(args, Object({ itemDescription: description }));
+      actions$ = hot('-a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
+          itemDescription,
+          numberOfFittings,
+        }),
       });
-    });
 
-    [
-      {
-        id: '1',
-        annotationGroupId: '11345',
-        annotationId: null,
-        isAutomaticFitting: false,
-        itemDescription: 'description',
-      } as EstimateLineItem,
-      { id: '1', annotationGroupId: '11345', annotationId: null, itemDescription: 'description' } as EstimateLineItem,
-    ].forEach((lineItem) => {
-      it('should show success toast message for item with fittings on SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess action', () => {
-        const message = 'Successfully added to Audit Trail';
-        const args = 'splitPrimaryDrawingDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess';
-        const description = lineItem.itemDescription;
-        const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
-          estimateLineItems: [
-            lineItem,
-            { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
-          ],
-          annotationGroup: { id: '3' } as AnnotationGroup,
-        };
+      effects.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess$.subscribe();
+      getTestScheduler().flush();
 
-        actions$ = hot('-a', {
-          a: SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({ takeoffInformation }),
-        });
-
-        effects.broadcastTakeoffThroughSagaSuccess$.subscribe();
-        getTestScheduler().flush();
-
-        expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
-        expect(translateSpy).toHaveBeenCalledOnceWith(
-          args,
-          Object({ itemDescription: description, numberOfFittings: 1 })
-        );
-      });
+      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args, Object({ itemDescription, numberOfFittings }));
     });
   });
 

@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { SplitPrimaryDrawingTakeoffOrchestratorEffects } from './split-primary-drawing-takeoff.orchestrator.effects';
@@ -63,6 +65,21 @@ describe('SplitPrimaryDrawingTakeoffOrchestratorEffects', () => {
       });
 
       expect(effects.broadcastCancelTakeoff$).toBeObservable(expected);
+    });
+  });
+
+  describe('broadcastSaveAnnotationGroupBySagaSuccess$', () => {
+    it('should call AnnotationsActions.saveAnnotationGroupBySagaSuccess on broadcastSaveAnnotationGroupBySagaSuccess action ', () => {
+      const annotationGroup = { id: '1' } as AnnotationGroup;
+      actions$ = hot('a', {
+        a: AnnotationBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess(annotationGroup),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
+      });
+
+      expect(effects.broadcastSaveAnnotationGroupBySagaSuccess$).toBeObservable(expected);
     });
   });
 });
