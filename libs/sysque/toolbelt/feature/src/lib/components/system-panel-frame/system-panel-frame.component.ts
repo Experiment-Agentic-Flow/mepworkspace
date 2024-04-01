@@ -508,7 +508,7 @@ export class SystemPanelFrameComponent implements OnInit {
         break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
-        this.storageEventListenerForCategories(event.key);
+        this.retrieveCategories(this.dockedState.selectedSystem);
         break;
       case GlobalConstants.ELEMENT_SELECTION_STATUS:
         this.enableApplyBtn(JSON.parse(event.newValue));
@@ -520,29 +520,6 @@ export class SystemPanelFrameComponent implements OnInit {
         this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.dockedState);
       default:
         console.log('Unhandled storage event key:', event.key);
-    }
-  }
-
-  storageEventListenerForCategories(key: string): void {
-    let categoryList: TabDescription[];
-    this.categoryList$.subscribe((categories) => {
-      categoryList = categories;
-    });
-    this.retrieveCategories(this.dockedState.selectedSystem);
-    if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
-      this.categoryList$.subscribe((categories) => {
-        categories.forEach((category) => {
-          this.dockedState.selectedCategory = category.tabName;
-        });
-      });
-    }
-    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
-      for (let i = 0; i < categoryList.length; i++) {
-        if (categoryList[i].tabName !== this.dockedState.categoryList[i].tabName) {
-          this.dockedState.selectedCategory = this.dockedState.categoryList[i].tabName;
-          break;
-        }
-      }
     }
   }
 
