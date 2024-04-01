@@ -613,7 +613,7 @@ describe('AnnotationClipboard', () => {
       const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
       callback();
 
-      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
       expect(spyResult.activeObject.ungroupOnCanvas).toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
@@ -628,7 +628,7 @@ describe('AnnotationClipboard', () => {
       const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
       callback();
 
-      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
 
       const fireCalls = (fabricCanvasMock.fire as jasmine.Spy).calls.all();
@@ -648,7 +648,7 @@ describe('AnnotationClipboard', () => {
       const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
       callback();
 
-      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
       expect(spyResult.activeObject.setCoords).toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
@@ -666,12 +666,13 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.copy();
       annotationClipboard.paste();
 
-      const pastedObj = (ObjectUtils.getObjectsOfObject as jasmine.Spy).calls.mostRecent().args[0];
-
       const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
       callback();
 
-      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
+
+      const pastedObj = (ObjectUtils.getObjectsOfObject as jasmine.Spy).calls.mostRecent().args[0];
+
       expect(pastedObj.left).toEqual(100 - 60 / 2);
       expect(pastedObj.top).toEqual(200 - 50 / 2);
     });
@@ -692,7 +693,7 @@ describe('AnnotationClipboard', () => {
       const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
       callback();
 
-      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
       expect(cloneObj.userId).toEqual('userId');
       expect(cloneObj.userName).toEqual('userName');
       expect(cloneObj.drawingId).toEqual('drawingId');
@@ -727,7 +728,7 @@ describe('AnnotationClipboard', () => {
       const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
       callback();
 
-      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
       expect(canvasManager.saveObjects).toHaveBeenCalled();
     });
 
@@ -741,10 +742,7 @@ describe('AnnotationClipboard', () => {
 
         annotationClipboard.paste();
 
-        const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
-        callback();
-
-        expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+        expect(pasteManager.queuePasteExecution).not.toHaveBeenCalled();
         expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
         expect(canvasManager.getActiveDrawingScale).toHaveBeenCalled();
       });
@@ -757,7 +755,7 @@ describe('AnnotationClipboard', () => {
         const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
         callback();
 
-        expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+        expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
         expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
         expect(canvasManager.getActiveDrawingScale).toHaveBeenCalled();
@@ -772,7 +770,7 @@ describe('AnnotationClipboard', () => {
         const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
         callback();
 
-        expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+        expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
         expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
         expect(canvasManager.getActiveDrawingScale).toHaveBeenCalled();
@@ -874,7 +872,7 @@ describe('AnnotationClipboard', () => {
         const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
         callback();
 
-        expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+        expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
 
         const clipboard = annotationClipboard.getClipboard();
         expect(clipboard.type).toEqual('group');
@@ -917,7 +915,7 @@ describe('AnnotationClipboard', () => {
             const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
             callback();
 
-            expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+            expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
             expect(ObjectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
               `canvas.${workspaceGroupType}Label`,
               workspace.groupType,
@@ -962,7 +960,7 @@ describe('AnnotationClipboard', () => {
             const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
             callback();
 
-            expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+            expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
             expect(workspaceUtil.getCollidingObjects).toHaveBeenCalledWith(workspace);
             expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([line], workspace.detailScale);
 
@@ -1062,7 +1060,7 @@ describe('AnnotationClipboard', () => {
       const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
       callback();
 
-      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
 
       const clipboard = annotationClipboard.getClipboard();
       expect(clipboard.type).toEqual('group');
@@ -1171,6 +1169,11 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.copy();
       annotationClipboard.paste();
 
+      const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+      callback();
+
+      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
+
       const clipboard = annotationClipboard.getClipboard();
       expect(clipboard.type).toEqual('group');
 
@@ -1260,7 +1263,7 @@ describe('AnnotationClipboard', () => {
       const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
       callback();
 
-      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
 
       const clipboard = annotationClipboard.getClipboard();
       expect(clipboard.type).toEqual('group');

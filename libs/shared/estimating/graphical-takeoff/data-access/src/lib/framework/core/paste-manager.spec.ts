@@ -37,7 +37,7 @@ describe('PasteManager', () => {
     }));
 
     it('should execute just an image callback', fakeAsync(() => {
-      const imageCallback = jasmine.createSpy('annotationCallback');
+      const imageCallback = jasmine.createSpy('imageCallback');
 
       service.queuePasteExecution(imageCallback, 'image');
 
