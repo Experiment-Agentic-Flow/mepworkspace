@@ -18,7 +18,7 @@ import {
   selectPanelList,
   selectProjectList,
 } from './panel-data-selector';
-import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
+import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 import { of } from 'rxjs';
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';

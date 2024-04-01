@@ -26,7 +26,7 @@ export class ToolbeltFacade implements IToolbeltFacade {
   updateLocalStorage(key: string, value: any) {
     this.localStorageService.updateStorage(key, value);
   }
-  
+
   getLocalStorage(key: string) {
     return this.localStorageService.getStorage(key);
   }
@@ -51,9 +51,9 @@ export class ToolbeltFacade implements IToolbeltFacade {
     return this.store.select(selectProcessFittStatus) as Observable<BooleanObject>;
   }
 
-  updateOnlyFitting(systemName: string, isChecked: boolean): void {
-    if (systemName && systemName != '' && isChecked != undefined) {
-      this.store.dispatch(updateOnlyFitting({ systemName: systemName, isChecked: isChecked }));
+  updateOnlyFitting(categoryName: string, isChecked: boolean): void {
+    if (categoryName && categoryName != '' && isChecked != undefined) {
+      this.store.dispatch(updateOnlyFitting({ categoryName, isChecked }));
     }
   }
   selectOnlyUpdatedFitting(): Observable<BooleanObject> {
