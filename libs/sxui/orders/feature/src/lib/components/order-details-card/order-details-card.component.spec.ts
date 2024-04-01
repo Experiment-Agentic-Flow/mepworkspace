@@ -192,15 +192,17 @@ describe('OrderDetailsCardComponent', () => {
     });
 
     it('should changeGlCodeVisible', () => {
-        component.changeGlCodeVisible();
+        component.changeGlCodeVisible(false);
         expect(component.glCodeVisible).toBeFalse();
     });
 
     it('should submitSyncRequest', () => {
         component.order = mockOrder;
+        component.erpJobCode = 'erpJobCode';
+        component.vendorCode = 'vendorCode';
         const detailsChangedSpy = spyOn(component.detailsChanged, 'emit');
         const syncOrderValidationChangedSpy = spyOn(component.syncOrderValidationChanged, 'emit');
-        component.statusControl.patchValue({key: OrderStatusEnum.Submitted, translation: OrderStatusEnum.Submitted})
+        component.glCodeControl.patchValue('glCode')
 
         component.submitSyncRequest();
 

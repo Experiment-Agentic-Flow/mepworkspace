@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { MockService } from "ng-mocks";
+import { MockComponent, MockService } from "ng-mocks";
 import { EMPTY, of, Subject } from "rxjs";
 import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { provideTranslocoLocale, TranslocoLocaleModule } from "@ngneat/transloco-locale";
@@ -23,6 +23,9 @@ import {
     MepDialogService
 } from "@hcworkspace/shared/user-interface/mep-dialog";
 import { MepAuthenticateFacade, SessionToken } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
+import { MEPGridComponent } from "@hcworkspace/shared/user-interface/mep-grid";
+import { ChipComponent } from "@hcworkspace/shared/user-interface/mep-chips";
+import { DxDataGridModule, DxTooltipComponent } from "devextreme-angular";
 
 describe('OrderItemsCardComponent', () => {
     let component: OrderItemsCardComponent;
@@ -33,7 +36,7 @@ describe('OrderItemsCardComponent', () => {
     let mockOrderLines: Paginated<OrderLineResponse>;
     let mockOrderLine: Paginated<OrderLineResponse>;
 
-    beforeEach(() => {
+    beforeEach(async () => {
 
         mockAddress = {
             address1: 'address-1',
@@ -200,9 +203,12 @@ describe('OrderItemsCardComponent', () => {
             getOrderLinesByOrderId: () => EMPTY,
         });
 
-        TestBed.configureTestingModule({
+        await TestBed.configureTestingModule({
             declarations: [
-                OrderItemsCardComponent
+                OrderItemsCardComponent,
+                MockComponent(MEPGridComponent),
+                MockComponent(ChipComponent),
+                MockComponent(DxTooltipComponent),
             ],
             imports: [
                 TranslocoTestingModule.forRoot({
@@ -213,6 +219,7 @@ describe('OrderItemsCardComponent', () => {
                     }
                 }),
                 TranslocoLocaleModule,
+                DxDataGridModule
             ],
             providers: [
                 {provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub},
@@ -230,7 +237,7 @@ describe('OrderItemsCardComponent', () => {
         component = fixture.componentInstance;
         component.order = mockOrder;
         component.orderLines = mockOrderLine.items;
-
+        fixture.detectChanges();
     });
 
     it('should create', () => {
@@ -266,16 +273,34 @@ describe('OrderItemsCardComponent', () => {
         expect(component.gridOptions.showBorders).toBeTrue();
         expect(component.gridOptions.showColumnLines).toBeTrue();
         expect(component.gridOptions.columnAutoWidth).toBeTrue();
-        expect(component.gridOptions.editing.allowUpdating).toBeFalse();
+        expect(component.gridOptions.editing.allowUpdating).toBeTrue();
         expect(component.gridOptions.toolbarOptions.visible).toBeTrue();
         expect(component.gridOptions.toolbarOptions.showColumnPicker).toBeTrue();
     });
 
     it('should initializeERPStatus', () => {
+        let mepGrid: MEPGridComponent;
+        mepGrid = (<any>{
+            dxGrid: {
+                instance: {
+                    beginUpdate: () => {
+                    },
+                    endUpdate: () => {
+                    },
+                    columnOption: (id: string, optionName: string, optionValue: string) => {
+                    },
+                    getCellElement: jasmine.createSpy('getCellElement').and.returnValue(HTMLElement),
+                    focus: jasmine.createSpy('focus'),
+                },
+            },
+        }) as MEPGridComponent;
+        component.setGridInitialization = mepGrid;
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of(mockOrder);
         const initializeERPStatusSpy = spyOn(component, 'initializeERPStatus');
-        component.order = mockOrder;
 
-        component.ngOnChanges();
+        component.ngOnInit();
+        component.isGridInitialized$.next(true);
 
         expect(initializeERPStatusSpy).toHaveBeenCalledWith(component.order);
     });
