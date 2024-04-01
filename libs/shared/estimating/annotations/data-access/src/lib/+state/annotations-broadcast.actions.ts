@@ -20,16 +20,16 @@ export const broadcastUnlinkAnnotationSuccess = createAction(
   (unlinkTakeoffIds: UnlinkTakeoffId[]) => ({ unlinkTakeoffIds })
 );
 
-// export const broadcastSaveAnnotationGroupBySagaSuccess = createAction(
-//   '[Annotations Broadcast] Save Annotations Group By Saga Success',
-//   (payload: AnnotationGroup) => ({ payload })
-// );
+export const broadcastSaveAnnotationGroupBySagaSuccess = createAction(
+  '[Annotations Broadcast] Save Annotations Group By Saga Success',
+  (payload: AnnotationGroup) => ({ payload })
+);
 
 const allAnnotationBroadcastActions = union({
   broadcastDeleteTakeoffSuccess,
   broadcastLinkAnnotationSuccess,
   broadcastUnlinkAnnotationSuccess,
-  //broadcastSaveAnnotationGroupBySagaSuccess,
+  broadcastSaveAnnotationGroupBySagaSuccess,
 });
 
 export type AnnotationBroadcastActionsUnion = typeof allAnnotationBroadcastActions;
