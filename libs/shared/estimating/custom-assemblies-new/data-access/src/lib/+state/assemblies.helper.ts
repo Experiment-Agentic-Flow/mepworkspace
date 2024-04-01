@@ -1,0 +1,76 @@
+import { DiscoveryItemResponse } from "@hcworkspace/shared/content/provider/topaz/discovery/model";
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { AssemblyItemUi, ItemRequest, OperationType } from "@hcworkspace/shared/estimating/custom-assemblies-new/model";
+export class AssembliesHelper {
+    static getTopazData(item: DiscoveryItemResponse) {
+        const itemSources = discoveryItemMapper.determineModelSources(item);
+        const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
+
+        const topazData = {
+            sourceId: item.componentId,
+            itemDescription: item.product.name,
+            size: discoveryItemMapper.componentSize(item),
+            price: priceLaborDetail.unitPrice ?? 0,
+            labor: priceLaborDetail.laborHours ?? 0,
+            priceUnit: priceLaborDetail.priceQuantity ?? 1,
+            laborUnit: priceLaborDetail.laborQuantity ?? 1,
+            hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
+        };
+
+        return topazData;
+    }
+
+    
+static computeItemRequests(updatedAssemblyItems: AssemblyItemUi[], trackingAssemblyItems: AssemblyItemUi[]): ItemRequest[] {
+    let createdItems: AssemblyItemUi[] = []; // Newly created items
+    let updatedItems: AssemblyItemUi[] = []; // Updated items
+    let deletedItemIds: string[] = []; // Deleted items
+  
+    deletedItemIds = trackingAssemblyItems
+      .filter(trackingItem => !updatedAssemblyItems.some(item => item.id === trackingItem.id))
+      .map(trackingItem => trackingItem.id);
+  
+    const trackingItemIds = trackingAssemblyItems.map(item => item.id);
+  
+    for (const updatedItem of updatedAssemblyItems) {
+      if (trackingItemIds.includes(updatedItem.id)) {
+        const originalItem = trackingAssemblyItems.find(item => item.id === updatedItem.id);
+        if (originalItem && JSON.stringify(updatedItem) !== JSON.stringify(originalItem)) {
+          updatedItems.push(updatedItem);
+          continue;
+        }
+      } else {
+        createdItems.push(updatedItem);
+        continue;
+      }
+    }
+  
+    const itemCreateRequests = AssembliesHelper.assemblyItemUiToItemRequest(OperationType.Create, createdItems);
+    const itemUpdateRequests = AssembliesHelper.assemblyItemUiToItemRequest(OperationType.Update, updatedItems);
+    const itemDeleteRequests = deletedItemIds.map(id => ({
+      operation: OperationType.Delete,
+      itemId: id,
+      item: null
+    }));
+  
+    return [...itemCreateRequests, ...itemUpdateRequests, ...itemDeleteRequests];
+  }
+  
+  //Convert the processed assembly items list to ItemRequest
+  static assemblyItemUiToItemRequest(operation: string, assemblyItems: AssemblyItemUi[]): ItemRequest[] {
+    return assemblyItems.map((item) => {
+      const itemRequest: ItemRequest = {
+        operation: operation,
+        itemId: operation === OperationType.Create ? null : item.id,
+        item: {
+          sourceId: item.sourceId,
+          source: item.source,
+          calculationBase: item.calculationBase,
+          quantity: item.quantity,
+          frequency: item.frequency
+        }
+      };
+      return itemRequest;
+    });
+  }
+}

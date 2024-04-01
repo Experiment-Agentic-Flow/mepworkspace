@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest, AssemblyResponse, ItemRequest, ItemsRequest, ItemsResponse, OperationType, ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
@@ -16,25 +14,9 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { AssembliesHelper } from './assemblies.helper';
 
-//TODO - Move the helper/mapping functions 
-function getTopazData(item: DiscoveryItemResponse) {
-  const itemSources = discoveryItemMapper.determineModelSources(item);
-  const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
 
-  const topazData = {
-    sourceId: item.componentId,
-    itemDescription: item.product.name,
-    size: discoveryItemMapper.componentSize(item),
-    price: priceLaborDetail.unitPrice ?? 0,
-    labor: priceLaborDetail.laborHours ?? 0,
-    priceUnit: priceLaborDetail.priceQuantity ?? 1,
-    laborUnit: priceLaborDetail.laborQuantity ?? 1,
-    hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
-  };
-
-  return topazData;
-}
 
 @Injectable()
 export class AssembliesEffects {
@@ -278,7 +260,7 @@ export class AssembliesEffects {
         
         return this.stateService.getItemsDetails(topazItemIds).pipe(
           map((items) => {
-            const topazResponses = items.map((item) => getTopazData(item));
+            const topazResponses = items.map((item) => AssembliesHelper.getTopazData(item));
             const modifiedItems = action.assemblyItems.map((item) => {
               const matchingTopazItem = topazResponses.find((topazItem) => topazItem.sourceId === item.sourceId);
               return {
@@ -313,7 +295,7 @@ export class AssembliesEffects {
               const assembly : Assembly = {
                 id: assemblyResponse.id,
                 description: assemblyResponse.description,
-                created: new Date(assemblyResponse.created), //TODO verify parsing with different locales
+                created: new Date(assemblyResponse.created),
                 modified: new Date(assemblyResponse.modified)
               }
               return assembly;
@@ -348,7 +330,7 @@ export class AssembliesEffects {
       ),
       switchMap(([action, selectedList, selectedAssembly, trackingAssemblyItems]) => {
         if (selectedAssembly) { //TODO - check if this can be split into more effects
-          let itemRequests = computeItemRequests(action.assemblyItems, trackingAssemblyItems);
+          let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
           let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: itemRequests }
 
           const replaceAssemblyRequest: ReplaceAssemblyRequest = {
@@ -429,7 +411,7 @@ export class AssembliesEffects {
                 modified: new Date(createAssemblyResponse.modified)
               };
 
-              let itemRequests = computeItemRequests(action.assemblyItems, trackingAssemblyItems);
+              let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
               let itemsRequest: ItemsRequest = { assemblyId: assembly.id, items: itemRequests };
 
               return this.assembliesService.saveAssemblyItems(itemsRequest).pipe(
@@ -523,7 +505,7 @@ export class AssembliesEffects {
             const assembly : Assembly = {
               id: createAssemblyResponse.assemblyId,
               description: action.createAssemblyRequest.description,
-              created: new Date(createAssemblyResponse.created), //TODO verify parsing with different locales
+              created: new Date(createAssemblyResponse.created),
               modified: new Date(createAssemblyResponse.modified)
             };
             return AssembliesActions.duplicateAssemblySuccess({ assembly }); 
@@ -536,57 +518,6 @@ export class AssembliesEffects {
       })
     )
   );
-}
 
-function computeItemRequests(updatedAssemblyItems: AssemblyItemUi[], trackingAssemblyItems: AssemblyItemUi[]): ItemRequest[] {
-  let createdItems: AssemblyItemUi[] = []; // Newly created items
-  let updatedItems: AssemblyItemUi[] = []; // Updated items
-  let deletedItemIds: string[] = []; // Deleted items
 
-  deletedItemIds = trackingAssemblyItems
-    .filter(trackingItem => !updatedAssemblyItems.some(item => item.id === trackingItem.id))
-    .map(trackingItem => trackingItem.id);
-
-  const trackingItemIds = trackingAssemblyItems.map(item => item.id);
-
-  for (const updatedItem of updatedAssemblyItems) {
-    if (trackingItemIds.includes(updatedItem.id)) {
-      const originalItem = trackingAssemblyItems.find(item => item.id === updatedItem.id);
-      if (originalItem && JSON.stringify(updatedItem) !== JSON.stringify(originalItem)) {
-        updatedItems.push(updatedItem);
-        continue;
-      }
-    } else {
-      createdItems.push(updatedItem);
-      continue;
-    }
-  }
-
-  const itemCreateRequests = assemblyItemUiToItemRequest(OperationType.Create, createdItems);
-  const itemUpdateRequests = assemblyItemUiToItemRequest(OperationType.Update, updatedItems);
-  const itemDeleteRequests = deletedItemIds.map(id => ({
-    operation: OperationType.Delete,
-    itemId: id,
-    item: null
-  }));
-
-  return [...itemCreateRequests, ...itemUpdateRequests, ...itemDeleteRequests];
-}
-
-//Convert the processed assembly items list to ItemRequest
-function assemblyItemUiToItemRequest(operation: string, assemblyItems: AssemblyItemUi[]): ItemRequest[] {
-  return assemblyItems.map((item) => {
-    const itemRequest: ItemRequest = {
-      operation: operation,
-      itemId: operation === OperationType.Create ? null : item.id,
-      item: {
-        sourceId: item.sourceId,
-        source: item.source,
-        calculationBase: item.calculationBase,
-        quantity: item.quantity,
-        frequency: item.frequency
-      }
-    };
-    return itemRequest;
-  });
 }
