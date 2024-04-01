@@ -5,8 +5,8 @@
 import { TestBed } from '@angular/core/testing';
 import { PanelDataService } from './panel-data.service';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
-import { PanelCircuitDataReturnCodes } from '../../../../feature/src/lib/models/panelcircuitdata-return-codes';
-import { SelectedPanelDataItem } from '../../../../feature/src/lib/models/selected-panel-data-items';
+import { PanelCircuitDataReturnCodes } from '../../../../feature/src/lib/models/panel-circuit-data-return-codes';
+import { SelectedPanelDataItem } from '../../../../feature/src/lib/models/selected-panel-data-item';
 import { of } from 'rxjs';
 
 describe('PanelDataService', () => {
@@ -103,7 +103,9 @@ describe('PanelDataService', () => {
     const item: SelectedPanelDataItem = {
       selectedPanelName: 'Panel 1', selectedCircuitLists: circuitList,
       selectedProjectName: '',
-      selectedSystemName: ''
+      selectedSystemName: '',
+      selectedCategory: '',
+      selectedWireFillSpec: ''
     };
     const expectedResult: PanelCircuitDataReturnCodes = PanelCircuitDataReturnCodes.Success;
     jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(expectedResult);
