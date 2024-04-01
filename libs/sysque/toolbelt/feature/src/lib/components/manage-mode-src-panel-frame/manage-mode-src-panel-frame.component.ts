@@ -101,7 +101,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   @ViewChild('categoryContextMenu') categoryContextMenu: SysQueContextMenuComponent;
   closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent): void {
     // Close other context menu
-    [this.systemContextMenu, this.categoryContextMenu].forEach(contextMenu => {
+    [this.systemContextMenu, this.categoryContextMenu].forEach((contextMenu) => {
       if (contextMenu !== currentContextMenu) {
         contextMenu.hideContextMenu();
       }
@@ -241,31 +241,39 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     switch (item) {
       case GlobalConstants.CreateCategory:
         createDialog(sysquePopupConfig, GlobalConstants.CREATE_CATEGORY_NAME_DIALOG);
-        this.facade.sendPopupRoutingAction(GlobalConstants.CREATE_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
+        this.facade.sendPopupRoutingAction(
+          GlobalConstants.CREATE_CATEGORY_NAME_DIALOG,
+          sysquePopupConfig.width,
+          sysquePopupConfig.height
+        );
         break;
       case GlobalConstants.RemoveCategory:
         createDialog(sysquePopupConfig, GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG);
-        this.facade.sendPopupRoutingAction(GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
+        this.facade.sendPopupRoutingAction(
+          GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG,
+          sysquePopupConfig.width,
+          sysquePopupConfig.height
+        );
         break;
       case GlobalConstants.RenameCategory:
         createDialog(sysquePopupConfig, GlobalConstants.RENAME_CATEGORY_NAME_DIALOG);
-        this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
+        this.facade.sendPopupRoutingAction(
+          GlobalConstants.RENAME_CATEGORY_NAME_DIALOG,
+          sysquePopupConfig.width,
+          sysquePopupConfig.height
+        );
         break;
     }
   }
 
   storageEventListener(event: StorageEvent) {
     const systemActions = [
-      GlobalConstants.SYSTEM_CREATION_SUCCESS, 
-      GlobalConstants.SYSTEM_DELETED_SUCCESS, 
-      GlobalConstants.SYSTEM_RENAMED_SUCCESS
+      GlobalConstants.SYSTEM_CREATION_SUCCESS,
+      GlobalConstants.SYSTEM_DELETED_SUCCESS,
+      GlobalConstants.SYSTEM_RENAMED_SUCCESS,
     ];
 
-    const categoryActions = [
-      GlobalConstants.CATEGORY_CREATION_SUCCESS, 
-      GlobalConstants.CATEGORY_RENAMED_SUCCESS
-      
-    ];
+    const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];
 
     const panelStates = [GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE];
 

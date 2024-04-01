@@ -2,7 +2,18 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren} from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  EventEmitter,
+  Inject,
+  Input,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -12,7 +23,10 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import { IManageModePanelFrameFacade, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import {
+  IManageModePanelFrameFacade,
+  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
+} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SystemCategories } from '../../models/system-categories';
@@ -23,7 +37,6 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
   templateUrl: './manage-mode-dest-panel-frame.component.html',
   styleUrls: ['./manage-mode-dest-panel-frame.component.scss'],
 })
-
 export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
@@ -132,7 +145,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.executePasteItemsAction(copiedItems);
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
-    this.resetItemStyle(null,false);
+    this.resetItemStyle(null, false);
   }
 
   updateStatus() {
@@ -144,7 +157,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
   }
 
-  resetItemStyle(item: Item,isCancel: boolean) {
+  resetItemStyle(item: Item, isCancel: boolean) {
     this.categoryScope.resetStyle(item, isCancel);
   }
 
@@ -203,7 +216,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   checkForDuplicateItems() {
-     const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItemsInDestination(this.copiedItemList);
+    const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItemsInDestination(this.copiedItemList);
     let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
     if (duplicateItemLists.length > 0 && filteredList.length > 0) {
       this.warningMsg = "'" + this.sourceState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
@@ -332,16 +345,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
   storageEventListener(event: StorageEvent) {
     const systemActions = [
-      GlobalConstants.SYSTEM_CREATION_SUCCESS, 
-      GlobalConstants.SYSTEM_DELETED_SUCCESS, 
-      GlobalConstants.SYSTEM_RENAMED_SUCCESS
+      GlobalConstants.SYSTEM_CREATION_SUCCESS,
+      GlobalConstants.SYSTEM_DELETED_SUCCESS,
+      GlobalConstants.SYSTEM_RENAMED_SUCCESS,
     ];
 
-    const categoryActions = [
-      GlobalConstants.CATEGORY_CREATION_SUCCESS, 
-      GlobalConstants.CATEGORY_RENAMED_SUCCESS
-      
-    ];
+    const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];
 
     const panelStates = [GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE];
 

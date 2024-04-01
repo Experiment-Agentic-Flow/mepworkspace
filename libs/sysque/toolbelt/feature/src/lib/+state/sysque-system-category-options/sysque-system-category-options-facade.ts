@@ -38,7 +38,12 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     return of(result) as Observable<SystemOptionsReturnCodes>;
   }
 
-  requestCategoryOptions(requestName: string, newCategoryName: string, systemName: string, oldCategoryName?: string): CategoryOptionsReturnCodes{
+  requestCategoryOptions(
+    requestName: string,
+    newCategoryName: string,
+    systemName: string,
+    oldCategoryName?: string
+  ): CategoryOptionsReturnCodes {
     return requestName === 'CreateCategory'
       ? this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName])
       : this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName, oldCategoryName]);
