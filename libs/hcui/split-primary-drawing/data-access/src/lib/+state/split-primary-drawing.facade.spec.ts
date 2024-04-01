@@ -337,6 +337,15 @@ describe('PrimaryDrawingFacade', () => {
     expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.cancelLinkAnnotation());
   });
 
+  it('should dispatch toggleTakeoff action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.toggleTakeoff(true);
+
+    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff: true }));
+  });
+
   describe('commitTakeoff$', () => {
     it('should dispatch commitTakeoff action', () => {
       facade = TestBed.inject(SplitPrimaryDrawingFacade);
