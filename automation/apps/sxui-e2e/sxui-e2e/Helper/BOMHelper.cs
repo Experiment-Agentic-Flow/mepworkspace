@@ -79,6 +79,7 @@ namespace sxui_e2e.Helper
 
     public void DeleteBomFromBomList()
     {
+      _bomListPage.WaitUntilBreadcrumbBOMListIsVisible();
       _bomListPage.ClickCheckbox(1);
       _bomListPage.ClickBOMDeleteButton();
       _bomListPage.ClickConfirmBomDeleteButton();
@@ -136,6 +137,12 @@ namespace sxui_e2e.Helper
       return _projectDetailPage.ReturnTotalBomsCount();
     }
 
+    internal void WaitForToast()
+    {
+      _toast.WaitForToastSuccessToBeVisible(30);
+      _toast.WaitForToastSuccessToBeInvisible();
+    }
+
     private void CheckboxWaitThenClick(int index = 0)
     {
       _bomDetailPage.WaitUntilCheckBoxClickable();
@@ -147,12 +154,6 @@ namespace sxui_e2e.Helper
       _bomDetailPage.ClickBOMDeleteItemButton();
       _bomDetailPage.ClickYesDeleteButton();
       WaitForToast();
-    }
-
-    internal void WaitForToast()
-    {
-      _toast.WaitForToastSuccessToBeVisible(30);
-      _toast.WaitForToastSuccessToBeInvisible();
     }
   }
 }

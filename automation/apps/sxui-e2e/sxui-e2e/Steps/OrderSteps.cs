@@ -69,25 +69,29 @@ namespace sxui_e2e.Steps
       _waitHelper = waitHelper;
     }
 
-    public void CreateErpOrder(string projectName, string type = "erpsync")
+    public void CreateOrder(string projectName, string type = "manual", BOMCreation bomCreation = null)
     {
-      CreateProjectBOMAndPrice(type, _bomCreationErp);
-      _bomdetailPage.WaitUntilStatusBackgroundInvisible();
-      _bomdetailPage.WaitUntilBOMGroupingVisible();
-      _bomdetailPage.ClickCheckbox(0);
-      _bomdetailPage.ClickEditBomLineButton();
-      _bomdetailPage.EnterCostCode(_bomCreationErp.ErpCostCode);
-      _waitHelper.PowerNap("small");
-      _bomdetailPage.ClickEditBomItemsSaveButton();
-      Spinners.WaitForTinyBlueSpinnerToBeInvisible();
-      Spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _bomHelper.WaitForToast();
-      _orderHelper.FillOutOrder(type);
-    }
+      if (bomCreation == null)
+      {
+        bomCreation = _bomCreation;
+      }
 
-      public void CreateOrder(string projectName, string type = "manual")
-    {
-      CreateProjectBOMAndPrice(type, _bomCreation);
+      CreateProjectBOMAndPrice(type, bomCreation);
+
+      if (type == "erpsync")
+      {
+        _bomdetailPage.WaitUntilStatusBackgroundInvisible();
+        _bomdetailPage.WaitUntilBOMGroupingVisible();
+        _bomdetailPage.ClickCheckbox(0);
+        _bomdetailPage.ClickEditBomLineButton();
+        _bomdetailPage.EnterCostCode(bomCreation.ErpCostCode);
+        _waitHelper.PowerNap("small");
+        _bomdetailPage.ClickEditBomItemsSaveButton();
+        Spinners.WaitForTinyBlueSpinnerToBeInvisible();
+        Spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+        _bomHelper.WaitForToast();
+      }
+
       _orderHelper.FillOutOrder(type);
     }
 
@@ -164,7 +168,7 @@ namespace sxui_e2e.Steps
     public void ThenTheOrderIsEdited()
     {
       _orderHelper.AssertOrderDetailsWithTotals(true);
-      //_orderHelper.DeleteAllOrders();
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
     }
 
     [Then(@"the order is submitted")]
@@ -268,7 +272,7 @@ namespace sxui_e2e.Steps
     [When(@"the user sends an order to ERP")]
     public void WhenTheUserSendsAnOrderToERP()
     {
-      CreateErpOrder(_scenarioContext.ScenarioInfo.Title);
+      CreateOrder(_scenarioContext.ScenarioInfo.Title, "erpsync", _bomCreationErp);
       _orderHelper.SendOrder();
       _orderHelper.OrderSyncToErp();
     }
