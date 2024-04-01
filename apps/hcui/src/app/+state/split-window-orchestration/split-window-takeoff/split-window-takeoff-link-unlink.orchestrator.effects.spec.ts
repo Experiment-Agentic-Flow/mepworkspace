@@ -264,8 +264,8 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
     });
   });
 
-  describe('enableTakeoff$', () => {
-    it('should return EstimateTakeoffActions.enableTakeoff when SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation emit and isPrimaryDrawingDetached is true', () => {
+  describe('toggleTakeoff$', () => {
+    it('should return EstimateTakeoffActions.toggleTakeoff when SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation emit and isPrimaryDrawingDetached is true', () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       actions$ = hot('a', {
@@ -273,7 +273,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       });
 
       const expected = hot('a', {
-        a: EstimateTakeoffActions.enableTakeoff(),
+        a: EstimateTakeoffActions.toggleTakeoff({ toggleTakeoff: false }),
       });
 
       expect(effects.enableTakeoff$).toBeObservable(expected);
@@ -292,7 +292,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       expect(emits.length).toEqual(0);
     });
 
-    it('should return EstimateTakeoffActions.enableTakeoff when TakeoffOrchestratorActions.linkLineItemAnnotationSuccess emit and isPrimaryDrawingDetached is true', () => {
+    it('should return EstimateTakeoffActions.toggleTakeoff when TakeoffOrchestratorActions.linkLineItemAnnotationSuccess emit and isPrimaryDrawingDetached is true', () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const linkInformation = {
@@ -302,11 +302,11 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
         itemDescription: 'itemDescription',
       };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation}),
+        a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation }),
       });
 
       const expected = hot('a', {
-        a: EstimateTakeoffActions.enableTakeoff(),
+        a: EstimateTakeoffActions.toggleTakeoff({ toggleTakeoff: false }),
       });
 
       expect(effects.enableTakeoff$).toBeObservable(expected);
@@ -323,7 +323,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
         itemDescription: 'itemDescription',
       };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation}),
+        a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation }),
       });
 
       const emits = [];
