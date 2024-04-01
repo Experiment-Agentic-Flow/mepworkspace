@@ -16,6 +16,7 @@ import { ManageModeDestPanelFrameComponent } from './manage-mode-dest-panel-fram
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeDestPanelFrameComponent;
@@ -209,6 +210,22 @@ describe('ManageModePanelFrameComponent', () => {
     window.dispatchEvent(mockEvent);
 
     expect(storageEventListenerSpy).toHaveBeenCalledWith(mockEvent);
+  });
+
+  it('should update addFittingState.categoryList when storage event key is CATEGORY_RENAMED_SUCCESS', () => {
+    const mockCategories: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
+    jest.spyOn(facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
+  
+    component.storageEventListener(mockEvent);
+  
+    expect(component.state.categoryList).toEqual(mockCategories);
   });
 
   it('should close all other context menus on context menu showing', () => {

@@ -79,6 +79,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       { label: 'Remove System', disabled: this.system === '' },
     ];
     this.clearFittingsAndCategories();
+    this.categoryList$ = of([]);
     this.systemInfo$ = of(this.state.systemList);
     this.fittingsList$ = undefined;
     this.categoryList$ = undefined;
@@ -218,7 +219,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
   onValueChanged(e: any) {
     if (e.value === undefined || e.event === undefined) return;
-    this.clearFittingsAndCategories();
 
     this.state.selectedSystem = e.value;
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
@@ -226,6 +226,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.menuItems[2].disabled = this.system === '';
 
     this.clearFittingsAndCategories();
+    this.categoryList$ = of([]);
     this.initializeSystem(e.value);
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
@@ -235,7 +236,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   clearFittingsAndCategories() {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
-    this.categoryList$ = of([]);
   }
 
   private initializeSystem(selectedSystem: any) {
@@ -332,9 +332,15 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
   storageEventListener(event: StorageEvent) {
     const systemActions = [
-      GlobalConstants.SYSTEM_CREATION_SUCCESS,
-      GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+      GlobalConstants.SYSTEM_CREATION_SUCCESS, 
+      GlobalConstants.SYSTEM_DELETED_SUCCESS, 
+      GlobalConstants.SYSTEM_RENAMED_SUCCESS
+    ];
+
+    const categoryActions = [
+      GlobalConstants.CATEGORY_CREATION_SUCCESS, 
+      GlobalConstants.CATEGORY_RENAMED_SUCCESS
+      
     ];
 
     const panelStates = [GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE];
@@ -347,6 +353,10 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     if (event && systemActions.includes(event.key)) {
       this.facade.updateSystemList();
       this.systemInfo$ = this.facade.selectSystems();
+    }
+
+    if (event && categoryActions.includes(event.key)) {
+      this.retrieveCategories(this.state.selectedSystem);
     }
 
     if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {

@@ -15,6 +15,7 @@ import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { QueryList } from '@angular/core';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
+import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
@@ -435,5 +436,21 @@ describe('ManageModePanelFrameComponent', () => {
 
     expect(component.systemContextMenu.hideContextMenu).toHaveBeenCalled();
     expect(component.categoryContextMenu.hideContextMenu).not.toHaveBeenCalled();
+  });
+
+  it('should update addFittingState.categoryList when storage event key is CATEGORY_RENAMED_SUCCESS', () => {
+    const mockCategories: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
+    jest.spyOn(facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
+  
+    component.storageEventListener(mockEvent);
+  
+    expect(component.state.categoryList).toEqual(mockCategories);
   });
 });

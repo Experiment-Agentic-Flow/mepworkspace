@@ -76,6 +76,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     window.addEventListener('storage', this.storageEventListener.bind(this));
     this.state = this.facade.getManageModeSourceState();
     this.clearFittingsAndCategories();
+    this.categoryList$ = of([]);
     this.systemInfo$ = of(this.state.systemList);
     this.fittingsList$ = undefined;
     this.categoryList$ = undefined;
@@ -120,13 +121,13 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   onValueChanged(e: any) {
     if (e.value === undefined || e.event === undefined) return;
 
-    this.clearFittingsAndCategories();
     this.state.selectedSystem = e.value;
     this.system = e.value;
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
     this.clearFittingsAndCategories();
+    this.categoryList$ = of([]);
     this.initializeSystem(e.value);
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
@@ -136,7 +137,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   clearFittingsAndCategories() {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
-    this.categoryList$ = of([]);
     this.facade.updateLocalStorage(GlobalConstants.CopiedItems, []);
     this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
     this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
@@ -256,9 +256,15 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
 
   storageEventListener(event: StorageEvent) {
     const systemActions = [
-      GlobalConstants.SYSTEM_CREATION_SUCCESS,
-      GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+      GlobalConstants.SYSTEM_CREATION_SUCCESS, 
+      GlobalConstants.SYSTEM_DELETED_SUCCESS, 
+      GlobalConstants.SYSTEM_RENAMED_SUCCESS
+    ];
+
+    const categoryActions = [
+      GlobalConstants.CATEGORY_CREATION_SUCCESS, 
+      GlobalConstants.CATEGORY_RENAMED_SUCCESS
+      
     ];
 
     const panelStates = [GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE];
@@ -270,6 +276,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     if (event && systemActions.includes(event.key)) {
       this.facade.updateSystemList();
       this.systemInfo$ = this.facade.selectSystems();
+    }
+
+    if (event && categoryActions.includes(event.key)) {
+      this.retrieveCategories(this.state.selectedSystem);
     }
 
     if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {

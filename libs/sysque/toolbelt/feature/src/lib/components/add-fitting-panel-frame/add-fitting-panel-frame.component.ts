@@ -231,7 +231,17 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   }
 
   storageEventListener(event: StorageEvent) {
-    const systemActions = [GlobalConstants.SYSTEM_CREATION_SUCCESS, GlobalConstants.SYSTEM_DELETED_SUCCESS, GlobalConstants.SYSTEM_RENAMED_SUCCESS];
+    const systemActions = [
+      GlobalConstants.SYSTEM_CREATION_SUCCESS, 
+      GlobalConstants.SYSTEM_DELETED_SUCCESS, 
+      GlobalConstants.SYSTEM_RENAMED_SUCCESS
+    ];
+
+    const categoryActions = [
+      GlobalConstants.CATEGORY_CREATION_SUCCESS, 
+      GlobalConstants.CATEGORY_RENAMED_SUCCESS
+      
+    ];
 
     if(event.key === GlobalConstants.ADD_FITTING_SYSTEM_STATE){
       const data = JSON.parse(event.newValue);
@@ -244,10 +254,37 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       this.systemInfo$ = this.facade.selectSystems();
     }
 
+    if (event && categoryActions.includes(event.key)) {
+      this.storageEventListenerForCategories(event.key);
+    }
+
     if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
       this.categoryList$ = of([]); 
       this.fittingsList$ = of([]);
       this.fittingsList = []; 
     }
+  }
+
+  storageEventListenerForCategories(key: string): void{
+    let categoryList: TabDescription[];
+      this.categoryList$.subscribe((categories) => {
+        categoryList = categories;
+      });
+      this.retrieveCategories(this.addFittingState.selectedSystem);
+      if(key === GlobalConstants.CATEGORY_CREATION_SUCCESS){
+        this.categoryList$.subscribe((categories) => {
+          categories.forEach((category) => {
+            this.addFittingState.selectedCategory = category.tabName;
+          });
+        })
+      }
+      if(key === GlobalConstants.CATEGORY_RENAMED_SUCCESS){
+        for (let i = 0; i < categoryList.length; i++) {
+          if (categoryList[i].tabName !== this.addFittingState.categoryList[i].tabName) {
+            this.addFittingState.selectedCategory = this.addFittingState.categoryList[i].tabName;
+            break;
+          }
+        }
+      }
   }
 }
