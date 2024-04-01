@@ -12,4 +12,6 @@ export enum PanelCircuitDataReturnCodes {
   None = 6,
   CableTrayMismatch = 7,
   ConduitMismatch = 8,
+  InvalidWireFillSelection=9,
+  WireFillApplied=10,
 }
