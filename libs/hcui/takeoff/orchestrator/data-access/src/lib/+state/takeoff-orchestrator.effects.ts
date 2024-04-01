@@ -160,6 +160,7 @@ export class TakeoffOrchestratorEffects {
             mainLineItem.isAutomaticFitting != true;
 
           const itemDescription = lineItems[0].itemDescription;
+
           if (hasAutomaticFittings) {
             const numberOfFittings = lineItems.length - 1;
             this.toastService.success(
@@ -185,7 +186,6 @@ export class TakeoffOrchestratorEffects {
           }
         })
       ),
-    { dispatch: false }
   );
 
   //the response from createLineItemsAnnotations is done using SignalR, so no action is dispatched as part of this effect
