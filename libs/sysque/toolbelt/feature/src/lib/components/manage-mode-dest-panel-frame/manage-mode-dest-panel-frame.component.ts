@@ -219,7 +219,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   onValueChanged(e: any) {
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
-
+    this.categoryList$ = of([]);
     this.state.selectedSystem = e.value;
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
@@ -234,8 +234,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
   clearFittingsAndCategories() {
     this.fittingsList$ = of([]);
-    this.fittingsList = [];
-    this.categoryList$ = of([]);
+    this.fittingsList = [];   
   }
 
   private initializeSystem(selectedSystem: any) {
