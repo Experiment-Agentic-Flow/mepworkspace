@@ -10,7 +10,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   selector: 'mep-add-list-item',
   templateUrl: './add-list-item.component.html',
   styleUrls: ['./add-list-item.component.scss'],
-  providers: [ContentListItemFacade],
 })
 export class AddListItemComponent implements OnChanges {
   @Output() itemAdded = new EventEmitter<void>();

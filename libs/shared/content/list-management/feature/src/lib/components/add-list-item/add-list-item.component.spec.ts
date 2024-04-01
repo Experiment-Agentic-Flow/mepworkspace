@@ -33,10 +33,11 @@ describe('AddListItemComponent', () => {
         }),
       ],
       declarations: [AddListItemComponent, SliderPanelTestDoubleComponent, MockComponent(ContentSearchComponent)],
-      providers: [ContentListItemFacade, { provide: MepToastService, useFactory: () => MockService(MepToastService) }],
+      providers: [
+        { provide: ContentListItemFacade, useFactory: () => contentListItemFacade },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
+      ],
     }).compileComponents();
-
-    TestBed.overrideProvider(ContentListItemFacade, { useFactory: () => contentListItemFacade });
   }));
 
   function setupFixture() {
@@ -61,7 +62,9 @@ describe('AddListItemComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    const sliderPanel = fixture.debugElement.query(By.directive(SliderPanelTestDoubleComponent)).injector.get(SliderPanelTestDoubleComponent);
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelTestDoubleComponent))
+      .injector.get(SliderPanelTestDoubleComponent);
     expect(sliderPanel.showMepBusy).toBeTruthy();
   });
 

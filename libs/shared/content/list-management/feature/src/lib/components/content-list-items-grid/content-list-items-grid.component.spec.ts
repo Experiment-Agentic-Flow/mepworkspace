@@ -88,10 +88,6 @@ describe('ContentListItemsGridComponent', () => {
         set: {
           providers: [
             {
-              provide: ContentListFacade,
-              useFactory: () => contentListFacade,
-            },
-            {
               provide: CustomStoreProviderService,
               useFactory: () => customStoreProviderService,
             },

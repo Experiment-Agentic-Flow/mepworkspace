@@ -27,7 +27,7 @@ import { MepGridApi } from 'libs/shared/user-interface/mep-grid/src/lib/models/m
   selector: 'mep-content-list-items-grid',
   templateUrl: './content-list-items-grid.component.html',
   styleUrls: ['./content-list-items-grid.component.scss'],
-  providers: [ContentListFacade, ContentListItemFacade, CustomStoreProviderService],
+  providers: [CustomStoreProviderService],
 })
 export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
