@@ -80,7 +80,6 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   validateApply(): void {
-    this.systemState = this.systemCategoryOptionsFacade.getSystemState();
     this.systemName = this.oldSystemName = this.systemState?.selectedSystem;
     this.selectedCategory = this.systemState?.selectedCategory;
     if (this.data.buttonLabel === 'Apply') {
@@ -253,26 +252,16 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     }
   }
 
-  updateSystemList(): void {
-    if (this.data.buttonLabel == 'Create') {
-      localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS);
-      localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true');
-    } else {
-      localStorage.removeItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS);
-      localStorage.setItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS, 'true');
-    }
-  }
-
   requestSystemOptions(): Observable<SystemOptionsReturnCodes> {
     return this.data.buttonLabel == 'Create'
       ? this.systemCategoryOptionsFacade.requestSystemOptions(
           'OnCreateSystemDialogClick',
-          this.systemName,
+          this.systemOrCategoryName,
           this.selectedCategory
         )
       : this.systemCategoryOptionsFacade.requestSystemOptions(
           'OnRenameSystemDialogClick',
-          this.systemName,
+          this.systemOrCategoryName,
           this.selectedCategory,
           this.oldSystemName
         );

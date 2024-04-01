@@ -68,6 +68,11 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     return state;
   }
 
+  updateSystemState(state: SysqueElectricalState) {
+    const scope = this.localStorageService.getStorage('scope');
+    this.localStorageService.updateStorage(scope, state);
+  }
+
   showWindow() {
     this.backendService.onShowWindow();
   }

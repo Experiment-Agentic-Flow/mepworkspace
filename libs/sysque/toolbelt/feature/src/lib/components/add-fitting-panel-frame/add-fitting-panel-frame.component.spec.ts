@@ -18,6 +18,7 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
+import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 
 describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
@@ -33,7 +34,7 @@ describe('AddFittingPanelFrameComponent', () => {
     resetFittingModeState: jest.fn(),
     updateSystemList: jest.fn(),
     selectSystems: jest.fn(),
-    getFittings: jest.fn().mockReturnValue(of([]))
+    getFittings: jest.fn().mockReturnValue(of([])),
   };
   let mockSelectSystemFacade = {
     selectManageMode: jest.fn().mockReturnValue(of(false)),
@@ -224,6 +225,24 @@ describe('AddFittingPanelFrameComponent', () => {
     component.storageEventListener(mockEvent);
   
     expect(component.addFittingState).toEqual({ test: 'test' });
+  });
+
+  it('should update addFittingState.categoryList when storage event key is CATEGORY_RENAMED_SUCCESS', () => {
+    const mockCategories: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
+    jest.spyOn(component, 'storageEventListenerForCategories');
+    jest.spyOn(mockFacade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
+    component.categoryList$ = of(mockCategories);
+  
+    component.storageEventListener(mockEvent);
+  
+    expect(component.addFittingState.selectedCategory).toEqual('test2');
   });
   
   it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {

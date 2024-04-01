@@ -14,6 +14,7 @@ export interface ISystemCategoryOptionsFacade {
     windowResize(height: number): void;    
     updateSystemInfo(systemName: string): void;
     getSystemState(): SysqueElectricalState;
+    updateSystemState(state: SysqueElectricalState): void;
     showWindow(): void;
 }
 
