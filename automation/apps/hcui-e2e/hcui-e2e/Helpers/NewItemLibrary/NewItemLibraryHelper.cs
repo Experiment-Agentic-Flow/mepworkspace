@@ -1,6 +1,7 @@
 using hcui_e2e.Pages.NewItemLibrary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
+using MEP.automation.quantityTakeoff.Configs;
 
 namespace hcui_e2e.Helpers.NewItemLibrary
 {
@@ -74,6 +75,70 @@ namespace hcui_e2e.Helpers.NewItemLibrary
       _newItemsPage.ClickYesRemoveButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _newItemsPage.WaitForGreenToastMessageToBeVisible();
+      _newItemsPage.VerifyGreenToastMessage(toastMessage.Message);
+    }
+
+    public void EditAnItemAfterCreating(EstimateLineItemData item, Common.ToastMessage toastMessage, bool quantityIs = false)
+    {
+      _newItemsPage.IsCreateItemButtonEnabled();
+
+      _newItemsPage.IsDeleteButtonEnabled();
+
+      _newItemsPage.UpdateItemDescription();
+
+      _newItemsPage.IsUniqueWarningMessageDisplayed();
+
+      _newItemsPage.VerifyValidationErrorMessage(item.ValidationMessage);
+
+      _newItemsPage.EnterItemDescription(item.ItemDescription);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _newItemsPage.EnterSize(item.Size);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _newItemsPage.EnterMaterial(item.Material);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _newItemsPage.EnterItemType(item.ItemType);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _newItemsPage.EnterManufacturer(item.Manufacturer);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _newItemsPage.EnterPrice(item.Price);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _newItemsPage.EnterPriceUnit(item.PriceUnit);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _newItemsPage.EnterLabor(item.Labor);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _newItemsPage.EnterLaborUnit(item.LaborUnit);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      if (quantityIs == false)
+      {
+        _newItemsPage.SelectCountQuantityIs(item.MeasureType);
+      }
+      else
+      {
+        _newItemsPage.SelectLengthQuantityIs(item.MeasureType);
+      }
+
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      _newItemsPage.WaitForGreenToastMessageToBeVisible();
+
       _newItemsPage.VerifyGreenToastMessage(toastMessage.Message);
     }
   }

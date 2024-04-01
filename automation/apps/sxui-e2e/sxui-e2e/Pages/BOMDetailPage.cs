@@ -141,7 +141,6 @@ namespace sxui_e2e.Pages
     public string ReturnSupplierName() => ActionsHelper.ReturnText(_gridSupplierName);
 
     public string ReturnSupplierPrice() => ActionsHelper.ReturnText(_gridSupplierPrice);
-
     public void WaitUntilBOmDeleteItemButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_bomDeleteItem);
 
     public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_columnGrouping);
