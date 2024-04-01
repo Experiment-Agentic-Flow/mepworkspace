@@ -27,7 +27,6 @@ describe('ProjectsFacade', () => {
     filesAndFolders: [],
     address: undefined,
     loaded: false,
-    deletedProjectsIds: [],
   };
 
   let actions$: ReplaySubject<any>;
@@ -247,15 +246,5 @@ describe('ProjectsFacade', () => {
 
       expect(emits[0]).toEqual(ProjectsActions.createAddressFailure({ errorMessage: 'error' }));
     });
-  });
-
-  it('deletedProjectsIds$ should return the list with the projects that are deleted in Connect for which an estimate belonging to one of them has been opened', () => {
-    const deletedProjects = ['id1', 'id2'];
-    store.overrideSelector(projectsQuery.getDeletedProjectsIds, deletedProjects);
-
-    const emits = [];
-    projectsFacade.deletedProjectsIds$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toEqual(deletedProjects);
   });
 });
