@@ -11,6 +11,7 @@
           [key]= "'src'"
           [isSystemSource]="true"
           [showRootPath]="true"
+          (onCopyCategoryToSystem)="onCopyCategoryToDestSystem($event)"
         ></sysque-manage-src-mode-panel-frame>
       </div>
       <div *ngIf="showDialog" class="loading-overlay">

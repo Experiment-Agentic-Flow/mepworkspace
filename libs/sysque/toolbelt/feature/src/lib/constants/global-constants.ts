@@ -351,10 +351,21 @@ export class GlobalConstants {
     public static SelectDockableDataSelectConduitBody: string = 'Selection has cable trays, please select conduits only and try again.';
     public static SelectDockableDataSelectCableBody: string = 'Selection has conduits, please select cable trays only and try again.';
 
+    //Keys for messages for copy fitting in manage mode
     public static CustomContentFitting = 'Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
     public static BothSelectedSystemSame: string = 'Fittings are copied from selected system. Please paste in another system.';
     public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
     public static DoReplaceExistingItem: string = "'already exists. Do you want to replace?";
+
+    //Keys for messages for copy category in manage mode
+    public static CopyCategoryCustomContentFittingBody: string = 'Please drop in CustomContent category tab.';
+    public static CopyCategoryClearanceSystemTypeMisMatchTitle: string ='Cannot paste in different type trays';
+    public static CopyCategorySameSystem: string = 'Tab cannot be drop in same system.';
+    public static CopyCategoryAlreadyExistPart: string = 'Some Straights or Fittings already exists in';
+    public static CopyCategoryDoReplaceExistingPart: string = 'Do you want to replace?';
+    public static CopyCategoryDoReplaceExistingTitle : string='Some Fittings exists';
+
+
 
     public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
     public static TitleForDeleteFitting: string = 'Delete Process';

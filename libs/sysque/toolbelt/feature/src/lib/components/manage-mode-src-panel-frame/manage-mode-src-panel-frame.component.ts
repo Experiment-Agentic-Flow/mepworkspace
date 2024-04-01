@@ -30,6 +30,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() isSystemSource: boolean;
   @Input() key: string;
   @Input() showRootPath: boolean;
+  @Output() onCopyCategoryToSystem: EventEmitter<string> = new EventEmitter<string>();;
   categoryList$: Observable<TabDescription[]>;
   fittingsList$: Observable<Item[]>;
   systemInfo$: Observable<SystemInfo[]>;
@@ -251,6 +252,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
         createDialog(sysquePopupConfig, GlobalConstants.RENAME_CATEGORY_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
+      case GlobalConstants.CopyCategoryToSystem:
+      this.onCopyCategoryToSystem.emit(this.defaultCategory);
+        break
     }
   }
 
