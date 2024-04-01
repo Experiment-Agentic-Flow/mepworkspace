@@ -16,7 +16,7 @@
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
-    "Price": "2,804.82",
+    "Price": "2.80",
     "Labor": "0.500",
     "LaborUnit": "1",
     "PriceUnit": "100",
@@ -32,18 +32,18 @@
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
     "WorkBreakdown": "WBS",
-    "NetPrice": "2,804.82",
+    "NetPrice": "2.80",
     "Count": "10.00",
     "Length": "",
     "Size": "2xDx1/2",
     "TotalLabor": "5.000",
-    "TotalPrice": "280.48"
+    "TotalPrice": "0.28"
   },
   // Length based Item Library item - Sample Data 1
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
-    "Price": "2,804.82",
+    "Price": "2.80",
     "Labor": "0.500",
     "LaborUnit": "1",
     "PriceUnit": "100",
@@ -59,12 +59,12 @@
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
     "WorkBreakdown": "WBS",
-    "NetPrice": "2,804.82",
+    "NetPrice": "2.80",
     "Length": "10.00",
     "Count": "",
     "Size": "2xDx1/2",
     "TotalLabor": "5.000",
-    "TotalPrice": "280.48"
+    "TotalPrice": "0.28"
   },
   // Count based Item Library item - Sample Data 2
   {
@@ -187,5 +187,30 @@
   // Message when all the items inside a list are deleted
   {
     "NoData": "Selected Folder has no items\r\nSelect another folder to see your items"
+  },
+  // Updated item after creating and editing an item
+  {
+    "CatalogNumber": "TP7102723",
+    "ItemDescription": "NewItemDescription123",
+    "Price": "5.80",
+    "Labor": "2.500",
+    "LaborUnit": "1",
+    "PriceUnit": "1",
+    "Material": "New material",
+    "ItemType": "New item type",
+    "Manufacturer": "New manufacturer",
+    "Source": "Item Library",
+    "MeasureType": "Count Based",
+    "Drawing": "No drawing",
+    "Origin": "Manual",
+    "DiscountMultiplier": "1.000",
+    "WorkBreakdown": "WBS",
+    "NetPrice": "5.80",
+    "Length": "",
+    "Count": "10.00",
+    "Size": "1x2x3",
+    "TotalLabor": "25.000",
+    "TotalPrice": "58.00",
+    "ValidationMessage": "Description is required"
   }
 ]

@@ -8,6 +8,7 @@ import {
   CursorEventsProcessor,
   ObjectFactory,
   ObjectUtils,
+  PasteManager,
   WorkspaceUtil,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -31,6 +32,7 @@ export class AnnotationClipboard {
     private connection: Connection,
     private clipboardRulesService: ClipboardRulesService,
     private cursorEventsProcessor: CursorEventsProcessor,
+    private pasteManager: PasteManager,
     private translocoService: TranslocoService,
     private workspaceUtil: WorkspaceUtil
   ) {}
@@ -92,6 +94,14 @@ export class AnnotationClipboard {
       return;
     }
 
+    const coords = this.cursorEventsProcessor.getLastCanvasPointer();
+
+    this.pasteManager.queuePasteExecution(() => {
+      this._paste(coords);
+    }, 'annotation');
+  }
+
+  private _paste(coords: { x: number; y: number }) {
     const canvas = this.canvasManager.getActiveCanvas();
 
     // clone again, so you can do multiple copies
@@ -110,8 +120,6 @@ export class AnnotationClipboard {
       }
 
       canvas.discardActiveObject();
-
-      const coords = this.cursorEventsProcessor.getLastCanvasPointer();
 
       if (clonedObj.originX === 'left') {
         coords.x -= clonedObj.width / 2;

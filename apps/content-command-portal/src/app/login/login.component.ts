@@ -27,15 +27,12 @@ export class LoginComponent implements OnInit {
   ngOnInit(): void {
     let authCode = '';
     this.route.queryParams.subscribe(params => {
-      console.log('params', params)
       if('code' in params) {
         authCode = params['code'];
-        console.log('code in params');
         this.stateService.setIsAuthenticated(true);
         this.router.navigateByUrl('/');
       }
       else {
-        console.log('code not in params');
         this.router.navigateByUrl('/');
       }
     });
@@ -47,10 +44,17 @@ export class LoginComponent implements OnInit {
   // this is to store the user's access token and id token in the state service so we
   // can display the name, set permissions, and other things
   public async initSubscriptions(authCode: string): Promise<void> {
-    console.log('attempting to exchange authCode', authCode, ' for access token and id token');
     this.subscriptions.push(
       this.identityService.exchangeAuthCode(authCode).subscribe(
         async (response: AuthExchangeResponseModel) => {
+          if (response.email.includes("trimble.com")) {
+            this.stateService.setIsValidUser(true);
+          }
+          else {
+            this.stateService.setIsValidUser(false);
+            this.stateService.setIsAuthenticated(false);
+            return;
+          }
           this.stateService.setAccessToken(response.accessToken);
           this.stateService.setIdToken(response.idToken);
           await this.identityService.setUser(response);

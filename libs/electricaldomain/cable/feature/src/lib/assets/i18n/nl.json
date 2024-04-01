@@ -43,7 +43,7 @@
         "complies1Reg": "Conformt met regulatie {{reg1}}",
         "concealCables": "Kabels geinstalleerde in ",
         "cielingsOrFloors": "plafonds of vloeren",
-        "wallsOrPartitions" : "wanden of afscheidingen",
+        "wallsOrPartitions": "wanden of afscheidingen",
         "compliant": "Conform",
         "nonCompliant": "Niet-Conform",
         "distance": "Afstand",
@@ -56,28 +56,28 @@
             "depthOfLay": "Diepte van ligging moet tussen {{min}} m en {{max}} m zijn.",
             "distance": "Afstand moet tussen {{min}} m en {{max}} m zijn."
         }
-
     },
     "connection": {
         "phase": "Fase",
         "earthFaultDiscLimit": "Grenswaarde voor afschakeling wegens aardlekstroom",
         "fixed": "Vast"
     },
-    "grouping":{
-        "parallelCables": "Parallel cables",
-        "noOfParallelCables": "Numbers of cables in parallel (per phase)",
-        "spacedMoreThan":"Spaced more than two cable diameter (grouping not applied)",
-        "noInGroup": "Grouped Cables",
-        "totalNoGrpCkts": "Total number of grouped circuits",
-        "spacing": "Spacing",
-        "supports": "No. of Supports",
-        "supportsPerGroup": "Number of supports per group",
-        "simOverLoad": "Liable to simultaneous overload",
+    "grouping": {
+        "parallelCables": "Parallelle kabels",
+        "noOfParallelCables": "Aantal kabels in parallel (geleiders per fase)",
+        "spacedMoreThan": "Met tussenruimtes van meer dan twee kabeldiameters (groepering niet toegepast)",
+        "noInGroup": "Groepering",
+        "totalNoGrpCkts": "Totaal aantal gegroepeerde stroomkringen",
+        "arrangement": "Rangschikking",
+        "spacing": "Tussenruimte",
+        "supports": "Aantal Dragers",
+        "supportsPerGroup": "Totaal aantal dragers per groep",
+        "simOverLoad": "Vatbaar voor gelijktijdige overbelasting",
         "notApplicable": "N.v.t.",
-        "errors":{
-         "spacing": "Spacing should be a number between {{min}} and {{max}}." ,
-         "noInGroup": "No. in group should be an integar between {{min}} and {{max}}.",
-         "parallelCables": "No. of parallel cables should be an integer between {{min}} and {{max}}."
+        "errors": {
+            "spacing": "Tussenruimte moet een geheel getaal tussen {{min}} en {{max}} zijn.*",
+            "noInGroup": "Aantal in groep moet een geheel getaal tussen {{min}} en {{max}} zijn.*",
+            "parallelCables": "Aantal kabels in parallel moet een geheel getaal tussen {{min}} en {{max}} zijn.*"
         }
     }
 }
