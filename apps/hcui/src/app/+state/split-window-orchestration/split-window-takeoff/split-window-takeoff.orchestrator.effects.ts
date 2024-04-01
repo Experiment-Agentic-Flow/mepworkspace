@@ -121,6 +121,15 @@ export class SplitWindowTakeOffOrchestratorEffects {
     { dispatch: false }
   );
 
+  broadcastToggleTakeoffOnDrawingCompare$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare),
+      map((action) => {
+        return EstimateTakeoffActions.toggleTakeoff({ toggleTakeoff: action.payload.toggleTakeoff });
+      })
+    )
+  );
+
   /* This effect is used to dispatch broadcastTakeoffSuccess action from split-primary-drawing module when createLineItemSuccess or createAssemblySuccess is dispatched
    * This is needed only in separate window mode. broadcastTakeoffSuccess action is handled in split-primary-drawing module in order to show toast message in split-primary-drawing window
    */

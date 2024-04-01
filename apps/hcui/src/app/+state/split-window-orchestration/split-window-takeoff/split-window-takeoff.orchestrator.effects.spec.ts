@@ -289,6 +289,20 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
     });
   });
 
+  describe('broadcastToggleTakeoffOnDrawingCompare$', () => {
+    it("should call EstimateTakeoffActions.toggleTakeoff when SplitPrimaryDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare it's published", () => {
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare({ toggleTakeoff: true }),
+      });
+
+      const expected = hot('a', {
+        a: EstimateTakeoffActions.toggleTakeoff({ toggleTakeoff: true }),
+      });
+
+      expect(effects.broadcastToggleTakeoffOnDrawingCompare$).toBeObservable(expected);
+    });
+  });
+
   describe('takeoffLineItemSuccess$', () => {
     it('should publish broadcastTakeoffSuccess via broadcastService when isPrimaryDrawingDetached is true', () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
