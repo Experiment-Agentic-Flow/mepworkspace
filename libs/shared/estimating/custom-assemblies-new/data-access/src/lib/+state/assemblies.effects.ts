@@ -329,7 +329,7 @@ export class AssembliesEffects {
         this.assembliesFacade.trackingAssemblyItems$
       ),
       switchMap(([action, selectedList, selectedAssembly, trackingAssemblyItems]) => {
-        if (selectedAssembly) { //TODO - check if this can be split into more effects
+
           let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
           let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: itemRequests }
 
@@ -374,7 +374,7 @@ export class AssembliesEffects {
                 const assembly: Assembly = {
                   id: selectedAssembly.id,
                   description: replaceAssemblyRequest.description,
-                  created: new Date(editAssemblyResponse.created), //TODO handle parsing with correct format
+                  created: new Date(editAssemblyResponse.created), 
                   modified: new Date(editAssemblyResponse.modified)
                 };
                 return of(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({assembly: assembly}));
@@ -387,7 +387,7 @@ export class AssembliesEffects {
               const assembly: Assembly = {
                 id: selectedAssembly.id,
                 description: replaceAssemblyRequest.description,
-                created: new Date(editAssemblyResponse.created), //TODO handle parsing with correct format
+                created: new Date(editAssemblyResponse.created),
                 modified: new Date(editAssemblyResponse.modified)
               };
 
@@ -395,7 +395,20 @@ export class AssembliesEffects {
                 { assembly: assembly, itemsResponse: saveItemsResponse as ItemsResponse }));
             })            
           );
-        } else {
+        
+      })
+    )
+  );
+
+  saveNewAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.saveNewAssembly),
+      withLatestFrom(
+        this.assembliesFacade.selectedList$,
+        this.assembliesFacade.trackingAssemblyItems$
+      ),
+      switchMap(([action, selectedList, trackingAssemblyItems]) => {
+       
           // New assembly created
           const createAssemblyRequest: CreateAssemblyRequest = {
             description: action.name,
@@ -407,7 +420,7 @@ export class AssembliesEffects {
               const assembly: Assembly = {
                 id: createAssemblyResponse.assemblyId,
                 description: createAssemblyRequest.description,
-                created: new Date(createAssemblyResponse.created), //TODO handle parsing with correct format
+                created: new Date(createAssemblyResponse.created), 
                 modified: new Date(createAssemblyResponse.modified)
               };
 
@@ -438,9 +451,10 @@ export class AssembliesEffects {
             })
           );
         }
-      })
+      )
     )
   );
+
 
   saveAssemblyEditAssembly$ = createEffect(() =>
     this.actions$.pipe(
@@ -455,7 +469,7 @@ export class AssembliesEffects {
             const assembly: Assembly = {
               id: selectedAssembly.id,
               description: action.replaceAssemblyRequest.description,
-              created: new Date(editAssemblyResponse.created), //TODO handle parsing with correct format
+              created: new Date(editAssemblyResponse.created), 
               modified: new Date(editAssemblyResponse.modified)
             };
             return of(AssembliesActions.saveAssemblyEditAssemblySucces({ assembly: assembly }));
@@ -496,7 +510,7 @@ export class AssembliesEffects {
       concatMap((action) => {
         if (!action.createAssemblyRequest.assemblyId) {
           // No source assembly id is specified
-          this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDuplicate')); //TODO - this was missing, add translation
+          this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDuplicate')); 
           return of(AssembliesActions.duplicateAssemblyFailure()); 
         }
         return this.assembliesService.createAssembly(action.createAssemblyRequest).pipe(
@@ -511,7 +525,7 @@ export class AssembliesEffects {
             return AssembliesActions.duplicateAssemblySuccess({ assembly }); 
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDuplicate')); //TODO - this was missing, add translation
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDuplicate')); 
             return of(AssembliesActions.duplicateAssemblyFailure());
           })
         )
