@@ -14,7 +14,7 @@ export class SplitPrimaryDrawingBroadcastEffects {
     private broadcastService: BroadcastService,
     private translocoService: TranslocoService,
     private toastService: MepToastService
-  ) {}
+  ) { }
 
   combinePrimaryDrawing$ = createEffect(
     () =>
@@ -177,6 +177,19 @@ export class SplitPrimaryDrawingBroadcastEffects {
       this.actions$.pipe(
         ofType(SplitPrimaryDrawingActions.cancelLinkAnnotation),
         map(() => this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation()))
+      ),
+    { dispatch: false }
+  );
+
+  broadcastToggleTakeoffToolbar$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare({ toggleTakeoff: action.payload.toggleTakeoff })
+          )
+        )
       ),
     { dispatch: false }
   );

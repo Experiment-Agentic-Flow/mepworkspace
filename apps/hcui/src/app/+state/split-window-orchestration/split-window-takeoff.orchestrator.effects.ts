@@ -18,7 +18,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
     private broadcastService: BroadcastService,
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
     private coreTakeoffFacade: CoreTakeoffFacade
-  ) {}
+  ) { }
 
   broadcastSetCurrentAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
@@ -150,5 +150,14 @@ export class SplitWindowTakeOffOrchestratorEffects {
         })
       ),
     { dispatch: false }
+  );
+
+  broadcastToggleTakeoffOnDrawingCompare$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare),
+      map((action) => {
+        return EstimateTakeoffActions.toggleTakeoff({ toggleTakeoff: action.payload.toggleTakeoff });
+      })
+    )
   );
 }
