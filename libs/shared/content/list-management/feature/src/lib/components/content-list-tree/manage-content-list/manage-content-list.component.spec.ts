@@ -4,7 +4,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { EMPTY, Subject, of } from 'rxjs';
 import { ManageContentListComponent } from './manage-content-list.component';
-import { ManageContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MockService } from 'ng-mocks';
 
@@ -13,7 +13,7 @@ describe('ManageContentListComponent', () => {
   let fixture: ComponentFixture<ManageContentListComponent>;
 
   beforeEach(waitForAsync(() => {
-    const manageContentListFacade = MockService(ManageContentListFacade, {
+    const contentListFacade = MockService(ContentListFacade, {
       isListNotUnique$: EMPTY,
     });
     TestBed.configureTestingModule({
@@ -29,20 +29,9 @@ describe('ManageContentListComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: ManageContentListFacade, useFactory: () => manageContentListFacade }],
+      providers: [{ provide: ContentListFacade, useFactory: () => contentListFacade }],
       declarations: [ManageContentListComponent],
-    })
-      .overrideComponent(ManageContentListComponent, {
-        set: {
-          providers: [
-            {
-              provide: ManageContentListFacade,
-              useFactory: () => manageContentListFacade,
-            },
-          ],
-        },
-      })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   function initializeComponent() {
@@ -199,8 +188,8 @@ describe('ManageContentListComponent', () => {
 
     it('should show warning when list description already exists at the root level', () => {
       const listNotUniqueSubject = new Subject<any>();
-      const manageContentListFacade = TestBed.inject(ManageContentListFacade);
-      manageContentListFacade.isListNotUnique$ = listNotUniqueSubject.asObservable();
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.isListNotUnique$ = listNotUniqueSubject.asObservable();
       initializeComponent();
 
       const listNameControl = component.manageListForm.controls.listDescription;
@@ -214,8 +203,8 @@ describe('ManageContentListComponent', () => {
 
     it('should reset duplication validation error when add top level list checkbox is changed', () => {
       const listNotUniqueSubject = new Subject<any>();
-      const manageContentListFacade = TestBed.inject(ManageContentListFacade);
-      manageContentListFacade.isListNotUnique$ = listNotUniqueSubject.asObservable();
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.isListNotUnique$ = listNotUniqueSubject.asObservable();
       initializeComponent();
 
       listNotUniqueSubject.next({});
