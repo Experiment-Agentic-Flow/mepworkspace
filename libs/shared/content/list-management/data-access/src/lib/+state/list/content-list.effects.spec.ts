@@ -1,24 +1,18 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import {
-  ContentList,
-  ContentListItem,
-  ErrorMessage,
-  ResolvedListItem,
-  UpdateResponse,
-} from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ErrorMessage, UpdateResponse } from '@hcworkspace/shared/content/list-management/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { ReplaySubject, Subject, delay, of, throwError } from 'rxjs';
-import { ContentListManagementService } from '../services/content-list-management.service';
-import { ListItemResolverProvider } from '../services/list-item-resolver-provider.service';
-import * as contentListManagementActions from './content-list-management.actions';
-import { ContentListManagementEffects } from './content-list-management.effects';
-import * as contentListSelectors from './content-list-management.selectors';
+import { ReplaySubject, Subject, delay, of } from 'rxjs';
+import { ContentListManagementService } from '../../services/content-list-management.service';
+import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
+import * as contentListManagementActions from './content-list.actions';
+import * as ContentListSelectors from './content-list.selectors';
+import { ContentListEffects } from './content-list.effects';
 
-describe('ContentListManagementEffects', () => {
+describe('ContentListEffects', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
@@ -29,7 +23,7 @@ describe('ContentListManagementEffects', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        ContentListManagementEffects,
+        ContentListEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
@@ -45,9 +39,9 @@ describe('ContentListManagementEffects', () => {
   describe('loadLists$', () => {
     it('should dispatch an action to expandedListsLoadedSuccess after success retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.ContentListQuery.getContentListTreeStatesByCategory, {});
+      store.overrideSelector(ContentListSelectors.getContentListTreeStatesByCategory, {});
       const listsResponse = [
         {
           id: '1234',
@@ -80,9 +74,9 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to expandedListsLoadedSuccess after success retrieving also expanded content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.ContentListQuery.getContentListTreeStatesByCategory, {
+      store.overrideSelector(ContentListSelectors.getContentListTreeStatesByCategory, {
         'Favorites,Electrical': { selectedListId: '1234', expandedListIds: ['2345'] },
       } as any);
       const listsResponse = [
@@ -130,9 +124,9 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to listsLoadedFailure when there has been error retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.ContentListQuery.getContentListTreeStatesByCategory, {});
+      store.overrideSelector(ContentListSelectors.getContentListTreeStatesByCategory, {});
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -154,9 +148,9 @@ describe('ContentListManagementEffects', () => {
   describe('listExpanded$', () => {
     it('should dispatch an action to listsLoadedSuccess after success retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, ['Favorites', 'Electrical']);
+      store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
       const listsResponse = [
         {
           id: '1234',
@@ -188,9 +182,9 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to listsLoadedFailure when there has been error retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, ['Favorites', 'Electrical']);
+      store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -210,9 +204,9 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to cancel the lists loading when the listExpanded action is not finished', fakeAsync(() => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, ['Favorites', 'Electrical']);
+      store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
       jest.spyOn(serviceStub, 'loadLists').mockReturnValue(of({} as ContentList[]).pipe(delay(100)));
 
       const emits = [];
@@ -230,7 +224,7 @@ describe('ContentListManagementEffects', () => {
   describe('listAdded$', () => {
     it('should dispatch an action to listAddedSuccess after success adding content list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const listResponse = {
         id: '1234',
         description: 'test1',
@@ -259,7 +253,7 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to listAddedFailure when there has been error adding content list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -280,7 +274,7 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to listAddedDuplicateNameFailure when duplicate found on adding content list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const errorResponse = new HttpErrorResponse({
         error: '409 error',
         status: 409,
@@ -303,9 +297,9 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to cancel the lists loading when the listAdded action is not finished', fakeAsync(() => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, ['Favorites', 'Electrical']);
+      store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
       jest.spyOn(serviceStub, 'addContentList').mockReturnValue(of({} as ContentList).pipe(delay(100)));
 
       const emits = [];
@@ -323,7 +317,7 @@ describe('ContentListManagementEffects', () => {
   describe('listDeleted$', () => {
     it('should dispatch an action to listDeletedSuccess after success deleting content list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
 
       const contentListManagementServiceResponse = cold('a', { a: true });
       const serviceSpy = jest.spyOn(serviceStub, 'deleteList').mockReturnValue(contentListManagementServiceResponse);
@@ -343,7 +337,7 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to listDeletedFailure when there has been error deleting content list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -363,7 +357,7 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to cancel the lists loading when the listDeleted action is not finished', fakeAsync(() => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       jest.spyOn(serviceStub, 'deleteList').mockReturnValue(of(true).pipe(delay(100)));
 
       const emits = [];
@@ -381,7 +375,7 @@ describe('ContentListManagementEffects', () => {
   describe('listMoved$', () => {
     it('should dispatch an action to listMovedSuccess after success moving content list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
 
       const contentListManagementServiceResponse = cold('a', { a: true });
       const serviceSpy = jest.spyOn(serviceStub, 'moveList').mockReturnValue(contentListManagementServiceResponse);
@@ -402,7 +396,7 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to listMovedFailure when there has been error moving content list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -423,7 +417,7 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to listMovedDuplicateNameFailure when there has been error moving content list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const errorResponse = new HttpErrorResponse({
         error: {
           error: 'ListWithSameDescriptionAlreadyExists',
@@ -448,7 +442,7 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to cancel the lists loading when the listMoved action is not finished', fakeAsync(() => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const responseSubject = new Subject<void>();
       jest.spyOn(serviceStub, 'moveList').mockReturnValue(responseSubject.asObservable().pipe(delay(100)));
       responseSubject.next();
@@ -468,7 +462,7 @@ describe('ContentListManagementEffects', () => {
   describe('listRenamed$', () => {
     it('should dispatch an action to listRenamedSuccess after success renaming content list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const listResponse = {
         id: '1234',
         description: 'test1',
@@ -496,7 +490,7 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to listRenamedFailure when there has been error renaming content list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -517,7 +511,7 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to listRenamedDuplicateNameFailure when duplicate found on renaming content list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const errorResponse = new HttpErrorResponse({
         error: {
           error: ErrorMessage.ListWithSameDescriptionAlreadyExists,
@@ -542,7 +536,7 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to cancel the lists loading when the listRenamed action is not finished', fakeAsync(() => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       jest.spyOn(serviceStub, 'renameList').mockReturnValue(of(true).pipe(delay(100)));
 
       const emits = [];
@@ -560,9 +554,9 @@ describe('ContentListManagementEffects', () => {
   describe('listsReloaded$', () => {
     it('should dispatch an action to listsReloadedSuccess after successfully deleting a list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, ['Favorites', 'Electrical']);
+      store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
       const listsResponse = [
         {
           id: '1234',
@@ -592,9 +586,9 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to listsReloadedSuccess after successfully moving a list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, ['Favorites', 'Electrical']);
+      store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
       const listsResponse = [
         {
           id: '1234',
@@ -624,9 +618,9 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch an action to listsReloadedFailure when there has been error retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
+      const subject = TestBed.inject(ContentListEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, ['Favorites', 'Electrical']);
+      store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -643,183 +637,6 @@ describe('ContentListManagementEffects', () => {
       expect(subject.listsReloaded$).toBeObservable(
         hot('-a', { a: contentListManagementActions.listsReloadedFailure() })
       );
-    });
-  });
-
-  describe('resolveListItem', () => {
-    it('should dispatch a success action with the resolved list item when resolved successfully', () => {
-      const resolvedItem = { description: 'description' } as any;
-      const resolverProvider = TestBed.inject(ListItemResolverProvider);
-      const resolverMock = { scope: '', resolveSearchItem: jest.fn(() => of(resolvedItem)) };
-      jest.spyOn(resolverProvider, 'getCurrentResolver').mockReturnValue(resolverMock);
-      const subject = TestBed.inject(ContentListManagementEffects);
-
-      // Act
-      actions$ = hot('-a', {
-        a: contentListManagementActions.itemSelectedToAdd({
-          itemProvider: 'provider',
-          itemId: 'item-id',
-        }),
-      }) as any;
-
-      // Assert
-      expect(subject.resolveListItem$).toBeObservable(
-        hot('-a', {
-          a: contentListManagementActions.itemResolveSuccess({
-            item: resolvedItem,
-          }),
-        })
-      );
-      expect(resolverMock.resolveSearchItem).toHaveBeenCalledWith('provider', 'item-id');
-    });
-
-    it('should dispatch a failure action when an error occurred while resolving the item', () => {
-      const resolverProvider = TestBed.inject(ListItemResolverProvider);
-      const resolverMock = {
-        scope: '',
-        resolveSearchItem: jest.fn(() => throwError(() => new Error('error resolving'))),
-      };
-      jest.spyOn(resolverProvider, 'getCurrentResolver').mockReturnValue(resolverMock);
-
-      const subject = TestBed.inject(ContentListManagementEffects);
-
-      // Act
-      actions$ = hot('-a', {
-        a: contentListManagementActions.itemSelectedToAdd({
-          itemProvider: 'provider',
-          itemId: 'item-id',
-        }),
-      }) as any;
-
-      // Assert
-      expect(subject.resolveListItem$).toBeObservable(
-        hot('-(a|)', {
-          a: contentListManagementActions.itemResolveFailure(),
-        })
-      );
-    });
-
-    it('should dispatch a failure action when no item was resolved', () => {
-      const resolverProvider = TestBed.inject(ListItemResolverProvider);
-      const resolverMock = { scope: '', resolveSearchItem: jest.fn(() => of(null)) };
-      jest.spyOn(resolverProvider, 'getCurrentResolver').mockReturnValue(resolverMock);
-
-      const subject = TestBed.inject(ContentListManagementEffects);
-
-      // Act
-      actions$ = hot('-a', {
-        a: contentListManagementActions.itemSelectedToAdd({
-          itemProvider: 'provider',
-          itemId: 'item-id',
-        }),
-      }) as any;
-
-      // Assert
-      expect(subject.resolveListItem$).toBeObservable(
-        hot('-a', {
-          a: contentListManagementActions.itemResolveFailure(),
-        })
-      );
-    });
-  });
-
-  describe('addItemToList', () => {
-    it('should dispatch a success action when the resolved item was successfully added to the selected list', () => {
-      const resolvedItem: ResolvedListItem = {
-        description: 'description',
-        source: 'source',
-        sourceIdentifier: 'identifier',
-        itemProps: { propA: 'prop-a' },
-      };
-      const addedItem: ContentListItem = {
-        id: 'id',
-        listId: 'list-id',
-        ...resolvedItem,
-      };
-
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.ContentListQuery.getSelectedList, { id: 'list-id' } as any);
-
-      const listManagementService = TestBed.inject(ContentListManagementService);
-      jest.spyOn(listManagementService, 'addItemToList').mockReturnValue(of(addedItem));
-      const subject = TestBed.inject(ContentListManagementEffects);
-
-      // Act
-      actions$ = hot('-a', {
-        a: contentListManagementActions.itemResolveSuccess({ item: resolvedItem }),
-      }) as any;
-
-      // Assert
-      expect(subject.addItemToList$).toBeObservable(
-        hot('-a', { a: contentListManagementActions.itemAddedToListSuccess({ item: addedItem }) })
-      );
-      expect(listManagementService.addItemToList).toHaveBeenCalledWith('list-id', resolvedItem);
-    });
-
-    it('should dispatch a failure action when the resolved item failed to be added to the list', () => {
-      const listManagementService = TestBed.inject(ContentListManagementService);
-      jest
-        .spyOn(listManagementService, 'addItemToList')
-        .mockImplementation(() => throwError(() => new Error('error adding')));
-
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.ContentListQuery.getSelectedList, { id: 'list-id' } as any);
-
-      const subject = TestBed.inject(ContentListManagementEffects);
-
-      // Act
-      actions$ = hot('-a', {
-        a: contentListManagementActions.itemResolveSuccess({ item: {} as any }),
-      }) as any;
-
-      // Assert
-      expect(subject.addItemToList$).toBeObservable(
-        hot('-(a)', { a: contentListManagementActions.itemAddedToListFailure() })
-      );
-    });
-  });
-
-  describe('itemDeleted$', () => {
-    it('should dispatch an action to itemDeletedSuccess after success deleting item', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
-
-      const contentListManagementServiceResponse = cold('a', { a: true });
-      const serviceSpy = jest.spyOn(serviceStub, 'deleteItem').mockReturnValue(contentListManagementServiceResponse);
-      actions$ = hot('-a', {
-        a: contentListManagementActions.itemDeleted({
-          listId: '1234',
-          itemId: '2345',
-        }),
-      }) as any;
-
-      expect(subject.itemDeleted$).toBeObservable(
-        hot('-a', {
-          a: contentListManagementActions.itemDeletedSuccess(),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
-    });
-
-    it('should dispatch an action to itemDeletedFailure when there has been error deleting item', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListManagementEffects);
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
-      });
-
-      const listResponse = cold('#', {}, errorResponse);
-      jest.spyOn(serviceStub, 'deleteItem').mockReturnValue(listResponse);
-      actions$ = hot('-a', {
-        a: contentListManagementActions.itemDeleted({
-          listId: '1234',
-          itemId: '2345',
-        }),
-      }) as any;
-
-      expect(subject.itemDeleted$).toBeObservable(hot('-a', { a: contentListManagementActions.itemDeletedFailure() }));
     });
   });
 });

@@ -31,7 +31,7 @@ export class KeyboardEventsHandler {
     fromEvent(document, 'paste')
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((e: ClipboardEvent) => {
-        this.processor.uploadFile(e);
+        this.processor.onPaste(e);
       });
 
     fromEvent(document, 'mousedown')
