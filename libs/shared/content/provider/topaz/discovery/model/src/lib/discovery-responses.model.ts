@@ -28,6 +28,8 @@ export class DiscoveryProduct {
 }
 
 export class DiscoveryAttributes {
+  color: string;
+  finish: string;
   material: string;
   measureType: string;
   units: string;
