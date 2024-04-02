@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
   Assembly,
   AssemblyItemUi,
@@ -15,7 +15,7 @@ import {
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, Subject } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
@@ -106,7 +106,7 @@ describe('AssemblyBuilderComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
 
@@ -178,7 +178,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.currentCustomerId).toEqual('12345');
     });
 
-   
+
     it('should make isAssemblyValid true when assembly has items and name', () => {
       const expectedSelectedAssembly = {
         id: '123456',
@@ -188,7 +188,7 @@ describe('AssemblyBuilderComponent', () => {
         {
           id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
           labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
@@ -208,7 +208,7 @@ describe('AssemblyBuilderComponent', () => {
         {
           id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
           labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
@@ -230,7 +230,7 @@ describe('AssemblyBuilderComponent', () => {
           {
             id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
             labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
-            itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+            itemDescription: 'description', calculationBase: CalculationBaseType.Count,
           } as AssemblyItemUi,
         ];
         assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
@@ -255,7 +255,7 @@ describe('AssemblyBuilderComponent', () => {
         {
           id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
           labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
@@ -277,24 +277,6 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.assemblyName).toEqual(undefined);
     });
 
-    // [CalculationBaseType.Count, CalculationBaseType.Length].forEach((base) => {
-    //   it('should subscribe to item update', () => {
-    //     const topazItems = [
-    //       {
-    //         id: '55',
-    //       },
-    //     ] as TopazItem[];
-
-    //     jest.spyOn(assembliesFacade, 'searchForTopazItems');
-
-    //     initComponent();
-
-    //     (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
-
-    //     expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['2']);
-    //   });
-    // });
-
     it('should have access to 3DViewer', () => {
       stateService.access3DViewer$ = of(true);
 
@@ -307,27 +289,6 @@ describe('AssemblyBuilderComponent', () => {
 
       initComponent();
       expect(component.access3DViewer).toBe(false);
-    });
-
-    it('should not save the assembly when assembly item has been edited with invalid value ', () => {
-      const toastService: ToastService = TestBed.inject(ToastService);
-      toastService.error = jest.fn();
-      assembliesFacade.isEditingAssemblyItem$ = of(false);
-
-      initComponent();
-
-      expect(toastService.error).toHaveBeenCalledTimes(1);
-    });
-
-    it('should save the assembly when assembly items grid has been updated successfully and the editing is finalized', () => {
-      assembliesFacade.isEditingAssemblyItem$ = of(false);
-      assembliesFacade.assemblyItems$ = of([]);
-      assembliesFacade.selectedAssembly$ = of({ description: 'name' } as Assembly);
-      jest.spyOn(assembliesFacade, 'saveAssembly');
-
-      initComponent();
-
-      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'name', []);
     });
   });
 
@@ -355,7 +316,7 @@ describe('AssemblyBuilderComponent', () => {
     it('should set up the breadcrumbs correctly when selectedList has no parent', () => {
       const selectedList = { id: '1', parentId: null, description: 'Selected List' } as ContentList;
       const lists = [selectedList];
-      
+
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedList$ = of(selectedList);
       assembliesFacade.lists$ = of(lists);
@@ -371,7 +332,7 @@ describe('AssemblyBuilderComponent', () => {
     it('should set up the breadcrumbs correctly when parentList is not found', () => {
       const selectedList = { id: '1', parentId: '2', description: 'Selected List' } as ContentList;
       const lists = [selectedList];
-      
+
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedList$ = of(selectedList);
       assembliesFacade.lists$ = of(lists);
@@ -392,7 +353,7 @@ describe('AssemblyBuilderComponent', () => {
         {
           id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
           labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Count, 
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
       initComponent();
@@ -421,64 +382,8 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('onSaveAssembly', () => {
-    it('should set IsSavingAssembly on true', () => {
-      jest.spyOn(assembliesFacade, 'setIsSavingAssembly');
-
-      initComponent();
-
-      component.onSaveAssembly();
-
-      expect(assembliesFacade.setIsSavingAssembly).toHaveBeenCalledWith(true);
-    });
-
-    it('should not start assembly items grid update when item(s) have been edited if IsSavingAssembly is not set on true', () => {
-      assembliesFacade.isSavingAssembly$ = of(false);
-      assembliesFacade.isEditingAssemblyItem$ = of(true);
-
-      initComponent();
-
-      component.onSaveAssembly();
-    });
-
-    it('should not start saving assembly when save button is clicked and no assembly items have been edited if IsSavingAssembly is not set on true', () => {
-      assembliesFacade.isSavingAssembly$ = of(false);
-      assembliesFacade.isEditingAssemblyItem$ = of(false);
-      jest.spyOn(assembliesFacade, 'saveAssembly');
-
-      initComponent();
-
-      component.onSaveAssembly();
-
-      expect(assembliesFacade.saveAssembly).not.toHaveBeenCalled();
-    });
-
-    it('should start assembly items grid update ia assemblyItemsUpdateMonitor when save button is clicked and item(s) have been edited', () => {
-      assembliesFacade.isSavingAssembly$ = of(true);
-      assembliesFacade.isEditingAssemblyItem$ = of(true);
-
-      initComponent();
-
-      component.onSaveAssembly();
-    });
-
-    it('should call  saveAssembly on assembliesFacade when save button is clicked and no item(s) are edited', () => {
-      assembliesFacade.isSavingAssembly$ = of(true);
-      assembliesFacade.isEditingAssemblyItem$ = of(false);
-      jest.spyOn(assembliesFacade, 'saveAssembly');
-
-      initComponent();
-      component.assemblyName = 'assembly name';
-
-      component.onSaveAssembly();
-
-      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'assembly name', []);
-    });
-  });
-
-  describe('onSaveAssembly', () => {
     it('should set isSavingAssembly to true and call saveAssembly method if isSavingAssembly is true', () => {
-      initComponent();
-      const assemblyName = 'Test Assembly';
+      const assembly = { description: 'AssemblyName' } as Assembly;
       const assemblyItems = [
         {
           id: '1',
@@ -493,26 +398,28 @@ describe('AssemblyBuilderComponent', () => {
           calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
-      component.assemblyName = assemblyName;
-      component.assemblyItems = assemblyItems;
+
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
       assembliesFacade.isSavingAssembly$ = of(true);
 
+      const setIsSavingAssemblySpy = jest.spyOn(assembliesFacade, 'setIsSavingAssembly');
+      const saveAssemblySpy = jest.spyOn(assembliesFacade, 'saveAssembly');
 
-      const setIsSavingAssemblySpy = spyOn(assembliesFacade, 'setIsSavingAssembly');
-      const saveAssemblySpy = spyOn(assembliesFacade, 'saveAssembly');
+      initComponent();
 
       component.onSaveAssembly();
 
       expect(setIsSavingAssemblySpy).toHaveBeenCalledWith(true);
-      expect(saveAssemblySpy).toHaveBeenCalledWith(assemblyName, assemblyItems);
+      expect(saveAssemblySpy).toHaveBeenCalledWith(assembly.description, assemblyItems);
     });
 
     it('should not call saveAssembly method if isSavingAssembly is false', () => {
       initComponent();
       assembliesFacade.isSavingAssembly$ = of(false);
 
-      const setIsSavingAssemblySpy = spyOn(assembliesFacade, 'setIsSavingAssembly');
-      const saveAssemblySpy = spyOn(assembliesFacade, 'saveAssembly');
+      const setIsSavingAssemblySpy = jest.spyOn(assembliesFacade, 'setIsSavingAssembly');
+      const saveAssemblySpy = jest.spyOn(assembliesFacade, 'saveAssembly');
 
       component.onSaveAssembly();
 
@@ -522,40 +429,78 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('onCloseAssembly', () => {
-    // it('should navigate to assemblies if no item is edited in assembly items grid', () => {
-    //   const router = TestBed.inject(Router);
-    //   const routerSpy = jest.spyOn(router, 'navigate');
-    //   jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
+    it('should navigate to ASSEMBLIES when there are no unsaved changes', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
 
-    //   initComponent();
+      const items = [{ id: '1', itemDescription: 'Item 1' } as AssemblyItemUi]
+      const assembly = { description: 'AssemblyName' } as Assembly;
 
-    //   component.onCloseAssembly();
-    //   const canDeactivate = component.canDeactivate();
+      assembliesFacade.assemblyItems$ = of(items);
+      assembliesFacade.trackingAssemblyItems$ = of(items);
+      assembliesFacade.selectedAssembly$ = of(assembly);
 
-    //   expect(canDeactivate).toBe(true);
-    //   expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
-    //   expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledWith(UPDATE_STATUS.none);
-    // });
+      initComponent();
 
-    // it('should open confirmation dialog if there are changes made to the assembly', fakeAsync((done) => {
-    //   assembliesFacade.isEditingAssemblyItem$ = of(true);
-    //   assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
-    //   jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
-    //   const router = TestBed.inject(Router);
-    //   const routerSpy = jest.spyOn(router, 'navigate');
+      component.onCloseAssembly();
 
-    //   initComponent();
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
+    });
 
-    //   component.onCloseAssembly();
-    //   const result$ = component.canDeactivate() as Observable<boolean>;
-    //   flush();
-    //   result$.subscribe((result) => {
-    //     expect(result).toBe(false);
-    //     done();
-    //   });
-    //   expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
-    //   expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledWith(UPDATE_STATUS.none);
-    // }));
+    it('should show dialog and navigate to ASSEMBLIES when there are unsaved changes and user chooses to leave', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+
+      const trackingItems = [{ id: '1', itemDescription: 'Item 1', quantity: 1.00 } as AssemblyItemUi]
+      const items = [{ id: '1', itemDescription: 'Item 2', quantity: 2.00 } as AssemblyItemUi]
+      const assembly = { description: 'AssemblyName' } as Assembly;
+
+      assembliesFacade.trackingAssemblyItems$ = of(trackingItems);
+      assembliesFacade.assemblyItems$ = of(items);
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      initComponent();
+      component.leaveDialog = {
+        afterClosed$: of(true),
+      };
+      component.assemblyName = 'ModifiedAssemblyName';
+      fixture.detectChanges();
+
+      routerSpy.mockClear();
+
+      component.onCloseAssembly();
+
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
+      expect(component.leaveDialog).toBe(null);
+    });
+
+    it('should show dialog and stay on the current page when there are unsaved changes and user chooses to stay', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+
+      const trackingItems = [{ id: '1', itemDescription: 'Item 1', quantity: 1.00 } as AssemblyItemUi]
+      const items = [{ id: '1', itemDescription: 'Item 2', quantity: 2.00 } as AssemblyItemUi]
+      const assembly = { description: 'AssemblyName' } as Assembly;
+
+      assembliesFacade.trackingAssemblyItems$ = of(trackingItems);
+      assembliesFacade.assemblyItems$ = of(items);
+      assembliesFacade.selectedAssembly$ = of(assembly);
+
+      initComponent();
+
+      const dialogSpy = jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+        afterClosed$: of(false),
+      });
+      
+      component.assemblyName = 'ModifiedAssemblyName';
+
+      routerSpy.mockClear();
+
+      component.onCloseAssembly();
+
+      expect(routerSpy).toBeCalledTimes(0);
+      expect(dialogSpy).toBeCalledTimes(1);
+      expect(component.leaveDialog).toBe(null);
+    });
   });
 
   it('should set isSpinnerVisible from assembliesFacade.isSpinnerVisible$', () => {
