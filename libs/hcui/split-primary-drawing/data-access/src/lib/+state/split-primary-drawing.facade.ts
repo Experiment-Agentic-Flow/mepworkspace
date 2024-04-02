@@ -24,6 +24,11 @@ export class SplitPrimaryDrawingFacade {
       selectedLineItemId: string;
     };
   }>;
+  broadcastedPrimaryDrawingStatus$: Observable<{
+    payload: {
+      isPrimaryDrawingDisabled: boolean;
+    };
+  }>;
   takeoffQuantityCleared$: Observable<void>;
   selectedLineItemToBeLinked$: Observable<{
     payload: {
@@ -67,6 +72,10 @@ export class SplitPrimaryDrawingFacade {
 
     this.broadcastedSelectAnnotationByEstimateLineItemId$ = this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId)
+    );
+
+    this.broadcastedPrimaryDrawingStatus$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastChangePrimaryDrawingStatus)
     );
   }
 
@@ -125,7 +134,7 @@ export class SplitPrimaryDrawingFacade {
     this.store.dispatch(SplitPrimaryDrawingActions.setCurrentAnnotationGroup({ currentAnnotation }));
   }
 
-  cancelLinkAnnotation(){
+  cancelLinkAnnotation() {
     this.store.dispatch(SplitPrimaryDrawingActions.cancelLinkAnnotation());
   }
 }

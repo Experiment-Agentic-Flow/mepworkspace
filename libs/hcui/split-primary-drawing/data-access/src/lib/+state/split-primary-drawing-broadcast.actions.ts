@@ -102,5 +102,9 @@ export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAct
 );
 
 export const broadcastCancelLinkAnnotation = createAction(
-  '[Split Primary Drawing Broadcast] Cancel Link Annotation' ,
+  '[Split Primary Drawing Broadcast] Cancel Link Annotation',
 );
+
+export const broadcastChangePrimaryDrawingStatus = createAction(
+  '[Split Primary Drawing Broadcast] Change Primary Drawing Status', (payload: { isPrimaryDrawingDisabled: boolean }) => ({ payload })
+)

@@ -14,7 +14,7 @@ export class SplitWindowUpdateOrchestratorEffects {
     private actions$: Actions,
     private broadcastService: BroadcastService,
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
-  ) {}
+  ) { }
 
   updateLineItemByChangingAnnotationGroupSuccess$ = createEffect(
     () =>
@@ -59,5 +59,20 @@ export class SplitWindowUpdateOrchestratorEffects {
         });
       })
     )
+  );
+
+  updatePrimaryDrawingStatus$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.changePrimaryDrawingStatus),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastChangePrimaryDrawingStatus({ isPrimaryDrawingDisabled: action.isPrimaryDrawingDisabled })
+          );
+        })
+      ),
+    { dispatch: false }
   );
 }
