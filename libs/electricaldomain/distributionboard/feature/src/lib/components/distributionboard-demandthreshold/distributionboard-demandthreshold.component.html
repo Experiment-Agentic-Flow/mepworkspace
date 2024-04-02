@@ -15,7 +15,7 @@
                         (change)="onUpdateLocalDemandThreshold(localDemandThreshold.valueAsNumber, dbdiversity.opts!.demandThreshold.localDemandThreshold!)"/>
                 </div>
                 <label *ngIf="!checkIfLocalDemandThresholdValid(localDemandThreshold.valueAsNumber, dbdiversity.opts!.demandThreshold.localDemandThreshold!)" class="sub-text error">
-                    {{getLocalDemandThresholdError('Local Demand Threshold', dbdiversity.opts!.demandThreshold.localDemandThreshold!)}}</label>
+                    {{getLocalDemandThresholdError('Local Demand Threshold', localDemandThreshold.valueAsNumber, dbdiversity.opts!.demandThreshold.localDemandThreshold!)}}</label>
             </div>
         </div>
     </div>

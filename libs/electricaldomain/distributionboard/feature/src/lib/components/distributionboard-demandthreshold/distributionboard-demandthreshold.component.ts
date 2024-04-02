@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { DistributionBoardFacade, Diversity, DiversityMode, DiversityOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { Observable } from 'rxjs';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { isNumberValid, numberIntegerValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Component({
   selector: 'mep-db-demandthreshold',
@@ -40,7 +40,7 @@ export class DistributionboardDemandthresholdComponent {
     return diversity.diversityMode == DiversityMode.DefineLoad;
   }
 
-  getLocalDemandThresholdError(propertyName: string, numberOptions: NumberOptions): string {
-    return numberValidationErrorShort(propertyName, numberOptions);
+  getLocalDemandThresholdError(propertyName: string, value: number, numberOptions: NumberOptions): string {
+    return numberIntegerValidationError(propertyName, value, false, 'number', numberOptions);
   }
 }
