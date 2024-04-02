@@ -43,10 +43,15 @@ namespace sxui_e2e.Helper
       _toast = toast;
     }
 
-    public void AssertOrderDetails(bool edit = false)
+    public void AssertOrderDetails()
     {
-      if (edit) PerformAsserts(_orderFieldsDataEdits);
-      else PerformAsserts(_orderFieldsData);
+      PerformAsserts(_orderFieldsData);
+    }
+
+    public void AssertOrderDetailsWithTotals(bool edit = false)
+    {
+      if (edit) PerformAssertsWithTotals(_orderFieldsDataEdits);
+      else PerformAssertsWithTotals(_orderFieldsData);
     }
 
     public void DeleteAllItems()
@@ -98,6 +103,13 @@ namespace sxui_e2e.Helper
       _toast.WaitForToastSuccessToBeVisible();
     }
 
+    public void DeleteOrder()
+    {
+      _orderDetailPage.ClickDeleteOrderButton();
+      DeleteConfirmation();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
     public void EditItemQuantity(string value)
     {
       if (value == "greater") EnterQuantity(_bOMCreation.ItemGreaterQuantity, 1);
@@ -129,6 +141,14 @@ namespace sxui_e2e.Helper
       _orderDetailPage.ClickOrderDetailsTab();
     }
 
+    public void EnterEmailContact(string email)
+    {
+      _waitHelper.PowerNap("large");
+      _orderDetailPage.WaitUntilEmailOrderToSupplierCheckboxReady();
+      _orderDetailPage.ClickEmailOrderToSupplierCheckbox();
+      _orderDetailPage.EnterContactEmail(email);
+    }
+
     public void EnterQuantity(string quantity, int index = 0)
     {
       _orderDetailPage.ClickItemQuantity(index);
@@ -141,15 +161,7 @@ namespace sxui_e2e.Helper
       }
     }
 
-    public void EnterEmailContact(string email)
-    {
-      _waitHelper.PowerNap("large");
-      _orderDetailPage.WaitUntilEmailOrderToSupplierCheckboxReady();
-      _orderDetailPage.ClickEmailOrderToSupplierCheckbox();
-      _orderDetailPage.EnterContactEmail(email);
-    }
-
-    public void FillOutOrder(string ordertype)
+    public void FillOutOrder(string ordertype = "manual")
     {
       _bOMDetailPage.WaitUntilStatusBackgroundInvisible();
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
@@ -166,7 +178,7 @@ namespace sxui_e2e.Helper
       {
         EnterEmailContact(_orderFieldsData.ContactEmail);
       }
-      else if(ordertype == "erpsync")
+      else if (ordertype == "erpsync")
       {
         EnterEmailContact(_orderFieldsDataErp.ContactEmail);
         _orderDetailPage.EnterGlCode(_orderFieldsDataErp.GLCode);
@@ -188,6 +200,15 @@ namespace sxui_e2e.Helper
       _spinner.WaitForBackgroundSpinnerToBeInvisible();
     }
 
+    public void OrderSyncToErp()
+    {
+      _orderDetailPage.ClickOrderStatusDropdown();
+      _orderDetailPage.ClickOrderStatus(2);
+      _orderDetailPage.ClickOrderSyncToErpButton();
+      _orderDetailPage.ClickConfirmationButton();
+      _orderDetailPage.WaitUntilErpSyncSubmittedVisible();
+    }
+
     public void PerformAsserts(OrderFieldsData orderFieldsData)
     {
       var attributeValue = "value";
@@ -200,6 +221,11 @@ namespace sxui_e2e.Helper
       Assert.Equal(orderFieldsData.BillingState, _orderDetailPage.ReturnBillingState(attributeValue));
       Assert.Equal(orderFieldsData.BillingPostalCode, _orderDetailPage.ReturnBillingPostalCode(attributeValue));
       Assert.Equal(orderFieldsData.DeliveryMethod, _orderDetailPage.ReturnDeliveryMethod(attributeValue));
+    }
+
+    public void PerformAssertsWithTotals(OrderFieldsData orderFieldsData)
+    {
+      PerformAsserts(orderFieldsData);
       Assert.Equal(orderFieldsData.NewTotalCost, _orderDetailPage.ReturnTotalCost());
       Assert.Equal(orderFieldsData.NewTotalQuantity, _orderDetailPage.ReturnTotalQuantity());
     }
@@ -237,24 +263,6 @@ namespace sxui_e2e.Helper
       _toast.WaitForToastSuccessToBeVisible();
       _orderDetailPage.WaitUntilSendOrderToastSuccessVisible();
       _orderDetailPage.WaitUntilSendOrderToastSuccessInVisible();
-    }
-
-    public void DeleteOrder()
-    {
-      _orderDetailPage.ClickDeleteOrderButton();
-      DeleteConfirmation();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _toast.WaitForToastSuccessToBeInvisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-    }
-
-    public void OrderSyncToErp()
-    {
-      _orderDetailPage.ClickOrderStatusDropdown();
-      _orderDetailPage.ClickOrderStatus(2);
-      _orderDetailPage.ClickOrderSyncToErpButton();
-      _orderDetailPage.ClickConfirmationButton();
-      _orderDetailPage.WaitUntilErpSyncSubmittedVisible();
     }
   }
 }
