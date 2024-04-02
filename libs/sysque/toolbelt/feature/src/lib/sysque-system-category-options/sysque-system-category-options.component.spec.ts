@@ -317,8 +317,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     expect(component.alertMessage).toBe("System name already exists");
   });
   
-  it('should call requestCategoryOptions with response Succeess for Create', () => {
+  it('should call requestCategoryOptions with response Succeess for Category Create', () => {
     // Arrange
+    component.systemOrCategoryName = "Test Category";
     component.windowType = "Category";
     component.data.buttonLabel = "Create";
     jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(CategoryOptionsReturnCodes.Success);
@@ -335,8 +336,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     expect(component.closeWindow).toHaveBeenCalled();
   });
   
-  it('should call requestCategoryOptions with response Succeess for Rename', () => {
+  it('should call requestCategoryOptions with response Succeess for Category Rename', () => {
     // Arrange
+    component.systemOrCategoryName = "Test Category";
     component.windowType = "Category";
     component.data.buttonLabel = "Rename";
     jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(CategoryOptionsReturnCodes.Success);
@@ -368,8 +370,8 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   
   it('should call requestCategoryOptions with response GenericTab', () => {
     // Arrange
+    component.systemOrCategoryName = "Conduit";
     component.windowType = "Category";
-    jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(CategoryOptionsReturnCodes.GenericTab);
     jest.spyOn(component, 'showAlertMessage');
   
     // Act

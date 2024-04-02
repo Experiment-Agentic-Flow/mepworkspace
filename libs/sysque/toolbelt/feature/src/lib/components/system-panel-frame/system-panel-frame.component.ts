@@ -509,6 +509,7 @@ export class SystemPanelFrameComponent implements OnInit {
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
         this.retrieveCategories(this.dockedState.selectedSystem);
+        this.onCategoryChanged({ value: this.dockedState.selectedCategory});
         break;
       case GlobalConstants.ELEMENT_SELECTION_STATUS:
         this.enableApplyBtn(JSON.parse(event.newValue));

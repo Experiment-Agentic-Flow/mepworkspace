@@ -14,6 +14,7 @@ import { GlobalConstants } from '../constants/global-constants';
 import { Observable } from 'rxjs';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
+import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cable-tray-conduit-base';
 
 @Component({
   selector: 'sysque-system-category-options',
@@ -58,13 +59,17 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   newCategoryName = '';
   selectedSystemName = '';
   oldcategoryName = '';
+  cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
 
   constructor(
     @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade
   ) {}
 
   ngOnInit(): void {
-    this.windowType = this.componentTitle && this.componentTitle.includes(GlobalConstants.System) ? GlobalConstants.System : GlobalConstants.Category;
+    this.windowType =
+      this.componentTitle && this.componentTitle.includes(GlobalConstants.System)
+        ? GlobalConstants.System
+        : GlobalConstants.Category;
     if (this.windowType === GlobalConstants.Category) {
       this.shown = true;
       this.textboxPlaceHolder = GlobalConstants.CategoryName;
@@ -75,7 +80,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     }
     this.systemCategoryOptionsFacade.showWindow();
     this.systemState = this.systemCategoryOptionsFacade.getSystemState();
-
+    console.log('systemState', this.systemState);
     this.validateApply();
   }
 
@@ -89,7 +94,8 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
       } else {
         this.disabled = false;
       }
-      this.systemOrCategoryName = this.windowType === GlobalConstants.Category ? this.selectedCategory : this.systemName;
+      this.systemOrCategoryName =
+        this.windowType === GlobalConstants.Category ? this.selectedCategory : this.systemName;
     }
   }
 
@@ -151,12 +157,13 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     this.alertMessage = 'Please select ' + this.windowType + ' Type';
   }
 
-  showAlertMessage(alertMessage: string): void{
+  showAlertMessage(alertMessage: string): void {
     this.showAlert();
     this.showClose = false;
     this.alertType = AlertType.Warning;
     this.alertName = 'Failure';
     this.alertMessage = alertMessage;
+    this.isCreateButtonDisabled = true;
   }
 
   hideAlert(): void {
@@ -184,11 +191,15 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   create(): void {
-    if (this.windowType === GlobalConstants.System && typeof this.selectedCategory == 'undefined' && !this.selectedCategory) {
+    if (
+      this.windowType === GlobalConstants.System &&
+      typeof this.selectedCategory == 'undefined' &&
+      !this.selectedCategory
+    ) {
       this.showAlertSelection();
     } else {
       this.hideAlert();
-      if(this.windowType === GlobalConstants.System){
+      if (this.windowType === GlobalConstants.System) {
         this.createSystem();
       } else {
         this.createCategory();
@@ -196,7 +207,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     }
   }
 
-  createSystem(): void{
+  createSystem(): void {
     this.requestSystemOptions().subscribe((result) => {
       if (result === SystemOptionsReturnCodes.SystemExists) {
         this.showAlertMessage(this.windowType + GlobalConstants.NameAlreadyExists);
@@ -209,23 +220,23 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     });
   }
 
-  createCategory(): void{
+  createCategory(): void {
     switch (this.requestCategoryOptions()) {
-      case CategoryOptionsReturnCodes.Success:{
+      case CategoryOptionsReturnCodes.Success: {
         this.systemCategoryOptionsFacade.updateSystemInfo(this.systemName);
         this.notifyForUpdateCategoryList();
         this.closeWindow();
         break;
       }
-      case CategoryOptionsReturnCodes.CategoryExists:{
+      case CategoryOptionsReturnCodes.CategoryExists: {
         this.showAlertMessage(this.windowType + GlobalConstants.NameAlreadyExists);
         break;
       }
-      case CategoryOptionsReturnCodes.GenericTab:{
+      case CategoryOptionsReturnCodes.GenericTab: {
         this.showAlertMessage(GlobalConstants.GenericTab);
         break;
       }
-      case CategoryOptionsReturnCodes.Error:{
+      case CategoryOptionsReturnCodes.Error: {
         this.showAlertMessage(GlobalConstants.ErrorCategoryOptions);
         break;
       }
@@ -268,18 +279,20 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   requestCategoryOptions(): CategoryOptionsReturnCodes {
-    return this.data.buttonLabel == 'Create'
-      ? this.systemCategoryOptionsFacade.requestCategoryOptions(
-          'CreateCategory',
-          this.systemOrCategoryName,
-          this.systemName
-        )
-      : this.systemCategoryOptionsFacade.requestCategoryOptions(
-          'RenameCategory',
-          this.systemOrCategoryName,
-          this.systemName,
-          this.selectedCategory
-        );
+    return this.cableTrayConduitBase.includes(this.systemOrCategoryName.toLowerCase())
+      ? CategoryOptionsReturnCodes.GenericTab
+      : this.data.buttonLabel == 'Create'
+        ? this.systemCategoryOptionsFacade.requestCategoryOptions(
+            'CreateCategory',
+            this.systemOrCategoryName,
+            this.systemName
+          )
+        : this.systemCategoryOptionsFacade.requestCategoryOptions(
+            'RenameCategory',
+            this.systemOrCategoryName,
+            this.systemName,
+            this.selectedCategory
+          );
   }
 
   closeWindow(): void {

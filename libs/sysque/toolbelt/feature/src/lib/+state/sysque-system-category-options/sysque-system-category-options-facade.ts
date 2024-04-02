@@ -14,6 +14,7 @@ import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/s
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { CategoryOptionsReturnCodes } from '../../models/category-options-return-codes';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({
   providedIn: 'root',
@@ -44,17 +45,17 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     systemName: string,
     oldCategoryName?: string
   ): CategoryOptionsReturnCodes {
-    return requestName === 'CreateCategory'
+    return requestName === GlobalConstants.CreateCategoryReuqestName
       ? this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName])
       : this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName, oldCategoryName]);
   }
 
   closeWindow() {
-    this.backendService.messageHandler.sendRequest('OnCloseWindow');
+    this.backendService.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
   }
 
   windowResize(height: number) {
-    this.backendService.messageHandler.sendRequest('ChangeHeight', [height]);
+    this.backendService.messageHandler.sendRequest(GlobalConstants.ChangeHeight, [height]);
   }
 
   updateSystemInfo(sytemName: string) {
@@ -68,14 +69,9 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   }
 
   getSystemState(): SysqueElectricalState {
-    const scope = this.localStorageService.getStorage('scope');
+    const scope = this.localStorageService.getStorage(GlobalConstants.Scope);
     const state = this.localStorageService.getStorage(scope) as SysqueElectricalState;
     return state;
-  }
-
-  updateSystemState(state: SysqueElectricalState) {
-    const scope = this.localStorageService.getStorage('scope');
-    this.localStorageService.updateStorage(scope, state);
   }
 
   showWindow() {

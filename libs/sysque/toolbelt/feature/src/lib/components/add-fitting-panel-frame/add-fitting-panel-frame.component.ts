@@ -12,7 +12,7 @@ import {
   Input,
   OnInit,
   Output,
-  ViewChild,
+  ViewChild
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
@@ -25,10 +25,11 @@ import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-i
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import {
   ADD_FITTING_PANEL_FRAME_FACADE_TOKEN,
-  IAddFittingPanelFrameFacade,
+  IAddFittingPanelFrameFacade
 } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
+import { ElectricalCategoryNames } from '../../../../../../shared/ui/src/lib/enums/electrical-category-names';
 
 @Component({
   selector: 'sysque-add-fitting-panel-frame',
@@ -52,6 +53,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
   addFittingState = new SysqueElectricalState();
   systemInfo$: Observable<SystemInfo[]>;
   fittingsList: Item[] = [];
+  electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
 
   constructor(
     @Inject(ADD_FITTING_PANEL_FRAME_FACADE_TOKEN) public facade: IAddFittingPanelFrameFacade,
@@ -69,7 +71,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     ];
     this.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
-      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' },
+      { label: GlobalConstants.RenameCategory, disabled: this.electricalCategoryNames.includes(this.addFittingState.selectedCategory.toLocaleLowerCase()) },
       { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' },
     ];
     this.systemInfo$ = of(this.addFittingState.systemList);
@@ -98,6 +100,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
+    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(this.addFittingState.selectedCategory.toLocaleLowerCase());
 
     this.clearFittingsAndCategories();
     this.initializeSystem(e.value);
@@ -166,6 +169,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     this.fittingsList = result;
     this.fittingsList$ = of(result);
     this.addFittingState.selectedCategory = e.value;
+    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(this.addFittingState.selectedCategory.toLocaleLowerCase());
     this.updateState();
   }
 
@@ -302,16 +306,13 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
 
   storageEventListenerForCategories(key: string): void {
     let categoryList: TabDescription[];
+    const currentCategory = this.addFittingState.selectedCategory;
     this.categoryList$.subscribe((categories) => {
       categoryList = categories;
     });
     this.retrieveCategories(this.addFittingState.selectedSystem);
     if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
-      this.categoryList$.subscribe((categories) => {
-        categories.forEach((category) => {
-          this.addFittingState.selectedCategory = category.tabName;
-        });
-      });
+      this.addFittingState.selectedCategory = currentCategory;
     }
     if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
       for (let i = 0; i < categoryList.length; i++) {
@@ -321,5 +322,6 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
         }
       }
     }
+    this.onCategoryChanged({ value: this.addFittingState.selectedCategory, event: "event from storage event listener" });
   }
 }
