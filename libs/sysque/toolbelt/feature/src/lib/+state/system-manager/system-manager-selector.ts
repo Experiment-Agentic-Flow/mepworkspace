@@ -13,3 +13,7 @@ export const selectSystemManagerState = createFeatureSelector<SystemManagerState
 export const selectVisibleInvisibleSystems = createSelector(selectSystemManagerState, (state) => {
   return state.visibleInvisibleSystems;
 });
+
+export const selectExportReturnCodes = createSelector(selectSystemManagerState, (state) => {
+  return state.returnCodeExport;
+});

@@ -211,6 +211,7 @@ const assembliesReducer = createReducer(
       }
       return list;
     }),
+    selectedList: { ...state.selectedList, description: action.newListDescription},
     error: null,
     saveListStatus: ListStatusMode.Done,
     isSpinnerVisible: false,
@@ -508,7 +509,6 @@ const assembliesReducer = createReducer(
     ...state,
     assemblies: [],
     isSpinnerVisible: false,
-    error: action.error,
   })),
   on(AssembliesActions.deleteAssembly, (state) => ({
     ...state,

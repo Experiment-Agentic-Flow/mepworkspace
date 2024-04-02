@@ -27,7 +27,7 @@ describe('ProjectsFacade', () => {
     filesAndFolders: [],
     address: undefined,
     loaded: false,
-    isProjectDeleted: false,
+    deletedProjectsIds: [],
   };
 
   let actions$: ReplaySubject<any>;
@@ -246,17 +246,6 @@ describe('ProjectsFacade', () => {
       actions$.next(ProjectsActions.createAddressFailure({ errorMessage: 'error' }));
 
       expect(emits[0]).toEqual(ProjectsActions.createAddressFailure({ errorMessage: 'error' }));
-    });
-  });
-
-  [true, false].forEach((isProjectDeleted) => {
-    it('isProjectDeleted$ should return isProjectDeleted', () => {
-      store.overrideSelector(projectsQuery.getIsProjectDeleted, isProjectDeleted);
-
-      const emits = [];
-      projectsFacade.isProjectDeleted$.subscribe((result) => emits.push(result));
-
-      expect(emits[0]).toEqual(isProjectDeleted);
     });
   });
 });

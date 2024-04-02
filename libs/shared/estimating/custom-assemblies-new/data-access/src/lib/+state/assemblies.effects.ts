@@ -17,6 +17,28 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AssembliesHelper } from './assemblies.helper';
 
 
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+
+//TODO - Move the helper/mapping functions and improve UTs for them
+function getTopazData(item: DiscoveryItemResponse) {
+  const itemSources = discoveryItemMapper.determineModelSources(item);
+  const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
+
+  let labor = priceLaborDetail?.laborValues[LaborUnits.TrimbleLabor] || 0;
+
+  const topazData = {
+    sourceId: item.componentId,
+    itemDescription: item.product.name,
+    size: discoveryItemMapper.componentSize(item),
+    price: priceLaborDetail.unitPrice ?? 0,
+    labor: labor,
+    priceUnit: priceLaborDetail.priceQuantity ?? 1,
+    laborUnit: priceLaborDetail.laborQuantity ?? 1,
+    hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
+  };
+
+  return topazData;
+}
 
 @Injectable()
 export class AssembliesEffects {

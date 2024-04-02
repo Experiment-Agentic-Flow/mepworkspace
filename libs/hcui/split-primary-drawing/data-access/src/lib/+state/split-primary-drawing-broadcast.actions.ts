@@ -100,3 +100,12 @@ export const broadcastUpdateLineItemByChangingAnnotationGroupSuccess = createAct
 export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAction(
   '[Split Primary Drawing Broadcast] Update Line Item Annotation Group Failure'
 );
+
+export const broadcastCancelLinkAnnotation = createAction(
+  '[Split Primary Drawing Broadcast] Cancel Link Annotation',
+);
+
+export const broadcastToggleTakeoffOnDrawingCompare = createAction(
+  '[Split Primary Drawing Broadcast] Toggle Takeoff on Drawing Compare',
+  ((payload: { toggleTakeoff: boolean }) => ({ payload }))
+);

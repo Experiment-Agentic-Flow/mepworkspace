@@ -1,45 +1,36 @@
-import { ComponentFixture, TestBed, } from "@angular/core/testing";
-import { SystemManagerRowTemplateComponent } from "./system-manager-row-template.component";
-import { SystemManagerRowVm } from "../../../models/system-manager-row-vm";
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SystemManagerRowTemplateComponent } from './system-manager-row-template.component';
+import { SystemManagerRowVm } from '../../../models/system-manager-row-vm';
 
 describe('SystemManagerRowComponent', () => {
-    let component: SystemManagerRowTemplateComponent;
-    let fixture: ComponentFixture<SystemManagerRowTemplateComponent>;
-  
-    beforeEach((() => {
-    
-      TestBed.configureTestingModule({
-        declarations: [ SystemManagerRowTemplateComponent ]
-      })
-      .compileComponents();
+  let component: SystemManagerRowTemplateComponent;
+  let fixture: ComponentFixture<SystemManagerRowTemplateComponent>;
 
-    }));
-  
-    beforeEach(() => {
-      fixture = TestBed.createComponent(SystemManagerRowTemplateComponent);
-      component = fixture.componentInstance;
-      component.rowVm = new SystemManagerRowVm();
-      fixture.detectChanges();
-    });
-  
-    it('should create', () => {
-      expect(component).toBeTruthy();
-    });
-
-    it('should have rowVm defined', () => {
-      expect(component.rowVm).toBeDefined();
-    });
-  
-    it('should have rowVm of type SystemManagerRowVm', () => {
-      expect(component.rowVm instanceof SystemManagerRowVm).toBe(true);
-    });
-  
-    it('should handle switchClick correctly', () => {
-      const spy = jest.spyOn(console, 'log');
-      component.switchClick({});
-      expect(spy).toHaveBeenCalled();
-    });
-  
-  
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      declarations: [SystemManagerRowTemplateComponent],
+    }).compileComponents();
   });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(SystemManagerRowTemplateComponent);
+    component = fixture.componentInstance;
+    component.rowVm = new SystemManagerRowVm('1', 'Shape1', true, 'System1', '1');
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should emit checkedChange event', () => {
+    const spy = jest.spyOn(component.checkedChange, 'emit');
+    const event = { detail: true };
+    component.onCheckedChange(event);
+    expect(spy).toHaveBeenCalledWith({ label: component.rowVm.label, detail: event.detail });
+  });
+});
