@@ -23,11 +23,10 @@ namespace sxui_e2e.Helper
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
     private Toast _toast;
-    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
     public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailsPage projectDetailPage, ScenarioContext scenarioContext,
-            Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage, WaitHelper waitHelper,
+            Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage,
             WebDriverManager webDriverManager, Toast toast)
     {
       _bomDetailPage = bOMDetailPage;
@@ -37,7 +36,6 @@ namespace sxui_e2e.Helper
       _projectsPage = projectsPage;
       _scenarioContext = scenarioContext;
       _spinner = spinner;
-      _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
       _toast = toast;
     }
@@ -82,6 +80,7 @@ namespace sxui_e2e.Helper
       _bomListPage.WaitUntilBreadcrumbBOMListIsVisible();
       _bomListPage.ClickCheckbox(1);
       _bomListPage.ClickBOMDeleteButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _bomListPage.ClickConfirmBomDeleteButton();
       _toast.WaitForToastSuccessToBeInvisible();
       WaitForToast();
