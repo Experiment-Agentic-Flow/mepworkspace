@@ -169,8 +169,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   onCloseAssembly() {
     //Check for name or items changes
     const hasUnsavedChanges =
-      JSON.stringify(this.assemblyItems) !== JSON.stringify(this.trackingItems) ||
-      this.assemblyName !== this.trackingAssemblyName;
+      (JSON.stringify(this.assemblyItems) !== JSON.stringify(this.trackingItems)) ||
+      (this.assemblyName !== this.trackingAssemblyName);
 
     if (hasUnsavedChanges) {
       if (!this.leaveDialog) {
