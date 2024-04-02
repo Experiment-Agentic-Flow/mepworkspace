@@ -44,6 +44,7 @@
   padding: 20px;
   padding-top: 0px;
   padding-bottom: 0px;
+  margin-bottom: 20px;
 }
 
 .left-panel {
@@ -109,7 +110,7 @@
   background-color: $col_background_bottom_gray;
 }
 
-.content-container-alert{
+.content-container-alert {
   justify-content: flex-start;
   align-items: flex-start;
   gap: 28px;
@@ -203,7 +204,7 @@
 .export-checkbox {
   display: flex;
   width: 20px;
-  height: 20px;   
+  height: 20px;
 }
 
 .cancel-request-btn {
@@ -214,11 +215,6 @@
   font-style: normal;
   font-weight: 400;
   line-height: 20px;
-}
-
-.sysque-alert{
-  margin-bottom: 20px;
-  width: 100%;
 }
 
 ::ng-deep .sysque-alert-text {
@@ -330,11 +326,6 @@
   background-repeat: no-repeat;
 }
 
-::ng-deep .dx-searchbox .dx-placeholder::before,
-.dx-searchbox .dx-texteditor-input {
-  padding-left: 10px;
-}
-
 ::ng-deep .dx-state-hover {
   background-color: unset !important;
 }
@@ -354,10 +345,6 @@
 
 ::ng-deep .dx-icon-search {
   margin-left: 210px;
-}
-
-::ng-deep .dx-searchbox .dx-texteditor-input {
-  padding-left: 10px;
 }
 
 ::ng-deep .dx-button {
