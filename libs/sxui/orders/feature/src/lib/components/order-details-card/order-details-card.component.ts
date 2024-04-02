@@ -38,6 +38,7 @@ export class OrderDetailsCardComponent implements OnChanges {
   isSendSubmitted = false;
   isDraft = false;
   enableERPValidation = false;
+  isOrderReadonly = false;
 
   get statusControl() {
     return this.orderForm?.get('status');
@@ -100,15 +101,7 @@ export class OrderDetailsCardComponent implements OnChanges {
   requiredValidator(control: AbstractControl) {
     const value = control?.value;
     const isEmpty = !value || (typeof value === 'string' && value.trim() === '');
-
-    if (isEmpty && this.isFormValidationEnabled()) {
-      return { required: true };
-    }
-    return null;
-  }
-
-  private isFormValidationEnabled() {
-    return (this.order.status && this.order.status.value !== OrderStatusEnum.Draft) || this.order.isDigital;
+    return isEmpty ? { required: true } : null;
   }
 
   private onOrderChange() {
@@ -122,14 +115,30 @@ export class OrderDetailsCardComponent implements OnChanges {
         },
         { emitEvent: false }
     );
+    this.isOrderReadonly =
+        this.order.isDigital &&
+        (this.order.status.value === OrderStatusEnum.Submitted ||
+            this.order.status.value === OrderStatusEnum.Resubmitted ||
+            this.order.status.value === OrderStatusEnum.ChangesPending
+        );
+    this.disableOrderFields();
 
     if(this.order.erpSync.status && this.order.erpSync.status?.value !== ProgressStatusEnum.Failed) {
       this.orderWasSync = true;
     }
   }
 
+  private disableOrderFields() {
+    if (this.isOrderReadonly) {
+      this.statusControl.disable();
+      this.glCodeControl.disable();
+    }
+  }
+
   changeGlCodeVisible(value: boolean) {
-    this.glCodeVisible = value;
+    if (!this.isOrderReadonly) {
+      this.glCodeVisible = value;
+    }
   }
 
   submitSyncRequest() {
@@ -164,7 +173,7 @@ export class OrderDetailsCardComponent implements OnChanges {
     }
   }
 
-  onStatusChanged(_: any) {
+  onStatusChanged() {
     this.isSendSubmitted = false;
     this.isSyncSubmitted = false;
     this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
