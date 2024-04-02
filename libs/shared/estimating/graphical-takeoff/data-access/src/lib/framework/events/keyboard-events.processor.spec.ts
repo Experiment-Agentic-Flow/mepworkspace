@@ -8,6 +8,7 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { ImageAnnotationProcessor } from '../../application-services/image-annotation.processor';
 import { StateService } from '../../application-services/state.service';
 import CallbackInvoker from '../core/callback-invoker';
+import { PasteManager } from '../core/paste-manager';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
@@ -20,6 +21,7 @@ describe('KeyboardEventsProcessor', () => {
   let imageAnnotationProcessor: ImageAnnotationProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
+  let pasteManager: PasteManager;
   let enableTrimbleConnectProjectsBehaviorSubject: BehaviorSubject<boolean>;
   let isEstimateLinkedToProjectBehaviorSubject: BehaviorSubject<boolean>;
 
@@ -52,6 +54,9 @@ describe('KeyboardEventsProcessor', () => {
     });
     spyOnAllFunctions(stateService);
 
+    pasteManager = MockService(PasteManager);
+    spyOnAllFunctions(pasteManager);
+
     TestBed.configureTestingModule({
       providers: [
         KeyboardEventsProcessor,
@@ -59,6 +64,7 @@ describe('KeyboardEventsProcessor', () => {
         { provide: ImageAnnotationProcessor, useValue: imageAnnotationProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
+        { provide: PasteManager, useValue: pasteManager },
       ],
     });
     subject = TestBed.inject(KeyboardEventsProcessor);
@@ -136,7 +142,7 @@ describe('KeyboardEventsProcessor', () => {
     });
   });
 
-  describe('uploadFile', () => {
+  describe('onPaste', () => {
     it('should upload file', () => {
       enableTrimbleConnectProjectsBehaviorSubject.next(true);
       isEstimateLinkedToProjectBehaviorSubject.next(true);
@@ -150,13 +156,16 @@ describe('KeyboardEventsProcessor', () => {
           } as any as DataTransferItemList,
         } as DataTransfer,
       } as ClipboardEvent;
+      const file = clipboardEvent.clipboardData.items[0].getAsFile();
 
-      subject.uploadFile(clipboardEvent);
+      subject.onPaste(clipboardEvent);
+
+      const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+      callback();
 
       expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).not.toHaveBeenCalled();
-      expect(imageAnnotationProcessor.createImageAnnotation).toHaveBeenCalledWith(
-        clipboardEvent.clipboardData.items[0].getAsFile()
-      );
+      expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'image');
+      expect(imageAnnotationProcessor.createImageAnnotation).toHaveBeenCalledWith(file);
     });
 
     it('should not upload file if user does not has access to Projects Feature', () => {
@@ -172,9 +181,10 @@ describe('KeyboardEventsProcessor', () => {
         } as DataTransfer,
       } as ClipboardEvent;
 
-      subject.uploadFile(clipboardEvent);
+      subject.onPaste(clipboardEvent);
 
       expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).not.toHaveBeenCalled();
+      expect(pasteManager.queuePasteExecution).not.toHaveBeenCalled();
       expect(imageAnnotationProcessor.createImageAnnotation).not.toHaveBeenCalled();
     });
 
@@ -192,9 +202,10 @@ describe('KeyboardEventsProcessor', () => {
         } as DataTransfer,
       } as ClipboardEvent;
 
-      subject.uploadFile(clipboardEvent);
+      subject.onPaste(clipboardEvent);
 
       expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).toHaveBeenCalledWith(true);
+      expect(pasteManager.queuePasteExecution).not.toHaveBeenCalled();
       expect(imageAnnotationProcessor.createImageAnnotation).not.toHaveBeenCalled();
     });
 
@@ -212,9 +223,10 @@ describe('KeyboardEventsProcessor', () => {
         } as DataTransfer,
       } as ClipboardEvent;
 
-      subject.uploadFile(clipboardEvent);
+      subject.onPaste(clipboardEvent);
 
       expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).not.toHaveBeenCalled();
+      expect(pasteManager.queuePasteExecution).not.toHaveBeenCalled();
       expect(imageAnnotationProcessor.createImageAnnotation).not.toHaveBeenCalled();
     });
   });

@@ -124,4 +124,12 @@ export class SplitPrimaryDrawingFacade {
   setCurrentAnnotationGroup(currentAnnotation: AnnotationGroup) {
     this.store.dispatch(SplitPrimaryDrawingActions.setCurrentAnnotationGroup({ currentAnnotation }));
   }
+
+  cancelLinkAnnotation() {
+    this.store.dispatch(SplitPrimaryDrawingActions.cancelLinkAnnotation());
+  }
+
+  toggleTakeoff(toggleTakeoff: boolean) {
+    this.store.dispatch(SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff }));
+  }
 }

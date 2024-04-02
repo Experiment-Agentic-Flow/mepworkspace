@@ -43,7 +43,9 @@
     "itemCreatedSuccess": "L'article a été ajouté avec succès",
     "itemCreatedFailure": "L'élément n'a pas été sauvegardé avec succès",
     "itemDeletedSuccess": "L'élément a été supprimé avec succès de la liste",
-    "itemDeletedFailure": "Échec de la suppression de l'élément de la liste"
+    "itemDeletedFailure": "Échec de la suppression de l'élément de la liste",
+    "itemUpdatedSuccess": "L'élément a été sauvegardé avec succès",
+    "itemUpdatedFailure": "L'élément n'a pas été sauvegardé avec succès"
   },
   "contentListManagement": {
     "createNewList": "Créer une nouvelle liste",
@@ -56,7 +58,8 @@
     "createButton": "Créer",
     "renameButton": "Sauvegarder",
     "noValueValidationMessage": "Le nom est obligatoire",
-    "duplicateValueValidationMessage": "Le nom doit être unique au même niveau"
+    "duplicateValueValidationMessage": "Le nom doit être unique au même niveau",
+    "seededListTooltip": "Seule une liste de niveau supérieur peut être créée lorsqu'une liste Trimble recommandée est sélectionnée"
   },
   "contentListItemManagement": {
     "addItemsToList": "Ajouter des éléments à la liste",

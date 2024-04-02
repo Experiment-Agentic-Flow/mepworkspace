@@ -5,6 +5,7 @@ import { CableDataAccessConfig } from "../config/cable.config";
 import { CableEntity, ViewCable, EuroClass, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest,
     CiCalculationRequest, CaCalculationRequest} from "../+state/cable.models";
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
+import { TranslocoService } from "@ngneat/transloco";
 
 const CABLE_ENDPOINT = 'cable';
 const CALC_ENDPOINT = "calculation"
@@ -13,9 +14,10 @@ const CALC_ENDPOINT = "calculation"
 })
 export class CableService{
 
-constructor(private httpClient: HttpClient, @Inject(CableDataAccessConfig) private env: CableDataAccessConfig) {}
+constructor(private httpClient: HttpClient, @Inject(CableDataAccessConfig) private env: CableDataAccessConfig, private translocoService: TranslocoService) {}
 
-getCableOptions(projectId: string, cableId: string, lang: string = 'en'): Observable<CableEntity> {
+getCableOptions(projectId: string, cableId: string): Observable<CableEntity> {
+    let lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     console.log('%cGetCableOptions URL:', 'background: black; color: Orange');
     var url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/${projectId}/${cableId}`;
     console.log(url);
@@ -23,10 +25,11 @@ getCableOptions(projectId: string, cableId: string, lang: string = 'en'): Observ
 }
 
 getCableOptionsWithCurrentState(projectId: string, cableId: string, currentState: ViewCable): Observable<CableEntity> {
+    let lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     console.log('%cGetCableOptionsWithCurrentState URL:', 'background: black; color: Orange');
     var url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/${projectId}/${cableId}`;
     console.log(url);
-    return this.httpClient.post<CableEntity>(url, currentState);
+    return this.httpClient.post<CableEntity>(url, currentState, { headers: {'Accept-Language': lang} });
 }
 
 applyCableChanges(projectId: string, cableId: string, proposedState: ViewCable): Observable<ApplyResponse> {

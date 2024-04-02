@@ -1,15 +1,13 @@
-using System.Collections.Generic;
-using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using MEP.automation.navigation.Pages;
 using MEP.automation.project.Pages;
-using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
 using sxui_e2e.TestData.BOMData;
+using System.Collections.Generic;
 using TechTalk.SpecFlow;
 
 namespace sxui_e2e.Helper
@@ -66,7 +64,8 @@ namespace sxui_e2e.Helper
       _bomListPage.UploadFile(bOMFields.Folder, bOMFields.FileName);
       _bomListPage.ClickCreateBOMButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible(Times.TWO_MINUTES);
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForSmallBlueSpinnerToBeVisible();
+      _spinner.WaitForSmallBlueSpinnerToBeInvisible();
       WaitForToast();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
@@ -150,9 +149,9 @@ namespace sxui_e2e.Helper
       WaitForToast();
     }
 
-    private void WaitForToast()
+    internal void WaitForToast()
     {
-      _toast.WaitForToastSuccessToBeVisible();
+      _toast.WaitForToastSuccessToBeVisible(30);
       _toast.WaitForToastSuccessToBeInvisible();
     }
   }

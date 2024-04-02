@@ -12,13 +12,19 @@ import { IApplyIdFacade } from "../../../../../data-access/src/lib/domain/facade
 import { Observable } from "rxjs";
 import { ApplyIdState } from "./apply-id-reducer";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
+import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 
 @Injectable({
     providedIn: 'root'
 })
 export class ApplyIdFacade implements IApplyIdFacade{
-    constructor(private store: Store<ApplyIdState>, private readonly receiveMessageHandler: ReceiveMessageHandler, private localStorage: LocalStorageService) {
+    constructor(private store: Store<ApplyIdState>, private readonly receiveMessageHandler: ReceiveMessageHandler, private localStorage: LocalStorageService,
+        public backendService: BackendService) {
         this.receiveMessageHandler.registerController(new ApplyIdReceiveController(localStorage));
+    }
+
+    showWindow(): void {
+        this.backendService.onShowWindow();
     }
 
     windowResize(height: number, width: number) {

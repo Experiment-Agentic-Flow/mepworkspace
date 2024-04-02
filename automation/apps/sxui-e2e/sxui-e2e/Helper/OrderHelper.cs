@@ -1,11 +1,12 @@
-using System.Collections.Generic;
-using System.IO;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using MEP.automation.navigation.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
+using System.Collections.Generic;
+using System.IO;
 using Xunit;
 
 namespace sxui_e2e.Helper
@@ -20,6 +21,7 @@ namespace sxui_e2e.Helper
     private NavigationPanelPage _navigationPanelPage;
     private OrderDetailPage _orderDetailPage;
     private OrderFieldsData _orderFieldsDataEdits;
+    private OrderFieldsData _orderFieldsDataErp;
     private Spinners _spinner;
     private Toast _toast;
     private WaitHelper _waitHelper;
@@ -36,6 +38,7 @@ namespace sxui_e2e.Helper
       _orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
       _orderFieldsData = _orderFieldsDataAll[0];
       _orderFieldsDataEdits = _orderFieldsDataAll[1];
+      _orderFieldsDataErp = _orderFieldsDataAll[2];
       _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
       _toast = toast;
     }
@@ -137,6 +140,14 @@ namespace sxui_e2e.Helper
       }
     }
 
+    public void EnterEmailContact(string email)
+    {
+      _waitHelper.PowerNap("large");
+      _orderDetailPage.WaitUntilEmailOrderToSupplierCheckboxReady();
+      _orderDetailPage.ClickEmailOrderToSupplierCheckbox();
+      _orderDetailPage.EnterContactEmail(email);
+    }
+
     public void FillOutOrder(string ordertype)
     {
       _bOMDetailPage.WaitUntilStatusBackgroundInvisible();
@@ -152,10 +163,12 @@ namespace sxui_e2e.Helper
 
       if (ordertype == "manual")
       {
-        _waitHelper.PowerNap("large");
-        _orderDetailPage.WaitUntilEmailOrderToSupplierCheckboxReady();
-        _orderDetailPage.ClickEmailOrderToSupplierCheckbox();
-        _orderDetailPage.EnterContactEmail(_orderFieldsData.ContactEmail);
+        EnterEmailContact(_orderFieldsData.ContactEmail);
+      }
+      else if(ordertype == "erpsync")
+      {
+        EnterEmailContact(_orderFieldsDataErp.ContactEmail);
+        _orderDetailPage.EnterGlCode(_orderFieldsDataErp.GLCode);
       }
       EnterDeliveryDetails(_orderFieldsData);
     }
@@ -201,6 +214,7 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickSaveButton();
       _spinner.WaitForBigBlueSpinnerToBeVisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _toast.WaitForToastSuccessToBeVisible();
       _toast.WaitForToastSuccessToBeInvisible();
       GoToOrders();
@@ -229,7 +243,17 @@ namespace sxui_e2e.Helper
       _orderDetailPage.ClickDeleteOrderButton();
       DeleteConfirmation();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _toast.WaitForToastSuccessToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
+    public void OrderSyncToErp()
+    {
+      _orderDetailPage.ClickOrderStatusDropdown();
+      _orderDetailPage.ClickOrderStatus(2);
+      _orderDetailPage.ClickOrderSyncToErpButton();
+      _orderDetailPage.ClickConfirmationButton();
+      _orderDetailPage.WaitUntilErpSyncSubmittedVisible();
+    }
   }
 }

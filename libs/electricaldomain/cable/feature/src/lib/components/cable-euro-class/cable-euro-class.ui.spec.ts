@@ -1,13 +1,53 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableEuroClassUi } from './cable-euro-class.ui';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { Acidity, CableEuroClassification, CableEuroClassificationOptions, CableFacade, EuroClass, FlamingDroplets, SmokeProduction } from '@hcworkspace/electricaldomain/cable/data-access';
+import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { of } from 'rxjs';
 
 describe('CableEuroClassUi', () => {
   let component: CableEuroClassUi;
   let fixture: ComponentFixture<CableEuroClassUi>;
+  let euroClass: CableEuroClassification = {
+    euroClass: EuroClass.Undefined,
+    smokeProduction: SmokeProduction.Undefined,
+    acidity: Acidity.Undefined,
+    flamingDroplets: FlamingDroplets.Undefined
+  }
+  let euroClassOpts: CableEuroClassificationOptions = {
+    euroClass: {
+      availableOptions: [],
+      available: false,
+      notAvailableReason: ''
+    },
+    smokeProduction: {
+      availableOptions: [],
+      available: false,
+      notAvailableReason: ''
+    },
+    acidity: {
+      availableOptions: [],
+      available: false,
+      notAvailableReason: ''
+    },
+    flamingDroplets: {
+      availableOptions: [],
+      available: false,
+      notAvailableReason: ''
+    }
+  }
+  let cableFacade: Partial<CableFacade> = {
+    cableEuroClass$: of(euroClass),
+    fetchedEuroClassificationOptions$: of(euroClassOpts)
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CableEuroClassUi],
+      imports: [CableEuroClassUi,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        })],
+      providers: [{ provide: CableFacade, useValue: cableFacade }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableEuroClassUi);
