@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren} from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren, ChangeDetectorRef } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -23,7 +23,6 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
   templateUrl: './manage-mode-dest-panel-frame.component.html',
   styleUrls: ['./manage-mode-dest-panel-frame.component.scss'],
 })
-
 export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
@@ -56,7 +55,10 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   categories = SystemCategories.getSystemCategories().slice(2, 7);
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
-  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
+  constructor(
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade,
+    private cd: ChangeDetectorRef
+  ) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
@@ -69,6 +71,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.state.selectedSystem = this.system;
     this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
     this.fittingsList$ = of(this.fittingsList);
+    this.cd.detectChanges();
   }
 
   ngOnInit(): void {
@@ -131,7 +134,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.executePasteItemsAction(copiedItems);
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
-    this.resetItemStyle(null,false);
+    this.resetItemStyle(null, false);
   }
 
   updateStatus() {
@@ -143,7 +146,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
   }
 
-  resetItemStyle(item: Item,isCancel: boolean) {
+  resetItemStyle(item: Item, isCancel: boolean) {
     this.categoryScope.resetStyle(item, isCancel);
   }
 
@@ -202,7 +205,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   checkForDuplicateItems() {
-     const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItemsInDestination(this.copiedItemList);
+    const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItemsInDestination(this.copiedItemList);
     let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
     if (duplicateItemLists.length > 0 && filteredList.length > 0) {
       this.warningMsg = "'" + this.sourceState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
@@ -234,7 +237,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
   clearFittingsAndCategories() {
     this.fittingsList$ = of([]);
-    this.fittingsList = [];   
+    this.fittingsList = [];
   }
 
   private initializeSystem(selectedSystem: any) {
