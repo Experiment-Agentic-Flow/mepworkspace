@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable, Subject, map, takeUntil } from 'rxjs';
@@ -31,9 +31,10 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     forestId: string;
     treeId: string;
   }>();
-  private readonly selectedRowsBehavior$ = new BehaviorSubject<{ id: string; name: string }[]>([]);
-  private readonly unsubscribe$ = new Subject<void>();
   private readonly createTagDisabled$ = new BehaviorSubject(false);
+  private readonly disableDeleteTag$ = new BehaviorSubject(true);
+  private readonly unsubscribe$ = new Subject<void>();
+  isCellEditing = false;
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -41,14 +42,21 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     this.setGridOptions();
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    // if(changes['refreshGrid'].currentValue as boolean === true) {
-    //   this.mepGrid.dxGrid?.instance.refresh();
-    // }
+  onEditCanceled(e) {
+    this.createTagDisabled$.next(false);
+  }
+
+  onEditingStart(e) {
+    if (e.data?.id != null) {
+      return;
+    }
+    this.createTagDisabled$.next(true);
+    this.disableDeleteTag$.next(true);
+    this.isCellEditing = true;
   }
 
   onSelectionChanged(e) {
-    this.selectedRowsBehavior$.next(e.selectedRowsData || []);
+    this.disableDeleteTag$.next(this.isCellEditing || !e?.selectedRowsData[0]);
   }
 
   onSavingTag(event) {
@@ -59,26 +67,17 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
 
     if (event.changes[0].type !== 'remove') {
       this.onSaveTag.emit({ id: event.changes[0].key, name: event.changes[0].data.name });
-      this.mepGrid.dxGrid?.instance.refresh();
+      this.isCellEditing = false;
     }
   }
 
-  onSaved(event) {
-    this.createTagDisabled$.next(false);
-    // const dxGridInstance = this.mepGrid.dxGrid.instance;
-    // //clear row selection after a row is updated
-    // if (event.changes[0].type === 'update') {
-    //   dxGridInstance.clearSelection();
-    // }
-  }
-
   private deleteTooltip(): Observable<string> {
-    return this.selectedRowsBehavior$.pipe(
+    return this.disableDeleteTag$.pipe(
       takeUntil(this.unsubscribe$),
-      map((rows: { id: string; name: string; forestId: string; treeId: string }[]) =>
-        rows.length > 0
-          ? this.translocoService.translate('workBreakdownStructure.deleteTag')
-          : this.translocoService.translate('workBreakdownStructure.selectTagToDelete')
+      map((deleteTagDisabled) =>
+      deleteTagDisabled
+          ? this.translocoService.translate('workBreakdownStructure.selectTagToDelete')
+          : this.translocoService.translate('workBreakdownStructure.deleteTag')
       )
     );
   }
@@ -91,11 +90,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
         {
           ...defaultDeleteToolbarItem,
           id: 'deleteEstimate',
-          disableItem$: this.selectedRowsBehavior$.pipe(
-            map((rows: { id: string; name: string; forestId: string; treeId: string }[]) => {
-              return !(rows.length > 0);
-            })
-          ),
+          disableItem$: this.disableDeleteTag$,
           tooltipText$: this.deleteTooltip(),
         },
         {
@@ -118,13 +113,13 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions = this.getToolbarOptions();
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.repaintChangesOnly = true;
 
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onSaving = (event) => this.onSavingTag(event);
-
-    this.gridOptions.onSaved = (event) => this.onSaved(event);
-    this.gridOptions.onEditCanceled = () => this.createTagDisabled$.next(false);
-    this.gridOptions.onEditingStart = () => this.createTagDisabled$.next(true);
+    this.gridOptions.onSaved = () => this.createTagDisabled$.next(false);
+    this.gridOptions.onEditCanceled = (event) => this.onEditCanceled(event);
+    this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
   }
 
   ngOnDestroy() {

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createAsyncRule, createColumnOptions, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createCustomRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -9,7 +9,7 @@ export class WbsTagsGridColumnDefinition {
   wbsTagsNames: string[];
 
   constructor(private translocoService: TranslocoService, private wbsFacade: WbsFacade) {
-    this.wbsFacade.tagsForCategory$.pipe(takeUntilDestroyed()).subscribe((tags) => {
+    this.wbsFacade.wbsNodes$.pipe(takeUntilDestroyed()).subscribe((tags) => {
       this.wbsTagsNames = tags.map((tag) => tag.nodeName);
     });
   }
@@ -27,11 +27,12 @@ export class WbsTagsGridColumnDefinition {
       createRequiredRule({
         message: this.translocoService.translate('wbs.validationMessage.nameRequired'),
       }),
-      createAsyncRule({
-        type: 'async',
+      createCustomRule({
+        type: 'custom',
         message: this.translocoService.translate('wbs.validationMessage.nameAlreadyExists'),
-        validationCallback: this.validateUserInputTagAlreadyExists.bind(this),
-        reevaluate: true,
+        validationCallback: (event) => this.validateUserInputTagAlreadyExists(event),
+        ignoreEmptyValue: true,
+        reevaluate: false,
       }),
     ],
   });
@@ -40,8 +41,8 @@ export class WbsTagsGridColumnDefinition {
     const userInput = event.value;
 
     if (this.wbsTagsNames.includes(userInput.trim())) {
-      return Promise.resolve(false);
+      return false;
     }
-    return Promise.resolve(true);
+    return true;
   }
 }
