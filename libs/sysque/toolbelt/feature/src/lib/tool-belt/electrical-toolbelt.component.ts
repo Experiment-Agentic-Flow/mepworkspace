@@ -3,7 +3,7 @@
  */
 
 import { Component, ViewContainerRef, Inject, Input, OnInit, ViewChild, AfterViewInit, ChangeDetectorRef } from '@angular/core';
-import { MenuItem, ToolGroup } from '../models/tool-item-group';
+import { MenuItem, ToolGroup, ToolItem } from '../models/tool-item-group';
 import { RotationDirection } from '../models/rotation-direction';
 import { ShiftAction } from '../models/shift-action';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
@@ -41,6 +41,7 @@ export class ElectricalToolbeltComponent implements OnInit, AfterViewInit {
   dockedState = new SysqueElectricalState();
   selectedCategory: string = '';
   dynamicComponent: any;
+  public selectedItem: ToolItem;
   constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
@@ -93,20 +94,30 @@ export class ElectricalToolbeltComponent implements OnInit, AfterViewInit {
     this.shiftAction = shiftAction;
   }
 
-  showSysquePopup(event: any) {
-    if (this.isItemDisabled(event.itemData)) {
+  private toggleNestedMenu(item: ToolItem): void {
+    if (this.selectedItem === item) {
+      this.selectedItem = null;
+    } else {
+      this.selectedItem = item;
+    }
+  }
+
+  public showSysquePopup(item: ToolItem): void {
+    if (this.isItemDisabled(item)) {
       return;
     }
-    if (event.itemData.itemName === GlobalConstants.AddDataParameters) {
-      const selectionExist = this.facade.sendRequest(GlobalConstants.SelectionExists);
-      event.itemData.items.forEach((x: { disabled: boolean }) => (x.disabled = !selectionExist));
+    if (item.items !== undefined) {
+      this.toggleNestedMenu(item);
     }
-    this.itemName = event.itemData.itemName;
+    if (item.itemName === GlobalConstants.AddDataParameters) {
+      const selectionExist = this.facade.sendRequest(GlobalConstants.SelectionExists);
+      item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !selectionExist));
+    }
+    this.itemName = item.itemName;
     let sysquePopupConfig = new SysquePopupConfig();
-    createDialog(sysquePopupConfig, event.itemData.itemName);
-    
-    if (event.itemData.items == undefined || event.itemData.items.length == 0) {
-      this.facade.sendPopupRoutingAction(event.itemData.itemName, sysquePopupConfig.width, sysquePopupConfig.height);
+    createDialog(sysquePopupConfig, item.itemName);
+    if (item.items == undefined || item.items.length == 0) {
+      this.facade.sendPopupRoutingAction(item.itemName, sysquePopupConfig.width, sysquePopupConfig.height);
     }
   }
 

@@ -26,7 +26,7 @@ import {
 } from '../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
-import { MenuItem } from '../models/tool-item-group';
+import { MenuItem, ToolItem } from '../models/tool-item-group';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { NgComponentOutlet } from '@angular/common';
 import { ImportScheduleComponent } from '../components/tools/import-schedule/import-schedule.component';
@@ -117,26 +117,28 @@ describe('ElectricalToolbeltComponent', () => {
   });
 
   it('should handle showSysquePopup call for "Add Data Parameters"', () => {
-    const event = { itemData: { itemName: 'Add Data Parameters', items: [{ disabled: false }] } };
+    const item: ToolItem = { itemName: 'Add Data Parameters', itemIcon: 'Add Data ParametersIcon', items: [{ itemName: 'Add Data SubMenu',
+      itemIcon: 'Add Data SubMenu Icon',
+      disabled: false }] };
     const sendRequestSpy = jest.spyOn(facade, 'sendRequest').mockReturnValue(true);
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
 
-    component.showSysquePopup(event);
+    component.showSysquePopup(item);
 
     expect(sendRequestSpy).toHaveBeenCalledWith('SelectionExists');
-    expect(event.itemData.items[0].disabled).toBe(false);
-    expect(component.itemName).toBe(event.itemData.itemName);
+    expect(item.items[0].disabled).toBe(false);
+    expect(component.itemName).toBe(item.itemName);
     expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
   });
 
   it('should handle showSysquePopup call for other item names', () => {
-    const event = { itemData: { itemName: 'Test Item', items: [] } };
+    const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Add Data ParametersIcon', items: [] };
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
 
-    component.showSysquePopup(event);
+    component.showSysquePopup(item);
 
-    expect(component.itemName).toBe(event.itemData.itemName);
-    expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(event.itemData.itemName, undefined, undefined);
+    expect(component.itemName).toBe(item.itemName);
+    expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(item.itemName, undefined, undefined);
   });
 
   it('should update only fitting process when process toggle changes', () => {
