@@ -20,10 +20,12 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { Store } from '@ngrx/store';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
   let projectsFacade: ProjectsFacade;
+  let projectsApi: ProjectsApi;
   let estimatesFacade: HcuiEstimatesFacade;
 
   beforeEach(() => {
@@ -52,6 +54,8 @@ describe('HcuiEstimatesEffects', () => {
       allUserProjects$: of(),
     });
 
+    projectsApi = MockService(ProjectsApi);
+
     estimatesFacade = MockService(HcuiEstimatesFacade, {
       managedEstimate$: of(),
     });
@@ -74,6 +78,7 @@ describe('HcuiEstimatesEffects', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         { provide: ProjectsFacade, useFactory: () => projectsFacade },
+        { provide: ProjectsApi, useFactory: () => projectsApi },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
 
         { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
