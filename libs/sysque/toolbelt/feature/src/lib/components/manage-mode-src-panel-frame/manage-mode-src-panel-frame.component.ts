@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, Component, Inject, Input, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Inject, Input, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -19,6 +19,7 @@ import {
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { SystemCategories } from '../../models/system-categories';
 import { SysQueContextMenuComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
+import { ElectricalCategoryNames } from '../../../../../../shared/ui/src/lib/enums/electrical-category-names';
 
 @Component({
   selector: 'sysque-manage-src-mode-panel-frame',
@@ -47,8 +48,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   stateFittingsList$: Observable<Item[]>;
   selectedItems: Item[] = [];
   categories = SystemCategories.getSystemCategories().slice(2, 7);
+  electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
 
-  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade) {}
+  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade, private cdr: ChangeDetectorRef) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
@@ -65,7 +67,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     ];
     this.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
-      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' },
+      { label: GlobalConstants.RenameCategory, disabled: this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase()) },
       { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' },
       { divider: true, disabled: true },
       { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' },
@@ -126,6 +128,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
+    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase());
     this.clearFittingsAndCategories();
     this.categoryList$ = of([]);
     this.initializeSystem(e.value);
@@ -193,6 +196,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.fittingsList$ = of(result);
     this.state.selectedCategory = e.value;
     this.defaultCategory = e.value;
+    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase());
     this.updateState();
   }
 
@@ -279,6 +283,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
 
     if (event && panelStates.includes(event.key) && event.newValue !== event.oldValue) {
       this.state = event.newValue && JSON.parse(event.newValue);
+      this.cdr.detectChanges();
     }
 
     if (event && systemActions.includes(event.key)) {
@@ -287,7 +292,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     }
 
     if (event && categoryActions.includes(event.key)) {
-      this.retrieveCategories(this.state.selectedSystem);
+      this.storageEventListenerForCategories(event.key);
     }
 
     if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
@@ -295,6 +300,27 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       this.fittingsList$ = of([]);
       this.fittingsList = [];
     }
+  }
+
+  storageEventListenerForCategories(key: string): void {
+    let categoryList: TabDescription[];
+    const currentCategory = this.state.selectedCategory;
+    this.categoryList$.subscribe((categories) => {
+      categoryList = categories;
+    });
+    this.retrieveCategories(this.state.selectedSystem);
+    if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
+      this.state.selectedCategory = currentCategory;
+    }
+    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
+      for (let i = 0; i < categoryList.length; i++) {
+        if (categoryList[i].tabName !== this.state.categoryList[i].tabName) {
+          this.state.selectedCategory = this.state.categoryList[i].tabName;
+          break;
+        }
+      }
+    }
+    this.onCategoryChanged({ value: this.state.selectedCategory, event: "event from storage event listener" });
   }
 
   updateState() {

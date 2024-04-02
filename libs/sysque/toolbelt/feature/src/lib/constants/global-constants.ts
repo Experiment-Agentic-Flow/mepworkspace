@@ -211,6 +211,8 @@ export class GlobalConstants {
     public static SystemName = 'System Name';
     public static System = 'System';
     public static Category = 'Category';
+    public static CreateCategoryReuqestName = 'CreateCategory';
+    public static Scope = 'scope';
 
     //Keys for message handler
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
