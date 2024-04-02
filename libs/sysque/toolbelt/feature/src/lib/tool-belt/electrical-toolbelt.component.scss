@@ -7,12 +7,6 @@
     font-size: 5px !important;
     padding-top: 1px;
     padding-bottom: 1px;
-    ::ng-deep .dx-accordion-item-body {
-      overflow: hidden;
-      font-size: 14px;
-      padding-bottom: 12px;
-      padding-top: 0px;
-    }
   }
   background-color: #f3f3f3;
 
@@ -40,6 +34,13 @@
     font-weight: 400;
     word-wrap: break-word;
     margin-left: 10px !important;
+    cursor: pointer;
+    z-index: 1;
+  }
+
+  .disable {
+    pointer-events: none;
+    cursor: default;
   }
 
   .disable > div {
@@ -48,39 +49,11 @@
     font-weight: 400;
     word-wrap: break-word;
     margin-left: 10px !important;
-    color: #999999; 
+    color: #999999;
     cursor: default !important;
   }
-
-  ::ng-deep .dx-menu-base .dx-menu-items-container{
-      cursor: default !important;  
-  }
-
-  ::ng-deep .dx-menu-base .dx-menu-items-container .dx-state-focused{
-    cursor: default !important;  
-    background-color: transparent;
 }
 
-  ::ng-deep .dx-accordion-item-title::before {
-    float: right;
-    margin-right: 10px;
-    font-size: 14px;
-  }
-
-  ::ng-deep .dx-accordion-item {
-    overflow: hidden;
-    border: none;
-    border-top-color: #ddd;
-  }
-
-  ::ng-deep .dx-accordion {
-    background-color: #f3f3f3;
-    color: #333;
-  }
-
-  ::ng-deep .dx-accordion-item-title {
-    font-family: $primary-font;
-    padding: 0px 5px;
-    font-size: 16px;
-  }
+.pop-up-menu {
+  left: 195px;
 }
