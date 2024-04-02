@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { DxSelectBoxComponent } from "devextreme-angular";
 
 @Component({
   selector: 'sysque-select-box',
@@ -15,9 +16,15 @@ export class SysqueSelectBoxComponent {
   @Input!() cssClass: string = "";
   @Input() height: string;
   @Input() value: string;
+  @Input() dropDownOptions: unknown;
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
+  @ViewChild('dxSelectBox') dxSelectBox: DxSelectBoxComponent;
 
-  onValueChanged($event: any) {
-    this.valueChanged.emit($event);
+  onValueChanged(event: any) {
+    this.valueChanged.emit(event);
+  }
+
+  onFocusOut(){
+    this.dxSelectBox.instance.close();
   }
 }

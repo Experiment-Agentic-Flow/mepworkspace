@@ -26,6 +26,12 @@ describe('SysqueSelectBoxComponent', () => {
     component.onValueChanged(null);
     expect(spy).lastCalledWith(null);
   });
+  
+  it('should close', () => {
+    const spy = jest.spyOn(component.dxSelectBox.instance, 'close');
+    component.onFocusOut();
+    expect(spy).toHaveBeenCalled();
+  });
 
 
 });
