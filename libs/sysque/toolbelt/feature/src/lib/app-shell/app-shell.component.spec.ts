@@ -55,7 +55,7 @@ describe('AppShellComponent', () => {
     checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
-    sendPopupRoutingAction: jest.fn(),
+    sendPopupRoutingAction: jest.fn()
   };
 
   beforeEach(async () => {
@@ -69,7 +69,7 @@ describe('AppShellComponent', () => {
         DxAccordionComponent,
         DxTemplateDirective,
         SysquePopupAdDirective,
-        SysqueAlertComponent,
+        SysqueAlertComponent
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
