@@ -1,14 +1,13 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ManageContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 
 @Component({
   selector: 'mep-manage-content-list',
   templateUrl: './manage-content-list.component.html',
   styleUrls: ['./manage-content-list.component.scss'],
-  providers: [ManageContentListFacade],
 })
 export class ManageContentListComponent implements OnInit {
   @Input() isEditModeEnabled: boolean;
@@ -23,8 +22,8 @@ export class ManageContentListComponent implements OnInit {
   });
   isSubmitted = false;
 
-  constructor(private formBuilder: FormBuilder, private manageContentListFacade: ManageContentListFacade) {
-    this.manageContentListFacade.isListNotUnique$.pipe(takeUntilDestroyed()).subscribe(() => {
+  constructor(private formBuilder: FormBuilder, private contentListFacade: ContentListFacade) {
+    this.contentListFacade.isListNotUnique$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.manageListForm.controls.listDescription.setErrors({ listExists: true });
     });
   }

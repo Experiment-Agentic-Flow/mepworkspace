@@ -110,7 +110,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryData[2], 0);
       _projectHelper.DeleteAllProjects();
-      _itemLibraryHelper.DeleteAllItemLists();
     }
 
     [Then(@"the Length Based item is displayed in the audit trail")]
@@ -119,7 +118,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryData[3], 0);
       _projectHelper.DeleteAllProjects();
-      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+    [Then(@"the updated item is displayed in the audit trail")]
+    public void ThenTheUpdatedCountBasedItemIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemlibraryData[11], 0);
     }
 
     [When(@"the estimator take off a count item without drawing")]
