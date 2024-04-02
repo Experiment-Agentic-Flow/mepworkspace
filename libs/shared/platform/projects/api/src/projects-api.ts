@@ -7,7 +7,7 @@ export abstract class ProjectsApi {
   /**
    * Observable that emits a boolean value indicating if a project has been deleted in Connect
    * */
-  abstract isProjectDeleted$: Observable<boolean>;
+  abstract deletedProjectsIds$: Observable<string[]>;
 
   /**
    * Resets the objects related to the selected project in state to their default values
