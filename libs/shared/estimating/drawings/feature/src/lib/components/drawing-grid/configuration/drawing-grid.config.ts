@@ -1,5 +1,6 @@
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 import { Injectable } from '@angular/core';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 /**
@@ -14,7 +15,19 @@ export class DrawingGridConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
+      disableCellEditor: (dataField, rowIndex, data) => this.disableCellEditor(dataField, rowIndex, data),
     });
+  }
+
+  disableCellEditor(dataField: string, rowIndex: number, rowData: any): boolean {
+    let disabled = false;
+    const drawing: Drawing = rowData;
+
+    if (drawing.originalDrawingId) {
+      disabled = true;
+    }
+
+    return disabled;
   }
 
   public getGridOptions() {
