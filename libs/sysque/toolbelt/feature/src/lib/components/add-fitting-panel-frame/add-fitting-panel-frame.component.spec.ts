@@ -69,8 +69,12 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should update local storage on value change', () => {
-    component.menuItems = [{ label: 'test', disabled: false }, { label: 'test', disabled: false }, { label: 'test', disabled: false }];
-    component.onValueChanged({ value: 'test', event: {key: 'test' }});
+    component.menuItems = [
+      { label: 'test', disabled: false },
+      { label: 'test', disabled: false },
+      { label: 'test', disabled: false }
+    ];
+    component.onValueChanged({ value: 'test', event: { key: 'test' } });
     expect(mockFacade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.ADD_FITTING_SYSTEM_STATE,
       component.addFittingState
@@ -95,7 +99,7 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should not update state if value is empty', () => {
-    component.onCategoryChanged({ value: undefined, event:undefined});
+    component.onCategoryChanged({ value: undefined, event: undefined });
     expect(component.addFittingState.selectedCategory).toBe('');
     expect(component.addFittingState.fittingList).toEqual([]);
   });
@@ -104,13 +108,13 @@ describe('AddFittingPanelFrameComponent', () => {
     const testValue = 'test';
     const testFittingsList = [];
     mockFacade.notifyGetFittingsListAction.mockReturnValue(testFittingsList);
-    component.onCategoryChanged({ value: testValue, event: { key: 'test' }});
+    component.onCategoryChanged({ value: testValue, event: { key: 'test' } });
     expect(mockFacade.notifyGetFittingsListAction).toHaveBeenCalledWith(
       component.addFittingState.selectedSystem,
       testValue
     );
     expect(component.addFittingState.selectedCategory).toEqual(testValue);
-   expect(component.addFittingState.fittingList).toEqual(testFittingsList);
+    expect(component.addFittingState.fittingList).toEqual(testFittingsList);
   });
 
   it('should update tooltipItems for each item in fittings list', () => {
@@ -220,43 +224,46 @@ describe('AddFittingPanelFrameComponent', () => {
       key: GlobalConstants.ADD_FITTING_SYSTEM_STATE,
       newValue: JSON.stringify({ test: 'test' }),
     });
-  
+
     component.storageEventListener(mockEvent);
-  
+
     expect(component.addFittingState).toEqual({ test: 'test' });
   });
-  
+
   it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
     ];
-  
+
     systemActions.forEach((action) => {
       const mockEvent = new StorageEvent('storage', { key: action });
       mockFacade.updateSystemList = jest.fn();
       mockFacade.selectSystems = jest.fn().mockReturnValue(of([]));
-  
+
       component.storageEventListener(mockEvent);
-  
+
       expect(mockFacade.updateSystemList).toHaveBeenCalled();
       expect(mockFacade.selectSystems).toHaveBeenCalled();
     });
   });
 
   it('should set default category and fitting list', (done) => {
-    const mockCategories = [{ tabName: "test",tabType: "test", isCustomContent: "true"}]; 
+    const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'true' }];
     const mockFittings = [];
     component.categoryList$ = of(mockCategories);
     component.facade.getFittings = jest.fn().mockReturnValue(mockFittings);
-  
+
     component.setDefaultCategoryAndFittingList();
-  
+
     setTimeout(() => {
       expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
       expect(component.addFittingState.selectedCategory).toEqual(mockCategories[0].tabName);
-      expect(component.facade.getFittings).toHaveBeenCalledWith(component.addFittingState.selectedSystem, component.addFittingState.selectedCategory);
+      expect(component.facade.getFittings).toHaveBeenCalledWith(
+        component.addFittingState.selectedSystem,
+        component.addFittingState.selectedCategory
+      );
       expect(component.addFittingState.fittingList).toEqual(mockFittings);
       done();
     });
@@ -264,55 +271,55 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should add storage event listener on ngOnInit', () => {
     const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
-  
+
     component.ngOnInit();
-  
+
     expect(addEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
     addEventListenerSpy.mockRestore();
   });
-  
+
   it('should call getAddFittingState on ngOnInit', () => {
     component.ngOnInit();
-  
+
     expect(mockFacade.getAddFittingState).toHaveBeenCalled();
   });
-  
+
   it('should set systemInfo$ to undefined on ngOnInit', () => {
     component.ngOnInit();
-  
+
     expect(component.systemInfo$).toBeUndefined();
   });
-  
+
   it('should set fittingsList$ to undefined on ngOnInit', () => {
     component.ngOnInit();
-  
+
     expect(component.fittingsList$).toBeUndefined();
   });
-  
+
   it('should set categoryList$ to undefined on ngOnInit', () => {
     component.ngOnInit();
-  
+
     expect(component.categoryList$).toBeUndefined();
   });
-  
+
   it('should set fittingsList to undefined on ngOnInit', () => {
     component.ngOnInit();
-  
+
     expect(component.fittingsList).toBeUndefined();
   });
-  
+
   it('should set system to undefined on ngOnInit', () => {
     component.ngOnInit();
-  
+
     expect(component.system).toBeUndefined();
   });
-  
+
   it('should set defaultCategory to undefined on ngOnInit', () => {
     component.ngOnInit();
-  
+
     expect(component.defaultCategory).toBeUndefined();
   });
-it('show in enclosing folder', () => {
+  it('show in enclosing folder', () => {
     const item = { id: '1' } as Item;
 
     jest.spyOn(component.onShowInEnclosingFolder, 'emit');
