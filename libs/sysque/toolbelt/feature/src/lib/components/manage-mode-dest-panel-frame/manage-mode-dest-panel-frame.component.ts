@@ -4,6 +4,7 @@
 
 import {
   AfterViewInit,
+  ChangeDetectorRef,
   Component,
   EventEmitter,
   Inject,
@@ -69,7 +70,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   categories = SystemCategories.getSystemCategories().slice(2, 7);
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
-  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
+  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade, private cdr: ChangeDetectorRef) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
@@ -357,6 +358,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     if (event && panelStates.includes(event.key) && event.newValue !== event.oldValue) {
       this.state.fittingList = [];
       this.state = event.newValue && JSON.parse(event.newValue);
+      this.cdr.detectChanges();
     }
 
     if (event && systemActions.includes(event.key)) {
@@ -365,7 +367,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     }
 
     if (event && categoryActions.includes(event.key)) {
-      this.retrieveCategories(this.state.selectedSystem);
+      this.storageEventListenerForCategories(event.key);
     }
 
     if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
@@ -377,6 +379,28 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       this.copiedItemList = this.facade.getReplaceItemsUpdate();
       this.onPasteEventLogic(this.copiedItemList);
     }
+  }
+
+  storageEventListenerForCategories(key: string): void {
+    this.sourceState = this.facade.getManageModeSourceState();
+    let categoryList: TabDescription[];
+    const currentCategory = this.state.selectedCategory;
+    this.categoryList$.subscribe((categories) => {
+      categoryList = categories;
+    });
+    this.retrieveCategories(this.state.selectedSystem);
+    if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
+      this.state.selectedCategory = currentCategory;
+    }
+    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS && this.state.selectedSystem === this.sourceState.selectedSystem) {
+      for (let i = 0; i < categoryList.length; i++) {
+        if (categoryList[i].tabName !== this.state.categoryList[i].tabName) {
+          this.state.selectedCategory = this.state.categoryList[i].tabName;
+          break;
+        }
+      }
+    }
+    this.onCategoryChanged({ value: this.state.selectedCategory, event: "event from storage event listener" });
   }
 
   updateState() {

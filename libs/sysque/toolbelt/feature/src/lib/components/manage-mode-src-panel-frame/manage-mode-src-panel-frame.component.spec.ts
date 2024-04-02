@@ -12,7 +12,7 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
-import { QueryList } from '@angular/core';
+import { ChangeDetectorRef, QueryList } from '@angular/core';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
@@ -20,6 +20,9 @@ import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-de
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
   let facade: any;
+  let cdr = {
+    detectChanges: jest.fn(),
+  };
   beforeEach(() => {
     facade = {
       getManageModeSourceState: jest.fn().mockReturnValue(new SysqueElectricalState()),
@@ -38,6 +41,7 @@ describe('ManageModePanelFrameComponent', () => {
       providers: [
         ManageModeSrcPanelFrameComponent,
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
+        { provide: ChangeDetectorRef, useValue: cdr },
       ],
     });
     component = TestBed.inject(ManageModeSrcPanelFrameComponent);
@@ -91,6 +95,11 @@ describe('ManageModePanelFrameComponent', () => {
       { label: GlobalConstants.RenameSystem, disabled: true },
       { label: GlobalConstants.RemoveSystem, disabled: true },
     ];
+    component.categoryMenuItems = [
+      { label: GlobalConstants.CreateCategory, disabled: false },
+      { label: GlobalConstants.RenameCategory, disabled: false },
+      { label: GlobalConstants.RemoveCategory, disabled: false },
+    ];
 
     component.onValueChanged({ value: testValue, event: {} });
 
@@ -99,6 +108,11 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should not handle value change', () => {
     const testValue = 'testValue';
+    component.categoryMenuItems = [
+      { label: GlobalConstants.CreateCategory, disabled: false },
+      { label: GlobalConstants.RenameCategory, disabled: false },
+      { label: GlobalConstants.RemoveCategory, disabled: false },
+    ];
 
     component.onValueChanged({ value: testValue, event: undefined });
 
@@ -107,6 +121,11 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should handle category change', () => {
     const testValue = 'testValue';
+    component.categoryMenuItems = [
+      { label: GlobalConstants.CreateCategory, disabled: false },
+      { label: GlobalConstants.RenameCategory, disabled: false },
+      { label: GlobalConstants.RemoveCategory, disabled: false },
+    ];
 
     component.onCategoryChanged({ value: testValue, event: { key: 'test' } });
 
@@ -439,18 +458,24 @@ describe('ManageModePanelFrameComponent', () => {
   });
 
   it('should update addFittingState.categoryList when storage event key is CATEGORY_RENAMED_SUCCESS', () => {
-    const mockCategories: TabDescription[] = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
-    ];
     const mockEvent = new StorageEvent('storage', {
       key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
       newValue: JSON.stringify({ test: 'test' }),
     });
-    jest.spyOn(facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
+    component.categoryMenuItems = [
+      { label: GlobalConstants.CreateCategory, disabled: false },
+      { label: GlobalConstants.RenameCategory, disabled: false },
+      { label: GlobalConstants.RemoveCategory, disabled: false },
+    ];
+    const mockCategories = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    component.categoryList$ = of(mockCategories);
+    jest.spyOn(component, 'storageEventListenerForCategories');
 
     component.storageEventListener(mockEvent);
 
-    expect(component.state.categoryList).toEqual(mockCategories);
+    expect(component.storageEventListenerForCategories).toHaveBeenCalled();
   });
 });

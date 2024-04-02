@@ -75,6 +75,11 @@ describe('AddFittingPanelFrameComponent', () => {
       { label: 'test', disabled: false },
       { label: 'test', disabled: false },
     ];
+    component.categoryMenuItems = [
+      { label: GlobalConstants.CreateCategory, disabled: false },
+      { label: GlobalConstants.RenameCategory, disabled: false },
+      { label: GlobalConstants.RemoveCategory, disabled: false },
+    ];
     component.onValueChanged({ value: 'test', event: { key: 'test' } });
     expect(mockFacade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.ADD_FITTING_SYSTEM_STATE,
@@ -106,6 +111,11 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should update state and get fittings list if value is defined', () => {
+    component.categoryMenuItems = [
+      { label: GlobalConstants.CreateCategory, disabled: false },
+      { label: GlobalConstants.RenameCategory, disabled: false },
+      { label: GlobalConstants.RemoveCategory, disabled: false },
+    ];
     const testValue = 'test';
     const testFittingsList = [];
     mockFacade.notifyGetFittingsListAction.mockReturnValue(testFittingsList);
@@ -231,7 +241,7 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(component.addFittingState).toEqual({ test: 'test' });
   });
 
-  it('should update addFittingState.categoryList when storage event key is CATEGORY_RENAMED_SUCCESS', () => {
+  it('should update addFittingState.categoryList when storage event key is CATEGORY_CREATION_SUCCESS', () => {
     const mockCategories: TabDescription[] = [
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
       { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
@@ -240,6 +250,12 @@ describe('AddFittingPanelFrameComponent', () => {
       key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
       newValue: JSON.stringify({ test: 'test' }),
     });
+    component.addFittingState.selectedCategory = 'test2';
+    component.categoryMenuItems = [
+      { label: GlobalConstants.CreateCategory, disabled: false },
+      { label: GlobalConstants.RenameCategory, disabled: false },
+      { label: GlobalConstants.RemoveCategory, disabled: false },
+    ];
     jest.spyOn(component, 'storageEventListenerForCategories');
     jest.spyOn(mockFacade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
     component.categoryList$ = of(mockCategories);
