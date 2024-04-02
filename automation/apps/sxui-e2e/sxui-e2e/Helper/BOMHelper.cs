@@ -79,9 +79,9 @@ namespace sxui_e2e.Helper
 
     public void DeleteBomFromBomList()
     {
-      _bomListPage.WaitUntilBreadcrumbBOMListIsVisible();
       _bomListPage.ClickCheckbox(1);
       _bomListPage.ClickBOMDeleteButton();
+      _waitHelper.PowerNap("large");
       _bomListPage.ClickConfirmBomDeleteButton();
       _toast.WaitForToastSuccessToBeInvisible();
       WaitForToast();
@@ -112,6 +112,7 @@ namespace sxui_e2e.Helper
     {
       CheckboxWaitThenClick(1);
       DeleteBomItem();
+      _waitHelper.PowerNap("large");
       _bomDetailPage.ClickCheckbox(0);
       _bomDetailPage.WaitUntilCheckboxChecked();
     }
