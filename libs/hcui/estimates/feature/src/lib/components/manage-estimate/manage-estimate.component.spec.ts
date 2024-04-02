@@ -10,7 +10,7 @@ import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/est
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
@@ -788,7 +788,6 @@ describe('ManageEstimateComponent', () => {
         const userId = 'userId1';
         stateServiceStub.userId$ = of(userId);
         initComponent();
-        component.featureDuplicateEstimate = true;
 
         const _localStorage = Object.getPrototypeOf(localStorage);
         (_localStorage.getItem as jasmine.Spy)
@@ -800,24 +799,6 @@ describe('ManageEstimateComponent', () => {
         component.setDefaultValues();
 
         expect(component.selectedEstimateForCopy).toEqual({ id: 'selectedEstimateId' } as HcuiEstimateViewModel);
-      });
-
-      it('should set estimateSelector to doNotCopyFromEstimateOption when copyFromEstimate and featureDuplicateEstimate are enabled', () => {
-        initComponent();
-        component.featureDuplicateEstimate = true;
-
-        component.setDefaultValues();
-
-        expect(component.selectedEstimateForCopy).toEqual(component.doNotCopyFromEstimateOption);
-      });
-
-      it('should set estimateSelector to undefined when copyFromEstimate or featureDuplicateEstimate is disabled', () => {
-        initComponent();
-        component.featureDuplicateEstimate = false;
-
-        component.setDefaultValues();
-
-        expect(component.selectedEstimateForCopy).toBe(undefined);
       });
     });
 
@@ -1430,7 +1411,7 @@ describe('ManageEstimateComponent', () => {
         );
       });
 
-      it('should show the component when isNewEstimate and featureDuplicateEstimate are true', () => {
+      it('should show the component when isNewEstimate is true', () => {
         initComponent();
         component.estimateViewModel = {
           name: 'testEstimate',
@@ -1438,7 +1419,6 @@ describe('ManageEstimateComponent', () => {
         } as HcuiEstimateViewModel;
 
         component.isNewEstimate = true;
-        component.featureDuplicateEstimate = true;
         component.isPopUpVisible = true;
         fixture.detectChanges();
 
@@ -1448,32 +1428,6 @@ describe('ManageEstimateComponent', () => {
 
         const element = content.querySelector('mep-select-estimate');
         expect(element).toBeTruthy();
-      });
-
-      [
-        { isNewEstimate: false, featureDuplicateEstimate: false },
-        { isNewEstimate: true, featureDuplicateEstimate: false },
-        { isNewEstimate: false, featureDuplicateEstimate: true },
-      ].forEach((testCase) => {
-        it(`should not show the component when isNewEstimate is ${testCase.isNewEstimate} and featureDuplicateEstimate is ${testCase.featureDuplicateEstimate}`, () => {
-          initComponent();
-          component.estimateViewModel = {
-            name: 'testEstimate',
-            laborUnits: LaborUnits.TrimbleLabor,
-            industry: DiscriminatorIndustry.Electrical,
-          } as HcuiEstimateViewModel;
-          component.isNewEstimate = testCase.isNewEstimate;
-          component.featureDuplicateEstimate = testCase.featureDuplicateEstimate;
-          component.isPopUpVisible = true;
-          fixture.detectChanges();
-
-          const compiled = fixture.debugElement.nativeElement;
-          const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
-          const content: any = popupInstance.instance.content();
-
-          const element = content.querySelector('mep-select-estimate');
-          expect(element).toBeNull();
-        });
       });
     });
 
