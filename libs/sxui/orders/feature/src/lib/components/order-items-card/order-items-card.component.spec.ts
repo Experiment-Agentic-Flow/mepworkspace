@@ -19,13 +19,12 @@ import { OrderService, OrdersFacade } from "@hcworkspace/sxui/orders/data-access
 import { By } from "@angular/platform-browser";
 import { StateService } from "@hcworkspace/sxui/orders/feature";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
-import {
-    MepDialogService
-} from "@hcworkspace/shared/user-interface/mep-dialog";
+import { MepDialogService } from "@hcworkspace/shared/user-interface/mep-dialog";
 import { MepAuthenticateFacade, SessionToken } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
 import { MEPGridComponent } from "@hcworkspace/shared/user-interface/mep-grid";
 import { ChipComponent } from "@hcworkspace/shared/user-interface/mep-chips";
 import { DxDataGridModule, DxTooltipComponent } from "devextreme-angular";
+import { OrderItemsCardGridColumnDefinitions } from "./configuration/order-items-card-grid-column-definition";
 
 describe('OrderItemsCardComponent', () => {
     let component: OrderItemsCardComponent;
@@ -203,6 +202,37 @@ describe('OrderItemsCardComponent', () => {
             getOrderLinesByOrderId: () => EMPTY,
         });
 
+
+        const gridColumnDefinitionsStub = MockService(OrderItemsCardGridColumnDefinitions, {
+            manufacturerName: {
+                dataField: 'manufacturerName',
+            },
+            partNumber: {
+                dataField: 'partNumber',
+            },
+            componentName: {
+                dataField: 'componentName',
+            },
+            size: {
+                dataField: 'size',
+            },
+            costCode: {
+                dataField: 'costCode',
+            },
+            quantity: {
+                dataField: 'quantity',
+            },
+            uomQuantity: {
+                dataField: 'uomQuantity',
+            },
+            unitPrice: {
+                dataField: 'unitPrice',
+            },
+            totalPrice: {
+                dataField: 'totalPrice',
+            }
+        });
+
         await TestBed.configureTestingModule({
             declarations: [
                 OrderItemsCardComponent,
@@ -230,6 +260,7 @@ describe('OrderItemsCardComponent', () => {
                 {provide: MepDialogService, useFactory: () => dialogServiceStub},
                 {provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub},
                 {provide: StateService, useFactory: () => stateServiceStub},
+                {provide: OrderItemsCardGridColumnDefinitions, useFactory: () => gridColumnDefinitionsStub},
             ],
         }).compileComponents();
 
@@ -278,6 +309,185 @@ describe('OrderItemsCardComponent', () => {
         expect(component.gridOptions.toolbarOptions.showColumnPicker).toBeTrue();
     });
 
+
+    ['', null].forEach((costCodeValue) => {
+        it('should show warning notification if user has right to sync order and order item costCode value is empty', () => {
+            const columnDefinition = TestBed.inject(OrderItemsCardGridColumnDefinitions);
+            columnDefinition.costCode.dataField = 'costCode';
+
+            const stateService = TestBed.inject(StateService);
+            stateService.isSendToERPEnabled$ = of(true);
+
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.orderLines$ = of(mockOrderLines);
+
+
+            fixture.detectChanges();
+
+            const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+                .componentInstance as MEPGridComponent;
+            component.syncToERPButtonEnabled = true;
+            component.isSendToERPEnabled = true;
+            // component.ngOnChanges();
+
+            const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+                data: {[`${columnDefinition.costCode.dataField}`]: costCodeValue},
+                column: {dataField: columnDefinition.costCode.dataField},
+            });
+
+            expect(result.visible).toEqual(true);
+        });
+    });
+
+    it('should hide warning notification if user has right to sync order and order item costCode value is not empty', () => {
+        const columnDefinition = TestBed.inject(OrderItemsCardGridColumnDefinitions);
+        columnDefinition.costCode.dataField = 'costCode';
+
+        const stateService = TestBed.inject(StateService);
+        stateService.isSendToERPEnabled$ = of(true);
+
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.orderLines$ = of(mockOrderLines);
+
+
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        component.syncToERPButtonEnabled = true;
+        component.isSendToERPEnabled = true;
+
+        const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+            data: {[`${columnDefinition.costCode.dataField}`]: '123'},
+            column: {dataField: columnDefinition.costCode.dataField},
+        });
+
+        expect(result.visible).toEqual(false);
+    });
+
+    it('should hide warning notification if user doesn t have right to sync order', () => {
+        const columnDefinition = TestBed.inject(OrderItemsCardGridColumnDefinitions);
+        columnDefinition.costCode.dataField = 'costCode';
+
+        const stateService = TestBed.inject(StateService);
+        stateService.isSendToERPEnabled$ = of(false);
+
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.orderLines$ = of(mockOrderLines);
+
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        component.syncToERPButtonEnabled = false;
+        component.isSendToERPEnabled = true;
+
+        const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+            data: '',
+            column: {dataField: columnDefinition.costCode.dataField},
+        });
+
+        expect(result).toEqual(undefined);
+    });
+
+
+    describe('CostCode Changed', () => {
+        it('should populate the orderLines with the castCode value from cell', () => {
+            const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+            const rowUpdateArgs = <any>{
+                newData: {costCode: 'costCodeValue', requestPricing: {}},
+                oldData: {
+                    id: 'id-1',
+                    unitPrice: 100,
+                    uom: 1,
+                    requestPricing: {quantity: 1},
+                },
+            };
+            component.orderLines = mockOrderLine.items;
+
+            mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+
+            expect(component.orderLines[0].costCode).toEqual('costCodeValue');
+        });
+    });
+
+    describe('Preventing focus loss after cell editing', () => {
+        let mepGrid: MEPGridComponent;
+        let event: any;
+
+        beforeEach(() => {
+
+            fixture.detectChanges();
+
+            event = <any>{
+                rowIndex: 1,
+                column: {
+                    allowEditing: true,
+                },
+                columnIndex: 1,
+            };
+            mepGrid = (<any>{
+                dxGrid: {
+                    instance: {
+                        beginUpdate: () => {
+                        },
+                        endUpdate: () => {
+                        },
+                        columnOption: (id: string, optionName: string, optionValue: string) => {
+                        },
+                        getCellElement: jasmine.createSpy('getCellElement').and.returnValue(HTMLElement),
+                        focus: jasmine.createSpy('focus'),
+                    },
+                },
+            }) as MEPGridComponent;
+            component.setGridInitialization = mepGrid;
+        });
+
+        it('should focus the selected cell after clicking it', () => {
+            const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+            grid.gridOptions.onCellClick(event);
+
+            expect(mepGrid.dxGrid.instance.focus).toHaveBeenCalled();
+        });
+
+        [
+            {rowIndex: -1, column: {allowEditing: true}, columnIndex: 1} as any,
+            {rowIndex: -1, column: {allowEditing: false}, columnIndex: 1} as any,
+        ].forEach((event) => {
+            it('should not focus when there is not selected row in the grid', () => {
+                const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+                grid.gridOptions.onCellClick(event);
+
+                expect(mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
+                expect(mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+            });
+        });
+
+        it('should not focus when it is not an editable cell', () => {
+            event.rowIndex = 1;
+            event.column.allowEditing = false;
+            event.columnIndex = 1;
+
+            const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+            grid.gridOptions.onCellClick(event);
+
+            expect(mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
+            expect(mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+        });
+
+        it('should not focus when it is clicked outside the grid', () => {
+            event.rowIndex = null;
+            event.column.allowEditing = null;
+            event.columnIndex = null;
+
+            const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+            grid.gridOptions.onCellClick(event);
+
+            expect(mepGrid.dxGrid.instance.focus).not.toHaveBeenCalled();
+            expect(mepGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+        });
+    });
+
     it('should initializeERPStatus', () => {
         let mepGrid: MEPGridComponent;
         mepGrid = (<any>{
@@ -303,6 +513,58 @@ describe('OrderItemsCardComponent', () => {
         component.isGridInitialized$.next(true);
 
         expect(initializeERPStatusSpy).toHaveBeenCalledWith(component.order);
+    });
+
+    describe('onCellPrepared', () => {
+        it('should set the id of input for costCode', () => {
+            const columnName = 'costCode';
+            const fakeElement = <any>{
+                column: {name: columnName},
+                cellElement: {
+                    querySelector: () => {
+                    },
+                    querySelectorAll: () => {
+                    },
+                },
+            };
+            const inputElement = {id: '', name: 'test-input'};
+
+            fakeElement.cellElement.querySelector = () => inputElement;
+            component.gridOptions.onCellPrepared(fakeElement);
+
+            let expectedResponse = `input${columnName.charAt(0).toUpperCase() + columnName.slice(1)}`;
+            expect(inputElement.id).toEqual(expectedResponse);
+        });
+    });
+
+
+    describe('Cell editing changed event', () => {
+        it('should emit an event to notify a cell is editing when a cell edit starts', () => {
+            component.editingChanged.emit = jasmine.createSpy('emit');
+
+            const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+            mepGrid.gridOptions.onEditingStart({} as any);
+
+            expect(component.editingChanged.emit).toHaveBeenCalledWith(true);
+        });
+
+        it('should emit an event to notify a cell is no longer being edited when editing is cancelled', () => {
+            component.editingChanged.emit = jasmine.createSpy('emit');
+
+            const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+            mepGrid.gridOptions.onEditCanceled({} as any);
+
+            expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
+        });
+
+        it('should emit an event to notify a cell is no longer being edited when editing is complete', () => {
+            component.editingChanged.emit = jasmine.createSpy('emit');
+
+            const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+            mepGrid.gridOptions.onRowUpdated({} as any);
+
+            expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
+        });
     });
 
     describe('Sync Order Event', () => {
@@ -575,5 +837,34 @@ describe('OrderItemsCardComponent', () => {
                 expect(component.erpStatusDisplay).toEqual(status[1]);
             });
         });
+    });
+
+    it('should setGridColumnEditing', () => {
+        component.order.status.value = OrderStatusEnum.Ordered;
+        let mepGrid: MEPGridComponent;
+        mepGrid = (<any>{
+            dxGrid: {
+                instance: {
+                    beginUpdate: () => {
+                    },
+                    endUpdate: () => {
+                    },
+                    columnOption: (id: string, optionName: string, optionValue: string) => {
+                    },
+                    getCellElement: jasmine.createSpy('getCellElement').and.returnValue(HTMLElement),
+                    focus: jasmine.createSpy('focus'),
+                },
+            },
+        }) as MEPGridComponent;
+        component.setGridInitialization = mepGrid;
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of(mockOrder);
+        component.isGridInitialized$.next(true);
+
+        const columnOptionSpy = spyOn(component['mepGrid'].dxGrid.instance as any, 'columnOption');
+
+        component.ngOnInit();
+
+        expect(columnOptionSpy).toHaveBeenCalledWith('costCode', 'allowEditing', false);
     });
 });

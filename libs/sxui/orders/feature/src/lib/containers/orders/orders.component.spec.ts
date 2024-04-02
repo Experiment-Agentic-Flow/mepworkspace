@@ -800,6 +800,11 @@ describe('OrdersComponent', () => {
       });
     });
 
+    it('should handleChangedSubmittedToOrdered', () => {
+      component.handleChangedSubmittedToOrdered(true);
+      expect(component.changedSubmittedToOrdered).toBeTrue();
+    });
+
     describe('Validation', () => {
       it('should ignore the save request if an order line is currently being edited ', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);

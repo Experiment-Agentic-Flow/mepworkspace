@@ -87,7 +87,6 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
             .subscribe(([order, _]) => {
                 this.mepGrid.dxGrid.instance.beginUpdate();
                 this.setGridColumnEditing(order);
-                this.setGridColumnVisibility(order);
                 this.mepGrid.dxGrid.instance.endUpdate();
                 if (order.erpSync.status) {
                     this.initializeERPStatus(order);
@@ -95,39 +94,20 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
             });
     }
 
-    setGridColumnVisibility(order: OrderResponse) {
-        const isVisible =
-            order.isDigital &&
-            (order.status.value === OrderStatusEnum.ChangesPending || order.status.value === OrderStatusEnum.Resubmitted);
-        const columnsToBeVisible = ['supplierPrice', 'supplierQuantity', 'resolution'];
-
-        columnsToBeVisible.forEach((columnName) => {
-            this.mepGrid.dxGrid.instance.columnOption(columnName, 'visible', isVisible);
-        });
-    }
-
     ngOnDestroy() {
         this.unsubscribe$.next();
     }
 
     private setGridColumnEditing(order: OrderResponse) {
-        const isEditable = !(
-            order.isDigital &&
-            (order.status.value === OrderStatusEnum.Submitted ||
-                order.status.value === OrderStatusEnum.ChangesPending ||
-                order.status.value === OrderStatusEnum.Resubmitted)
-        );
+        const disableEditing = order.isDigital || order.status.value === OrderStatusEnum.Ordered;
         const gridOptions = this.gridConfig.getGridOptions();
         gridOptions.columns
             .filter((column) => column.allowEditing)
-            .forEach((column) => {
-                this.mepGrid.dxGrid.instance.columnOption(column.dataField, 'allowEditing', isEditable);
-                this.mepGrid.dxGrid.instance.columnOption(
-                    column.dataField,
-                    'cssClass',
-                    addOrRemoveReadOnlyCSS(isEditable, column.cssClass)
-                );
-            });
+            .forEach((column) => disableEditing && this.mepGrid.dxGrid.instance.columnOption(
+                column.dataField,
+                'allowEditing',
+                false
+            ));
     }
 
     syncOrderEvent() {
@@ -166,7 +146,6 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
         this.gridOptions.onEditCanceled = (e) => this.onEditCanceled(e);
         this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
         this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
-        this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
         this.gridOptions.onCellClick = this.onCellClick.bind(this);
     }
 
@@ -204,14 +183,6 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
     };
 
     private onRowUpdating = (event) => {
-        if (event.newData.requestPricing?.quantity != undefined) {
-            this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.requestPricing.quantity);
-            this.orderLineChanged.emit(event.oldData.id);
-            this.ordersFacade.isRecalculateOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-                this.toastService.error(this.translocoService.translateObject('ordersGrid.saveOrderQuantityUpdateFailed'));
-            });
-        }
-
         if (event.newData.costCode != undefined) {
             this.orderLines.forEach((orderLines) => {
                 if (orderLines.id === event.oldData.id) {
@@ -232,25 +203,6 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
             if (!!cell) {
                 this.mepGrid.dxGrid?.instance.focus(cell);
             }
-        }
-    }
-
-    private onRowPrepared(event: RowPreparedEvent) {
-        if (
-            !!event.data &&
-            this.order?.isDigital &&
-            (this.order?.status.value === OrderStatusEnum.ChangesPending ||
-                this.order.status.value === OrderStatusEnum.Resubmitted) &&
-            (!(event.data.responsePricing?.quantity > 0) || event.data.resolution === ResolutionEnum.Declined)
-        ) {
-            const cells = Array.from(event.rowElement.children);
-            const lastCellIndex = cells.length - 1;
-
-            cells.forEach((cell: any, index: number) => {
-                if (index !== lastCellIndex) {
-                    cell.style.textDecoration = 'line-through';
-                }
-            });
         }
     }
 
