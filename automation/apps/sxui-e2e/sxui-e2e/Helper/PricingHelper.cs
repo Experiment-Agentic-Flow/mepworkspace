@@ -50,7 +50,7 @@ namespace sxui_e2e.Helper
           _pricingResultsPage.WaitUntilLowestPriceVisible("AVERAGE MARKET PRICE - ELECTRICAL ($)");
           break;
 
-        default:
+        case "digital":
           _pricingResultsPage.WaitUntilLowestPriceVisible("SX - Test Distributor - Digital/Boomi ($)");
           break;
       }

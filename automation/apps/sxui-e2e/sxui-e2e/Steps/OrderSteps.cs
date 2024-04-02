@@ -69,7 +69,7 @@ namespace sxui_e2e.Steps
       _waitHelper = waitHelper;
     }
 
-    public void CreateOrder(string projectName, string type = "manual", BOMCreation bomCreation = null)
+    public void CreateProjectBomOrder(string projectName, string type = "manual", BOMCreation bomCreation = null)
     {
       if (bomCreation == null)
       {
@@ -212,14 +212,13 @@ namespace sxui_e2e.Steps
     [When(@"the user creates an order")]
     public void WhenTheUserCreatesAnOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title);
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
     }
 
     [When(@"the user creates an order with sysque Bom")]
     public void WhenTheUserCreatesAnOrderWithSysqueBom()
     {
-      CreateProjectBOMAndPrice("sysque", _bomCreationSysque);
-      _orderHelper.FillOutOrder();
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title, "sysque", _bomCreationSysque);
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderHelper.SaveAndReopenOrder(expectedOrder);
     }
@@ -244,7 +243,7 @@ namespace sxui_e2e.Steps
     [When(@"the user deletes an order")]
     public void WhenTheUserDeletesAnOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title);
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
       _bomListPage.ClickProjectNameBreadCrumb();
       Spinners.WaitForBigBlueSpinnerToBeInvisible();
       _myQuotesOrdersPage.ClickOrderNumber();
@@ -255,7 +254,7 @@ namespace sxui_e2e.Steps
     [When(@"the user edits an order")]
     public void WhenTheUserEditsAnOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title);
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderHelper.SaveAndReopenOrder(expectedOrder);
       _orderHelper.EditOrder();
@@ -272,7 +271,7 @@ namespace sxui_e2e.Steps
     [When(@"the user sends an order to ERP")]
     public void WhenTheUserSendsAnOrderToERP()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title, "erpsync", _bomCreationErp);
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title, "erpsync", _bomCreationErp);
       _orderHelper.SendOrder();
       _orderHelper.OrderSyncToErp();
     }
@@ -280,14 +279,14 @@ namespace sxui_e2e.Steps
     [When(@"the user submits a digital order")]
     public void WhenTheUserSubmitsADigitalOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title, "digital");
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title, "digital");
       _orderHelper.SendOrder();
     }
 
     [When(@"the user submits an order")]
     public void WhenTheUserSubmitsAnOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title);
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
       _orderHelper.SendOrder();
     }
 
