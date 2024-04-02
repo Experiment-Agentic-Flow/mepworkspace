@@ -43,6 +43,7 @@ import { ComponentNameCellTemplateComponent } from './components/order-items/tem
 import { MyQuotesOrdersResolver } from './services/my-quotes-orders-resolver.service';
 import { QuotesOrdersListResolver } from './services/quotes-orders-list-resolver.service';
 import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
+import { SharedUserInterfaceMepLastEditModule } from '@hcworkspace/shared/user-interface/mep-last-edit';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -97,7 +98,8 @@ export const ordersFeatureRoutes: Route[] = [
     MatExpansionModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepAppliedResultFilterModule,
-    SxuiOrdersDataAccessModule
+    SxuiOrdersDataAccessModule,
+    SharedUserInterfaceMepLastEditModule
   ],
   declarations: [
     OrdersComponent,

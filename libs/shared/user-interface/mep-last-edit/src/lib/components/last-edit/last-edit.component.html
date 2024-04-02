@@ -1,0 +1,15 @@
+<div *transloco="let t; read: translationBaseSelector">
+  <div class="last-edit">
+    <div class="column">
+      <label id="lastEditText" class="column-text"> {{ t('lastEdit') }} </label>
+    </div>
+
+    <div class="column">
+      <label id="timeAgoValue" class="column-value"> {{ timeAgo }} </label>
+    </div>
+
+    <div class="column">
+      <label id="editedByValue" class="column-value"> {{ editedBy}} </label>
+    </div>
+  </div>
+</div>
