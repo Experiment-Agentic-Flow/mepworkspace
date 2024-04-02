@@ -4,7 +4,7 @@
   </div>
 
   <ng-container *ngIf="order">
-    <ng-container *ngIf="isSubmitted || changedSubmittedToOrdered; else orderDetails">
+    <ng-container *ngIf="!isQuote && (isSubmitted || changedSubmittedToOrdered); else orderDetails">
       <mep-sxui-order-details-card [order]="order"
                                    [orderLines]="orderLines"
                                    [relationships]="relationships"

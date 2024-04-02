@@ -143,6 +143,44 @@ describe('OrderDetailsCardComponent', () => {
         component.ngOnChanges();
 
         expect(component.statusControl.value).toEqual({key: OrderStatusEnum.Submitted, translation: OrderStatusEnum.Submitted});
+        expect(component.glCodeControl.value).toEqual(mockOrder.erpSync.glCode);
+    });
+
+    describe('should set isOrderReadonly', () => {
+        const statuses = [
+            OrderStatusEnum.Submitted,
+            OrderStatusEnum.Resubmitted,
+            OrderStatusEnum.ChangesPending
+        ];
+
+        statuses.forEach(status => {
+            it(`should set isOrderReadonly when orders status is ${status}`, () => {
+                component.order = mockOrder;
+                component.order.isDigital = true;
+                component.order.status.value = status;
+
+                component['setupOrderForm']();
+                component.ngOnChanges();
+
+                expect(component.isOrderReadonly).toBeTrue();
+            });
+        });
+    });
+
+    it('should set/emit values onStatusChanged', () => {
+        component.order = mockOrder;
+        const syncOrderValidationChangedSpy = spyOn(component.syncOrderValidationChanged, 'emit');
+        const syncOrderEventSpy = spyOn(component.syncOrderEvent, 'emit');
+        const validateERPFieldsSpy = spyOn((component as any), 'validateERPFields');
+
+        component.onStatusChanged();
+
+        expect(component.isSendSubmitted).toBeFalse();
+        expect(component.isSyncSubmitted).toBeFalse();
+        expect(component.isDraft).toBeFalse();
+        expect(syncOrderValidationChangedSpy).toHaveBeenCalledWith(false);
+        expect(syncOrderEventSpy).toHaveBeenCalledWith(false);
+        expect(validateERPFieldsSpy).toHaveBeenCalled();
     });
 
     describe('should return value or dashes', () => {
@@ -209,5 +247,17 @@ describe('OrderDetailsCardComponent', () => {
         expect(component.isSyncSubmitted).toBeTrue();
         expect(detailsChangedSpy).toHaveBeenCalledWith(component.order);
         expect(syncOrderValidationChangedSpy).toHaveBeenCalledWith(true);
+    });
+
+    [
+        { control: { value: 'abc' }, result: null },
+        { control: { value: ' ' }, result: { required: true } },
+        { control: { value: '' }, result: { required: true } },
+        { control: null, result: { required: true } },
+    ].forEach((data) => {
+        it('requiredValidator should validate null, empty or whitespace control values', () => {
+            component.order = { status: OrderStatusEnum.Submitted } as any;
+            expect(component.requiredValidator(<any>data.control)).toEqual(data.result);
+        });
     });
 });

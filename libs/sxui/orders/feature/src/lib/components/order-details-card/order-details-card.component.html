@@ -12,11 +12,11 @@
             [multiple]="false"
             [clearable]="false"
             [searchable]="false"
-            (change)="onStatusChanged($event)"
+            (change)="onStatusChanged()"
           >
             <ng-option *ngFor="let status of orderStatuses" [value]="status">
               <div [ngClass]="'order-status-select-' + status.key.toLowerCase()">
-                <span class="option-value-container" [id]="status.key === statusControl?.value?.key ? 'selectedStatus' : ''">
+                <span class="option-value-container" [id]="'statusLabel' + statusControl?.value?.key">
                   {{ status.translation }}
                 </span>
               </div>
@@ -29,32 +29,33 @@
       </div>
       <div class="pair-wrapper fx-layout-row" id="orderDetailsPairWrapper">
         <div class="pair fx-flex-15" id="purchaseOrder">
-          <div class="pair-label">{{ t('id') }}</div>
-          <div class="pair-value">{{ getValue(order.number) }}</div>
+          <div class="pair-label" id="idLabel">{{ t('id') }}</div>
+          <div class="pair-value" id="idValue">{{ getValue(order.number) }}</div>
         </div>
         <div class="pair fx-flex-15" id="supplier">
-          <div class="pair-label">{{ t('supplier') }}</div>
-          <div class="pair-value">{{ getValue(order.supplierName) }}</div>
+          <div class="pair-label" id="supplierLabel">{{ t('supplier') }}</div>
+          <div class="pair-value" id="supplierValue">{{ getValue(order.supplierName) }}</div>
         </div>
         <div class="pair fx-flex-15" id="projectName">
-          <div class="pair-label">{{ t('project') }}</div>
-          <div class="pair-value">{{ getValue(order.projectName) }}</div>
+          <div class="pair-label" id="projectNameLabel">{{ t('project') }}</div>
+          <div class="pair-value" id="projectNameValue">{{ getValue(order.projectName) }}</div>
         </div>
         <div class="pair fx-flex-15" id="bomName">
-          <div class="pair-label">{{ t('bom') }}</div>
-          <div class="pair-value">{{ getValue(order.bomName) }}</div>
+          <div class="pair-label" id="bomNameLabel">{{ t('bom') }}</div>
+          <div class="pair-value" id="bomNameValue">{{ getValue(order.bomName) }}</div>
         </div>
         <div class="pair fx-flex-15" id="account">
-          <div class="pair-label">{{ t('account') }}</div>
-          <div class="pair-value">{{ getValue(order.accountNumber) }}</div>
+          <div class="pair-label" id="accountLabel">{{ t('account') }}</div>
+          <div class="pair-value" id="accountValue">{{ getValue(order.accountNumber) }}</div>
         </div>
         <div class="pair fx-flex-15" id="vendorCode" #vendorCodeTooltipTarget>
           <div class="pair-label"
+               id="vendorCodeLabel"
                data-test-label="vendor-code"
                [class.theme-input-required-asterisk]="!vendorCode && isSyncSubmitted">
             {{ t('erpVendorCode') }}
           </div>
-          <div class="pair-value">
+          <div class="pair-value" id="vendorCodeValue">
             <span>
               {{ getValue(vendorCode) }}
             </span>
@@ -70,11 +71,12 @@
         </div>
         <div class="pair fx-flex-15" id="erpJobCode" #erpJobCodeTooltipTarget>
           <div class="pair-label"
+               id="erpJobCodeLabel"
                data-test-label="erp-job-code"
                [class.theme-input-required-asterisk]="!erpJobCode && isSyncSubmitted">
             {{ t('erpJobCode') }}
           </div>
-          <div class="pair-value">
+          <div class="pair-value" id="erpJobCodeValue">
             <span>
               {{ getValue(erpJobCode) }}
             </span>
@@ -90,11 +92,12 @@
         </div>
         <div class="pair fx-flex-15" id="glCode" (mouseenter)="changeGlCodeVisible(false)">
           <div class="pair-label"
+               id="glCodeLabel"
                data-test-label="gl-code"
                [class.theme-input-required-asterisk]="orderForm.get('glCode').errors?.required && isSyncSubmitted">
             {{ t('glCode') }}
           </div>
-          <div class="pair-value">
+          <div class="pair-value" id="glCodeValue">
             <span *ngIf="glCodeVisible">
               {{ getValue(order.erpSync?.glCode) }}
             </span>
@@ -120,8 +123,8 @@
       </div>
       <div class="pair-wrapper fx-layout-row" id="deliveryDetailsPairWrapper" *ngIf="deliveryDetailsVisible">
         <div class="pair fx-flex-35" id="shippingAddress">
-          <div class="pair-label">{{ t('shippingAddress') }}</div>
-          <div class="pair-value">
+          <div class="pair-label" id="shippingAddressLabel">{{ t('shippingAddress') }}</div>
+          <div class="pair-value" id="shippingAddressValue">
             <ng-container *ngIf="order.delivery">
               {{ getValue(order.delivery.address1) }}
               {{ getValue(order.delivery.address2) }}
@@ -133,8 +136,8 @@
           </div>
         </div>
         <div class="pair fx-flex-35" id="billingAddress">
-          <div class="pair-label">{{ t('billingAddress') }}</div>
-          <div class="pair-value">
+          <div class="pair-label" id="billingAddressLabel">{{ t('billingAddress') }}</div>
+          <div class="pair-value" id="billingAddressValue">
             <ng-container *ngIf="order.billing">
               {{ getValue(order.billing.address1) }}
               {{ getValue(order.billing.address2) }}
@@ -146,14 +149,14 @@
           </div>
         </div>
         <div class="pair fx-flex-15" id="needByDate">
-          <div class="pair-label">{{ t('needByDate') }}</div>
-          <div class="pair-value">
+          <div class="pair-label" id="needByDateLabel">{{ t('needByDate') }}</div>
+          <div class="pair-value" id="needByDateValue">
             {{ getRequiredByDate(order.requiredByDate) }}
           </div>
         </div>
         <div class="pair fx-flex-15" id="deliveryMethod">
-          <div class="pair-label">{{ t('deliveryMethod') }}</div>
-          <div class="pair-value">
+          <div class="pair-label" id="deliveryMethodLabel">{{ t('deliveryMethod') }}</div>
+          <div class="pair-value" id="deliveryMethodValue">
             {{ getValue(order.deliveryMethod) }}
           </div>
         </div>

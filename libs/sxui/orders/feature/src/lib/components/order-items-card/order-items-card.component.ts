@@ -144,7 +144,6 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
         this.gridOptions = this.gridConfig.getGridOptions();
         this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
         this.gridOptions.editing.mode = 'cell';
-        this.gridOptions.height = '500px';
         this.gridOptions.wordWrapEnabled = true;
         this.gridOptions.remoteOperations = false;
         this.gridOptions.allowColumnResizing = true;
