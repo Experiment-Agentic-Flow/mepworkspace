@@ -30,7 +30,6 @@ import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/mo
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsActionTypes } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -182,6 +181,23 @@ export class OrchestrationEffects {
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         ItemManagerActions.clearSelectedFavorite(),
       ])
+    )
+  );
+
+  createWbsEstimates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.createEstimateSuccess),
+      withLatestFrom(this.licenseFacade.featureProFixedWBS$, this.wbsFacade.customerForestId$),
+      map(([action, isFeatureProFixed, customerForestId ]) => {
+        var wbsEstimateFilter: any = {
+          industry: action.estimate.industry,
+          tier: isFeatureProFixed ? Tier.Pro : Tier.Base,
+          region: action.estimate.region,
+          customerForestId: customerForestId
+        };
+
+        return WbsActions.saveWbsForEstimate({ wbsEstimateFilter: wbsEstimateFilter });
+      })
     )
   );
 

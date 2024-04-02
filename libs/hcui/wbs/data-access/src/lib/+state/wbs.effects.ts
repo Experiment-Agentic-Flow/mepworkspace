@@ -587,6 +587,21 @@ export class WbsEffects {
     )
   );
 
+  saveWbsForEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.saveWbsForEstimate),
+      switchMap((action) => {
+        return this.wbsService
+          .createEstimateWbs(action.wbsEstimateFilter)
+          .pipe(
+            map((result) => {
+              return WbsActions.saveWbsForEstimateSuccess({ wbs: result });
+            })
+          );
+      })
+    )
+  );
+
   private showToasterMessage(actionNodes) {
     let nodes = actionNodes.filter((node) => node.deleted === true);
     if (nodes.length != 0) {

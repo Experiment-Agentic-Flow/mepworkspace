@@ -16,6 +16,7 @@ export interface WbsState {
   nodesLoaded: boolean;
   selectedNodesExtended: WbsNodeExtended[];
   tagsForCategory: WbsNode[];
+  wbsForEstimate: any;
 
   //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
@@ -42,7 +43,8 @@ export const initialState: WbsState = {
   additionalTreesToCreate: [],
   isWbsUpdateInProgress: false,
   defaultNodeCopies: [],
-  selectedCategory: undefined
+  selectedCategory: undefined,
+  wbsForEstimate: []
 };
 
 export const reducer = createReducer(
@@ -204,6 +206,16 @@ export const reducer = createReducer(
     return {
       ...state,
       tagsForCategory: action.tags
+    };
+  }),
+  on(WbsActions.saveWbsForEstimate, (state) => ({
+    ...state,
+    wbsForEstimate: []
+  })),
+  on(WbsActions.saveWbsForEstimateSuccess, (state, action) => {
+    return {
+      ...state,
+      wbsForEstimate: action.wbs
     };
   }),
 );
