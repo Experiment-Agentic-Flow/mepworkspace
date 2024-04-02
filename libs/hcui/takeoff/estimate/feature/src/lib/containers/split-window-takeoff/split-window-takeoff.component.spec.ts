@@ -49,7 +49,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
     estimateTakeoffFacade.linkAnnotation$ = EMPTY;
-    estimateTakeoffFacade.enableTakeoff$ = EMPTY;
+    estimateTakeoffFacade.toggleTakeoff$ = EMPTY;
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade);
     spyOnAllFunctions(coreTakeoffFacade);
@@ -230,6 +230,17 @@ describe('SplitWindowTakeoffComponent', () => {
 
       expect(coreTakeoffFacade.updateTakeoffLength).toHaveBeenCalledOnceWith(null);
     });
+
+    [true, false].forEach((toggleTakeoff) => {
+      it('should toggle Takeoff when estimateTakeoffFacade.toggleTakeoff$ emits', () => {
+        const spy = spyOn(component.isTakeoffDisabled$, 'next');
+        estimateTakeoffFacade.toggleTakeoff$ = of({ toggleTakeoff });
+
+        component.ngOnInit();
+
+        expect(spy).toHaveBeenCalledOnceWith(toggleTakeoff);
+      });
+    });
   });
 
   describe('onTakeoffToolbarSearch', () => {
@@ -343,21 +354,5 @@ describe('SplitWindowTakeoffComponent', () => {
     component.ngOnInit();
 
     expect(emit).toBeTruthy();
-  });
-
-  it('should set isTakeoffDisabled on false when estimateTakeoffFacade.enableTakeoff$ emits', () => {
-    const isEnableTakeoffSubject = new Subject<void>();
-    estimateTakeoffFacade.enableTakeoff$ = isEnableTakeoffSubject.asObservable();
-
-    component.ngOnInit();
-
-    let emit = true;
-    component.isTakeoffDisabled$.subscribe(x => {
-      emit = x;
-    })
-
-    isEnableTakeoffSubject.next();
-
-    expect(emit).toBeFalsy();
   });
 });
