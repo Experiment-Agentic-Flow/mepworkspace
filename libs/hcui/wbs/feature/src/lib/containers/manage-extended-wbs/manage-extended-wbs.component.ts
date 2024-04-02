@@ -103,7 +103,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       take(1)
     );
 
-    combineLatest([this.wbsFacade.customerWbsNodes$, wbsTreeList$, this.wbsFacade.customerForestId$])
+    combineLatest([this.wbsFacade.wbsNodes$, wbsTreeList$, this.wbsFacade.customerForestId$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([customerWbsNodes, wbsTreeList, customerForestId]) => {
         this.customerForestId = customerForestId;

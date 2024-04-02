@@ -9,11 +9,11 @@ export const bulkUpdateNodes = createAction(
   '[Wbs] Bulk Update Nodes',
   props<{ nodes: WbsNode[]; forestId: string; treeId: string }>()
 );
-
 export const bulkUpdateNodesSuccess = createAction(
   '[Wbs] Bulk Update Nodes Success',
   props<{ nodes: WbsNode[]; defaultDeletedNodes: WbsNode[]; forestId: string; treeId: string }>()
 );
+export const bulkUpdateNodesFailure = createAction('[Wbs] Bulk Update Nodes Failure', props<{ nodes: WbsNode[]; }>());
 
 export const checkForCustomerWbsForest = createAction(
   '[Wbs] Check For Customer Wbs Forest',
@@ -54,7 +54,7 @@ export const loadNodes = createAction(
   props<{ treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[] }>()
 );
 
-export const loadNodesSuccess = createAction('[Wbs] Load Nodes Success', props<{ payload: WbsNode[] }>());
+export const loadNodesSuccess = createAction('[Wbs] Load Nodes Success', props<{ tags: WbsNode[] }>());
 export const loadNodesError = createAction('[Wbs] Load Nodes Error');
 
 export const createNode = createAction('[Wbs] Create Node', props<{ node: WbsNode }>());
@@ -119,22 +119,6 @@ export const categorySelected = createAction(
   props<{ category: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry } }>()
 );
 
-export const loadTagsForCategory = createAction(
-  '[Wbs] Load Tags For Category',
-  props<{ categoryInfo: { forestId: string; treeId: string; deletedTags: boolean } }>()
-);
-
-export const loadTagsForCategorySuccess = createAction(
-  '[Wbs] Load Tags For Category Success',
-  props<{ tags: WbsNode[] }>()
-);
-
-export const loadTagsForCategoryError = createAction('[Wbs] Load Tags For Category Error');
-
-export const createTag = createAction('[Wbs] Create Tag', props<{ node: WbsNode }>());
-export const createTagSuccess = createAction('[Wbs] Create Tag Success', props<{ node: WbsNode }>());
-export const createTagFailure = createAction('[Wbs] Create Tag Failure');
-
 const wbsActions = union({
   bulkUpdateNodes,
   bulkUpdateNodesSuccess,
@@ -163,10 +147,7 @@ const wbsActions = union({
   bulkUpdateDefaultNodesSuccess,
   noDefaultNodeToUpdate,
   setSelectedNodesExtended,
-  categorySelected,
-  createTag,
-  createTagSuccess,
-  createTagFailure
+  categorySelected
 });
 
 export type WbsActionsUnion = typeof wbsActions;

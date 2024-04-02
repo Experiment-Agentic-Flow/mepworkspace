@@ -1011,7 +1011,8 @@
       "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
       "addTagFail": "Erreur lors de l'ajout d'une étiquette",
-      "deleteTagFail": "Erreur lors de la suppression d'une étiquette"
+      "deleteTagFail": "Erreur lors de la suppression d'une étiquette",
+      "addTagSuccess": "Etiquette ajoutée avec succès"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",

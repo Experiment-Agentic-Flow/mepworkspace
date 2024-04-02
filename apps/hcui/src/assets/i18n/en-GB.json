@@ -1011,7 +1011,8 @@
       "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
       "addTagFail": "Failed to add tag",
-      "deleteTagFail": "Failed to delete tag"
+      "deleteTagFail": "Failed to delete tag",
+      "addTagSuccess": "Tag successfully added"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Tag name is required",

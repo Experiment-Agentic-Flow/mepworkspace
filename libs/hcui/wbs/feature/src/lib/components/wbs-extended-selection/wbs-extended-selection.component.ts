@@ -80,7 +80,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       })
     );
 
-    combineLatest([wbsTreeList$, this.wbsFacade.customerWbsNodes$])
+    combineLatest([wbsTreeList$, this.wbsFacade.wbsNodes$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([wbsTreeList, customerWbsNodes]) => {
         this.activeWbsNodesExtended = this.items

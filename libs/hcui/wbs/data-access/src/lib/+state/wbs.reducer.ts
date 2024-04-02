@@ -16,8 +16,6 @@ export interface WbsState {
   deletedNodes: WbsNode[];
   nodesLoaded: boolean;
   selectedNodesExtended: WbsNodeExtended[];
-  tagsForCategory: WbsNode[];
-
   //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
   additionalTreesToCreate: { treeId: string; treeName: string }[];
@@ -38,7 +36,6 @@ export const initialState: WbsState = {
   deletedNodes: [],
   nodesLoaded: false,
   selectedNodesExtended: [],
-  tagsForCategory: [],
   lastCreatedNode: null,
   additionalTreesToCreate: [],
   isWbsUpdateInProgress: false,
@@ -75,15 +72,15 @@ export const reducer = createReducer(
   })),
   on(WbsActions.loadNodesSuccess, (state, action) => {
     //activeNodes contains only customer nodes and default nodes that have not been copied and marked as deleted
-    const activeNodes = action.payload.filter(
+    const activeNodes = action.tags.filter(
       (node) => (node.deleted == null || node.deleted === false) && node.isDefaultNodeCopy === false
     );
 
     //deletedNodes contains only customer nodes and default nodes that have not been copied but marked as deleted
-    const deletedNodes = action.payload.filter((node) => node.deleted === true && node.isDefaultNodeCopy === false);
+    const deletedNodes = action.tags.filter((node) => node.deleted === true && node.isDefaultNodeCopy === false);
 
     //defaultNodeCopies contains only default nodes that have been copied (both deleted and active)
-    const defaultNodeCopies = action.payload.filter((node) => node.isDefaultNodeCopy === true);
+    const defaultNodeCopies = action.tags.filter((node) => node.isDefaultNodeCopy === true);
 
     return {
       ...state,
@@ -106,8 +103,7 @@ export const reducer = createReducer(
       ...state,
       activeNodes: [...state.activeNodes, action.node],
       deletedNodes: state.deletedNodes.filter((node) => node.id !== reactivatedNodeByCategory?.id),
-      lastCreatedNode: action.node,
-      tagsForCategory: [...state.tagsForCategory, action.node]
+      lastCreatedNode: action.node
     };
   }),
   on(WbsActions.wbsError, (state) => ({
@@ -197,17 +193,7 @@ export const reducer = createReducer(
       ...state,
       selectedCategory: action.category
     }
-  }),
-  on(WbsActions.loadTagsForCategory, (state, action) => ({
-    ...state,
-    tagsForCategory: []
-  })),
-  on(WbsActions.loadTagsForCategorySuccess, (state, action) => {
-    return {
-      ...state,
-      tagsForCategory: action.tags
-    };
-  }),
+  })
 );
 
 export function wbsReducer(state: WbsState | undefined, action: Action) {

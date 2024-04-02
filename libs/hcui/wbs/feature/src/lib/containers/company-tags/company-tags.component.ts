@@ -1,16 +1,17 @@
-import { Component, Injectable } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsTagsGridConfig } from './configuration/wbs-tags-grid-config';
 import { WbsTagsGridColumnDefinition, WbsTagsGridComponent } from '@hcworkspace/shared/estimating/wbs/feature';
-import ArrayStore from 'devextreme/data/array_store';
-import DataSource from 'devextreme/data/data_source';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs/operators';
+import { filter, map, raceWith, take } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import CustomStore from 'devextreme/data/custom_store';
+import { Observable, Observer, lastValueFrom } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-company-tags',
@@ -22,38 +23,20 @@ import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 })
 export class CompanyTagsComponent {
   gridOptions: MEPGridOptions;
-  wbsTagsList: { id: string; name: string; forestId: string; treeId: string }[];
+  categoryDetails: { id: string; name: string; treeName: string; forestId: string };
   defaultTagsCopies: WbsNode[];
   deletedWbsNodes: WbsNode[] = [];
-  categoryDetails: { id: string; name: string; treeName: string; forestId: string };
-  isTagCreated$ = this.wbsFacade.tagCreatedSuccess$;
+  wbsTagsList: { id: string; name: string; forestId: string; treeId: string }[];
 
   constructor(
     private wbsTagsGridConfig: WbsTagsGridConfig,
     private wbsFacade: WbsFacade,
+    private translocoService: TranslocoService,
     private toastService: ToastService
   ) {
     this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
-
-    this.wbsFacade.customerWbsNodes$.pipe(takeUntilDestroyed()).subscribe((tags) => {
-      this.wbsTagsList = cloneDeep(
-        tags
-          .filter((tag) => !tag.deleted)
-          .map((tag) => ({
-            id: tag.id,
-            name: tag.nodeName,
-            forestId: tag.forestId,
-            treeId: tag.treeId,
-          }))
-      );
-      this.sortTagsByName(this.wbsTagsList);
-      this.gridOptions.dataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: this.wbsTagsList,
-        }),
-      });
-    });
+    this.configureDataSource();
+    this.handleSuccessEvents();
 
     this.wbsFacade.defaultNodeCopies$.pipe(takeUntilDestroyed()).subscribe((defaultNodeCopies) => {
       this.defaultTagsCopies = cloneDeep(defaultNodeCopies);
@@ -66,10 +49,6 @@ export class CompanyTagsComponent {
     this.wbsFacade.selectedCategory$
       .pipe(takeUntilDestroyed())
       .subscribe((selectedCategory) => (this.categoryDetails = selectedCategory));
-
-    this.wbsFacade.tagCreatedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.toastService.success('success');
-    });
   }
 
   onSaveTag(tag: { id: string; name: string }) {
@@ -95,7 +74,62 @@ export class CompanyTagsComponent {
     this.wbsFacade.bulkUpdateNodes([newTag], this.categoryDetails.forestId, this.categoryDetails.id);
   }
 
+  private configureDataSource() {
+    const dataSource = new CustomStore({
+      key: 'id',
+      insert: (tag: { id: string; name: string }) => {
+        this.onSaveTag(tag);
+        const success$ = this.wbsFacade.tagCreatedSuccess$.pipe(filter((item) => !!item));
+        const failure$ = this.wbsFacade.tagCreatedFailure$.pipe(filter((failure) => failure == false));
+
+        return this.convertToPromise(success$, failure$);
+      },
+      load: () => {
+        return lastValueFrom(
+          this.wbsFacade.wbsNodes$.pipe(
+            take(1),
+            map((customerWbsNodes) => {
+              const tags = cloneDeep(
+                customerWbsNodes.map((tag) => ({
+                  id: tag.id,
+                  name: tag.nodeName,
+                  forestId: tag.forestId,
+                  treeId: tag.treeId,
+                }))
+              );
+
+              return this.sortTagsByName(tags);
+            })
+          )
+        );
+      },
+    });
+    this.gridOptions.dataSource = dataSource;
+  }
+
+  private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
+    return new Promise((resolve, reject) => {
+      const observer: Observer<any> = {
+        next: (item: T) => resolve(item),
+        error: (e) => reject(e),
+        complete: () => {},
+      };
+      const failureWithError$ = failure$.pipe(
+        map(() => {
+          throw new Error('Failure');
+        })
+      );
+      success$.pipe(raceWith(failureWithError$), take(1)).subscribe(observer);
+    });
+  }
+
+  private handleSuccessEvents() {
+    this.wbsFacade.tagCreatedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.toastService.success(this.translocoService.translate('workBreakdownStructure.workBreakdownData.addTagSuccess'));
+    });
+  }
+
   private sortTagsByName(tagList: { id: string; name: string; forestId: string; treeId: string }[]) {
-    tagList.sort((a, b) => a.name.localeCompare(b.name));
+    return tagList.sort((a, b) => a.name.localeCompare(b.name));
   }
 }

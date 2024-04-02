@@ -154,7 +154,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
-    this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
+    this.customerWbsNodes$ = this.wbsFacade.wbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
 
     this.estimateReferenceTrees$ = combineLatest([

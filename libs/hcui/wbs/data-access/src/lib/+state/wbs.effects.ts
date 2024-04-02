@@ -247,7 +247,7 @@ export class WbsEffects {
                 )
               );
             });
-            return WbsActions.loadNodesSuccess({ payload: nodes });
+            return WbsActions.loadNodesSuccess({ tags: nodes });
           }),
           catchError((error) => {
             if (error.retry === true) {
@@ -548,43 +548,6 @@ export class WbsEffects {
         })
       ),
     { dispatch: false }
-  );
-
-  loadTagsForCategory$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(WbsActions.loadTagsForCategory),
-      switchMap((action) => {
-        return this.organizerService
-          .listNodesWithRetry(action.categoryInfo.forestId, action.categoryInfo.treeId, action.categoryInfo.deletedTags)
-          .pipe(
-            map((result) => {
-              const tags: WbsNode[] = result.data.items.map(
-                (item) =>
-                  <WbsNode>{
-                    forestId: item.forestId,
-                    id: item.id,
-                    nodeName: item.name,
-                    treeId: item.treeId,
-                    deleted: item.deleted,
-                    isDefaultNodeCopy:
-                      item.metadata != null && item.metadata['isDefaultNodeCopy'] != null
-                        ? item.metadata['isDefaultNodeCopy']
-                        : false,
-                  }
-              );
-
-              return WbsActions.loadTagsForCategorySuccess({ tags: tags });
-            }),
-            catchError((error) => {
-              if (error.retry === true) {
-                return of(WbsActions.loadTagsForCategory({ categoryInfo: action.categoryInfo }));
-              }
-              this.logsFacade.saveLog(`${error.message}`, 'error');
-              return of(WbsActions.loadTagsForCategoryError());
-            })
-          );
-      })
-    )
   );
 
   private showToasterMessage(actionNodes) {
