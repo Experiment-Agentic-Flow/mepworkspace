@@ -12,7 +12,6 @@ import {
   AssembliesFacade, ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { AssemblyItemUi, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';

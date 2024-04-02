@@ -7,7 +7,7 @@ import $ from 'jquery';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItemView, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemUi } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
@@ -30,9 +30,9 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   unsubscribe$ = new Subject<void>();
-  private selectedRow = new BehaviorSubject<AssemblyItemView>(undefined);
-  private assemblyItemViews: AssemblyItemView[] = [];
-  private currentSelection: AssemblyItemView[];
+  private selectedRow = new BehaviorSubject<AssemblyItemUi>(undefined);
+  private assemblyItems: AssemblyItemUi[] = [];
+  private currentSelection: AssemblyItemUi[];
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
@@ -47,23 +47,9 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([assemblyItems]) => {
         this.mepGrid?.dxGrid?.instance?.selectRows(this.currentSelection, true);
-
-        //TODO - Replace assemblyItemView with assemblyItemUI
-        this.assemblyItemViews = assemblyItems.map((item) => {
-          return {
-            id: item.id,
-            topazId: item.sourceId,
-            itemDescription: item.itemDescription,
-            size: item.size,
-            base: item.calculationBase,
-            quantity: { value: item.quantity, oldValue: item.quantity },
-            price: item.price,
-            labor: item.labor,
-            measureType: item.calculationBase === 'Count' ? MeasureType.Count : MeasureType.Length,
-            hasMateria3DImage: item.hasMateria3DImage,
-          };
-        });
-        this.gridOptions.dataSource = this.assemblyItemViews;
+        //Create a copy of the assemblyItems in the state
+        this.assemblyItems = JSON.parse(JSON.stringify(assemblyItems));
+        this.gridOptions.dataSource = this.assemblyItems;
 
         if (!this.selectedRow.value) {
           //emit an undefined to force reevaluate the tooltip for disabled delete button
@@ -115,7 +101,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   private addNoDataText(event: any) {
-    if (this.assemblyItemViews.length != 0) {
+    if (this.assemblyItems.length != 0) {
       return;
     }
 
@@ -144,11 +130,10 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   onRowUpdated = (event) => {
-    event.data.quantity.oldValue = event.data.quantity.value;
-    const updateAssemblyItem = event.data as AssemblyItemView;
+    const updateAssemblyItem = event.data as AssemblyItemUi;
     this.assembliesFacade.updateAssemblyItem(
       updateAssemblyItem.id,
-      updateAssemblyItem.quantity.value
+      updateAssemblyItem.quantity
     );
   };
 
