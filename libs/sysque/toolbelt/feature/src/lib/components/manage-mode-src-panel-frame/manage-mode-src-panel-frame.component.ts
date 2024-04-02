@@ -1,18 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-
-import {
-  AfterViewInit,
-  ChangeDetectorRef,
-  Component,
-  Inject,
-  Input,
-  OnInit,
-  QueryList,
-  ViewChild,
-  ViewChildren,
-} from '@angular/core';
+import { AfterViewInit, Component, Inject, Input, OnInit, QueryList, ViewChild, ViewChildren,ChangeDetectorRef } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -59,9 +48,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   categories = SystemCategories.getSystemCategories().slice(2, 7);
 
   constructor(
-    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
-    private cd: ChangeDetectorRef
-  ) {}
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade, private cd: ChangeDetectorRef) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
