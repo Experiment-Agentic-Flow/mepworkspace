@@ -79,9 +79,10 @@ namespace sxui_e2e.Helper
 
     public void DeleteBomFromBomList()
     {
+      _bomListPage.WaitUntilBreadcrumbBOMListIsVisible();
       _bomListPage.ClickCheckbox(1);
       _bomListPage.ClickBOMDeleteButton();
-      _waitHelper.PowerNap("large");
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _bomListPage.ClickConfirmBomDeleteButton();
       _toast.WaitForToastSuccessToBeInvisible();
       WaitForToast();
