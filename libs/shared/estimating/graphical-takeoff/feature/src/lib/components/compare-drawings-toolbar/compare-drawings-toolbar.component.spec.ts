@@ -323,7 +323,6 @@ describe('CompareDrawingsToolbarComponent', () => {
     });
   });
 
-
   describe('copyAllAnnotationsButton', () => {
     it('should show the copy new annotations to new version text if feature flag for drawing versioning is enabled', () => {
       const stateService = TestBed.inject(StateService);
