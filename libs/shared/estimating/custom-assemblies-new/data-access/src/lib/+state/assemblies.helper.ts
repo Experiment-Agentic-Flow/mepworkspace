@@ -1,23 +1,26 @@
 import { DiscoveryItemResponse } from "@hcworkspace/shared/content/provider/topaz/discovery/model";
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { AssemblyItemUi, ItemRequest, OperationType } from "@hcworkspace/shared/estimating/custom-assemblies-new/model";
+import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
 export class AssembliesHelper {
     static getTopazData(item: DiscoveryItemResponse) {
-        const itemSources = discoveryItemMapper.determineModelSources(item);
-        const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
-
-        const topazData = {
-            sourceId: item.componentId,
-            itemDescription: item.product.name,
-            size: discoveryItemMapper.componentSize(item),
-            price: priceLaborDetail.unitPrice ?? 0,
-            labor: priceLaborDetail.laborHours ?? 0,
-            priceUnit: priceLaborDetail.priceQuantity ?? 1,
-            laborUnit: priceLaborDetail.laborQuantity ?? 1,
-            hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
-        };
-
-        return topazData;
+      const itemSources = discoveryItemMapper.determineModelSources(item);
+      const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
+    
+      let labor = priceLaborDetail?.laborValues[LaborUnits.TrimbleLabor] || 0;
+    
+      const topazData = {
+        sourceId: item.componentId,
+        itemDescription: item.product.name,
+        size: discoveryItemMapper.componentSize(item),
+        price: priceLaborDetail.unitPrice ?? 0,
+        labor: labor,
+        priceUnit: priceLaborDetail.priceQuantity ?? 1,
+        laborUnit: priceLaborDetail.laborQuantity ?? 1,
+        hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
+      };
+    
+      return topazData;
     }
 
     
