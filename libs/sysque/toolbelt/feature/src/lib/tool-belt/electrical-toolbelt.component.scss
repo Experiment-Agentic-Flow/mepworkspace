@@ -33,7 +33,6 @@
     font-family: $primary-font;
     font-weight: 400;
     word-wrap: break-word;
-    margin-left: 10px !important;
     cursor: pointer;
     z-index: 1;
   }
@@ -48,12 +47,27 @@
     font-family: $primary-font;
     font-weight: 400;
     word-wrap: break-word;
-    margin-left: 10px !important;
     color: #999999;
     cursor: default !important;
   }
 }
 
 .pop-up-menu {
-  left: 195px;
+  left: 200px;
+}
+
+.list-group,
+.accordion {
+  min-width: 205px;
+}
+
+.list-group-item.list-item-left-control {
+  background: transparent;
+  border-radius: 5px;
+  border: unset;
+  padding: 0 10px 0 0;
+  margin: 0 10px;
+  &:hover, &.selected {
+    background: #0000000A
+  }
 }
