@@ -8,16 +8,11 @@ import { MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-ne
 
 describe('AssemblyDetailsGridColumnDefinition', () => {
   beforeEach(() => {
-    const stateServiceStub = MockService(StateService, {
-      access3DViewer$: EMPTY,
-    });
-
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         AssemblyDetailsGridColumnDefinition,
         { provide: TranslocoService, useValue: { translate: () => { return '' } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -117,87 +112,6 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       });
     });
 
-    it('should validate quantity when measureType is Count, hasMateria3DImage on true and access3DViewer$ is true', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => {
-        return <any>'caption';
-      };
-      const eventArg = {
-        value: 9,
-        data: {
-          measureType: MeasureType.Count,
-          hasMateria3DImage: true,
-          quantity: { oldValue: 1, value: 1 },
-        },
-      };
-      const stateService = TestBed.inject(StateService);
-      stateService.access3DViewer$ = of(true);
-
-      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-
-      const result = definitions.validateQuantityForCountWith3D(eventArg);
-      expect(result).toBeTruthy();
-    });
-
-    it('should validate quantity and return false when measureType is Count  hasMateria3DImage is true and current value lower than the initial one', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => {
-        return <any>'caption';
-      };
-      const eventArg = {
-        value: 8,
-        data: {
-          measureType: MeasureType.Count,
-          hasMateria3DImage: true,
-          quantity: { oldValue: 10, value: 10 },
-        },
-      };
-      const stateService = TestBed.inject(StateService);
-      stateService.access3DViewer$ = of(true);
-
-      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      const result = definitions.validateQuantityForCountWith3D(eventArg);
-      expect(result).toBeFalsy();
-    });
-
-    it('should validate quantity and return true when measureType is not Count', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => {
-        return <any>'caption';
-      };
-      const eventArg = {
-        value: 9,
-        data: {
-          measureType: MeasureType.Length,
-          hasMateria3DImage: true,
-          quantity: { oldValue: 1, value: 1 },
-        },
-      };
-
-      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      const result = definitions.validateQuantityForCountWith3D(eventArg);
-      expect(result).toBeTruthy();
-    });
-
-    it('should validate quantity and return true when hasMateria3DImage is false', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => {
-        return <any>'caption';
-      };
-      const eventArg = {
-        value: 9,
-        data: {
-          measureType: MeasureType.Count,
-          hasMateria3DImage: false,
-          quantity: { oldValue: 1, value: 1 },
-        },
-      };
-
-      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      const result = definitions.validateQuantityForCountWith3D(eventArg);
-      expect(result).toBeTruthy();
-    });
-
     [
       {expected: false, value: 10.23, measureType: MeasureType.Count},
       {expected: true, value: 10, measureType: MeasureType.Count},
@@ -222,18 +136,5 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expect(result).toEqual(testCase.expected);
       })
     );
-
-    it('should added validation "validateQuantityForCountWith3D" when access3DViewer is true', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      jest.spyOn(transloco, 'translate').mockReturnValue('assembly3DQuantityMessage');
-
-      const stateService = TestBed.inject(StateService);
-      stateService.access3DViewer$ = of(true);
-
-      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-
-      expect(definitions.quantity.validationRules.length).toBe(3);
-      expect(definitions.quantity.validationRules[2].message).toEqual('assembly3DQuantityMessage');
-    });
   });
 });
