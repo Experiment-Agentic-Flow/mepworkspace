@@ -94,11 +94,23 @@ export class ElectricalToolbeltComponent implements OnInit, AfterViewInit {
     this.shiftAction = shiftAction;
   }
 
-  private toggleNestedMenu(item: ToolItem): void {
+  public toggleNestedMenu(item: ToolItem): void {
+    this.resetSelection();
     if (this.selectedItem === item) {
       this.selectedItem = null;
     } else {
       this.selectedItem = item;
+      item.isSelected = true;
+    }
+  }
+
+  public resetSelection(): void {
+    if (this.toolItems) {
+      this.toolItems.forEach(tool => {
+        if (tool.items) {
+          tool.items.forEach(item => item.isSelected = false);
+        }
+      });
     }
   }
 
@@ -118,6 +130,7 @@ export class ElectricalToolbeltComponent implements OnInit, AfterViewInit {
     createDialog(sysquePopupConfig, item.itemName);
     if (item.items == undefined || item.items.length == 0) {
       this.facade.sendPopupRoutingAction(item.itemName, sysquePopupConfig.width, sysquePopupConfig.height);
+      this.resetSelection()
     }
   }
 

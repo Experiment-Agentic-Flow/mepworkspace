@@ -56,10 +56,12 @@
             <li
               class="list-group-item list-item-left-control pl-0"
               *ngFor="let item of data.items"
-              [ngClass]="{ disable: isItemDisabled(item), 'toolbelt-menu-item': !isItemDisabled(item) }"
+              [ngClass]="{ disable: isItemDisabled(item), 
+                          'toolbelt-menu-item': !isItemDisabled(item),
+                          'selected': item.isSelected }"
               (click)="showSysquePopup(item)"
             >
-              <div style="margin-right: 5px">
+              <div style="margin: 0 5px 0 5px">
                 <img src="assets/img/{{ item.itemIcon }}" style="object-fit: fill; width: 25px" />
               </div>
               <div class="item-label">{{ item.itemName }}</div>
@@ -72,7 +74,7 @@
                     [ngClass]="{ disable: nestedItem.disabled, 'toolbelt-menu-item': !nestedItem.disabled }"
                     (click)="showSysquePopup(nestedItem)"
                   >
-                    <div style="margin-right: 5px">
+                    <div style="margin: 0 5px 0 5px">
                       <img src="assets/img/{{ nestedItem.itemIcon }}" style="object-fit: fill; width: 25px" />
                     </div>
                     <div class="item-label">{{ nestedItem.itemName }}</div>

@@ -110,16 +110,29 @@ describe('ElectricalToolbeltComponent', () => {
 
   it('should emit ShiftAction', () => {
     const shiftAction: ShiftAction = { toLeftEnd: false, toLeft: true, toRight: false, toRightEnd: false };
-
     component.emitShiftValue(shiftAction);
-
     expect(component.shiftAction).toBe(shiftAction);
   });
 
-  it('should handle showSysquePopup call for "Add Data Parameters"', () => {
-    const item: ToolItem = { itemName: 'Add Data Parameters', itemIcon: 'Add Data ParametersIcon', items: [{ itemName: 'Add Data SubMenu',
-      itemIcon: 'Add Data SubMenu Icon',
-      disabled: false }] };
+  it('should not reset selection if selectedItem is null', () => {
+    const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
+    component.resetSelection();
+    expect(item.isSelected).toBeUndefined();
+  });
+
+  it('should toggle nested menu when called with a ToolItem', () => {
+    const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
+    component.selectedItem = null; // Simulating no item selected initially
+    component.toggleNestedMenu(item);
+    expect(item.isSelected).toBe(true);
+  });
+
+  it('should show SysquePopup for "Add Data Parameters"', () => {
+    const item: ToolItem = {
+      itemName: 'Add Data Parameters',
+      itemIcon: 'Add Data ParametersIcon',
+      items: [{ itemName: 'Add Data SubMenu', itemIcon: 'Add Data SubMenu Icon', disabled: false }],
+    };
     const sendRequestSpy = jest.spyOn(facade, 'sendRequest').mockReturnValue(true);
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
 
@@ -131,8 +144,25 @@ describe('ElectricalToolbeltComponent', () => {
     expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
   });
 
-  it('should handle showSysquePopup call for other item names', () => {
-    const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Add Data ParametersIcon', items: [] };
+  it('should show SysquePopup for "Add Data Parameters" with disabled submenu item', () => {
+    const item: ToolItem = {
+      itemName: 'Add Data Parameters',
+      itemIcon: 'Add Data ParametersIcon',
+      items: [{ itemName: 'Add Data SubMenu', itemIcon: 'Add Data SubMenu Icon', disabled: true }],
+    };
+    const sendRequestSpy = jest.spyOn(facade, 'sendRequest').mockReturnValue(false);
+    const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
+
+    component.showSysquePopup(item);
+
+    expect(sendRequestSpy).toHaveBeenCalledWith('SelectionExists');
+    expect(item.items[0].disabled).toBe(true);
+    expect(component.itemName).toBe(item.itemName);
+    expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
+  });
+
+  it('should show SysquePopup for other item names', () => {
+    const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
 
     component.showSysquePopup(item);
@@ -166,9 +196,9 @@ describe('ElectricalToolbeltComponent', () => {
 
   it('should disable item if selection does not exist', () => {
     jest.spyOn(facade, 'sendRequest').mockReturnValue(false);
-    const item: MenuItem= {
+    const item: MenuItem = {
       itemName: 'Convert System',
-      itemIcon: ''
+      itemIcon: '',
     };
     expect(component.isItemDisabled(item)).toBe(true);
   });
@@ -176,10 +206,10 @@ describe('ElectricalToolbeltComponent', () => {
   it('should disable item if selected system does not exist', () => {
     const dockedState = new SysqueElectricalState();
     jest.spyOn(facade, 'sendRequest').mockReturnValue(true);
-    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState)
-    const item: MenuItem= {
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
+    const item: MenuItem = {
       itemName: 'Convert System',
-      itemIcon: ''
+      itemIcon: '',
     };
     expect(component.isItemDisabled(item)).toBe(true);
   });
@@ -188,18 +218,18 @@ describe('ElectricalToolbeltComponent', () => {
     const dockedState = new SysqueElectricalState();
     dockedState.selectedSystem = 'test';
     jest.spyOn(facade, 'sendRequest').mockReturnValue(true);
-    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState)
-    const item: MenuItem= {
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
+    const item: MenuItem = {
       itemName: 'Convert System',
-      itemIcon: ''
+      itemIcon: '',
     };
     expect(component.isItemDisabled(item)).toBe(false);
   });
 
   it('should not disable item if it is not in the specified list', () => {
-    const item: MenuItem= {
+    const item: MenuItem = {
       itemName: 'Go To System',
-      itemIcon: ''
+      itemIcon: '',
     };
     expect(component.isItemDisabled(item)).toBe(false);
   });
