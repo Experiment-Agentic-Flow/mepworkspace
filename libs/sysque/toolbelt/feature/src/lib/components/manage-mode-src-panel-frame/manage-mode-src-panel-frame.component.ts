@@ -128,13 +128,13 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
-    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase());
     this.clearFittingsAndCategories();
     this.categoryList$ = of([]);
     this.initializeSystem(e.value);
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
     this.setDefaultCategoryAndFittingList();
+    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase());
   }
 
   clearFittingsAndCategories() {

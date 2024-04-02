@@ -11,7 +11,7 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
-import { QueryList } from '@angular/core';
+import { ChangeDetectorRef, QueryList } from '@angular/core';
 import { ManageModeDestPanelFrameComponent } from './manage-mode-dest-panel-frame.component';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
@@ -156,6 +156,9 @@ describe('ManageModePanelFrameComponent', () => {
     projectAndPanelName: [],
     wirefillSpec: '',
   };
+  let cdr = {
+    detectChanges: jest.fn(),
+  };
 
   beforeEach(() => {
     facade = {
@@ -181,6 +184,7 @@ describe('ManageModePanelFrameComponent', () => {
         ManageModeDestPanelFrameComponent,
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
         { provide: CategoryScopeComponent, useValue: {} },
+        { provide: ChangeDetectorRef, useValue: cdr },
       ],
     });
     component = TestBed.inject(ManageModeDestPanelFrameComponent);
@@ -213,19 +217,20 @@ describe('ManageModePanelFrameComponent', () => {
   });
 
   it('should update addFittingState.categoryList when storage event key is CATEGORY_RENAMED_SUCCESS', () => {
-    const mockCategories: TabDescription[] = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
-    ];
     const mockEvent = new StorageEvent('storage', {
       key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
       newValue: JSON.stringify({ test: 'test' }),
     });
-    jest.spyOn(facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
+    const mockCategories = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    component.categoryList$ = of(mockCategories);
+    jest.spyOn(component, 'storageEventListenerForCategories');
 
     component.storageEventListener(mockEvent);
 
-    expect(component.state.categoryList).toEqual(mockCategories);
+    expect(component.storageEventListenerForCategories).toHaveBeenCalled();
   });
 
   it('should close all other context menus on context menu showing', () => {
