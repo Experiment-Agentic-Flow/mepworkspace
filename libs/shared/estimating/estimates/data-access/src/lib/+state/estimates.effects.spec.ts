@@ -20,12 +20,14 @@ import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
   let effects: EstimatesEffects;
   let projectsFacade: ProjectsFacade;
   let estimatesFacade: EstimatesFacade;
+  let projectsApi: ProjectsApi;
 
   const aptrinsicStub = <any>{
     aptrinsicTrack(e, o) {},
@@ -36,7 +38,6 @@ describe('EstimatesEffects', () => {
       selectedEstimateProjectId$: of(),
       selectedEstimate$: of(),
     });
-
     spyOnAllFunctions(estimatesFacade);
 
     const toastServiceStub = <any>{
@@ -63,6 +64,10 @@ describe('EstimatesEffects', () => {
     projectsFacade = MockService(ProjectsFacade);
     spyOnAllFunctions(projectsFacade);
 
+    projectsApi = MockService(ProjectsApi, {
+      deletedProjectsIds$: of([]),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -84,6 +89,7 @@ describe('EstimatesEffects', () => {
         { provide: ProjectsFacade, useFactory: () => projectsFacade },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
+        { provide: ProjectsApi, useValue: projectsApi },
       ],
     });
 
@@ -135,6 +141,16 @@ describe('EstimatesEffects', () => {
         expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
         expect(projectsFacade.getProject).not.toHaveBeenCalled();
         expect(projectsFacade.selectProject).not.toHaveBeenCalled();
+      });
+
+      it('should do nothing if the selected estimate project id is found in the list of deleted projects in Connect', () => {
+        estimatesFacade.selectedEstimateProjectId$ = of('id');
+        projectsApi.deletedProjectsIds$ = of(['id']);
+        effects = TestBed.inject(EstimatesEffects);
+        const result = effects.ngrxOnInitEffects();
+
+        expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
+        expect(projectsFacade.getProject).not.toHaveBeenCalled();
       });
     });
   });

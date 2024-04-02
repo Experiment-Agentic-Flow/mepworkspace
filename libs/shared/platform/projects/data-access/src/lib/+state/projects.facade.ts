@@ -28,8 +28,7 @@ export class ProjectsFacade {
   address$ = this.store.select(projectsQuery.getAddress);
   isCreatedAddressSuccess$ = this.actions$.pipe(ofType(ProjectsActions.createAddressSuccess));
   isCreatedAddressFailure$ = this.actions$.pipe(ofType(ProjectsActions.createAddressFailure));
-  isProjectDeleted$ = this.store.select(projectsQuery.getIsProjectDeleted);
-
+  
   loadCustomerProjects() {
     this.store.dispatch(ProjectsActions.loadProjects());
   }
