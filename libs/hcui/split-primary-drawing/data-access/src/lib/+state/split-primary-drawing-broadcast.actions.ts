@@ -105,6 +105,11 @@ export const broadcastCancelLinkAnnotation = createAction(
   '[Split Primary Drawing Broadcast] Cancel Link Annotation',
 );
 
+export const broadcastToggleTakeoffOnDrawingCompare = createAction(
+  '[Split Primary Drawing Broadcast] Toggle Takeoff on Drawing Compare',
+  ((payload: { toggleTakeoff: boolean }) => ({ payload }))
+);
+
 export const broadcastChangePrimaryDrawingStatus = createAction(
   '[Split Primary Drawing Broadcast] Change Primary Drawing Status', (payload: { isPrimaryDrawingDisabled: boolean }) => ({ payload })
 )

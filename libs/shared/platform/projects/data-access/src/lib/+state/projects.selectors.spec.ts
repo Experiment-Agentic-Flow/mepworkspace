@@ -32,7 +32,7 @@ describe('Projects Selectors', () => {
         filesAndFolders: [],
         address: undefined,
         loaded: false,
-        isProjectDeleted: false,
+        deletedProjectsIds: [],
       },
     };
   });
@@ -99,9 +99,10 @@ describe('Projects Selectors', () => {
     expect(result).toEqual(address);
   });
 
-  it('getIsProjectDeleted should return isProjectDeleted', () => {
-    storeState.projects.isProjectDeleted = true;
-    const result = projectsQuery.getIsProjectDeleted(storeState);
-    expect(result).toBeTrue();
+  it('getDeletedProjectsIds should return deletedProjectsIds', () => {
+    const deletedProjects = ['id1', 'id2']
+    storeState.projects.deletedProjectsIds = deletedProjects;
+    const result = projectsQuery.getDeletedProjectsIds(storeState);
+    expect(result).toEqual(deletedProjects);
   });
 });

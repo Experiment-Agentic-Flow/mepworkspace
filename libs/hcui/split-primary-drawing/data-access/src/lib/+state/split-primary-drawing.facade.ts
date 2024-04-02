@@ -137,4 +137,8 @@ export class SplitPrimaryDrawingFacade {
   cancelLinkAnnotation() {
     this.store.dispatch(SplitPrimaryDrawingActions.cancelLinkAnnotation());
   }
+
+  toggleTakeoff(toggleTakeoff: boolean) {
+    this.store.dispatch(SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff }));
+  }
 }
