@@ -19,6 +19,7 @@ export class OrderResponse {
   number: string;
   requiredByDate: Date;
   lastModified: Date;
+  modifiedBy: string;
   delivery: CivicAddress;
   status: Status<OrderStatusEnum>;
   supplierId: string;

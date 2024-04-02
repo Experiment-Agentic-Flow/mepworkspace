@@ -549,6 +549,9 @@
       "@hcworkspace/shared/user-interface/mep-civic-address": [
         "libs/shared/user-interface/mep-civic-address/src/index.ts"
       ],
+      "@hcworkspace/shared/user-interface/mep-last-edit": [
+        "libs/shared/user-interface/mep-last-edit/src/index.ts"
+      ],
       "@hcworkspace/shared/user-interface/mep-dialog": ["libs/shared/user-interface/mep-dialog/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-dynamic-form": [
         "libs/shared/user-interface/mep-dynamic-form/src/index.ts"
