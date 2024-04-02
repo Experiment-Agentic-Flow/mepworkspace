@@ -448,7 +448,7 @@ describe('ManageModePanelFrameFacade', () => {
     const fittingStatus: PastedItemsInfo[] = [];
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(fittingStatus);
 
-    const result = facade.checkForDuplicateItemsInDestination(pastedItemInfo);
+    const result = facade.checkForDuplicateItemsInDestination(pastedItemInfo,true);
 
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
       pastedItemInfo,

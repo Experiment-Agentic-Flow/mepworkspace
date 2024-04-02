@@ -12,7 +12,6 @@ import { TooltipItem } from '../tooltip-item';
 import { PastedItemsInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/pasted-items-info';
 
 export interface IManageModePanelFrameFacade {
-
   selectSystemsForDestination(): Observable<SystemInfo[]>;
 
   selectSystemsForSource(): Observable<SystemInfo[]>;
@@ -67,9 +66,11 @@ export interface IManageModePanelFrameFacade {
 
   CheckIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean;
 
-  checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[];
+  checkForDuplicateItemsInDestination(items: PastedItemsInfo[], isCopyPasteLogic: boolean): PastedItemsInfo[];
 
   getLocalStorageForDuplicateKeyStatus(): boolean;
 }
 
-export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>('MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN');
+export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>(
+  'MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN'
+);

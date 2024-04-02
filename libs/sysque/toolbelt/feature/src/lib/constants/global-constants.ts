@@ -361,9 +361,9 @@ export class GlobalConstants {
     public static CopyCategoryCustomContentFittingBody: string = 'Please drop in CustomContent category tab.';
     public static CopyCategoryClearanceSystemTypeMisMatchTitle: string ='Cannot paste in different type trays';
     public static CopyCategorySameSystem: string = 'Tab cannot be drop in same system.';
-    public static CopyCategoryAlreadyExistPart: string = 'Some Straights or Fittings already exists in';
+    public static CopyCategoryAlreadyExistPart: string = 'Some straight(s) or fitting(s) already exists in';
     public static CopyCategoryDoReplaceExistingPart: string = 'Do you want to replace?';
-    public static CopyCategoryDoReplaceExistingTitle : string='Some Fittings exists';
+    public static CopyCategoryDoReplaceExistingTitle : string='Some fitting(s) exists';
 
 
 
