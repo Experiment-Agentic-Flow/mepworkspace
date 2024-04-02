@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren} from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren} from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -57,7 +57,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   IsCopyCategory= false;
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
-  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
+  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade, private cd: ChangeDetectorRef) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
@@ -70,6 +70,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.state.selectedSystem = this.system;
     this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
     this.fittingsList$ = of(this.fittingsList);
+    this.cd.detectChanges();
   }
 
   ngOnInit(): void {
@@ -192,24 +193,31 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   getSelectedItemsDetails() {
-    const list = this.facade.getLocalStorageUpdateForCopiedItems();
+    const list = this.IsCopyCategory?this.sourceState.fittingList : this.facade.getLocalStorageUpdateForCopiedItems();
     this.copiedItemList = [];
     list.forEach((item) => {
       this.copiedItemInfo = new PastedItemsInfo();
       this.copiedItemInfo.copiedItem = item;
       this.copiedItemInfo.srcSystemName = this.sourceState.selectedSystem;
       this.copiedItemInfo.destSystemName = this.state.selectedSystem;
-      this.copiedItemInfo.category = this.state.selectedCategory;
+      this.copiedItemInfo.category = this.sourceState.selectedCategory;
+      this.copiedItemInfo.destCategory=this.state.selectedCategory;
+      this.copiedItemInfo.ifDestIsCustomContent = Boolean(this.state.categoryList.filter((category) => category.tabName == this.state.selectedCategory)[0].isCustomContent);
+
+
+
+
       this.copiedItemList.push(this.copiedItemInfo);
     });
   }
 
   checkForDuplicateItems() {
-     const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItemsInDestination(this.copiedItemList);
+    debugger;
+     const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItemsInDestination(this.copiedItemList, !this.IsCopyCategory);
     let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
     if (duplicateItemLists.length > 0 && filteredList.length > 0) {
       this.warningMsg = "'" + this.sourceState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
-      this.showDuplicateError.emit(duplicateItemLists);
+      this.IsCopyCategory ? this.facade.updateLocalStorage("copyCategory", {"status":"true","destSystem" : this.state.selectedSystem}) : this.showDuplicateError.emit(duplicateItemLists);
     } else {
       this.onPasteEventLogic(this.copiedItemList);
     }
@@ -361,6 +369,17 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       this.copiedItemList = this.facade.getReplaceItemsUpdate();
       this.onPasteEventLogic(this.copiedItemList);
     }
+
+    if(event && event.key == "CopyCategoryReplaceDuplicate" && (event.newValue === 'true' || event.newValue === 'false')){
+      debugger;
+      this.executePasteLogic(JSON.parse(event.newValue));
+    }
+  }
+  executePasteLogic(replaceAll:boolean) {
+    this.copiedItemList = this.copiedItemList.map((item) => {     
+        return { ...item, isReplaceAll: replaceAll };      
+    });
+    this.onPasteEventLogic(this.copiedItemList);
   }
 
   updateState() {

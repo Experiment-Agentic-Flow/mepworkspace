@@ -34,7 +34,6 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
   }
 
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
-    debugger;
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
@@ -42,8 +41,8 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [srcSystem, destSystem]);
   }
 
-  checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [items]);
+  checkForDuplicateItemsInDestination(items: PastedItemsInfo[], isCopyPasteLogic: boolean): PastedItemsInfo[] {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [items, isCopyPasteLogic]);
   }
 
   getReplaceItemsUpdate(): PastedItemsInfo[] {

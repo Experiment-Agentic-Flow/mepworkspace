@@ -43,11 +43,15 @@ export class ManageModeComponent implements OnInit {
   currentItem: Item;
   srcSelectedSystem: string;
   destSelectedSystem: string;
+  popUpMsgContent: string;
+  popUpMsgTitle: string;
+  IsCopyCategory = false;
   @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
 
   constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) { }
   ngOnInit(): void {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    this.facade.updateLocalStorage("CopyCategoryReplaceDuplicate", "");
   }
 
   onDoneClick() {
@@ -64,6 +68,25 @@ export class ManageModeComponent implements OnInit {
         this.onShowDuplicateError(this.duplicateItemList);
       }
     }
+    if (event.key === "copyCategory") {
+      debugger;
+      if (event.newValue === '' || event.newValue === 'false') {
+        return;
+      }
+      const response = JSON.parse(event.newValue);
+      if (response.status === 'true') {
+        this.destSelectedSystem = response.destSystem;
+        this.executeCopyCategoryLogic();
+      }
+    }
+  }
+  executeCopyCategoryLogic() {
+    debugger;
+    this.IsCopyCategory = true;
+    this.showDialog=true;
+    this.facade.getLocalStorageUpdate();
+    this.popUpMsgContent= GlobalConstants.CopyCategoryAlreadyExistPart +" "+ this.destSelectedSystem +" "+ GlobalConstants.CopyCategoryDoReplaceExistingPart;
+    this.popUpMsgTitle = GlobalConstants.CopyCategoryDoReplaceExistingTitle;
   }
 
   onPasteError(event: string) {
@@ -116,6 +139,7 @@ export class ManageModeComponent implements OnInit {
       this.srcSelectedSystem = this.duplicateItemList[this.duplicateListIndex].srcSystemName;
       this.destSelectedSystem = this.duplicateItemList[this.duplicateListIndex].destSystemName;
       this.showDialog = true;
+      this.popUpMsgContent="'Do you wish to replace the' "+ this.itemName +" 'in'" + this.destSelectedSystem+"?";
       this.duplicateListIndex++;
     }
   }
@@ -124,6 +148,16 @@ export class ManageModeComponent implements OnInit {
     if (this.replaceAll) {
       this.updateItemsOnReplaceAllCheck();
     } else {
+      this.replaceLogic();
+    }
+  }
+
+  private replaceLogic() {
+    if (this.IsCopyCategory) {
+      this.showDialog=false;
+      this.facade.updateLocalStorage("CopyCategoryReplaceDuplicate", true);
+    }
+    else {
       this.updateItemsOnReplaceClick();
     }
   }
@@ -136,6 +170,11 @@ export class ManageModeComponent implements OnInit {
   }
 
   onCancelClick() {
+
+    if(this.IsCopyCategory)
+    {
+      this.facade.updateLocalStorage("CopyCategoryReplaceDuplicate", false);
+    }
     this.showDialog = false;
     let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
     this.pasteItemInfoList[indexToUpdate].isCancel = true;

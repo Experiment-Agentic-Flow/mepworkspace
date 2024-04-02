@@ -13,4 +13,7 @@ export class PastedItemsInfo {
   isReplace: boolean;
   isReplaceAll: boolean;
   isCancel: boolean;
+  destCategory : string;
+  ifDestIsCustomContent: boolean;
+
 }
