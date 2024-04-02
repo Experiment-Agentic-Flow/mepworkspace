@@ -30,6 +30,8 @@ export class SplitPrimaryDrawingComponent {
   isSpinnerVisible = false;
   isDrawingCompareMode = false;
   drawingCompareConfig: DrawingCompareConfig;
+  changePrimaryDrawingStatus$: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(null);
+  isPrimaryDrawingVisible = false;
 
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
@@ -105,6 +107,13 @@ export class SplitPrimaryDrawingComponent {
     this.stateService.selectedEstimateId$
       .pipe(takeUntilDestroyed())
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
+
+    this.primaryDrawingFacade.broadcastedPrimaryDrawingStatus$
+      .pipe(takeUntilDestroyed())
+      .subscribe((action) => {
+        //this.changePrimaryDrawingStatus$.next(action.payload.isPrimaryDrawingDisabled);
+        this.isPrimaryDrawingVisible = action.payload.isPrimaryDrawingDisabled;
+      });
   }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {

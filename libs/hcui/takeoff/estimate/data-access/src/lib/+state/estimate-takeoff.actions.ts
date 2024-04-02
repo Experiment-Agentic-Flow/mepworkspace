@@ -152,6 +152,9 @@ export const linkAnnotation = createAction(
 
 export const enableTakeoff = createAction('[EstimateTakeoff] Enable Takeoff');
 
+export const changePrimaryDrawingStatus = createAction('[EstimateTakeoff] Change Primary Drawing Status',
+  props<{ isPrimaryDrawingDisabled: boolean }>()
+);
 
 const estimateTakeoffActions = union({
   clearSelectedLineItem,
@@ -188,7 +191,8 @@ const estimateTakeoffActions = union({
   editAssemblySuccess,
   selectAnnotationByEstimateLineItemId,
   linkAnnotation,
-  enableTakeoff
+  enableTakeoff,
+  changePrimaryDrawingStatus
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
