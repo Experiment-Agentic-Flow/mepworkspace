@@ -1,8 +1,9 @@
-import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { Tier, WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { createAction, props, union } from '@ngrx/store';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 
 export const bulkUpdateNodes = createAction(
   '[Wbs] Bulk Update Nodes',
@@ -126,6 +127,16 @@ export const loadTagsForCategory = createAction(
 export const loadTagsForCategorySuccess = createAction(
   '[Wbs] Load Tags For Category Success',
   props<{ tags: WbsNode[] }>()
+);
+
+export const saveWbsForEstimate = createAction(
+  '[Wbs] Create Wbs for Estimate',
+  props<{ wbsEstimateFilter: { industry: DiscriminatorIndustry, tier: Tier, region: Region, customerForestId: string } }>()
+);
+
+export const saveWbsForEstimateSuccess = createAction(
+  '[Wbs] Create Wbs for Estimate Success',
+  props<{ wbs: any }>()
 );
 
 export const loadTagsForCategoryError = createAction('[Wbs] Load Tags For Category Error');
