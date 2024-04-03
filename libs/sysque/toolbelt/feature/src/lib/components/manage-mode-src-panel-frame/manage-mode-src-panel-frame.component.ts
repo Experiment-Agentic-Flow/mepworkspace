@@ -202,6 +202,42 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.facade.updateLocalStorage('scope', scope);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
+      case GlobalConstants.CreateSystem:
+        createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(
+          GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
+          sysquePopupConfig.width,
+          sysquePopupConfig.height
+        );
+        break;
+
+      case GlobalConstants.RenameSystem:
+        createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(
+          GlobalConstants.RENAME_SYSTEM_NAME_DIALOG,
+          sysquePopupConfig.width,
+          sysquePopupConfig.height
+        );
+        break;
+
+      case GlobalConstants.RemoveSystem:
+        createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(
+          GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
+          sysquePopupConfig.width,
+          sysquePopupConfig.height
+        );
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  handleCategoryContextMenuItem(item: string) {
+    this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
+    let sysquePopupConfig = new SysquePopupConfig();
+    switch (item) {
       case GlobalConstants.CreateCategory:
         createDialog(sysquePopupConfig, GlobalConstants.CREATE_CATEGORY_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(GlobalConstants.CREATE_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
@@ -213,37 +249,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       case GlobalConstants.RenameCategory:
         createDialog(sysquePopupConfig, GlobalConstants.RENAME_CATEGORY_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
-        break;
-    }
-  }
-
-  handleCategoryContextMenuItem(item: string) {
-    this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
-    let sysquePopupConfig = new SysquePopupConfig();
-    switch (item) {
-      case GlobalConstants.CreateCategory:
-        createDialog(sysquePopupConfig, GlobalConstants.CREATE_CATEGORY_NAME_DIALOG);
-        this.facade.sendPopupRoutingAction(
-          GlobalConstants.CREATE_CATEGORY_NAME_DIALOG,
-          sysquePopupConfig.width,
-          sysquePopupConfig.height
-        );
-        break;
-      case GlobalConstants.RemoveCategory:
-        createDialog(sysquePopupConfig, GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG);
-        this.facade.sendPopupRoutingAction(
-          GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG,
-          sysquePopupConfig.width,
-          sysquePopupConfig.height
-        );
-        break;
-      case GlobalConstants.RenameCategory:
-        createDialog(sysquePopupConfig, GlobalConstants.RENAME_CATEGORY_NAME_DIALOG);
-        this.facade.sendPopupRoutingAction(
-          GlobalConstants.RENAME_CATEGORY_NAME_DIALOG,
-          sysquePopupConfig.width,
-          sysquePopupConfig.height
-        );
         break;
     }
   }
