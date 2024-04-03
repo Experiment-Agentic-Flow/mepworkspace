@@ -36,6 +36,7 @@ import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
+import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 
 describe('EstimateTakeoffStateService', () => {
   let assembliesFacade: AssembliesFacade;
@@ -52,6 +53,9 @@ describe('EstimateTakeoffStateService', () => {
         return EMPTY;
       },
       get libraryContentProviders$() {
+        return EMPTY;
+      },
+      get contentProviders$() {
         return EMPTY;
       },
     };
@@ -238,6 +242,7 @@ describe('EstimateTakeoffStateService', () => {
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => MockService(FavoriteListsSearchConfigFactory) },
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
+        { provide: ItemLibrarySearchConfigFactory, useFactory: () => MockService(ItemLibrarySearchConfigFactory) },
       ],
     });
   });
@@ -270,6 +275,65 @@ describe('EstimateTakeoffStateService', () => {
       service.estimateReferenceTrees$.subscribe((res) => result.push(res));
 
       expect(result[0]).toEqual(expectedWbsReferenceData);
+    });
+  });
+
+  describe('contentProviderConfigs$', () => {
+    it('should set contentProviderConfigs$ with providers configurations from ContentProviderFactory when New Item Library flag is disabled', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureItemLibraryNew$ = of(false);
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(
+        of(<any>{ region: 'NA' as Region })
+      );
+      const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
+      spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
+        of(<ContentProvider[]>[
+          {
+            providerKey: 'ItemLibrary',
+            contentSearchConfig: <any>{ providerName: 'ItemLibrary' },
+          },
+        ])
+      );
+
+      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+      const result = [];
+      service.contentProviderConfigs$.subscribe((res) => result.push(res));
+
+      expect(result[0]).toEqual([{ providerName: 'ItemLibrary' }]);
+    });
+
+    it('should set contentProviderConfigs$ with providers configurations from ContentProviderFactory and configuration for Item Library provider from ItemLibrarySearchConfigFactory when New Item Library flag is enabled', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureItemLibraryNew$ = of(true);
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(
+        of(<any>{ region: 'NA' as Region })
+      );
+      const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
+      spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
+        of(<ContentProvider[]>[
+          {
+            providerKey: 'AssemblyLibrary',
+            contentSearchConfig: <any>{ providerName: 'AssemblyLibrary' },
+          },
+        ])
+      );
+
+      const itemLibrarySearchConfigFactory = TestBed.inject(ItemLibrarySearchConfigFactory);
+      spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
+        .withArgs('NA' as Region)
+        .and.returnValue(
+          of({
+            providerName: 'ItemLibrary',
+          } as ContentSearchProviderConfig)
+        );
+
+      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+      const result = [];
+      service.contentProviderConfigs$.subscribe((res) => result.push(res));
+
+      expect(result[0]).toEqual([{ providerName: 'AssemblyLibrary' }, { providerName: 'ItemLibrary' }]);
     });
   });
 

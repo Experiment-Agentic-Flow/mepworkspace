@@ -1,7 +1,4 @@
-using MEP.automation.core;
-using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using MEP.automation.core.Values;
 using MEP.automation.project.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
@@ -18,13 +15,11 @@ public class SetUpTearDownHelper
   private ProjectHelper _projectHelper;
   private QuoteHelper _quoteHelper;
   private ScenarioContext _scenarioContext;
-  private Spinners _spinner;
-  private WaitHelper _waitHelper;
-  private WebDriverManager _webDriverManager;
+  private Spinners _spinners;
 
   public SetUpTearDownHelper(BOMDetailPage bomDetailPage, BomHelper bomHelper, OrderHelper orderHelper, QuoteHelper quoteHelper,
           ProjectDetailsPage projectDetailPage, ProjectHelper projectHelper, ScenarioContext scenarioContext,
-          Spinners spinner, WaitHelper waitHelper, WebDriverManager webDriverManager)
+          Spinners spinners)
   {
     _bomDetailPage = bomDetailPage;
     _bomHelper = bomHelper;
@@ -33,9 +28,7 @@ public class SetUpTearDownHelper
     _projectDetailsPage = projectDetailPage;
     _projectHelper = projectHelper;
     _scenarioContext = scenarioContext;
-    _spinner = spinner;
-    _waitHelper = waitHelper;
-    _webDriverManager = webDriverManager;
+    _spinners = spinners;
   }
 
   public void DeleteBomDeleteAllProjects()
@@ -47,6 +40,7 @@ public class SetUpTearDownHelper
   public void DeleteBomDeleteCopiedBomDeleteAllProjects()
   {
     _bomHelper.DeleteBomByDeleteAllBomItems();
+    _waitHelper.PowerNap("xlarge");
     _bomHelper.DeleteBomFromBomList();
     _projectHelper.DeleteAllProjects();
   }
@@ -54,7 +48,7 @@ public class SetUpTearDownHelper
   public void DeleteOrderBOMAndProject()
   {
     _orderHelper.DeleteOrder();
-    _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    _spinners.WaitForBigBlueSpinnerToBeInvisible();
     _bomHelper.DeleteBOMFromProject(_scenarioContext.ScenarioInfo.Title);
     _projectHelper.NavigateToProjects();
     _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
