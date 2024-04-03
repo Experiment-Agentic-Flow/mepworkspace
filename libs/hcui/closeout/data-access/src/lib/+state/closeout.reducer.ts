@@ -100,7 +100,7 @@ export const initialCloseoutState: CloseoutState = {
     wbsBreakdowns: []
   },
   lineItemTotalLaborAndPrice: {
-    totalPrice:0,
+    totalPrice: 0,
     totalLabor: 0,
   }
 };
