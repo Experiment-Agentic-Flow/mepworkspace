@@ -45,7 +45,13 @@
     "itemDeletedSuccess": "L'élément a été supprimé avec succès de la liste",
     "itemDeletedFailure": "Échec de la suppression de l'élément de la liste",
     "itemUpdatedSuccess": "L'élément a été sauvegardé avec succès",
-    "itemUpdatedFailure": "L'élément n'a pas été sauvegardé avec succès"
+    "itemUpdatedFailure": "L'élément n'a pas été sauvegardé avec succès",
+    "discardChanges": {
+      "title": "Changements dans les rejets ?",
+      "message": "Les modifications apportées ne seront pas sauvegardées",
+      "confirmButton": "Rejeter",
+      "cancelButton": "Annuler"
+    }
   },
   "contentListManagement": {
     "createNewList": "Créer une nouvelle liste",

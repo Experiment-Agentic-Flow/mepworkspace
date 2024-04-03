@@ -17,7 +17,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, Subject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentListItemsGridComponent } from './content-list-items-grid.component';
 
@@ -121,6 +121,10 @@ describe('ContentListItemsGridComponent', () => {
         addRow: jest.fn(),
         cancelEditData: jest.fn(),
         refresh: jest.fn(),
+        editCell: jest.fn(),
+        focus: jest.fn(),
+        getCellElement: jest.fn(),
+        closeEditCell: jest.fn(),
       }),
     } as DxDataGridComponent;
   }
@@ -705,19 +709,107 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     describe('Delete new row', () => {
-      it('should delete the new row when new row is active', () => {
+      it('should delete the new row when no changes done on new row', () => {
         initializeComponent();
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(false) });
 
-        const isNewRowActive = signal(false);
-        component.onGridApiReady({ isNewRowActive });
-
-        const deleteToolbarItem = queryDeleteToolbarItem();
-        isNewRowActive.set(true);
         // Act
+        const deleteToolbarItem = queryDeleteToolbarItem();
         deleteToolbarItem.itemClicked({});
 
         expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+      });
+
+      it('should delete the new row when discard button clicked from the discard changes modal', () => {
+        initializeComponent();
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(true) });
+        const mepDialogService = TestBed.inject(MepDialogService);
+        jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+          afterClosed$: of(true),
+        });
+
+        // Act
+        const deleteToolbarItem = queryDeleteToolbarItem();
+        deleteToolbarItem.itemClicked({});
+
+        expect(mepDialogService.customDialog).toHaveBeenCalledWith(
+          expect.objectContaining({
+            title: `${featureScopeName}.contentListsGrid.discardChanges.title`,
+            message: `${featureScopeName}.contentListsGrid.discardChanges.message`,
+            primaryButtonText: `${featureScopeName}.contentListsGrid.discardChanges.confirmButton`,
+            secondaryButtonText: `${featureScopeName}.contentListsGrid.discardChanges.cancelButton`,
+          })
+        );
+        expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+      });
+
+      it('should focus last focused cell when cancel button clicked from the discard changes modal', () => {
+        initializeComponent();
+        component.mepGrid = { dxGrid: { ...getMockDxDataGrid(), focusedRowIndex: 0, focusedColumnIndex: 2 } } as any;
+        const lastFocusedCell = document.createElement('div');
+        jest.spyOn(component.mepGrid.dxGrid.instance, 'getCellElement').mockReturnValue(lastFocusedCell);
+        component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(true) });
+        const mepDialogService = TestBed.inject(MepDialogService);
+        jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+          afterClosed$: of(false),
+        });
+
+        // Act
+        const deleteToolbarItem = queryDeleteToolbarItem();
+        deleteToolbarItem.itemClicked({});
+
+        expect(mepDialogService.customDialog).toHaveBeenCalledWith(
+          expect.objectContaining({
+            title: `${featureScopeName}.contentListsGrid.discardChanges.title`,
+            message: `${featureScopeName}.contentListsGrid.discardChanges.message`,
+            primaryButtonText: `${featureScopeName}.contentListsGrid.discardChanges.confirmButton`,
+            secondaryButtonText: `${featureScopeName}.contentListsGrid.discardChanges.cancelButton`,
+          })
+        );
+        expect(component.mepGrid.dxGrid.instance.editCell).toHaveBeenCalledWith(0, 2);
+        expect(component.mepGrid.dxGrid.instance.getCellElement).toHaveBeenCalledWith(0, 2);
+        expect(component.mepGrid.dxGrid.instance.focus).toHaveBeenCalledWith(lastFocusedCell);
+      });
+
+      it('should not allow new row insert when new row delete in progress', () => {
+        initializeComponent();
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(true) });
+        const mepDialogService = TestBed.inject(MepDialogService);
+        const afterClosedSubject = new Subject<boolean>();
+        jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+          afterClosed$: afterClosedSubject.asObservable(),
+        });
+
+        // Act
+        const deleteToolbarItem = queryDeleteToolbarItem();
+        deleteToolbarItem.itemClicked({});
+        const rowInsertingEvent: any = { cancel: false };
+        component.gridOptions.onRowInserting(rowInsertingEvent)
+
+        expect(rowInsertingEvent.cancel).toBeTruthy();
+      });
+
+      it('should allow new row insert when new row delete is not in progress', () => {
+        initializeComponent();
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(true) });
+        const mepDialogService = TestBed.inject(MepDialogService);
+        const afterClosedSubject = new Subject<boolean>();
+        jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+          afterClosed$: afterClosedSubject.asObservable(),
+        });
+
+        // Act
+        const deleteToolbarItem = queryDeleteToolbarItem();
+        deleteToolbarItem.itemClicked({});
+        afterClosedSubject.next(true);
+        const rowInsertingEvent: any = { cancel: false };
+        component.gridOptions.onRowInserting(rowInsertingEvent)
+
+        expect(rowInsertingEvent.cancel).toBeFalsy();
       });
     });
 
@@ -862,6 +954,104 @@ describe('ContentListItemsGridComponent', () => {
           errorRowEnabled: false,
         })
       );
+    });
+  });
+
+  describe('Component can deactivate', () => {
+    it('should allow deactivation when list items grid row is not new', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.onGridApiReady({ isNewRowActive: signal(false) });
+
+      const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
+
+      expect(canDeactivate).toBeTruthy();
+    });
+
+    it('should allow deactivation when list items grid new row has no changes', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(false) });
+
+      const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
+
+      expect(canDeactivate).toBeTruthy();
+    });
+
+    it('should allow deactivation when list items grid new row has valid data', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.onGridApiReady({
+        isNewRowActive: signal(true),
+        newRowHasChanges: signal(true),
+        isNewRowValid: signal(true),
+      });
+
+      const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
+
+      expect(canDeactivate).toBeTruthy();
+    });
+
+    it('should allow deactivation when confirm button clicked on discard changes modal', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.onGridApiReady({
+        isNewRowActive: signal(true),
+        newRowHasChanges: signal(true),
+        isNewRowValid: signal(false),
+      });
+      const mepDialogService = TestBed.inject(MepDialogService);
+      const afterClosedSubject = new Subject<boolean>();
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+        afterClosed$: afterClosedSubject.asObservable(),
+      });
+
+      const emits = [];
+      (component.listItemOptions.canComponentDeactivate() as Observable<boolean>).subscribe((canDeactivate) => emits.push(canDeactivate));
+      afterClosedSubject.next(true);
+
+      expect(mepDialogService.customDialog).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: `${featureScopeName}.contentListsGrid.discardChanges.title`,
+          message: `${featureScopeName}.contentListsGrid.discardChanges.message`,
+          primaryButtonText: `${featureScopeName}.contentListsGrid.discardChanges.confirmButton`,
+          secondaryButtonText: `${featureScopeName}.contentListsGrid.discardChanges.cancelButton`,
+        })
+      );
+      expect(emits[0]).toBeTruthy();
+    });
+
+    it('should focus last edited cell when cancel button clicked on discard changes modal', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: { ...getMockDxDataGrid(), focusedRowIndex: 0, focusedColumnIndex: 2 } } as any;
+      const lastFocusedCell = document.createElement('div');
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'getCellElement').mockReturnValue(lastFocusedCell);
+      component.onGridApiReady({
+        isNewRowActive: signal(true),
+        newRowHasChanges: signal(true),
+        isNewRowValid: signal(false),
+      });
+      const mepDialogService = TestBed.inject(MepDialogService);
+      const afterClosedSubject = new Subject<boolean>();
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+        afterClosed$: afterClosedSubject.asObservable(),
+      });
+
+      const emits = [];
+      (component.listItemOptions.canComponentDeactivate() as Observable<boolean>).subscribe((canDeactivate) => emits.push(canDeactivate));
+      afterClosedSubject.next(false);
+
+      expect(mepDialogService.customDialog).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: `${featureScopeName}.contentListsGrid.discardChanges.title`,
+          message: `${featureScopeName}.contentListsGrid.discardChanges.message`,
+          primaryButtonText: `${featureScopeName}.contentListsGrid.discardChanges.confirmButton`,
+          secondaryButtonText: `${featureScopeName}.contentListsGrid.discardChanges.cancelButton`,
+        })
+      );
+      expect(component.mepGrid.dxGrid.instance.editCell).toHaveBeenCalledWith(0, 2);
+      expect(component.mepGrid.dxGrid.instance.getCellElement).toHaveBeenCalledWith(0, 2);
+      expect(component.mepGrid.dxGrid.instance.focus).toHaveBeenCalledWith(lastFocusedCell);
     });
   });
 });
