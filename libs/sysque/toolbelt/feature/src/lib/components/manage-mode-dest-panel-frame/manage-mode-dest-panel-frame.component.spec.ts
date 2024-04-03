@@ -449,6 +449,8 @@ describe('ManageModePanelFrameComponent', () => {
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
         isDuplicate: false,
+        destCategory: 'Your Category',
+        ifDestIsCustomContent: "false",
       },
     ];
     const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
@@ -571,6 +573,8 @@ describe('ManageModePanelFrameComponent', () => {
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
         isDuplicate: true,
+        destCategory: 'Your Category',
+        ifDestIsCustomContent: "false",
       },
     ];
     component.sourceState = sourceState;
