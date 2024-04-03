@@ -268,6 +268,7 @@ describe('OrderItemsCardComponent', () => {
         component = fixture.componentInstance;
         component.order = mockOrder;
         component.orderLines = mockOrderLine.items;
+        spyOn(component, 'setupColumnPickerHeight');
         fixture.detectChanges();
     });
 
@@ -866,5 +867,24 @@ describe('OrderItemsCardComponent', () => {
         component.ngOnInit();
 
         expect(columnOptionSpy).toHaveBeenCalledWith('costCode', 'allowEditing', false);
+    });
+
+    it('should setupColumnPickerHeight', () => {
+        fixture = TestBed.createComponent(OrderItemsCardComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const mockColumnPickerBtn = component['document'].createElement('div');
+        mockColumnPickerBtn.id = 'columnPickerContainer';
+        component['document'].body.appendChild(mockColumnPickerBtn);
+
+        const mockColumnPickerContainer = component['document'].createElement('div');
+        mockColumnPickerContainer.classList.add('items-container');
+        component['document'].body.appendChild(mockColumnPickerContainer);
+
+        component.setupColumnPickerHeight();
+        mockColumnPickerBtn.click();
+
+        expect(mockColumnPickerContainer.style.maxHeight).toBe('500px');
     });
 });

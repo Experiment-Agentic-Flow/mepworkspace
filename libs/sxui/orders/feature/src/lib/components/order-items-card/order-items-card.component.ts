@@ -1,6 +1,7 @@
 import {
     Component,
     EventEmitter,
+    Inject,
     Input,
     OnDestroy,
     OnInit,
@@ -26,7 +27,8 @@ import { filter, take, takeUntil } from "rxjs/operators";
 import { TranslocoService } from "@ngneat/transloco";
 import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
-import { Column, RowPreparedEvent } from "devextreme/ui/data_grid";
+import { Column } from "devextreme/ui/data_grid";
+import { DOCUMENT } from "@angular/common";
 
 @Component({
     selector: 'mep-sxui-order-items-card',
@@ -70,7 +72,8 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
                 private ordersFacade: OrdersFacade,
                 private toastService: MepToastService,
                 private ordersTranslocoLoadService: OrdersTranslocoLoadService,
-                private columnDefinitions: OrderItemsCardGridColumnDefinitions) {
+                private columnDefinitions: OrderItemsCardGridColumnDefinitions,
+                @Inject(DOCUMENT) private document: Document) {
     }
 
     ngOnInit(): void {
@@ -91,11 +94,20 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
                 if (order.erpSync.status) {
                     this.initializeERPStatus(order);
                 }
+                this.setupColumnPickerHeight();
             });
     }
 
     ngOnDestroy() {
         this.unsubscribe$.next();
+    }
+
+    setupColumnPickerHeight() {
+        const columnPickerBtn = this.document.querySelector('#columnPickerContainer');
+        columnPickerBtn.addEventListener('click', () => {
+            const columnPickerContainer = this.document.querySelector('.items-container') as any;
+            columnPickerContainer.style.maxHeight = '500px';
+        });
     }
 
     private setGridColumnEditing(order: OrderResponse) {
