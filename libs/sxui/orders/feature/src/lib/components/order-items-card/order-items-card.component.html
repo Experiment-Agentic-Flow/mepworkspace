@@ -1,11 +1,11 @@
-<div class="order-items-card" *transloco="let t; read: translationBaseSelector">
-  <div class="order-items">
+<div class="order-items-card" id="orderItemsCard" *transloco="let t; read: translationBaseSelector">
+  <div class="order-items" id="orderItems">
 
-    <div class="order-items-heading fx-layout-align-space-between-center">
-      <div class="order-items-title">
+    <div class="order-items-heading fx-layout-align-space-between-center" id="orderItemsHeading">
+      <div class="order-items-title" id="orderItemsTitle">
         {{ t('orderTitle') }} ({{ orderLines?.length }})
       </div>
-      <div class="order-items-erp-sync">
+      <div class="order-items-erp-sync" id="orderItemsErpSync">
         <div class="action-item" #sendToERPButton>
           <button
             *ngIf="isSendToERPEnabled"
@@ -16,7 +16,7 @@
           >
             {{ t('sendToERP') }}
           </button>
-          <dx-tooltip [target]="sendToERPButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <dx-tooltip [target]="sendToERPButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend" id="btnSyncToERPTooltip">
             {{ t('sendToERP') }}
           </dx-tooltip>
         </div>
@@ -42,7 +42,7 @@
 
     <div class="mep-grid mep-grid-compact" id="orderItemsGridContainer">
       <mep-grid
-        id="order-items-grid"
+        id="orderItemsGrid"
         [gridOptions]="gridOptions"
         [isLoadPanelDisabled]="true">
       </mep-grid>
