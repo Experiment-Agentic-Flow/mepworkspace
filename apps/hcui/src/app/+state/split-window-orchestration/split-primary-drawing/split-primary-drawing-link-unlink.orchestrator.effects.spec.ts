@@ -1,32 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MockService } from 'ng-mocks';
 
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { BehaviorSubject } from 'rxjs';
-import { SplitPrimaryDrawingLinkUnlinkOrchestratorEffects } from './split-primary-drawing-link-unlink.orchestrator.effects';
 import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { hot } from 'jasmine-marbles';
+import { SplitPrimaryDrawingLinkUnlinkOrchestratorEffects } from './split-primary-drawing-link-unlink.orchestrator.effects';
 
 describe('SplitPrimaryDrawingLinkUnlinkOrchestratorEffects', () => {
   let actions$;
   let effects: SplitPrimaryDrawingLinkUnlinkOrchestratorEffects;
-  let broadcastService: BroadcastService;
-  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
 
   beforeEach(async () => {
-    broadcastService = MockService(BroadcastService);
-    spyOnAllFunctions(broadcastService);
-
-    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
-    splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
-
     await TestBed.configureTestingModule({
       providers: [
-        { provide: BroadcastService, useValue: broadcastService },
-        { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
         SplitPrimaryDrawingLinkUnlinkOrchestratorEffects,
         provideMockActions(() => actions$),
       ],
