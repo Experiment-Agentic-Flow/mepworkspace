@@ -278,7 +278,7 @@ describe('EstimateTakeoff Reducer', () => {
     });
 
     it('should clear properties when createAssemblySuccess()', () => {
-      const action = EstimateTakeoffActions.createAssemblySuccess({ assembly: <EstimateLineItem>{} });
+      const action = EstimateTakeoffActions.createAssemblySuccess({ item: <EstimateLineItem>{} });
       const currentState: EstimateTakeoffState = {
         ...initialState,
         selectedEstimateLineItem: <any>{},
