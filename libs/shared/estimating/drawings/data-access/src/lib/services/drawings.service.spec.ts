@@ -83,7 +83,7 @@ describe('DrawingService', () => {
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject
-          .swapDrawings('drawing-1', 'drawing-2', 'drawing-1_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }, 8)
+          .swapDrawings(false, 'drawing-1', 'drawing-2', 'drawing-1_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
           .subscribe();
 
         const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawingcompare/drawing-2`);
@@ -92,8 +92,6 @@ describe('DrawingService', () => {
           { op: 'replace', path: '/name', value: 'drawing-1_OLD' },
           { op: 'replace', path: '/id', value: 'drawing-1' },
           { op: 'replace', path: '/transformMatrix', value: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 } },
-          { op: 'replace', path: '/versionNumber', value: 8 },
-
         ]);
 
         req.flush([]);

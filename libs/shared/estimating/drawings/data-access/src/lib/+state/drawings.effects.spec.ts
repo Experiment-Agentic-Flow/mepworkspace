@@ -131,6 +131,7 @@ describe('DrawingsEffects', () => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isNoDrawingRequired$ = of(true);
+    stateService.featureDrawingVersioningEnabled$ = of(false);
 
     drawingsService = MockService(DrawingsService);
     const toastServiceStub = MockService(ToastService);
@@ -1147,18 +1148,18 @@ describe('DrawingsEffects', () => {
       const mockLoadDrawingAction = new LoadDrawings('estimate-id');
 
       actions$ = hot('a', {
-        a: new SwapDrawings('orig_id', 'rev_id', 'orig name_old', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }, 7),
+        a: new SwapDrawings('orig_id', 'rev_id', 'orig name_old', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
       });
 
       expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsSuccess() }));
-      expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', 'orig name_old', {
+      expect(serviceSpy).toHaveBeenCalledWith(false, 'orig_id', 'rev_id', 'orig name_old', {
         a: 1,
         b: 2,
         c: 3,
         d: 4,
         tx: 5,
         ty: 6,
-      },7);
+      });
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(mockStore.dispatch).toHaveBeenCalledWith(mockLoadDrawingAction);
     });
@@ -1168,19 +1169,19 @@ describe('DrawingsEffects', () => {
       const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
       const serviceSpy = spyOn(drawingsService, 'swapDrawings').and.returnValue(throwError('swap drawing error'));
       actions$ = hot('a', {
-        a: new SwapDrawings('orig_id', 'rev_id', 'orig name_old', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },7),
+        a: new SwapDrawings('orig_id', 'rev_id', 'orig name_old', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
       });
 
       expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsError() }));
 
-      expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', 'orig name_old', {
+      expect(serviceSpy).toHaveBeenCalledWith(false, 'orig_id', 'rev_id', 'orig name_old', {
         a: 1,
         b: 2,
         c: 3,
         d: 4,
         tx: 5,
         ty: 6,
-      },7);
+      });
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
