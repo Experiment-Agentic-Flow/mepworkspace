@@ -8,6 +8,7 @@ import { ElectricalSettingsInfo } from '../../../models/electrical-settings-mode
 import { ELECTRICAL_SETTINGS_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
 import { of } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 describe('ElectricalSettingsComponent', () => {
   let component: ElectricalSettingsComponent;
@@ -18,7 +19,10 @@ describe('ElectricalSettingsComponent', () => {
     getInvalidShortcuts: jest.fn().mockReturnValue(of({})),
     applyPreferences: jest.fn(),
     showWindow: jest.fn(),
-    closeWindow: jest.fn()
+    closeWindow: jest.fn(),
+    getLocalStorage: jest.fn().mockReturnValue('test'),
+    updateLocalStorage: jest.fn(),
+    getFittings: jest.fn().mockReturnValue([]),
   }
 
   beforeEach(async () => {
@@ -328,6 +332,7 @@ describe('ElectricalSettingsComponent', () => {
   });
 
   it('should set properties, build electricalSettingsChanges, and call applyPreferences if activeTab is not Keyboard Shortcuts', () => {
+    component.isImageDescriptionChanged = true;
     component.activeTab = 'Other';
     component.isEnableTooltips = true;
     component.alternateDescriptionChanged = 'Test';
@@ -337,9 +342,15 @@ describe('ElectricalSettingsComponent', () => {
     component.fittingRotation = 'Test';
     component.isWorksharingAlerts = true;
     component.isNominalSize = true;
+    const spy1 = jest.spyOn(mockElectricalSettingsFacade, 'getLocalStorage').mockReturnValue(new SysqueElectricalState());
+    const spy2 = jest.spyOn(mockElectricalSettingsFacade, 'updateLocalStorage');
+    const spy3 = jest.spyOn(mockElectricalSettingsFacade, 'getFittings').mockReturnValue([]);
 
     component.onApplyClick();
 
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalled();
+    expect(spy3).toHaveBeenCalled();
     expect(component.isRevertButtonClicked).toBe(false);
     expect(component.isApplyButtonClicked).toBe(true);
     expect(mockElectricalSettingsFacade.applyPreferences).toHaveBeenCalled();

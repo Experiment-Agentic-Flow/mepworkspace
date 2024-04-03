@@ -52,3 +52,12 @@ export const updateLineItemByChangingAnnotationGroup = createAction(
     annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
   }) => ({ payload })
 );
+
+export const cancelLinkAnnotation = createAction(
+  '[Split Primary Drawing] Cancel Link Annotation'
+);
+
+export const toggleTakeoffOnDrawingCompare = createAction(
+  '[Split Primary Drawing] Toggle Takeoff on Drawing Compare',
+  ((payload: { toggleTakeoff: boolean }) => ({ payload }))
+);

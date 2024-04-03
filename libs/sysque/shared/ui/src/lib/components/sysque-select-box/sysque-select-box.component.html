@@ -1,4 +1,5 @@
 <dx-select-box 
+#dxSelectBox
   *ngIf="!key" 
   width="{{width}}"
   height="{{height}}"
@@ -7,7 +8,10 @@
   (onValueChanged)="onValueChanged($event)"
   [ngClass]="cssClass"
   [value]="value"
-  placeholder="{{placeholder}}">
+  placeholder="{{placeholder}}"
+  [dropDownOptions]="dropDownOptions"
+  (onFocusOut)="onFocusOut()"
+  >
   <div *dxTemplate="let data of 'dropDownButton'">
     <img
       alt="Custom icon"
@@ -18,6 +22,7 @@
 </dx-select-box>
 
 <dx-select-box
+#dxSelectBox
   width="{{width}}"
   height="{{height}}"
   *ngIf="key"
@@ -29,6 +34,8 @@
   [value]="value"
   placeholder="{{placeholder}}"
   (onValueChanged)="onValueChanged($event)"
+  [dropDownOptions]="dropDownOptions"
+  (onFocusOut)="onFocusOut()"
 >
 <div *dxTemplate="let data of 'dropDownButton'">
   <img

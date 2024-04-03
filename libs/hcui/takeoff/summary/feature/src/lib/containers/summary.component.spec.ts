@@ -7,6 +7,8 @@ import {
   ProcurementService,
   EstimateLineItemSummaryService,
   ManufacturerPriceUpdateStatus,
+  ManufacturerPriceUpdateFacade,
+  ManufacturerPriceUpdateService,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -25,7 +27,7 @@ import { Guid } from 'guid-typescript';
 describe('SummaryComponent', () => {
   beforeEach(waitForAsync(() => {
     const stateServiceStub = MockService(StateService, {
-      selectedEstimate$: EMPTY
+      selectedEstimate$: EMPTY,
     });
 
     const licenseFacadeStub = MockService(LicenseFacade, {
@@ -36,6 +38,9 @@ describe('SummaryComponent', () => {
 
     const summaryFacadeStub = MockService(SummaryFacade, {
       loadSummaryNotifications() {},
+    });
+
+    const manufacturerPriceUpdateFacadeStub = MockService(ManufacturerPriceUpdateFacade, {
       pricingUpdateStatus$: of({ progress: 0, progressText: '' }),
       manufacturerPricingUpdate() {},
     });
@@ -54,7 +59,7 @@ describe('SummaryComponent', () => {
 
     const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
     const toastServiceStub = MockService(MepToastService);
-    const estimateLineItemSummaryService = MockService(EstimateLineItemSummaryService, {
+    const manufacturerPriceUpdateService = MockService(ManufacturerPriceUpdateService, {
       updateManufacturerPrices(manufacturerPrices) {
         return EMPTY;
       },
@@ -71,7 +76,8 @@ describe('SummaryComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryService },
+        { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
+        { provide: ManufacturerPriceUpdateService, useFactory: () => manufacturerPriceUpdateService },
       ],
       imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, MockModule(DxFileUploaderModule)],
     }).compileComponents();
@@ -159,7 +165,7 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       let emit: boolean;
-      component.toolbarItems[2].hideItem$.subscribe((hidden) => emit = hidden);
+      component.toolbarItems[2].hideItem$.subscribe((hidden) => (emit = hidden));
 
       expect(emit).toEqual(!acceptMockUpdatePrices);
     });
@@ -241,8 +247,8 @@ describe('SummaryComponent', () => {
     });
 
     it('should start manufacturerPricingUpdate', () => {
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      const startPricingUpdateSpy = spyOn(summaryFacade, 'manufacturerPricingUpdate');
+      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
+      const startPricingUpdateSpy = spyOn(manufacturerPriceUpdateFacade, 'manufacturerPricingUpdate');
 
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
@@ -252,8 +258,11 @@ describe('SummaryComponent', () => {
     });
 
     it('should close progress dialog after progress is 100% and display a success toast message', () => {
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricingUpdateStatus$ = of({ progress: 100, progressText: ManufacturerPriceUpdateStatus.PricingUpdateCompleted });
+      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
+      manufacturerPriceUpdateFacade.pricingUpdateStatus$ = of({
+        progress: 100,
+        progressText: ManufacturerPriceUpdateStatus.PricingUpdateCompleted,
+      });
 
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'success');
@@ -263,12 +272,17 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
-      expect(toastService.success).toHaveBeenCalledWith(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateCompleted}`);
+      expect(toastService.success).toHaveBeenCalledWith(
+        `summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateCompleted}`
+      );
     });
 
     it('should close progress dialog when pricing updated failed and display an error toast message', () => {
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricingUpdateStatus$ = of({ progress: 70, progressText: ManufacturerPriceUpdateStatus.PricingUpdateFailed });
+      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
+      manufacturerPriceUpdateFacade.pricingUpdateStatus$ = of({
+        progress: 70,
+        progressText: ManufacturerPriceUpdateStatus.PricingUpdateFailed,
+      });
 
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
@@ -278,7 +292,9 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
-      expect(toastService.error).toHaveBeenCalledWith(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`);
+      expect(toastService.error).toHaveBeenCalledWith(
+        `summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`
+      );
     });
   });
 
@@ -632,33 +648,32 @@ describe('SummaryComponent', () => {
     });
   });
 
-  describe('Summary Loaded', () => {
-    it('should sent event with userId when summary got loaded', () => {
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      spyOn(summaryFacade, 'summaryLoaded');
+  describe('Create Manufacturer Price Update Connection', () => {
+    it('should create manufacturer price update connection when page is loading', () => {
+      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
+      spyOn(manufacturerPriceUpdateFacade, 'createManufacturerPriceUpdateConnection');
       Guid.create = jasmine.createSpy('create').and.returnValue('manufacturerPriceUpdateId');
 
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
 
-      expect(summaryFacade.summaryLoaded).toHaveBeenCalledWith('manufacturerPriceUpdateId');
+      expect(manufacturerPriceUpdateFacade.createManufacturerPriceUpdateConnection).toHaveBeenCalledWith('manufacturerPriceUpdateId');
     });
-  })
+  });
 
-  describe('Summary UnLoaded', () => {
-    it('should sent event with userId when summary got loaded', () => {
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      spyOn(summaryFacade, 'summaryUnloaded');
+  describe('Disconnect Manufacturer Price Update', () => {
+    it('should disconnect manufacturer price update when page is destroyed', () => {
+      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
+      spyOn(manufacturerPriceUpdateFacade, 'disconnectManufacturerPriceUpdate');
       Guid.create = jasmine.createSpy('create').and.returnValue('manufacturerPriceUpdateId');
 
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
       fixture.destroy();
 
-      expect(summaryFacade.summaryUnloaded).toHaveBeenCalledWith('manufacturerPriceUpdateId');
+      expect(manufacturerPriceUpdateFacade.disconnectManufacturerPriceUpdate).toHaveBeenCalledWith('manufacturerPriceUpdateId');
     });
-  })
-
+  });
 
   /*
     Async/promise function not letting allow move next line synchronously eventhough tried fakeAsync/waitForAsync

@@ -88,7 +88,7 @@ describe('MepGridRowEditingService', () => {
         });
       });
 
-      it('should prevent selection of other row when the new row is invalid to maintain the new row as the exclusive row', () => {
+      it('should prevent selection of other row when the new row is active and invalid to maintain the new row as the exclusive row', () => {
         const subject = TestBed.inject(MepGridRowEditingService);
         subject.setEditingOptions({ newRowHasExclusivity: true });
         const args = {
@@ -96,6 +96,8 @@ describe('MepGridRowEditingService', () => {
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
         const deselectSpy = spyOn(args.component, 'deselectAll');
+        subject.onNewRowInitialized({}as any);
+
         subject.onRowValidating(args);
   
         expect(deselectSpy).toHaveBeenCalled();
@@ -103,7 +105,7 @@ describe('MepGridRowEditingService', () => {
     })
     
     describe('Focus invalid cells', () => {
-      it('should focus the first invalid cell when the new row is configured to have exclusive selection', () => {
+      it('should focus the first invalid cell when the new row is active and configured to have exclusive selection', () => {
         const subject = TestBed.inject(MepGridRowEditingService);
         subject.setEditingOptions({ newRowHasExclusivity: true });
         const args = {
@@ -111,7 +113,8 @@ describe('MepGridRowEditingService', () => {
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
         const editCellSpy = spyOn(args.component, 'editCell');
-  
+        
+        subject.onNewRowInitialized({}as any);
         subject.onRowValidating(args);
   
         expect(editCellSpy).toHaveBeenCalledWith(1, 2);
@@ -125,7 +128,22 @@ describe('MepGridRowEditingService', () => {
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
         const editCellSpy = spyOn(args.component, 'editCell');
+        subject.onNewRowInitialized({}as any);
+        
+        subject.onRowValidating(args);
   
+        expect(editCellSpy).not.toHaveBeenCalled();
+      });
+
+      it('should NOT focus the first invalid cell when the new row is not active', () => {
+        const subject = TestBed.inject(MepGridRowEditingService);
+        subject.setEditingOptions({ newRowHasExclusivity: true });
+        const args = {
+          component: { editCell: (rowIndex, cellIndex) => {}, deselectAll: () =>{} },
+          brokenRules: [{ index: 1, columnIndex: 2 }],
+        };
+        const editCellSpy = spyOn(args.component, 'editCell');
+        
         subject.onRowValidating(args);
   
         expect(editCellSpy).not.toHaveBeenCalled();

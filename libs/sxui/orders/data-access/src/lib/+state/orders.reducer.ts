@@ -159,7 +159,7 @@ const ordersReducer = createReducer(
     ordersBreadcrumbs,
   })),
   on(OrdersActions.addNewBreadcrumb, (state, { orderBreadcrumb }) => {
-    const isAlreadyLast = state.ordersBreadcrumbs[state.ordersBreadcrumbs.length - 1].id === orderBreadcrumb.id;
+    const isAlreadyLast = state.ordersBreadcrumbs[state.ordersBreadcrumbs.length - 1]?.id === orderBreadcrumb.id;
     return {
       ...state,
       ordersBreadcrumbs: isAlreadyLast ? state.ordersBreadcrumbs :
@@ -168,7 +168,7 @@ const ordersReducer = createReducer(
       orderBreadcrumb
     ]}
   }),
-  on(OrdersActions.ordersBreadcrumbsChanged, (state, { index }) => ({    
+  on(OrdersActions.ordersBreadcrumbsChanged, (state, { index }) => ({
       ...state,
       ordersBreadcrumbs: state.ordersBreadcrumbs.slice(0, index + 1)
   })),
