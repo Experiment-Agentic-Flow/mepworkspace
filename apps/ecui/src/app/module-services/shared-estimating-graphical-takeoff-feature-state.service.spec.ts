@@ -575,7 +575,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         d: 4,
         tx: 5,
         ty: 6,
-      }, 5);
+      });
 
       expect(drawingFacade.swapDrawings).toHaveBeenCalledWith('orig_id_1234', 'rev_id_1234', 'new Original name', {
         a: 1,
@@ -584,7 +584,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         d: 4,
         tx: 5,
         ty: 6,
-      }, 5);
+      });
     });
   });
 
