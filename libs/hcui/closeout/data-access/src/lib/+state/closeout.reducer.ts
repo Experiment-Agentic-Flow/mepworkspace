@@ -405,7 +405,7 @@ const reducer = createReducer(
       ...state,
       lineItemTotalLaborAndPrice: {
         totalLabor: action.totalLabor,
-        totalPrice :action.totalPrice
+        totalPrice: action.totalPrice
       }
     };
   }),
