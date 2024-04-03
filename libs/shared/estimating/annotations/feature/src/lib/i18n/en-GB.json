@@ -166,6 +166,7 @@
     "firstManualAlignToastMsg": "Drawing 1: Place two alignment points on the first drawing. It is important to choose the same two points on each drawing.",
     "secondManualAlignToastMsg": "Drawing 2: Select the same two points in the same order on the second drawing. It is important to choose the same two points used in the first drawing.",
     "next": "Next",
+    "finish": "Finish",
     "old": "OLD",
     "completeMsg": "Drawing compare successful, annotations have been placed on the revised drawing",
     "failedMsg": "Drawing compare was not completely successful, annotations have been copied to the revised drawing but these have been removed from the original drawing.",
