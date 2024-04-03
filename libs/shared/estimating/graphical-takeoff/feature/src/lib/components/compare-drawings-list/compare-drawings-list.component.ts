@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angu
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CompareDrawingsListGridConfig } from './configuration/compare-drawings-list-grid-config';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-compare-drawings-list',
@@ -27,7 +28,10 @@ export class CompareDrawingsListComponent implements OnInit {
     return this._drawingsList;
   }
 
-  constructor(private compareDrawingsListGridConfig: CompareDrawingsListGridConfig) {}
+  constructor(
+    private compareDrawingsListGridConfig: CompareDrawingsListGridConfig,
+    private translocoService: TranslocoService,
+    ) {}
 
   ngOnInit() {
     this.getGridConfigs();
@@ -36,6 +40,14 @@ export class CompareDrawingsListComponent implements OnInit {
   getGridConfigs() {
     this.gridOptions = this.compareDrawingsListGridConfig.getGridOptions();
     this.gridOptions.dataSource = this.drawingsList;
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'drawingCompareList' };
+    this.gridOptions.searchPanel = { 
+      visible: true, 
+      width: 240, 
+      placeholder: this.translocoService.translate('sharedGraphicalTakeoffFeature.drawings.search'),
+    }
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
 

@@ -18,23 +18,15 @@ defineCustomElements();
   templateUrl: './cable-euro-class.ui.html',
   styleUrls: ['./cable-euro-class.ui.scss'],
 })
-export class CableEuroClassUi implements OnInit {
-
+export class CableEuroClassUi {
 
   euroClass$: Observable<CableEuroClassification|undefined>;
   euroClassOpts$: Observable<CableEuroClassificationOptions|undefined>;
 
-  /**
-   *
-   */
   constructor(private cableFacade: CableFacade) {
     this.euroClassOpts$ = this.cableFacade.fetchedEuroClassificationOptions$;
     this.euroClass$ = this.cableFacade.cableEuroClass$;
   }
-
-  ngOnInit(): void {
-  }
-
 
   get euroClassTooltipText(): string {
     return "Class Aca = A product applying for class Aca shall be tested in accordance with EN ISO 1716."

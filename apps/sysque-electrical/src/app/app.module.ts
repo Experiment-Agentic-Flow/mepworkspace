@@ -10,7 +10,8 @@ import { appRoutes } from './app.routes';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer, ApplyPanelDataReducer, ApplyPanelDataEffects, ApplyPanelDataKey, ApplyIdKey, ApplyIdReducer,
+import {
+  ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer, ApplyPanelDataReducer, ApplyPanelDataEffects, ApplyPanelDataKey, ApplyIdKey, ApplyIdReducer,
   ApplyIdEffects, AnnotationSettingsEffects, SystemManagerEffects, AnnotationSettingsKey, ImportScheduleKey, ImportScheduleReducer, ImportScheduleEffects, CurateSearchReducer,
   CurateSearchEffects, FittingTreeViewEffects, FittingTreeViewFacade, SystemPanelFrameFacade, AppShellFacade, AddFittingPopupFacade, AddFittingPanelFrameFacade,
   ManageModePanelFrameFacade, AnnotationSettingsReducer, AnnotationSettingsFacade, AddFamilyInformationFacade, SystemManagerFacade, SystemManagerKey, SystemManagerReducer
@@ -20,7 +21,7 @@ import { DxTemplateModule } from 'devextreme-angular';
 import { AuthGuard } from './auth-guard';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService, SystemStateManager, AnnotationSettingsService, AnnotationSettingsLabelsManager } from '@hcworkspace/sysque/toolbelt/utils';
+import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService, SystemStateManager, AnnotationSettingsService, AnnotationSettingsLabelsManager, FittingTreeViewService } from '@hcworkspace/sysque/toolbelt/utils';
 import { ConfigurationLocationKey, ConfigurationLocationReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-reducer';
 import { ConfigurationLocationEffects } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-effects';
 import { ImportScheduleFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/import-schedule/import-schedule-facade';
@@ -33,7 +34,7 @@ import { PanelDataFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/pan
 import { PANEL_DATA_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/panel-data-facade';
 import { RootPathSelectorFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/root-path-selector/root-path-selector-facade';
 import { CurateSearchFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-facade';
-import {ADD_FAMILY_INFORMATION_FACADE_TOKEN, ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, ADD_FITTING_POPUP_FACADE_TOKEN, ADD_FITTING_TAB_FACADE_TOKEN, APP_SHELL_FACADE_TOKEN, CURATE_SEARCH_FACADE_TOKEN, FITTING_TREE_VIEW_FACADE_TOKEN, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, RESULT_CONTAINER_FACADE_TOKEN, SYSTEM_PANEL_FRAME_FACADE_TOKEN, TOOLBELT_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
+import { ADD_FAMILY_INFORMATION_FACADE_TOKEN, ADD_FITTING_MODE_FACADE_TOKEN, ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, ADD_FITTING_POPUP_FACADE_TOKEN, ADD_FITTING_TAB_FACADE_TOKEN, APP_SHELL_FACADE_TOKEN, CURATE_SEARCH_FACADE_TOKEN, FITTING_TREE_VIEW_FACADE_TOKEN, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, RESULT_CONTAINER_FACADE_TOKEN, SYSTEM_PANEL_FRAME_FACADE_TOKEN, TOOLBELT_FACADE_TOKEN, CABLE_TRAY_SYSTEM_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
 import { AddFittingTabFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/add-fitting-tab/add-fitting-tab-facade';
 import { CurateSearchKey } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-reducer';
 import { FittingTreeViewKey, FittingTreeViewReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/fitting-tree-view/fitting-tree-view-reducer';
@@ -42,8 +43,8 @@ import { ToolbeltFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/tool
 import { SelectCategoryFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/select-category/select-category-facade';
 import { SelectSystemFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/select-system/select-system-facade';
 import { AboutDialogFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/about-dialog/about-dialog-facade';
-import { SystemOptionsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/sysque-system-options/sysque-system-options-facade';
-import { RemoveSystemFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/remove-system/remove-system-facade';
+import { SystemCategoryOptionsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/sysque-system-category-options/sysque-system-category-options-facade';
+import { RemoveSystemCategoryFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/remove-system-category/remove-system-category-facade';
 import { CategoryScopeFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/category-scope/category-scope-facade';
 import { SysqueTooltipFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/sysque-tooltip/sysque-tooltip-facade';
 import { SpecificationSettingsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/specification-settings/specification-settings-facade';
@@ -53,8 +54,8 @@ import { AddNewSpecificationFacade } from 'libs/sysque/toolbelt/feature/src/lib/
 import { ROOT_PATH_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/root-path-selector-facade-interface';
 import { SELECT_CATEGORY_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/select-category-facade-interface';
 import { SELECT_SYSTEM_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/select-system-facade-interface';
-import { SYSTEM_OPTIONS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface';
-import { REMOVE_SYSTEM_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/remove-system-facade-interface';
+import { SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
+import { REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
 import { ABOUT_DIALOG_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { SYSQUE_TOOLTIP_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/sysque-tooltip-facade-interface';
@@ -65,6 +66,9 @@ import { ElectricalSettingsEffects } from 'libs/sysque/toolbelt/feature/src/lib/
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { SYSTEM_MANAGER_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/system-manager-facade-interface';
 import { ADD_NEW_SPECIFICATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-new-specification-facade-interface';
+import { AddFittingModeFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/add-fitting-mode/add-fitting-mode-facade';
+import { CableTraySystemFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/cable-tray-system/cable-tray-system-facade';
+
 
 @NgModule({
   declarations: [AppComponent],
@@ -122,6 +126,7 @@ import { ADD_NEW_SPECIFICATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-ac
         SystemStateManager,
         AnnotationSettingsService,
         AnnotationSettingsLabelsManager,
+        FittingTreeViewService,
         { provide: CURATE_SEARCH_FACADE_TOKEN, useClass: CurateSearchFacade },
         { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useClass: ConfigurationLocationFacade },
         { provide: FITTING_TREE_VIEW_FACADE_TOKEN, useClass: FittingTreeViewFacade },
@@ -138,8 +143,8 @@ import { ADD_NEW_SPECIFICATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-ac
         { provide: SELECT_CATEGORY_FACADE_TOKEN, useClass: SelectCategoryFacade },
         { provide: SELECT_SYSTEM_FACADE_TOKEN, useClass: SelectSystemFacade },
         { provide: ABOUT_DIALOG_FACADE_TOKEN, useClass: AboutDialogFacade },
-        { provide: SYSTEM_OPTIONS_FACADE_TOKEN, useClass: SystemOptionsFacade },
-        { provide: REMOVE_SYSTEM_FACADE_TOKEN, useClass: RemoveSystemFacade },
+        { provide: SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN, useClass: SystemCategoryOptionsFacade },
+        { provide: REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN, useClass: RemoveSystemCategoryFacade },
         { provide: CATEGORY_SCOPE_FACADE_TOKEN, useClass: CategoryScopeFacade },
         { provide: SYSQUE_TOOLTIP_FACADE_TOKEN, useClass: SysqueTooltipFacade },
         { provide: ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, useClass: AddFittingPanelFrameFacade },
@@ -149,8 +154,9 @@ import { ADD_NEW_SPECIFICATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-ac
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useClass: AnnotationSettingsFacade},
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useClass: AddFamilyInformationFacade},
         { provide: SYSTEM_MANAGER_FACADE_TOKEN, useClass: SystemManagerFacade},
-        { provide: ADD_NEW_SPECIFICATION_FACADE_TOKEN, useClass: AddNewSpecificationFacade }
-   
+        { provide: ADD_NEW_SPECIFICATION_FACADE_TOKEN, useClass: AddNewSpecificationFacade },
+        { provide: ADD_FITTING_MODE_FACADE_TOKEN, useClass: AddFittingModeFacade },
+        { provide: CABLE_TRAY_SYSTEM_FACADE_TOKEN, useClass: CableTraySystemFacade }   
       ],
     bootstrap: [AppComponent],    
 })

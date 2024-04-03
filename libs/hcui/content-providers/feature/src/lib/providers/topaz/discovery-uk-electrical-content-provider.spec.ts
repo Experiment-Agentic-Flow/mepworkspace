@@ -29,6 +29,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
+      isTopazExtendedAttributesEnabled$: of(true),
     });
 
     TestBed.configureTestingModule({
@@ -73,7 +74,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
     const expectedConfig = { provider: 'uk-elec' } as any;
     const configFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.ElectricalUK, LaborUnits.TrimbleLabor)
+      .withArgs(TopazComponentProvider.ElectricalUK, LaborUnits.TrimbleLabor, true)
       .and.returnValue(of(expectedConfig));
 
     const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
@@ -94,7 +95,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
         spyOn(searchService, 'getItemDetails')
           .withArgs('id-1')
           .and.returnValue(of(<DiscoveryItemResponse>{}));
-          laborUnits$.next(LaborUnits.NECANormal);
+        laborUnits$.next(LaborUnits.NECANormal);
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
           .withArgs(<DiscoveryItemResponse>{}, LaborUnits.NECANormal)
           .and.returnValue(<DiscoveryItem>{
@@ -116,22 +117,24 @@ describe('Discovery Uk Electrical Content Provider', () => {
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
-        expect(item).toEqual(jasmine.objectContaining({
-          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'item-description-1',
-          itemId: 'id-1',
-          itemType: 'item-type-1',
-          installationType: 'installation-type-1',
-          laborHours: 10,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: measureType.measureTypeEnum,
-          priceQuantity: 100,
-          laborQuantity: 100,
-          size: 'size-1',
-          unitPrice: 1000,
-          itemProps: { componentProp: 'value' },
-        }));
+        expect(item).toEqual(
+          jasmine.objectContaining({
+            catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+            catalogNumber: 'catalog-number-1',
+            itemDescription: 'item-description-1',
+            itemId: 'id-1',
+            itemType: 'item-type-1',
+            installationType: 'installation-type-1',
+            laborHours: 10,
+            manufacturerName: 'manufacturer-name-1',
+            measureType: measureType.measureTypeEnum,
+            priceQuantity: 100,
+            laborQuantity: 100,
+            size: 'size-1',
+            unitPrice: 1000,
+            itemProps: { componentProp: 'value' },
+          })
+        );
       });
     });
   });
@@ -169,22 +172,24 @@ describe('Discovery Uk Electrical Content Provider', () => {
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
-        expect(item).toEqual(jasmine.objectContaining({
-          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'item-description-1',
-          itemId: 'id-1',
-          itemType: 'item-type-1',
-          installationType: 'installation-type-1',
-          laborHours: 10,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: ItemMeasureType.Count,
-          priceQuantity: 100,
-          laborQuantity: 100,
-          size: 'size-1',
-          unitPrice: 1000,
-          itemProps: { componentProp: 'value' },
-        }));
+        expect(item).toEqual(
+          jasmine.objectContaining({
+            catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+            catalogNumber: 'catalog-number-1',
+            itemDescription: 'item-description-1',
+            itemId: 'id-1',
+            itemType: 'item-type-1',
+            installationType: 'installation-type-1',
+            laborHours: 10,
+            manufacturerName: 'manufacturer-name-1',
+            measureType: ItemMeasureType.Count,
+            priceQuantity: 100,
+            laborQuantity: 100,
+            size: 'size-1',
+            unitPrice: 1000,
+            itemProps: { componentProp: 'value' },
+          })
+        );
       });
     });
   });

@@ -1,4 +1,4 @@
-using MEP.automation.core;
+using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
@@ -10,22 +10,25 @@ public class SetUpTearDownHelper
 {
   private BOMDetailPage _bomDetailPage;
   private BomHelper _bomHelper;
+  private OrderHelper _orderHelper;
   private ProjectDetailsPage _projectDetailsPage;
   private ProjectHelper _projectHelper;
   private QuoteHelper _quoteHelper;
   private ScenarioContext _scenarioContext;
-  private WebDriverManager _webDriverManager;
+  private Spinners _spinners;
 
-  public SetUpTearDownHelper(ProjectHelper projectHelper, BomHelper bomHelper, QuoteHelper quoteHelper, ScenarioContext scenarioContext,
-          ProjectDetailsPage projectDetailPage, WebDriverManager webDriverManager, BOMDetailPage bomDetailPage)
+  public SetUpTearDownHelper(BOMDetailPage bomDetailPage, BomHelper bomHelper, OrderHelper orderHelper, QuoteHelper quoteHelper,
+          ProjectDetailsPage projectDetailPage, ProjectHelper projectHelper, ScenarioContext scenarioContext,
+          Spinners spinners)
   {
-    _projectHelper = projectHelper;
-    _bomHelper = bomHelper;
-    _quoteHelper = quoteHelper;
-    _scenarioContext = scenarioContext;
-    _projectDetailsPage = projectDetailPage;
-    _webDriverManager = webDriverManager;
     _bomDetailPage = bomDetailPage;
+    _bomHelper = bomHelper;
+    _orderHelper = orderHelper;
+    _quoteHelper = quoteHelper;
+    _projectDetailsPage = projectDetailPage;
+    _projectHelper = projectHelper;
+    _scenarioContext = scenarioContext;
+    _spinners = spinners;
   }
 
   public void DeleteBomDeleteAllProjects()
@@ -37,8 +40,18 @@ public class SetUpTearDownHelper
   public void DeleteBomDeleteCopiedBomDeleteAllProjects()
   {
     _bomHelper.DeleteBomByDeleteAllBomItems();
+    _waitHelper.PowerNap("xlarge");
     _bomHelper.DeleteBomFromBomList();
     _projectHelper.DeleteAllProjects();
+  }
+
+  public void DeleteOrderBOMAndProject()
+  {
+    _orderHelper.DeleteOrder();
+    _spinners.WaitForBigBlueSpinnerToBeInvisible();
+    _bomHelper.DeleteBOMFromProject(_scenarioContext.ScenarioInfo.Title);
+    _projectHelper.NavigateToProjects();
+    _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
   }
 
   public void DeleteQuoteBomProjects()

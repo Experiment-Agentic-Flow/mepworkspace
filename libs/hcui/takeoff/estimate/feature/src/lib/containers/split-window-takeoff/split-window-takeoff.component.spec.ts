@@ -8,11 +8,12 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -42,11 +43,13 @@ describe('SplitWindowTakeoffComponent', () => {
     stateService.isPrimaryDrawingDetached$ = EMPTY;
     stateService.isPrimaryDrawingDetachable$ = EMPTY;
     stateService.selectedEstimateId$ = EMPTY;
-    stateService.disconnectTakeoffHub.and.callFake(() => {});
+    stateService.disconnectTakeoffHub.and.callFake(() => { });
     stateService.currentAnnotationLinkedQty$ = EMPTY;
-    stateService.combinePrimaryDrawing.and.callFake(() => {});
+    stateService.combinePrimaryDrawing.and.callFake(() => { });
 
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
+    estimateTakeoffFacade.linkAnnotation$ = EMPTY;
+    estimateTakeoffFacade.toggleTakeoff$ = EMPTY;
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade);
     spyOnAllFunctions(coreTakeoffFacade);
@@ -227,6 +230,17 @@ describe('SplitWindowTakeoffComponent', () => {
 
       expect(coreTakeoffFacade.updateTakeoffLength).toHaveBeenCalledOnceWith(null);
     });
+
+    [true, false].forEach((toggleTakeoff) => {
+      it('should toggle Takeoff when estimateTakeoffFacade.toggleTakeoff$ emits', () => {
+        const spy = spyOn(component.isTakeoffDisabled$, 'next');
+        estimateTakeoffFacade.toggleTakeoff$ = of({ toggleTakeoff });
+
+        component.ngOnInit();
+
+        expect(spy).toHaveBeenCalledOnceWith(toggleTakeoff);
+      });
+    });
   });
 
   describe('onTakeoffToolbarSearch', () => {
@@ -322,5 +336,23 @@ describe('SplitWindowTakeoffComponent', () => {
 
       expect(stateService.combinePrimaryDrawing).toHaveBeenCalled();
     });
+  });
+
+  it('should set isTakeoffDisabled on true when estimateTakeoffFacade.linkAnnotation$ emits', () => {
+    const linkItem = {
+      selectedLineItemId: 'selectedLineItemId',
+      itemDescription: 'desc',
+      lineItemType: AnnotationGroupType.manualCountTakeoff,
+    };
+
+    estimateTakeoffFacade.linkAnnotation$ = of(linkItem);
+
+    let emit = false;
+    component.isTakeoffDisabled$.subscribe(x => {
+      emit = x;
+    })
+    component.ngOnInit();
+
+    expect(emit).toBeTruthy();
   });
 });

@@ -254,7 +254,7 @@ export class ProjectsEffects implements OnInitEffects {
             if(error.error.errorcode === 'USER_NOT_IN_PROJECT') {
               return of(ProjectsActions.setProjectWithoutAccess(action.projectId ));
             }
-            return of(ProjectsActions.getProjectFailure({ errorMessage: error }));
+            return of(ProjectsActions.getProjectFailure({ errorMessage: error, projectId: action.projectId }));
           })
         );
       })

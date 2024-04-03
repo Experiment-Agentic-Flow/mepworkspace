@@ -128,12 +128,14 @@ export class SplitPrimaryDrawingComponent {
     this.isSpinnerVisible = true;
     this.isDrawingCompareMode = true;
     this.drawingCompareConfig = config;
+    this.primaryDrawingFacade.toggleTakeoff(true);
   }
 
   onDeactivateDrawingCompareMode(): void {
     this.isDrawingCompareMode = false;
     this.drawingCompareConfig = undefined;
     this.isSpinnerVisible = false;
+    this.primaryDrawingFacade.toggleTakeoff(false);
   }
 
   onToggleSpinner(value: boolean) {
@@ -231,6 +233,7 @@ export class SplitPrimaryDrawingComponent {
   onAnnotationLinkCancelled() {
     this.activeCanvasService.clearNextTakeoff();
     this.drawingSnackbarService.toggleAnnotationLink(false);
+    this.primaryDrawingFacade.cancelLinkAnnotation();
   }
 
   onScaleChanged(scaleData) {

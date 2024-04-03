@@ -18,8 +18,9 @@ import { DownloadFamiliesReturnCodes } from '../../models/download-families-retu
 import { RootPathSelectorComponent } from '../root-path-selector/root-path-selector.component';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { PanelDetails } from '../../models/panel-detail';
-import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
+import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 import { CircuitList } from '../../models/paneldata-info';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
@@ -62,7 +63,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(false);
   facade.getFittings = jest.fn().mockReturnValue(of([]));
   facade.getConfigurationLocation = jest.fn();
-  facade.applyPanelData = jest.fn();
+  facade.applyPanelDataLogic = jest.fn();
 
   beforeEach(async () => {
     event = new StorageEvent('storage');
@@ -152,7 +153,6 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should initialize system type for panel system', () => {
-    const selectedSystem = 'panel';
     const panelType = { value: true };
     const panelList: PanelDetails[] = [
       { PanelName: 'panel1', ProjectName: 'project1' },
@@ -165,7 +165,7 @@ describe('SystemPanelFrameComponent', () => {
     jest.spyOn(facade, 'updateLocalStorage');
     jest.spyOn(facade, 'getConfigurationLocation');
 
-    component.initializeSystemType(selectedSystem);
+    component.initializeSystemType();
 
     expect(facade.selectPanelType).toHaveBeenCalled();
     expect(facade.notifyGetDockablePanelListAction).toHaveBeenCalled();
@@ -176,21 +176,25 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should update the docked state and wire spec list on project value change', () => {
+    // Arrange
     const event = 'test project';
     const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
     const getWireFillListSpy = jest.spyOn(facade, 'getWireFillList');
     const selectWireFillListSpy = jest.spyOn(facade, 'selectWireFillList').mockReturnValue(of(['test']));
+    const wireSpecList = ['test'];
 
-    const wirefill = ['test'];
-
+    // Act
     component.onProjectValueChanged(event);
 
+    // Assert
     expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
-    expect(getWireFillListSpy).toHaveBeenCalledWith(event);
+    expect(getWireFillListSpy).toHaveBeenCalledWith(event, component.dockedState.selectedCategory);
     expect(selectWireFillListSpy).toHaveBeenCalled();
-    expect(component.wireSpecList).toEqual(wirefill);
+    expect(component.WireSpecList$).toBeDefined();
+    component.wireSpecSubscription?.unsubscribe(); // Unsubscribe to avoid memory leaks
+    expect(component.wireSpecList).toEqual(wireSpecList);
   });
 
   it('should update the wirefillSpec value and local storage', () => {
@@ -496,13 +500,15 @@ describe('SystemPanelFrameComponent', () => {
           errorHangerColor: '',
           rodDiameter: '',
           noOverride: false,
-          description: '',
+          descriptionInstance: '',
+          descriptionType: '',
           itemType: '',
           isEditViewSettings: false,
           isHanger: '',
           isSysQueConnectOn: false,
           offSetType: '',
           bendType: '',
+          imageDescriptionType: ImageDescriptionType.INN
         },
       ] as Item[];
 
@@ -668,6 +674,38 @@ describe('SystemPanelFrameComponent', () => {
     expect(selectSystemsSpy).toHaveBeenCalled();
   });
 
+  it('should enable apply button when storage event key is GlobalConstants.ELEMENT_SELECTION_STATUS', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ELEMENT_SELECTION_STATUS,
+      newValue: JSON.stringify(true),
+    });
+
+    jest.spyOn(component, 'enableApplyBtn');
+
+    // Act
+    component.storageEventListener(event);
+
+    // Assert
+    expect(component.enableApplyBtn).toHaveBeenCalledWith(true);
+  });
+
+  it('should show alert window when storage event key is GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.InvalidSelection),
+    });
+
+    jest.spyOn(component, 'showAlertWindow');
+
+    // Act
+    component.storageEventListener(event);
+
+    // Assert
+    expect(component.showAlertWindow).toHaveBeenCalledWith(event);
+  });
+
   it('should set default category and fitting list', () => {
     const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'test' }];
     const fittingsList$: Observable<Item[]> = new Subject<Item[]>();
@@ -688,6 +726,21 @@ describe('SystemPanelFrameComponent', () => {
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
   });
 
+  it('should not update local storage when response is not recognized', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
+      newValue: JSON.stringify("unknown"),
+    });
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+
+    // Act
+    component.showAlertWindow(event);
+
+    // Assert
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, '');
+  });
+
   it('should set componentAlertTitle and msgContent when response is InValidSelection', () => {
     // Arrange
     const event = new StorageEvent('storage', {
@@ -705,55 +758,115 @@ describe('SystemPanelFrameComponent', () => {
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
   });
 
-  it('should set componentAlertTitle and msgContent when response is Success', () => {
+  it('should update local storage with error message when response is InvalidSelection', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.InvalidSelection),
+    });
+    const componentAlertTitle = GlobalConstants.SelectDockableApplyPanelErrorTitle;
+    const msgContent = GlobalConstants.SelectDockableApplyPanelErrorBody;
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+
+    // Act
+    component.showAlertWindow(event);
+
+    // Assert
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, componentAlertTitle);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, msgContent);
+  });
+
+  it('should update local storage with success message when response is Success', () => {
     // Arrange
     const event = new StorageEvent('storage', {
       key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
       newValue: JSON.stringify(PanelCircuitDataReturnCodes.Success),
     });
-    const expectedTitle = GlobalConstants.SelectDockableApplyPanelApplied;
-    const expectedContent = GlobalConstants.SelectDockableApplyPanelAppliedBody;
+    const componentAlertTitle = GlobalConstants.SelectDockableApplyPanelApplied;
+    const msgContent = GlobalConstants.SelectDockableApplyPanelAppliedBody;
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
 
     // Act
     component.showAlertWindow(event);
 
     // Assert
-    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
-    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, componentAlertTitle);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, msgContent);
   });
 
-  it('should set componentAlertTitle and msgContent when response is CableTrayMismatch', () => {
+  it('should update local storage with mismatch message when response is CableTrayMismatch', () => {
     // Arrange
     const event = new StorageEvent('storage', {
       key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
       newValue: JSON.stringify(PanelCircuitDataReturnCodes.CableTrayMismatch),
     });
-    const expectedTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
-    const expectedContent = GlobalConstants.SelectApplyPanelSelectConduit;
+    const componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
+    const msgContent = GlobalConstants.SelectDockableDataSelectConduitBody;
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
 
     // Act
     component.showAlertWindow(event);
 
     // Assert
-    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
-    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, componentAlertTitle);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, msgContent);
   });
 
-  it('should set componentAlertTitle and msgContent when response is ConduitMismatch', () => {
+  it('should update local storage with mismatch message when response is ConduitMismatch', () => {
     // Arrange
     const event = new StorageEvent('storage', {
       key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
       newValue: JSON.stringify(PanelCircuitDataReturnCodes.ConduitMismatch),
     });
-    const expectedTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
-    const expectedContent = GlobalConstants.SelectDockableApplyPanelSelectCableBody;
+
+    const componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
+    const msgContent = GlobalConstants.SelectDockableDataSelectCableBody;
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
 
     // Act
     component.showAlertWindow(event);
 
     // Assert
-    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
-    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, componentAlertTitle);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, msgContent);
+  });
+
+  it('should update local storage with error message when response is InvalidWireFillSelection', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.InvalidWireFillSelection),
+    });
+    const componentAlertTitle = GlobalConstants.SelectDockableApplyWireFillErrorTitle;
+    const msgContent = GlobalConstants.SelectDockableApplyWireFillErrorBody;
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+
+    // Act
+    component.showAlertWindow(event);
+
+    // Assert
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, componentAlertTitle);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, msgContent);
+  });
+
+  it('should update local storage with success message when response is WireFillApplied', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.WireFillApplied),
+    });
+    const componentAlertTitle = GlobalConstants.SelectDockableApplyWireFillApplied;
+    const msgContent = GlobalConstants.SelectDockableApplyWireFillAppliedBody + " " + 4 + " " + GlobalConstants.SelectDockableApplyWireFillAppliedWithFittingCount;
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage')
+
+    // Act
+    component.showAlertWindow(event);
+
+    // Assert
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(getLocalStorageSpy).toHaveBeenCalled();
   });
 
   it('should populate selectedCircuits based on dockedState checkBoxConfigs', () => {
@@ -776,32 +889,41 @@ describe('SystemPanelFrameComponent', () => {
     ]);
   });
 
-  it('should apply panel data', () => {
+  it('should populate selected circuits and call facade.applyPanelDataLogic', () => {
     // Arrange
     const populateSelectedCircuitsSpy = jest.spyOn(component, 'populateSelectedCircuits');
-    const applyPanelDataSpy = jest.spyOn(facade, 'applyPanelData');
+    const checkBoxConfigs = [{ label: 'Circuit 11', checked: true }];
     const selectedProjectName = 'test project';
     const selectedPanelName = 'test panel';
     const selectedCircuitLists: CircuitList[] = [{ circuitName: 'Circuit 11', isSelected: true }];
     const selectedSystemName = 'test system';
-    const checkBoxConfigs = [{ label: 'Circuit 11', checked: true }];
+    const selectedCategory = 'test category';
+    const selectedWireFillSpec = '';
+
     component.dockedState.projectAndPanelName = [selectedProjectName, selectedPanelName];
-    component.dockedState.checkBoxConfigs = checkBoxConfigs;
     component.selectedCircuits = selectedCircuitLists;
     component.dockedState.selectedSystem = selectedSystemName;
+    component.dockedState.selectedCategory = selectedCategory;
+    component.dockedState.checkBoxConfigs = checkBoxConfigs;
+
+    const applyPanelDataLogicSpy = jest.spyOn(facade, 'applyPanelDataLogic');
 
     // Act
     component.applyPanelData();
 
     // Assert
-    expect(populateSelectedCircuitsSpy).toHaveBeenCalled();
-    expect(applyPanelDataSpy).toHaveBeenCalledWith({
+    expect(component.selectedItem).toEqual({
       selectedProjectName,
       selectedPanelName,
       selectedCircuitLists,
       selectedSystemName,
+      selectedCategory,
+      selectedWireFillSpec,
     });
+    expect(populateSelectedCircuitsSpy).toHaveBeenCalled();
+    expect(applyPanelDataLogicSpy).toHaveBeenCalledWith(component.selectedItem, false);
   });
+
 
   it('should enable apply button when newValue is "true" and checkedCircuit length is greater than 0', () => {
     // Arrange

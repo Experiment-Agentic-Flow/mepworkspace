@@ -374,4 +374,18 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuCompanyWBS');
   });
+
+  it('should provide the estimateWBS menu item', () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.estimateWBS();
+    expect(data.link).toEqual('/estimatewbs');
+    expect(data.icon).toEqual('icon-filter-list.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuEstimateWBS');
+  });
 });

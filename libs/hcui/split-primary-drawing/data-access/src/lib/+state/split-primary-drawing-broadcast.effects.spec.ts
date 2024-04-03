@@ -246,4 +246,34 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       );
     });
   });
+
+
+  describe('broadcastCancelLinkAnnotation$', () => {
+    it('should publish broadcastCancelLinkAnnotation action when cancelLinkAnnotation action has been dispatched', () => {
+
+      const action = SplitPrimaryDrawingActions.cancelLinkAnnotation();
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastCancelLinkAnnotation$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation()
+      );
+    });
+  });
+
+  describe('broadcastToggleTakeoffToolbar$', () => {
+    it('should publish broadcastToggleTakeoffToolbar action when toggleTakeoffOnDrawingCompare action has been dispatched', () => {
+      const action = SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff: true });
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastToggleTakeoffToolbar$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare({ toggleTakeoff: true })
+      );
+    });
+  });
 });
