@@ -426,6 +426,7 @@ describe('ManageModePanelFrameComponent', () => {
     expect(component.systemContextMenu.hideContextMenu).toHaveBeenCalled();
     expect(component.categoryContextMenu.hideContextMenu).not.toHaveBeenCalled();
   });
+
   it('should handle value change', () => {
     const testValue = 'testValue';
     const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
@@ -454,4 +455,5 @@ describe('ManageModePanelFrameComponent', () => {
 
     expect(setDefaultCategoryAndFittingListSpy).toHaveBeenCalled();
   });
+  
 });
