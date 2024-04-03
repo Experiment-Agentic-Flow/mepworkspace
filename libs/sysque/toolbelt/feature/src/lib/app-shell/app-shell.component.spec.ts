@@ -11,26 +11,28 @@ import { ElectricalToolbeltComponent } from '../tool-belt/electrical-toolbelt.co
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
 import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
-import { toolGroupsData } from '../../../../../toolbelt/data-access/src/lib/domain/data/tool-items.data';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { SysqueAlertComponent } from '../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN,
+  TOOLBELT_FACADE_TOKEN
 } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
-import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 import { APP_SHELL_FACADE_TOKEN } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { IImportScheduleFacade, IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
   let fixture: ComponentFixture<AppShellComponent>;
   let facade: IToolbeltFacade;
   facade = {} as IToolbeltFacade;
+  let importFacade: IImportScheduleFacade;
+  importFacade = {} as IImportScheduleFacade;
+  importFacade.showWindow = jest.fn();
   facade.sendPopupRoutingAction = jest.fn();
   facade.sendRequest = jest.fn();
   facade.getProcessStatus = jest.fn();
@@ -67,13 +69,14 @@ describe('AppShellComponent', () => {
         DxAccordionComponent,
         DxTemplateDirective,
         SysquePopupAdDirective,
-        SysqueAlertComponent,
+        SysqueAlertComponent
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({}),
         { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
         { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade },
+        { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: importFacade }
       ],
     }).compileComponents();
   });
@@ -140,7 +143,9 @@ describe('AppShellComponent', () => {
   });
 
   it('should set areMissing to true and isError to false on checkIfMissingFamilies when families are missing', () => {
-    const spy = jest.spyOn(component.facade, 'checkIfMissingFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+    const spy = jest
+      .spyOn(component.facade, 'checkIfMissingFamilies')
+      .mockReturnValue(DownloadFamiliesReturnCodes.Download);
 
     component.checkIfMissingFamilies();
 
@@ -152,19 +157,23 @@ describe('AppShellComponent', () => {
   });
 
   it('should call checkIfMissingFamilies return error', () => {
-    const spy = jest.spyOn(component.facade, 'checkIfMissingFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Error);
+    const spy = jest
+      .spyOn(component.facade, 'checkIfMissingFamilies')
+      .mockReturnValue(DownloadFamiliesReturnCodes.Error);
 
     component.checkIfMissingFamilies();
 
     fixture.detectChanges();
 
     expect(spy).toHaveBeenCalled();
-    expect(component.dialogBody).toBe("Unable to download missing families... Please contact administrator");
-    expect(component.dialogTitle).toBe("Unable to download missing families");
+    expect(component.dialogBody).toBe('Unable to download missing families... Please contact administrator');
+    expect(component.dialogTitle).toBe('Unable to download missing families');
   });
 
   it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onYesClick', fakeAsync(() => {
-    const spy = jest.spyOn(component.facade, 'checkIfMissingFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+    const spy = jest
+      .spyOn(component.facade, 'checkIfMissingFamilies')
+      .mockReturnValue(DownloadFamiliesReturnCodes.Download);
 
     component.checkIfMissingFamilies();
     component.onYesClick();
@@ -180,7 +189,9 @@ describe('AppShellComponent', () => {
   }));
 
   it('should set isLoading to false on onNoClick', () => {
-    const spy = jest.spyOn(appShellFacade, 'checkInvalidShortcuts').mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
+    const spy = jest
+      .spyOn(appShellFacade, 'checkInvalidShortcuts')
+      .mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
     component.onNoClick();
 
     fixture.detectChanges();
