@@ -514,6 +514,32 @@ describe('AssemblyBuilderComponent', () => {
       expect(assembliesFacade.setIsSavingAssembly).toHaveBeenCalledWith(true);
     });
 
+    it('should not start assembly items grid update when item(s) have been edited if IsSavingAssembly is not set on true', () => {
+      assembliesFacade.isSavingAssembly$ = of(false);
+      assembliesFacade.isEditingAssemblyItem$ = of(true);
+      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
+      jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
+
+      initComponent();
+
+      component.onSaveAssembly();
+
+      expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).not.toHaveBeenCalled();
+    });
+
+    it('should not start saving assembly when save button is clicked and no assembly items have been edited if IsSavingAssembly is not set on true', () => {
+      assembliesFacade.isSavingAssembly$ = of(false);
+      assembliesFacade.isEditingAssemblyItem$ = of(false);
+      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
+      jest.spyOn(assembliesFacade, 'saveAssembly');
+
+      initComponent();
+
+      component.onSaveAssembly();
+
+      expect(assembliesFacade.saveAssembly).not.toHaveBeenCalled();
+    });
+
     it('should start assembly items grid update ia assemblyItemsUpdateMonitor when save button is clicked and item(s) have been edited', () => {
       assembliesFacade.isSavingAssembly$ = of(true);
       assembliesFacade.isEditingAssemblyItem$ = of(true);
