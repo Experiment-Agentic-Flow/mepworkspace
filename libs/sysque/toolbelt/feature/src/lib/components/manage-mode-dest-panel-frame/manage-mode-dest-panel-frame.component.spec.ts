@@ -374,6 +374,7 @@ describe('ManageModePanelFrameComponent', () => {
       done();
     });
   });
+
   it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
@@ -392,6 +393,7 @@ describe('ManageModePanelFrameComponent', () => {
       expect(facade.selectSystems).toHaveBeenCalled();
     });
   });
+
   it('should handle context menu item click', () => {
     const mockFittings = [];
     const event = { itemData: { text: 'Paste' } };
@@ -567,6 +569,7 @@ describe('ManageModePanelFrameComponent', () => {
       expect(itemInfo.category).toBe(destState.selectedCategory);
     });
   });
+
   it('should check if fitting already exists in destination', () => {
     const replaceResponse: PastedItemsInfo[] = [
       {
@@ -619,4 +622,5 @@ describe('ManageModePanelFrameComponent', () => {
     expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, []);
     expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, []);
   });
+  
 });
