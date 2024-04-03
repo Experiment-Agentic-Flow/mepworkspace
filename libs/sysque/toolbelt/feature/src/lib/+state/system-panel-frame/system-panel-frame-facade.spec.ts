@@ -6,10 +6,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { SystemPanelFrameFacade } from './system-panel-frame-facade';
 import {  getFittingsListAction,  getCategoryListAction,  sendPopupRoutingAction,  initializeWireFillList,  initializeProjectList,
-  InitializePanelList,  checkPanelSystem,  getDockableCircuitList,  GetHangerAndClearanceValues,  updateIsHangerNeeded,  updateIsClearance, GetConfigurationLocation,} from '../toolbelt.actions';
+  InitializePanelList,  checkPanelSystem,  getDockableCircuitList,  GetHangerAndClearanceValues,  updateIsHangerNeeded,  updateIsClearance, GetConfigurationLocation
+} from '../toolbelt.actions';
 import { of } from 'rxjs';
 import {  selectCategories,  selectDockableCircuitList,  selectDockablePanelList,  selectDockableProjectList,  selectDockableWireSpecList,
-  selectFittings,  selectSystemType,  selectDockableVariables,  selectHangerNeeded,  selectIsClearance,} from '../tool-belt.selector';
+  selectFittings,  selectSystemType,  selectDockableVariables,  selectHangerNeeded,  selectIsClearance
+} from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -18,14 +20,14 @@ import { DownloadFamiliesReturnCodes } from '../../models/download-families-retu
 
 import { PanelDetails } from '../../models/panel-detail';
 import { GlobalConstants } from '../../constants/global-constants';
-import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { CircuitList } from '../../models/paneldata-info';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('SystemPanelFrameFacade', () => {
   let store: MockStore;
   let facade: SystemPanelFrameFacade;
-  let localStorageService: LocalStorageService;
-  let stateManager: SystemStateManager;
+  let localStorageService: LocalStorageService;;
   let backendServiceMock = <BackendService><unknown>{
     downloadUnreferencedFamilies: jest.fn().mockReturnValue(true),
     checkIfUnreferencedFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
@@ -48,9 +50,8 @@ describe('SystemPanelFrameFacade', () => {
     store = TestBed.inject(MockStore);
     facade = TestBed.inject(SystemPanelFrameFacade);
     localStorageService = TestBed.inject(LocalStorageService);
-    stateManager = TestBed.inject(SystemStateManager);
     jest.spyOn(facade, 'getTooltipItemInfo');
-    jest.spyOn(facade, 'applyPanelData');
+    jest.spyOn(facade, 'applyPanelDataLogic');
   });
 
   it('should dispatch getFittingsListAction when notifyGetFittingsListAction is called', () => {
@@ -134,7 +135,8 @@ describe('SystemPanelFrameFacade', () => {
 
   it('should get tooltip item info', () => {
     const item: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: 'Position',
@@ -174,7 +176,9 @@ describe('SystemPanelFrameFacade', () => {
       specId: '',
       defaultFor: '',
       position: '5',
-      isDisabled: false
+      isDisabled: false,
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
 
     const result = facade.getTooltipItemInfo(item, "Conduit");
@@ -194,11 +198,12 @@ describe('SystemPanelFrameFacade', () => {
 
   it('should dispatch initializeWireFillList action', () => {
     const projectName = 'test project';
+    const categoryName = 'test category';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.getWireFillList(projectName);
+    facade.getWireFillList(projectName, categoryName);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(initializeWireFillList({ projectName }));
+    expect(dispatchSpy).toHaveBeenCalledWith(initializeWireFillList({ projectName,categoryName }));
   });
 
   it('should dispatch getConfigurationLocation action', () => {
@@ -230,12 +235,11 @@ describe('SystemPanelFrameFacade', () => {
   });
 
   it('should dispatch initializeProjectList action when getProjectList is called', () => {
-    const systemName = 'testSystem';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.getProjectList(systemName);
+    facade.getProjectList();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(initializeProjectList({ systemName }));
+    expect(dispatchSpy).toHaveBeenCalledWith(initializeProjectList());
   });
 
   it('should select dockable panel list when selectDockablePanelList is called', (done) => {
@@ -382,7 +386,8 @@ describe('SystemPanelFrameFacade', () => {
 
   it('should send request in backend service when getFittings is called', () => {
     const result: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       defaultFor: '',
@@ -422,7 +427,9 @@ describe('SystemPanelFrameFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -436,17 +443,20 @@ describe('SystemPanelFrameFacade', () => {
   });
 
   it('should send request to apply panel data', () => {
-  
+    const applyPanelDataLogicSpy = jest.spyOn(facade, 'applyPanelDataLogic');
     const panelData: SelectedPanelDataItem = {
       selectedProjectName: 'project',
       selectedPanelName: 'panel',
       selectedCircuitLists: [new CircuitList()],
-      selectedSystemName: 'system'
+      selectedSystemName: 'system',
+      selectedCategory: '',
+      selectedWireFillSpec: ''
     };
     const sendRequestSpy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest');
   
-    facade.applyPanelData(panelData);
+    facade.applyPanelDataLogic(panelData, false);
   
-    expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.ApplyPanelData, [panelData]);
+    expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.ApplyPanelDataLogic, [panelData,false]);
+    expect(applyPanelDataLogicSpy).toHaveBeenCalledWith(panelData,false);
   });
 });

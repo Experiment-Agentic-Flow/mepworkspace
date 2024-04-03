@@ -10,6 +10,9 @@ export class GlobalConstants {
     public static CREATE_SYSTEM_NAME_DIALOG: string = 'Create System';
     public static RENAME_SYSTEM_NAME_DIALOG: string = 'Rename System';
     public static REMOVE_SYSTEM_NAME_DIALOG: string = 'Remove System';
+    public static CREATE_CATEGORY_NAME_DIALOG: string = 'Create Category';
+    public static RENAME_CATEGORY_NAME_DIALOG: string = 'Rename Category';
+    public static REMOVE_CATEGORY_NAME_DIALOG: string = 'Remove Category';
     public static APPLY_PANEL_DATA_NAME_DIALOG: string = 'Apply Panel/Circuit Data';
     public static CONFIGURATION_LOCATION_NAME_DIALOG: string = 'Configuration Location';
     public static PLACE_COUPLING_DIALOG: string = 'Place Coupling';
@@ -56,9 +59,11 @@ export class GlobalConstants {
     public static ELEMENT_SELECTION_STATUS: string = "ElementSelectionStatus";
     public static DOCKABLE_PANEL_DATA_RESPONSE: string = 'dockableApplyPanelDataResponse';
     public static ADD_FITTING_MODE_CLICKED: string = "addFittingModeClicked";
+    public static SELECTED_SYSTEM_NAME: string = "SelectedSystemName";
+    static DOCKABLE_PANEL_DATA_FITTING_COUNT: string = "dockablePanelDataFittingCount";
 
     //#region Annotation Settings data
-    
+
     //local storage keys for annotation settings
     // all data from xml file
     public static ANNOTATION_SETTINGS_DATA_FROM_XML_NAME: string = "annotationSettingsDataFromXML";
@@ -85,7 +90,7 @@ export class GlobalConstants {
     //tag states from local storage
     public static CABLE_TRAY_TAGS_STATE = "cableTrayTagsState";
     public static CONDUIT_SETTINGS_TAGS_STATE = "conduitSettingsTagsState";
-   
+
 
     // annotation settings tab names
     public static CONDUIT_SETTINGS_TAB_NAME: string = "ConduitSettings";
@@ -199,6 +204,11 @@ export class GlobalConstants {
     public static GetSystems: string    = "GetSystems";
     public static HangerSpecification: string    = "hangerSpecifications";
 
+    // Create/Remove/Rename System/Category Keys
+    public static CategoryName = 'Category Name';
+    public static SystemName = 'System Name';
+    public static System = 'System';
+    public static Category = 'Category';
 
     //Keys for message handler
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
@@ -264,45 +274,47 @@ export class GlobalConstants {
     public static GetProjectsList: string = 'GetProjectsList'
     public static AddProject: string = 'AddProject'
     public static OnAddProjectClick: string = 'OnAddProjectClick'
-    public static ApplyPanelData: string = 'ApplyPanelData'
+    public static ApplyPanelDataLogic: string = 'ApplyPanelDataLogic'
     public static GetVisibleInvisibleSystems: string = 'GetVisibleInvisibleSystems'
+    public static OnExportButtonClicked: string = 'OnExportButtonClicked'
+    public static ConfigurationLocationDialogName: string = 'Change Configuration Location';
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
     public static AddDataParameters: string = 'Add Data Parameters';
     public static ConvertSystem: string = 'Convert System';
     public static PlaceCouplings: string = 'Place Couplings';
-    public static Convert   : string = 'Convert';
-    public static Place   : string = 'Place';
-    public static Conduit : string = 'Conduit';
+    public static Convert: string = 'Convert';
+    public static Place: string = 'Place';
+    public static Conduit: string = 'Conduit';
     public static FieldFabConduit: string = 'FieldFabConduit';
-    
+
     //Keys for right click menu options
     public static DownloadLatestFitting: string = 'download latest fitting';
     public static SetAsDefault: string = 'set as default';
     public static RemoveDefault: string = 'remove default';
-    public static Copy : string = 'copy';
-    public static Edit : string = 'edit';
+    public static Copy: string = 'copy';
+    public static Edit: string = 'edit';
     public static Enable: string = 'enable';
     public static Disable: string = 'disable';
     public static Delete: string = 'delete';
+    public static ShowInEnclosingFolder: string = 'show in enclosing folder';
     public static CreateSystem: string = "Create System"
     public static RenameSystem: string = "Rename System"
     public static RemoveSystem: string = "Remove System"
-    public static AddCategory: string = "Add Category"
+    public static CreateCategory: string = "Create Category"
     public static RemoveCategory: string = "Remove Category"
     public static RenameCategory: string = "Rename Category"
     public static CopyCategoryToSystem: string = "Copy Category to System"
+    public static ShowInEnclosingFolderLabel: string = "Show in Enclosing Folder"
 
     //keys for copy fittings
-
     public static CopiedItems : string="copiedItems";
     public static DuplicateItemsUpdate: string = "duplicateItemsUpdate";
     public static ReplaceItemsUpdate: string = "replaceItemsUpdate";
     public static SrcCopiedItems: string ="srcCopiedItems";
     public static IsCustomContent: string = "isCustomContent";
     public static CanExecutePasteLogic: string = "canExecutePasteLogic";
-    
     
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
@@ -313,27 +325,65 @@ export class GlobalConstants {
     public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
     public static TitleForDisableEnablePosition: string = 'Enable/disable position';
     public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
+
+    //Keys for messages for Apply Panel/Circuit Data from toolbelt
     public static SelectApplyPanelSelectionRequired: string = 'Structure Selection Required';
     public static SelectApplyPanelSelectionMismatch: string = 'Selection mismatch';
     public static SelectApplyPanelSelectionStructure: string = 'Please select some structure.';
     public static SelectApplyPanelSelectConduit: string = 'Please select conduits and try again.';
     public static SelectApplyPanelSuccessfully: string = 'Panel/Circuit Data successfully applied.';
+    public static SelectFittingToApply: string = 'Please select fittings to Apply Panel/Circuit Data.';
+
+    //Keys for messages for Apply Panel/Circuit Data from Dockable
     public static SelectDockableApplyPanelErrorTitle: string = 'Panel/Circuit Data failed';
-    public static SelectDockableApplyPanelErrorBody: string ='Invalid fittings selection to Apply Panel/Circuit Data';
+    public static SelectDockableApplyPanelErrorBody: string = 'Invalid fitting(s) selection to Apply Panel/Circuit Data';
     public static SelectDockableApplyPanelApplied: string = 'Panel/Circuit Data applied';
     public static SelectDockableApplyPanelAppliedBody: string = 'Panel/Circuit Data applied for fitting(s) successfully.';
-    public static SelectDockableApplyPanelSelectCableBody: string = 'Please select cable trays only and try again.';
-    public static CustomContentFitting='Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
+
+    //Keys for messages for Apply Wire Fill Spec Data from Dockable
+    public static SelectDockableApplyWireFillErrorBody: string = 'Invalid fitting(s) selection to Apply Wire Fill Spec';
+    public static SelectDockableApplyWireFillAppliedBody: string = 'Wire Fill Spec applied for';
+    public static SelectDockableApplyWireFillAppliedWithFittingCount: string = 'fitting(s) successfully.';
+    public static SelectDockableApplyWireFillErrorTitle: string = 'Wire Fill Spec failed';
+    public static SelectDockableApplyWireFillApplied: string = 'Wire Fill Spec applied';
+    
+    //Keys for common messages for Apply Data from Dockable
+    public static SelectDockableDataSelectConduitBody: string = 'Selection has cable trays, please select conduits only and try again.';
+    public static SelectDockableDataSelectCableBody: string = 'Selection has conduits, please select cable trays only and try again.';
+
+    public static CustomContentFitting = 'Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
     public static BothSelectedSystemSame: string = 'Fittings are copied from selected system. Please paste in another system.';
     public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
     public static DoReplaceExistingItem: string = "'already exists. Do you want to replace?";
-    public static SelectFittingToApply: string = 'Please select fittings to Apply Panel/Circuit Data.';
+
     public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
     public static TitleForDeleteFitting: string = 'Delete Process';
     public static TitleForUnableDelete: string = "At least one ";
     public static BodyForDeleteFitting: string = 'Do you want to delete?';
     public static BodyForUnableDelete: string = "Can't delete ";
     public static BodyForErrorDelete: string = 'Error encountered while deleting. Please try again.';
+    public static SystemExportSuccess: string = "SysQue Systems exported successfully";
+    public static NoSysQueSystem: string = 'Please select SysQue Systems';
+
+    // Keys for System Manager
+    public static ContainmentKey: string = 'Containment';
+    public static AllSystemKey: string = 'All Systems';
+    public static DialogName: string = 'System Manager';
+    public static ImportButton: string = 'Import System(s)';
+    public static ExportButton: string = 'Export System(s)';
+    public static CancelRequestButton: string = 'Cancel Request';
+    public static AddSystemButton: string = 'Add System';
+    public static ColumnsName: string[] = ['Order', 'Visible', 'Description'];
+
+    // Keys for Change Configuration Location
+    public static PathLabel: string = 'Current path';
+    public static ApplyButton: string = 'Apply';
+    public static RevertButton: string = 'Revert to default';
+
+    // Keys for Import Schedule
+    public static ScheduleButton = "Schedule name";
+    public static ImportScheduleButton = "Import";
+   
 }
 
 // map between routing and the dialog name
@@ -347,6 +397,9 @@ export const dialogMap = new Map<string, string>([
     ["create-system-dialog", GlobalConstants.CREATE_SYSTEM_NAME_DIALOG],
     ["rename-system-dialog", GlobalConstants.RENAME_SYSTEM_NAME_DIALOG],
     ["remove-system-dialog", GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG],
+    ["create-category-dialog", GlobalConstants.CREATE_CATEGORY_NAME_DIALOG],
+    ["rename-category-dialog", GlobalConstants.RENAME_CATEGORY_NAME_DIALOG],
+    ["remove-category-dialog", GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG],
     ["apply-panel-data-dialog", GlobalConstants.APPLY_PANEL_DATA_NAME_DIALOG],
     ["configuration-location-dialog", GlobalConstants.CONFIGURATION_LOCATION_NAME_DIALOG],
     ["place-coupling-dialog", GlobalConstants.PLACE_COUPLING_DIALOG],

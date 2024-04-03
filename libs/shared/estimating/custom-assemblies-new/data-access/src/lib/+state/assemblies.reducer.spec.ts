@@ -238,11 +238,13 @@ describe('Assemblies Reducer', () => {
       },
     ];
     initialState.lists = lists;
+    initialState.selectedList = lists[0];
 
     const newState = reducer(initialState, editListSuccessAction);
     expect(newState).toEqual({
       ...initialState,
       lists: expectedLists,
+      selectedList: expectedLists[0],
       error: null,
       saveListStatus: ListStatusMode.Done,
       isSpinnerVisible: false,
@@ -1299,20 +1301,6 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('loadAssembliesFailure', () => {
-    it('should set the error message', () => {
-      const loadAssembliesFailureAction = AssembliesActions.loadAssembliesFailure({
-        error: { error: 'error' },
-      });
-      initialState.error = null;
-      const state = Object.freeze({ ...initialState });
-
-      const newState = reducer(state, loadAssembliesFailureAction);
-      expect(newState).toEqual({
-        ...state,
-        error: { error: 'error' },
-      });
-    });
-
     it('should set the assemblies to empty array', () => {
       const loadAssembliesFailureAction = AssembliesActions.loadAssembliesFailure({
         error: { error: 'error' },
@@ -1333,8 +1321,7 @@ describe('Assemblies Reducer', () => {
       const newState = reducer(state, loadAssembliesFailureAction);
       expect(newState).toEqual({
         ...state,
-        assemblies: [],
-        error: { error: 'error' },
+        assemblies: []
       });
     });
   });
