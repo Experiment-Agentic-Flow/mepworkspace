@@ -125,9 +125,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     };
 
     this.gridOptions.onRowInserting = (e) => {
-      if (this.isDeleteInProgress) {
-        e.cancel = true;
-      }
+        e.cancel = this.isDeleteInProgress;
     };
 
     this.gridOptions.sorting = { mode: 'multiple' };
@@ -162,12 +160,12 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private deleteNewListItem() {
     if (this.mepGridApi.newRowHasChanges()) {
       this.isDeleteInProgress = true;
-      const discardChangesDialog = this.showDiscardChangesDialog();
-      discardChangesDialog.afterClosed$.subscribe((dialogResult) => {
+      const discardChangesConfirmationDialog = this.dialogService.discardChangesConfirmation();
+      discardChangesConfirmationDialog.afterClosed$.subscribe((dialogResult) => {
         if (dialogResult) {
           this.mepGrid.dxGrid.instance.cancelEditData();
         } else {
-          this.focusLastEditedCell();
+          this.mepGridApi.focusLastEditedCell();
         }
 
         this.isDeleteInProgress = false;
@@ -175,14 +173,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     } else {
       this.mepGrid.dxGrid.instance.cancelEditData();
     }
-  }
-
-  private focusLastEditedCell() {
-    const columnIndex = this.mepGrid.dxGrid.focusedColumnIndex;
-    const rowIndex = this.mepGrid.dxGrid.focusedRowIndex;
-    this.mepGrid.dxGrid.instance.editCell(rowIndex, columnIndex);
-    const lastFocusedCell = this.mepGrid.dxGrid.instance.getCellElement(rowIndex, columnIndex);
-    this.mepGrid.dxGrid.instance.focus(lastFocusedCell);
   }
 
   private refreshGrid() {
@@ -296,33 +286,19 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       return true;
     }
 
-    const navigateAway$: Subject<boolean> = new Subject<boolean>();
-    const discardChangesDialog = this.showDiscardChangesDialog();
-    discardChangesDialog.afterClosed$.subscribe((dialogResult) => {
-      navigateAway$.next(dialogResult);
+    const canDeactivate$: Subject<boolean> = new Subject<boolean>();
+    const discardChangesConfirmationDialog = this.dialogService.discardChangesConfirmation();
+    discardChangesConfirmationDialog.afterClosed$.subscribe((dialogResult) => {
+      canDeactivate$.next(dialogResult);
 
       if (!dialogResult) {
-        this.focusLastEditedCell();
+        this.mepGridApi.focusLastEditedCell();
       }
     });
 
-    return navigateAway$;
+    return canDeactivate$;
   }
 
-  private showDiscardChangesDialog() {
-    const dialogOptions = createDialogOptions({
-      title: this.translocoService.translate(`${featureScopeName}.contentListsGrid.discardChanges.title`),
-      message: this.translocoService.translate(`${featureScopeName}.contentListsGrid.discardChanges.message`),
-      primaryButtonText: this.translocoService.translate(
-        `${featureScopeName}.contentListsGrid.discardChanges.confirmButton`
-      ),
-      secondaryButtonText: this.translocoService.translate(
-        `${featureScopeName}.contentListsGrid.discardChanges.cancelButton`
-      ),
-    });
-
-    return this.dialogService.customDialog(dialogOptions);
-  }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

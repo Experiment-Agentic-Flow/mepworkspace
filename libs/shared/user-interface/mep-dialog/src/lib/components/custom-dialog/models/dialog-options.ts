@@ -52,3 +52,12 @@ export const defaultCancelWarningConfirmationDialog: MEPDialogOptions = createDi
   primaryButtonText: 'yesCancel',
   secondaryButtonText: 'no',
 });
+
+export const defaultDiscardChangesConfirmationDialog: MEPDialogOptions = createDialogOptions({
+  title: 'discardChangesTitle',
+  message: 'warningQuit',
+  primaryButtonText: 'discardButton',
+  secondaryButtonText: 'cancelButton',
+  dialogWidth: '350px',
+});
+

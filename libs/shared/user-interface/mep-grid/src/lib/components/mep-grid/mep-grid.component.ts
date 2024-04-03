@@ -102,6 +102,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       isNewRowActive: this.mepGridRowEditingService.isNewRowActive,
       isNewRowValid: this.mepGridRowEditingService.isNewRowValid,
       newRowHasChanges: this.mepGridRowEditingService.newRowHasChanges,
+      focusLastEditedCell: this.focusLastEditedCell.bind(this),
     });
 
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
@@ -588,6 +589,14 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       event.newData[key] = value;
     }
   }
+
+  private focusLastEditedCell() {
+    const columnIndex = this.dxGrid.focusedColumnIndex;
+    const rowIndex = this.dxGrid.focusedRowIndex;
+    this.dxGrid.instance.editCell(rowIndex, columnIndex);
+    const lastFocusedCell = this.dxGrid.instance.getCellElement(rowIndex, columnIndex);
+    this.dxGrid.instance.focus(lastFocusedCell);
+  } 
 
   ngOnDestroy(): void {
     this.destroyed$.next();

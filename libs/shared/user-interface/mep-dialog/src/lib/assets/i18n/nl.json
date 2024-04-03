@@ -13,5 +13,7 @@
   "cancelWarningMessage": "Weet je zeker dat je wilt annuleren? Alle wijzigingen worden niet opgeslagen",
   "yesCancel": "Ja, Annuleren",
   "no": "Nee",
-  "confirmation": "Bevestiging"
+  "confirmation": "Bevestiging",
+  "discardChangesTitle": "Discard Changes?",
+  "discardButton": "Discard"
 }

@@ -12,4 +12,5 @@ export interface MepGridApi {
   isNewRowActive: Signal<boolean>;
   isNewRowValid: Signal<boolean>;
   newRowHasChanges: Signal<boolean>;
+  focusLastEditedCell: () => void;
 }
