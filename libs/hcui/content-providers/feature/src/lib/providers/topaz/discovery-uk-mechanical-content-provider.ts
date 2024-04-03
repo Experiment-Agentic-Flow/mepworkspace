@@ -27,10 +27,12 @@ export class DiscoveryUKMechanicalContentProvider implements ContentProvider {
   ) {
     this.stateService.laborUnits$
       .pipe(
-        switchMap((laborUnits) => {
+        withLatestFrom(this.stateService.isTopazExtendedAttributesEnabled$),
+        switchMap(([laborUnits, isTopazExtendedAttributesEnabled]) => {
           return this.topazComponentSearchConfigFactory.getSearchConfig(
             TopazComponentProvider.MechanicalUK,
-            laborUnits
+            laborUnits,
+            isTopazExtendedAttributesEnabled
           );
         })
       )

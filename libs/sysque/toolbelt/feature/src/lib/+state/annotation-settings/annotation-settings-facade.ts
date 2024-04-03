@@ -106,6 +106,10 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
     return this.annotationSettingsService.getTagDataFromLocalStorageByTagName(tagName);
   }
 
+  getDataToLoadByTabAndAnnonationName(tabName: string, annotationName: string, dataSelectionName: string): Annotation {
+    return this.annotationSettingsService.getDataToLoadByTabAndAnnonationName(tabName, annotationName, dataSelectionName);
+  }
+
   setActiveValueToLocalStorageByTabNameAndTagName(tabName: string, tagName: string, value: string): void {
     this.annotationSettingsService.setActiveValueToLocalStorageByTabNameAndTagName(tabName, tagName, value);
   }
