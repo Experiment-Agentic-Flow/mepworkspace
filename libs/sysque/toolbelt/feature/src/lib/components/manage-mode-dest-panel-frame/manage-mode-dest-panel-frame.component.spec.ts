@@ -66,7 +66,7 @@ describe('ManageModePanelFrameComponent', () => {
     defaultFor: '',
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: '',
+    itemPath: ''
   };
 
   const item2: Item = {
@@ -114,7 +114,7 @@ describe('ManageModePanelFrameComponent', () => {
     defaultFor: '',
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: '',
+    itemPath: ''
   };
   const destState: SysqueElectricalState = {
     selectedSystem: 'System1',
@@ -622,5 +622,5 @@ describe('ManageModePanelFrameComponent', () => {
     expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, []);
     expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, []);
   });
-  
+
 });

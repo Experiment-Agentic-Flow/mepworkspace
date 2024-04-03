@@ -294,7 +294,7 @@ describe('ManageModePanelFrameComponent', () => {
       position: 'testPosition',
       specId: 'testSpecId',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: '',
+      itemPath: ''
     };
     component.selectedItems = [];
     jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
@@ -351,7 +351,7 @@ describe('ManageModePanelFrameComponent', () => {
       position: 'testPosition',
       specId: 'testSpecId',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: 'testItemPath',
+      itemPath: 'testItemPath'
     };
     component.selectedItems = [];
     jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
@@ -455,5 +455,5 @@ describe('ManageModePanelFrameComponent', () => {
 
     expect(setDefaultCategoryAndFittingListSpy).toHaveBeenCalled();
   });
-  
+
 });
