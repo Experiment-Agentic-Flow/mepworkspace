@@ -8,9 +8,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
   AssemblyItemUi,
-  AssemblyItemView,
   CalculationBaseType,
-  MeasureType,
   ItemSourceType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { StateService } from '../../application-services/state.service';
@@ -305,7 +303,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
     it('should disabled delete button if NO row is selected', () => {
       initComponent();
-      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemUi[];
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => {
         expected = disabled;
@@ -317,7 +315,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
     it('should be enabled if one row is selected', () => {
       initComponent();
-      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemUi[];
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
@@ -330,7 +328,7 @@ describe('AssemblyDetailsGridComponent', () => {
       jest.spyOn(assembliesFacade, 'deleteAssemblyItem');
       
       initComponent();
-      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemUi[];
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
       component.gridOptions.toolbarOptions.items[0].itemClicked({} as any);
 
