@@ -195,6 +195,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   getSelectedItemsDetails() {
     const list = this.IsCopyCategory?this.sourceState.fittingList : this.facade.getLocalStorageUpdateForCopiedItems();
     this.copiedItemList = [];
+    debugger;
     list.forEach((item) => {
       this.copiedItemInfo = new PastedItemsInfo();
       this.copiedItemInfo.copiedItem = item;
@@ -202,11 +203,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       this.copiedItemInfo.destSystemName = this.state.selectedSystem;
       this.copiedItemInfo.category = this.sourceState.selectedCategory;
       this.copiedItemInfo.destCategory=this.state.selectedCategory;
-      this.copiedItemInfo.ifDestIsCustomContent = Boolean(this.state.categoryList.filter((category) => category.tabName == this.state.selectedCategory)[0].isCustomContent);
-
-
-
-
+      this.copiedItemInfo.ifDestIsCustomContent = this.state.categoryList.filter((category) => category.tabName == this.state.selectedCategory)[0].isCustomContent.toLowerCase();
       this.copiedItemList.push(this.copiedItemInfo);
     });
   }
@@ -375,6 +372,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       this.executePasteLogic(JSON.parse(event.newValue));
     }
   }
+
   executePasteLogic(replaceAll:boolean) {
     this.copiedItemList = this.copiedItemList.map((item) => {     
         return { ...item, isReplaceAll: replaceAll };      
