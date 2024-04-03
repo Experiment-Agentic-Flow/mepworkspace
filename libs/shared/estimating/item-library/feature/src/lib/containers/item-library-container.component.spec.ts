@@ -69,15 +69,12 @@ describe('ItemLibraryContainerComponent', () => {
         .injector.get(ContentListContainerComponent);
     };
 
-    it('should set the list categories based on the feature scope identifier and the current region', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.region$ = of('NA' as Region);
-
+    it('should set the list categories based on the feature scope identifier', () => {
       initComponent();
 
       const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.categories).toEqual([FEATURE_SCOPE_IDENTIFIER, 'NA']);
+      expect(contentListContainer.options.categories).toEqual([FEATURE_SCOPE_IDENTIFIER]);
     });
 
     it('should provide column options with the columns from the grid column definition', () => {
