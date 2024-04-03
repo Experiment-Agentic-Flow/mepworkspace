@@ -430,6 +430,29 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
       expect(component.access3DViewer).toBe(false);
     });
+
+    it('should not save the assembly when assembly item has been edited with invalid value ', () => {
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
+      assembliesFacade.isEditingAssemblyItem$ = of(false);
+      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateFailure);
+
+      initComponent();
+
+      expect(toastService.error).toHaveBeenCalledTimes(1);
+    });
+
+    it('should save the assembly when assembly items grid has been updated successfully and the editing is finalized', () => {
+      assembliesFacade.isEditingAssemblyItem$ = of(false);
+      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateCompleted);
+      assembliesFacade.assemblyItems$ = of([]);
+      assembliesFacade.selectedAssembly$ = of({ assetName: 'name' } as Assembly);
+      jest.spyOn(assembliesFacade, 'saveAssembly');
+
+      initComponent();
+
+      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'name');
+    });
   });
 
   describe('ngOnDestroy', () => {
