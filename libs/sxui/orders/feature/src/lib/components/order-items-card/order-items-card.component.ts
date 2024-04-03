@@ -10,11 +10,10 @@ import {
 } from "@angular/core";
 import {
     OrderLineResponse,
-    OrderResponse, OrderStatusEnum, ProgressStatusEnum, ResolutionEnum,
+    OrderResponse, OrderStatusEnum, ProgressStatusEnum,
 } from "@hcworkspace/sxui/orders/model";
 import { BehaviorSubject, combineLatest, Subject } from "rxjs";
 import {
-    addOrRemoveReadOnlyCSS,
     createExtensionMethods,
     createScrollOptions, MEPCellNotificationOptions, MEPGridComponent,
     MEPGridOptions, redCellNotificationOptions
