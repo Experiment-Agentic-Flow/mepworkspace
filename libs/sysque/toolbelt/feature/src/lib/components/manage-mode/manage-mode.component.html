@@ -67,12 +67,9 @@
           <sysque-alert class="alertWindow" [alertType]="alertType" [message]="warningMessage" [isDissmisible]="true" [alertName]="'Alert'" [showAlertName]="true" (closeButtonClicked)="onDismissClick()"
             *ngIf="showAlert"></sysque-alert>
         </div>
-        <div class="ds-2">
-          <div class="ds-3">
-            <div class="ds-4"></div>
-            <modus-button (buttonClick)="onDoneClick()"> <div class="ds-font">Done</div></modus-button>
-          </div>
-        </div>
+        <span class="bottom-container">
+          <dx-button class="done-button" text="Done" (onClick)="onDoneClick()"></dx-button>
+       </span>
       </div>
     </div>
   </div>

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterContentInit, AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -102,7 +102,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   @ViewChild('categoryContextMenu') categoryContextMenu: SysQueContextMenuComponent;
   closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent): void {
     // Close other context menu
-    [this.systemContextMenu, this.categoryContextMenu].forEach(contextMenu => {
+    [this.systemContextMenu, this.categoryContextMenu].forEach((contextMenu) => {
       if (contextMenu !== currentContextMenu) {
         contextMenu.hideContextMenu();
       }
@@ -121,13 +121,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
 
   onValueChanged(e: any) {
     if (e.value === undefined || e.event === undefined) return;
-
-    this.clearFittingsAndCategories();
     this.state.selectedSystem = e.value;
     this.system = e.value;
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
+    this.categoryList$ = of([]);
     this.clearFittingsAndCategories();
     this.initializeSystem(e.value);
     this.updateMenuItems();
@@ -138,7 +137,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   clearFittingsAndCategories() {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
-    this.categoryList$ = of([]);
     this.facade.updateLocalStorage(GlobalConstants.CopiedItems, []);
     this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
     this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
