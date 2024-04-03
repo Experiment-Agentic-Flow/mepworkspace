@@ -2,31 +2,39 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { provideMockStore } from '@ngrx/store/testing';
 import { DeletedProjectGuard } from './deleted-project.guard';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 describe('DeletedProjectGuard', () => {
   let deletedProjectGuard: DeletedProjectGuard;
   let projectsApi: ProjectsApi;
+  let estimatesFacade: EstimatesFacade;
 
   beforeEach(() => {
     projectsApi = MockService(ProjectsApi, {
-      isProjectDeleted$: EMPTY,
+      deletedProjectsIds$: of([]),
     });
+
+    estimatesFacade = MockService(EstimatesFacade);
+    spyOnAllFunctions(estimatesFacade);
+    estimatesFacade.selectedEstimateProjectId$ = of(null);
 
     const routerStub: Router = <any>{
       parseUrl() {
         return of();
       },
     };
-
     TestBed.configureTestingModule({
       providers: [
         DeletedProjectGuard,
         { provide: ProjectsApi, useValue: projectsApi },
         { provide: Router, useFactory: () => routerStub },
+        provideMockStore(),
+        { provide: EstimatesFacade, useValue: estimatesFacade },
       ],
     });
     deletedProjectGuard = TestBed.inject(DeletedProjectGuard);
@@ -51,7 +59,8 @@ describe('DeletedProjectGuard', () => {
         deletedProjectGuard: { redirectTo: 'all-estimates' },
       },
     };
-    projectsApi.isProjectDeleted$ = of(true);
+    projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
+    estimatesFacade.selectedEstimateProjectId$ = of('id1');
 
     deletedProjectGuard.canActivate(next).subscribe((result) => emits.push(result));
 
@@ -66,7 +75,8 @@ describe('DeletedProjectGuard', () => {
         deletedProjectGuard: { redirectTo: 'all-estimates' },
       },
     };
-    projectsApi.isProjectDeleted$ = of(false);
+    projectsApi.deletedProjectsIds$ = of([]);
+    estimatesFacade.selectedEstimateProjectId$ = of('id1');
 
     deletedProjectGuard.canActivate(next).subscribe((result) => emits.push(result));
 

@@ -1,18 +1,17 @@
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { MepGridViewsPartialState } from './mep-grid-views.reducer';
 import { TestBed } from '@angular/core/testing';
-import { initialState } from '@hcworkspace/fmsconnect/data-access';
-import { Store } from '@ngrx/store';
-import { MepGridViewsFacade } from './mep-grid-views.facade';
-import * as MepGridViewsActions from './mep-grid-views.actions';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
+import * as MepGridViewsActions from './mep-grid-views.actions';
+import { MepGridViewsFacade } from './mep-grid-views.facade';
+import { MepGridViewsPartialState } from './mep-grid-views.reducer';
 
 describe('MepGridViewsFacade', () => {
   let store: MockStore<MepGridViewsPartialState>;
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [MepGridViewsFacade, provideMockStore({ initialState })],
+      providers: [MepGridViewsFacade, provideMockStore({})],
     });
 
     store = TestBed.inject(Store) as MockStore<MepGridViewsPartialState>;

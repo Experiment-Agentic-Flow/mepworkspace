@@ -35,11 +35,11 @@ describe('KeyboardEventsHandler', () => {
   });
 
   describe('bindDocumentEvents', () => {
-    it('should upload file on paste event', () => {
+    it('should call keyboardEventsProcessor.onPaste on paste event', () => {
       service.bindDocumentEvents();
       document.dispatchEvent(new ClipboardEvent('paste'));
 
-      expect(keyboardEventsProcessor.uploadFile).toHaveBeenCalled();
+      expect(keyboardEventsProcessor.onPaste).toHaveBeenCalled();
     });
 
     describe('mouseDown event', () => {
