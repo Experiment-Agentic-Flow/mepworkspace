@@ -72,6 +72,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       { divider: true, disabled: true },
       { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' },
     ];
+    this.cdr.detectChanges();
   }
 
   ngOnInit(): void {
@@ -321,6 +322,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       }
     }
     this.onCategoryChanged({ value: this.state.selectedCategory, event: "event from storage event listener" });
+    this.cdr.detectChanges();
   }
 
   updateState() {

@@ -7,18 +7,22 @@ import { of } from 'rxjs';
 import { SystemCategoryOptionsFacade } from './sysque-system-category-options-facade';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Store } from '@ngrx/store';
-import { BackendService } from '../../../../../utils/src';
+import { BackendService, SystemStateManager } from '../../../../../utils/src';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 describe('SystemCategoryOptionsFacade', () => {
   let facade: SystemCategoryOptionsFacade;
   let localStorageService: LocalStorageService;
   let backendService: BackendService;
   let store: Store;
+  let stateManager: SystemStateManager;
 
   localStorageService = {} as LocalStorageService;
   localStorageService.getStorage = jest.fn().mockReturnValue('test');
   backendService = {} as BackendService;
   backendService.messageHandler = {} as any;
+  stateManager = {} as SystemStateManager;
+  stateManager.getManageModeSourceState = jest.fn();
   store = {} as Store;
 
   beforeEach(() => {
@@ -34,10 +38,14 @@ describe('SystemCategoryOptionsFacade', () => {
           provide: BackendService,
           useClass: backendService,
         },
+        {
+          provide: SystemStateManager,
+          useClass: stateManager,
+        }
       ],
     });
 
-    facade = new SystemCategoryOptionsFacade(localStorageService, store, backendService);
+    facade = new SystemCategoryOptionsFacade(localStorageService, store, backendService, stateManager);
   });
 
   it('should be created', () => {
@@ -123,5 +131,15 @@ describe('SystemCategoryOptionsFacade', () => {
     const spy = jest.spyOn(backendService, 'onShowWindow');
     facade.showWindow();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should get manage mode source state', () => {
+    const state: SysqueElectricalState = new SysqueElectricalState();
+    stateManager.getManageModeSourceState = jest.fn().mockReturnValue(state);
+
+    const result = facade.getManageSrcState();
+
+    expect(stateManager.getManageModeSourceState).toHaveBeenCalled();
+    expect(result).toEqual(state);
   });
 });

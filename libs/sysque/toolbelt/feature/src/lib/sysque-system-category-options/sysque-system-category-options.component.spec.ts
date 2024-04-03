@@ -14,6 +14,7 @@ import { LocalStorageService } from "../../../../utils/src/lib/local-storage/loc
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 describe('SysqueSystemCategoryOptionsComponent', () => {
   let component: SysqueSystemCategoryOptionsComponent;
@@ -29,6 +30,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   systemFacade.windowResize = jest.fn();
   systemFacade.showWindow = jest.fn();
   systemFacade.requestCategoryOptions = jest.fn().mockReturnValue(of('test'));
+  systemFacade.getManageSrcState = jest.fn().mockReturnValue('test');
 
   beforeEach(async () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
@@ -270,6 +272,35 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     // Assert
     expect(spy).toHaveBeenCalledWith('OnRenameSystemDialogClick', component.systemOrCategoryName, component.selectedCategory, component.oldSystemName);
   });
+
+  it('should validate state', () => {
+    const mockSystemState: SysqueElectricalState = {
+      selectedCategory: 'Test Category',
+      selectedSystem: 'Test System',
+      systemList: [],
+      categoryList: [],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      isCableTrayClearance: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: ''
+    };
+    jest.spyOn(systemFacade, 'getSystemState').mockReturnValue(mockSystemState);
+    jest.spyOn(systemFacade, 'getManageSrcState').mockReturnValue(new SysqueElectricalState());
+
+    component.validateState();
+
+    expect(component.systemState).toBe(mockSystemState);
+  })
 
   it('should validate apply button and set disabled to true when selectedCategory is found in categories', () => {
     // Arrange

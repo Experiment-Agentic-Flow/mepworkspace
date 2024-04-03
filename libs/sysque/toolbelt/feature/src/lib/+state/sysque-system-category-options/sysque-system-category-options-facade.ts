@@ -9,7 +9,7 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { Store } from '@ngrx/store';
 import { UpdateSystemInfoSuccess } from '../toolbelt.actions';
 import { selectSystemInfo } from '../tool-belt.selector';
-import { BackendService } from '../../../../../utils/src';
+import { BackendService, SystemStateManager } from '../../../../../utils/src';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
@@ -23,7 +23,8 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   constructor(
     private localStorageService: LocalStorageService,
     public store: Store,
-    public backendService: BackendService
+    public backendService: BackendService,
+    private stateManager: SystemStateManager
   ) {}
 
   requestSystemOptions(
@@ -70,8 +71,11 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
 
   getSystemState(): SysqueElectricalState {
     const scope = this.localStorageService.getStorage(GlobalConstants.Scope);
-    const state = this.localStorageService.getStorage(scope) as SysqueElectricalState;
-    return state;
+    return this.localStorageService.getStorage(scope) as SysqueElectricalState;
+  }
+  
+  getManageSrcState(): SysqueElectricalState{
+    return this.stateManager.getManageModeSourceState();
   }
 
   showWindow() {

@@ -79,6 +79,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     this.categoryList$ = of(this.addFittingState.categoryList);
     this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
     this.fittingsList$ = of(this.fittingsList);
+    this.cdr.detectChanges();
   }
 
   ngOnInit(): void {
