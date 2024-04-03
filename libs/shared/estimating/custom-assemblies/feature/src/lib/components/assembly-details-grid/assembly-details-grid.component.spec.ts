@@ -171,7 +171,7 @@ describe('AssemblyDetailsGridComponent', () => {
       });
     });
 
-    it('should set dataSource from assemblyItems$', () => {
+    it('should set dataSource by mapping values from assemblyItems$ and topazItems$', () => {
       const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
       const expectedAssemblies = [
         {
