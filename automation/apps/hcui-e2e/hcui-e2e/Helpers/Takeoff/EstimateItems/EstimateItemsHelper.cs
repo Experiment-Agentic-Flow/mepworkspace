@@ -126,7 +126,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       _customItemPage.ClickCreateButton();
     }
 
-    public void RetakeoffEstimateItem(int lineItemIndex, string itemDescription, string measureType, string quantity)
+    public void RetakeoffEstimateItem(int lineItemIndex, string measureType, string quantity)
     {
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();

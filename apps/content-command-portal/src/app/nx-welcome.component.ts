@@ -1,11 +1,12 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 import { StateService } from './services/state.service';
 import { IdentityService } from './services/identity.service';
+import { AuthenticationHeaderComponent } from './authentication-header/authentication-header.component';
 
 @Component({
   selector: 'hcworkspace-nx-welcome',
   template: `
-  <p>Authenticated? {{stateService.isAuthenticated}}</p>
+  <app-authentication-header></app-authentication-header>
   `,
   styles: [],
   encapsulation: ViewEncapsulation.None,
