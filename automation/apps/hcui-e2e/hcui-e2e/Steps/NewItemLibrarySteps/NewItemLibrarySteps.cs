@@ -76,5 +76,21 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
       _newItemLibraryHelper.CreateAnItem(itemlibraryData[3], rowIndex, toastMessageDataList[10], true);
     }
+
+    [Given(@"the estimator creates a count based item")]
+    public void WhenTheEstimatorCreatesACountBasedItem()
+    {
+      _commonHelper.SelectMenuFromMyContent("Item Library");
+      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
+      _newItemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
+    }
+
+    [Given(@"the estimator creates and edit a length based item")]
+    public void GivenTheEstimatorCreatesAndEditAnItem()
+    {
+      WhenTheEstimatorCreatesALengthBasedItemInAnItemList();
+      _newItemLibraryHelper.EditAnItemAfterCreating(itemlibraryData[11], toastMessageDataList[12]);
+    }
   }
 }

@@ -340,9 +340,9 @@
     "Drawing": "No drawing",
     "Labor": "2.040",
     "MeasureType": "Count Based",
-    "NetPrice": "804.91",
+    "NetPrice": "776.89",
     "Origin": "Manual",
-    "Price": "804.91",
+    "Price": "776.89",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -351,7 +351,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "20.400",
-    "TotalPrice": "8,049.12",
+    "TotalPrice": "7,768.92",
     "WorkBreakdown": "WBS"
   }
 ]
