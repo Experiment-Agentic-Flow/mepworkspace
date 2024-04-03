@@ -79,9 +79,19 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
       this.contentHeight = 117;
     }
     this.systemCategoryOptionsFacade.showWindow();
-    this.systemState = this.systemCategoryOptionsFacade.getSystemState();
-    console.log('systemState', this.systemState);
+    this.validateState();
     this.validateApply();
+  }
+
+  validateState(): void{
+    this.systemState = this.systemCategoryOptionsFacade.getSystemState();
+    const srcState = this.systemCategoryOptionsFacade.getManageSrcState();
+    if(srcState === null || srcState === undefined){
+      return;
+    }
+    if(srcState.selectedCategory !== '' && srcState.selectedSystem !== ''){
+      this.systemState =  srcState;
+    }
   }
 
   validateApply(): void {

@@ -83,6 +83,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.state.selectedSystem = this.system;
     this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
     this.fittingsList$ = of(this.fittingsList);
+    this.cdr.detectChanges();
   }
 
   ngOnInit(): void {
@@ -302,6 +303,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.fittingsList = result;
     this.fittingsList$ = of(result);
     this.state.selectedCategory = e.value;
+    this.defaultCategory = e.value;
     this.updateState();
   }
 
@@ -384,7 +386,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   storageEventListenerForCategories(key: string): void {
     this.sourceState = this.facade.getManageModeSourceState();
     let categoryList: TabDescription[];
-    const currentCategory = this.state.selectedCategory;
+    let currentCategory = this.state.selectedCategory;
     this.categoryList$.subscribe((categories) => {
       categoryList = categories;
     });
@@ -394,13 +396,14 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     }
     if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS && this.state.selectedSystem === this.sourceState.selectedSystem) {
       for (let i = 0; i < categoryList.length; i++) {
-        if (categoryList[i].tabName !== this.state.categoryList[i].tabName) {
+        if (categoryList[i].tabName !== this.state.categoryList[i].tabName && categoryList[i].tabName === this.state.selectedCategory) {
           this.state.selectedCategory = this.state.categoryList[i].tabName;
           break;
         }
       }
     }
     this.onCategoryChanged({ value: this.state.selectedCategory, event: "event from storage event listener" });
+    this.cdr.detectChanges();
   }
 
   updateState() {
