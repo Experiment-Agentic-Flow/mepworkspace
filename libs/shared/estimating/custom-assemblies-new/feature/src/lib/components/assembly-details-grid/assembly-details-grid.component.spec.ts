@@ -156,12 +156,9 @@ describe('AssemblyDetailsGridComponent', () => {
           },
         } as any;
 
-        const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-        fixture.detectChanges();
-
         initComponent();
 
-        fixture.componentInstance.gridOptions.onContentReady(contentReadyEventArgs);
+        component.gridOptions.onContentReady(contentReadyEventArgs);
 
         expect(grid.innerHTML).toEqual('');
       });
@@ -171,18 +168,11 @@ describe('AssemblyDetailsGridComponent', () => {
       const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
       const expectedAssemblies = [
         {
-          id: '1',
-          topazId: '12345677',
-          base: CalculationBaseType.Count,
-          quantity: { value: 1, oldValue: 1 },
-          itemDescription: 'description',
-          labor: 1,
-          price: 3,
-          size: '1/2',
-          measureType: MeasureType.Count,
-          hasMateria3DImage: true,
-        },
-      ] as AssemblyItemView[];
+          id: '1', source: ItemSourceType.Topaz, sourceId: '12345677',
+          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 1
+        } as AssemblyItemUi,
+      ] as AssemblyItemUi[];
 
       assembliesFacadeStub.assemblyItems$ = of([
         {
@@ -244,7 +234,7 @@ describe('AssemblyDetailsGridComponent', () => {
           }
         };
 
-        component['assemblyItemViews'] = [{ id: '1' } as AssemblyItemView];
+        component['assemblyItems'] = [{ id: '1' } as AssemblyItemUi];
 
         window.dispatchEvent(new Event('resize'));
         tick(100);
@@ -349,20 +339,25 @@ describe('AssemblyDetailsGridComponent', () => {
   });
 
   describe('onRowUpdated', () => {
-    it('should update quantity.oldValue with quantity.value on row updated event', () => {
-      initComponent();
+    it('should update the assembly item quantity', () => {
+      const updateAssemblyItem = {
+        id: '1',
+        quantity: 5,
+      } as AssemblyItemUi;
       const event = {
-        isValid: true,
-        data: {
-          quantity: {
-            oldValue: 10,
-            value: 11,
-          },
-        },
+        data: updateAssemblyItem,
       };
 
+      const spyUpdateAssemblyItem = jest.spyOn(assembliesFacade, 'updateAssemblyItem');
+
+      initComponent();
+
       component.onRowUpdated(event);
-      expect(event.data.quantity.oldValue).toEqual(event.data.quantity.value);
+
+      expect(spyUpdateAssemblyItem).toHaveBeenCalledWith(
+        updateAssemblyItem.id,
+        updateAssemblyItem.quantity
+      );
     });
   });
 

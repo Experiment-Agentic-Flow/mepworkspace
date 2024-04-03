@@ -1,10 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService} from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
 import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
-import { MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 describe('AssemblyDetailsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -46,7 +43,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       {
         propertyName: 'base',
         expected: {
-          dataField: 'base',
+          dataField: 'calculationBase',
           caption: 'caption',
           cssClass: 'read-only-cell',
           allowSorting: false,
@@ -59,7 +56,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       {
         propertyName: 'quantity',
         expected: {
-          dataField: 'quantity.value',
+          dataField: 'quantity',
           caption: 'caption',
           allowResizing: false,
           allowSorting: false,
@@ -113,9 +110,9 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
     });
 
     [
-      {expected: false, value: 10.23, measureType: MeasureType.Count},
-      {expected: true, value: 10, measureType: MeasureType.Count},
-      {expected: true, value: 10.23, measureType: MeasureType.Length},
+      {expected: false, value: 10.23, calculationBaseType: CalculationBaseType.Count},
+      {expected: true, value: 10, calculationBaseType: CalculationBaseType.Count},
+      {expected: true, value: 10.23, calculationBaseType: CalculationBaseType.Length},
     ].forEach((testCase) =>
       it("should validate quantity for count items", () => {
         const transloco = TestBed.inject(TranslocoService);
@@ -126,8 +123,8 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         const eventArg= {
           value: testCase.value,
           data: {
-            measureType: testCase.measureType,
-            quantity: { oldValue: 1, value: 1 },
+            calculationBase: testCase.calculationBaseType,
+            quantity: 1,
           }
         }
 
