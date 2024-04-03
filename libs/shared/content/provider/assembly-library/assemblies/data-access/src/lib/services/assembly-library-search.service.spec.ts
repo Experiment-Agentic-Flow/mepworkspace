@@ -15,6 +15,7 @@ import {
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
@@ -24,6 +25,7 @@ describe('AssemblyLibrarySearchService', () => {
         AssemblyLibrarySearchService,
         { provide: AssemblyLibraryDataAccessConfig, useValue: {} },
         { provide: DiscoverySearchService, useFactory: () => MockService(DiscoverySearchService) },
+        { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade)},
       ],
     });
   });

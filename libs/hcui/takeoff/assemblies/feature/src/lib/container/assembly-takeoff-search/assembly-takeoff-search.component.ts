@@ -24,7 +24,7 @@ export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffClicked(e) {
-    this.assemblyFacade.assemblySelectedForTakeoff(e.providerKey, e.item.id);
+    this.assemblyFacade.assemblySelectedForTakeoff(e.providerKey, e.item.id, e.item.name);
   }
 
   ngOnDestroy() {

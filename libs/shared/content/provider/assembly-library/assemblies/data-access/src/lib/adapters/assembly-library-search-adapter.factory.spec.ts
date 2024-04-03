@@ -6,14 +6,16 @@ import { AssemblyLibrarySearchService } from '../services/assembly-library-searc
 import { AssemblyLibrarySearchAdapterFactory } from './assembly-library-search-adapter.factory';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('AssemblyLibrarySearchAdapterFactory', () => {
   beforeEach(() => {
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const toastServiceStub = MockService(MepToastService);
+    const licenseStub = MockService(LicenseFacade);
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -26,6 +28,7 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
         AssemblyLibrarySearchAdapterFactory,
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseStub },
       ],
     });
   });
@@ -40,12 +43,13 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
     const searchService = TestBed.inject(AssemblyLibrarySearchService);
     const toastService = TestBed.inject(MepToastService);
     const translocoService = TestBed.inject(TranslocoService);
+    const licenseFacade = TestBed.inject(LicenseFacade);
 
     const rootFolderPath = 'Electrical';
     const adapter = subject.createAdapter(rootFolderPath);
 
     expect(adapter).toEqual(
-      new AssemblyLibrarySearchAdapter(searchService, toastService, translocoService, rootFolderPath)
+      new AssemblyLibrarySearchAdapter(searchService, toastService, translocoService, rootFolderPath, licenseFacade)
     );
   });
 });

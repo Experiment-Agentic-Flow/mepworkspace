@@ -47,10 +47,13 @@ export class AssemblyTakeoffEffects {
       switchMap(([action, providers]) =>
         providers
           .find((p) => p.providerKey === action.catalog)
-          .getContentDetails(action.itemId)
+          .getContentDetails(action.itemId, action.assemblyName)
           .pipe(
             map((assemblyContent) => {
-              return AssemblyAction.assemblyLoaded({ assembly: this.assemblyMapperService.mapContentItemToAssembly(assemblyContent) });
+              let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent)
+              assembly.description = action.assemblyName;
+              // return AssemblyAction.assemblyLoaded({ assembly: this.assemblyMapperService.mapContentItemToAssembly(assemblyContent) });
+              return AssemblyAction.assemblyLoaded({ assembly: assembly });
             }),
             catchError((error) => {
               return of(CoreTakeoffAction.contentLoadingFailure({ error }));
@@ -92,9 +95,9 @@ export class AssemblyTakeoffEffects {
           .pipe(
             map((itemContent) => {
               return AssemblyItemAction.assemblyItemDetailsLoaded(
-                { 
-                  item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent), 
-                  inEditOrLinkingMode: action.inEditOrLinkingMode 
+                {
+                  item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent),
+                  inEditOrLinkingMode: action.inEditOrLinkingMode
                 });
             }),
             catchError((error) => {
@@ -127,7 +130,7 @@ export class AssemblyTakeoffEffects {
 
   loadAssemblyForEdit$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
       concatMap((action) =>
         this.assemblyTakeoffService.getAssemblyContents(action.assembly.estimateId, action.assembly.id).pipe(
           map((content) => {
@@ -144,7 +147,7 @@ export class AssemblyTakeoffEffects {
 
   assemblyLoadingForEdit$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
       map((action) => CoreTakeoffAction.contentLoadingForEdit({ id: action.assembly.id }))
     )
   );
@@ -155,7 +158,7 @@ export class AssemblyTakeoffEffects {
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState), this.store.select(CoreTakeoffQuery.getTakeoff)),
       map(([_, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
-        const line: Partial<EstimateLineItem> = 
+        const line: Partial<EstimateLineItem> =
         {
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
@@ -165,7 +168,7 @@ export class AssemblyTakeoffEffects {
           children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
           isAssembly: true
         };
-        
+
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })
     )
@@ -177,7 +180,7 @@ export class AssemblyTakeoffEffects {
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState), this.store.select(CoreTakeoffQuery.getTakeoff)),
       map(([_, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
-        const line: Partial<EstimateLineItem> = 
+        const line: Partial<EstimateLineItem> =
         {
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
@@ -198,12 +201,12 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
       map((action) =>
-        CoreTakeoffAction.priceAndLaborCalculated({           
-          price: action.assembly.unitPrice,           
-          priceQuantity: action.assembly.priceQuantity,           
-          priceTotal: action.assembly.priceTotal,           
-          labor: action.assembly.labor,           
-          laborQuantity: action.assembly.laborQuantity,           
+        CoreTakeoffAction.priceAndLaborCalculated({
+          price: action.assembly.unitPrice,
+          priceQuantity: action.assembly.priceQuantity,
+          priceTotal: action.assembly.priceTotal,
+          labor: action.assembly.labor,
+          laborQuantity: action.assembly.laborQuantity,
           laborTotal: action.assembly.laborTotal
         })
       )
