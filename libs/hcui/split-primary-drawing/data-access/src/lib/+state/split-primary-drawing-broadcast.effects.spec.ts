@@ -235,8 +235,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
 
   describe('broadcastCancelTakeoff$', () => {
     it('should publish broadcastCancelTakeoffFromSplitDrawing action when cancelTakeoff action has been dispatched', () => {
-      const action = SplitPrimaryDrawingActions.cancelTakeoff();
-      actions$ = hot('-a', { a: action });
+      actions$ = hot('-a', { a: SplitPrimaryDrawingActions.cancelTakeoff() });
 
       effects.broadcastCancelTakeoff$.subscribe();
       getTestScheduler().flush();
@@ -247,10 +246,8 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
     });
   });
 
-
   describe('broadcastCancelLinkAnnotation$', () => {
     it('should publish broadcastCancelLinkAnnotation action when cancelLinkAnnotation action has been dispatched', () => {
-
       const action = SplitPrimaryDrawingActions.cancelLinkAnnotation();
       actions$ = hot('-a', { a: action });
 
@@ -274,6 +271,92 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
         SplitPrimaryDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare({ toggleTakeoff: true })
       );
+    });
+  });
+
+  describe('broadcastCommitTakeoff$', () => {
+    it('should publish broadcastCommitTakeoffFromSplitDrawing action when commitTakeoff action has been dispatched', () => {
+      actions$ = hot('-a', { a: SplitPrimaryDrawingActions.commitTakeoff() });
+
+      effects.broadcastCommitTakeoff$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()
+      );
+    });
+  });
+
+  describe('broadcastTakeoffSuccess$', () => {
+    it('should show success toast message on SplitPrimaryDrawingBroadcastActions.broadcastTakeoffSuccess action', () => {
+      const message = 'Takeoff successful';
+      const args = 'splitPrimaryDrawingDataAccess.takeoff.takeoffSuccess';
+      const description = 'expected description';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
+
+      actions$ = hot('-a', { a: SplitPrimaryDrawingBroadcastActions.broadcastTakeoffSuccess({ description }) });
+
+      effects.broadcastTakeoffSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args, Object({ itemDescription: description }));
+    });
+  });
+
+  describe('broadcastTakeoffThroughSagaSuccess$', () => {
+    it('should show success toast message for line item on SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess action', () => {
+      const message = 'Successfully added to Audit Trail';
+      const args = 'splitPrimaryDrawingDataAccess.takeoff.takeoffSuccess';
+      const itemDescription = 'line item description';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
+
+      actions$ = hot('-a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({ itemDescription }),
+      });
+
+      effects.broadcastTakeoffThroughSagaSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args, Object({ itemDescription: itemDescription }));
+    });
+  });
+
+  describe('broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess$', () => {
+    it('should show success toast message for item with fittings on SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess action', () => {
+      const message = 'Successfully added to Audit Trail';
+      const args = 'splitPrimaryDrawingDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess';
+      const itemDescription = 'line item with fittings description';
+      const numberOfFittings = 1;
+      const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
+
+      actions$ = hot('-a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
+          itemDescription,
+          numberOfFittings,
+        }),
+      });
+
+      effects.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith(args, Object({ itemDescription, numberOfFittings }));
+    });
+  });
+
+  describe('broadcastTakeoffFailure$', () => {
+    it('should show success toast message on SplitPrimaryDrawingBroadcastActions.broadcastTakeoffFailure action', () => {
+      const message = 'Takeoff failed';
+      const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
+      actions$ = hot('-a', { a: SplitPrimaryDrawingBroadcastActions.broadcastTakeoffFailure() });
+
+      effects.broadcastTakeoffFailure$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
+      expect(translateSpy).toHaveBeenCalledOnceWith('splitPrimaryDrawingDataAccess.takeoff.takeoffFailure');
     });
   });
 });
