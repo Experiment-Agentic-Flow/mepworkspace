@@ -52,8 +52,8 @@ namespace hcui_e2e.Steps.ContentSearch
     private string quantity = "  10  ";
     private EstimateLineItemData ukContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[2];
     private EstimateLineItemData _naElecNoSize = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[22];
-    private EstimateLineItemData _naMechCountBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[23];
-    private EstimateLineItemData _naMechLengthBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[26];
+    //private EstimateLineItemData _naMechCountBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[23];
+    //private EstimateLineItemData _naMechLengthBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[26];
     private EstimateLineItemData _naMechCountBasedMCAATradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[28];
     private EstimateLineItemData _naMechLengthBasedMCAATradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[29];
     private EstimateLineItemData _naElecNECANormalCountBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[35];
@@ -759,7 +759,7 @@ namespace hcui_e2e.Steps.ContentSearch
       Assert.Equal(contentIndustry.Source, _auditTrailPage.ReturnTextForSource(index));
     }
 
-    [Given(@"the estimator takeoff multiple instance NA Mech count based trade service item")]
+    /*[Given(@"the estimator takeoff multiple instance NA Mech count based trade service item")]
     public void GivenTheEstimatorTakeoffMultipleInstanceNAMechCountBasedTradeServiceItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
@@ -779,7 +779,7 @@ namespace hcui_e2e.Steps.ContentSearch
         _tradeServiceHelper.SearchForContent(_naMechLengthBasedTradeServiceItem.Source, _naMechLengthBasedTradeServiceItem.SearchString);
         _commonHelper.Takeoff(_naMechLengthBasedTradeServiceItem, _naMechLengthBasedTradeServiceItem.Quantity, true, _scenarioRegionIndustry);
       }
-    }
+    }*/
 
     [When(@"the estimator searches for count based Trade Service using the drilldown search")]
     public void WhenTheEstimatorSearchesForCountBasedTradeServiceUsingTheDrilldownSearch()
