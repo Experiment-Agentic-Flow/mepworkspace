@@ -4,6 +4,7 @@
 
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { SysqueDropdownConnectorsVM } from '../../models/sysque-dropdown-connectors-vm';
+import { DropDownOptions } from '../../models/sysque-dropdown-vm';
 
 @Component({
   selector: 'sysque-dropdown-connectors',
@@ -16,7 +17,7 @@ export class SysqueDropdownConnectorsComponent implements OnInit {
   @Output() valueChanged: EventEmitter<string> = new EventEmitter<string>();
   @Output() getLink = new EventEmitter<string>();
   items: SysqueDropdownConnectorsVM[] = [];
-  dropDownOptions: unknown;
+  dropDownOptions: DropDownOptions;
 
   ngOnInit(): void {
     this.dropDownOptions = {
@@ -36,11 +37,11 @@ export class SysqueDropdownConnectorsComponent implements OnInit {
     }
   }
 
-  onClick() {
+  onClick(): void {
     this.getLink.emit();
   }
 
-  onValueChanged($event: string) {
+  onValueChanged($event: string): void {
     this.valueChanged.emit($event);
   }
 }

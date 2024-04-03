@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueSelectBoxComponent } from './sysque-select-box.component';
 import { DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';

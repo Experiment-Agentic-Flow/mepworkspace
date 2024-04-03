@@ -10,7 +10,7 @@
   [value]="value"
   placeholder="{{placeholder}}"
   [dropDownOptions]="dropDownOptions"
-  (onFocusOut)="onFocusOut($event)"
+  (onFocusOut)="onFocusOut()"
   >
   <div *dxTemplate="let data of 'dropDownButton'">
     <img
@@ -35,7 +35,7 @@
   placeholder="{{placeholder}}"
   (onValueChanged)="onValueChanged($event)"
   [dropDownOptions]="dropDownOptions"
-  (onFocusOut)="onFocusOut($event)"
+  (onFocusOut)="onFocusOut()"
 >
 <div *dxTemplate="let data of 'dropDownButton'">
   <img
