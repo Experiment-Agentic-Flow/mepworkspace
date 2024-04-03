@@ -1,18 +1,19 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Component } from '@angular/core';
+import { Component, Inject} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsCategoryGridComponent, WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
-import { TranslocoModule } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsCategoryGridConfig } from './configuration/wbs-category-grid-config';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { switchMap, combineLatest } from 'rxjs';
+import { switchMap, combineLatest, of, Observable } from 'rxjs';
 import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
+import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
 
 @Component({
   selector: 'mep-company-wbs',
@@ -20,44 +21,59 @@ import { Router } from '@angular/router';
   styleUrls: ['./company-wbs.component.scss'],
   standalone: true,
   imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule, WbsCategoryGridComponent],
-  providers: [WbsCategoryGridConfig, WbsGridColumnDefinition],
+  providers: [
+    WbsCategoryGridConfig, 
+    WbsGridColumnDefinition,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ],
 })
 export class CompanyWbsComponent {
   gridOptions: MEPGridOptions;
   wbsList: { id: string; name: string; treeName: string; forestId:string; industry: DiscriminatorIndustry }[];
+  translationScope: ProviderScope;
+  isTranslationLoaded$: Observable<boolean> = of(false);
 
   constructor(
     private wbsCategoryGridConfig: WbsCategoryGridConfig,
     private wbsFacade: WbsFacade,
     private wbsStateService: WbsStateService,
     private translocoService: TranslocoService,
-    private router: Router) {
-    this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
+    private router: Router,
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
+    ) {
+      this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
 
-    combineLatest([this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$]).pipe(
-      takeUntilDestroyed(),
-      switchMap(([companySettings, featureProFixedWBS]) => {
-        const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
-        return this.wbsFacade.getCompanyCategories(companySettings.region, tier);
-      })
-    ).subscribe((companyCategories) => {
-      this.wbsList = companyCategories.map((category) => ({
-        id: category.id,
-        name: this.translocoService.translate('workBreakdownStructure.treeNames.' + category.name),
-        treeName: category.name,
-        forestId: category.forestId,
-        industry: category.industry
-      }));
+      combineLatest([this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$, this.translocoService.selectTranslate('grid.name', {}, this.translationScope)]).pipe(
+        takeUntilDestroyed(),
+        switchMap(([companySettings, featureProFixedWBS]) => {
+          const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
+          return this.wbsFacade.getCompanyCategories(companySettings.region, tier);
+        })
+      ).subscribe((companyCategories) => {
+        this.isTranslationLoaded$ = of(true);
+        this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
 
-      this.sortWbsByNameAndIndustry(this.wbsList);
+        this.wbsList = companyCategories.map((category) => ({
+          id: category.id,
+          name: this.translocoService.translate('workBreakdownStructure.treeNames.' + category.name),
+          treeName: category.name,
+          forestId: category.forestId,
+          industry: category.industry
+        }));
 
-      this.gridOptions.dataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: this.wbsList
-        }),
+        this.sortWbsByNameAndIndustry(this.wbsList);
+
+        this.gridOptions.dataSource = new DataSource({
+          store: new ArrayStore({
+            key: 'id',
+            data: this.wbsList
+          }),
+        });
       });
-    });
   }
 
   sortWbsByNameAndIndustry(list: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[]) {

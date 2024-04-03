@@ -1336,21 +1336,5 @@
     "title": "[Uh-oh. No license was found.]",
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Se déconnecter"
-  },
-  "wbs": {
-    "companyCategoryBreadcrumb": "Subdivisions d'entreprise",
-    "grid": {
-      "name": "Nom",
-      "industry": "Secteur",
-      "noItems": "Aucune étiquette trouvée",
-      "noItemsDescription": "Ajoutez des étiquettes pour vous aider à organiser et à filtrer votre estimation en segments logiques. <br/> Cliquez sur le bouton <b>Créer une étiquette</b> pour ajouter une nouvelle étiquette.",
-      "toolbar": {
-        "createTag": "Créer une étiquette"
-      }
-    },
-    "validationMessage": {
-      "nameRequired": "Le nom de l'étiquette est requis",
-      "nameAlreadyExists": "Le nom de l'étiquette existe déjà dans cette subdivision"
-    }
   }
 }
