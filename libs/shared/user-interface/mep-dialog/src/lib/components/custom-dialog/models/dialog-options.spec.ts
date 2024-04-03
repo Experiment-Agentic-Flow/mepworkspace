@@ -2,6 +2,7 @@ import {
   createDialogOptions,
   defaultCancelWarningConfirmationDialog,
   defaultDeleteConfirmationDialog,
+  defaultDiscardChangesConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
 } from './dialog-options';
@@ -66,5 +67,18 @@ describe('MEPDialogOptions', () => {
     expect(item.dialogHeight).toEqual('auto');
     expect(item.dialogMinHeight).toEqual('120px');
     expect(item.dialogWidth).toEqual('auto');
+  });
+
+  it('should provide default configuration for discard changes dialog', () => {
+    const item = defaultDiscardChangesConfirmationDialog;
+
+    expect(item.title).toEqual('discardChangesTitle');
+    expect(item.message).toEqual('warningQuit');
+    expect(item.primaryButtonText).toEqual('discardButton');
+    expect(item.secondaryButtonText).toEqual('cancelButton');
+    expect(item.isCloseDisabled).toBeFalsy();
+    expect(item.dialogHeight).toEqual('auto');
+    expect(item.dialogMinHeight).toEqual('120px');
+    expect(item.dialogWidth).toEqual('350px');
   });
 });

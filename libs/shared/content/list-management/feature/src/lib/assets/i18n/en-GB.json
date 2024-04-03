@@ -44,13 +44,7 @@
     "itemDeletedSuccess": "The item was successfully removed from the list",
     "itemDeletedFailure": "Failed to remove the item from the list",
     "itemUpdatedSuccess": "Item was successfully saved",
-    "itemUpdatedFailure": "Item was not successfully saved",
-    "discardChanges": {
-      "title": "Discard Changes?",
-      "message": "Changes you made will not be saved",
-      "confirmButton": "Discard",
-      "cancelButton": "Cancel"
-    }
+    "itemUpdatedFailure": "Item was not successfully saved"
   },
   "contentListManagement": {
     "createNewList": "Create New list",
