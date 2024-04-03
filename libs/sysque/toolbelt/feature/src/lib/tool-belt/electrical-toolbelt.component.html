@@ -1,3 +1,6 @@
+<div #container style="display: none">
+  <ng-container *ngComponentOutlet="dynamicComponent"></ng-container>
+</div>
 <div class="toolbelt-container">
   <sysque-switch-with-label-v
     [label]="'Processing Enabled'"
@@ -25,40 +28,64 @@
   <sysque-rotate-segment [emitRotationValue]="emitRotationValue"></sysque-rotate-segment>
 
   <div class="list-container">
-    <dx-accordion itemTemplate="item" itemTitleTemplate="title" [dataSource]="toolItems">
-      <div *dxTemplate="let data of 'title'">
-        <div class="toolbelt-list-header">
-          <div style="float: right">
+    <div class="flex flex-row accordion" id="toolBeltAccordion">
+      <div class="card" *ngFor="let data of toolItems; let i = index">
+        <div
+          class="card-header cursor-pointer"
+          role="button"
+          id="accordionHeading{{ i }}"
+          data-toggle="collapse"
+          [attr.data-target]="'#codeCollapse' + i"
+          [attr.aria-controls]="'codeCollapse' + i"
+          [attr.aria-expanded]="i === 0 ? true : false"
+        >
+          <div style="float: left">
             <img src="assets/img/{{ data.keyIcon }}" style="width: 15px; margin-right: 12px" />
           </div>
-          <div class="tilte-label" style="font-weight: 500; margin-left: 10px">{{ data.key }}</div>
+          <h6 class="mb-0" id="collapsible-group-item-{{ i }}">
+            {{ data.key }}
+          </h6>
         </div>
-        <hr style="width: 80%; margin-left: 40px; margin-top: 5px" />
-      </div>
-      <div *dxTemplate="let data of 'item'">
-        <dx-menu
-          [dataSource]="data.items"
-          displayExpr="itemName"
-          orientation="vertical"
-          [submenuDirection]="'auto'"
-          [hideSubmenuOnMouseLeave]="true"
-          [closeOnOutsideClick]="true"
-          [closeOnItemClick]="true"
-          (onItemClick)="showSysquePopup($event)"
+        <div
+          [id]="'codeCollapse' + i"
+          class="collapse"
+          [attr.data-parent]="'#toolBeltAccordion'"
+          [ngClass]="{ show: i === 0 }"
         >
-          <div *dxTemplate="let item of 'item'">
-            <div
-              [ngClass]="{ disable: isItemDisabled(item), 'toolbelt-menu-item': !isItemDisabled(item) }"
-              style="display: flex !important; padding: 3px 3px 3px"
+          <ul class="list-group">
+            <li
+              class="list-group-item list-item-left-control pl-0"
+              *ngFor="let item of data.items"
+              [ngClass]="{ disable: isItemDisabled(item), 
+                          'toolbelt-menu-item': !isItemDisabled(item),
+                          'selected': item.isSelected }"
+              (click)="showSysquePopup(item)"
             >
-              <div style="margin-right: 5px">
+              <div style="margin: 0 5px 0 5px">
                 <img src="assets/img/{{ item.itemIcon }}" style="object-fit: fill; width: 25px" />
               </div>
               <div class="item-label">{{ item.itemName }}</div>
-            </div>
-          </div>
-        </dx-menu>
+              <!-- Nested item list -->
+              <div class="position-fixed pop-up-menu" *ngIf="selectedItem && selectedItem === item">
+                <ul class="list-group">
+                  <li
+                    class="list-group-item list-item-left-control pl-0"
+                    *ngFor="let nestedItem of selectedItem.items"
+                    [ngClass]="{ disable: nestedItem.disabled, 'toolbelt-menu-item': !nestedItem.disabled }"
+                    (click)="showSysquePopup(nestedItem)"
+                  >
+                    <div style="margin: 0 5px 0 5px">
+                      <img src="assets/img/{{ nestedItem.itemIcon }}" style="object-fit: fill; width: 25px" />
+                    </div>
+                    <div class="item-label">{{ nestedItem.itemName }}</div>
+                  </li>
+                </ul>
+              </div>
+              <!-- End of nested item list -->
+            </li>
+          </ul>
+        </div>
       </div>
-    </dx-accordion>
+    </div>
   </div>
 </div>

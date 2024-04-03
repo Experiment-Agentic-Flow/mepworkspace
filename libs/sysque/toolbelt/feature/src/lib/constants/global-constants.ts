@@ -379,6 +379,11 @@ export class GlobalConstants {
     public static PathLabel: string = 'Current path';
     public static ApplyButton: string = 'Apply';
     public static RevertButton: string = 'Revert to default';
+
+    // Keys for Import Schedule
+    public static ScheduleButton = "Schedule name";
+    public static ImportScheduleButton = "Import";
+   
 }
 
 // map between routing and the dialog name
