@@ -40,7 +40,7 @@ export interface Drawing {
   connectFileId?: string;
   versionNumber?: number;
   versionText?: string;
-  originalDrawingId?: string;
+  activeVersionId?: string;
 }
 
 /**
