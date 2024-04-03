@@ -23,7 +23,7 @@ export class DrawingGridConfig {
     let disabled = false;
     const drawing: Drawing = rowData;
 
-    if (drawing.originalDrawingId) {
+    if (drawing.activeVersionId) {
       disabled = true;
     }
 
