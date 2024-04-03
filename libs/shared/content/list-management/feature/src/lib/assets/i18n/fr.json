@@ -31,7 +31,7 @@
     "selectContentListDescription": "Sélectionnez une liste sur la gauche pour voir vos articles",
     "toolbar": {
       "createItem": "Créer un article",
-      "createItemDisabledTooltip": "[--]",
+      "createItemDisabledTooltip": "La création d'articles est déjà en cours",
       "addItem": "Ajouter un item",
       "deleteItemTooltip": "Retirer l'objet",
       "deleteItemTooltipDisabled": "Sélectionnez un élément à supprimer",
@@ -58,7 +58,8 @@
     "createButton": "Créer",
     "renameButton": "Sauvegarder",
     "noValueValidationMessage": "Le nom est obligatoire",
-    "duplicateValueValidationMessage": "Le nom doit être unique au même niveau"
+    "duplicateValueValidationMessage": "Le nom doit être unique au même niveau",
+    "seededListTooltip": "Seule une liste de niveau supérieur peut être créée lorsqu'une liste Trimble recommandée est sélectionnée"
   },
   "contentListItemManagement": {
     "addItemsToList": "Ajouter des éléments à la liste",
