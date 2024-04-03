@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren} from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren, ChangeDetectorRef } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -23,7 +23,6 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
   templateUrl: './manage-mode-dest-panel-frame.component.html',
   styleUrls: ['./manage-mode-dest-panel-frame.component.scss'],
 })
-
 export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
@@ -138,7 +137,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.executePasteItemsAction(copiedItems);
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
-    this.resetItemStyle(null,false);
+    this.resetItemStyle(null, false);
   }
 
   updateStatus() {
@@ -150,7 +149,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
   }
 
-  resetItemStyle(item: Item,isCancel: boolean) {
+  resetItemStyle(item: Item, isCancel: boolean) {
     this.categoryScope.resetStyle(item, isCancel);
   }
 
@@ -227,7 +226,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   onValueChanged(e: any) {
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
-
+    this.categoryList$ = of([]);
     this.state.selectedSystem = e.value;
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
@@ -243,7 +242,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   clearFittingsAndCategories() {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
-    this.categoryList$ = of([]);
   }
 
   private initializeSystem(selectedSystem: any) {
