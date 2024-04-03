@@ -72,14 +72,14 @@ namespace hcui_e2e.Helpers.SearchReplace
 
     public void SearchReplaceWithTradeServiceItemInAuditTrail(string regionIndustry, int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
     {
-      string industry = GetIndustryOrDefault(regionIndustry);
+      //string industry = GetIndustryOrDefault(regionIndustry);
       NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
       CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
       SearchAndSelectTradeServiceItem(item);
-      if (industry == "Mechanical")
+      /*if (industry == "Mechanical")
       {
         SelectSize(item.Size);
-      }
+      }*/
       ClickOnReplaceItemButton();
     }
 
@@ -178,7 +178,7 @@ namespace hcui_e2e.Helpers.SearchReplace
       _projectHelper.DeleteAllProjects();
     }
 
-    public void SelectSize(string size)
+    /*public void SelectSize(string size)
     {
       if (_searchAndReplacePage.IsSelectSizeDisplayed())
       {
@@ -186,7 +186,7 @@ namespace hcui_e2e.Helpers.SearchReplace
         _searchAndReplacePage.ClickSelectSize();
         _searchAndReplacePage.SelectSize(size);
       }
-    }
+    }*/
 
     private string GetIndustryOrDefault(string regionIndustry)
     {
