@@ -202,7 +202,6 @@ describe('OrderItemsCardComponent', () => {
             getOrderLinesByOrderId: () => EMPTY,
         });
 
-
         const gridColumnDefinitionsStub = MockService(OrderItemsCardGridColumnDefinitions, {
             manufacturerName: {
                 dataField: 'manufacturerName',
@@ -310,7 +309,6 @@ describe('OrderItemsCardComponent', () => {
         expect(component.gridOptions.toolbarOptions.showColumnPicker).toBeTrue();
     });
 
-
     ['', null].forEach((costCodeValue) => {
         it('should show warning notification if user has right to sync order and order item costCode value is empty', () => {
             const columnDefinition = TestBed.inject(OrderItemsCardGridColumnDefinitions);
@@ -322,14 +320,12 @@ describe('OrderItemsCardComponent', () => {
             const ordersFacade = TestBed.inject(OrdersFacade);
             ordersFacade.orderLines$ = of(mockOrderLines);
 
-
             fixture.detectChanges();
 
             const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
                 .componentInstance as MEPGridComponent;
             component.syncToERPButtonEnabled = true;
             component.isSendToERPEnabled = true;
-            // component.ngOnChanges();
 
             const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
                 data: {[`${columnDefinition.costCode.dataField}`]: costCodeValue},
@@ -349,7 +345,6 @@ describe('OrderItemsCardComponent', () => {
 
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.orderLines$ = of(mockOrderLines);
-
 
         fixture.detectChanges();
 
