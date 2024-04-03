@@ -70,7 +70,7 @@ export class MepGridRowEditingService {
     // Focusing the first invalid cell should be default behavior for when the new row focus is lost and a validation error exists.
     // For some reason however the cell although shown in an error state, is never focused.
     // This is re-implementing that focusing behavior behind the option that maintains the new row as the exclusive row
-    if (this.editingOptions.newRowHasExclusivity && e.brokenRules.length > 0) {
+    if (this.isNewRowActive() && this.editingOptions.newRowHasExclusivity && e.brokenRules.length > 0) {
       e.component.editCell(e.brokenRules[0].index, e.brokenRules[0].columnIndex);
       e.component.deselectAll();
     }
