@@ -93,6 +93,12 @@ describe('MEPGridComponent', () => {
       get isNewRowActive() {
         return null;
       },
+      get isNewRowValid() {
+        return null;
+      },
+      get newRowHasChanges() {
+        return null;
+      },
     });
     TestBed.configureTestingModule({
       imports: [
@@ -168,7 +174,11 @@ describe('MEPGridComponent', () => {
     it('should emit the grid api as part of the gridApiReady event during initialization', () => {
       const rowService = TestBed.inject(MepGridRowEditingService);
       const newRowActiveSignal = signal(false).asReadonly();
+      const newRowValidSignal = signal(false).asReadonly();
+      const newRowHasChangesSignal = signal(false).asReadonly();
       spyOnProperty(rowService, 'isNewRowActive', 'get').and.returnValue(newRowActiveSignal);
+      spyOnProperty(rowService, 'isNewRowValid', 'get').and.returnValue(newRowValidSignal);
+      spyOnProperty(rowService, 'newRowHasChanges', 'get').and.returnValue(newRowHasChangesSignal);
       const { fixture } = initComponent(false);
       const emitSpy = spyOn(fixture.componentInstance.gridApiReady, 'emit');
 
@@ -176,7 +186,12 @@ describe('MEPGridComponent', () => {
 
       expect(emitSpy).toHaveBeenCalled();
       const api = emitSpy.calls.mostRecent().args[0];
-      expect(api.isNewRowActive).toBe(newRowActiveSignal);
+      expect(api).toEqual({
+        isNewRowActive: newRowActiveSignal,
+        isNewRowValid: newRowValidSignal,
+        newRowHasChanges: newRowHasChangesSignal,
+      });
+
     });
   });
 

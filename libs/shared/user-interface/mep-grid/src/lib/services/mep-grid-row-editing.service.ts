@@ -18,7 +18,11 @@ import {
 export class MepGridRowEditingService {
   private editingOptions = createEditingOptions();
   private isNewRowActiveSignal = signal(false);
+  private isNewRowValidSignal = signal(false);
+  private newRowHasChangesSignal = signal(false);
   readonly isNewRowActive = this.isNewRowActiveSignal.asReadonly();
+  readonly isNewRowValid = this.isNewRowValidSignal.asReadonly();
+  readonly newRowHasChanges = this.newRowHasChangesSignal.asReadonly();
 
   setEditingOptions(options: MEPEditingOptions) {
     this.editingOptions = options;
@@ -36,7 +40,11 @@ export class MepGridRowEditingService {
       // This change is to make minValue = minValue and not minValue | null.
       if (this.editingOptions.enforceMinValue) {
         const defaultValueChangeHandler = e.editorOptions.onValueChanged;
-        e.editorOptions.onValueChanged = function (args) {
+        e.editorOptions.onValueChanged = (args) => {
+          if (this.isNewRowActive()) {
+            this.newRowHasChangesSignal.set(true);
+          }
+
           const minValue = e.editorOptions?.min;
           if (args.value === null && minValue) {
             args.value = minValue;
@@ -55,6 +63,7 @@ export class MepGridRowEditingService {
 
   onNewRowInitialized(e: InitNewRowEvent) {
     this.isNewRowActiveSignal.set(true);
+    this.newRowHasChangesSignal.set(false);
   }
 
   onRowValidating(e) {
@@ -64,6 +73,10 @@ export class MepGridRowEditingService {
     if (this.editingOptions.newRowHasExclusivity && e.brokenRules.length > 0) {
       e.component.editCell(e.brokenRules[0].index, e.brokenRules[0].columnIndex);
       e.component.deselectAll();
+    }
+
+    if (this.isNewRowActive()) {
+      this.isNewRowValidSignal.set(e.isValid);
     }
   }
 

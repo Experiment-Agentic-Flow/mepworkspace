@@ -100,6 +100,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnInit() {
     this.gridApiReady.emit({
       isNewRowActive: this.mepGridRowEditingService.isNewRowActive,
+      isNewRowValid: this.mepGridRowEditingService.isNewRowValid,
+      newRowHasChanges: this.mepGridRowEditingService.newRowHasChanges,
     });
 
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');

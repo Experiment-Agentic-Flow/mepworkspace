@@ -34,6 +34,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private readonly selectedItemId = signal(null);
   private readonly isReadonlyContentList = signal(false);
   private mepGridApi: MepGridApi;
+  private isDeleteInProgress = false;
 
   hasNoLists = false;
   selectedListId: string;
@@ -76,6 +77,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit(): void {
+    this.listItemOptions.canComponentDeactivate = () => this.canComponentDeactivate();
     this.configureGridOptions();
 
     this.contentListFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
@@ -122,6 +124,12 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       });
     };
 
+    this.gridOptions.onRowInserting = (e) => {
+      if (this.isDeleteInProgress) {
+        e.cancel = true;
+      }
+    };
+
     this.gridOptions.sorting = { mode: 'multiple' };
     this.gridOptions.repaintChangesOnly = true;
 
@@ -149,6 +157,32 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         this.contentListItemFacade.itemDeleted(this.selectedListId, this.selectedItemId());
       }
     });
+  }
+
+  private deleteNewListItem() {
+    if (this.mepGridApi.newRowHasChanges()) {
+      this.isDeleteInProgress = true;
+      const discardChangesDialog = this.showDiscardChangesDialog();
+      discardChangesDialog.afterClosed$.subscribe((dialogResult) => {
+        if (dialogResult) {
+          this.mepGrid.dxGrid.instance.cancelEditData();
+        } else {
+          this.focusLastEditedCell();
+        }
+
+        this.isDeleteInProgress = false;
+      });
+    } else {
+      this.mepGrid.dxGrid.instance.cancelEditData();
+    }
+  }
+
+  private focusLastEditedCell() {
+    const columnIndex = this.mepGrid.dxGrid.focusedColumnIndex;
+    const rowIndex = this.mepGrid.dxGrid.focusedRowIndex;
+    this.mepGrid.dxGrid.instance.editCell(rowIndex, columnIndex);
+    const lastFocusedCell = this.mepGrid.dxGrid.instance.getCellElement(rowIndex, columnIndex);
+    this.mepGrid.dxGrid.instance.focus(lastFocusedCell);
   }
 
   private refreshGrid() {
@@ -191,7 +225,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
           () => this.isReadonlyContentList() || (!this.selectedItemId() && !this.mepGridApi.isNewRowActive())
         ),
         tooltip: computed(() => this.getDeleteTooltip()),
-        itemClicked: (e) => this.onDeleteItemClicked(e),
+        itemClicked: () => this.onDeleteItemClicked(),
       }),
       getPrimaryToolbarItem({
         id: 'addContentListItem',
@@ -199,7 +233,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         isDisabled: this.isReadonlyContentList.asReadonly(),
         isVisible: this.listItemOptions.isAddItemEnabled,
         tooltip: computed(() => this.getAddTooltip()),
-        itemClicked: (e) => this.addItemClicked.emit(true),
+        itemClicked: () => this.addItemClicked.emit(true),
       }),
       getPrimaryToolbarItem({
         id: 'createContentListItem',
@@ -221,9 +255,9 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     };
   }
 
-  private onDeleteItemClicked(e) {
+  private onDeleteItemClicked() {
     if (this.mepGridApi.isNewRowActive()) {
-      this.mepGrid.dxGrid.instance.cancelEditData();
+      this.deleteNewListItem();
     } else {
       this.deleteListItem();
     }
@@ -253,6 +287,41 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private getAddTooltip() {
     const key = this.isReadonlyContentList() ? 'itemReadonlyTooltip' : 'addItem';
     return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.${key}`);
+  }
+
+  private canComponentDeactivate(): boolean | Observable<boolean> {
+    this.mepGrid.dxGrid.instance.closeEditCell();
+
+    if (!this.mepGridApi.isNewRowActive() || !this.mepGridApi.newRowHasChanges() || this.mepGridApi.isNewRowValid()) {
+      return true;
+    }
+
+    const navigateAway$: Subject<boolean> = new Subject<boolean>();
+    const discardChangesDialog = this.showDiscardChangesDialog();
+    discardChangesDialog.afterClosed$.subscribe((dialogResult) => {
+      navigateAway$.next(dialogResult);
+
+      if (!dialogResult) {
+        this.focusLastEditedCell();
+      }
+    });
+
+    return navigateAway$;
+  }
+
+  private showDiscardChangesDialog() {
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${featureScopeName}.contentListsGrid.discardChanges.title`),
+      message: this.translocoService.translate(`${featureScopeName}.contentListsGrid.discardChanges.message`),
+      primaryButtonText: this.translocoService.translate(
+        `${featureScopeName}.contentListsGrid.discardChanges.confirmButton`
+      ),
+      secondaryButtonText: this.translocoService.translate(
+        `${featureScopeName}.contentListsGrid.discardChanges.cancelButton`
+      ),
+    });
+
+    return this.dialogService.customDialog(dialogOptions);
   }
 
   ngOnDestroy(): void {
