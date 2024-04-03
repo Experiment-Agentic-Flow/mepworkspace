@@ -31,7 +31,7 @@
     "selectContentListDescription": "Sélectionnez une liste sur la gauche pour voir vos articles",
     "toolbar": {
       "createItem": "Créer un article",
-      "createItemDisabledTooltip": "[--]",
+      "createItemDisabledTooltip": "La création d'articles est déjà en cours",
       "addItem": "Ajouter un item",
       "deleteItemTooltip": "Retirer l'objet",
       "deleteItemTooltipDisabled": "Sélectionnez un élément à supprimer",
