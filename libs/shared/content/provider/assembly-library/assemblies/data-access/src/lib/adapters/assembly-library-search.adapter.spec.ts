@@ -7,6 +7,7 @@ import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('AssemblyLibrarySearchAdapter', () => {
   let rootFolderPath;
@@ -15,6 +16,8 @@ describe('AssemblyLibrarySearchAdapter', () => {
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const mepToastServiceStub = MockService(MepToastService);
     const translocoServiceStub = MockService(TranslocoService);
+    const licenseStub = MockService(LicenseFacade);
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -25,7 +28,8 @@ describe('AssemblyLibrarySearchAdapter', () => {
               assemblyLibrarySearchServiceStub,
               mepToastServiceStub,
               translocoServiceStub,
-              rootFolderPath
+              rootFolderPath,
+              licenseStub
             ),
         },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
@@ -34,6 +38,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
           provide: TranslocoService,
           useFactory: () => translocoServiceStub,
         },
+        { provide: LicenseFacade, useFactory: () => licenseStub}
       ],
     });
   });

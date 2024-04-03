@@ -1,4 +1,4 @@
-import { Observable, forkJoin, throwError } from 'rxjs';
+import { Observable, forkJoin, throwError, filter } from 'rxjs';
 import {
   ContentSearchAdapter,
   PagedSearchParams,
@@ -8,10 +8,12 @@ import {
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
+import { AssemblyLibrarySearchServiceNew } from '../services/assembly-library-search-new.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Guid } from 'guid-typescript';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { TranslocoService } from '@ngneat/transloco';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
@@ -20,13 +22,20 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   keywordSearchSupported = true;
   resultsFilteringSupported = false;
   categorySearchLevel: 'leaf' | 'all' = 'all';
+  featureDevTrimbleCreatorReplacement: boolean = false;
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
+    // private assemblyLibrarySearchServiceNew: AssemblyLibrarySearchServiceNew,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private rootFolderPath: string | string[]
-  ) {}
+    private rootFolderPath: string | string[],
+    private licenseFacade: LicenseFacade,
+  ) {
+    this.licenseFacade.featureDevTrimbleCreatorReplacement$.subscribe((featureFlag) => {
+      this.featureDevTrimbleCreatorReplacement = featureFlag;
+    });
+  }
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
     let result: Observable<AssemblyLibrarySearchResponse>;
@@ -66,11 +75,27 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   }
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
+    // New Workbench Endpoint
+    if (this.featureDevTrimbleCreatorReplacement) {
+      return this.assemblyLibrarySearchService.getRootFolders(this.rootFolderPath).pipe(
+        map((folders) =>
+          folders.map(
+            (folder) =>
+              ({
+                id: Guid.create().toString(),
+                filterHeading: folder.description,
+                filterKey: folder.id,
+                hasChildren: folder.hasChildren,
+              } as SearchFilterCategory)
+          )
+        )
+      )
+    }
     return this.assemblyLibrarySearchService.getRootFolders(this.rootFolderPath).pipe(
       switchMap((rootFolders) => {
         const filterCategories$ = rootFolders
-          .map((rootFolder) =>
-            this.assemblyLibrarySearchService.getFoldersByParentId(rootFolder.id).pipe(
+          .map((rootFolder) => {
+            return this.assemblyLibrarySearchService.getFoldersByParentId(rootFolder.id).pipe(
               map((folders) =>
                 folders.map(
                   (folder) =>
@@ -84,7 +109,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
                 )
               )
             )
-          );
+          });
 
         return forkJoin(filterCategories$).pipe(
           map((filterCategories) =>
@@ -102,14 +127,24 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
     return this.assemblyLibrarySearchService.getFoldersByParentId(categoryKey).pipe(
       map((folders) =>
         folders.map(
-          (folder) =>
-            ({
+          (folder) => {
+            // New Workbench Endpoint
+            if (this.featureDevTrimbleCreatorReplacement) {
+              return {
+                id: Guid.create().toString(),
+                filterHeading: folder.description,
+                filterKey: folder.id,
+                hasChildren: folder.hasChildren,
+              } as SearchFilterCategory
+            }
+            return {
               id: Guid.create().toString(),
               filterHeading: folder.name,
               filterKey: folder.id,
               filterValue: folder.path,
               hasChildren: true,
-            } as SearchFilterCategory)
+            } as SearchFilterCategory
+          }
         )
       )
     );

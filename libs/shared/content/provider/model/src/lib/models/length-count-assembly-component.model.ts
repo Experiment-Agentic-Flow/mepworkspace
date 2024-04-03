@@ -2,7 +2,8 @@ import { LaborData } from "./labor-data.model";
 import { PricingData } from "./pricing-data.model";
 
 export interface LengthCountAssemblyComponent {
-  componentId: string;
+  componentId?: string;
+  sourceId?: string; // New Workbench Endpoint - remove componentId
   componentName: string;
   calculationType: string;
   catalogNumber: string;
