@@ -22,7 +22,7 @@ export class ItemLibraryContainerComponent {
     this.stateService.region$.pipe(take(1)).subscribe((region) => {
       this.contentListOptions = createContentListOptions({
         scope: FEATURE_SCOPE_IDENTIFIER,
-        categories: [FEATURE_SCOPE_IDENTIFIER, region],
+        categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
         listItemOptions: {
           isCreateItemEnabled: signal(true),
           isAddItemEnabled: signal(false),
