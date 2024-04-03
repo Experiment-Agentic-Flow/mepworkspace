@@ -7,6 +7,7 @@ import { ADD_FAMILY_INFORMATION_FACADE_TOKEN, IAddFamilyInformationFacade } from
 import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
 import { PropertiesListItemsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm";
 import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
+import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm";
 
 @Component({
     selector: 'cable-tray-family-information',
@@ -19,6 +20,8 @@ export class CableTrayFamilyInformation implements OnInit {
     propertiesListItems: PropertiesListItemsVM[] = [];
     serviceTypeName: string = '';
     serviceTypeData: string[] = [];
+    connectorsTitle: string;
+    connectorsItems: SysqueDropdownConnectorsVM[] = [];
     instanceDescriptionLabel: string = '';
     instanceDescription: string = '';
     typeDescriptionLabel: string = '';
@@ -51,6 +54,27 @@ export class CableTrayFamilyInformation implements OnInit {
         //service type
         this.serviceTypeData = ['Service Type', 'Service Type 2', 'Service Type 3'];
         this.serviceTypeName = 'Service Type';
+
+        //connectors
+        this.connectorsTitle = 'Connectors';
+        this.connectorsItems = [
+            {
+                label: 'C1',
+                data: ['Female End1', 'Female End2', 'Plain End'],
+            },
+            {
+                label: 'C2',
+                data: ['Female End1', 'Female End2', 'Plain End'],
+            },
+            {
+                label: 'C3',
+                 data: ['Female End1', 'Female End2', 'Plain End'],
+            },
+            {
+                label: 'C4',
+                 data: ['Female1 End', 'Female End2', 'Plain End'],
+            }
+        ];
 
         //instance description
         this.instanceDescriptionLabel = 'Instance Description';
