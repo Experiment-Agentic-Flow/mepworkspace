@@ -30,7 +30,8 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private selectedEstimateId: string;
   private userId: string;
   private unsubscribe$ = new Subject<void>();
-  isTakeoffDisabled$ = new BehaviorSubject(false);
+  isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
+  isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
   constructor(
     private stateService: StateService,
@@ -93,12 +94,15 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     this.updateTakeoffLengthOnAnnotationDrawn();
 
     this.estimateTakeoffFacade.linkAnnotation$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
-      this.isTakeoffDisabled$.next(true);
+      this.isTakeoffToolbarDisabled$.next(true);
+      this.isTakeoffBottomPanelDisabled$.next(true);
+
     });
 
     this.estimateTakeoffFacade.toggleTakeoff$.pipe(takeUntilDestroyed(this.destroy))
       .subscribe((toggleTakeoff) => {
-        this.isTakeoffDisabled$.next(toggleTakeoff.toggleTakeoff);
+        this.isTakeoffToolbarDisabled$.next(toggleTakeoff.toggleTakeoff);
+        this.isTakeoffBottomPanelDisabled$.next(toggleTakeoff.toggleTakeoff);
       });
 
     combineLatest([
@@ -109,7 +113,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(([isTakeoffPanelOpenForEdit, isTakeoffPanelOpenForLinking]) => {
         let isPrimaryDrawingDisabled = isTakeoffPanelOpenForEdit || isTakeoffPanelOpenForLinking;
         this.estimateTakeoffFacade.changePrimaryDrawingStatus(isPrimaryDrawingDisabled);
-        this.isTakeoffDisabled$.next(isPrimaryDrawingDisabled);
+        this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
       });
 
   }

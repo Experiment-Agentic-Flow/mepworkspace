@@ -6,7 +6,7 @@
       [showHvacTakeoff]="showHvacTakeoff$ | async"
       [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
       [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
-      [isAddTakeoffDisabled]=" (isTakeoffDisabled$ | async)"
+      [isAddTakeoffDisabled]=" (isTakeoffToolbarDisabled$ | async)"
       (searchClicked)="onTakeOffToolbarSearch()"
       (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
       (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
@@ -17,7 +17,7 @@
     >
     </mep-takeoff-toolbar>
   </div>
-  <div class="col-12 takeoff-container"  [ngClass]="{'disabled-takeoff-panel': (isTakeoffDisabled$ | async) === true}">
+  <div class="col-12 takeoff-container"  [ngClass]="{'disabled-takeoff-panel': (isTakeoffBottomPanelDisabled$ | async) === true}">
     <mep-takeoff-bottom-panel
       [isPanelOpen]="true"
       [activePanel]="activeBottomPanel"

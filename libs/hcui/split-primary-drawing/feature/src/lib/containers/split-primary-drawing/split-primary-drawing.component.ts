@@ -111,7 +111,6 @@ export class SplitPrimaryDrawingComponent {
     this.primaryDrawingFacade.broadcastedPrimaryDrawingStatus$
       .pipe(takeUntilDestroyed())
       .subscribe((action) => {
-        //this.changePrimaryDrawingStatus$.next(action.payload.isPrimaryDrawingDisabled);
         this.isPrimaryDrawingVisible = action.payload.isPrimaryDrawingDisabled;
       });
   }
@@ -180,9 +179,10 @@ export class SplitPrimaryDrawingComponent {
     this.primaryDrawingFacade.activeTakeoff$
       .pipe(
         takeUntilDestroyed(),
-        filter((activeTakeoff) => !!activeTakeoff)
+        withLatestFrom(this.primaryDrawingFacade.broadcastedPrimaryDrawingStatus$),
+        filter(([activeTakeoff, isPrimaryDrawingDissabled]) => !!activeTakeoff && (isPrimaryDrawingDissabled.payload.isPrimaryDrawingDisabled === false))
       )
-      .subscribe((activeTakeoff) => {
+      .subscribe(([activeTakeoff, _]) => {
         if (activeTakeoff.estimateLineItemId) {
           this.estimateLineItemId = activeTakeoff.estimateLineItemId;
         } else {
