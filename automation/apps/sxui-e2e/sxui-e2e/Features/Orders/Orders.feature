@@ -64,7 +64,8 @@ Examples:
       | user           |
       | ProjectOwner   |
 
-      @Orders
+
+@Orders
 Scenario: Create Order with Sysque BOM
 Given the <user> has logged in
 When the user creates an order with sysque Bom
@@ -74,3 +75,14 @@ Examples:
       | user           |
       | ProjectOwner   |
 
+
+@Orders
+Scenario: Navigate to Quotes and Orders List page from Project Detail page
+Given the <user> has logged in
+When the user creates a Quote then an Order
+And the user Navigates to Quotes and Orders List page from Project Detail page
+Then the new Quote and Order is displayed
+
+Examples:
+      | user           |
+      | ProjectOwner   |
