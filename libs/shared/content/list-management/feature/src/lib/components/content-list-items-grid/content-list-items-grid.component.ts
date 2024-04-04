@@ -238,7 +238,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   private setupNoDataInfoGraphic() {
     this.gridOptions.noDataInfoGraphic = {
-      imageSrc: 'assets/estimation/images/sad-faces.svg',
+      imageSrc: 'assets/estimation/images/no-items.svg', //HON-26122 - Move asset to a wider scope
       title: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItems`),
       message: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItemsDescription`),
       showOnlyOnInitialLoad: false,

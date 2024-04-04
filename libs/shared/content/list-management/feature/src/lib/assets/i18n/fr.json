@@ -25,8 +25,8 @@
     "listToSeededListMoveError": "Les listes ne peuvent pas être déplacées dans Trimble Recommendations"
   },
   "contentListsGrid": {
-    "noItems": "Le dossier sélectionné ne contient aucun élément",
-    "noItemsDescription": "Sélectionnez un autre dossier pour voir vos éléments",
+    "noItems": "Aucune éléments trouvée",
+    "noItemsDescription": "Il semble que vous n'ayez pas encore ajouté de contenu. <br/>Cliquez sur le bouton <b>Créer un élément</b> pour ajouter une nouvelle élément.",
     "selectContentList": "Sélectionnez une liste",
     "selectContentListDescription": "Sélectionnez une liste sur la gauche pour voir vos articles",
     "toolbar": {
