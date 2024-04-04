@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
@@ -71,8 +71,6 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.selectedAssembly$ = of({ id: '' } as Assembly);
     assembliesFacade.selectedList$ = of({ id: '', isSeeded: false, } as ContentList);
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
-    assembliesFacade.isEditingAssemblyItem$ = of();
-    assembliesFacade.isSavingAssembly$ = of();
 
     stateService = MockService(StateService, {
       selectedCustomerId$: EMPTY,
@@ -382,7 +380,7 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('onSaveAssembly', () => {
-    it('should set isSavingAssembly to true and call saveAssembly method if isSavingAssembly is true', () => {
+    it('should call saveAssembly', () => {
       const assembly = { description: 'AssemblyName' } as Assembly;
       const assemblyItems = [
         {
@@ -401,30 +399,14 @@ describe('AssemblyBuilderComponent', () => {
 
       assembliesFacade.selectedAssembly$ = of(assembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
-      assembliesFacade.isSavingAssembly$ = of(true);
 
-      const setIsSavingAssemblySpy = jest.spyOn(assembliesFacade, 'setIsSavingAssembly');
       const saveAssemblySpy = jest.spyOn(assembliesFacade, 'saveAssembly');
 
       initComponent();
 
       component.onSaveAssembly();
 
-      expect(setIsSavingAssemblySpy).toHaveBeenCalledWith(true);
       expect(saveAssemblySpy).toHaveBeenCalledWith(assembly.description, assemblyItems);
-    });
-
-    it('should not call saveAssembly method if isSavingAssembly is false', () => {
-      initComponent();
-      assembliesFacade.isSavingAssembly$ = of(false);
-
-      const setIsSavingAssemblySpy = jest.spyOn(assembliesFacade, 'setIsSavingAssembly');
-      const saveAssemblySpy = jest.spyOn(assembliesFacade, 'saveAssembly');
-
-      component.onSaveAssembly();
-
-      expect(setIsSavingAssemblySpy).toHaveBeenCalledWith(true);
-      expect(saveAssemblySpy).not.toHaveBeenCalled();
     });
   });
 
@@ -490,7 +472,7 @@ describe('AssemblyBuilderComponent', () => {
       const dialogSpy = jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
         afterClosed$: of(false),
       });
-      
+
       component.assemblyName = 'ModifiedAssemblyName';
 
       routerSpy.mockClear();

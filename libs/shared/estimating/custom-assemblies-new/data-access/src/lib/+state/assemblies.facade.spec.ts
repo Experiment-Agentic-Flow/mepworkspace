@@ -33,8 +33,6 @@ describe('AssembliesFacade', () => {
     assemblies: [],
     assembliesLoaded: false,
     splitterConfigurations: [],
-    isEditingAssemblyItem: false,
-    isSavingAssembly: false,
     trackingAssemblyItems: []
   };
 
@@ -573,23 +571,5 @@ describe('AssembliesFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.saveSplitterConfiguration({ config }));
     });
-  });
-
-  it('setIsEditingAssemblyItem should dispatch setIsEditingAssemblyItem action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-
-    subject.setIsEditingAssemblyItem(true);
-
-    expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem: true })
-    );
-  });
-
-  it('setIsSavingAssembly should dispatch setIsSavingAssembly action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-
-    subject.setIsSavingAssembly(true);
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.setIsSavingAssembly({ isSavingAssembly: true }));
   });
 });

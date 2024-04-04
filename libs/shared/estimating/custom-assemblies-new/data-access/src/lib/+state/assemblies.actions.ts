@@ -182,13 +182,3 @@ export const saveSplitterConfiguration = createAction(
   '[Assemblies_new] Save Splitter Configuration',
   props<{ config: SplitterConfig }>()
 );
-
-export const setIsEditingAssemblyItem = createAction(
-  '[Assemblies_new] Set IsEditingAssemblyItem',
-  props<{ isEditingAssemblyItem: boolean }>()
-);
-
-export const setIsSavingAssembly = createAction(
-  '[Assemblies_new] Set IsSavingAssembly',
-  props<{ isSavingAssembly: boolean }>()
-);

@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AngularSplitModule } from 'angular-split';
@@ -7,10 +7,9 @@ import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
-import {
-  AssembliesFacade, ROUTE_PATHS,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import {  AssembliesFacade, ROUTE_PATHS,} from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { AssemblyItemUi, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -48,7 +47,7 @@ import { featureScopeFactory } from '../../transloco.scope';
 export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   @ViewChild('viewerParent') viewerParent: ElementRef;
-
+  @ViewChild(AssemblyDetailsComponent) assemblyGrid: AssemblyDetailsComponent;
   isAssemblyValid = false;
   breadCrumbs: Breadcrumb[];
   currentCustomerId: string;
@@ -62,14 +61,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   };
   config: SplitterConfig;
   assembliesHiddenIndustryList: string;
-  private  = false;
-  private trackingItems = [];
-  private isSavingAssembly = false;
+  private trackingItems: AssemblyItemUi[] = [];
 
   constructor(
     private assembliesFacade: AssembliesFacade,
     private stateService: StateService,
     private router: Router,
+    private toastService: ToastService,
     private mepDialogService: MepDialogService,
     private translocoService: TranslocoService,
   ) {
@@ -83,7 +81,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
       });
   }
 
- 
   ngOnInit() {
     this.setupBreadCrumbs();
 
@@ -110,9 +107,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
       this.trackingItems = trackingItems;
     });
 
-    this.assembliesFacade.isSavingAssembly$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSavingAssembly) => {
-      this.isSavingAssembly = isSavingAssembly;
-    });
   }
 
   onValidateAssembly(e) {
@@ -158,35 +152,44 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   }
 
   onSaveAssembly() {
-    this.assembliesFacade.setIsSavingAssembly(true);
-
-    if (this.isSavingAssembly) {
+    const dataGrid = this.assemblyGrid.assemblyDetailsGrid.mepGrid.dxGrid.instance;
+    //Check if the grid has pending changes and save them 
+    if (dataGrid.hasEditData()) {
+      dataGrid.saveEditData().then(async () => {
+        if (dataGrid.hasEditData()) {
+          //Validation rules are not met
+          this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
+          return;
+        }
+        this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
+      });
+    } else {
       this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
     }
   }
 
   onCloseAssembly() {
-    //Check for name or items changes
+    const dataGrid = this.assemblyGrid.assemblyDetailsGrid.mepGrid.dxGrid.instance;
     const hasUnsavedChanges =
       (JSON.stringify(this.assemblyItems) !== JSON.stringify(this.trackingItems)) ||
       (this.assemblyName !== this.trackingAssemblyName);
-
-    if (hasUnsavedChanges) {
+    //Show dialog if the user has pending or unsaved changes
+    if (dataGrid.hasEditData() || hasUnsavedChanges) {
       if (!this.leaveDialog) {
-      const dialogOptions = createDialogOptions({
-        title: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogTitle'),
-        message: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogMessage'),
-        primaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogLeaveButton'),
-        secondaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogStayButton'),
-      });
-      this.leaveDialog = this.mepDialogService.customDialog(dialogOptions);
+        const dialogOptions = createDialogOptions({
+          title: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogTitle'),
+          message: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogMessage'),
+          primaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogLeaveButton'),
+          secondaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogStayButton'),
+        });
+        this.leaveDialog = this.mepDialogService.customDialog(dialogOptions);
       }
 
       this.leaveDialog.afterClosed$.subscribe((dialogResult) => {
-      this.leaveDialog = null;
-      if (dialogResult == true) {
-        this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
-      }
+        this.leaveDialog = null;
+        if (dialogResult == true) {
+          this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
+        }
       });
     } else {
       this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
