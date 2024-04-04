@@ -24,7 +24,7 @@ export class ItemLibraryContainerComponent {
       map((region) => {
         const options = createContentListOptions({
           scope: FEATURE_SCOPE_IDENTIFIER,
-          categories: [FEATURE_SCOPE_IDENTIFIER, region],
+          categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
           listItemOptions: {
             isCreateItemEnabled: signal(true),
             isAddItemEnabled: signal(false),
