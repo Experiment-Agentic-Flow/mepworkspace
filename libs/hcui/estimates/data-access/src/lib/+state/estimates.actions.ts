@@ -4,6 +4,11 @@ import { createAction, props } from '@ngrx/store';
 
 export const checkEstimatesWithoutProject = createAction('[Estimates] Check Estimates Without Project Id');
 
+export const createEstimateWithWbs = createAction(
+  '[Estimate] Create Wbs For Estimate',
+  props<{ estimate: HcuiEstimateViewModel }>()
+);
+
 export const deleteAllEstimatesForProject = createAction(
   '[Estimates] Delete All Estimates For Project',
   props<{ projectId: string }>()

@@ -79,9 +79,6 @@ export class WbsFacade {
     return this.store.dispatch(WbsActions.loadTagsForCategory({ categoryInfo: categoryInfo }));
   }
 
-  createEstimateWbs(wbsEstimateFilter: { industry: DiscriminatorIndustry, tier: Tier, region: Region, customerForestId: string }) {
-    return this.store.dispatch(WbsActions.saveWbsForEstimate({ wbsEstimateFilter }));
-  }
 
   getCompanyCategories(region: WbsRegion, tier: Tier): Observable<WbsTreeResponse[]> {
     return combineLatest([
