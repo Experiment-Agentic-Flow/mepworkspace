@@ -595,7 +595,11 @@ export class WbsEffects {
           .createEstimateWbs(action.wbsEstimateFilter)
           .pipe(
             map((result) => {
-              return WbsActions.saveWbsForEstimateSuccess({ wbs: result });
+              return WbsActions.saveWbsForEstimateSuccess({ wbsEstimateTrees: result,  estimate: action.estimate});
+            }),
+            catchError((error) => {
+              this.logsFacade.saveLog(`${error.message}`, 'error');
+              return of(WbsActions.saveWbsForEstimateError());
             })
           );
       })

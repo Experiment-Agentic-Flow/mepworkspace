@@ -5,7 +5,7 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { catchError, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -36,6 +36,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Guid } from 'guid-typescript';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -184,22 +185,38 @@ export class OrchestrationEffects {
     )
   );
 
-  createWbsEstimates$ = createEffect(() =>
+  createWbsForEstimates$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.createEstimateSuccess),
+      ofType(HcuiEstimateActions.createEstimateWithWbs),
       withLatestFrom(this.licenseFacade.featureProFixedWBS$, this.wbsFacade.customerForestId$),
       map(([action, isFeatureProFixed, customerForestId ]) => {
         var wbsEstimateFilter: any = {
           industry: action.estimate.industry,
+          estimateId: action.estimate.id ?? Guid.create().toString(),
           tier: isFeatureProFixed ? Tier.Pro : Tier.Base,
           region: action.estimate.region,
           customerForestId: customerForestId
         };
+        const estimate = action.estimate;
+        estimate.id = wbsEstimateFilter.estimateId;
 
-        return WbsActions.saveWbsForEstimate({ wbsEstimateFilter: wbsEstimateFilter });
+        return WbsActions.saveWbsForEstimate({ wbsEstimateFilter: wbsEstimateFilter, estimate: estimate });
       })
     )
   );
+
+  createEstimateWhenWbsWasCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.saveWbsForEstimateSuccess),
+      map((action) => {
+        const newEstimate = action.estimate;
+        newEstimate.id = action.estimate.id;
+        newEstimate.workBreakdownTreeList = action.wbsEstimateTrees;
+
+        return EstimateActions.createEstimate({ estimate: newEstimate });
+      }
+    )
+  ));
 
   clearDrawings$ = createEffect(() =>
     this.actions$.pipe(
