@@ -60,7 +60,7 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
       });
   }
 
-  getContentDetails(assemblyId: string) {
+  getContentDetails(assemblyId: string, assemblyName: string) {
     const searchAdapter = this.contentSearchConfig.searchAdapter as AssemblyLibrarySearchAdapter;
     return of(searchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId)).pipe(
       switchMap((assembly) => {
@@ -82,8 +82,8 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
       map(([assembly]) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType as AssemblyType, // New Workbench Endpoint - remove
-          itemId: assembly.assemblyId, // New Workbench Endpoint - remove
-          itemDescription: assembly.name, // New Workbench Endpoint - remove
+          itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId, // New Workbench Endpoint
+          itemDescription: assembly.name ? assembly.name : assemblyName, // New Workbench Endpoint - remove
           catalogNumber: undefined,
           children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components ? assembly.components : assembly.items), // New Workbench Endpoint - remove components
           laborHours: undefined,

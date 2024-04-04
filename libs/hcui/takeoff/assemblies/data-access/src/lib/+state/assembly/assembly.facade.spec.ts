@@ -42,10 +42,10 @@ describe('AssemblyFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AssemblyFacade);
-      subject.assemblySelectedForTakeoff('catalog', 'item-id');
+      subject.assemblySelectedForTakeoff('catalog', 'item-id', 'assembly-name');
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyAction.assemblySelected({ catalog: 'catalog', itemId: 'item-id' })
+        AssemblyAction.assemblySelected({ catalog: 'catalog', itemId: 'item-id', assemblyName: 'assembly-name' })
       );
     });
   });
