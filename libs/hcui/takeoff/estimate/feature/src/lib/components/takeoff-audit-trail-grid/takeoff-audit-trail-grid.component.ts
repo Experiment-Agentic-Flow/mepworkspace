@@ -324,11 +324,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   ngOnInit() {
     this.gridOptions.dataSource = this.dataSource;
 
-    combineLatest([this.stateService.customerWbsNodes$, this.stateService.estimateWbsTrees$])
+    combineLatest([this.stateService.wbsNodes$, this.stateService.estimateWbsTrees$])
       .pipe(takeWhile(() => this.isAlive))
-      .subscribe(([customerWbsNodes, estimateTrees]) => {
+      .subscribe(([wbsNodes, estimateTrees]) => {
         estimateTrees.forEach((tree) => {
-          const categoryNodes = customerWbsNodes.filter((node) => node.treeId === tree.id);
+          const categoryNodes = wbsNodes.filter((node) => node.treeId === tree.id);
           this.wbsTreeActiveNodesDictionary[tree.name] = categoryNodes;
         });
       });
@@ -501,7 +501,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
 
     if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
-      //set annotationGroupId to null to delete automatic fittings using saga. 
+      //set annotationGroupId to null to delete automatic fittings using saga.
       //there is no implementation for updating annotation after estimateLineItem is deleted, so the annotation will keep the estimateLineItemId that was deleted
       estimateLineItem.annotationGroupId = null;
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item

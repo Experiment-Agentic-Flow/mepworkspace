@@ -32,7 +32,7 @@ describe('AssembliesDataAccessStateService', () => {
       { contentSearchConfig: { provideName: 'topaz' } },
     ]);
 
-    wbsFacade.customerWbsNodes$ = of(<any>[
+    wbsFacade.wbsNodes$ = of(<any>[
       {
         id: '12',
         nodeName: 'node12_test',

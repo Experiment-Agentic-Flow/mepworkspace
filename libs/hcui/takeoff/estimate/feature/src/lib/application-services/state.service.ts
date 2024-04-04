@@ -20,7 +20,7 @@ export abstract class StateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract accessToken$: Observable<string>;
   abstract contentViewType$: Observable<ContentViewType>;
-  abstract customerWbsNodes$: Observable<WbsNode[]>;
+  abstract wbsNodes$: Observable<WbsNode[]>;
   abstract estimateReferenceTrees$: Observable<WbsReferenceData[]>;
   abstract customerForest$: Observable<string>;
   abstract nodesLoaded$: Observable<boolean>;

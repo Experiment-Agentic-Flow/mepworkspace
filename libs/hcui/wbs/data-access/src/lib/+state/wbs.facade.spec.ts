@@ -10,6 +10,8 @@ import { WbsPartialState, WbsState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { hot } from 'jasmine-marbles';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -25,14 +27,14 @@ describe('WbsFacade', () => {
     isWbsUpdateInProgress: false,
     defaultNodeCopies: [],
     selectedCategory: undefined,
-    tagsForCategory: [],
   };
 
   let store: MockStore<WbsPartialState>;
+  let actions$;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [WbsFacade, provideMockStore({ initialState })],
+      providers: [WbsFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
 
     store = TestBed.inject(Store) as MockStore<WbsPartialState>;
@@ -127,7 +129,7 @@ describe('WbsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.loadNodes({ treesInformation: expectedPayload }));
   });
 
-  it('customerWbsNodes$ should return the nodes provided by selector from store', () => {
+  it('wbsNodes$ should return the nodes provided by selector from store', () => {
     const expectedNodes = [<any>{ treeName: 'treeName' }];
 
     spyOn(store, 'select').and.callFake((selector) => {
@@ -139,7 +141,7 @@ describe('WbsFacade', () => {
 
     const subject = TestBed.inject(WbsFacade);
     const emits = [];
-    subject.customerWbsNodes$.subscribe((data) => emits.push(data));
+    subject.wbsNodes$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expectedNodes);
   });
 
@@ -295,27 +297,6 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-  it('activeWbsNodes$ should return the active nodes from state', () => {
-    const expected: WbsNode[] = [
-      <any>{
-        id: '12',
-        nodeName: 'test',
-      },
-    ];
-
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getActiveNodes) {
-        return of(expected);
-      }
-      return EMPTY;
-    });
-
-    const subject = TestBed.inject(WbsFacade);
-    const emits = [];
-    subject.activeWbsNodes$.subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual(expected);
-  });
-
   it('setSelectedNodesExtended() should dispatch an setSelectedNodesExtended() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -323,7 +304,7 @@ describe('WbsFacade', () => {
 
     subject.setSelectedNodesExtended([]);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedNodesExtended( { wbsNodesExtended: [] } ));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: [] }));
   });
 
   it('getTreeIdColors should return a list with treeId and color by treeIds', () => {
@@ -357,43 +338,19 @@ describe('WbsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(WbsFacade);
 
-    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'forest1'};
+    const expectedSelectedCategory = {
+      id: '1',
+      name: 'Area',
+      treeName: 'wbs3',
+      forestId: 'forest1',
+      industry: DiscriminatorIndustry.Electrical,
+    };
 
     subject.setSelectedCategory(expectedSelectedCategory);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.categorySelected( { category: expectedSelectedCategory } ));
-  });
-
-  it('loadTagsForCategory() should dispatch an loadTagsForCategory() action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(WbsFacade);
-
-    const expectedPayload = { forestId: 'ForestTest', treeId: 'TreeTest', deletedTags: false };
-    subject.loadTagsForCategory(expectedPayload);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.loadTagsForCategory({ categoryInfo: expectedPayload }));
-  });
-
-  it('tagsForCategory$ should return the tags for a category from state', () => {
-    const expected: WbsNode[] = [
-      <any>{
-        id: '12',
-        nodeName: 'test',
-      },
-    ];
-
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getTagsForCategory) {
-        return of(expected);
-      }
-      return EMPTY;
-    });
-
-    const subject = TestBed.inject(WbsFacade);
-    const emits = [];
-    subject.tagsForCategory$.subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual(expected);
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      WbsActions.categorySelected({ category: expectedSelectedCategory })
+    );
   });
 
   it('getCompanyCategories should return the categories for a company with the industry and region info', () => {
@@ -470,5 +427,40 @@ describe('WbsFacade', () => {
     subject.getCompanyCategories(expectedRegion, expectedTier).subscribe((data) => emits.push(data));
 
     expect(emits[0]).toEqual(expectedCompanyCategories);
+  });
+
+  it('tagCreatedSuccess$ should be triggered by bulkUpdateNodesSuccess and return the node being updated and not deleted', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const node = <any>{ id: '112', nodeName: 'blabla', treeId: 'f1', deleted: false };
+    actions$ = hot('a', {
+      a: WbsActions.bulkUpdateNodesSuccess({
+        nodes: [node],
+        defaultDeletedNodes: [],
+        forestId: '1',
+        treeId: 'f1',
+      }),
+    });
+
+    expect(subject.tagCreatedSuccess$).toBeObservable(
+      hot('a', {
+        a: node,
+      })
+    );
+  });
+
+  it('tagCreatedFailure$ should be triggered by bulkUpdateNodesFailure and return the node being updated and not deleted', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const node = <any>{ id: '112', nodeName: 'blabla', treeId: 'f1', deleted: false };
+    actions$ = hot('a', {
+      a: WbsActions.bulkUpdateNodesFailure({
+        nodes: [node]
+      }),
+    });
+
+    expect(subject.tagCreatedFailure$).toBeObservable(
+      hot('a', {
+        a: node,
+      })
+    );
   });
 });
