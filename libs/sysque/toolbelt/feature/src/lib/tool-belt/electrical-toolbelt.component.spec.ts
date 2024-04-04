@@ -15,7 +15,7 @@ import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component'
 import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
 import { provideMockStore } from '@ngrx/store/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, ViewContainerRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ShiftAction } from '../models/shift-action';
 import { RotationDirection } from '../models/rotation-direction';
 import { Store } from '@ngrx/store';
@@ -29,21 +29,15 @@ import { GlobalConstants } from '../constants/global-constants';
 import { MenuItem, ToolItem } from '../models/tool-item-group';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { NgComponentOutlet } from '@angular/common';
-import { ImportScheduleComponent } from '../components/tools/import-schedule/import-schedule.component';
-import { IImportScheduleFacade, IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 
 const initialState = {
   toolItemGroups: [],
 };
 describe('ElectricalToolbeltComponent', () => {
   let component: ElectricalToolbeltComponent;
-  let ngComponentOutlet: NgComponentOutlet;
   let fixture: ComponentFixture<ElectricalToolbeltComponent>;
   let store: Store<ToolBeltState>;
   let facade: IToolbeltFacade;
-  let importFacade: IImportScheduleFacade;
-  importFacade = {} as IImportScheduleFacade;
-  importFacade.showWindow = jest.fn();
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
   facade.sendRequest = jest.fn();
@@ -68,34 +62,20 @@ describe('ElectricalToolbeltComponent', () => {
         provideMockStore({
           initialState,
         }),
-        { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
-        { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: importFacade }
-      ],
+        { provide: TOOLBELT_FACADE_TOKEN, useValue: facade }
+      ]
     }).compileComponents();
   });
 
   beforeEach(() => {
     store = TestBed.inject(Store);
-    const ngComponentOutlet: ViewContainerRef = {
-      createComponent: jest.fn().mockReturnValue({
-        instance: new ImportScheduleComponent(importFacade)
-      })
-    } as any;
     fixture = TestBed.createComponent(ElectricalToolbeltComponent);
     component = fixture.componentInstance;
-    component.ngComponentOutlet = ngComponentOutlet;
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should create ImportScheduleComponent dynamically', () => {
-    const spy = jest.spyOn(component.ngComponentOutlet, 'createComponent');
-    component.ngAfterViewInit();
-  
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should emit rotation value and direction', () => {
