@@ -69,17 +69,17 @@ describe('ManageEstimateComponent', () => {
       get allUserProjects$() {
         return of(allUserProjects);
       },
-      setProjectId(id: string) {},
+      setProjectId(id: string) { },
       trimbleConnectLicenseId$: EMPTY,
       userId$: EMPTY,
     };
 
     const estimatesFacadeStub = {
-      createEstimate() {},
-      editEstimate() {},
-      editEstimateFromAllEstimatesPage() {},
-      manageEstimateWithNewProject() {},
-      duplicateEstimate() {},
+      createEstimate() { },
+      editEstimate() { },
+      editEstimateFromAllEstimatesPage() { },
+      manageEstimateWithNewProject() { },
+      duplicateEstimate() { },
       isActionResultSuccessfull$: of(true),
     };
 
@@ -385,7 +385,7 @@ describe('ManageEstimateComponent', () => {
   });
 
   it('should set createNewProjectOption', () => {
-   initComponent();
+    initComponent();
 
     expect((<any>component.createNewProjectOption).isCreateNewProjectOption).toBeTruthy();
   });
@@ -569,7 +569,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(true);
-       initComponent();
+        initComponent();
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
@@ -1352,7 +1352,7 @@ describe('ManageEstimateComponent', () => {
 
         const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
-          () => {}
+          () => { }
         );
 
         initComponent();
@@ -1375,7 +1375,7 @@ describe('ManageEstimateComponent', () => {
       it('should call manageEstimateWithNewProject if the form is valid and user edits estimate with Create New Project option', () => {
         const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
-          () => {}
+          () => { }
         );
         initComponent();
         component.estimateViewModel = {} as HcuiEstimateViewModel;
@@ -1428,6 +1428,25 @@ describe('ManageEstimateComponent', () => {
 
         const element = content.querySelector('mep-select-estimate');
         expect(element).toBeTruthy();
+      });
+
+      it(`should not show the component when isNewEstimate is false`, () => {
+        initComponent();
+        component.estimateViewModel = {
+          name: 'testEstimate',
+          laborUnits: LaborUnits.TrimbleLabor,
+          industry: DiscriminatorIndustry.Electrical,
+        } as HcuiEstimateViewModel;
+        component.isNewEstimate = false;
+        component.isPopUpVisible = true;
+        fixture.detectChanges();
+
+        const compiled = fixture.debugElement.nativeElement;
+        const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+        const content: any = popupInstance.instance.content();
+
+        const element = content.querySelector('mep-select-estimate');
+        expect(element).toBeNull();
       });
     });
 
@@ -2808,13 +2827,13 @@ describe('ManageEstimateComponent', () => {
           TruEst_DEV_DuplicateEstimate: true,
         });
 
-      initComponent();
+        initComponent();
         spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
 
         fixture.detectChanges();
 
-      component.estimateViewModel = {} as HcuiEstimateViewModel;
-        component.selectedEstimateForCopy = testData.selectedEstimate ;
+        component.estimateViewModel = {} as HcuiEstimateViewModel;
+        component.selectedEstimateForCopy = testData.selectedEstimate;
         component.currentStatus = { type: 'draft', name: 'Draft' };
 
         component.onSubmit();
