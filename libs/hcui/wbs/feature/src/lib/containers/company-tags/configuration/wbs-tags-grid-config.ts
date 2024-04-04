@@ -20,6 +20,7 @@ export class WbsTagsGridConfig {
         allowUpdating: false,
         newRowHasExclusivity: false
       }),
+      errorRowEnabled: false,
       repaintChangesOnly: true,
       paging: {
         enabled: false,

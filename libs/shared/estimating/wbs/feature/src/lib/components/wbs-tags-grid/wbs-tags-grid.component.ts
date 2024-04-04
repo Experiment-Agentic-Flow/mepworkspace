@@ -59,23 +59,16 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     this.disableDeleteTag$.next(this.isCellEditing || !e?.selectedRowsData[0]);
   }
 
-  onSavingTag(event) {
-    if (event.changes.length === 0) {
-      event.cancel = true;
-      return;
-    }
-
-    if (event.changes[0].type !== 'remove') {
-      this.onSaveTag.emit({ id: event.changes[0].key, name: event.changes[0].data.name });
-      this.isCellEditing = false;
-    }
+  onSaved() {
+    this.createTagDisabled$.next(false);
+    this.isCellEditing = false;
   }
 
   private deleteTooltip(): Observable<string> {
     return this.disableDeleteTag$.pipe(
       takeUntil(this.unsubscribe$),
       map((deleteTagDisabled) =>
-      deleteTagDisabled
+        deleteTagDisabled
           ? this.translocoService.translate('workBreakdownStructure.selectTagToDelete')
           : this.translocoService.translate('workBreakdownStructure.deleteTag')
       )
@@ -116,8 +109,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.repaintChangesOnly = true;
 
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-    this.gridOptions.onSaving = (event) => this.onSavingTag(event);
-    this.gridOptions.onSaved = () => this.createTagDisabled$.next(false);
+    this.gridOptions.onSaved = () => this.onSaved();
     this.gridOptions.onEditCanceled = (event) => this.onEditCanceled(event);
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
   }

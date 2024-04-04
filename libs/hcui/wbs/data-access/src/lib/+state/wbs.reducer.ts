@@ -106,7 +106,7 @@ export const reducer = createReducer(
       lastCreatedNode: action.node
     };
   }),
-  on(WbsActions.wbsError, (state) => ({
+  on(WbsActions.wbsError, WbsActions.bulkUpdateNodesFailure, (state) => ({
     ...state,
     lastCreatedNode: null,
   })),
