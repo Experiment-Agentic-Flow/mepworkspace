@@ -37,30 +37,6 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       _wbsHelper = wbsHelper;
     }
 
-    public void CancelAddNewFolder(string folderName)
-    {
-      _itemLibraryPage.WaitForNoItemsCardToBeVisible();
-      _itemLibraryPage.ClickAddNewButton();
-      _itemLibraryPage.ClickAddNewFolder();
-      _itemLibraryPage.EnterFolderName(folderName);
-      _itemLibraryPage.ClickCancelButton();
-    }
-
-    public void CancelAddNewItemList(string itemListName)
-    {
-      _itemLibraryPage.WaitForNoItemsCardToBeVisible();
-      _itemLibraryPage.ClickAddNewButton();
-      _itemLibraryPage.ClickAddNewItemList();
-      _itemLibraryPage.EnterItemListName(itemListName);
-      _itemLibraryPage.ClickCancelButton();
-    }
-
-    public void CheckItemExists(EstimateLineItemData item)
-    {
-      _itemsPage.DoubleClickItemListDisplayed();
-      CommonStepsToValidateItem(item);
-    }
-
     public void CommonStepsForMyContentSetUp()
     {
       _spinner.WaitForBackgroundSpinnerToBeInvisible();
@@ -85,16 +61,6 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       _contentSearchPage.SelectContentSource(contentSource);
     }
 
-    public void CreateFolder(string folderName)
-    {
-      CommonStepsForMyContentSetUp();
-      _itemLibraryPage.ClickAddNewButton();
-      _itemLibraryPage.ClickAddNewFolder();
-      _itemLibraryPage.EnterFolderName(folderName);
-      _itemLibraryPage.ClickAddFolderButton();
-      _itemLibraryPage.WaitForFolderToBeVisible();
-    }
-
     public void CreateItem(EstimateLineItemData item, bool quantityIs = false)
     {
       _itemsPage.DoubleClickItemListDisplayed();
@@ -105,12 +71,6 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
     {
       CommonStepsForMyContentSetUp();
       CommonStepsToCreateFirstItemList(itemListName);
-    }
-
-    public void CreateItemListFromFolder(string itemListName)
-    {
-      CommonStepsToCreateFirstItemList(itemListName);
-      _itemLibraryPage.WaitForItemListToBeVisible();
     }
 
     public void CreateMultipleItemLists(string itemListName1, string itemListName2, EstimateLineItemData item1, EstimateLineItemData item2, bool firstItemquantityIs = false, bool secondItemquantityIs = false)
@@ -133,16 +93,6 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
     {
       CommonStepsForMyContentSetUp();
       CommonStepsToCreateSecondItemList(itemListName);
-    }
-
-    public void CreateSubfolder(string subfolderName)
-    {
-      _itemLibraryPage.WaitForBreadcrumbToBeVisible();
-      _itemLibraryPage.ClickAddNewButton();
-      _itemLibraryPage.ClickAddNewFolder();
-      _itemLibraryPage.EnterFolderName(subfolderName);
-      _itemLibraryPage.ClickAddFolderButton();
-      _itemLibraryPage.WaitForFolderToBeVisible();
     }
 
     public void DeleteAllFolders()
@@ -173,25 +123,6 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
         _itemLibraryPage.ClickYesDeleteButton();
         _itemLibraryPage.WaitForYesDeleteButtonToBeInvisible();
       }
-    }
-
-    public void EditFolder(string folderName)
-    {
-      CommonStepsForMyContentSetUp();
-      _itemLibraryPage.ClickFolderDisplayed();
-      _itemLibraryPage.ClickEditNameButton();
-      _itemLibraryPage.EnterUpdatedFolderName(folderName);
-      _itemLibraryPage.ClickAddFolderButton();
-      _itemLibraryPage.WaitForAddFolderButtonToBeInvisible();
-    }
-
-    public void EditItemList(string itemListName)
-    {
-      CommonStepsForMyContentSetUp();
-      _itemLibraryPage.ClickItemListDisplayed();
-      _itemLibraryPage.ClickEditNameButton();
-      _itemLibraryPage.EnterUpdatedItemListName(itemListName);
-      _itemLibraryPage.ClickAddItemListButton();
     }
 
     public void SearchForItemLibrary(string contentSource)

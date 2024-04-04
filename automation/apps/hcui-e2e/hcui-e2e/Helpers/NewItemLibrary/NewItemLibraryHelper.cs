@@ -1,17 +1,16 @@
 using hcui_e2e.Pages.NewItemLibrary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
-using MEP.automation.quantityTakeoff.Configs;
 
 namespace hcui_e2e.Helpers.NewItemLibrary
 {
   public class NewItemLibraryHelper
   {
-    private NewItemsPage _newItemsPage;
+    private ItemsPage _newItemsPage;
     private Spinners _spinner;
 
     public NewItemLibraryHelper(
-      NewItemsPage newItemsPage,
+      ItemsPage newItemsPage,
       Spinners Spinner
       )
 

@@ -21,7 +21,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     private CommonHelper _commonHelper;
     private NewItemLibraryHelper _newItemLibraryHelper;
     private FavoritesHelper _favoritesHelper;
-    private NewItemsPage _newItemsPage;
+    private ItemsPage _newItemsPage;
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private int rowIndex = 0;
     private string rowIndexOfItem = "1";
@@ -32,7 +32,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     public NewItemLibrarySteps(
       AssertHelper assertHelper, CommonHelper commonHelper,
       FavoritesHelper FavoritesListsHelper,
-     NewItemLibraryHelper newItemLibraryHelper, NewItemsPage newItemsPage
+     NewItemLibraryHelper newItemLibraryHelper, ItemsPage newItemsPage
       )
     {
       _assertHelper = assertHelper;
@@ -91,6 +91,27 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     {
       WhenTheEstimatorCreatesALengthBasedItemInAnItemList();
       _newItemLibraryHelper.EditAnItemAfterCreating(itemlibraryData[11], toastMessageDataList[12]);
+    }
+
+    [Given(@"the estimator adds the length based item to the favorites list")]
+    public void GivenTheEstimatorAddsTheItemToTheFavoritesListFromAnItem()
+    {
+      _commonHelper.NavigateToFavoritesPageAndAddAnItem(itemlibraryData[3]);
+    }
+
+    [Given(@"the estimator creates a new count based item in an item list")]
+    public void GivenTheEstimatorCreatesANewCountBasedItemInAnItemList()
+    {
+      _commonHelper.SelectMenuFromMyContent("Item Library");
+      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
+      _newItemLibraryHelper.CreateAnItem(itemlibraryData[2], rowIndex, toastMessageDataList[10]);
+    }
+
+    [Given(@"the estimator adds the count based item to the favorites list")]
+    public void GivenTheEstimatorAddsTheCountBasedItemToTheFavouritesList()
+    {
+      _commonHelper.NavigateToFavoritesPageAndAddAnItem(itemlibraryData[2]);
     }
   }
 }
