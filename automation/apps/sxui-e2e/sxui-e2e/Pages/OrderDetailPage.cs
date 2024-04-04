@@ -13,6 +13,7 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
+    private By _byBackButton = By.Id("backToPreviousPage");
     private By _byBillingAddress1 = By.Id("billingAddress1");
     private By _byBillingAddress2 = By.Id("billingAddress2");
     private By _byBillingCity = By.Id("billingCity");
@@ -65,7 +66,7 @@ namespace sxui_e2e.Pages
     #region Methods
 
     public void CheckSameAddressAsBilling() => ActionsHelper.Click(_bySameAddressAsBilling);
-
+    public void ClickBackButton() => ActionsHelper.Click(_byBackButton);
     public void ClickBreadcrumbBom() => ActionsHelper.Click(_byBreadcrumbBom);
 
     public void ClickConfirmationButton() => ActionsHelper.Click(_byButtonConfirmation);

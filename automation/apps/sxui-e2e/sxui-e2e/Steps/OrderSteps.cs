@@ -31,6 +31,7 @@ namespace sxui_e2e.Steps
     private MyQuotesOrdersPage _myQuotesOrdersPage;
     private OrderDetailPage _orderDetailPage;
     private OrderHelper _orderHelper;
+    private QuoteHelper _quoteHelper;
     private PricingHelper _pricingHelper;
     private ProjectDetailsData _projectDetailsData;
     private ProjectDetailsPage _projectDetailsPage;
@@ -42,10 +43,10 @@ namespace sxui_e2e.Steps
     private string expectedOrder;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
-    public OrderSteps(BomHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
-                      BOMDetailPage bomdetailPage, BOMListPage bomListPage, ProjectHelper projectHelper, ScenarioContext scenarioContext,
-                      ProjectDetailsPage projectDetailsPage, SetUpTearDownHelper setUpTearDownHelper, WaitHelper waitHelper,
-                      WebDriverManager WebDriverManager) : base(WebDriverManager)
+    public OrderSteps(BOMDetailPage bomdetailPage, BomHelper bOMHelper, BOMListPage bomListPage, MyQuotesOrdersPage myQuotesOrdersPage,
+                      OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper, ProjectDetailsPage projectDetailsPage,
+                      ProjectHelper projectHelper, QuoteHelper quoteHelper, ScenarioContext scenarioContext,
+                      SetUpTearDownHelper setUpTearDownHelper, WaitHelper waitHelper, WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _bomHelper = bOMHelper;
       _bomdetailPage = bomdetailPage;
@@ -64,6 +65,7 @@ namespace sxui_e2e.Steps
       _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
       _projectFields = _projectFieldsDataAll[0];
       _projectHelper = projectHelper;
+      _quoteHelper = quoteHelper;
       _scenarioContext = scenarioContext;
       _setUpTearDownHelper = setUpTearDownHelper;
       _waitHelper = waitHelper;
@@ -192,6 +194,13 @@ namespace sxui_e2e.Steps
       Assert.Equal("ERP Sync Submitted", _orderDetailPage.ReturnErpSyncText());
     }
 
+    [Then(@"the new Quote and Order is displayed")]
+    public void ThenTheNewQuoteAndOrderIsDisplayed()
+    {
+      _orderHelper.GoToMyQuotesOrdersPage();
+    }
+
+
     [When(@"the item quantity is negative")]
     public void WhenTheItemQuantityIsNegative()
     {
@@ -296,6 +305,38 @@ namespace sxui_e2e.Steps
       CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
       _orderHelper.SendOrder();
     }
+
+    [When(@"the user creates a Quote then an Order")]
+    public void WhenTheUserCreatesAQuoteThenAnOrder()
+    {
+      //CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
+      _setUpTearDownHelper.SetupProjectAndBOM(_bomCreation, _projectFields);
+      _quoteHelper.CreateQuote(_scenarioContext.ScenarioInfo.Title);
+      // capture Quote #
+      _orderDetailPage.ClickBackButton();
+      _bomdetailPage.WaitUntilCheckBoxVisible();
+      _bomdetailPage.ClickCheckbox(0);
+      _bomHelper.InitiatePricing();
+      _pricingHelper.GetPrices("manual");
+      _pricingHelper.WaitForBOMUpdate();
+      _bomdetailPage.WaitUntilCheckBoxVisible();
+      _orderHelper.FillOutOrder("manual");
+      // capture Order #
+    }
+
+    [When(@"the user Navigates to Quotes and Orders List page from Project Detail page")]
+    public void WhenTheUserNavigatesToQuotesAndOrdersListPageFromProjectDetailPage()
+    {
+      _projectHelper.NavigateToProjects();
+      _projectHelper.OpenProject(_scenarioContext.ScenarioInfo.Title);
+      _projectDetailsPage.ClickShowAllQuotesAndOrders();
+      //_orderDetailPage.ClickBackButton();
+      //_bomdetailPage.ClickBreadcrumbProjectName();
+      //SaveAndFindOrder(expectedOrder);
+      //_myQuotesOrdersPage.ClickOrderNumber();
+      //_spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
 
     private void CreateProjectBOMAndPrice(string type, BOMCreation bomCreation)
     {
