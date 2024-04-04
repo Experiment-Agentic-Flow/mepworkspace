@@ -1177,6 +1177,67 @@ describe('AssembliesEffects', () => {
       assembliesFacade.trackingAssemblyItems$ = of(trackingAssemblyItems);
     });
 
+    it('should dispatch saveAssemblySuccess action when create request success', () => {   
+      assembliesFacade.trackingAssemblyItems$ = of([]);
+      const serviceStub = TestBed.inject(AssembliesService);
+      const serviceSaveAssemblyItemsSpy = jest.spyOn(serviceStub, 'saveAssemblyItems').mockReturnValue(of(saveItemsResponse));
+      const serviceEditAssemblySpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(of(editResponse));
+      const assemblyItemUiCreate = { id: '121', itemDescription: 'Assembly', quantity: 5 } as AssemblyItemUi;
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'success');
+      const subject = TestBed.inject(AssembliesEffects);
+      const itemRequest: ItemRequest = {
+        itemId: null,
+        operation: OperationType.Create,
+        item: {
+          quantity: 5,
+          sourceId: undefined,
+          source: undefined,
+          calculationBase: undefined,
+          frequency: undefined
+        }
+      }
+      
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
+      const replaceAssemblyRequest: ReplaceAssemblyRequest = {
+        description: 'New Assembly',
+        listId: selectedList.id,
+      };
+      const editAssemblyResponse = {
+        assemblyId: selectedAssembly.id,
+        description: 'New Assembly',
+        created: new Date(),
+        modified: new Date()
+      };
+      const assemblyItemsUi: AssemblyItemUi[] = [assemblyItemUiCreate];
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.saveAssembly({
+          name: 'New Assembly',
+          assemblyItems: assemblyItemsUi,
+        }),
+      });
+
+      const expectedAction = AssembliesActions.saveAssemblySuccess({
+        assembly: {
+          id: editAssemblyResponse.assemblyId,
+          description: editAssemblyResponse.description,
+          created: expect.any(Date),
+          modified: expect.any(Date),
+        },
+        itemsResponse: saveItemsResponse,
+      });
+
+      expect(subject.saveAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.saveAssembly$).toBeObservable(
+          hot('-a', { a: expectedAction })
+        );
+        expect(serviceSaveAssemblyItemsSpy).toHaveBeenCalledWith(itemsRequest);
+        expect(serviceEditAssemblySpy).toHaveBeenCalledWith(selectedAssembly.id, replaceAssemblyRequest);
+        expect(toastSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
     it('should dispatch saveAssemblySuccess action when both requests succeed', () => {
       const serviceStub = TestBed.inject(AssembliesService);
       const serviceSaveAssemblyItemsSpy = jest.spyOn(serviceStub, 'saveAssemblyItems').mockReturnValue(of(saveItemsResponse));
