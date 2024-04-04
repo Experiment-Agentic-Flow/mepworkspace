@@ -12,7 +12,6 @@ import { DiscriminatorIndustry, CompanySettings } from '@hcworkspace/data-models
 import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('CompanyWbsComponent', () => {
   @Component({
@@ -42,16 +41,6 @@ describe('CompanyWbsComponent', () => {
       },
     };
 
-    const licenseFacadeStub = <any>{
-      featureFlagData$: of(),
-      isNALicenseFlag$: of(false),
-      isUkLicenseFlag$: of(false),
-      featureHvacIndustry$: of(),
-      featureAutomaticFittings$: of(),
-      license$: of(),
-      featureDevAutomaticFittingsPreview$: of(),
-    };
-
     const wbsFacadeStub: WbsFacade = <any>{
       getCompanyCategories() {},
       setSelectedCategory() {},
@@ -78,7 +67,6 @@ describe('CompanyWbsComponent', () => {
       providers: [
         { provide: WbsCategoryGridConfig, useValue: gridConfigStub },
         { provide: WbsGridColumnDefinition, useValue: MockService(WbsGridColumnDefinition) },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: WbsStateService, useFactory: () => wbsStateService },
         { provide: Router, useFactory: () => routerStub },
@@ -177,15 +165,13 @@ describe('CompanyWbsComponent', () => {
     const wbsStateService = TestBed.inject(WbsStateService);
     spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
     spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
+     spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(true));
 
     const wbsFacade = TestBed.inject(WbsFacade);
     spyOn(wbsFacade, 'getCompanyCategories').and.returnValue(of(companyCategories));
 
     const transloco = TestBed.inject(TranslocoService);
     spyOn(transloco, 'translate').and.returnValues('Phase', 'Area', 'System');
-
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureHvacIndustry$ = of(true);
 
     const fixture = TestBed.createComponent(CompanyWbsComponent);
     const component = fixture.componentInstance;
@@ -241,15 +227,13 @@ describe('CompanyWbsComponent', () => {
     const wbsStateService = TestBed.inject(WbsStateService);
     spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
     spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(false));
+    spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(true));
 
     const wbsFacade = TestBed.inject(WbsFacade);
     spyOn(wbsFacade, 'getCompanyCategories').and.returnValue(of(companyCategories));
 
     const transloco = TestBed.inject(TranslocoService);
     spyOn(transloco, 'translate').and.returnValues('Phase');
-
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureHvacIndustry$ = of(true);
 
     const fixture = TestBed.createComponent(CompanyWbsComponent);
     const component = fixture.componentInstance;
@@ -366,15 +350,13 @@ describe('CompanyWbsComponent', () => {
     const wbsStateService = TestBed.inject(WbsStateService);
     spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
     spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
+    spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(false));
 
     const wbsFacade = TestBed.inject(WbsFacade);
     spyOn(wbsFacade, 'getCompanyCategories').and.returnValue(of(companyCategories));
 
     const transloco = TestBed.inject(TranslocoService);
     spyOn(transloco, 'translate').and.returnValues('Phase', 'Area', 'Area');
-
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureHvacIndustry$ = of(false);
 
     const fixture = TestBed.createComponent(CompanyWbsComponent);
     const component = fixture.componentInstance;
