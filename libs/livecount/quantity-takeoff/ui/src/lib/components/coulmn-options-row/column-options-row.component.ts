@@ -12,9 +12,10 @@ export class ColumnOptionsRowComponent implements OnInit {
   @Input() id: string;
   @Input() columnDetails: { id: string; text: string }[];
   @Input() imageSrc: string;
+  @Input() fixedVisibleColumnsList: { id: string; text: string }[];
 
   @Output() onItemButtonClick = new EventEmitter<string>();
-
+  @Output() reorderedColumn = new EventEmitter<{ columnName: string; List: { id: string; text: string }[] }>();
   constructor() {}
 
   ngOnInit() {}
@@ -37,7 +38,16 @@ export class ColumnOptionsRowComponent implements OnInit {
   };
 
   onReorder: DxoItemDraggingProperties['onReorder'] = (e) => {
+    console.log('onReorder', e);
     this.onRemove(e as DxSortableTypes.RemoveEvent);
     this.onAdd(e as DxSortableTypes.AddEvent);
+    if (this.id === 'visibleColumnList') {
+      this.reorderedColumn.emit({
+        columnName: e.itemData.id,
+        List: this.fixedVisibleColumnsList
+          ? [...this.fixedVisibleColumnsList, ...this.columnDetails]
+          : this.columnDetails,
+      });
+    }
   };
 }
