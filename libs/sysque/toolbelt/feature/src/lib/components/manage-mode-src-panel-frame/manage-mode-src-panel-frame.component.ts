@@ -1,7 +1,6 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-
 import { AfterViewInit, ChangeDetectorRef, Component, Inject, Input, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
@@ -50,7 +49,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   categories = SystemCategories.getSystemCategories().slice(2, 7);
   electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
 
-  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade, private cdr: ChangeDetectorRef) {}
+  constructor(
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade, private cd: ChangeDetectorRef) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
@@ -72,7 +72,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       { divider: true, disabled: true },
       { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' },
     ];
-    this.cdr.detectChanges();
+    this.cd.detectChanges();
   }
 
   ngOnInit(): void {
@@ -129,6 +129,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
+    this.categoryList$ = of([]);
     this.clearFittingsAndCategories();
     this.categoryList$ = of([]);
     this.initializeSystem(e.value);
@@ -287,7 +288,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
 
     if (event && panelStates.includes(event.key) && event.newValue !== event.oldValue) {
       this.state = event.newValue && JSON.parse(event.newValue);
-      this.cdr.detectChanges();
+      this.cd.detectChanges();
     }
 
     if (event && systemActions.includes(event.key)) {
@@ -325,7 +326,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       }
     }
     this.onCategoryChanged({ value: this.state.selectedCategory, event: "event from storage event listener" });
-    this.cdr.detectChanges();
+    this.cd.detectChanges();
   }
 
   updateState() {

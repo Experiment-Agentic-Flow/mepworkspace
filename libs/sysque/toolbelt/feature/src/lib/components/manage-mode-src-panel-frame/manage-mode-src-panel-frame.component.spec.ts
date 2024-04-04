@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManageModeSrcPanelFrameComponent } from './manage-mode-src-panel-frame.component';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
@@ -12,14 +12,14 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
-import { ChangeDetectorRef, QueryList } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, QueryList, ChangeDetectorRef } from '@angular/core';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
-import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
   let facade: any;
+  let fixture: ComponentFixture<ManageModeSrcPanelFrameComponent>;
   let cdr = {
     detectChanges: jest.fn(),
   };
@@ -38,13 +38,19 @@ describe('ManageModePanelFrameComponent', () => {
     };
 
     TestBed.configureTestingModule({
+      declarations: [ManageModeSrcPanelFrameComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        ManageModeSrcPanelFrameComponent,
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
-        { provide: ChangeDetectorRef, useValue: cdr },
+        { provide: ChangeDetectorRef, useValue: cdr }
       ],
     });
-    component = TestBed.inject(ManageModeSrcPanelFrameComponent);
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ManageModeSrcPanelFrameComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should initialize state on ngOnInit', () => {
@@ -88,44 +94,31 @@ describe('ManageModePanelFrameComponent', () => {
     expect(contextMenu2.visible).toBe(false);
   });
 
-  it('should handle value change', () => {
-    const testValue = 'testValue';
-    component.menuItems = [
-      { label: GlobalConstants.CreateSystem, disabled: false },
-      { label: GlobalConstants.RenameSystem, disabled: true },
-      { label: GlobalConstants.RemoveSystem, disabled: true },
-    ];
-    component.categoryMenuItems = [
-      { label: GlobalConstants.CreateCategory, disabled: false },
-      { label: GlobalConstants.RenameCategory, disabled: false },
-      { label: GlobalConstants.RemoveCategory, disabled: false },
-    ];
+  it('should not handle value change', () => {
+    component.onValueChanged({ value: undefined, event: undefined });
 
-    component.onValueChanged({ value: testValue, event: {} });
-
-    expect(facade.updateLocalStorage).toHaveBeenCalled();
+    expect(component.system).toEqual('');
   });
 
-  it('should not handle value change', () => {
-    const testValue = 'testValue';
-    component.categoryMenuItems = [
-      { label: GlobalConstants.CreateCategory, disabled: false },
-      { label: GlobalConstants.RenameCategory, disabled: false },
-      { label: GlobalConstants.RemoveCategory, disabled: false },
-    ];
+  it('should set default category and fitting list', (done) => {
+    const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'true' }];
+    const mockFittings = [];
+    component.categoryList$ = of(mockCategories);
+    facade.getFittings = jest.fn().mockReturnValue(mockFittings);
 
-    component.onValueChanged({ value: testValue, event: undefined });
+    component.setDefaultCategoryAndFittingList();
 
-    expect(facade.updateLocalStorage).not.toHaveBeenCalled();
+    setTimeout(() => {
+      expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
+      expect(component.state.selectedCategory).toEqual(mockCategories[0].tabName);
+      expect(facade.getFittings).toHaveBeenCalledWith(component.state.selectedSystem, component.state.selectedCategory);
+      expect(component.state.fittingList).toEqual(mockFittings);
+      done();
+    });
   });
 
   it('should handle category change', () => {
     const testValue = 'testValue';
-    component.categoryMenuItems = [
-      { label: GlobalConstants.CreateCategory, disabled: false },
-      { label: GlobalConstants.RenameCategory, disabled: false },
-      { label: GlobalConstants.RemoveCategory, disabled: false },
-    ];
 
     component.onCategoryChanged({ value: testValue, event: { key: 'test' } });
 
@@ -243,23 +236,6 @@ describe('ManageModePanelFrameComponent', () => {
     expect(facade.sendPopupRoutingAction).not.toHaveBeenCalled();
   });
 
-  it('should set default category and fitting list', (done) => {
-    const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'true' }];
-    const mockFittings = [];
-    component.categoryList$ = of(mockCategories);
-    facade.getFittings = jest.fn().mockReturnValue(mockFittings);
-
-    component.setDefaultCategoryAndFittingList();
-
-    setTimeout(() => {
-      expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
-      expect(component.state.selectedCategory).toEqual(mockCategories[0].tabName);
-      expect(facade.getFittings).toHaveBeenCalledWith(component.state.selectedSystem, component.state.selectedCategory);
-      expect(component.state.fittingList).toEqual(mockFittings);
-      done();
-    });
-  });
-
   it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
@@ -324,7 +300,7 @@ describe('ManageModePanelFrameComponent', () => {
       position: 'testPosition',
       specId: 'testSpecId',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: '',
+      itemPath: ''
     };
     component.selectedItems = [];
     jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
@@ -381,7 +357,7 @@ describe('ManageModePanelFrameComponent', () => {
       position: 'testPosition',
       specId: 'testSpecId',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: 'testItemPath',
+      itemPath: 'testItemPath'
     };
     component.selectedItems = [];
     jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
@@ -455,6 +431,35 @@ describe('ManageModePanelFrameComponent', () => {
 
     expect(component.systemContextMenu.hideContextMenu).toHaveBeenCalled();
     expect(component.categoryContextMenu.hideContextMenu).not.toHaveBeenCalled();
+  });
+
+  it('should handle value change', () => {
+    const testValue = 'testValue';
+    const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
+    const clearFittingsAndCategoriesSpy = jest.spyOn(component, 'clearFittingsAndCategories');
+
+    const setDefaultCategoryAndFittingListSpy = jest.spyOn(component, 'setDefaultCategoryAndFittingList');
+    const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'true' }];
+    const mockFittings = [];
+    component.categoryList$ = of(mockCategories);
+    facade.getFittings = jest.fn().mockReturnValue(mockFittings);
+
+    component.onValueChanged({ value: testValue, event: {} });
+
+    expect(clearFittingsAndCategoriesSpy).toHaveBeenCalled();
+    expect(component.state.selectedSystem).toEqual(testValue);
+    expect(component.system).toEqual(testValue);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE,
+      component.state
+    );
+    expect(component.menuItems[1].disabled).toBe(component.system === '');
+    expect(component.menuItems[2].disabled).toBe(component.system === '');
+    component.categoryList$.subscribe((value) => {
+      expect(value).toEqual(of([]));
+    });
+
+    expect(setDefaultCategoryAndFittingListSpy).toHaveBeenCalled();
   });
 
   it('should update addFittingState.categoryList when storage event key is CATEGORY_RENAMED_SUCCESS', () => {

@@ -1,5 +1,6 @@
-import { Signal, WritableSignal } from "@angular/core";
+import { Signal } from "@angular/core";
 import { MEPColumnOptions } from "@hcworkspace/shared/user-interface/mep-grid";
+import { Observable } from "rxjs";
 
 export interface ListItemOptions {
   
@@ -17,4 +18,6 @@ export interface ListItemOptions {
   
   /** Grid column options for the list items grid */
   columnOptions: MEPColumnOptions[];
+
+  canComponentDeactivate?: () => boolean | Observable<boolean>;
 }

@@ -70,7 +70,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   categories = SystemCategories.getSystemCategories().slice(2, 7);
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
-  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade, private cdr: ChangeDetectorRef) {}
+  constructor(
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade, private cd: ChangeDetectorRef) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
@@ -83,7 +84,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.state.selectedSystem = this.system;
     this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
     this.fittingsList$ = of(this.fittingsList);
-    this.cdr.detectChanges();
+    this.cd.detectChanges();
   }
 
   ngOnInit(): void {
@@ -147,6 +148,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.executePasteItemsAction(copiedItems);
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
+    this.resetItemStyle(null, false);
     this.resetItemStyle(null, false);
   }
 
@@ -234,7 +236,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
   onValueChanged(e: any) {
     if (e.value === undefined || e.event === undefined) return;
-
+    this.clearFittingsAndCategories();
+    this.categoryList$ = of([]);
     this.state.selectedSystem = e.value;
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
@@ -360,7 +363,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     if (event && panelStates.includes(event.key) && event.newValue !== event.oldValue) {
       this.state.fittingList = [];
       this.state = event.newValue && JSON.parse(event.newValue);
-      this.cdr.detectChanges();
+      this.cd.detectChanges();
     }
 
     if (event && systemActions.includes(event.key)) {
@@ -403,7 +406,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       }
     }
     this.onCategoryChanged({ value: this.state.selectedCategory, event: "event from storage event listener" });
-    this.cdr.detectChanges();
+    this.cd.detectChanges();
   }
 
   updateState() {
