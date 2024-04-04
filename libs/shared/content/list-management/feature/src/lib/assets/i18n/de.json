@@ -25,8 +25,8 @@
     "listToSeededListMoveError": "Lists cannot be moved into Trimble Recommendations"
   },
   "contentListsGrid": {
-    "noItems": "Selected Folder has no items",
-    "noItemsDescription": "Select another folder to see your items",
+    "noItems": "No Items Found",
+    "noItemsDescription": "Looks like you haven't added any content yet. <br/> Click the <b>Create Item</b> button to add a new item.",
     "selectContentList": "Select a List",
     "selectContentListDescription": "Select a list on the left to see your items",
     "toolbar": {

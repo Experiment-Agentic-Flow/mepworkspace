@@ -157,7 +157,20 @@ describe('ContentListItemsGridComponent', () => {
   });
 
   describe('No data infographic', () => {
-    it('should set a translate no data infographic title', () => {
+    it('should show an add items image', () => {
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList$ = of({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+
+      initializeComponent();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toEqual(`assets/estimation/images/no-items.svg`);
+    });
+
+    it('should have a translated no data infographic title', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
       contentListFacade.selectedList$ = of({
         id: '1234',
@@ -170,7 +183,7 @@ describe('ContentListItemsGridComponent', () => {
       expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual(`${translationScope}.noItems`);
     });
 
-    it('should set a translate no data infographic message', () => {
+    it('should have a translated no data infographic message', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
       contentListFacade.selectedList$ = of({
         id: '1234',
@@ -183,7 +196,7 @@ describe('ContentListItemsGridComponent', () => {
       expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual(`${translationScope}.noItemsDescription`);
     });
 
-    it('should configure no data infographic to show always', () => {
+    it('should be configured to show always when no data is present', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
       contentListFacade.selectedList$ = of({
         id: '1234',
