@@ -226,26 +226,4 @@ describe('Assemblies Selectors', () => {
       expect(result).toEqual(expected);
     });
   });
-
-  describe('isEditingAssemblyItem', () => {
-    [true, false].forEach((value) => {
-      it('should get the status of an item/multiple items being edited in the assembly ', () => {
-        storeState.assemblies_new.isEditingAssemblyItem = value;
-
-        const result = assembliesQuery.getIsEditingAssemblyItem(storeState);
-        expect(result).toEqual(value);
-      });
-    });
-  });
-
-  describe('isSavingAssembly', () => {
-    [true, false].forEach((value) => {
-      it('should get the status of an assembly being in saving process or not', () => {
-        storeState.assemblies_new.isSavingAssembly = value;
-
-        const result = assembliesQuery.getIsSavingAssembly(storeState);
-        expect(result).toEqual(value);
-      });
-    });
-  });
 });

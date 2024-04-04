@@ -21,8 +21,6 @@ export interface AssembliesState {
   error: any;
   saveListStatus: string;
   isSpinnerVisible: boolean;
-  isEditingAssemblyItem: boolean;
-  isSavingAssembly: boolean;
   expandedListsKeys: string[];
   assemblies: Assembly[];
   assembliesLoaded: boolean;
@@ -44,12 +42,11 @@ export const initialState: AssembliesState = {
   error: null,
   saveListStatus: null,
   isSpinnerVisible: false,
-  isEditingAssemblyItem: false,
-  isSavingAssembly: false,
   expandedListsKeys: [],
   assemblies: [],
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
+  
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -377,13 +374,9 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.updateAssemblyItems, (state, action) => {
-    //the edit of one or multiple assembly items is finalized only when save assembly button is clicked
-    const isEditingAssemblyItems = !state.isSavingAssembly && state.isEditingAssemblyItem;
-
     return {
       ...state,
       assemblyItems: action.assemblyItems,
-      isEditingAssemblyItem: isEditingAssemblyItems,
     };
   }),
   on(
@@ -399,7 +392,6 @@ const assembliesReducer = createReducer(
         selectedAssembly: action.assembly,
         assemblies: currentAssemblies,
         isSpinnerVisible: false,
-        isSavingAssembly: false,
       };
     }
   ),
@@ -418,7 +410,6 @@ const assembliesReducer = createReducer(
       assemblyItems: currentAssemblyItems,
       trackingAssemblyItems: currentAssemblyItems, //Reset tracking assembly items
       isSpinnerVisible: false,
-      isSavingAssembly: false,
     };
   }),
   on(AssembliesActions.saveAssembly, (state) => ({
@@ -451,7 +442,6 @@ const assembliesReducer = createReducer(
       assemblyItems: currentAssemblyItems,
       trackingAssemblyItems: currentAssemblyItems, // Reset tracking assembly items
       isSpinnerVisible: false,
-      isSavingAssembly: false,
     };
   }),
   on(AssembliesActions.moveAssembly, (state) => ({
@@ -551,14 +541,6 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.duplicateAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
-  })),
-  on(AssembliesActions.setIsEditingAssemblyItem, (state, action) => ({
-    ...state,
-    isEditingAssemblyItem: action.isEditingAssemblyItem,
-  })),
-  on(AssembliesActions.setIsSavingAssembly, (state, action) => ({
-    ...state,
-    isSavingAssembly: action.isSavingAssembly,
   })),
   on(AssembliesActions.saveSplitterConfiguration, (state, action) => {
     const splitterConfigurations: SplitterConfig[] = state.splitterConfigurations.map((item) =>

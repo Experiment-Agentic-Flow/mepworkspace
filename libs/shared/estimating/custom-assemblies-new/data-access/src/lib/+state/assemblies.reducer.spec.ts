@@ -32,8 +32,6 @@ describe('Assemblies Reducer', () => {
       assemblies: [],
       assembliesLoaded: false,
       splitterConfigurations: [],
-      isEditingAssemblyItem: false,
-      isSavingAssembly: false,
     };
   });
 
@@ -553,7 +551,6 @@ describe('Assemblies Reducer', () => {
         assemblyItems: expectedAssemblyItems,
         trackingAssemblyItems: expectedAssemblyItems,
         isSpinnerVisible: false,
-        isSavingAssembly: false,
         assemblies: expectedAssemblies,
       });
     });
@@ -662,13 +659,10 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblyItems: expectedAssemblyItems,
-        isEditingAssemblyItem: false,
       });
     });
 
-    it('should set isEditingAssemblyItems to false (edit finalized) when save assembly button was clicked and the assembly items have been updated via the creator', () => {
-      initialState.isEditingAssemblyItem = true;
-      initialState.isSavingAssembly = true;
+    it('save assembly button was clicked and the assembly items have been updated', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
           id: '123',
@@ -717,13 +711,10 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblyItems: expectedAssemblyItems,
-        isEditingAssemblyItem: false,
       });
     });
 
-    it('should keep isEditingAssemblyItems to true (edit not yet finalized) when an item/multiple items have been edited, save assembly button was not clicked and the assembly items have been updated via the creator', () => {
-      initialState.isEditingAssemblyItem = true;
-      initialState.isSavingAssembly = false;
+    it('when an item/multiple items have been edited, save assembly button was not clicked and the assembly items have been updated', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
           id: '123',
@@ -771,7 +762,6 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblyItems: expectedAssemblyItems,
-        isEditingAssemblyItem: true,
       });
     });
   });
@@ -779,7 +769,6 @@ describe('Assemblies Reducer', () => {
   describe('saveAssemblyEditAssemblySucces', () => {
     it('should set assembly and flags to false', () => {
       initialState.isSpinnerVisible = true;
-      initialState.isSavingAssembly = true;
       const assemblies = [
         { id: '11', description: 'Dimmer Assembly' },
         { id: '2345', description: 'Pipe Assembly' },
@@ -806,7 +795,6 @@ describe('Assemblies Reducer', () => {
         selectedAssembly: assembly,
         assemblies: expectedAssemblies,
         isSpinnerVisible: false,
-        isSavingAssembly: false,
       });
     });
   });
@@ -814,7 +802,6 @@ describe('Assemblies Reducer', () => {
   describe('saveAssemblyEditAssemblySuccessItemsFailure', () => {
     it('should set assembly and flags to false', () => {
       initialState.isSpinnerVisible = true;
-      initialState.isSavingAssembly = true;
       const assemblies = [
         { id: '11', description: 'Dimmer Assembly' },
         { id: '2345', description: 'Pipe Assembly' },
@@ -841,7 +828,6 @@ describe('Assemblies Reducer', () => {
         selectedAssembly: assembly,
         assemblies: expectedAssemblies,
         isSpinnerVisible: false,
-        isSavingAssembly: false,
       });
     });
   });
@@ -849,7 +835,6 @@ describe('Assemblies Reducer', () => {
   describe('saveAssemblyItemsSuccessEditAssemblyFailure', () => {
     it('should set the correct ids for assembly items', () => {
       initialState.isSpinnerVisible = true;
-      initialState.isSavingAssembly = true;
       const assemblyItems = [
         { itemDescription: 'Pipe 1' },
         { itemDescription: 'Pipe 2' },
@@ -878,7 +863,6 @@ describe('Assemblies Reducer', () => {
         assemblyItems: expectedAssemblyItems,
         trackingAssemblyItems: expectedAssemblyItems, 
         isSpinnerVisible: false,
-        isSavingAssembly: false,
       });
     });
   });
@@ -1531,36 +1515,5 @@ describe('Assemblies Reducer', () => {
       });
     });
 
-    describe('setIsEditingAssemblyItem', () => {
-      [true, false].forEach((value) => {
-        it('should set isEditingAssemblyItem', () => {
-          initialState.isEditingAssemblyItem = !value;
-          const state = Object.freeze({ ...initialState });
-          const action = AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem: value });
-          const newState = reducer(state, action);
-
-          expect(newState).toEqual({
-            ...state,
-            isEditingAssemblyItem: value,
-          });
-        });
-      });
-    });
-
-    describe('setIsSavingAssembly', () => {
-      [true, false].forEach((value) => {
-        it('should set isSavingAssembly', () => {
-          initialState.isSavingAssembly = !value;
-          const state = Object.freeze({ ...initialState });
-          const action = AssembliesActions.setIsSavingAssembly({ isSavingAssembly: value });
-          const newState = reducer(state, action);
-
-          expect(newState).toEqual({
-            ...state,
-            isSavingAssembly: value,
-          });
-        });
-      });
-    });
   });
 });
