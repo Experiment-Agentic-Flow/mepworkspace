@@ -122,6 +122,7 @@ export const categorySelected = createAction(
 const wbsActions = union({
   bulkUpdateNodes,
   bulkUpdateNodesSuccess,
+  bulkUpdateNodesFailure,
   checkForCustomerWbsForest,
   createCustomerWbsForest,
   createCustomerForestWbsSuccess,

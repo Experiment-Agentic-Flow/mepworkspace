@@ -37,7 +37,7 @@ export class WbsFacade {
   tagCreatedFailure$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesFailure),
     filter((action) => !!action.nodes[0] && action.nodes[0].deleted == false),
-    map(() => false)
+    map((action) => action.nodes[0])
   );
 
   constructor(private actions$: Actions, private store: Store<WbsPartialState>) {}

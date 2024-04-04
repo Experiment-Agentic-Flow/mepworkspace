@@ -12,6 +12,7 @@ import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import CustomStore from 'devextreme/data/custom_store';
 import { Observable, Observer, lastValueFrom } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-company-tags',
@@ -51,9 +52,9 @@ export class CompanyTagsComponent {
       .subscribe((selectedCategory) => (this.categoryDetails = selectedCategory));
   }
 
-  onSaveTag(tag: { id: string; name: string }) {
+  onSaveTag(tag: { name: string }) {
     let newTag: WbsNode = {
-      id: tag.id,
+      id: Guid.create().toString(),
       nodeName: tag.name,
       forestId: this.categoryDetails.forestId,
       treeId: this.categoryDetails.id,
@@ -77,10 +78,10 @@ export class CompanyTagsComponent {
   private configureDataSource() {
     const dataSource = new CustomStore({
       key: 'id',
-      insert: (tag: { id: string; name: string }) => {
+      insert: (tag: { id: string, name: string}) => {
         this.onSaveTag(tag);
         const success$ = this.wbsFacade.tagCreatedSuccess$.pipe(filter((item) => !!item));
-        const failure$ = this.wbsFacade.tagCreatedFailure$.pipe(filter((failure) => failure == false));
+        const failure$ = this.wbsFacade.tagCreatedFailure$.pipe(filter((item) => !!item));
 
         return this.convertToPromise(success$, failure$);
       },
@@ -125,7 +126,9 @@ export class CompanyTagsComponent {
 
   private handleSuccessEvents() {
     this.wbsFacade.tagCreatedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.toastService.success(this.translocoService.translate('workBreakdownStructure.workBreakdownData.addTagSuccess'));
+      this.toastService.success(
+        this.translocoService.translate('workBreakdownStructure.workBreakdownData.addTagSuccess')
+      );
     });
   }
 
