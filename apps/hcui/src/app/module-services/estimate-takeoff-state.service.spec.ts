@@ -114,7 +114,7 @@ describe('EstimateTakeoffStateService', () => {
       get nodesLoaded$() {
         return EMPTY;
       },
-      get customerWbsNodes$() {
+      get wbsNodes$() {
         return EMPTY;
       },
       get allWbsReferenceData$() {
@@ -364,14 +364,14 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(expected);
   });
 
-  it('should set customerWbsNodes$ with the customerWbsNodes$ from WbsFacade', () => {
+  it('should set wbsNodes$ with the wbsNodes$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const expected = <any>[{ id: '1234' }];
-    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(expected));
+    spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
-    service.customerWbsNodes$.subscribe((res) => result.push(res));
+    service.wbsNodes$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
   });

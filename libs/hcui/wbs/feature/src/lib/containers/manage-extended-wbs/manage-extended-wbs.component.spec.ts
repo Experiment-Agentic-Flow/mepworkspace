@@ -26,7 +26,7 @@ describe('ManageExtendedWbsComponent', () => {
     get customerForestId$() {
       return 'forestId';
     },
-    get customerWbsNodes$() {
+    get wbsNodes$() {
       return of([]);
     },
     get defaultNodeCopies$() {
@@ -171,9 +171,9 @@ describe('ManageExtendedWbsComponent', () => {
       );
     });
 
-    it('should call updateDataSource when customerWbsNodes$ emits and isNodeReactivated is true', () => {
+    it('should call updateDataSource when wbsNodes$ emits and isNodeReactivated is true', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([<any>{ id: '1' }, <any>{ id: '2' }]));
+      spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of([<any>{ id: '1' }, <any>{ id: '2' }]));
 
       const updateDataSourceSpy = spyOn(component, 'updateDataSource');
       component.isNodeReactivated = true;
@@ -184,9 +184,9 @@ describe('ManageExtendedWbsComponent', () => {
       expect(updateDataSourceSpy).toHaveBeenCalledTimes(2);
     });
 
-    it('should not call updateDataSource when customerWbsNodes$ emits but isNodeReactivated is false', () => {
+    it('should not call updateDataSource when wbsNodes$ emits but isNodeReactivated is false', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([<any>{ id: '1' }, <any>{ id: '2' }]));
+      spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of([<any>{ id: '1' }, <any>{ id: '2' }]));
 
       const updateDataSourceSpy = spyOn(component, 'updateDataSource');
       component.isNodeReactivated = false;
@@ -233,7 +233,7 @@ describe('ManageExtendedWbsComponent', () => {
         forestId: forestId,
         deleted: false,
       };
-      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([wbsNode1, wbsNode2]));
+      spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of([wbsNode1, wbsNode2]));
 
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       const component = fixture.componentInstance;
@@ -288,7 +288,7 @@ describe('ManageExtendedWbsComponent', () => {
         forestId: forestId,
         deleted: false,
       };
-      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([wbsNodeForTree1]));
+      spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of([wbsNodeForTree1]));
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       const placeholderIdForTree2 = '4321';
@@ -780,7 +780,7 @@ describe('ManageExtendedWbsComponent', () => {
         { nodeName: 'Level 1', id: '12', treeId: treeId, forestId: forestId },
         { nodeName: 'Level 3', id: '13', treeId: treeId, forestId: 'defaultForest' },
       ];
-      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(wbsNodes));
+      spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of(wbsNodes));
 
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       const component = fixture.componentInstance;

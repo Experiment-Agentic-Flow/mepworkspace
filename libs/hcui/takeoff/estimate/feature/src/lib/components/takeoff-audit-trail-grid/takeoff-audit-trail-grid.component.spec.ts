@@ -75,7 +75,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       contentViewType$: of(ContentViewType.NAMechanical),
       userId$: EMPTY,
       selectedEstimateId$: EMPTY,
-      customerWbsNodes$: of(),
+      wbsNodes$: of(),
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
       featureLineItemAttachments$: of(),
@@ -1531,7 +1531,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const component = fixture.componentInstance;
     const stateService = TestBed.inject(StateService);
 
-    stateService.customerWbsNodes$ = of(wbsNodes);
+    stateService.wbsNodes$ = of(wbsNodes);
 
     spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateReferenceTrees));
 
