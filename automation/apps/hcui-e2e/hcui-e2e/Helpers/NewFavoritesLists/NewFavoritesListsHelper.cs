@@ -111,8 +111,8 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
 
     public void CommonMethodToCreateFavoriteList(Common.ToastMessage deleteToastMessage, string favoriteListName, Common.ToastMessage createToastMessage)
     {
-      DeleteAllFavoritesLists(deleteToastMessage);
-      CreateFavoritesList(favoriteListName, createToastMessage);
+      DeleteAllLists(deleteToastMessage);
+      CreateList(favoriteListName, createToastMessage);
       SelectAFavoritesList();
     }
 
@@ -138,13 +138,13 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
     }
 
-    public void CreateFavoritesList(string favoriteListName, Common.ToastMessage toastMessage)
+    public void CreateList(string favoriteListName, Common.ToastMessage toastMessage)
     {
       _newFavoritesListsPage.ClickAddListButton();
 
-      _newFavoritesListsPage.WaitForFavoritesNameInputToBeVisible();
+      _newFavoritesListsPage.WaitForInputTextBoxToBeVisible();
 
-      _newFavoritesListsPage.EnterFavoriteListName(favoriteListName);
+      _newFavoritesListsPage.EnterListName(favoriteListName);
 
       if (_newFavoritesListsPage.IsCreateListButtonEnabled())
       {
@@ -158,11 +158,11 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       }
     }
 
-    public void DeleteAllFavoritesLists(Common.ToastMessage toastMessage)
+    public void DeleteAllLists(Common.ToastMessage toastMessage)
     {
-      int numberOfFavoriteLists = _newFavoritesListsPage.CountNameDisplayed();
+      int numberOfLists = _newFavoritesListsPage.CountNameDisplayed();
 
-      for (int i = 0; i < numberOfFavoriteLists; i++)
+      for (int i = 0; i < numberOfLists; i++)
       {
         try
         {
@@ -175,7 +175,7 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
           _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
           _newFavoritesListsPage.WaitForCancelButtonToBeInvisible();
           i--;
-          numberOfFavoriteLists--;
+          numberOfLists--;
         }
         catch
         {

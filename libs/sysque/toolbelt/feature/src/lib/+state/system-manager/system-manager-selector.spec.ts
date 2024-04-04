@@ -5,7 +5,8 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as systemManagerReducer from './system-manager-reducer';
-import { selectVisibleInvisibleSystems } from './system-manager-selector';
+import { selectExportReturnCodes, selectVisibleInvisibleSystems } from './system-manager-selector';
+import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 
 describe('SystemManagerSelectors', () => {
   let store: MockStore<systemManagerReducer.SystemManagerState>;
@@ -20,6 +21,7 @@ describe('SystemManagerSelectors', () => {
               { type: 'test', name: 'System 1', id: '1', inVisibility: 'false' },
               { type: 'test', name: 'System 2', id: '2', inVisibility: 'true' },
             ],
+            returnCodeExport: SystemManagerExportReturnCodes.Success
           },
         }),
       ],
@@ -31,6 +33,7 @@ describe('SystemManagerSelectors', () => {
         { unitType: 'test', name: 'System 1', id: '1', inVisibility: 'false', systemShape: 'test' },
         { unitType: 'test', name: 'System 2', id: '2', inVisibility: 'true', systemShape: 'test' },
       ],
+      returnCodeExport: SystemManagerExportReturnCodes.Success
     };
     store.setState(state);
   });
@@ -38,5 +41,10 @@ describe('SystemManagerSelectors', () => {
   it('should select the visibleInvisibleSystems', () => {
     const result = selectVisibleInvisibleSystems.projector(state);
     expect(result).toEqual(state.visibleInvisibleSystems);
+  });
+
+  it('should select the return code for export', () => {
+    const result = selectExportReturnCodes.projector(state);
+    expect(result).toEqual(state.returnCodeExport);
   });
 });

@@ -16,14 +16,14 @@ import * as ProjectsActions from '../+state/projects.actions';
   providedIn: 'root',
 })
 export class ProjectsApiService implements ProjectsApi {
-  isProjectDeleted$: Observable<boolean>;
+  deletedProjectsIds$: Observable<string[]>;
 
   resetSelectedProject(): void {
     this.store.dispatch(ProjectsActions.resetSelectedProject());
   }
 
   constructor(private store: Store) {
-    this.isProjectDeleted$ = store.select(projectsQuery.getIsProjectDeleted);
+    this.deletedProjectsIds$ = store.select(projectsQuery.getDeletedProjectsIds);
   }
 
   setProjectWithoutAccess(projectId: string): void {

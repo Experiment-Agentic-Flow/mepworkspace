@@ -17,6 +17,7 @@ import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../data-access/src/lib/
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 
 describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
@@ -123,24 +124,43 @@ describe('AddFittingPanelFrameComponent', () => {
     });
   });
 
-  it('should handle "Add Category" category context menu item', () => {
-    //TODO: implement test
-    component.handleCategoryContextMenuItem(GlobalConstants.AddCategory);
+  it('should handle "Create Category" category context menu item', () => {
+    const sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.CREATE_CATEGORY_NAME_DIALOG);
+
+    component.handleCategoryContextMenuItem(GlobalConstants.CreateCategory);
+
+    expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
+      GlobalConstants.CREATE_CATEGORY_NAME_DIALOG,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
   });
 
   it('should handle "Remove Category" category context menu item', () => {
-    //TODO: implement test
+    const sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG);
+
     component.handleCategoryContextMenuItem(GlobalConstants.RemoveCategory);
+
+    expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
+      GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
   });
 
   it('should handle "Rename Category" category context menu item', () => {
-    //TODO: implement test
-    component.handleCategoryContextMenuItem(GlobalConstants.RenameCategory);
-  });
+    const sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.RENAME_CATEGORY_NAME_DIALOG);
 
-  it('should should not handle unknown category context menu item', () => {
-    //TODO: implement test
-    component.handleCategoryContextMenuItem('item');
+    component.handleCategoryContextMenuItem(GlobalConstants.RenameCategory);
+
+    expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
+      GlobalConstants.RENAME_CATEGORY_NAME_DIALOG,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
   });
 
   it('should handle "Create System" context menu item', () => {
@@ -298,5 +318,19 @@ it('show in enclosing folder', () => {
     jest.spyOn(component.onShowInEnclosingFolder, 'emit');
     component.showInEnclosingFolder(item);
     expect(component.onShowInEnclosingFolder.emit).toHaveBeenCalledWith(item);
+  });
+
+  it('should close other context menu', () => {
+    const mockSystemMenu: SysQueContextMenuComponent = new SysQueContextMenuComponent();
+    const mockCategoryMenu: SysQueContextMenuComponent = new SysQueContextMenuComponent();
+    jest.spyOn(mockSystemMenu, 'hideContextMenu');
+    jest.spyOn(mockCategoryMenu, 'hideContextMenu');
+    component.systemContextMenu = mockSystemMenu;
+    component.categoryContextMenu = mockCategoryMenu;
+
+    component.closeOtherContextMenu(mockCategoryMenu);
+
+    expect(component.systemContextMenu.hideContextMenu).toHaveBeenCalled();
+    expect(component.categoryContextMenu.hideContextMenu).not.toHaveBeenCalled();
   });
 });

@@ -1,0 +1,24 @@
+<div class="dropdown-connectors-container">
+    <div class="dropdown-connectors-title">
+    <label class="dropdown-label">{{title}}</label>
+    <div class="info-button">
+        <modus-button button-style="borderless" (click)="onClick()">
+            <img src="assets/img/info-round.png" alt="logo" />
+        </modus-button>
+    </div>
+</div>
+    <div class="dropdown-connectors-content">
+        <div *ngFor="let item of items" class="dropdown-connector">
+            <label class="dropdown-connectors-label">{{item.label}}</label>
+            <sysque-select-box class="dropdown-connectors-select-box" 
+                [data]="item.data"
+                [placeholder]="item.placeholder" 
+                [width]="item.width" 
+                [height]="item.height"
+                (valueChanged)="onValueChanged($event.value)" 
+                [value]="item.selectedValue"
+                [dropDownOptions]="dropDownOptions">
+            </sysque-select-box>
+        </div>
+    </div>
+</div>
