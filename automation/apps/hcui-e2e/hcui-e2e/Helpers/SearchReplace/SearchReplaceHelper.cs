@@ -70,16 +70,11 @@ namespace hcui_e2e.Helpers.SearchReplace
       ClickOnReplaceItemButton();
     }
 
-    public void SearchReplaceWithTradeServiceItemInAuditTrail(string regionIndustry, int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
+    public void SearchReplaceWithTradeServiceItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
     {
-      //string industry = GetIndustryOrDefault(regionIndustry);
       NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
       CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
       SearchAndSelectTradeServiceItem(item);
-      /*if (industry == "Mechanical")
-      {
-        SelectSize(item.Size);
-      }*/
       ClickOnReplaceItemButton();
     }
 
