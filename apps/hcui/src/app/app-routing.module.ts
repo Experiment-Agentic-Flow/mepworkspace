@@ -582,6 +582,10 @@ const appRoutes: Routes = [
   {
     path: 'mycontent/companywbs',
     loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.wbsFeatureRoutes),
+  },
+  {
+    path: 'estimatewbs',
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.estimateWbsRoutes),
   }
 ];
 

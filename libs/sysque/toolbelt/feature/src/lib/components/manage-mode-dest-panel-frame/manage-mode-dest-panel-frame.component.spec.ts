@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
@@ -11,16 +11,16 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
-import { ChangeDetectorRef, QueryList } from '@angular/core';
+import { ChangeDetectorRef, QueryList, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ManageModeDestPanelFrameComponent } from './manage-mode-dest-panel-frame.component';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
-import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeDestPanelFrameComponent;
   let facade: any;
+  let fixture: ComponentFixture<ManageModeDestPanelFrameComponent>;
   const item1: Item = {
     descriptionInstance: 'Test Description',
     descriptionType: '',
@@ -180,14 +180,20 @@ describe('ManageModePanelFrameComponent', () => {
     };
 
     TestBed.configureTestingModule({
+      declarations: [ManageModeDestPanelFrameComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        ManageModeDestPanelFrameComponent,
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
         { provide: CategoryScopeComponent, useValue: {} },
         { provide: ChangeDetectorRef, useValue: cdr },
       ],
     });
-    component = TestBed.inject(ManageModeDestPanelFrameComponent);
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ManageModeDestPanelFrameComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should initialize state on ngOnInit', () => {
@@ -389,6 +395,7 @@ describe('ManageModePanelFrameComponent', () => {
       done();
     });
   });
+
   it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
@@ -407,6 +414,7 @@ describe('ManageModePanelFrameComponent', () => {
       expect(facade.selectSystems).toHaveBeenCalled();
     });
   });
+
   it('should handle context menu item click', () => {
     const mockFittings = [];
     const event = { itemData: { text: 'Paste' } };
@@ -582,6 +590,7 @@ describe('ManageModePanelFrameComponent', () => {
       expect(itemInfo.category).toBe(destState.selectedCategory);
     });
   });
+
   it('should check if fitting already exists in destination', () => {
     const replaceResponse: PastedItemsInfo[] = [
       {
@@ -634,4 +643,5 @@ describe('ManageModePanelFrameComponent', () => {
     expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, []);
     expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, []);
   });
+
 });

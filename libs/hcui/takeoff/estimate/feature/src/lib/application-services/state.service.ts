@@ -15,6 +15,7 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
+  abstract contentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   abstract assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   abstract currencySymbol$: Observable<string>;
   abstract selectedEstimateId$: Observable<string>;

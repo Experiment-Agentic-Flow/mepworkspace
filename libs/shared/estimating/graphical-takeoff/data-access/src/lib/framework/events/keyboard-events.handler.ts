@@ -31,7 +31,9 @@ export class KeyboardEventsHandler {
     fromEvent(document, 'paste')
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((e: ClipboardEvent) => {
-        this.processor.onPaste(e);
+        if (this.listeningToKeyboardEvents && document.activeElement.tagName === 'BODY') {
+          this.processor.onPaste(e);
+        }
       });
 
     fromEvent(document, 'mousedown')
@@ -45,20 +47,20 @@ export class KeyboardEventsHandler {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((e) => {
         if (this.listeningToKeyboardEvents && document.activeElement.tagName === 'BODY') {
-          return this.processor.onKeyDown(e);
+          this.processor.onKeyDown(e);
         }
       });
 
     fromEvent(document, 'keyup')
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((e) => {
-        return this.processor.onKeyUp(e, this.listeningToKeyboardEvents);
+        this.processor.onKeyUp(e, this.listeningToKeyboardEvents);
       });
 
     fromEvent(window, 'blur')
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((e) => {
-        return this.processor.turnOffKeyboardOverrides(e);
+        this.processor.turnOffKeyboardOverrides(e);
       });
   }
 
