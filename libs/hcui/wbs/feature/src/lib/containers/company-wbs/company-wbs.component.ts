@@ -23,7 +23,6 @@ import { Router } from '@angular/router';
   providers: [WbsCategoryGridConfig, WbsGridColumnDefinition],
 })
 export class CompanyWbsComponent {
-  hvacIndustryEnabled$: Observable<boolean>;
   gridOptions: MEPGridOptions;
   wbsList: { id: string; name: string; treeName: string; forestId:string; industry: DiscriminatorIndustry }[];
 
