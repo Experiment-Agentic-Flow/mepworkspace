@@ -23,8 +23,8 @@ export class DrawingsService {
     private httpClient: HttpClient
   ) {}
 
-  getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
-    return this.httpClient.get<Drawing[]>(`${this.drawingsBaseUri}/drawing/list/${estimateId}?includePreviousVersions=true`);
+  getDrawingsForEstimate(estimateId: string, includePreviousVersions = true): Observable<Drawing[]> {
+    return this.httpClient.get<Drawing[]>(`${this.drawingsBaseUri}/drawing/list/${estimateId}?includePreviousVersions=`+ includePreviousVersions);
   }
 
   saveDocumentToConvert(documentToConvert: DocumentToConvert) {

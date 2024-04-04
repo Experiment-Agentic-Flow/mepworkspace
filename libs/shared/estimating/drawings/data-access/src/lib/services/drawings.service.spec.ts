@@ -44,7 +44,7 @@ describe('DrawingService', () => {
 
       subject.getDrawingsForEstimate('estimate-id').subscribe((drawings) => {});
 
-      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id`);
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id?includePreviousVersions=true`);
       expect(req.request.method).toEqual('GET');
 
       req.flush({ data: [] });
@@ -58,7 +58,7 @@ describe('DrawingService', () => {
         expect(drawings).toEqual(<any>[{ name: 'drawing' }]);
       });
 
-      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id`);
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id?includePreviousVersions=true`);
       req.flush([{ name: 'drawing' }]);
     });
 
