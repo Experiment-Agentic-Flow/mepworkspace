@@ -37,6 +37,128 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       _wbsHelper = wbsHelper;
     }
 
+    public void CreateAnItem(EstimateLineItemData item, int rowIndex, Common.ToastMessage toastMessage, bool quantityIs = false)
+    {
+      _itemsPage.ClickItemDisplayed(rowIndex);
+
+      _itemsPage.IsCreateItemButtonEnabled();
+
+      _itemsPage.ClickCreateItemButton();
+
+      _itemsPage.EnterCatalogNumber(item.CatalogNumber);
+
+      _itemsPage.EnterItemDescription(item.ItemDescription);
+
+      _itemsPage.EnterSize(item.Size);
+
+      _itemsPage.EnterMaterial(item.Material);
+
+      _itemsPage.EnterItemType(item.ItemType);
+
+      _itemsPage.EnterManufacturer(item.Manufacturer);
+
+      _itemsPage.EnterPrice(item.Price);
+
+      _itemsPage.EnterPriceUnit(item.PriceUnit);
+
+      _itemsPage.EnterLabor(item.Labor);
+
+      _itemsPage.EnterLaborUnit(item.LaborUnit);
+
+      if (quantityIs == false)
+      {
+        _itemsPage.SelectCountQuantityIs(item.MeasureType);
+      }
+      else
+      {
+        _itemsPage.SelectLengthQuantityIs(item.MeasureType);
+      }
+
+      _itemsPage.HitTabKey();
+
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      _itemsPage.WaitForGreenToastMessageToBeVisible();
+
+      _itemsPage.VerifyGreenToastMessage(toastMessage.Message);
+    }
+
+    public void DeleteAnItem(string rowIndexOfItem, Common.ToastMessage toastMessage)
+    {
+      _itemsPage.IsCreateItemButtonEnabled();
+      _itemsPage.IsDeleteButtonEnabled();
+      _itemsPage.ClickRowSelector(rowIndexOfItem);
+      _itemsPage.ClickDeleteButton();
+      _itemsPage.ClickYesRemoveButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _itemsPage.WaitForGreenToastMessageToBeVisible();
+      _itemsPage.VerifyGreenToastMessage(toastMessage.Message);
+    }
+
+    public void EditAnItemAfterCreating(EstimateLineItemData item, Common.ToastMessage toastMessage, bool quantityIs = false)
+    {
+      _itemsPage.IsCreateItemButtonEnabled();
+
+      _itemsPage.IsDeleteButtonEnabled();
+
+      _itemsPage.UpdateItemDescription();
+
+      _itemsPage.IsUniqueWarningMessageDisplayed();
+
+      _itemsPage.VerifyValidationErrorMessage(item.ValidationMessage);
+
+      _itemsPage.EnterItemDescription(item.ItemDescription);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _itemsPage.EnterSize(item.Size);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _itemsPage.EnterMaterial(item.Material);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _itemsPage.EnterItemType(item.ItemType);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _itemsPage.EnterManufacturer(item.Manufacturer);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _itemsPage.EnterPrice(item.Price);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _itemsPage.EnterPriceUnit(item.PriceUnit);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _itemsPage.EnterLabor(item.Labor);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _itemsPage.EnterLaborUnit(item.LaborUnit);
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      if (quantityIs == false)
+      {
+        _itemsPage.SelectCountQuantityIs(item.MeasureType);
+      }
+      else
+      {
+        _itemsPage.SelectLengthQuantityIs(item.MeasureType);
+      }
+
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      _itemsPage.WaitForGreenToastMessageToBeVisible();
+
+      _itemsPage.VerifyGreenToastMessage(toastMessage.Message);
+    }
+
     public void CommonStepsForMyContentSetUp()
     {
       _spinner.WaitForBackgroundSpinnerToBeInvisible();
@@ -167,22 +289,22 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _itemsPage.ClickCreateItemButton();
       _itemsPage.EnterItemDescription(item.ItemDescription);
-      _itemsPage.EnterCatalogueNumber(item.CatalogNumber);
+      // _itemsPage.EnterCatalogueNumber(item.CatalogNumber);
       _itemsPage.EnterPrice(item.Price);
       _itemsPage.EnterLabor(item.Labor);
       _itemsPage.EnterPriceUnit(item.PriceUnit);
       _itemsPage.EnterLaborUnit(item.LaborUnit);
       if (item.SizeOne != "")
       {
-        _itemsPage.EnterSizeOne(item.SizeOne);
+        // _itemsPage.EnterSizeOne(item.SizeOne);
       }
       if (item.SizeTwo != "")
       {
-        _itemsPage.EnterSizeTwo(item.SizeTwo);
+        //_itemsPage.EnterSizeTwo(item.SizeTwo);
       }
       if (item.SizeThree != "")
       {
-        _itemsPage.EnterSizeThree(item.SizeThree);
+        //_itemsPage.EnterSizeThree(item.SizeThree);
       }
       _itemsPage.EnterMaterial(item.Material);
       _itemsPage.EnterItemType(item.ItemType);

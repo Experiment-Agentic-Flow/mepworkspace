@@ -1,5 +1,4 @@
 using hcui_e2e.Helpers.Estimates;
-using hcui_e2e.Helpers.NewItemLibrary;
 using hcui_e2e.Helpers.Takeoff.EstimateAssemblies;
 using hcui_e2e.Helpers.Takeoff.EstimateItems;
 using hcui_e2e.Helpers.Takeoff.favoritesHelper;
@@ -94,14 +93,12 @@ namespace hcui_e2e.Helpers.Common
     private int[] xyCoords = { 200, 200, 400, 400 };
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
-    private NewItemLibraryHelper _newItemLibraryHelper;
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private int rowIndex = 0;
 
     public CommonHelper(
       AuditTrailPage auditTrailPage, MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper,
       CanvasAnnotationHelper canvasAnnotationHelper,
-      NewItemLibraryHelper newItemLibraryHelper,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage, DrawingsHelper lcuiDrawingsHelper,
       CanvasSetupHelper canvasSetupHelper, ContentSearchPage contentSearchPage,
       DrawingHelper.DrawingHelper hcuiDrawingHelper,
@@ -119,7 +116,6 @@ namespace hcui_e2e.Helpers.Common
      ScenarioContext scenarioContext, LeftHandNavigationPanelPage leftHandNavigationPanelPage
       )
     {
-      _newItemLibraryHelper = newItemLibraryHelper;
       _assembliesHelper = assembliesHelper;
       _assemblyLibraryHelper = assemblyLibraryHelper;
       _auditTrailPage = auditTrailPage;
@@ -244,7 +240,7 @@ namespace hcui_e2e.Helpers.Common
       SelectMenuFromMyContent("Item Library");
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
-      _newItemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
+      _itemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
       NavigateToFavoritesPageAndAddAnItem(naElecItem);
     }
 
@@ -253,7 +249,7 @@ namespace hcui_e2e.Helpers.Common
       SelectMenuFromMyContent("Item Library");
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
-      _newItemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
+      _itemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
       NavigateToFavoritesPageAndAddAnItem(naElecItem_lengthBased);
     }
 
@@ -425,7 +421,7 @@ namespace hcui_e2e.Helpers.Common
       SelectMenuFromMyContent("Item Library");
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
-      _newItemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
+      _itemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
       NavigateToFavoritesPageAndAddAnItem(naElecItem);
       CommonStepsTillTakeOffWithoutDrawings();
       _favoritesHelper.SearchForFavorites();
@@ -437,7 +433,7 @@ namespace hcui_e2e.Helpers.Common
       SelectMenuFromMyContent("Item Library");
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
-      _newItemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
+      _itemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
       NavigateToFavoritesPageAndAddAnItem(naElecItem);
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
@@ -468,10 +464,10 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffACountBasedItemLibraryItemInFullscreen()
     {
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
-      _itemLibraryHelper.CreateItem(naElecItem);
+      SelectMenuFromMyContent("Item Library");
+      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
+      _itemLibraryHelper.CreateAnItem(itemlibraryData[2], rowIndex, toastMessageDataList[10]);
       CommonStepsTillTakeOffWithoutDrawings();
       _itemLibraryHelper.SearchForItemLibrary(naElecItem.Source);
       _itemLibraryHelper.TakeoffItem(naElecItem, quantity);
@@ -480,10 +476,10 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical()
     {
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
-      _itemLibraryHelper.CreateItem(naElecItem);
+      SelectMenuFromMyContent("Item Library");
+      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
+      _itemLibraryHelper.CreateAnItem(itemlibraryData[2], rowIndex, toastMessageDataList[10]);
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
@@ -641,7 +637,7 @@ namespace hcui_e2e.Helpers.Common
       SelectMenuFromMyContent("Item Library");
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
-      _newItemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
+      _itemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
       NavigateToFavoritesPageAndAddAnItem(naElecItem_lengthBased);
       CommonStepsTillTakeOffWithoutDrawings();
       _favoritesHelper.SearchForFavorites();
@@ -653,7 +649,7 @@ namespace hcui_e2e.Helpers.Common
       SelectMenuFromMyContent("Item Library");
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
-      _newItemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
+      _itemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
       NavigateToFavoritesPageAndAddAnItem(naElecItem_lengthBased);
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
@@ -668,7 +664,7 @@ namespace hcui_e2e.Helpers.Common
       SelectMenuFromMyContent("Item Library");
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
-      _newItemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
+      _itemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
       CommonStepsTillTakeOffWithoutDrawings();
       _itemLibraryHelper.SearchForItemLibrary(naElecItem_lengthBased.Source);
       _itemLibraryHelper.TakeoffItem(naElecItem_lengthBased, quantity);
@@ -680,7 +676,7 @@ namespace hcui_e2e.Helpers.Common
       SelectMenuFromMyContent("Item Library");
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
-      _newItemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
+      _itemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
@@ -976,6 +972,7 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.CreateEstimate();
       _navigationMenuPage.ClickCloseoutLink();
     }
+
     public void CommonStepsToTakeoffCustomItemAndNavigateToCloseout()
     {
       CommonStepsTillTakeOffWithoutDrawings();
