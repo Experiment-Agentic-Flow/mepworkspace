@@ -102,4 +102,8 @@ export class DistributionBoardFacade {
   updateThirdHarmonicL3(thirdHarmonicL3: number): void {
     this.store.dispatch(DistributionBoardActions.setThirdHarmonicL3({thirdHarmonicL3}))
   }
+
+  updateLocalDemandThreshold(localDemandThreshold: number): void {
+    this.store.dispatch(DistributionBoardActions.setLocalDemandThreshold({localDemandThreshold}))
+  }
 }

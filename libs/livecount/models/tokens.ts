@@ -8,10 +8,18 @@ import {
 export const MODEL3D_QUANTITY_TAKEOFF_BASE_URI = new InjectionToken<string>('MODEL3D_QUANTITY_TAKEOFF_BASE_URI', {
   providedIn: 'root',
   factory: () => {
+    const serviceHostOverrideURI = inject(MODEL3D_QUANTITY_TAKEOFF_HOST_URI_OVERRIDE);
     const envType = inject(ENVIRONMENT_TYPE);
     const region = inject(ENVIRONMENT_REGION);
     const uriFactory = inject(PLATFORM_SERVICES_URI_FACTORY);
-
-    return `${uriFactory(envType, region)}/quantitytakeoff`;
+    return `${serviceHostOverrideURI || uriFactory(envType, region)}/quantitytakeoff`;
   },
 });
+
+export const MODEL3D_QUANTITY_TAKEOFF_HOST_URI_OVERRIDE = new InjectionToken<string>(
+  'MODEL3D_QUANTITY_TAKEOFF_HOST_URI_OVERRIDE',
+  {
+    providedIn: 'root',
+    factory: () => '',
+  }
+);

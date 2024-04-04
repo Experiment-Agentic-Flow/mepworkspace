@@ -63,3 +63,14 @@ Then the order is submitted for ERP Sync
 Examples:
       | user           |
       | ProjectOwner   |
+
+      @Orders
+Scenario: Create Order with Sysque BOM
+Given the <user> has logged in
+When the user creates an order with sysque Bom
+Then the order is created with sysque Bom
+
+Examples:
+      | user           |
+      | ProjectOwner   |
+

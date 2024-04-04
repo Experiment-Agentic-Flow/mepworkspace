@@ -20,16 +20,15 @@ describe('ProjectsApiService', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('isProjectDeleted$', () => {
-    [true, false].forEach((isProjectDeleted) => {
-      it('should provide the current state for isProjectDeleted to know if the project is deleted in Connect', () => {
-        store.overrideSelector(projectsQuery.getIsProjectDeleted, isProjectDeleted);
+  describe('deletedProjectsIds$', () => {
+    it('should provide the current state for deletedProjectsIds to know which projects associated with opened estimates are deleted in Connect', () => {
+      const deletedProjectsIds = ['id1', 'id2'];
+      store.overrideSelector(projectsQuery.getDeletedProjectsIds, deletedProjectsIds);
 
-        const emits = [];
-        projectsApiService.isProjectDeleted$.subscribe((result) => emits.push(result));
+      const emits = [];
+      projectsApiService.deletedProjectsIds$.subscribe((result) => emits.push(result));
 
-        expect(emits[0]).toEqual(isProjectDeleted);
-      });
+      expect(emits[0]).toEqual(deletedProjectsIds);
     });
   });
 

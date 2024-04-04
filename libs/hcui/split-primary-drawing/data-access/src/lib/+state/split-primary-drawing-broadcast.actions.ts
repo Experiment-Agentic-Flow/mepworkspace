@@ -1,6 +1,6 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { createAction } from '@ngrx/store';
+import { createAction, props } from '@ngrx/store';
 
 export const broadcastCombinePrimaryDrawing = createAction('[Split Primary Drawing Broadcast] Combine Primary Drawing');
 
@@ -43,7 +43,6 @@ export const broadcastSetActiveTakeoff = createAction(
     estimateLineItemId: string;
     measureType: ItemMeasureType;
     itemDescription: string;
-    takeoffIdValue: string;
     isAssembly: boolean;
   }) => ({ payload })
 );
@@ -63,8 +62,12 @@ export const broadcastDeleteTakeoffFailed = createAction(
   (payload: { annotationGroupId: string }) => ({ payload })
 );
 
-export const broadcastCancelTakeoffFromSplitTakeoff = createAction(
-  '[Split Primary Drawing Broadcast] Cancel Takeoff From Split Takeoff'
+export const broadcastFinishTakeoffFromSplitTakeoff = createAction(
+  '[Split Primary Drawing Broadcast] Finish Takeoff From Split Takeoff'
+);
+
+export const broadcastCommitTakeoffFromSplitDrawing = createAction(
+  '[Split Primary Drawing Broadcast] Commit Takeoff From Split Drawing'
 );
 
 export const broadcastCancelTakeoffFromSplitDrawing = createAction(
@@ -101,6 +104,26 @@ export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAct
   '[Split Primary Drawing Broadcast] Update Line Item Annotation Group Failure'
 );
 
-export const broadcastCancelLinkAnnotation = createAction(
-  '[Split Primary Drawing Broadcast] Cancel Link Annotation' ,
+export const broadcastCancelLinkAnnotation = createAction('[Split Primary Drawing Broadcast] Cancel Link Annotation');
+
+export const broadcastToggleTakeoffOnDrawingCompare = createAction(
+  '[Split Primary Drawing Broadcast] Toggle Takeoff on Drawing Compare',
+  (payload: { toggleTakeoff: boolean }) => ({ payload })
 );
+
+export const broadcastTakeoffSuccess = createAction(
+  '[Split Primary Drawing Broadcast] Takeoff Success',
+  props<{ description: string }>()
+);
+
+export const broadcastTakeoffThroughSagaSuccess = createAction(
+  '[Split Primary Drawing Broadcast] Takeoff Through Saga Success',
+  props<{ itemDescription: string }>()
+);
+
+export const broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess = createAction(
+  '[Split Primary Drawing Broadcast] Takeoff Through Saga With Automatic Fittings Success',
+  props<{ itemDescription: string; numberOfFittings: number }>()
+);
+
+export const broadcastTakeoffFailure = createAction('[Split Primary Drawing Broadcast] Takeoff Commit Failure');

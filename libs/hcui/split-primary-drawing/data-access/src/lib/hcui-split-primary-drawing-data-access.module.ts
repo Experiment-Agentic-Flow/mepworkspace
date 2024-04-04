@@ -11,7 +11,6 @@ import { SplitPrimaryDrawingBroadcastEffects } from './+state/split-primary-draw
 import { featureScopeFactory } from './transloco.scope';
 import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
 
-
 @NgModule({
   imports: [
     CommonModule,
@@ -25,7 +24,7 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    },
+    }
   ],
 })
 export class HcuiSplitPrimaryDrawingDataAccessModule {}

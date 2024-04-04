@@ -28,6 +28,7 @@ import {
   SummaryFacade,
   SummaryRequestOptions,
   StateService,
+  ManufacturerPriceUpdateFacade,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -155,7 +156,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private summaryFacade: SummaryFacade,
     private toastService: MepToastService,
     private cd: ChangeDetectorRef,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade
   ) {
     this.stateService.selectedEstimate$
       .pipe(takeUntil(this.unsubscribe$))
@@ -244,7 +246,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         this.workBreakdownTrees = wbsTreeList;
       });
 
-    this.summaryFacade.pricingUpdateStatus$
+    this.manufacturerPriceUpdateFacade.pricingUpdateStatus$
       .pipe(
         filter((status) => status?.progress == 100),
         takeUntil(this.unsubscribe$)
@@ -423,7 +425,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         return this.showPricingUpdateCellNotification(cell);
 
       case this.summaryGridColumnDefinition.labor.dataField:
-        if(cell.data.laborManuallyChanged) {
+        if (cell.data.laborManuallyChanged) {
           return this.showLaborCellNotification();
         }
         return this.showMissingValueCellNotification(cell);

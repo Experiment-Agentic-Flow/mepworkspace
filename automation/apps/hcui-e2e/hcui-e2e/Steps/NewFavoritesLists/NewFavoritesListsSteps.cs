@@ -108,7 +108,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     public void WhenTheEstimatorChooseToMoveTheLists()
     {
       WhenTheEstimatorCreatesANewList();
-      _newFavoritesListsHelper.CreateFavoritesList(secondFavoriteListName, toastMessageDataList[3]);
+      _newFavoritesListsHelper.CreateList(secondFavoriteListName, toastMessageDataList[3]);
       _newFavoritesListsHelper.MoveAList(toastMessageDataList[9]);
     }
 
@@ -126,17 +126,18 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       _newFavoritesListsHelper.CommonStepsToDeleteAnItem(toastMessageDataList[6]);
     }
 
+    [Given(@"the estimator creates a new list")]
     [When(@"the estimator creates a new list")]
     public void WhenTheEstimatorCreatesANewList()
     {
-      _newFavoritesListsHelper.DeleteAllFavoritesLists(toastMessageDataList[4]);
-      _newFavoritesListsHelper.CreateFavoritesList(firstFavoriteListName, toastMessageDataList[3]);
+      _newFavoritesListsHelper.DeleteAllLists(toastMessageDataList[4]);
+      _newFavoritesListsHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
     }
 
     [When(@"the estimator deletes all the lists")]
     public void WhenTheEstimatorDeletesAllTheLists()
     {
-      _newFavoritesListsHelper.DeleteAllFavoritesLists(toastMessageDataList[4]);
+      _newFavoritesListsHelper.DeleteAllLists(toastMessageDataList[4]);
     }
 
     [When(@"the estimator edits a List")]
