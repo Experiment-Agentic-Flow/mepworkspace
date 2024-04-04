@@ -942,6 +942,25 @@ describe('ContentListItemsGridComponent', () => {
   });
 
   describe('Component can deactivate', () => {
+    it('should allow deactivation when list items grid is not ready', () => {
+      initializeComponent();
+      component.onGridApiReady(null);
+
+      const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
+
+      expect(canDeactivate).toBeTruthy();
+    });
+
+    it('should allow deactivation when list not selected', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: null } as any;
+      component.onGridApiReady({ isNewRowActive: signal(false) });
+
+      const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
+
+      expect(canDeactivate).toBeTruthy();
+    });
+
     it('should allow deactivation when list items grid row is not new', () => {
       initializeComponent();
       component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
