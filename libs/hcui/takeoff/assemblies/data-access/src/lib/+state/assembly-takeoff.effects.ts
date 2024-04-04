@@ -47,7 +47,7 @@ export class AssemblyTakeoffEffects {
       switchMap(([action, providers]) =>
         providers
           .find((p) => p.providerKey === action.catalog)
-          .getContentDetails(action.itemId, action.assemblyName)
+          .getContentDetails(action.itemId)
           .pipe(
             map((assemblyContent) => {
               let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent)

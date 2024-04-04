@@ -9,6 +9,7 @@ export interface LengthCountAssemblyDetail {
   subgroup?: string;
   tradeDiscipline?: string;
   components: LengthCountAssemblyComponent[];
+  items?: LengthCountAssemblyComponent[];
   path?: string;
   downloadUrl?: string;
 }
