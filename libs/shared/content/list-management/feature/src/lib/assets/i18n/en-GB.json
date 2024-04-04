@@ -26,7 +26,7 @@
   },
   "contentListsGrid": {
     "noItems": "No Items Found",
-    "noItemsDescription": "Looks like you haven't added any content yet. <br/> Click the <b>Create Item</b> button to add a new item.",
+    "noItemsDescription": "Looks like you haven't added any content yet. <br/> Click the <b>{{buttonName}}</b> button to add a new item.",
     "selectContentList": "Select a List",
     "selectContentListDescription": "Select a list on the left to see your items",
     "toolbar": {

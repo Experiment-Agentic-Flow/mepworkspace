@@ -12,7 +12,7 @@ import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-int
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid from 'devextreme/ui/data_grid';
@@ -207,6 +207,33 @@ describe('ContentListItemsGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
+    });
+
+    it('should reference the add buton when adding items is enabled', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      jest.spyOn(transloco, 'translate');
+
+      initializeComponent(false, {
+        isAddItemEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      expect(transloco.translate).toHaveBeenCalledWith('listManagement.contentListsGrid.noItemsDescription', 
+        { buttonName: 'listManagement.contentListsGrid.toolbar.addItem' });
+    });
+
+    it('should reference the create buton when creating items is enabled', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      jest.spyOn(transloco, 'translate');
+
+      initializeComponent(false, {
+        isAddItemEnabled: signal(false),
+        isCreateItemEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      expect(transloco.translate).toHaveBeenCalledWith('listManagement.contentListsGrid.noItemsDescription', 
+        { buttonName: 'listManagement.contentListsGrid.toolbar.createItem' });
     });
   });
 
