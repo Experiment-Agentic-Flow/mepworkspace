@@ -79,34 +79,25 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
       this.contentHeight = 117;
     }
     this.systemCategoryOptionsFacade.showWindow();
-    this.validateState();
     this.validateApply();
   }
 
-  validateState(): void{
-    this.systemState = this.systemCategoryOptionsFacade.getSystemState();
-    const srcState = this.systemCategoryOptionsFacade.getManageSrcState();
-    if(srcState === null || srcState === undefined){
-      return;
-    }
-    if(srcState.selectedCategory !== '' && srcState.selectedSystem !== ''){
-      this.systemState =  srcState;
-    }
-  }
-
   validateApply(): void {
+    this.systemState = this.systemCategoryOptionsFacade.getSystemState();
     this.systemName = this.oldSystemName = this.systemState?.selectedSystem;
-    this.selectedCategory = this.systemState?.selectedCategory;
     if (this.data.buttonLabel === 'Apply') {
+      this.selectedCategory = this.systemState?.selectedCategory;
       this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.selectedCategory.trim());
       if (this.categoryIndex > -1) {
         this.disabled = true;
       } else {
         this.disabled = false;
       }
-      this.systemOrCategoryName =
-        this.windowType === GlobalConstants.Category ? this.selectedCategory : this.systemName;
+      this.systemOrCategoryName = this.windowType === GlobalConstants.Category ? this.selectedCategory : this.systemName;
     }
+  }
+
+  setStateAndSystemName(){
   }
 
   onUserInputChanged(): void {

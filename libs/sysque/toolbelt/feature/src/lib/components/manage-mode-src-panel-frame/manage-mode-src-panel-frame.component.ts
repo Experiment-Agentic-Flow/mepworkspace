@@ -241,7 +241,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   handleCategoryContextMenuItem(item: string) {
-    this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
+    const scope = this.isSystemSource
+      ? GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE
+      : GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE;
+    this.facade.updateLocalStorage('scope', scope);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case GlobalConstants.CreateCategory:
