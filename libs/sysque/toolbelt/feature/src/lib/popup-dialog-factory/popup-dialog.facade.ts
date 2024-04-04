@@ -32,6 +32,8 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
   switch (dialogName) {
     case GlobalConstants.ABOUT_ELECTRICAL_NAME_DIALOG:
       return create(new AboutDialogCreator(), sysquePopupConfig);
+      case GlobalConstants.CONFIGURATION_EXPORT:
+      return create(new ImportScheduleDialogCreator(), sysquePopupConfig);
     case GlobalConstants.IMPORT_SCHEDULE_NAME_DIALOG:
       return create(new ImportScheduleDialogCreator(), sysquePopupConfig);
     case GlobalConstants.CREATE_SYSTEM_NAME_DIALOG:
