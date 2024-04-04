@@ -39,6 +39,9 @@ describe('CompanyWbsComponent', () => {
       get companySettings$() {
         return of([]);
       },
+      get featureHvacIndustry$() {
+        return of([]);
+      }
     };
 
     const wbsFacadeStub: WbsFacade = <any>{
