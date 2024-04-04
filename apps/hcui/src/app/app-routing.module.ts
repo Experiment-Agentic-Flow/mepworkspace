@@ -7,7 +7,6 @@ import {
   EstimatesProjectGuard,
   EstimatesResolverService,
   EstimatesWithoutProjectResolverService,
-  ProjectEstimatesResolverService,
   UserResolverService,
   AllEstimatesComponent,
   AllEstimatesResolverService,
@@ -213,7 +212,6 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
-      ProjectEstimatesResolverService,
       user: UserResolverService,
       breadcrumbData: MainPageBreadcrumbResolver,
     },
@@ -233,7 +231,6 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
-      ProjectEstimatesResolverService,
       user: UserResolverService,
       breadcrumbData: MainPageBreadcrumbResolver,
     },

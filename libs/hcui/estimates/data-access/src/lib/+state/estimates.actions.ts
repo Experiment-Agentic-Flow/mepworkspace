@@ -69,9 +69,3 @@ export const editEstimateFromAllEstimatesPage = createAction('[Estimates] Edit E
 export const editEstimateFromAllEstimatesPageSuccess = createAction('[Estimates] Edit Estimate From All Estimates Page Success', props<{ estimate: HcuiEstimate }>());
 //TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
 export const editEstimateFromAllEstimatesPageFailure = createAction('[Estimates] Edit Estimate From All Estimates Page Failure', props<{ error: any }>());
-
-export const getEstimateData = createAction('[Estimates] Get Estimate Data', props<{ id: string }>());
-
-export const getEstimateDataSuccess = createAction('[Estimates] Get Estimate Data Success', props<{ estimate: Estimate }>());
-
-export const getEstimateDataFailure = createAction('[Estimates] Get Estimate Data Failure', props<{ error: any }>());

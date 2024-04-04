@@ -83,8 +83,8 @@ export class SharedAnnotationStateService extends StateService {
       })
     );
     this.selectedDrawing$ = of(this.mockService.loadDrawings()[0]);
-    this.selectedEstimateId$ = of(this.mockService.loadEstimate().id);
-    this.selectedEstimate$ = of(this.mockService.loadEstimate());
+    this.selectedEstimateId$ = of(this.mockService.selectEstimate().id);
+    this.selectedEstimate$ = of(this.mockService.selectEstimate());
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = of(<Scale>{});
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;

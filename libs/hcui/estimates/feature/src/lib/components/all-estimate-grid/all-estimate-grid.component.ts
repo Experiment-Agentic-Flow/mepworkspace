@@ -76,16 +76,6 @@ export class HcuiAllEstimateGridComponent implements OnInit {
         this.setManageEstimateFormFields(managedEstimate);
         this.isManageEstimatePopUpVisible = true;
       });
-    this.estimatesFacade.selectedEstimateLoaded$
-      .pipe(
-        filter((selectedEstimateLoaded) => {
-          return selectedEstimateLoaded === true && !!this.selectedEstimateId;
-        }),
-        takeUntilDestroyed(this.destroy)
-      )
-      .subscribe(() => {
-        this.estimatesFacade.selectEstimate(this.selectedEstimateId);
-      });
     this.user = this.route.snapshot.data['user'];
 
     this.projectsApi.isProjectDeleted$
@@ -127,7 +117,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       this.showEstimateUnavailableDialog();
     } else {
       this.selectedEstimateId = estimate.id;
-      this.estimatesFacade.getEstimateData(estimate.id);
+      this.estimatesFacade.selectEstimate(estimate.id);
     }
   }
 

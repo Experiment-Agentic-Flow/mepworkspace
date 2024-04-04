@@ -70,7 +70,7 @@ export class MockService {
     ];
     return drawings;
   }
-  public loadEstimate(): Estimate {
+  public selectEstimate(): Estimate {
     let estimate: Estimate = {
       id: '094c1af3-93f6-4f3b-9b00-e88e7e0f111a',
       name: 'CanvasIntegration',

@@ -9,7 +9,6 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ROUTE_PATHS } from '../app.constants';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
@@ -86,8 +85,8 @@ export class SharedDrawingsStateService extends StateService {
     this.estimatesFacade.editEstimate(estimate);
   }
 
-  loadEstimate(id: string) {
-    this.estimatesFacade.loadEstimate(id);
+  selectEstimate(id: string) {
+    this.estimatesFacade.selectEstimate(id);
   }
 
   selectPhysicalDrawing(drawingId: string) {

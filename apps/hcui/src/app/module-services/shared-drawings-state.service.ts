@@ -81,8 +81,8 @@ export class SharedDrawingsStateService extends StateService {
     this.estimatesFacade.editEstimate(estimate);
   }
 
-  loadEstimate(id: string) {
-    this.estimatesFacade.loadEstimate(id);
+  selectEstimate(id: string) {
+    this.estimatesFacade.selectEstimate(id);
   }
 
   selectPhysicalDrawing(drawingId: string) {

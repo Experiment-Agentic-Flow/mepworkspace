@@ -34,7 +34,7 @@ export class EstimatesResolverService {
           this.estimatesFacade.clearSelectedEstimate();
         }
         if (!!featureFlagData?.TruEst_DEV_DuplicateEstimate) {
-          this.estimatesFacade.loadAll(allUserProjects);
+          this.estimatesFacade.loadAllEstimatesInfo(allUserProjects);
         }
       });
 
@@ -47,12 +47,12 @@ export class EstimatesResolverService {
     const success$ =
       this.estimatesFacade.loaded$ ||
       this.actions$.pipe(
-        ofType(EstimateActions.loadEstimateSuccess),
+        ofType(EstimateActions.loadAllEstimatesInfoSuccess),
         map(() => true)
       );
 
     const error$ = this.actions$.pipe(
-      ofType(EstimateActions.loadEstimateFailure),
+      ofType(EstimateActions.loadAllEstimatesInfoFailure),
       switchMap((error) => throwError(() => error))
     );
 

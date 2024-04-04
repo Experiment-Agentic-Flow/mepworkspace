@@ -59,7 +59,7 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: true,
     pendingEstimate: action.pendingEstimate,
     pendingEstimateMode: action.pendingEstimateMode,
-    managedEstimatePageFrom : action.managedEstimatePageFrom,
+    managedEstimatePageFrom: action.managedEstimatePageFrom,
   })),
   on(HcuiEstimateActions.failedProjectCreationFromManageEstimate, (state, action) => ({
     ...state,
@@ -84,12 +84,12 @@ const estimatesReducer = createReducer(
       item.id === action.estimate.id ? { ...item, ...action.estimate } : item
     );
     return {
-    ...state,
-    isSpinnerVisible: false,
-    pendingEstimate: null,
-    managedEstimatePageFrom: null,
-    pendingEstimateMode: PendingEstimateMode.None,
-    allEstimatesInfo: updatedAllEstimatesInfo,
+      ...state,
+      isSpinnerVisible: false,
+      pendingEstimate: null,
+      managedEstimatePageFrom: null,
+      pendingEstimateMode: PendingEstimateMode.None,
+      allEstimatesInfo: updatedAllEstimatesInfo,
     };
   }),
   on(HcuiEstimateActions.setHasEstimatesWithoutProject, (state, action) => ({
@@ -103,14 +103,14 @@ const estimatesReducer = createReducer(
   })),
   on(HcuiEstimateActions.duplicateEstimateSuccess, (state, action) => ({
     ...state,
-    duplicateEstimateInformation: action.duplicateEstimateInformation,   
+    duplicateEstimateInformation: action.duplicateEstimateInformation,
     allEstimatesInfo: [
       ...state.allEstimatesInfo,
       //TODO: have to check if not need to add all the information about the estimate
       {
         id: action.duplicateEstimateInformation.estimate.id,
         name: action.duplicateEstimateInformation.estimate.name,
-        projectId: action.duplicateEstimateInformation.estimate.projectId,        
+        projectId: action.duplicateEstimateInformation.estimate.projectId,
       },
     ],
     selectedId: action.duplicateEstimateInformation.estimate.id,
@@ -158,23 +158,7 @@ const estimatesReducer = createReducer(
     estimateLaborChangeSaving: false,
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
-  })),
-
-  on(HcuiEstimateActions.getEstimateData, (state, action) => ({
-    ...state,
-    selectedEstimateLoaded: false,
-  })),
-  on(HcuiEstimateActions.getEstimateDataSuccess, (state, action) => {
-    //TODO: need to check if this is the correct way to load the estimate
-    //check if can be used EstimateActions.loadEstimate instead
-    const loadedEstimates = [action.estimate];
-
-    return {
-      ...state,      
-      allEstimatesInfo: [...loadedEstimates],
-      selectedEstimateLoaded: true,
-    };
-  }),
+  }))
 );
 
 export function reducer(state: HcuiEstimatesState | undefined, action: Action) {

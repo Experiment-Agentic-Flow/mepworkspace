@@ -7,11 +7,11 @@ import * as fromEstimates from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { COPYJOB_SAGA_HUB_HOST_URI_BASE  } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 export const ngrxSignalr = {
   createSignalRHub,
-  stopSignalRHub
+  stopSignalRHub,
 };
 
 @Injectable()
@@ -26,16 +26,25 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   managedEstimatePageFrom$ = this.store.select(hcuiEstimatesQuery.getManagedEstimatePageFrom);
 
   constructor(
-    @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE ) private copyJobSagaHub,
+    @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub,
     protected store: Store<fromEstimates.EstimatesPartialState>
   ) {
     super(store);
   }
 
-  manageEstimateWithNewProject(pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode, managedEstimatePageFrom: ManageEstimatePageFrom ) {
-    this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode, managedEstimatePageFrom }));
+  manageEstimateWithNewProject(
+    pendingEstimate: HcuiEstimateViewModel,
+    pendingEstimateMode: PendingEstimateMode,
+    managedEstimatePageFrom: ManageEstimatePageFrom
+  ) {
+    this.store.dispatch(
+      HcuiEstimateActions.manageEstimateWithNewProject({
+        pendingEstimate,
+        pendingEstimateMode,
+        managedEstimatePageFrom,
+      })
+    );
   }
-
 
   checkEstimatesWithoutProject() {
     this.store.dispatch(HcuiEstimateActions.checkEstimatesWithoutProject());
@@ -54,7 +63,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
         estimate: estimate,
         isNewProject: isNewProject,
         projectInfo: projectInfo,
-        userId: userId
+        userId: userId,
       })
     );
   }
@@ -76,7 +85,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
-
   manageEstimate(id: string) {
     this.store.dispatch(HcuiEstimateActions.manageEstimate({ id }));
   }
@@ -87,9 +95,5 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   editEstimateFromAllEstimatesPage(estimate: HcuiEstimateViewModel) {
     this.store.dispatch(HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate }));
-  }
-
-  getEstimateData(id: string) {
-    this.store.dispatch(HcuiEstimateActions.getEstimateData({ id }));
   }
 }

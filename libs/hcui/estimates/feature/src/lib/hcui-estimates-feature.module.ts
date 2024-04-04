@@ -37,7 +37,6 @@ import { EstimatesProjectGuard } from './services/estimates-project.guard';
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
 import { SelectEstimateComponent } from './components/select-estimate/select-estimate.component';
-import { ProjectEstimatesResolverService } from './services/project-estimates-resolver.service';
 import { AllEstimatesComponent } from './containers/all-estimates/all-estimates.component';
 import { HcuiAllEstimateGridComponent } from './components/all-estimate-grid/all-estimate-grid.component';
 import { ProjectNameCellTemplateComponent } from './components/all-estimate-grid/templates/project-name-cell-template.component';
@@ -86,7 +85,6 @@ import { ProjectNameCellTemplateComponent } from './components/all-estimate-grid
   ],
   exports: [EstimatesComponent, ManageEstimateComponent, AllEstimatesComponent, HcuiAllEstimateGridComponent],
   providers: [
-    ProjectEstimatesResolverService,
     UserResolverService,
     EstimatesProjectGuard,
     {

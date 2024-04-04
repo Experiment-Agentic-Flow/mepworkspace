@@ -14,22 +14,22 @@ export const estimatesEffectsInit = createAction('[Estimates] Init');
 
 export const apiErrorEstimates = createAction('[Estimates] API Error Estimates', props<{ error: any }>());
 
-export const loadEstimates = createAction('[Estimates] Load Estimates', props<{ userProjects: ProjectResponse[] }>());
+export const loadAllEstimatesInfo = createAction(
+  '[Estimates] Load All Estimates Info',
+  props<{ userProjects: ProjectResponse[] }>()
+);
 
-export const loadEstimatesSuccess = createAction(
-  '[Estimates] Load Estimates Success',
+export const loadAllEstimatesInfoSuccess = createAction(
+  '[Estimates] Load All Estimates Info Success',
   props<{ estimates: EstimateInfo[] }>()
 );
 
-export const loadEstimatesFailure = createAction('[Estimates] Load Estimates Failure', props<{ error: any }>());
+export const loadAllEstimatesInfoFailure = createAction(
+  '[Estimates] Load All Estimates Info Failure',
+  props<{ error: any }>()
+);
 
-export const loadEstimate = createAction('[Estimates] Load Estimate', props<{ id: string }>());
-
-export const loadEstimateSuccess = createAction('[Estimates] Load Estimate Success', props<{ estimate: Estimate }>());
-
-export const loadEstimateFailure = createAction('[Estimates] Load Estimate Failure', props<{ error: any }>());
-
-//loadThumbNails is used from estimate-component but loadThumbNailsSuccess is never dispatched from effects 
+//loadThumbNails is used from estimate-component but loadThumbNailsSuccess is never dispatched from effects
 //export const loadThumbNails = createAction('[Estimates] Load Thumbnails', props<{ estimateIds: string[] }>());
 
 // export const loadThumbNailsSuccess = createAction(
@@ -48,6 +48,13 @@ export const createEstimateFailure = createAction('[Estimates] Create Estimate F
 
 export const selectEstimate = createAction('[Estimates] Select Estimate', props<{ id: string }>());
 
+export const selectEstimateSuccess = createAction(
+  '[Estimates] Select Estimate Success',
+  props<{ estimate: Estimate; estimateInfo: EstimateInfo }>()
+);
+
+export const selectEstimateFailure = createAction('[Estimates] Select Estimate Failure', props<{ error: any }>());
+
 export const selectNextEstimate = createAction('[Estimates] Select Next Estimate');
 
 export const deleteEstimate = createAction('[Estimates] Delete Estimate', props<{ id: string }>());
@@ -56,11 +63,17 @@ export const deleteEstimateSuccess = createAction('[Estimates] Delete Estimate S
 
 export const deleteEstimateFailure = createAction('[Estimates] Delete Estimate Failure', props<{ error: any }>());
 
-export const updateEstimates = createAction('[Estimates] Update Estimates', props<{ updatedEstimates: Estimate[] }>());
+export const updateEstimate = createAction('[Estimates] Update Estimate', props<{ updatedEstimate: Estimate }>());
 
-export const editEstimate = createAction('[Estimates] Edit Estimate', props<{ estimate: Estimate, removeFromActiveEstimates?: boolean }>());
+export const editEstimate = createAction(
+  '[Estimates] Edit Estimate',
+  props<{ estimate: Estimate; removeFromActiveEstimates?: boolean }>()
+);
 
-export const editEstimateSuccess = createAction('[Estimates] Edit Estimate Success', props<{ estimate: Estimate; removeFromActiveEstimates?: boolean }>());
+export const editEstimateSuccess = createAction(
+  '[Estimates] Edit Estimate Success',
+  props<{ estimate: Estimate; removeFromActiveEstimates?: boolean }>()
+);
 
 export const editEstimateFailure = createAction('[Estimates] Edit Estimate Failure', props<{ error: any }>());
 

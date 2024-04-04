@@ -4,7 +4,7 @@ import {
   EstimateDataService,
   EstimatesEffects,
 } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -19,7 +19,7 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mapTo, mergeMap, switchMap, tap, withLatestFrom, takeUntil } from 'rxjs/operators';
+import { catchError, filter, map, mapTo, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
@@ -49,7 +49,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       })
     )
   );
-
 
   loadEstimatesWithoutAProject$ = createEffect(() =>
     this.actions$.pipe(
@@ -139,24 +138,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     { dispatch: false }
   );
 
-  getEstimateData$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(HcuiEstimateActions.getEstimateData),
-      switchMap((action) => {
-        return this.estimateDataService.getEstimate(action.id).pipe(
-          map((data) => {
-            return HcuiEstimateActions.getEstimateDataSuccess({ estimate: data });
-          }),
-          catchError((error) => {
-            console.error('Estimate Load Error', error);
-            this.apiErrorRaise(error, 'getEstimateData');
-            return of(HcuiEstimateActions.getEstimateDataFailure({ error }));
-          })
-        );
-      })
-    )
-  );
-
   manageEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.manageEstimate),
@@ -185,13 +166,15 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           mergeMap((data) => {
             let projectName = allUserProjects.find((project) => project.id === data.projectId)?.name;
 
-            const hasAccessToProject = Boolean(projectName  ||  !(!projectName && data.projectId));
+            const hasAccessToProject = Boolean(projectName || !(!projectName && data.projectId));
 
-            projectName = !hasAccessToProject ? this.translocoService.translate('mepEstimates.notInvitedToProject') : projectName;
+            projectName = !hasAccessToProject
+              ? this.translocoService.translate('mepEstimates.notInvitedToProject')
+              : projectName;
             const estimateWithProjectName: HcuiEstimate = {
               ...data,
               projectName,
-              hasAccessToProject
+              hasAccessToProject,
             };
             const emits: Action[] = [
               HcuiEstimateActions.editEstimateFromAllEstimatesPageSuccess({

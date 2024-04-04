@@ -18,25 +18,16 @@ const getEstimatesInfo = createSelector(getEstimatesState, getLoaded, (state: Es
   return isLoaded ? state.allEstimatesInfo : [];
 });
 
-//TODO: rename in currentEstimate
-const getSelectedEstimate = createSelector(getEstimatesState, (state: EstimatesState) => state.currentEstimate);
+const getSelectedEstimate = createSelector(getEstimatesState, (state: EstimatesState) => state.selectedEstimate);
 
 const getSelectedId = createSelector(getSelectedEstimate, (estimates) => {
   if (estimates) return estimates.id;
   else return undefined;
 });
-
-//const getSelectedId = createSelector(getEstimatesState, (state: EstimatesState) => state.selectedId);
-
 const getSelectedEstimateLoaded = createSelector(
   getEstimatesState,
   (state: EstimatesState) => state.selectedEstimateLoaded
 );
-
-// const getSelectedEstimate = createSelector(getEstimatesInfo, getSelectedId, (estimates, id) => {
-//   const result = estimates.find((it) => it['id'] === id);
-//   return result ? Object.assign({}, result) : undefined;
-// });
 
 const getSelectedEstimateProjectId = createSelector(getSelectedEstimate, (estimate) => {
   if (!estimate) {
@@ -145,7 +136,7 @@ const getNextEstimate = createSelector(getEstimatesState, (state: EstimatesState
 
 export const estimatesQuery = {
   getLoaded,
-  getError,  
+  getError,
   getEstimatesInfo,
   getSelectedEstimateLoaded,
   getSelectedId,

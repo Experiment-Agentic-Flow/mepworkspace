@@ -126,7 +126,7 @@ export class LoginEffects {
   navigateFromEstimateSelectedToDrawings$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateActions.selectEstimate),
+        ofType(EstimateActions.selectEstimateSuccess),
         tap(() => {
           this.router.navigate([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
         })
@@ -137,7 +137,7 @@ export class LoginEffects {
   navigateFromEstimateSelectedToSubJobs$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateActions.selectEstimate),
+        ofType(EstimateActions.selectEstimateSuccess),
         withLatestFrom(this.estimatesFacade.selectedEstimate$.pipe(map((estimate) => estimate?.subJobs?.length))),
         filter(([selectEstimate, hasSubJobs]) => !!hasSubJobs && this.environmentFeatures.subJobs),
         tap(() => {
