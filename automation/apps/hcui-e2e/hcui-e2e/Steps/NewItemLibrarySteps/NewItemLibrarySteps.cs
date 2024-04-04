@@ -1,9 +1,9 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.NewItemLibrary;
 using hcui_e2e.Helpers.Takeoff.favoritesHelper;
+using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.Pages.FavoritesLists;
-using hcui_e2e.Pages.NewItemLibrary;
+using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.TestData;
 using Newtonsoft.Json;
 using System;
@@ -19,9 +19,9 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
   {
     private AssertHelper _assertHelper;
     private CommonHelper _commonHelper;
-    private NewItemLibraryHelper _newItemLibraryHelper;
+    private ItemLibraryHelper _itemLibraryHelper;
     private FavoritesHelper _favoritesHelper;
-    private ItemsPage _newItemsPage;
+    private ItemsPage _itemsPage;
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private int rowIndex = 0;
     private string rowIndexOfItem = "1";
@@ -32,14 +32,14 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     public NewItemLibrarySteps(
       AssertHelper assertHelper, CommonHelper commonHelper,
       FavoritesHelper FavoritesListsHelper,
-     NewItemLibraryHelper newItemLibraryHelper, ItemsPage newItemsPage
+     ItemLibraryHelper ItemLibraryHelper, ItemsPage ItemsPage
       )
     {
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
-      _newItemLibraryHelper = newItemLibraryHelper;
+      _itemLibraryHelper = ItemLibraryHelper;
       _favoritesHelper = FavoritesListsHelper;
-      _newItemsPage = newItemsPage;
+      _itemsPage = ItemsPage;
     }
 
     [Then(@"the item is created")]
@@ -51,21 +51,21 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     [Then(@"the item is deleted")]
     public void ThenTheItemIsDeleted()
     {
-      Assert.Equal(itemlibraryData[10].NoData, _newItemsPage.NoItemsMessageValue());
+      Assert.Equal(itemlibraryData[10].NoData, _itemsPage.NoItemsMessageValue());
     }
 
     [Given(@"the estimator choose to create an item in the list")]
     [When(@"the estimator choose to create an item in the list")]
     public void WhenTheEstimatorChooseToCreateAnItem()
     {
-      _newItemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
+      _itemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
     }
 
     [When(@"the estimator choose to delete an item in the list")]
     public void WhenTheEstimatorChooseToDeleteAnItemInTheList()
     {
       WhenTheEstimatorChooseToCreateAnItem();
-      _newItemLibraryHelper.DeleteAnItem(rowIndexOfItem, toastMessageDataList[11]);
+      _itemLibraryHelper.DeleteAnItem(rowIndexOfItem, toastMessageDataList[11]);
     }
 
     [Given(@"the estimator creates a length based item")]
@@ -74,7 +74,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _commonHelper.SelectMenuFromMyContent("Item Library");
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
-      _newItemLibraryHelper.CreateAnItem(itemlibraryData[3], rowIndex, toastMessageDataList[10], true);
+      _itemLibraryHelper.CreateAnItem(itemlibraryData[3], rowIndex, toastMessageDataList[10], true);
     }
 
     [Given(@"the estimator creates a count based item")]
@@ -83,14 +83,14 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _commonHelper.SelectMenuFromMyContent("Item Library");
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
-      _newItemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
+      _itemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
     }
 
     [Given(@"the estimator creates and edit a length based item")]
     public void GivenTheEstimatorCreatesAndEditAnItem()
     {
       WhenTheEstimatorCreatesALengthBasedItemInAnItemList();
-      _newItemLibraryHelper.EditAnItemAfterCreating(itemlibraryData[11], toastMessageDataList[12]);
+      _itemLibraryHelper.EditAnItemAfterCreating(itemlibraryData[11], toastMessageDataList[12]);
     }
 
     [Given(@"the estimator adds the length based item to the favorites list")]
@@ -105,7 +105,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _commonHelper.SelectMenuFromMyContent("Item Library");
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
-      _newItemLibraryHelper.CreateAnItem(itemlibraryData[2], rowIndex, toastMessageDataList[10]);
+      _itemLibraryHelper.CreateAnItem(itemlibraryData[2], rowIndex, toastMessageDataList[10]);
     }
 
     [Given(@"the estimator adds the count based item to the favorites list")]
