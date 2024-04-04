@@ -18,7 +18,8 @@ import {
   ItemRequest,
   MeasureType,
   CreateAssemblyResponse,
-  OperationType
+  OperationType,
+  ItemSourceType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -48,7 +49,7 @@ describe('AssembliesEffects', () => {
     sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
   };
 
-  const mockCategories : ListCategories = {
+  const mockCategories: ListCategories = {
     rootIdentifier: 'dummyRootIdentifier',
   };
 
@@ -429,7 +430,7 @@ describe('AssembliesEffects', () => {
         quantity: 1,
         calculationBase: CalculationBaseType.Count,
         sourceId: '1',
-        source: '1',
+        source: ItemSourceType.Topaz,
         frequency: 0,
         itemDescription: 'description',
         size: '1',
@@ -519,168 +520,170 @@ describe('AssembliesEffects', () => {
   });
 
   describe('searchForItems', () => {
-      it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
-        const topazItems = [
-          {
-            componentId: '1',
-            product: {
-              name: 'Stud (Wedge) Anchor - Plated Steel',
-              manufacturerName: 'Powers Fasteners',
-              class: 'Anchors',
-              line: 'Plated Steel Anchors',
-              type: 'Wedge Anchor',
-            },
-            componentName: '3/8-16 x 2-1/4"',
-            attributes: { measureType: MeasureType.Count, material: 'Steel' },
-            references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
-            componentGroup: 'Hardware',
-            contributors: [
-              { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
-              { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
-            ],
+    it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
           },
-        ] as DiscoveryItemResponse[];
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
+          ],
+        },
+      ] as DiscoveryItemResponse[];
 
-        const assemblyItem = {
-          id: '1',
-          itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-          size: '3/8-16 x 2-1/4"',
-          price: 20.2,
-          labor: 30,
-          priceUnit: 2,
-          sourceId: '1',
-          laborUnit: 3,
-          calculationBase: CalculationBaseType.Count,
-          hasMateria3DImage: false,
-        } as AssemblyItemUi;
+      const assemblyItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
+        labor: 30,
+        priceUnit: 2,
+        sourceId: '1',
+        source: ItemSourceType.Topaz,
+        laborUnit: 3,
+        calculationBase: CalculationBaseType.Count,
+        hasMateria3DImage: false,
+      } as AssemblyItemUi;
 
-        stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+      stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
 
-        actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{id: '1', calculationBase: CalculationBaseType.Count ,sourceId: '1'} as AssemblyItemUi] }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi] }) });
 
-        const effect = TestBed.inject(AssembliesEffects);
-        expect(effect.searchForItems$).toBeObservable(
-          hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
-        );
-      });
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
+      );
+    });
 
-      it('should dispatch addTopazItem on success of Search For Topaz Items default price and labor', () => {
-        const topazItems = [
-          {
-            componentId: '1',
-            product: {
-              name: 'Stud (Wedge) Anchor - Plated Steel',
-              manufacturerName: 'Powers Fasteners',
-              class: 'Anchors',
-              line: 'Plated Steel Anchors',
-              type: 'Wedge Anchor',
-            },
-            componentName: '3/8-16 x 2-1/4"',
-            attributes: { measureType: MeasureType.Count, material: 'Steel' },
-            references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
-            componentGroup: 'Hardware',
+    it('should dispatch addTopazItem on success of Search For Topaz Items default price and labor', () => {
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
           },
-        ] as DiscoveryItemResponse[];
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
+          componentGroup: 'Hardware',
+        },
+      ] as DiscoveryItemResponse[];
 
-        const assemblyItem = {
-          id: '1',
-          itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-          size: '3/8-16 x 2-1/4"',
-          price: 0,
-          labor: 0,
-          priceUnit: 1,
-          sourceId: '1',
-          laborUnit: 1,
-          calculationBase: CalculationBaseType.Count,
-          hasMateria3DImage: false,
-        } as AssemblyItemUi;
+      const assemblyItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 0,
+        labor: 0,
+        priceUnit: 1,
+        sourceId: '1',
+        laborUnit: 1,
+        calculationBase: CalculationBaseType.Count,
+        hasMateria3DImage: false,
+      } as AssemblyItemUi;
 
-        stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+      stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
 
-        actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{id: '1', calculationBase: CalculationBaseType.Count ,sourceId: '1'} as AssemblyItemUi] }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1' } as AssemblyItemUi] }) });
 
-        const effect = TestBed.inject(AssembliesEffects);
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
+      );
+    });
+
+    it('should dispatch searchForItemsFailure on failed to retrive item details from discovery service ', () => {
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
+
+      const errorResponse = new HttpErrorResponse({
+        error: '400 error',
+        status: 400,
+        statusText: 'Validation Error',
+      });
+
+      const serviceErrorResponse = cold('#', null, errorResponse);
+      stateService.getItemsDetails = jest.fn().mockReturnValue(serviceErrorResponse);
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForItems$).toSatisfyOnFlush(() => {
         expect(effect.searchForItems$).toBeObservable(
-          hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
-        );
+          hot('-a-|', { a: AssembliesActions.searchForItemsFailure({ error: errorResponse }) }));
+        expect(toastSpy).toBeCalledTimes(1);
       });
+    });
 
-      it('should dispatch searchForItemsFailure on failed to retrive item details from discovery service ', () => {
-        const toastServiceStub = TestBed.inject(MepToastService);
-        const toastSpy = jest.spyOn(toastServiceStub, 'error');
-        
-        const errorResponse = new HttpErrorResponse({
-          error: '400 error',
-          status: 400,
-          statusText: 'Validation Error',
-        });
-        
-        const serviceErrorResponse = cold('#', null, errorResponse);
-        stateService.getItemsDetails = jest.fn().mockReturnValue(serviceErrorResponse);
+    it('should dispatch addAssemblyItems when there are no items', () => {
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [] }) });
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [] }) })
+      );
+    });
 
-        actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{id: '1', calculationBase: CalculationBaseType.Count ,sourceId: '1'} as AssemblyItemUi] }) });
-
-        const effect = TestBed.inject(AssembliesEffects);
-        expect(effect.searchForItems$).toSatisfyOnFlush(() => {
-          expect(effect.searchForItems$).toBeObservable(
-            hot('-a-|', { a: AssembliesActions.searchForItemsFailure({error: errorResponse })}));
-          expect(toastSpy).toBeCalledTimes(1);
-        });
-      });
-
-      it('should dispatch addAssemblyItems when there are no items', () => {
-        actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [] }) });
-        const effect = TestBed.inject(AssembliesEffects);
-        expect(effect.searchForItems$).toBeObservable(
-          hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [] }) })
-        );
-      });
-
-      it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
-        const topazItems = [
-          {
-            componentId: '1',
-            product: {
-              name: 'Stud (Wedge) Anchor - Plated Steel',
-              manufacturerName: 'Powers Fasteners',
-              class: 'Anchors',
-              line: 'Plated Steel Anchors',
-              type: 'Wedge Anchor',
-            },
-            componentName: '3/8-16 x 2-1/4"',
-            attributes: { measureType: MeasureType.Count, material: 'Steel' },
-            references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
-            componentGroup: 'Hardware',
-            contributors: [
-              { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
-              { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
-              { provider: 'materia' },
-            ],
+    it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
           },
-        ] as DiscoveryItemResponse[];
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
+            { provider: 'materia' },
+          ],
+        },
+      ] as DiscoveryItemResponse[];
 
-        const assemblyItem = {
-          id: '1',
-          itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-          size: '3/8-16 x 2-1/4"',
-          price: 20.2,
-          labor: 30,
-          priceUnit: 2,
-          sourceId: '1',
-          laborUnit: 3,
-          calculationBase: CalculationBaseType.Count,
-          hasMateria3DImage: true,
-        } as AssemblyItemUi;
+      const assemblyItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
+        labor: 30,
+        priceUnit: 2,
+        sourceId: '1',
+        laborUnit: 3,
+        calculationBase: CalculationBaseType.Count,
+        source: ItemSourceType.Topaz,
+        hasMateria3DImage: true,
+      } as AssemblyItemUi;
 
-        stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+      stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
 
-        actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{id: '1', calculationBase: CalculationBaseType.Count ,sourceId: '1'} as AssemblyItemUi] }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi] }) });
 
-        const effect = TestBed.inject(AssembliesEffects);
-        expect(effect.searchForItems$).toBeObservable(
-          hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
-        );
-      });
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
+      );
+    });
   });
 
   describe('moveAssembly', () => {
@@ -966,7 +969,7 @@ describe('AssembliesEffects', () => {
         assemblyId: 'assemblyId',
       }
       actions$ = hot('-a', {
-        a: AssembliesActions.duplicateAssembly({createAssemblyRequest}),
+        a: AssembliesActions.duplicateAssembly({ createAssemblyRequest }),
       });
 
       expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => {
@@ -984,7 +987,7 @@ describe('AssembliesEffects', () => {
         assemblyId: null,
       }
       actions$ = hot('-a', {
-        a: AssembliesActions.duplicateAssembly({createAssemblyRequest}),
+        a: AssembliesActions.duplicateAssembly({ createAssemblyRequest }),
       });
 
       expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => {
@@ -1133,7 +1136,7 @@ describe('AssembliesEffects', () => {
       });
 
       const expectedAction = AssembliesActions.saveAssemblyFailure({
-       error: errorResponse
+        error: errorResponse
       });
 
       expect(subject.saveAssemblyEditAssembly$).toSatisfyOnFlush(() => {
@@ -1253,6 +1256,40 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.saveAssembly({
           name: 'New Assembly',
           assemblyItems: assemblyItemsUi,
+        }),
+      });
+
+      const expectedAction = AssembliesActions.saveAssemblyEditAssembly({
+        replaceAssemblyRequest
+      });
+
+      expect(subject.saveAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.saveAssembly$).toBeObservable(
+          hot('-a', { a: expectedAction })
+        );
+      });
+    });
+
+
+    // save assembly 
+    it('save asssembly when have new created items', () => {
+      const replaceAssemblyRequest: ReplaceAssemblyRequest = {
+        description: 'New Assembly',
+        listId: selectedList.id,
+      };
+
+      const assemblyItemUi = { id: '7', itemDescription: 'Assembly', quantity: 5 } as AssemblyItemUi;
+      const trackingItemUi = { id: '789', itemDescription: 'AssemblyTest', quantity: 1 } as AssemblyItemUi;
+
+
+      assembliesFacade.trackingAssemblyItems$ = of([trackingItemUi]);
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.saveAssembly({
+          name: 'New Assembly',
+          assemblyItems: [assemblyItemUi],
         }),
       });
 
@@ -1409,7 +1446,7 @@ describe('AssembliesEffects', () => {
         status: 400,
         statusText: 'Validation Error',
       });
-      
+
       const serviceErrorResponse = cold('#', null, errorResponse);
 
       const serviceStub = TestBed.inject(AssembliesService);
@@ -1530,7 +1567,7 @@ describe('AssembliesEffects', () => {
       const assemblyItemsUi: AssemblyItemUi[] = [assemblyItemUi];
 
       actions$ = hot('-a', {
-        a: AssembliesActions.saveAssembly({
+        a: AssembliesActions.saveNewAssembly({
           name: 'New Assembly',
           assemblyItems: assemblyItemsUi,
         }),
@@ -1546,8 +1583,8 @@ describe('AssembliesEffects', () => {
         itemsResponse: saveItemsResponse,
       });
 
-      expect(subject.saveAssembly$).toSatisfyOnFlush(() => {
-        expect(subject.saveAssembly$).toBeObservable(
+      expect(subject.saveNewAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.saveNewAssembly$).toBeObservable(
           hot('-a', { a: expectedAction })
         );
         expect(serviceSaveAssemblyItemsSpy).toHaveBeenCalledWith(itemsRequest);
@@ -1565,7 +1602,7 @@ describe('AssembliesEffects', () => {
         statusText: 'Validation Error',
       });
       const serviceErrorResponse = cold('#', null, errorResponse);
-      
+
       const serviceStub = TestBed.inject(AssembliesService);
       const serviceCreateAssemblySpy = jest.spyOn(serviceStub, 'createAssembly').mockReturnValue(serviceErrorResponse);
 
@@ -1577,7 +1614,7 @@ describe('AssembliesEffects', () => {
       const assemblyItemsUi: AssemblyItemUi[] = [assemblyItemUi];
 
       actions$ = hot('-a', {
-        a: AssembliesActions.saveAssembly({
+        a: AssembliesActions.saveNewAssembly({
           name: 'New Assembly',
           assemblyItems: assemblyItemsUi,
         }),
@@ -1594,8 +1631,8 @@ describe('AssembliesEffects', () => {
         listId: selectedList.id,
       };
 
-      expect(subject.saveAssembly$).toSatisfyOnFlush(() => {
-        expect(subject.saveAssembly$).toBeObservable(
+      expect(subject.saveNewAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.saveNewAssembly$).toBeObservable(
           hot('-a', { a: expectedAction })
         );
         expect(serviceCreateAssemblySpy).toHaveBeenCalledWith(createAssemblyRequest);
@@ -1612,11 +1649,11 @@ describe('AssembliesEffects', () => {
         statusText: 'Validation Error',
       });
       const serviceErrorResponse = cold('#', null, errorResponse);
-      
+
       const serviceStub = TestBed.inject(AssembliesService);
       const serviceCreateAssemblySpy = jest.spyOn(serviceStub, 'createAssembly').mockReturnValue(of(createResponse));
       const serviceSaveAssemblyItemsSpy = jest.spyOn(serviceStub, 'saveAssemblyItems').mockReturnValue(serviceErrorResponse);
-      
+
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
@@ -1625,7 +1662,7 @@ describe('AssembliesEffects', () => {
       const assemblyItemsUi: AssemblyItemUi[] = [assemblyItemUi];
 
       actions$ = hot('-a', {
-        a: AssembliesActions.saveAssembly({
+        a: AssembliesActions.saveNewAssembly({
           name: 'New Assembly',
           assemblyItems: assemblyItemsUi,
         }),
@@ -1655,8 +1692,8 @@ describe('AssembliesEffects', () => {
         listId: selectedList.id,
       };
 
-      expect(subject.saveAssembly$).toSatisfyOnFlush(() => {
-        expect(subject.saveAssembly$).toBeObservable(
+      expect(subject.saveNewAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.saveNewAssembly$).toBeObservable(
           hot('-a', { a: expectedAction })
         );
         expect(serviceCreateAssemblySpy).toHaveBeenCalledWith(createAssemblyRequest);
