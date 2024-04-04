@@ -1,25 +1,24 @@
 import { Inject, Injectable } from '@angular/core';
+import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
   HubAction,
-  switchMapHubToAction,
   signalrDisconnected,
   signalrHubUnstarted,
   startSignalRHub,
+  switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -49,35 +48,8 @@ export class TakeoffOrchestratorEffects {
             'CreateLineItemsAnnotationCompleted'
           )
           .pipe(
-            map((takeoffResultInformation) => {
-              const lineItems = takeoffResultInformation.estimateLineItems;
-              //check if the takeoff had AF
-              const mainLineItem = lineItems[0];
-              const hasAutomaticFittings =
-                lineItems.length > 1 &&
-                mainLineItem.annotationGroupId != null &&
-                mainLineItem.annotationId == null &&
-                mainLineItem.isAutomaticFitting != true;
-
-              const itemDescription = lineItems[0].itemDescription;
-              if (hasAutomaticFittings) {
-                const numberOfFittings = lineItems.length - 1;
-                this.toastService.success(
-                  this.translocoService.translate('estimateTakeoffFeature.insertItem.automaticFittingsSuccess', {
-                    itemDescription,
-                    numberOfFittings,
-                  })
-                );
-
-                this.automaticFittingsFacade.clearSolutionsFromState();
-              } else {
-                this.toastService.success(
-                  this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', {
-                    itemDescription,
-                  })
-                );
-              }
-              return TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffResultInformation });
+            map((takeoffInformation) => {
+              return TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation });
             })
           );
 
@@ -174,6 +146,48 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
+  takeoffCreated$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.takeoffCreated),
+        map((action) => {
+          const lineItems = action.takeoffInformation.estimateLineItems;
+          const mainLineItem = lineItems[0];
+          const hasAutomaticFittings =
+            lineItems.length > 1 &&
+            mainLineItem.annotationGroupId != null &&
+            mainLineItem.annotationId == null &&
+            mainLineItem.isAutomaticFitting != true;
+
+          const itemDescription = lineItems[0].itemDescription;
+
+          if (hasAutomaticFittings) {
+            const numberOfFittings = lineItems.length - 1;
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.insertItem.automaticFittingsSuccess', {
+                itemDescription,
+                numberOfFittings,
+              })
+            );
+            this.automaticFittingsFacade.clearSolutionsFromState();
+
+            return TakeoffOrchestratorActions.takeoffThroughSagaWithAutomaticFittingsSuccess({
+              itemDescription,
+              numberOfFittings: numberOfFittings,
+            });
+          } else {
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', {
+                itemDescription,
+              })
+            );
+
+            return TakeoffOrchestratorActions.takeoffThroughSagaSuccess({ itemDescription });
+          }
+        })
+      ),
+  );
+
   //the response from createLineItemsAnnotations is done using SignalR, so no action is dispatched as part of this effect
   //the SignalR flow for createLineItemsAnnotations response is implemented in takeoff-orchestrator data-access library
   createLineItemsAnnotations$ = createEffect(() =>
@@ -182,7 +196,7 @@ export class TakeoffOrchestratorEffects {
       switchMap((action) =>
         this.takeoffOrchestratorService.createLineItemsAnotations(action.lineItems, action.annotationGroup).pipe(
           switchMap(() => {
-              return EMPTY;
+            return EMPTY;
           }),
           catchError((error) => {
             return of(
