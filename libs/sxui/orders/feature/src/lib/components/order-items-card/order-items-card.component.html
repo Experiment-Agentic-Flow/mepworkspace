@@ -31,7 +31,7 @@
                   [showClearButton]="false"
           ></mep-chip>
 
-          <dx-tooltip *ngIf="erpStatusFailed" [target]="erpStatusElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <dx-tooltip *ngIf="erpStatusFailed" [target]="erpStatusElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend" id="erpStatusFailedTooltip">
             {{ erpStatusTooltip }}
           </dx-tooltip>
           <div *ngIf="erpStatusFailed" class="sync-data-date-margin"></div>
