@@ -331,6 +331,9 @@ describe('LibraryTakeoffEffects', () => {
         availableSizes: [{ size: '1x1', unitPrice: 1, laborHours: 0 }],
         itemSize: '1x1',
         installationType: 'installation-type'
+        material: 'material',
+        color: 'color',
+        finish: 'finish',
       } as LibraryTakeoffState;
 
       const storeMock = TestBed.inject(MockStore);
@@ -350,7 +353,10 @@ describe('LibraryTakeoffEffects', () => {
               sizeString: '1x1',
               sizes: ['1x1'],
               componentProperties: {
-                installationType: 'installation-type'
+                installationType: 'installation-type',
+                material: 'material',
+                color: 'color',
+                finish: 'finish',
               }
             },
           } as any)

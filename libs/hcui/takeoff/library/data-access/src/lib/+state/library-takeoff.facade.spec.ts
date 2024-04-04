@@ -16,6 +16,9 @@ describe('LibraryTakeoffFacade', () => {
     contentCatalog: undefined,
     itemSize: undefined,
     installationType: undefined,
+    material: undefined,
+    color: undefined,
+    finish: undefined,
     availableSizes: [],
   };
 
@@ -92,5 +95,53 @@ describe('LibraryTakeoffFacade', () => {
 
     expect(emits[0]).toEqual(state.installationType);
     expect(getInstallationTypeSpy).toHaveBeenCalled();
+  });
+
+  it('material$ should return material value', () => {
+    const state = { material: 'material' };
+    const getMaterialSpy = spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === LibraryTakeoffQuery.getLibraryTakeoffState) {
+        return of(state);
+      }
+    });
+    const subject = TestBed.inject(LibraryTakeoffFacade);
+
+    const emits = [];
+    subject.material$.subscribe((material) => emits.push(material));
+
+    expect(emits[0]).toEqual(state.material);
+    expect(getMaterialSpy).toHaveBeenCalled();
+  });
+
+  it('color$ should return color value', () => {
+    const state = { material: 'color' };
+    const getColorSpy = spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === LibraryTakeoffQuery.getLibraryTakeoffState) {
+        return of(state);
+      }
+    });
+    const subject = TestBed.inject(LibraryTakeoffFacade);
+
+    const emits = [];
+    subject.color$.subscribe((color) => emits.push(color));
+
+    expect(emits[0]).toEqual(state.color);
+    expect(getColorSpy).toHaveBeenCalled();
+  });
+
+  it('finish$ should return finish value', () => {
+    const state = { material: 'finish' };
+    const getFinishSpy = spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === LibraryTakeoffQuery.getLibraryTakeoffState) {
+        return of(state);
+      }
+    });
+    const subject = TestBed.inject(LibraryTakeoffFacade);
+
+    const emits = [];
+    subject.finish$.subscribe((finish) => emits.push(finish));
+
+    expect(emits[0]).toEqual(state.finish);
+    expect(getFinishSpy).toHaveBeenCalled();
   });
 });
