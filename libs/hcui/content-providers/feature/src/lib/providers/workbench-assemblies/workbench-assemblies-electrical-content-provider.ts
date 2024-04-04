@@ -66,11 +66,13 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
       switchMap((assembly) => {
         //Only take cached version if it has components, as not the full details are contained in the search results
         if (assembly?.components?.length > 0) {
+          // New Workbench Endpoint
           if (this.featureDevTrimbleCreatorReplacement) {
             return this.assemblyLibrarySearchServiceNew.loadAssemblyComponentDetails(cloneDeep(assembly));
           }
           return this.assemblyLibrarySearchService.loadAssemblyComponentDetails(cloneDeep(assembly));
         }
+        // New Workbench Endpoint
         if (this.featureDevTrimbleCreatorReplacement) {
           return this.assemblyLibrarySearchServiceNew.getAssemblyDetails(assemblyId);
         }
@@ -79,11 +81,11 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
       withLatestFrom(of(true)),
       map(([assembly]) => {
         const item: ContentItem = {
-          assemblyType: assembly.assemblyType as AssemblyType,
-          itemId: assembly.assemblyId,
-          itemDescription: assembly.name? assembly.name : assembly.description,
+          assemblyType: assembly.assemblyType as AssemblyType, // New Workbench Endpoint - remove
+          itemId: assembly.assemblyId, // New Workbench Endpoint - remove
+          itemDescription: assembly.name, // New Workbench Endpoint - remove
           catalogNumber: undefined,
-          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components ? assembly.components : assembly.items),
+          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components ? assembly.components : assembly.items), // New Workbench Endpoint - remove components
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: undefined,

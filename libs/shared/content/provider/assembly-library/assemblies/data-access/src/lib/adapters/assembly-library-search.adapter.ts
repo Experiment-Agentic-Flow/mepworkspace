@@ -26,7 +26,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
-    // private assemblyLibrarySearchServiceNew: AssemblyLibrarySearchServiceNew,
+    private assemblyLibrarySearchServiceNew: AssemblyLibrarySearchServiceNew,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private rootFolderPath: string | string[],
@@ -47,11 +47,19 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
       );
     } else {
       const lastFilter = pagedSearchParams.filters.pop();
-      result = this.assemblyLibrarySearchService.getAssemblies(
-        lastFilter.filterKey,
-        pagedSearchParams.pageNumber,
-        pagedSearchParams.pageSize
-      );
+      if (this.featureDevTrimbleCreatorReplacement) {
+        result = this.assemblyLibrarySearchServiceNew.getAssemblies(
+          lastFilter.filterKey,
+          pagedSearchParams.pageNumber,
+          pagedSearchParams.pageSize
+        );
+      } else {
+        result = this.assemblyLibrarySearchService.getAssemblies(
+          lastFilter.filterKey,
+          pagedSearchParams.pageNumber,
+          pagedSearchParams.pageSize
+        );
+      }
     }
 
     return result.pipe(
@@ -77,7 +85,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
     // New Workbench Endpoint
     if (this.featureDevTrimbleCreatorReplacement) {
-      return this.assemblyLibrarySearchService.getRootFolders(this.rootFolderPath).pipe(
+      return this.assemblyLibrarySearchServiceNew.getRootFolders().pipe(
         map((folders) =>
           folders.map(
             (folder) =>
@@ -91,11 +99,12 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
         )
       )
     }
+
     return this.assemblyLibrarySearchService.getRootFolders(this.rootFolderPath).pipe(
       switchMap((rootFolders) => {
         const filterCategories$ = rootFolders
-          .map((rootFolder) => {
-            return this.assemblyLibrarySearchService.getFoldersByParentId(rootFolder.id).pipe(
+          .map((rootFolder) =>
+            this.assemblyLibrarySearchService.getFoldersByParentId(rootFolder.id).pipe(
               map((folders) =>
                 folders.map(
                   (folder) =>
@@ -109,7 +118,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
                 )
               )
             )
-          });
+          );
 
         return forkJoin(filterCategories$).pipe(
           map((filterCategories) =>
@@ -124,27 +133,34 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   }
 
   loadFilterSubCategories(categoryKey: string): Observable<SearchFilterCategory[]> {
-    return this.assemblyLibrarySearchService.getFoldersByParentId(categoryKey).pipe(
-      map((folders) =>
-        folders.map(
-          (folder) => {
-            // New Workbench Endpoint
-            if (this.featureDevTrimbleCreatorReplacement) {
-              return {
+    // New Workbench Endpoint
+    if (this.featureDevTrimbleCreatorReplacement) {
+      return this.assemblyLibrarySearchServiceNew.getFoldersByParentId(categoryKey).pipe(
+        map((folders) =>
+          folders.map(
+            (folder) =>
+              ({
                 id: Guid.create().toString(),
                 filterHeading: folder.description,
                 filterKey: folder.id,
                 hasChildren: folder.hasChildren,
-              } as SearchFilterCategory
-            }
-            return {
+              } as SearchFilterCategory)
+          )
+        )
+      );
+    }
+
+    return this.assemblyLibrarySearchService.getFoldersByParentId(categoryKey).pipe(
+      map((folders) =>
+        folders.map(
+          (folder) =>
+            ({
               id: Guid.create().toString(),
               filterHeading: folder.name,
               filterKey: folder.id,
               filterValue: folder.path,
               hasChildren: true,
-            } as SearchFilterCategory
-          }
+            } as SearchFilterCategory)
         )
       )
     );

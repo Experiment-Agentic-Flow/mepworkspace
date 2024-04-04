@@ -11,7 +11,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 export class AssemblyLibrarySearchAdapterFactory {
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
-    // private assemblyLibrarySearchServiceNew: AssemblyLibrarySearchServiceNew,
+    private assemblyLibrarySearchServiceNew: AssemblyLibrarySearchServiceNew,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private licenseFacade: LicenseFacade,
@@ -20,7 +20,7 @@ export class AssemblyLibrarySearchAdapterFactory {
   createAdapter(rootFolderPath: string | string[]) {
     const adapter = new AssemblyLibrarySearchAdapter(
       this.assemblyLibrarySearchService,
-      // this.assemblyLibrarySearchServiceNew,
+      this.assemblyLibrarySearchServiceNew,
       this.toastService,
       this.translocoService,
       rootFolderPath,
