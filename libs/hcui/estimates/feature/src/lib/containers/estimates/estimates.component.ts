@@ -91,7 +91,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           this.estimatesFacade.selectEstimate(autoCreateEstimateId);
         } else {
           //const estimateIdList = allEstimates.map((a) => a.id);
-          //this.estimatesFacade.loadThumbNails(estimateIdList); //TODO: check if need 
+          //this.estimatesFacade.loadThumbNails(estimateIdList); //TODO: check if need
         }
       });
 

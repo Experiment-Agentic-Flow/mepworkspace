@@ -67,8 +67,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(this.mockService.loadDrawings()[0].id);
   selectedDrawing$ = of(this.mockService.loadDrawings()[0]);
-  selectedEstimateId$ = of(this.mockService.loadEstimate().id);
-  selectedEstimate$ = of(this.mockService.loadEstimate());
+  selectedEstimateId$ = of(this.mockService.selectEstimate().id);
+  selectedEstimate$ = of(this.mockService.selectEstimate());
   userName$ = this.mepAuthenticationFacade.userName$;
   userId$ = this.mepAuthenticationFacade.userId$;
 

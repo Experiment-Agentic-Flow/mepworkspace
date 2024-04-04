@@ -15,7 +15,7 @@ export class SharedLayerStateService extends StateService {
   companyStyles$: Observable<Style[]>;
   userId$ = this.mepAuthenticateFacade.userId$;
   selectedAnnotationLayerChanged = (layerId: string) => this.annotationsFacade.selectedAnnotationLayerChanged(layerId);
-  selectedEstimate$ = of(this.mockService.loadEstimate());
+  selectedEstimate$ = of(this.mockService.selectEstimate());
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

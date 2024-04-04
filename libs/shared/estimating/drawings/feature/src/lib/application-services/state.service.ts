@@ -29,7 +29,7 @@ export abstract class StateService {
   abstract canDeleteDrawing(id: string): Observable<boolean>;
   abstract exportDrawings(drawingIds: string[], estimateName: string): Promise<void>;
   abstract saveEstimate(estimate);
-  abstract loadEstimate(id: string);
+  abstract selectEstimate(id: string);
   abstract selectPhysicalDrawing(drawingId: string);
   abstract getProject(projectId: string);
   abstract getFilesAndFolders();

@@ -16,7 +16,7 @@ import { MockService } from '../services/mock.service';
 export class QuantityTakeoffFeatureStateService extends StateService {
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
-  selectedEstimateId$: Observable<string> = of(this.mockService.loadEstimate().id);
+  selectedEstimateId$: Observable<string> = of(this.mockService.selectEstimate().id);
   activeDrawingId$: Observable<string> = of(this.mockService.loadDrawings()[0].id);
   userId$: Observable<string>;
   isAnnotationGroupDeleted$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupDeleted$;

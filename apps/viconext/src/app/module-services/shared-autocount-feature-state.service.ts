@@ -23,7 +23,7 @@ export class SharedAutocountFeatureStateService extends StateService {
 
     this.activeDrawing$ = of(this.mockService.loadDrawings()[0]);
     this.allDrawings$ = of(this.mockService.loadDrawings());
-    this.selectedEstimateId$ = of(this.mockService.loadEstimate().id);
+    this.selectedEstimateId$ = of(this.mockService.selectEstimate().id);
   }
 
   getWorkspacesByEstimateId(estimateId: string) {

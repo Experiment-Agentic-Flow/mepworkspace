@@ -101,19 +101,19 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
       .subscribe(([allEstimates, loaded, projectId, ffData]) => {
         this.projectId = projectId;
         this.isDuplicateEstimateFeatureEnabled = ffData.TruEst_DEV_DuplicateEstimate;
-        
+
         //TODO: check if need to take in account this.estimatesFacade.loaded$ and if isn't better to move this after allEstimates is filter by projectId
         if (this.autoCreateEstimateMode) {
           this.validateAutoCreateEstimate(this.autoCreateEstimateQueryParams.estimateId, allEstimates);
         }
 
-        if (loaded) { 
-          this.hideCreateEstimateButton = this.projectId === NO_PROJECT;          
+        if (loaded) {
+          this.hideCreateEstimateButton = this.projectId === NO_PROJECT;
           allEstimates = allEstimates.filter(item=> item.projectId === this.projectId);
           this.allEstimates = allEstimates;
         }
 
-        //TODO: check why this is not combined with line 105 ? 
+        //TODO: check why this is not combined with line 105 ?
         if (this.autoCreateEstimateMode) {
           this.onCreateEstimate();
         }

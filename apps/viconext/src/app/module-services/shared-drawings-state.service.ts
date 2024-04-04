@@ -39,7 +39,7 @@ export class SharedDrawingsStateService extends StateService {
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
 
-    this.selectedEstimateId$ = of(this.mockService.loadEstimate().id);
+    this.selectedEstimateId$ = of(this.mockService.selectEstimate().id);
 
     this.selectedEstimate$ = of(<Estimate>{});
 
@@ -78,8 +78,8 @@ export class SharedDrawingsStateService extends StateService {
     // this.estimatesFacade.editEstimate(estimate);
   }
 
-  loadEstimate(id: string) {
-    //this.estimatesFacade.loadEstimate(id);
+  selectEstimate(id: string) {
+    //this.estimatesFacade.selectEstimate(id);
   }
 
   selectPhysicalDrawing(drawingId: string) {

@@ -17,7 +17,6 @@ import { estimatesQuery } from './estimates.selectors';
 })
 export class EstimatesFacade {
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
-  
   allEstimatesInfo$ = this.store.select(estimatesQuery.getEstimatesInfo);
 
   selectedEstimateLoaded$ = this.store.select(estimatesQuery.getSelectedEstimateLoaded);
@@ -61,13 +60,8 @@ export class EstimatesFacade {
 
   constructor(protected store: Store<EstimatePartialState>) {}
 
-  loadAll(userProjects) {
-    this.store.dispatch(EstimateActions.loadEstimates({userProjects}));
-  }
-
-
-  loadEstimate(id: string) {
-    this.store.dispatch(EstimateActions.loadEstimate({ id }));
+  loadAllEstimatesInfo(userProjects) {
+    this.store.dispatch(EstimateActions.loadAllEstimatesInfo({userProjects}));
   }
 
   // loadThumbNails(estimateIds: string[]) {
@@ -137,10 +131,5 @@ export class EstimatesFacade {
     industry: DiscriminatorIndustry
   ) {
     this.store.dispatch(EstimateActions.updateMeasurementAndIndustry({ estimateId, systemOfMeasurement, industry }));
-  }
-
-  // This method is temporary, necessary ONLY for LiveCount Beta testing
-  loadEstimatesSuccess(estimates: Estimate[]) {
-    this.store.dispatch(EstimateActions.loadEstimatesSuccess({ estimates }));
   }
 }

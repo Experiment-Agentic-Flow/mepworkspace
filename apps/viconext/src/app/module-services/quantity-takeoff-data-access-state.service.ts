@@ -7,7 +7,7 @@ import { MockService } from '../services/mock.service';
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffDataAccessStateService extends StateService {
   accessToken$: Observable<string>;
-  selectedEstimateId$: Observable<string> = of(this.mockService.loadEstimate().id);
+  selectedEstimateId$: Observable<string> = of(this.mockService.selectEstimate().id);
 
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private mockService: MockService) {
     super();

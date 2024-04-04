@@ -39,9 +39,9 @@ export class JobsResolverService {
             mapTo(true)
           );
         } else {
-          this.estimatesFacade.loadAll(null); //TODO: check if need the projects
+          this.estimatesFacade.loadAllEstimatesInfo(null); //TODO: check if need the projects
           return this.actions$.pipe(
-            ofType(EstimateActions.loadEstimatesSuccess),
+            ofType(EstimateActions.loadAllEstimatesInfoSuccess),
             switchMapTo(this.estimatesFacade.loaded$),
             filter((loaded) => loaded === true)
           );
@@ -50,7 +50,7 @@ export class JobsResolverService {
     );
 
     const error$ = this.actions$.pipe(
-      ofType(EstimateActions.loadEstimatesFailure),
+      ofType(EstimateActions.loadAllEstimatesInfoFailure),
       switchMap((error) => throwError(error))
     );
 

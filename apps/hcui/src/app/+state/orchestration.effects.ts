@@ -30,7 +30,6 @@ import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/mo
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsActionTypes } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -51,12 +50,12 @@ export class OrchestrationEffects {
     private wbsFacade: WbsFacade,
     private estimatesFacade: HcuiEstimatesFacade,
     private licenseFacade: LicenseFacade
-  ) { }
+  ) {}
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateActions.selectEstimate),
+        ofType(EstimateActions.selectEstimateSuccess),
         tap(() => {
           this.router.navigate(['drawings'], { state: { waitForResolver: true } });
         })
@@ -157,26 +156,23 @@ export class OrchestrationEffects {
     )
   );
 
-  updateEstimates$ = createEffect(() =>
+  updateEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.loadEstimatesSuccess),
+      ofType(EstimateActions.selectEstimateSuccess),
       map((action) => {
-        const allEstimates: HcuiEstimate[] = cloneDeep(action.estimates);
-        allEstimates.forEach((estimate: HcuiEstimate) => {
-          if (estimate.workBreakdownTreeList.length === 0) {
-            return this.updateEstimateWbsTreeList(estimate);
-          } else {
-            return of(estimate);
-          }
-        });
-        return EstimateActions.updateEstimates({ updatedEstimates: allEstimates });
+        const estimate: HcuiEstimate = cloneDeep(action.estimate);
+        if (estimate.workBreakdownTreeList.length === 0) {
+          this.updateEstimateWbsTreeList(estimate);
+        }
+
+        return EstimateActions.updateEstimate({ updatedEstimate: estimate });
       })
     )
   );
 
   selectOrCreateEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
+      ofType(EstimateActions.selectEstimateSuccess, EstimateActions.createEstimateSuccess),
       mergeMap(() => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
@@ -244,7 +240,11 @@ export class OrchestrationEffects {
   editEstimateWhenNewProjectWasCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
-      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$, this.estimatesFacade.managedEstimatePageFrom$),
+      withLatestFrom(
+        this.estimatesFacade.pendingEstimate$,
+        this.estimatesFacade.pendingEstimateMode$,
+        this.estimatesFacade.managedEstimatePageFrom$
+      ),
       filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Edit),
       map(([action, pendingEstimate, pendingEstimateMode, managedEstimatePageFrom]) => {
         pendingEstimate = { ...pendingEstimate, projectId: action.payload.id };
@@ -253,9 +253,9 @@ export class OrchestrationEffects {
         return managedEstimatePageFrom === ManageEstimatePageFrom.AllEstimates
           ? HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate: pendingEstimate })
           : EstimateActions.editEstimate({
-            estimate: pendingEstimate,
-            removeFromActiveEstimates: true, // this is needed to ensure that the UI list of estimates is updated when an estimate is moved to a different project
-          });
+              estimate: pendingEstimate,
+              removeFromActiveEstimates: true, // this is needed to ensure that the UI list of estimates is updated when an estimate is moved to a different project
+            });
       })
     )
   );
@@ -283,7 +283,7 @@ export class OrchestrationEffects {
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          ItemManagerActions.clearSelectedFavorite()
+          ItemManagerActions.clearSelectedFavorite(),
         ];
       })
     )
@@ -294,7 +294,7 @@ export class OrchestrationEffects {
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
   }
 
-  //after all estimates are loaded: set the workBreakdownTreeList in state
+  //after an estimate is successfully loaded and selectedEstimate is set in state: set the workBreakdownTreeList in state
   private updateEstimateWbsTreeList(estimate: HcuiEstimate) {
     const wbsFilter: WbsTreeFilter = {
       industry: estimate.industry,

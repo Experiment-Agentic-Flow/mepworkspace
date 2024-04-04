@@ -33,7 +33,7 @@ export class LivecountJobsFeatureStateService extends StateService {
   }
 
   loadAllEstimates() {
-    this.estimatesFacade.loadAll(null); //TODO: check if need projects  
+    this.estimatesFacade.loadAllEstimatesInfo(null); //TODO: check if need projects
   }
 
   selectEstimate(estimateId) {
