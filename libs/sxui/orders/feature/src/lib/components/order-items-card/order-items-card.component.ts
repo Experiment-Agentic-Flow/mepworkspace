@@ -105,7 +105,7 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
         const columnPickerBtn = this.document.querySelector('#columnPickerContainer');
         columnPickerBtn.addEventListener('click', () => {
             const columnPickerContainer = this.document.querySelector('.items-container') as any;
-            columnPickerContainer.style.maxHeight = '500px';
+            columnPickerContainer.style.maxHeight = '250px';
         });
     }
 

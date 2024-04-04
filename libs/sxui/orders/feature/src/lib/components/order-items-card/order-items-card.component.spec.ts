@@ -880,6 +880,6 @@ describe('OrderItemsCardComponent', () => {
         component.setupColumnPickerHeight();
         mockColumnPickerBtn.click();
 
-        expect(mockColumnPickerContainer.style.maxHeight).toBe('500px');
+        expect(mockColumnPickerContainer.style.maxHeight).toBe('250px');
     });
 });
