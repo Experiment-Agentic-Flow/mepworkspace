@@ -100,9 +100,9 @@ describe('AssemblyTakeoffSearchComponent', () => {
         .query(By.directive(TakeoffSearchComponent))
         .injector.get(TakeoffSearchComponent);
 
-      takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id' } });
+      takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id', name: 'assembly-name' } });
 
-      expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith('provider', 'item-id');
+      expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith('provider', 'item-id', 'assembly-name');
     });
   });
 });

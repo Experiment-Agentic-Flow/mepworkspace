@@ -3,16 +3,21 @@ import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
+import { AssemblyLibrarySearchServiceNew } from '../services/assembly-library-search-new.service';
 import { AssemblyLibrarySearchAdapterFactory } from './assembly-library-search-adapter.factory';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { of } from 'rxjs';
 
 describe('AssemblyLibrarySearchAdapterFactory', () => {
   beforeEach(() => {
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
+    const assemblyLibrarySearchServiceNewStub = MockService(AssemblyLibrarySearchServiceNew);
     const toastServiceStub = MockService(MepToastService);
-    const licenseStub = MockService(LicenseFacade);
+    const licenseStub = MockService(LicenseFacade, {
+      featureDevTrimbleCreatorReplacement$: of(false),
+    });
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule,
@@ -27,6 +32,7 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
       providers: [
         AssemblyLibrarySearchAdapterFactory,
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
+        { provide: AssemblyLibrarySearchServiceNew, useFactory: () => assemblyLibrarySearchServiceNewStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseStub },
       ],
@@ -41,6 +47,7 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
   it('should provide a search adapter with root folder path', () => {
     const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
     const searchService = TestBed.inject(AssemblyLibrarySearchService);
+    const searchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
     const toastService = TestBed.inject(MepToastService);
     const translocoService = TestBed.inject(TranslocoService);
     const licenseFacade = TestBed.inject(LicenseFacade);
@@ -49,7 +56,7 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
     const adapter = subject.createAdapter(rootFolderPath);
 
     expect(adapter).toEqual(
-      new AssemblyLibrarySearchAdapter(searchService, toastService, translocoService, rootFolderPath, licenseFacade)
+      new AssemblyLibrarySearchAdapter(searchService, searchServiceNew, toastService, translocoService, rootFolderPath, licenseFacade)
     );
   });
 });

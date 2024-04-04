@@ -12,8 +12,8 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 export class AssemblyTakeoffFacade {
   constructor(private store: Store<any>) {}
 
-  takeoffAssembly(catalog: string, itemId: string) {
-    this.store.dispatch(AssemblyTakeoffAction.takeoffAssembly({ catalog, itemId }));
+  takeoffAssembly(catalog: string, itemId: string, assemblyName?: string) {
+    this.store.dispatch(AssemblyTakeoffAction.takeoffAssembly({ catalog, itemId, assemblyName }));
   }
 
   assemblySelectedForEdit(assembly: EstimateLineItem) {

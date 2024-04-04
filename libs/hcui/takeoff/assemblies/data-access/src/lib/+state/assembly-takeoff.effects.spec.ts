@@ -36,7 +36,7 @@ describe('AssemblyTakeoffEffects', () => {
       assembliesContentProviders$: [],
       libraryContentProviders$: [],
     };
-    
+
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
       calculateLengthCountAssemblyPriceLabor: () => of({} as AssemblyPriceLabor),
       getAssemblyContents: (estimateId, assemblyLineItemId) => {
@@ -119,7 +119,8 @@ describe('AssemblyTakeoffEffects', () => {
   describe('takeoffLoading$', () => {
     [AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly].forEach((testCaseAction) => {
       it('should dispatch a contentLoading action when content has been selected for takeoff', () => {
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', assemblyName: 'assembly-name'};
+        const loadingContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
         effect.takeoffLoading$.subscribe((action) => emits.push(action));
@@ -127,7 +128,7 @@ describe('AssemblyTakeoffEffects', () => {
         // Act
         actions$.next(testCaseAction(selectedContent));
 
-        expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading(selectedContent));
+        expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading(loadingContent));
       });
     });
   });
@@ -145,11 +146,11 @@ describe('AssemblyTakeoffEffects', () => {
         effect.loadAssembly$.subscribe();
 
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };        
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', assemblyName: 'assembly-name' };
         actions$.next(testCaseAction(selectedContent));
 
         // Assert
-        expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id-1');
+        expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id-1', 'assembly-name');
       });
 
       it('should dispatch an assembly loaded action containing the assembly', () => {
@@ -168,9 +169,9 @@ describe('AssemblyTakeoffEffects', () => {
         effect.loadAssembly$.subscribe((action) => emits.push(action));
 
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly-name' };
         actions$.next(testCaseAction(selectedContent));
-        
+
         // Assert
         expect(emits[0]).toEqual(AssemblyAction.assemblyLoaded({ assembly: assembly }));
       });
@@ -194,9 +195,9 @@ describe('AssemblyTakeoffEffects', () => {
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
         effect.loadAssembly$.subscribe((action) => emits.push(action));
-        
+
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly-name' };
         actions$.next(testCaseAction(selectedContent));
 
         // Assert
@@ -217,7 +218,7 @@ describe('AssemblyTakeoffEffects', () => {
       effect.loadRecommendedAssembly$.subscribe();
 
       // Act
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: <any>{id: '123'}};        
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: <any>{id: '123'}};
       actions$.next(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly(selectedContent));
 
       // Assert
@@ -240,9 +241,9 @@ describe('AssemblyTakeoffEffects', () => {
       effect.loadRecommendedAssembly$.subscribe((action) => emits.push(action));
 
       // Act
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: <any>{id: '123', annotations: [{id:1}, {id:1}]}};        
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: <any>{id: '123', annotations: [{id:1}, {id:1}]}};
       actions$.next(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly(selectedContent));
-      
+
       // Assert
       expect(emits[0]).toEqual(
         AssemblyAction.assemblyLoaded({ assembly: <any>jasmine.objectContaining({annotationGroupId: '123', count: 2, length: undefined})})
@@ -265,9 +266,9 @@ describe('AssemblyTakeoffEffects', () => {
       effect.loadRecommendedAssembly$.subscribe((action) => emits.push(action));
 
       // Act
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: null};        
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: null};
       actions$.next(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly(selectedContent));
-      
+
       // Assert
       expect(emits[0]).toEqual(
         AssemblyAction.assemblyLoaded({ assembly: <any>jasmine.objectContaining({annotationGroupId: undefined, count: undefined, length: undefined})})
@@ -290,9 +291,9 @@ describe('AssemblyTakeoffEffects', () => {
       effect.loadRecommendedAssembly$.subscribe((action) => emits.push(action));
 
       // Act
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', annotationGroup: <any>{id: '123'}};        
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', annotationGroup: <any>{id: '123'}};
       actions$.next(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly(selectedContent));
-      
+
       // Assert
       expect(emits[0]).toEqual(AssemblyAction.assemblyLoaded({ assembly: assembly }));
     });
@@ -316,9 +317,9 @@ describe('AssemblyTakeoffEffects', () => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.loadRecommendedAssembly$.subscribe((action) => emits.push(action));
-      
+
       // Act
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', annotationGroup: <any>{id: '123'}};  
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', annotationGroup: <any>{id: '123'}};
       actions$.next(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly(selectedContent));
 
       // Assert
@@ -342,14 +343,14 @@ describe('AssemblyTakeoffEffects', () => {
         mockStateService.libraryContentProviders$ = of(<any>[expectedProvider]);
         const mockMapper = TestBed.inject(AssemblyMapperService);
         spyOn(mockMapper, 'mapContentItemToAssemblyItem').and.returnValue(assemblyItem);
-  
+
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = <any>[];
         effect.loadAssemblyItem$.subscribe((action) => emits.push(action));
-  
+
         // Act
         actions$.next(testCase.action);
-  
+
         // Assert
         expect(emits[0]).toEqual(AssemblyItemsAction.assemblyItemDetailsLoaded({ item: assemblyItem, inEditOrLinkingMode : false }));
       });
@@ -390,7 +391,7 @@ describe('AssemblyTakeoffEffects', () => {
 
       // Act
       actions$.next(AssemblyAction.assemblyLoaded({ assembly }));
-      
+
       // Assert
       expect(emits[0]).toEqual(
         CoreTakeoffAction.detailsLoaded({
@@ -420,7 +421,7 @@ describe('AssemblyTakeoffEffects', () => {
 
       // Act
       actions$.next(AssemblyAction.assemblyLoaded({ assembly }));
-      
+
       // Assert
       expect(emits[0]).toEqual(
         CoreTakeoffAction.detailsLoaded({
@@ -474,22 +475,22 @@ describe('AssemblyTakeoffEffects', () => {
   describe('editLineItem$', () => {
     it('should dispatch the takeoff orchestrator editLineItem action and set the catalog to the assemblyTakeoff value if set', () => {
       const storeMock = TestBed.inject(Store) as MockStore;
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
         assemblyType: AssemblyType.LengthAndCount,
         contentCatalog: Catalog.Assemblies,
         annotationGroupId: '123',
         assemblyItems: [
-          { 
+          {
             itemId: '1234'
           }
-        ] 
+        ]
       } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
         count: 15,
         length: 25,
         id: '567',
         catalog: Catalog.Custom
-        
+
       } as any);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
@@ -517,22 +518,22 @@ describe('AssemblyTakeoffEffects', () => {
 
     it('should dispatch the takeoff orchestrator editLineItem action and set the catalog to the takeoff value if assembly takeoff catalog notset', () => {
       const storeMock = TestBed.inject(Store) as MockStore;
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
         assemblyType: AssemblyType.LengthAndCount,
         contentCatalog: undefined,
         annotationGroupId: '123',
         assemblyItems: [
-          { 
+          {
             itemId: '1234'
           }
-        ] 
+        ]
       } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
         count: 15,
         length: 25,
         id: '567',
         catalog: Catalog.Custom
-        
+
       } as any);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
@@ -560,15 +561,15 @@ describe('AssemblyTakeoffEffects', () => {
 
     it('should dispatch the takeoff orchestrator editLineItem action and set assembly count and length to undefined if not set', () => {
       const storeMock = TestBed.inject(Store) as MockStore;
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { 
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
         assemblyType: AssemblyType.LengthAndCount,
         annotationGroupId: '123',
         assemblyItems: [
-          { 
+          {
             itemId: '1234'
           }
         ],
-        contentCatalog: Catalog.Assemblies 
+        contentCatalog: Catalog.Assemblies
       } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
         count: null,
@@ -620,25 +621,25 @@ describe('AssemblyTakeoffEffects', () => {
         annotationGroupId: undefined,
         items: [{
           assemblyItemId: emits[0].assembly.items[0].assemblyItemId,
-          catalog: undefined, 
-          catalogNumber: undefined, 
-          frequency: undefined, 
-          frequencyManuallyChanged: false, 
-          itemDescription: undefined, 
-          itemId: undefined, 
-          itemType: undefined, 
-          laborHours: undefined, 
-          laborQuantity: undefined, 
-          manufacturer: undefined, 
-          material: undefined, 
-          measureType: undefined, 
-          priceQuantity: undefined, 
-          quantity: undefined, 
-          quantityManuallyChanged: false, 
-          size: undefined, 
-          totalQuantity: undefined, 
+          catalog: undefined,
+          catalogNumber: undefined,
+          frequency: undefined,
+          frequencyManuallyChanged: false,
+          itemDescription: undefined,
+          itemId: undefined,
+          itemType: undefined,
+          laborHours: undefined,
+          laborQuantity: undefined,
+          manufacturer: undefined,
+          material: undefined,
+          measureType: undefined,
+          priceQuantity: undefined,
+          quantity: undefined,
+          quantityManuallyChanged: false,
+          size: undefined,
+          totalQuantity: undefined,
           unitPrice: undefined,
-          laborValues: undefined, 
+          laborValues: undefined,
         }],
         measureType: undefined,
         length: undefined,
@@ -664,7 +665,7 @@ describe('AssemblyTakeoffEffects', () => {
       expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingFailure({ error: "an error happened" }));
     }));
   });
-  
+
   describe('assemblyLoadingForEdit$', () => {
     it('should dispatch CoreTakeoffAction.contentLoadingForEdit action', fakeAsync(() => {
       const selectedContent = { id: '123' };
@@ -701,21 +702,21 @@ describe('AssemblyTakeoffEffects', () => {
     it('should dispatch pricingAndLabourDetails', fakeAsync(() => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
-      const assembly =  { estimateId: "abc", id: "123", 
-        unitPrice: 123, priceQuantity: 234, priceTotal: 345, 
-        labor: 123, laborQuantity: 234, laborTotal: 345, 
+      const assembly =  { estimateId: "abc", id: "123",
+        unitPrice: 123, priceQuantity: 234, priceTotal: 345,
+        labor: 123, laborQuantity: 234, laborTotal: 345,
       };
       effect.pricingAndLabourDetails$.subscribe((action) => emits.push(action));
 
       // Act
       actions$.next(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: assembly as any }));
       tick(100);
-      const result = { 
-        price: assembly.unitPrice,           
-        priceQuantity: assembly.priceQuantity,           
-        priceTotal: assembly.priceTotal,           
-        labor: assembly.labor,           
-        laborQuantity: assembly.laborQuantity,           
+      const result = {
+        price: assembly.unitPrice,
+        priceQuantity: assembly.priceQuantity,
+        priceTotal: assembly.priceTotal,
+        labor: assembly.labor,
+        laborQuantity: assembly.laborQuantity,
         laborTotal: assembly.laborTotal
       };
 
@@ -859,7 +860,7 @@ describe('AssemblyTakeoffEffects', () => {
       { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null, inEditOrLinkingMode : false}) },
       { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1' , inEditOrLinkingMode : false}) },
       { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1', inEditOrLinkingMode : false }) },
-      
+
     ];
     testCases.forEach((testCase) => {
       it('should dispatch generateNewItemId on assembly item changes', fakeAsync(() => {
