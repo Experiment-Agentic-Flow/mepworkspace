@@ -1,26 +1,43 @@
 @import 'trimbleThemes/theme.scss';
 
-::ng-deep .dx-list .dx-empty-message {
+:host ::ng-deep .dx-list.dx-empty-collection {
   border-top: none;
+  min-height: 0px;
   padding-bottom: 5px;
+  display: none;
 }
 
-::ng-deep .dx-list .dx-list-item {
+:host ::ng-deep .dx-list .dx-list-item {
   border-top: none;
   padding-bottom: 5px;
+  display: flex;
+  align-items: center;
+  height: unset !important;
+  &:hover,
+  &:active {
+    background-color: unset !important;
+  }
+
+  .dx-list-reorder-handle-container {
+    background: var(--neutral-white, #fff);
+    order: -1;
+    height: 48px;
+    padding: 10px;
+  }
 }
 
-::ng-deep .dx-list .dx-list-item .dx-state-hover {
+:host ::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused {
   background-color: unset !important;
+  color: unset !important;
 }
 
-.column-option-row {
+.column-option-template {
   display: flex;
   height: 48px;
   width: 100%;
-  padding: 0px 16px 0px 30px;
   align-items: center;
   background: var(--neutral-white, #fff);
+  padding: 0px 0px 0px 35px;
 }
 
 .label-style {
