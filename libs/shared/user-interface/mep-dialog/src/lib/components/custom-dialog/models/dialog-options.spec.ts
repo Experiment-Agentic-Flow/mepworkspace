@@ -73,7 +73,7 @@ describe('MEPDialogOptions', () => {
     const item = defaultDiscardChangesConfirmationDialog;
 
     expect(item.title).toEqual('discardChangesTitle');
-    expect(item.message).toEqual('warningQuit');
+    expect(item.message).toEqual('discardChangesMessage');
     expect(item.primaryButtonText).toEqual('discardButton');
     expect(item.secondaryButtonText).toEqual('cancelButton');
     expect(item.isCloseDisabled).toBeFalsy();
