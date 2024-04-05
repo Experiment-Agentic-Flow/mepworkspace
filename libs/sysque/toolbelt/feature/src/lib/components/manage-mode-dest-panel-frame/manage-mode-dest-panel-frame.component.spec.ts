@@ -867,7 +867,6 @@ describe('ManageModePanelFrameComponent', () => {
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.destSystemName = destState.selectedSystem;
     component.copiedItemInfo.srcSystemName = sourceState.selectedSystem;
-
     component.copiedItemList = [];
 
     component.copiedItemList.push(component.copiedItemInfo);
