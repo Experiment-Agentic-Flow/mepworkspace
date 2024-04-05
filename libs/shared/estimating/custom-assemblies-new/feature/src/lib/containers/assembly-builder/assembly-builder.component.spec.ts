@@ -435,7 +435,61 @@ describe('AssemblyBuilderComponent', () => {
       expect(saveAssemblySpy).toHaveBeenCalledWith(assembly.description, assemblyItems);
     });
 
-    it('should call saveAssembly with INVALID pending data', async () => {
+    it('should call saveNewAssembly with pending data', async () => {
+      const assembly = null;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          hasMateria3DImage: true,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      const saveNewAssemblySpy = jest.spyOn(assembliesFacade, 'saveNewAssembly');
+
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
+
+      //configure datagrid mock
+      const dataGrid = {
+        hasEditData: jest.fn()
+          .mockReturnValueOnce(true)
+          .mockReturnValueOnce(false),
+        saveEditData: jest.fn().mockResolvedValue(undefined),
+      } as any;
+
+      initComponent();
+
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
+
+      await component.onSaveAssembly();
+
+      expect(dataGrid.hasEditData).toHaveBeenCalled();
+      expect(dataGrid.saveEditData).toHaveBeenCalled();
+      expect(toastService.error).toBeCalledTimes(0);
+      expect(saveNewAssemblySpy).toHaveBeenCalledWith(undefined, assemblyItems);
+    });
+
+    it('should not call saveAssembly with INVALID pending data', async () => {
       const assembly = { description: 'AssemblyName' } as Assembly;
       const assemblyItems = [
         {
@@ -537,6 +591,56 @@ describe('AssemblyBuilderComponent', () => {
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(toastService.error).toBeCalledTimes(0);
       expect(saveAssemblySpy).toHaveBeenCalledWith(assembly.description, assemblyItems);
+    });
+
+    it('should call saveAssembly with NO pending data', async () => {
+      const assembly = null;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          hasMateria3DImage: true,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      const saveNewAssemblySpy = jest.spyOn(assembliesFacade, 'saveNewAssembly');
+
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
+
+      //configure datagrid mock
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValue(false),
+      } as any;
+
+      initComponent();
+
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
+
+      await component.onSaveAssembly();
+
+      expect(dataGrid.hasEditData).toHaveBeenCalled();
+      expect(toastService.error).toBeCalledTimes(0);
+      expect(saveNewAssemblySpy).toHaveBeenCalledWith(undefined, assemblyItems);
     });
   });
 
