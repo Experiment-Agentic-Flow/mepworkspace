@@ -162,7 +162,6 @@ describe('ManageModeComponent', () => {
         destSystemName: 'destSelectedSystem',
         category: 'someCategory',
         isDuplicate: true,
-
         destCategory: 'DestCategory',
         ifDestIsCustomContent: 'false',
         needToSetUpHangerStatus: false,
@@ -193,7 +192,6 @@ describe('ManageModeComponent', () => {
         category: 'category',
         copiedItem: item1,
         isDuplicate: true,
-
         destCategory: 'DestCategory',
         ifDestIsCustomContent: 'false',
         needToSetUpHangerStatus: false,
@@ -222,7 +220,6 @@ describe('ManageModeComponent', () => {
         category: 'category',
         copiedItem: item1,
         isDuplicate: false,
-
         destCategory: 'DestCategory',
         ifDestIsCustomContent: 'false',
         needToSetUpHangerStatus: false,
@@ -254,7 +251,6 @@ describe('ManageModeComponent', () => {
       destSystemName: 'System2',
       category: 'Ladder Cable Tray',
       isDuplicate: false,
-
       destCategory: 'DestCategory',
       ifDestIsCustomContent: 'false',
       needToSetUpHangerStatus: false,
@@ -268,7 +264,6 @@ describe('ManageModeComponent', () => {
       destSystemName: 'System2',
       category: 'Ladder Cable Tray',
       isDuplicate: false,
-
       destCategory: 'DestCategory',
       ifDestIsCustomContent: 'false',
       needToSetUpHangerStatus: false,
@@ -305,7 +300,6 @@ describe('ManageModeComponent', () => {
         destSystemName: '',
         category: '',
         isDuplicate: true,
-
         destCategory: 'DestCategory',
         ifDestIsCustomContent: 'false',
         needToSetUpHangerStatus: false,
@@ -377,7 +371,6 @@ describe('ManageModeComponent', () => {
         category: 'category',
         copiedItem: item1,
         isDuplicate: true,
-
         destCategory: 'DestCategory',
         ifDestIsCustomContent: 'false',
         needToSetUpHangerStatus: false,
@@ -395,7 +388,6 @@ describe('ManageModeComponent', () => {
         destSystemName: 'destSelectedSystem',
         category: 'someCategory',
         isDuplicate: true,
-
         destCategory: 'DestCategory',
         ifDestIsCustomContent: 'false',
         needToSetUpHangerStatus: false,
@@ -426,7 +418,6 @@ describe('ManageModeComponent', () => {
         destSystemName: '',
         category: '',
         isDuplicate: true,
-
         destCategory: 'DestCategory',
         ifDestIsCustomContent: 'false',
         needToSetUpHangerStatus: false,
@@ -442,7 +433,6 @@ describe('ManageModeComponent', () => {
         destSystemName: 'destSelectedSystem',
         category: 'someCategory',
         isDuplicate: true,
-
         destCategory: 'DestCategory',
         ifDestIsCustomContent: 'false',
         needToSetUpHangerStatus: false,
@@ -474,7 +464,6 @@ describe('ManageModeComponent', () => {
         destSystemName: '',
         category: '',
         isDuplicate: true,
-
         destCategory: 'DestCategory',
         ifDestIsCustomContent: 'false',
         needToSetUpHangerStatus: false,
