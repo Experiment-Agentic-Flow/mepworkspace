@@ -12,7 +12,7 @@ export class ColumnFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getColumns(): Observable<MEPColumnOptions[]> {
+  getColumns(acceptExtendedAttributes: boolean): Observable<MEPColumnOptions[]> {
     const columns = [
       createColumnOptions({
         dataField: 'catalogNumber',
@@ -33,6 +33,18 @@ export class ColumnFactory {
         dataField: 'manufacturerName',
       }),
       createColumnOptions({
+        dataField: 'material',
+        visible: acceptExtendedAttributes
+      }),
+      createColumnOptions({
+        dataField: 'color',
+        visible: acceptExtendedAttributes
+      }),
+      createColumnOptions({
+        dataField: 'finish',
+        visible: acceptExtendedAttributes
+      }),
+      createColumnOptions({
         dataField: 'unitPrice',
         alignment: 'right',
         cellTemplate: 'precisionTwoCell',
@@ -46,7 +58,7 @@ export class ColumnFactory {
       }),
     ];
 
-    const translatedColumns = columns.map((column) => {
+    const translatedColumns = columns.filter(column => column.visible).map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.dataField}`, {}, this.translationScope).pipe(
         map((translatedCaption) => ({ ...column, caption: translatedCaption } as MEPColumnOptions)),
         take(1)
