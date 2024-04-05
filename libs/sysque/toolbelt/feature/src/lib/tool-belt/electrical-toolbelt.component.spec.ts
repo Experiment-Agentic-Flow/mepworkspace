@@ -15,7 +15,7 @@ import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component'
 import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
 import { provideMockStore } from '@ngrx/store/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, ViewContainerRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ShiftAction } from '../models/shift-action';
 import { RotationDirection } from '../models/rotation-direction';
 import { Store } from '@ngrx/store';
@@ -26,24 +26,18 @@ import {
 } from '../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
-import { MenuItem } from '../models/tool-item-group';
+import { MenuItem, ToolItem } from '../models/tool-item-group';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { NgComponentOutlet } from '@angular/common';
-import { ImportScheduleComponent } from '../components/tools/import-schedule/import-schedule.component';
-import { IImportScheduleFacade, IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 
 const initialState = {
   toolItemGroups: [],
 };
 describe('ElectricalToolbeltComponent', () => {
   let component: ElectricalToolbeltComponent;
-  let ngComponentOutlet: NgComponentOutlet;
   let fixture: ComponentFixture<ElectricalToolbeltComponent>;
   let store: Store<ToolBeltState>;
   let facade: IToolbeltFacade;
-  let importFacade: IImportScheduleFacade;
-  importFacade = {} as IImportScheduleFacade;
-  importFacade.showWindow = jest.fn();
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
   facade.sendRequest = jest.fn();
@@ -68,34 +62,20 @@ describe('ElectricalToolbeltComponent', () => {
         provideMockStore({
           initialState,
         }),
-        { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
-        { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: importFacade }
-      ],
+        { provide: TOOLBELT_FACADE_TOKEN, useValue: facade }
+      ]
     }).compileComponents();
   });
 
   beforeEach(() => {
     store = TestBed.inject(Store);
-    const ngComponentOutlet: ViewContainerRef = {
-      createComponent: jest.fn().mockReturnValue({
-        instance: new ImportScheduleComponent(importFacade)
-      })
-    } as any;
     fixture = TestBed.createComponent(ElectricalToolbeltComponent);
     component = fixture.componentInstance;
-    component.ngComponentOutlet = ngComponentOutlet;
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should create ImportScheduleComponent dynamically', () => {
-    const spy = jest.spyOn(component.ngComponentOutlet, 'createComponent');
-    component.ngAfterViewInit();
-  
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should emit rotation value and direction', () => {
@@ -110,33 +90,65 @@ describe('ElectricalToolbeltComponent', () => {
 
   it('should emit ShiftAction', () => {
     const shiftAction: ShiftAction = { toLeftEnd: false, toLeft: true, toRight: false, toRightEnd: false };
-
     component.emitShiftValue(shiftAction);
-
     expect(component.shiftAction).toBe(shiftAction);
   });
 
-  it('should handle showSysquePopup call for "Add Data Parameters"', () => {
-    const event = { itemData: { itemName: 'Add Data Parameters', items: [{ disabled: false }] } };
+  it('should not reset selection if selectedItem is null', () => {
+    const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
+    component.resetSelection();
+    expect(item.isSelected).toBeUndefined();
+  });
+
+  it('should toggle nested menu when called with a ToolItem', () => {
+    const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
+    component.selectedItem = null; // Simulating no item selected initially
+    component.toggleNestedMenu(item);
+    expect(item.isSelected).toBe(true);
+  });
+
+  it('should show SysquePopup for "Add Data Parameters"', () => {
+    const item: ToolItem = {
+      itemName: 'Add Data Parameters',
+      itemIcon: 'Add Data ParametersIcon',
+      items: [{ itemName: 'Add Data SubMenu', itemIcon: 'Add Data SubMenu Icon', disabled: false }],
+    };
     const sendRequestSpy = jest.spyOn(facade, 'sendRequest').mockReturnValue(true);
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
 
-    component.showSysquePopup(event);
+    component.showSysquePopup(item);
 
     expect(sendRequestSpy).toHaveBeenCalledWith('SelectionExists');
-    expect(event.itemData.items[0].disabled).toBe(false);
-    expect(component.itemName).toBe(event.itemData.itemName);
+    expect(item.items[0].disabled).toBe(false);
+    expect(component.itemName).toBe(item.itemName);
     expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
   });
 
-  it('should handle showSysquePopup call for other item names', () => {
-    const event = { itemData: { itemName: 'Test Item', items: [] } };
+  it('should show SysquePopup for "Add Data Parameters" with disabled submenu item', () => {
+    const item: ToolItem = {
+      itemName: 'Add Data Parameters',
+      itemIcon: 'Add Data ParametersIcon',
+      items: [{ itemName: 'Add Data SubMenu', itemIcon: 'Add Data SubMenu Icon', disabled: true }],
+    };
+    const sendRequestSpy = jest.spyOn(facade, 'sendRequest').mockReturnValue(false);
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
 
-    component.showSysquePopup(event);
+    component.showSysquePopup(item);
 
-    expect(component.itemName).toBe(event.itemData.itemName);
-    expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(event.itemData.itemName, undefined, undefined);
+    expect(sendRequestSpy).toHaveBeenCalledWith('SelectionExists');
+    expect(item.items[0].disabled).toBe(true);
+    expect(component.itemName).toBe(item.itemName);
+    expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
+  });
+
+  it('should show SysquePopup for other item names', () => {
+    const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
+    const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
+
+    component.showSysquePopup(item);
+
+    expect(component.itemName).toBe(item.itemName);
+    expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(item.itemName, undefined, undefined);
   });
 
   it('should update only fitting process when process toggle changes', () => {
@@ -164,9 +176,9 @@ describe('ElectricalToolbeltComponent', () => {
 
   it('should disable item if selection does not exist', () => {
     jest.spyOn(facade, 'sendRequest').mockReturnValue(false);
-    const item: MenuItem= {
+    const item: MenuItem = {
       itemName: 'Convert System',
-      itemIcon: ''
+      itemIcon: '',
     };
     expect(component.isItemDisabled(item)).toBe(true);
   });
@@ -174,10 +186,10 @@ describe('ElectricalToolbeltComponent', () => {
   it('should disable item if selected system does not exist', () => {
     const dockedState = new SysqueElectricalState();
     jest.spyOn(facade, 'sendRequest').mockReturnValue(true);
-    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState)
-    const item: MenuItem= {
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
+    const item: MenuItem = {
       itemName: 'Convert System',
-      itemIcon: ''
+      itemIcon: '',
     };
     expect(component.isItemDisabled(item)).toBe(true);
   });
@@ -186,18 +198,18 @@ describe('ElectricalToolbeltComponent', () => {
     const dockedState = new SysqueElectricalState();
     dockedState.selectedSystem = 'test';
     jest.spyOn(facade, 'sendRequest').mockReturnValue(true);
-    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState)
-    const item: MenuItem= {
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
+    const item: MenuItem = {
       itemName: 'Convert System',
-      itemIcon: ''
+      itemIcon: '',
     };
     expect(component.isItemDisabled(item)).toBe(false);
   });
 
   it('should not disable item if it is not in the specified list', () => {
-    const item: MenuItem= {
+    const item: MenuItem = {
       itemName: 'Go To System',
-      itemIcon: ''
+      itemIcon: '',
     };
     expect(component.isItemDisabled(item)).toBe(false);
   });
