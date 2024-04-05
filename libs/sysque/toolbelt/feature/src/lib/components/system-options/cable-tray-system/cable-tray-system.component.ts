@@ -117,7 +117,6 @@ export class CableTraySystemComponent implements OnInit {
   onWireFillSpecValueChanged(event: any): void {
     if (event.value) {
       this.selectedWireFill = event.value;
-      debugger;
       const selectionExist = this.facade.getLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS);
       this.disableApplyBtn = selectionExist === 'true' ? false : true;
       this.onWireFillChanged.emit(this.selectedWireFill);
@@ -150,7 +149,6 @@ export class CableTraySystemComponent implements OnInit {
   }
 
   applySelection(): void {
-    debugger;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.selectedItem = {
       selectedProjectName: this.dockedState.projectName,
