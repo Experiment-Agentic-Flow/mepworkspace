@@ -19,6 +19,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private List<EstimateLineItemData> graphicalContentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"));
     private List<EstimateLineItemData> itemLibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ItemLibrary.json"));
     private List<EstimateLineItemData> customAssemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomAssembly.json"));
+    private EstimateLineItemData _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
 
     public GraphicalTakeoff_Favorites_Steps(
        AssertHelper assertHelper, CommonHelper commonHelper,
@@ -39,7 +40,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator takeoff a Length based Trade Service item from New Favorites in Graphical Takeoff")]
     public void WhenTheEstimatorTakeoffALengthBasedTradeServiceItemFromNewFavoritesInGraphicalTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphical(true);
+      _commonHelper.CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(_lengthBasedTradeServiceFavoriteItem, true);
     }
 
     [When(@"the estimator takeoff a Count based Item Library item from Favorites in Graphical Takeoff")]

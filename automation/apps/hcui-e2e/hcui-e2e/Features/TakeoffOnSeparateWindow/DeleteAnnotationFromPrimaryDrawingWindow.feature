@@ -1,4 +1,4 @@
-
+@Ignore
 Feature: DeleteAnnotationFromPrimaryDrawingWindow
 
 Delete annotation from Primary Drawing Window

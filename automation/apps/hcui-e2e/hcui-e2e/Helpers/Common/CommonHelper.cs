@@ -576,6 +576,8 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
+    //this method can be replaced with CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(),
+    //and pass itemType instead of _countBasedTradeServiceFavoriteItem
     public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical(bool isNewFavorites = false)
     {
       NavigateToAppropriateFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItem);
@@ -763,9 +765,9 @@ namespace hcui_e2e.Helpers.Common
       Takeoff(_lengthBasedTradeServiceFavoriteItem, quantity);
     }
 
-    public void CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphical(bool isNewFavorites = false)
+    public void CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(EstimateLineItemData itemType, bool isNewFavorites = false, bool drawAnnotationForLinkInSplit = false)
     {
-      NavigateToAppropriateFavoritesPageAndAddItem(_lengthBasedTradeServiceFavoriteItem);
+      NavigateToAppropriateFavoritesPageAndAddItem(itemType);
       _favoritesHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
@@ -781,7 +783,14 @@ namespace hcui_e2e.Helpers.Common
       }
 
       TakeOffMyContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
+
+      if (drawAnnotationForLinkInSplit)
+      {
+        CommonStepsToEnterDataInTakeoffPanel(itemType, quantity, false);
+        CommonStepsAfterTakeoff();
+      }
+      else
+        CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemInFullscreen()
@@ -808,9 +817,39 @@ namespace hcui_e2e.Helpers.Common
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
-      CommonStepsToEnterDataInTakeoffPanel(_lengthBasedTradeService, quantity, true);
+      CommonStepsToEnterDataInTakeoffPanel(_lengthBasedTradeService, quantity, false);
       CommonStepsAfterTakeoff();
       CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
+    }
+
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToEnterDataInTakeoffPanel(_countBasedTradeServiceContent, quantity, false);
+      CommonStepsAfterTakeoff();
+      CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedEstimateItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      TakeoffEstimateItemInGraphicalTakeoff(_lengthBasedCustomItem);
+      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
+    }
+
+    public void CommonStepsToTakeoffACountBasedEstimateItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      TakeoffEstimateItemInGraphicalTakeoff(_countBasedCustomItem);
+      CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
     }
 
     public void CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical(bool isNewFavorites = false)
@@ -1050,6 +1089,14 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsAfterTakeoff();
     }
 
+    public void TakeoffEstimateItemInGraphicalTakeoff(EstimateLineItemData itemType)
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, itemType);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
     public void TakeOffLibraryContentInGraphicalTakeOff()
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -1073,6 +1120,7 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.CreateEstimate();
       _navigationMenuPage.ClickCloseoutLink();
     }
+
     public void CommonStepsToTakeoffCustomItemAndNavigateToCloseout()
     {
       CommonStepsTillTakeOffWithoutDrawings();
