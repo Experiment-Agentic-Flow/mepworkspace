@@ -7,7 +7,7 @@ import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 
 describe('WbsTagsGridColumnDefinition', () => {
   const wbsFacadeStub: WbsFacade = <any>{
-    tagsForCategory$: EMPTY,
+    wbsNodes$: EMPTY,
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -58,52 +58,69 @@ describe('WbsTagsGridColumnDefinition', () => {
   });
 
   describe('validateUserInputTagAlreadyExists', () => {
-    it('should return a resolved promise with true when the tag does not exist', async () => {
-      wbsFacadeStub.tagsForCategory$ = of<WbsNode[]>([
+    it('should return true when the tag does not exist', () => {
+      wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
         { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
-      let component = TestBed.inject(WbsTagsGridColumnDefinition);
+      let subject = TestBed.inject(WbsTagsGridColumnDefinition);
 
-      const result = await component.validateUserInputTagAlreadyExists({ value: 'newTag' });
+      const result = subject.validateUserInputTagAlreadyExists({ value: 'newTag' });
       expect(result).toBe(true);
     });
 
-    it('should return a resolved promise with false when the tag already exists', async () => {
-      wbsFacadeStub.tagsForCategory$ = of<WbsNode[]>([
+    it('should return false when the tag already exists', () => {
+      wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
         { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
-      let component = TestBed.inject(WbsTagsGridColumnDefinition);
+      let subject = TestBed.inject(WbsTagsGridColumnDefinition);
 
-      const result = await component.validateUserInputTagAlreadyExists({ value: 'tag1' });
+      const result = subject.validateUserInputTagAlreadyExists({ value: 'tag1' });
       expect(result).toBe(false);
     });
 
-    it('should return a resolved promise with false when the tag already exists and have leading spaces', async () => {
-      wbsFacadeStub.tagsForCategory$ = of<WbsNode[]>([
+    it('should return false when the tag already exists and have leading spaces', () => {
+      wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
         { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
-      let component = TestBed.inject(WbsTagsGridColumnDefinition);
+      let subject = TestBed.inject(WbsTagsGridColumnDefinition);
 
-      const result = await component.validateUserInputTagAlreadyExists({ value: '  tag2' });
+      const result = subject.validateUserInputTagAlreadyExists({ value: '  tag2' });
       expect(result).toBe(false);
     });
 
-    it('should return a resolved promise with false when the tag already exists and have trailing spaces', async () => {
-      wbsFacadeStub.tagsForCategory$ = of<WbsNode[]>([
+    it('should return false when the tag already exists and have trailing spaces', () => {
+      wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
         { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
-      let component = TestBed.inject(WbsTagsGridColumnDefinition);
+      let subject = TestBed.inject(WbsTagsGridColumnDefinition);
 
-      const result = await component.validateUserInputTagAlreadyExists({ value: 'tag3  ' });
+      const result = subject.validateUserInputTagAlreadyExists({ value: 'tag3  ' });
       expect(result).toBe(false);
+    });
+  });
+
+  [
+    { tagName: 'tag1', existingTags: <any>[{ nodeName: 'tag1' }, { nodeName: 'tag2' }], expected: false },
+    { tagName: 'tag3', existingTags: <any>[{ nodeName: 'tag1' }, { nodeName: 'tag2' }], expected: true },
+  ].forEach((testData) => {
+    it('should validate the tag name based on the existing tags on name column', () => {
+      const wbsFacade = TestBed.inject(WbsFacade);
+      wbsFacade.wbsNodes$ = of(testData.existingTags);
+      const columnDefinitions = TestBed.inject(WbsTagsGridColumnDefinition);
+
+      const customRule = columnDefinitions['name'].validationRules.filter((rule) => rule.type === 'custom')[0] as any;
+
+      const result = customRule.validationCallback({ value: testData.tagName });
+
+      expect(result).toEqual(testData.expected);
     });
   });
 });
