@@ -34,6 +34,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private readonly selectedItemId = signal(null);
   private readonly isReadonlyContentList = signal(false);
   private mepGridApi: MepGridApi;
+  private isDeleteInProgress = false;
 
   hasNoLists = false;
   selectedListId: string;
@@ -76,6 +77,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit(): void {
+    this.listItemOptions.canComponentDeactivate = () => this.canComponentDeactivate();
     this.configureGridOptions();
 
     this.contentListFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
@@ -122,6 +124,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       });
     };
 
+    this.gridOptions.onRowInserting = (e) => {
+      e.cancel = this.isDeleteInProgress;
+    };
+
     this.gridOptions.sorting = { mode: 'multiple' };
     this.gridOptions.repaintChangesOnly = true;
 
@@ -149,6 +155,24 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         this.contentListItemFacade.itemDeleted(this.selectedListId, this.selectedItemId());
       }
     });
+  }
+
+  private deleteNewListItem() {
+    if (this.mepGridApi.newRowHasChanges()) {
+      this.isDeleteInProgress = true;
+      const discardChangesConfirmationDialog = this.dialogService.discardChangesConfirmation();
+      discardChangesConfirmationDialog.afterClosed$.subscribe((dialogResult) => {
+        if (dialogResult) {
+          this.mepGrid.dxGrid.instance.cancelEditData();
+        } else {
+          this.mepGridApi.focusLastEditedCell();
+        }
+
+        this.isDeleteInProgress = false;
+      });
+    } else {
+      this.mepGrid.dxGrid.instance.cancelEditData();
+    }
   }
 
   private refreshGrid() {
@@ -191,7 +215,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
           () => this.isReadonlyContentList() || (!this.selectedItemId() && !this.mepGridApi.isNewRowActive())
         ),
         tooltip: computed(() => this.getDeleteTooltip()),
-        itemClicked: (e) => this.onDeleteItemClicked(e),
+        itemClicked: () => this.onDeleteItemClicked(),
       }),
       getPrimaryToolbarItem({
         id: 'addContentListItem',
@@ -199,7 +223,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         isDisabled: this.isReadonlyContentList.asReadonly(),
         isVisible: this.listItemOptions.isAddItemEnabled,
         tooltip: computed(() => this.getAddTooltip()),
-        itemClicked: (e) => this.addItemClicked.emit(true),
+        itemClicked: () => this.addItemClicked.emit(true),
       }),
       getPrimaryToolbarItem({
         id: 'createContentListItem',
@@ -214,16 +238,20 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   private setupNoDataInfoGraphic() {
     this.gridOptions.noDataInfoGraphic = {
-      imageSrc: 'assets/estimation/images/sad-faces.svg',
+      imageSrc: 'assets/estimation/images/no-items.svg', //HON-26122 - Move asset to a wider scope
       title: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItems`),
-      message: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItemsDescription`),
+      message: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItemsDescription`, {
+        buttonName: this.listItemOptions.isAddItemEnabled()
+          ? this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`)
+          : this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
+      }),
       showOnlyOnInitialLoad: false,
     };
   }
 
-  private onDeleteItemClicked(e) {
+  private onDeleteItemClicked() {
     if (this.mepGridApi.isNewRowActive()) {
-      this.mepGrid.dxGrid.instance.cancelEditData();
+      this.deleteNewListItem();
     } else {
       this.deleteListItem();
     }
@@ -253,6 +281,30 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private getAddTooltip() {
     const key = this.isReadonlyContentList() ? 'itemReadonlyTooltip' : 'addItem';
     return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.${key}`);
+  }
+
+  private canComponentDeactivate(): boolean | Observable<boolean> {
+    if (!this.mepGridApi || !this.mepGrid.dxGrid) {
+      return true;
+    }
+
+    this.mepGrid.dxGrid.instance.closeEditCell();
+
+    if (!this.mepGridApi.isNewRowActive() || !this.mepGridApi.newRowHasChanges() || this.mepGridApi.isNewRowValid()) {
+      return true;
+    }
+
+    const canDeactivate$: Subject<boolean> = new Subject<boolean>();
+    const discardChangesConfirmationDialog = this.dialogService.discardChangesConfirmation();
+    discardChangesConfirmationDialog.afterClosed$.subscribe((dialogResult) => {
+      canDeactivate$.next(dialogResult);
+
+      if (!dialogResult) {
+        this.mepGridApi.focusLastEditedCell();
+      }
+    });
+
+    return canDeactivate$;
   }
 
   ngOnDestroy(): void {
