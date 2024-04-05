@@ -69,20 +69,16 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           },
         };
 
+        // New Workbench Endpoint - determine assembly type based on items children
         if (this.featureDevTrimbleCreatorReplacement) {
           let assemblyType = [];
           item.children.forEach((child) => {
             assemblyType.push(child.measureType);
           });
-          if (assemblyType.includes('count')) {
-            if (assemblyType.includes('length')) {
-              item.assemblyType = AssemblyType.LengthAndCount;
-            } else {
-              item.assemblyType = AssemblyType.Count;
-            }
-          } else {
-            item.assemblyType = AssemblyType.Length;
-          }
+          item.assemblyType =
+            assemblyType.includes('count') ?
+              (assemblyType.includes('length') ? AssemblyType.LengthAndCount : AssemblyType.Count)
+              : AssemblyType.Length;
         } else {
           const assemblyType =
             (item.assemblyType as string) === 'Count'

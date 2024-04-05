@@ -69,10 +69,10 @@ export class WorkbenchAssembliesMechanicalContentProvider implements ContentProv
       map(([assembly]) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType,
-          itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId, // New Workbench Endpoint
-          itemDescription: assembly.name ? assembly.name : assemblyName, // New Workbench Endpoint - remove
+          itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId,
+          itemDescription: assembly.name ? assembly.name : assemblyName,
           catalogNumber: undefined,
-          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components ? assembly.components : assembly.items), // New Workbench Endpoint - remove components
+          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components ? assembly.components : assembly.items),
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: undefined,
@@ -83,20 +83,16 @@ export class WorkbenchAssembliesMechanicalContentProvider implements ContentProv
           catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
         };
 
+        // New Workbench Endpoint - determine assembly type based on items children
         if (this.featureDevTrimbleCreatorReplacement) {
           let assemblyType = [];
           item.children.forEach((child) => {
             assemblyType.push(child.measureType);
           });
-          if (assemblyType.includes('count')) {
-            if (assemblyType.includes('length')) {
-              item.assemblyType = AssemblyType.LengthAndCount;
-            } else {
-              item.assemblyType = AssemblyType.Count;
-            }
-          } else {
-            item.assemblyType = AssemblyType.Length;
-          }
+          item.assemblyType =
+          assemblyType.includes('count') ?
+            (assemblyType.includes('length') ? AssemblyType.LengthAndCount : AssemblyType.Count)
+            : AssemblyType.Length;
         } else {
           const assemblyType =
             (item.assemblyType as string) === 'Count'
