@@ -5,6 +5,7 @@
         <h2 id="orderDetailsHeader">{{ t('orderDetails') }}</h2>
         <div id="dropDownOrderStatusWrapper" #statusTooltipTarget>
           <ng-select
+            *ngIf="!order.isDigital; else showStatusAsLabel"
             id="dropDownOrderStatus"
             bindLabel="translation"
             name="status"
@@ -24,6 +25,9 @@
               </div>
             </ng-option>
           </ng-select>
+          <ng-template #showStatusAsLabel>
+            <label id="orderStatus" class="order-field-value">{{ getStatusTranslation(order.status.value) }}</label>
+          </ng-template>
           <dx-tooltip [target]="statusTooltipTarget" *ngIf="isStatusDisabled" showEvent="dxhoverstart" hideEvent="dxhoverend">
             {{ t('statusDisabledTooltip')}}
           </dx-tooltip>

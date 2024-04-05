@@ -185,4 +185,9 @@ export class OrderDetailsCardComponent implements OnChanges {
   private validateERPFields() {
     this.glCodeControl.updateValueAndValidity();
   }
+
+  getStatusTranslation(status) {
+    const orderStatus = this.orderStatuses.find((obj) => obj.key === status);
+    return orderStatus.translation;
+  }
 }

@@ -260,4 +260,54 @@ describe('OrderDetailsCardComponent', () => {
             expect(component.requiredValidator(<any>data.control)).toEqual(data.result);
         });
     });
+
+
+    describe('getStatusTranslation', () => {
+        beforeEach(() => {
+            component.orderStatuses = [
+                { key: OrderStatusEnum.Draft, translation: 'Draft' },
+                { key: OrderStatusEnum.Submitted, translation: 'Submitted' },
+                { key: OrderStatusEnum.Ordered, translation: 'Ordered' },
+                { key: OrderStatusEnum.Declined, translation: 'Declined' },
+                { key: OrderStatusEnum.ChangesPending, translation: 'ChangesPending' },
+                { key: OrderStatusEnum.Resubmitted, translation: 'Resubmitted' },
+            ];
+        });
+
+        it('should return translated text when order status is draft', () => {
+            const result = component.getStatusTranslation(OrderStatusEnum.Draft);
+
+            expect(result).toEqual(OrderStatusEnum.Draft);
+        });
+
+        it('should return translated text when order status is submitted', () => {
+            const result = component.getStatusTranslation(OrderStatusEnum.Submitted);
+
+            expect(result).toEqual(OrderStatusEnum.Submitted);
+        });
+
+        it('should return translated text when order status is ordered', () => {
+            const result = component.getStatusTranslation(OrderStatusEnum.Ordered);
+
+            expect(result).toEqual(OrderStatusEnum.Ordered);
+        });
+
+        it('should return translated text when order status is declined', () => {
+            const result = component.getStatusTranslation(OrderStatusEnum.Declined);
+
+            expect(result).toEqual(OrderStatusEnum.Declined);
+        });
+
+        it('should return translated text when order status is changes pending', () => {
+            const result = component.getStatusTranslation(OrderStatusEnum.ChangesPending);
+
+            expect(result).toEqual(OrderStatusEnum.ChangesPending);
+        });
+
+        it('should return translated text when order status is Resubmitted', () => {
+            const result = component.getStatusTranslation(OrderStatusEnum.Resubmitted);
+
+            expect(result).toEqual(OrderStatusEnum.Resubmitted);
+        });
+    });
 });

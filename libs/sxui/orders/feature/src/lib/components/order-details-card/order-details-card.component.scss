@@ -11,6 +11,12 @@
       width: 132px;
       margin-left: 16px;
 
+      .order-field-value {
+        font-size: $font-size-14;
+        font-weight: $font-weight-semi-bold;
+        font-family: 'system-ui';
+      }
+
       ::ng-deep .order-status-select {
         &-draft {
           .option-value-container {
