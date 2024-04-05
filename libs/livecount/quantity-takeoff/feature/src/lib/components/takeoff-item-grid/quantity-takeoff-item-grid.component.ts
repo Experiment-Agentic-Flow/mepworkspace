@@ -42,7 +42,6 @@ import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Guid } from 'guid-typescript';
 import { ItemTypesQuantitiesMapping } from '../../assets/default-data/item-types-quantities-mapping';
-import { vi } from 'date-fns/locale';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 
 @Component({
@@ -560,7 +559,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         case ValidEditOperations.resizing:
         case ValidEditOperations.orderChange: {
           this.isGridEdited = event.previousValue !== event.value;
-          console.log('orderChange', this.isGridEdited);
           break;
         }
         case ValidEditOperations.filtering:
@@ -661,18 +659,17 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     if (
       !(
         currentVisibleColumns.length === visibleListColumn.length &&
-        currentVisibleColumns === visibleListColumn &&
         currentVisibleColumns.every((column, index) => column === visibleListColumn[index])
       )
     ) {
       this.handleColumnVisibilityAndOrder(visibleListColumn);
+      this.mepGrid.dxGrid.instance.repaint();
+      this.quantityTakeoffManagerFacade.setGridEdited(true);
+      this.viewGroupingAndHiddenColumnInfo.emit({
+        groupInfo: this.isGroupingApplied ? this.groupKeys : undefined,
+        hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
+      });
     }
-    this.mepGrid.dxGrid.instance.repaint();
-    this.quantityTakeoffManagerFacade.setGridEdited(true);
-    this.viewGroupingAndHiddenColumnInfo.emit({
-      groupInfo: this.isGroupingApplied ? this.groupKeys : undefined,
-      hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
-    });
     this.updateVisibleAndHiddenList();
   }
 

@@ -437,6 +437,8 @@ describe('TakeoffItemGridComponent', () => {
 
     expect(component.gridOptions.columns.length).toEqual(3);
     expect(component.gridOptions.columns[1].visible).toBeTruthy();
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(12);
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(12);
   });
 
   it('should SET UP Takeoff manager columns when group row is expanded', () => {
@@ -495,6 +497,8 @@ describe('TakeoffItemGridComponent', () => {
 
     expect(component.gridOptions.columns.length).toEqual(3);
     expect(component.gridOptions.columns[1].visible).toBeTruthy();
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(12);
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(12);
   });
 
   describe('itemClicked', () => {
@@ -1116,7 +1120,7 @@ describe('TakeoffItemGridComponent', () => {
     const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
     component.groupKeys = ['itemType'];
-    component.hiddenColumnsList = [{ name: 'origin', caption: 'Origin' }];
+    component.hiddenColumnsList = [{ id: 'origin', text: 'Origin' }];
 
     component.saveCurrentGridState();
     expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(component.selectedView.id, 'Value', {
@@ -1138,7 +1142,7 @@ describe('TakeoffItemGridComponent', () => {
 
     const columnName = 'itemType';
     component.groupKeys = [columnName];
-    component.hiddenColumnsList = [{ name: 'origin', caption: 'Origin' }];
+    component.hiddenColumnsList = [{ id: 'origin', text: 'Origin' }];
 
     const onGroupingAppliedEmitSpy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
 
@@ -1175,12 +1179,13 @@ describe('TakeoffItemGridComponent', () => {
       const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
       let spy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
       component.hiddenColumnsList = undefined;
-      component.onApplyChanges({ visibleList: [{ name: 'itemDescription', caption: 'Item Description' }] });
+      component.onApplyChanges({ visibleList: [{ id: 'itemDescription', text: 'Item Description' }] });
 
       expect(spy).not.toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: [] });
       expect(setGridEditedSpy).not.toHaveBeenCalledWith(true);
     });
-    it('should apply the hidden and visible columns settings for 3D Model properties on Apply changes', () => {
+
+    it('should apply the visible columns settings for 3D Model properties on Apply changes', () => {
       createComponent();
       expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
 
@@ -1189,12 +1194,46 @@ describe('TakeoffItemGridComponent', () => {
       component.hiddenColumnsList = undefined;
       component.onApplyChanges({
         visibleList: [
-          { name: 'itemDescription', caption: 'Item Description' },
-          { name: 'propertyName,pset', caption: 'propertyName,pset' },
+          { id: 'itemDescription', text: 'Item Description' },
+          { id: 'propertyName,pset', text: 'propertyName,pset' },
         ],
       });
 
       expect(spy).toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: [] });
+      expect(setGridEditedSpy).toHaveBeenCalledWith(true);
+    });
+
+    it('should apply the hidden columns settings for 3D Model properties on Apply changes', () => {
+      createComponent();
+      expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
+
+      component.isGroupingApplied = true;
+      component.groupKeys = ['itemType'];
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          deleteColumn: jasmine.createSpy('deleteColumn'),
+          columnOption: jasmine.createSpy('columnOption'),
+          getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
+            { name: 'itemDescription', caption: 'Item Description' },
+            { name: 'itemType', caption: 'Item Type', groupIndex: 0 },
+            { name: 'propertyName,pset', caption: 'propertyName', groupIndex: 1 },
+          ]),
+          repaint: jasmine.createSpy('repaint'),
+        },
+      };
+      spyOn(component, 'getCurrentApplicableVisibleColumns').and.returnValue([
+        { name: 'itemDescription', caption: 'Item Description' },
+        { name: 'propertyName,pset', caption: 'propertyName,pset' },
+      ]);
+
+      const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
+      let spy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
+      component.hiddenColumnsList = [{ id: 'propertyName,pset', text: 'propertyName,pset' }];
+      component.onApplyChanges({
+        visibleList: [{ id: 'itemDescription', text: 'Item Description' }],
+      });
+
+      expect(spy).toHaveBeenCalledWith({ groupInfo: [ 'itemType' ], hiddenColumnInfo:  [ 'propertyName,pset' ] });
       expect(setGridEditedSpy).toHaveBeenCalledWith(true);
     });
   });
@@ -1221,21 +1260,21 @@ describe('TakeoffItemGridComponent', () => {
       { name: 'count', caption: 'count' },
     ];
 
-    component.visibleColumnsList = [{ name: 'itemDescription', caption: 'Item Description' }];
+    component.visibleColumnsList = [{ id: 'itemDescription', text: 'Item Description' }];
     component.columnsToShow = ['width', 'count'];
 
     component.getHiddenColumnsList();
     expect(component.hiddenColumnsList).not.toEqual([
-      { name: 'width', caption: 'width' },
-      { name: 'count', caption: 'count' },
+      { id: 'width', text: 'width' },
+      { id: 'count', text: 'count' },
     ]);
     expect(component.hiddenColumnsList).toEqual([
-      { name: 'count', caption: 'count' },
-      { name: 'documentName', caption: 'documentName' },
-      { name: 'origin', caption: 'origin' },
-      { name: 'property1,prop', caption: 'property1,prop' },
-      { name: 'property2,prop', caption: 'property2,prop' },
-      { name: 'width', caption: 'width' },
+      { id: 'count', text: 'count' },
+      { id: 'documentName', text: 'documentName' },
+      { id: 'origin', text: 'origin' },
+      { id: 'property1,prop', text: 'property1,prop' },
+      { id: 'property2,prop', text: 'property2,prop' },
+      { id: 'width', text: 'width' },
     ]);
   });
 
