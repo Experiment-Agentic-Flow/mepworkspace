@@ -2271,7 +2271,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(drawingsFacade.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
       });
 
-      it('should open the popup and set the list of drawings for drawing compare after fetching drawings with annotations and close the drawing compare slider panel if open', () => {
+      it('should open the popup and close the drawing compare slider panel if open', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
         drawingsFacade.allDrawings$ = <any>of([
           { id: 'a1', isDigitalDrawing: true },
@@ -2283,32 +2283,16 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
         component.isDrawingComparePanelOpen = true;
-        component.drawingCompareList = [];
 
         component.showDrawingCompareDrawingListDialog();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(true);
         expect(component.isDrawingComparePanelOpen).toBe(false);
-        expect(component.drawingCompareList.length).toBe(2);
-        expect(component.drawingCompareList.find((d) => d.id === 'a1')).toBeFalsy();
         expect(component.isDrawingComparePanelOpen).toBe(false);
       });
 
-      it('should set the list of drawings for drawing compare to [] if allDrawings is falsy', () => {
-        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
-        drawingsFacade.allDrawings$ = of(null);
-        createComponent();
-        component.selectedEstimateId = 'est1';
-        component.drawingCompareList = <any>[{ id: 'a1', isDigitalDrawing: true }];
-
-        component.showDrawingCompareDrawingListDialog();
-        fixture.detectChanges();
-
-        expect(component.drawingCompareList.length).toBe(0);
-      });
-
-      it('should NOT open the popup nor set the list of drawings for drawing compare if fetching drawings with annotations fails', () => {
+      it('should NOT open the popup if fetching drawings with annotations fails', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
         drawingsFacade.allDrawings$ = <any>of([
           { id: 'a1', isDigitalDrawing: true },
@@ -2320,14 +2304,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
         component.isDrawingComparePanelOpen = false;
-        component.drawingCompareList = [];
 
         component.showDrawingCompareDrawingListDialog();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(false);
         expect(component.isDrawingComparePanelOpen).toBe(false);
-        expect(component.drawingCompareList.length).toBe(0);
       });
     });
 
@@ -2348,7 +2330,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should start comparison of drawings', fakeAsync(() => {
       createComponent();
       spyOn(component, 'compareDrawings');
-      component.drawingCompareList = <any>[{ id: '1', name: 'dummy' }];
       component.revisedDrawingForCompare = <any>{ id: '2', name: 'revised' };
       component.isDrawingCompareListDialogVisible = true;
       fixture.detectChanges();
