@@ -14,5 +14,12 @@
     "nameAlreadyExists": "Tag name already exists in this breakdown Shared"
   },
   "deleteTag": "Delete Tag Shared",
-  "selectTagToDelete": "To delete a tag, select a row Shared"
+  "selectTagToDelete": "To delete a tag, select a row Shared",
+  "treeNames": {
+    "Work Breakdown": "Work Breakdown",
+    "WorkBreakdown2": "System",
+    "WorkBreakdown3": "Phase",
+    "WorkBreakdown4": "Area",
+    "emptyCategory": "Please add a tag to this category"
+  }
 }

@@ -1,19 +1,26 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { TranslocoService } from '@ngneat/transloco';
-import { filter, map, take } from 'rxjs';
+import { featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { combineLatest, filter, map, switchMap, take, zip } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CompanyWbsBreadcrumbResolver {
-    constructor(private wbsFacade: WbsFacade, private translocoService: TranslocoService) {}
+  selectedCategory: { id: string; name: string; treeName: string; forestId: string; };
+  constructor(
+    private wbsFacade: WbsFacade,
+    private translocoService: TranslocoService,
+    @Inject(TRANSLOCO_SCOPE) private translationScopes: ProviderScope[]
+  ) {
+  }
 
   resolve() {
-    const result$ = this.wbsFacade.selectedCategory$.pipe(
+    const result$ = combineLatest([this.wbsFacade.selectedCategory$, this.translocoService.selectTranslate('grid.name', {}, this.translationScopes.find((x) => x.scope === featureScopeName))]).pipe(
       filter(selectedCategory => selectedCategory != null),
-      map((selectedCategory) => {
+      map(([selectedCategory,_]) => {
         const categoryBreadcrumb: BreadcrumbData = {
           path: '/mycontent/companywbs',
           name: this.translocoService.translate('wbs.companyCategoryBreadcrumb')
@@ -21,7 +28,7 @@ export class CompanyWbsBreadcrumbResolver {
 
         const tagBreadcrumb: BreadcrumbData = {
           path: '/mycontent/companywbs',
-          name: this.translocoService.translate('workBreakdownStructure.treeNames.' + selectedCategory.treeName),
+          name: this.translocoService.translate('wbs.treeNames.' + selectedCategory.treeName),
         };
         return [categoryBreadcrumb, tagBreadcrumb];
       }),

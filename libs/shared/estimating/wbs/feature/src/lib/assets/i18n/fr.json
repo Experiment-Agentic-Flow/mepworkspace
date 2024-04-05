@@ -14,5 +14,12 @@
     "nameAlreadyExists": "Le nom de l'étiquette existe déjà dans cette subdivision"
   },
   "tagName": "Nom de l'étiquette",
-  "selectTagToDelete": "Pour supprimer une étiquette, sélectionnez une ligne"
+  "selectTagToDelete": "Pour supprimer une étiquette, sélectionnez une ligne",
+  "treeNames": {
+    "Work Breakdown": "Subdivision",
+    "WorkBreakdown2": "Système",
+    "WorkBreakdown3": "Phase",
+    "WorkBreakdown4": "Zone",
+    "emptyCategory": "Veuillez ajouter une étiquette à cette catégorie"
+  }
 }
