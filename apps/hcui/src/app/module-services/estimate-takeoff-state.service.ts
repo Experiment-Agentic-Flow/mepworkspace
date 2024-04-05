@@ -130,7 +130,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
             )
           );
           const itemLibrarySearchConfig = this.itemLibrarySearchConfigFactory
-            .getSearchConfig(selectedEstimate.region)
+            .getSearchConfig()
             .pipe(map((searchConfig) => [searchConfig]));
 
           return combineLatest([searchConfigs, itemLibrarySearchConfig]).pipe(
