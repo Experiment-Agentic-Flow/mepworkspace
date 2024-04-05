@@ -67,6 +67,9 @@ describe('SplitPrimaryDrawingComponent', () => {
     splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ = new Subject<{
       payload: { selectedLineItemId: string };
     }>();
+    splitPrimaryDrawingFacade.broadcastedPrimaryDrawingStatus$ = new Subject<{
+      payload: { isPrimaryDrawingDisabled: boolean };
+    }>();
     splitPrimaryDrawingFacade.takeoffQuantityCleared$ = new Subject<void>();
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
@@ -1067,5 +1070,22 @@ describe('SplitPrimaryDrawingComponent', () => {
         annotationDetails
       );
     });
+  });
+
+  describe('broadcastedPrimaryDrawingStatus$', () => {
+    [true,false].forEach((testCase) => {
+      it('should set isPrimaryDrawingVisible based on the action payload', () => {
+        initComponent();
+        component.isPrimaryDrawingDisabled = !testCase;
+
+        (
+          splitPrimaryDrawingFacade.broadcastedPrimaryDrawingStatus$ as Subject<{
+            payload: { isPrimaryDrawingDisabled: boolean };
+          }>
+        ).next({ payload: { isPrimaryDrawingDisabled: testCase } });
+  
+        expect(component.isPrimaryDrawingDisabled).toEqual(testCase);
+      });
+    })  
   });
 });

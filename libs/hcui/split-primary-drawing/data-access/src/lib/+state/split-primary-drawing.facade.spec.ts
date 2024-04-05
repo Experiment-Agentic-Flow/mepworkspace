@@ -345,4 +345,25 @@ describe('PrimaryDrawingFacade', () => {
 
     expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff: true }));
   });
+
+  [true, false].forEach((testCase) => {
+    it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastChangePrimaryDrawingStatus and broadcastedPrimaryDrawingStatus$ should return the action payload', () => {
+      facade = TestBed.inject(SplitPrimaryDrawingFacade);
+      const emits = [];
+  
+      facade.broadcastedPrimaryDrawingStatus$.subscribe((primaryDrawingStatus) =>
+        emits.push(primaryDrawingStatus)
+      );
+  
+      const mockPayload = {
+        isPrimaryDrawingDisabled: testCase,
+      };
+      actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastChangePrimaryDrawingStatus(mockPayload));
+  
+      expect(emits[0]).toEqual({
+        type: '[Split Primary Drawing Broadcast] Change Primary Drawing Status',
+        payload: mockPayload,
+      });
+    });
+  });
 });

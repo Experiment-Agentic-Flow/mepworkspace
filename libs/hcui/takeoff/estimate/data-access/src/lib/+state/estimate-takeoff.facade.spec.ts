@@ -391,4 +391,20 @@ describe('EstimateTakeoffFacade', () => {
       });
     });
   });
+
+  describe('changePrimaryDrawingStatus', () => {
+    [true, false].forEach((testCase) => {
+      it('should dispach EstimateTakeoffActions.changePrimaryDrawingStatus with correct data when called', () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+        const subject = TestBed.inject(EstimateTakeoffFacade);
+    
+        subject.changePrimaryDrawingStatus(testCase);
+    
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          EstimateTakeoffActions.changePrimaryDrawingStatus({ isPrimaryDrawingDisabled: testCase })
+        );
+      });
+    });
+  });
 });
