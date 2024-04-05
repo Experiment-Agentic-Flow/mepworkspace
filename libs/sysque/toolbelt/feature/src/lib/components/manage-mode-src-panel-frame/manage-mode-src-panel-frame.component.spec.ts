@@ -15,6 +15,7 @@ import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { CUSTOM_ELEMENTS_SCHEMA, QueryList, ChangeDetectorRef } from '@angular/core';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
+import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
@@ -482,5 +483,43 @@ describe('ManageModePanelFrameComponent', () => {
     component.storageEventListener(mockEvent);
 
     expect(component.storageEventListenerForCategories).toHaveBeenCalled();
+  });
+
+  it('should handle CATEGORY_CREATION_SUCCESS', () => {
+    const mockCategories: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    component.state.selectedCategory = 'test1';
+    component.state.categoryList = mockCategories
+    component.categoryList$ = of(component.state.categoryList);
+    component.onCategoryChanged = jest.fn();
+
+    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_CREATION_SUCCESS);
+
+    expect(component.state.selectedCategory).toBe('test1');
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'test1', event: 'event from storage event listener' });
+  });
+
+  it('should handle CATEGORY_RENAMED_SUCCESS', () => {
+    const mockCategories1: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    const mockCategories2: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test3', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    component.state.categoryList = mockCategories1
+    component.state.selectedCategory = 'category1';
+    component.state.selectedSystem = 'system1';
+    component.categoryList$ = of(mockCategories1);
+    component.onCategoryChanged = jest.fn();
+    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories2));
+
+    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_RENAMED_SUCCESS);
+
+    expect(component.state.selectedCategory).toBe('test3');
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'test3', event: 'event from storage event listener' });
   });
 });
