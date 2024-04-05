@@ -1902,49 +1902,6 @@ export class CanvasManager {
     }
   }
 
-  selectObjectsByGroupId(groupId: string, isExternal: boolean) {
-    const group = this.utilities.selectObjectsByGroup(groupId);
-
-    this.selectObjects(group, isExternal);
-  }
-
-  selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {
-    const group = Selector.getObjectsByTakeoffId(takeoffId);
-
-    this.selectObjects(group, isExternal);
-  }
-
-  selectAllObjectsByTakeoffIds(takeoffIds: string[], isExternal: boolean) {
-    let allTakeoffs = [];
-
-    takeoffIds.forEach((takeoffId) => {
-      const group = Selector.getObjectsByTakeoffId(takeoffId);
-
-      allTakeoffs = allTakeoffs.concat(group);
-    });
-
-    this.selectObjects(allTakeoffs, isExternal);
-  }
-
-  private selectObjects(getObjectsToSelect: any[], isExternal: boolean) {
-    const objects = getObjectsToSelect || [];
-
-    const objectsToSelect = objects.filter((obj) => obj.selectable);
-    if (objectsToSelect.length < 1) {
-      ActiveCanvas.canvas.discardActiveObject();
-      return;
-    }
-
-    const activeObjects = ActiveCanvas.canvas.getActiveObjects();
-    const objectsAlreadySelected = activeObjects.length > 0 && activeObjects.every((x) => objectsToSelect.includes(x));
-    if (!objectsAlreadySelected) {
-      ActiveCanvas.canvas.discardActiveObject();
-      ActiveCanvas.canvas.setActiveObject(objectsToSelect[objectsToSelect.length - 1], { isExternal } as any);
-    }
-
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
   async setOverlayImage(options: {
     overlayDrawingPath: string;
     overlayMatrix?: TransformMatrix;

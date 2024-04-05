@@ -426,10 +426,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.takeoffIdToSelect
       ?.pipe(
         takeUntil(this.unsubscribe),
-        filter((takeoffId) => takeoffId != null)
+        filter((takeoffId) => Boolean(takeoffId))
       )
       .subscribe((takeoffId) => {
-        this.selectAnnotationsByTakeoffId(takeoffId);
+        this.sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds([takeoffId]);
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
@@ -696,10 +696,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autocountFacade.drawResults$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
       this.canvasManager.drawSearchResults(action.resultsToDraw);
     });
-  }
-
-  private selectAnnotationsByTakeoffId(takeoffId: string) {
-    this.canvasManager.selectObjectsByTakeoffId(takeoffId, false);
   }
 
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(

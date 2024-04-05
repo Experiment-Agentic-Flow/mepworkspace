@@ -5045,22 +5045,23 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
     });
 
-    it('should call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has value', () => {
+    it('should call sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds on init when takeoffIdToSelect has value', () => {
       fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.takeoffIdToSelect = new BehaviorSubject('3');
       fixture.detectChanges();
 
-      expect(canvasManager.selectObjectsByTakeoffId).toHaveBeenCalledWith('3', false);
+      expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['3']);
     });
 
     [undefined, null].forEach((takeoffId) => {
-      it('should not call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has no value', () => {
-        createComponent();
+      it('should not call sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds on init when takeoffIdToSelect has no value', () => {
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
         component.takeoffIdToSelect = new BehaviorSubject(takeoffId);
         fixture.detectChanges();
 
-        expect(canvasManager.selectObjectsByTakeoffId).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
       });
     });
 
