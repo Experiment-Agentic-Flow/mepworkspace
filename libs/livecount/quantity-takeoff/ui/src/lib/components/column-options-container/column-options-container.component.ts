@@ -12,7 +12,6 @@ export class ColumnOptionsContainerComponent implements OnInit {
   @Output() columnOptionsPanelClosed = new EventEmitter<void>();
   @Output() columnOptionsApplyChanges = new EventEmitter<{
     visibleList: { id: string; text: string }[];
-    reorderedColumn?: string[];
   }>();
 
   reorderedColumn: string[] = [];
@@ -64,29 +63,22 @@ export class ColumnOptionsContainerComponent implements OnInit {
         this.fixedVisibleColumnsList?.findIndex((col) => col.text === columnName),
         1
       );
-      console.log('this.fixedVisibleColumnsList', this.fixedVisibleColumnsList);
     } else {
       this.draggableVisibleColumnsList.splice(
         this.draggableVisibleColumnsList?.findIndex((col) => col.text === columnName),
         1
       );
-      console.log('this.draggableVisibleColumnsList', this.draggableVisibleColumnsList);
     }
   }
 
   onApplyChanges() {
-    console.log('onApplyChanges', this.visibleColumnsList, this.reorderedColumn);
     this.columnOptionsApplyChanges.emit({
       visibleList: [...this.visibleColumnsList],
-      reorderedColumn: this.reorderedColumn,
     });
     this.columnOptionsPanelClosed.emit();
   }
 
-  reorderedColumnDetails(details: {columnName: string, List:{ id: string; text: string }[]}) {
-    if (!this.reorderedColumn.includes(details.columnName)) {
-      this.reorderedColumn.push(details.columnName);
-    }
+  reorderedColumnDetails(details: { List: { id: string; text: string }[] }) {
     this.visibleColumnsList = details.List;
   }
 }
