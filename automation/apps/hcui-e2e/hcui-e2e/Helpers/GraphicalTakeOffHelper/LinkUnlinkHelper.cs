@@ -1,0 +1,191 @@
+using hcui_e2e.Helpers.Common;
+using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.ContentSearch;
+using hcui_e2e.Pages.GraphicalTakeOff;
+using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
+using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.project.Helper;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
+using Xunit;
+
+namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
+{
+  public class LinkUnlinkHelper
+  {
+    private AuditTrailPage _auditTrailPage;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CommonHelper _commonHelper;
+    private ContentSearchPage _contentSearchPage;
+    private GraphicalTakeOffPage _graphicalTakeOffPage;
+    private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
+    private ProjectHelper _projectHelper;
+    private Spinners _spinner;
+    private WaitHelper _waitHelper;
+
+    private ToastMessage greenToastMessage_linkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[0];
+    private ToastMessage greenToastMessage_unlinkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[1];
+    private int lineItemRowindex = 0;
+
+    public LinkUnlinkHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage, CommonHelper commonHelper,
+      ContentSearchPage contentSearchPage, GraphicalTakeOffPage graphicalTakeOffPage, LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage,
+      ProjectHelper projectHelper, Spinners spinner, WaitHelper waitHelper)
+    {
+      _auditTrailPage = auditTrailPage;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _commonHelper = commonHelper;
+      _contentSearchPage = contentSearchPage;
+      _graphicalTakeOffPage = graphicalTakeOffPage;
+      _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
+      _projectHelper = projectHelper;
+      _spinner = spinner;
+      _waitHelper = waitHelper;
+    }
+
+    public void CommonStepsToLinkAnnotation(bool navigateToPrimaryDrawingWindow = false)
+    {
+      int[] xyCoords = { 500, 373, 600, 250 };
+      _auditTrailPage.ClickOnLineItem(0);
+
+      _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
+      _linkAndUnlinkAnnotationPage.IsLinkItemFromAnnotationIconEnabled();
+      _linkAndUnlinkAnnotationPage.ClickLinkAnnotation();
+
+      if (navigateToPrimaryDrawingWindow) _commonHelper.NavigateToPrimaryDrawingWindow();
+
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
+      _waitHelper.PowerNap("large");
+
+      _linkAndUnlinkAnnotationPage.IsLinkButtonEnabled();
+      _linkAndUnlinkAnnotationPage.ClickLinkButton();
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    public void CommonStepsToUnlinkAnnotation()
+    {
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      _contentSearchPage.ClickAuditTrailLink();
+
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _auditTrailPage.ClickOnLineItem(0);
+
+      _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
+
+      _linkAndUnlinkAnnotationPage.ClickUnlinkAnnotation();
+    }
+
+    public void CommonStepsToVerifyALinkedItem(string measureType, bool checkInSplit = false, bool navigateToPrimaryApplicationWindow = false, bool doneSplit = false)
+    {
+      _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_linkedItem.Message);
+
+      _linkAndUnlinkAnnotationPage.VerifyGreenLinkedBadgIsPresent();
+
+      VerifyDataInAnnotationDetailsPanel(measureType, checkInSplit);
+
+      if (navigateToPrimaryApplicationWindow) _commonHelper.NavigateToPrimaryApplicationWindow();
+
+      _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsPresent();
+
+      if (doneSplit) _graphicalTakeOffPage.ClickCombineWindowsButton();
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    public void CommonStepsToVerifyAnUnlinkedItem(string measureType, bool checkInSplit = false)
+    {
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_unlinkedItem.Message);
+
+      _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsNotPresent();
+
+      _linkAndUnlinkAnnotationPage.VerifyRedUnlinkedBadgIsPresent();
+
+      VerifyDataInAnnotationDetailsPanel(measureType, checkInSplit);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    public void VerifyCountDataInAnnotationDetailsPanel(bool checkInSplit)
+    {
+      string[] annotationCountList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(1).Split(" of ");
+
+      foreach (string annotationCount in annotationCountList)
+        if (checkInSplit)
+        {
+          _commonHelper.NavigateToPrimaryApplicationWindow();
+          var countFromAuditTrailGrid = _auditTrailPage.ReturnTextForCount(lineItemRowindex);
+          _commonHelper.NavigateToPrimaryDrawingWindow();
+          Assert.Equal(countFromAuditTrailGrid.Trim('0', '.'), annotationCount);
+        }
+        else
+          Assert.Equal(_auditTrailPage.ReturnTextForCount(lineItemRowindex).Trim('0', '.'), annotationCount);
+    }
+
+    public void VerifyLengthDataInAnnotationDetailsPanel(bool checkInSplit)
+    {
+      string[] TotalCountList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(1).Split(" of ");
+
+      foreach (string count in TotalCountList)
+
+        Assert.Equal("2", count);
+
+      string[] TotalSegmentList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(2).Split(" of ");
+
+      foreach (string segments in TotalSegmentList)
+        if (checkInSplit)
+        {
+          _commonHelper.NavigateToPrimaryApplicationWindow();
+          var lengthFromAuditTrailGrid = _auditTrailPage.ReturnTextForLength(lineItemRowindex);
+          _commonHelper.NavigateToPrimaryDrawingWindow();
+          Assert.Equal("1", segments);
+          Assert.Equal(lengthFromAuditTrailGrid, _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(3).Split(" ft")[0]);
+        }
+        else
+          Assert.Equal(_auditTrailPage.ReturnTextForLength(lineItemRowindex), _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(3).Split(" ft")[0]);
+    }
+
+    public void VerifyDataInAnnotationDetailsPanel(string measureType, bool checkInSplit)
+    {
+      switch (measureType)
+      {
+        case "Count Based":
+
+          VerifyCountDataInAnnotationDetailsPanel(checkInSplit);
+
+          break;
+
+        case "Length Based":
+
+        case "":
+
+          VerifyLengthDataInAnnotationDetailsPanel(checkInSplit);
+
+          break;
+
+        default:
+
+          break;
+      }
+    }
+  }
+}
