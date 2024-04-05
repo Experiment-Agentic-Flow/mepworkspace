@@ -71,7 +71,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
   constructor(
-    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade, private cd: ChangeDetectorRef) {}
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade, private cd: ChangeDetectorRef) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();

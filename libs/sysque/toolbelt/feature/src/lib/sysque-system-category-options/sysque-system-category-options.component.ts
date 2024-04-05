@@ -111,6 +111,8 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   validateCreateButton(): void {
     if (!this.systemOrCategoryName) {
       this.hideAlert();
+      this.isCreateButtonDisabled = true;
+      return;
     }
     this.isCreateButtonDisabled = !/^[a-zA-Z]/.test(this.systemOrCategoryName);
     if (this.isCreateButtonDisabled || this.systemOrCategoryName.trim() === '') {

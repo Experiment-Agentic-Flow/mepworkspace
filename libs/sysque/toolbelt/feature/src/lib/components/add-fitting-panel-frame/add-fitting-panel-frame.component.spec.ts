@@ -375,4 +375,42 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(component.systemContextMenu.hideContextMenu).toHaveBeenCalled();
     expect(component.categoryContextMenu.hideContextMenu).not.toHaveBeenCalled();
   });
+
+  it('should handle CATEGORY_CREATION_SUCCESS', () => {
+    const mockCategories: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    component.addFittingState.selectedCategory = 'test1';
+    component.addFittingState.categoryList = mockCategories
+    component.categoryList$ = of(component.addFittingState.categoryList);
+    component.onCategoryChanged = jest.fn();
+
+    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_CREATION_SUCCESS);
+
+    expect(component.addFittingState.selectedCategory).toBe('test1');
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'test1', event: 'event from storage event listener' });
+  });
+
+  it('should handle CATEGORY_RENAMED_SUCCESS', () => {
+    const mockCategories1: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    const mockCategories2: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test3', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    component.addFittingState.categoryList = mockCategories1
+    component.addFittingState.selectedCategory = 'category1';
+    component.addFittingState.selectedSystem = 'system1';
+    component.categoryList$ = of(mockCategories1);
+    component.onCategoryChanged = jest.fn();
+    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories2));
+
+    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_RENAMED_SUCCESS);
+
+    expect(component.addFittingState.selectedCategory).toBe('test3');
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'test3', event: 'event from storage event listener' });
+  });
 });
