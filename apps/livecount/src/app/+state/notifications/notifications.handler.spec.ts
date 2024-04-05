@@ -11,10 +11,10 @@ import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotation
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   ActiveCanvasService,
   CanvasManager,
-  NextTakeoff,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -35,6 +35,7 @@ describe('NotificationsHandler', () => {
   let customerFacade: CustomerFacade;
   let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
+  let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let layersFacade: LayersFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let notificationsHandler: NotificationsHandler;
@@ -69,6 +70,13 @@ describe('NotificationsHandler', () => {
     estimatesFacade.allEstimates$ = NEVER;
     estimatesFacade.nextEstimate$ = NEVER;
     estimatesFacade.selectedEstimateId$ = NEVER;
+
+    graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get nextTakeoff() {
+        return undefined;
+      },
+      clearNextTakeoff: jasmine.createSpy('clearNextTakeoff'),
+    });
 
     layersFacade = MockService(LayersFacade);
     spyOnAllFunctions(layersFacade);
@@ -134,6 +142,10 @@ describe('NotificationsHandler', () => {
         {
           provide: EstimatesFacade,
           useValue: estimatesFacade,
+        },
+        {
+          provide: SharedGraphicalTakeoffApi,
+          useValue: graphicalTakeoffApi,
         },
         {
           provide: LayersFacade,
@@ -1007,7 +1019,7 @@ describe('NotificationsHandler', () => {
 
       ['next_takeoffId', null].forEach((takeoffId) => {
         it(`should call canvasManager.cancelRun with the isExternal = ${!Boolean(takeoffId)} parameter`, () => {
-          spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+          spyOnProperty(graphicalTakeoffApi, 'nextTakeoff', 'get').and.returnValue({
             isLinkToEstimatingStep: false,
             takeoffId: takeoffId,
           } as NextTakeoff);
@@ -1035,7 +1047,7 @@ describe('NotificationsHandler', () => {
         });
 
         expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
-        expect(canvasManager.cancelRun).toHaveBeenCalledBefore(activeCanvasService.clearNextTakeoff as jasmine.Spy);
+        expect(canvasManager.cancelRun).toHaveBeenCalledBefore(graphicalTakeoffApi.clearNextTakeoff as jasmine.Spy);
       });
     });
 

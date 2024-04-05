@@ -42,6 +42,7 @@ import { SysquePropertiesListComponent } from './components/sysque-properties-li
 import { SysqueDropdownServiceTypeComponent } from './components/sysque-dropdown-service-type/sysque-dropdown-service-type.component';
 import { SysqueTextBoxDescriptionComponent } from './components/sysque-text-area-description/sysque-text-area-description.component';
 import { SysqueToggleButtonComponent } from './components/sysque-switch-button/sysque-switch-button.component';
+import { SysqueDropdownConnectorsComponent } from './components/sysque-dropdown-connectors/sysque-dropdown-connectors.component';
 
 @NgModule({
   imports: [
@@ -85,6 +86,7 @@ import { SysqueToggleButtonComponent } from './components/sysque-switch-button/s
     SysqueDropdownServiceTypeComponent,
     SysqueTextBoxDescriptionComponent,
     SysqueToggleButtonComponent,
+    SysqueDropdownConnectorsComponent,
   ],
   exports: [
     SysQuePopupComponent,
@@ -109,7 +111,8 @@ import { SysqueToggleButtonComponent } from './components/sysque-switch-button/s
     SysquePropertiesListComponent,
     SysqueDropdownServiceTypeComponent,
     SysqueTextBoxDescriptionComponent,
-    SysqueToggleButtonComponent
+    SysqueToggleButtonComponent,
+    SysqueDropdownConnectorsComponent
   ],
 })
 export class SysQueSharedUiModule {}

@@ -1,4 +1,4 @@
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
 
@@ -23,6 +23,16 @@ export const takeoffCreated = createAction(
   }>()
 );
 
+export const takeoffThroughSagaWithAutomaticFittingsSuccess = createAction(
+  '[TakeoffOrchestrator] Takeoff Through Saga With Automatic Fittings Success',
+  props<{ itemDescription: string; numberOfFittings: number }>()
+);
+
+export const takeoffThroughSagaSuccess = createAction(
+  '[TakeoffOrchestrator] Takeoff Through Saga Success',
+  props<{ itemDescription: string }>()
+);
+
 export const takeoffError = createAction(
   '[TakeoffOrchestrator] Takeoff Error',
   props<{
@@ -32,7 +42,7 @@ export const takeoffError = createAction(
 
 export const createLineItemsAnnotations = createAction(
   '[TakeoffOrchestrator] Create Line Items Annotations',
-  props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup, inLinkingMode?: boolean }>()
+  props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup; inLinkingMode?: boolean }>()
 );
 
 export const unlinkLineItemAnnotation = createAction(
@@ -133,6 +143,8 @@ const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
   takeoffCreated,
+  takeoffThroughSagaWithAutomaticFittingsSuccess,
+  takeoffThroughSagaSuccess,
   takeoffError,
   createLineItemsAnnotations,
   unlinkLineItemAnnotation,

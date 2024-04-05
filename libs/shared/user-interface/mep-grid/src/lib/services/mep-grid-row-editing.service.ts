@@ -18,7 +18,11 @@ import {
 export class MepGridRowEditingService {
   private editingOptions = createEditingOptions();
   private isNewRowActiveSignal = signal(false);
+  private isNewRowValidSignal = signal(false);
+  private newRowHasChangesSignal = signal(false);
   readonly isNewRowActive = this.isNewRowActiveSignal.asReadonly();
+  readonly isNewRowValid = this.isNewRowValidSignal.asReadonly();
+  readonly newRowHasChanges = this.newRowHasChangesSignal.asReadonly();
 
   setEditingOptions(options: MEPEditingOptions) {
     this.editingOptions = options;
@@ -36,7 +40,11 @@ export class MepGridRowEditingService {
       // This change is to make minValue = minValue and not minValue | null.
       if (this.editingOptions.enforceMinValue) {
         const defaultValueChangeHandler = e.editorOptions.onValueChanged;
-        e.editorOptions.onValueChanged = function (args) {
+        e.editorOptions.onValueChanged = (args) => {
+          if (this.isNewRowActive()) {
+            this.newRowHasChangesSignal.set(true);
+          }
+
           const minValue = e.editorOptions?.min;
           if (args.value === null && minValue) {
             args.value = minValue;
@@ -55,15 +63,20 @@ export class MepGridRowEditingService {
 
   onNewRowInitialized(e: InitNewRowEvent) {
     this.isNewRowActiveSignal.set(true);
+    this.newRowHasChangesSignal.set(false);
   }
 
   onRowValidating(e) {
     // Focusing the first invalid cell should be default behavior for when the new row focus is lost and a validation error exists.
     // For some reason however the cell although shown in an error state, is never focused.
     // This is re-implementing that focusing behavior behind the option that maintains the new row as the exclusive row
-    if (this.editingOptions.newRowHasExclusivity && e.brokenRules.length > 0) {
+    if (this.isNewRowActive() && this.editingOptions.newRowHasExclusivity && e.brokenRules.length > 0) {
       e.component.editCell(e.brokenRules[0].index, e.brokenRules[0].columnIndex);
       e.component.deselectAll();
+    }
+
+    if (this.isNewRowActive()) {
+      this.isNewRowValidSignal.set(e.isValid);
     }
   }
 

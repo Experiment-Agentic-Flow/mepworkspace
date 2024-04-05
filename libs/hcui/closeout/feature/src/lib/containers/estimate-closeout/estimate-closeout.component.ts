@@ -64,23 +64,20 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
-      this.closeoutFacade.loadTotalLaborFromLineItem(selectedEstimateId);
-      this.closeoutFacade.loadTotalPriceFromLineItem(selectedEstimateId);
+      this.closeoutFacade.loadTotalLaborAndTotalPriceFromLineItem(selectedEstimateId);
       this.closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
     });
 
     combineLatest([
-      this.closeoutFacade.lineItemTotalLabor$,
-      this.closeoutFacade.lineItemTotalPrice$,
-      this.closeoutFacade.lineItemDrawingBreakdowns$,
-      this.closeoutFacade.lineItemWbsBreakdowns$,
+       this.closeoutFacade.lineItemTotalLaborAndTotalPrice$,
+       this.closeoutFacade.lineItemBreakdowns$
     ])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([totalLabor, totalPrice, drawingBreakdowns, wbsBreakdowns]) => {
-        totalLabor = totalLabor ?? 0;
-        totalPrice = totalPrice ?? 0;
-        drawingBreakdowns = drawingBreakdowns ?? [];
-        wbsBreakdowns = wbsBreakdowns ?? [];
+      .subscribe(([lineItemTotalLaborAndTotalPrice, lineItemBreakdowns]) => {
+        let totalLabor = lineItemTotalLaborAndTotalPrice.totalLabor ?? 0;
+        let totalPrice = lineItemTotalLaborAndTotalPrice.totalPrice ?? 0;
+        let drawingBreakdowns = lineItemBreakdowns.drawingBreakdowns ?? [];
+        let wbsBreakdowns = lineItemBreakdowns.wbsBreakdowns ?? [];
 
         const lineItemPayload: BreakdownsPayload = {
           drawingBreakdowns: drawingBreakdowns,
