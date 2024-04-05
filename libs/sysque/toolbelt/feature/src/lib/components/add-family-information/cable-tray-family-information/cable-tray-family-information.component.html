@@ -28,8 +28,11 @@
                                 [serviceTypeName]="serviceTypeName">
                             </sysque-dropdown-service-type>
                         </div>
-                        <div class="conectors-container">
-                            <!--connectors shared component-->
+                        <div class="connectors-container">
+                            <sysque-dropdown-connectors
+                                [title]="connectorsTitle"
+                                [connectors]="connectorsItems">
+                            </sysque-dropdown-connectors>
                         </div>
                         <div class="instance-description-container">
                             <sysque-text-area-description 

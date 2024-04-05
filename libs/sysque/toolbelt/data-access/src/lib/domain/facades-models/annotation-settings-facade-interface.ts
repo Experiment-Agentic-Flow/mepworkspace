@@ -27,6 +27,7 @@ export interface IAnnotationSettingsFacade {
     getTagDataFromLocalStorageByTagName(tagName: string): Annotation;
     getOccurrencePropertyByName(name: string, data: Annotation): boolean;
     getPropertiesPropertyByName(name: string, data: Annotation): boolean;
+    getDataToLoadByTabAndAnnonationName(tabName: string, annotationName: string, dataSelectionName: string): Annotation;
 
     setActiveValueToLocalStorageByTabNameAndTagName(tabName: string, tagName: string, value: string): void;
     setPlacementValueToStorage(dataObjName: string, value: string): void

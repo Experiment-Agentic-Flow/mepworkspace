@@ -27,6 +27,7 @@ export class GlobalConstants {
     public static SYSTEM_MANAGER_DIALOG: string = "System Manager";
     public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Settings";
     public static ADD_NEW_PROJECT_DIALOG: string = "Add New Project";
+    public static CONFIGURATION_EXPORT = "Configuration Export";
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
@@ -379,6 +380,11 @@ export class GlobalConstants {
     public static PathLabel: string = 'Current path';
     public static ApplyButton: string = 'Apply';
     public static RevertButton: string = 'Revert to default';
+
+    // Keys for Import Schedule
+    public static ScheduleButton = "Schedule name";
+    public static ImportScheduleButton = "Import";
+   
 }
 
 // map between routing and the dialog name
@@ -408,5 +414,6 @@ export const dialogMap = new Map<string, string>([
     ["cable-tray-family-information-dialog", GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG],
     ["field_fab-family-information-dialog", GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
     ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG],
-    ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG]
+    ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG],
+    ["configuration-export", GlobalConstants.CONFIGURATION_EXPORT]
 ])

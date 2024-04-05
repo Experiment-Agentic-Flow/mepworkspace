@@ -237,6 +237,20 @@ export class AnnotationSettingsService {
 
     }
 
+    getDataToLoadByTabAndAnnonationName(tabName: string, annotationName: string, dataSelectionName: string): Annotation {
+        //retrieve data selections from local storage
+        const dataSelection = this.getTagDataFromLocalStorageByTagName(dataSelectionName);
+      
+        if (dataSelection !== null) {
+          return dataSelection;
+        }
+        //get data to load for each tag based on the selection
+        const dataFromXml = this.getTagDataFromXmlByTabNameAndAnnotationName(tabName, annotationName);
+        this.setDefaultSelectionToStorageByTabNameAndAnnotationName(dataFromXml, tabName, annotationName, dataSelectionName);
+      
+        return dataFromXml;
+      }
+
     setActiveInStorageBySelection(selectionName: string, value: string): void {
         // Step 1: Fetch the object from local storage
         const annotation = (this.localStorageService.getStorage(selectionName) as Annotation);

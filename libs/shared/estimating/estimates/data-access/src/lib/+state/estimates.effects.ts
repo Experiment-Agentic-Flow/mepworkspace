@@ -14,6 +14,7 @@ import { aptrinsicConstants } from '../constants/aptrinsic-constants';
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Injectable()
 export class EstimatesEffects implements OnInitEffects, OnDestroy {
@@ -103,7 +104,6 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
       switchMap(([action, estimates]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
           mergeMap((data) => {
-
             const emits: Action[] = [
               EstimateActions.editEstimateSuccess({
                 estimate: data,
@@ -198,7 +198,8 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected actions$: Actions,
-    protected aptrinsicService: AptrinsicService
+    protected aptrinsicService: AptrinsicService,
+    protected projectsApi: ProjectsApi
   ) {}
 
   ngrxOnInitEffects(): Action {
@@ -209,8 +210,8 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
 
   private setSelectedEstimateProject() {
     this.estimatesFacade.selectedEstimateProjectId$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedEstimateProjectId) => {
+      .pipe(withLatestFrom(this.projectsApi.deletedProjectsIds$), takeUntil(this.unsubscribe$))
+      .subscribe(([selectedEstimateProjectId, deletedProjectsIds]) => {
         if (!selectedEstimateProjectId) {
           // nothing to select
           return;
@@ -218,6 +219,10 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
 
         if (selectedEstimateProjectId === NO_PROJECT) {
           this.projectsFacade.selectProject(NO_PROJECT);
+          return;
+        }
+
+        if (deletedProjectsIds.includes(selectedEstimateProjectId)) {
           return;
         }
 

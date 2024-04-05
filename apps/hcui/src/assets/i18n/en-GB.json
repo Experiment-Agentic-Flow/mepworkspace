@@ -1322,7 +1322,8 @@
     "attachments": "Document Manager",
     "projects": "Projects",
     "allEstimates": "All Estimates",
-    "companyWBS": "Work Breakdown"
+    "companyWBS": "Work Breakdown",
+    "estimateWBS": "Work Breakdown"
   },
   "linkedView": {
     "nextStepToast": {
@@ -1341,6 +1342,8 @@
     "grid": {
       "name": "Name",
       "industry": "Industry",
+      "noItems": "No Tags Found",
+      "noItemsDescription": "Add tags to help organize and filter your estimate into logical segments. <br/> Click the <b>Create Tag</b> button to add a new tag.",
       "toolbar": {
         "createTag": "Create Tag"
       }
