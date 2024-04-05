@@ -24,15 +24,9 @@ import {
 export class WbsTagsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() gridOptions: MEPGridOptions;
-  @Input() refreshGrid: boolean;
-  @Output() onSaveTag: EventEmitter<{ id: string; name: string }> = new EventEmitter<{
-    id: string;
-    name: string;
-    forestId: string;
-    treeId: string;
-  }>();
-  private readonly createTagDisabled$ = new BehaviorSubject(false);
-  private readonly disableDeleteTag$ = new BehaviorSubject(true);
+
+  readonly createTagDisabled$ = new BehaviorSubject(false);
+  readonly disableDeleteTag$ = new BehaviorSubject(true);
   private readonly unsubscribe$ = new Subject<void>();
   isCellEditing = false;
 
@@ -44,6 +38,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
 
   onEditCanceled(e) {
     this.createTagDisabled$.next(false);
+    this.isCellEditing = false;
   }
 
   onEditingStart(e) {
@@ -56,7 +51,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged(e) {
-    this.disableDeleteTag$.next(this.isCellEditing || !e?.selectedRowsData[0]);
+    this.disableDeleteTag$.next(this.isCellEditing || !e?.selectedRowsData || e.selectedRowsData.length === 0);
   }
 
   onSaved() {
