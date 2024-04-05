@@ -40,6 +40,7 @@ describe('FavoriteListsFeatureStateService', () => {
       featureDevFavouritesNewUX$: of(false),
       featureItemLibraryNew$: of(false),
       license$: of({ features: [] } as TrimbleLicense),
+      featureTopazExtendedAttributes$: of(true),
     });
 
     const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
@@ -182,7 +183,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
       spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor)
+        .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor, true)
         .and.returnValue(of(componentConfig));
       const topazAssembliesSearchConfigFactory = TestBed.inject(TopazAssembliesSearchConfigFactory);
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
@@ -209,7 +210,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
       spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
+        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, true)
         .and.returnValue(of(componentConfig));
       const topazAssembliesSearchConfigFactory = TestBed.inject(TopazAssembliesSearchConfigFactory);
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
@@ -239,7 +240,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
       spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
+        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, true)
         .and.returnValue(of(componentConfig));
       const topazAssembliesSearchConfigFactory = TestBed.inject(TopazAssembliesSearchConfigFactory);
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
@@ -278,7 +279,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
       spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
+        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, true)
         .and.returnValue(of(componentConfig));
       const topazAssembliesSearchConfigFactory = TestBed.inject(TopazAssembliesSearchConfigFactory);
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
@@ -320,7 +321,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
         const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
         spyOn(componentSearchConfigFactory, 'getSearchConfig')
-          .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor)
+          .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor, true)
           .and.returnValue(of(componentConfig));
         const topazAssembliesSearchConfigFactory = TestBed.inject(TopazAssembliesSearchConfigFactory);
         spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')

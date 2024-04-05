@@ -308,7 +308,6 @@
     <dxo-position offset="0 50"></dxo-position>
       <div *dxTemplate="let data of 'content'">
         <mep-compare-drawings-list
-          [drawingsList]="drawingCompareList"
           (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
         ></mep-compare-drawings-list>
         <div id="cancelCompareDialogButton" class="dialog-buttons">
