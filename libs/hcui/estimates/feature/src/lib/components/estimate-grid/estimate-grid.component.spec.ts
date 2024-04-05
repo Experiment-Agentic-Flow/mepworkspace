@@ -106,7 +106,6 @@ describe('HcuiEstimateGridComponent', () => {
 
     const stateServiceStub = <any>{
       selectedProjectId$: of(''),
-      featureCreateJobs$: of(),
       resetUsedWorkBreakdowns: () => {},
       featureFlagData$: of({ TruEst_DEV_DuplicateEstimate: true } as FeatureToggleData),
     };

@@ -19,12 +19,12 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
     }),
     EffectsModule.forFeature([SplitPrimaryDrawingBroadcastEffects]),
   ],
-  providers: [    
+  providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    },
+    }
   ],
 })
 export class HcuiSplitPrimaryDrawingDataAccessModule {}

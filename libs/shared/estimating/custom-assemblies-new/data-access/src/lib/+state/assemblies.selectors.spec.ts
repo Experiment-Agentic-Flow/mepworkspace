@@ -3,10 +3,9 @@ import {
   AssemblyItemUi,
   CalculationBaseType,
   ItemSourceType,
+  ListCategories,
   ListStatusMode,
-  MeasureType,
   SplitterConfig,
-  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { ASSEMBLIES_FEATURE_KEY, AssembliesPartialState, initialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
@@ -42,6 +41,56 @@ describe('Assemblies Selectors', () => {
     });
   });
 
+  describe('getSelectedCategories()', () => {
+    it("should return the selected categories", () => {
+      const expectedSelectedCategories = null;
+
+      const result = assembliesQuery.getSelectedCategories(storeState);
+
+      expect(result).toEqual(expectedSelectedCategories);
+    });
+
+    it("should return the selected categories array", () => {
+      const expectedSelectedCategories: ListCategories = { rootIdentifier: "123" };
+      storeState.assemblies_new.selectedCategories = expectedSelectedCategories;
+      const result = assembliesQuery.getSelectedCategories(storeState);
+
+      expect(result).toEqual(expectedSelectedCategories);
+    });
+  });
+
+  describe('getTrackingAssemblyItems()', () => {
+    it("should return the default tracking assembly items", () => {
+      const trackingAssemblyItems = [];
+
+      const result = assembliesQuery.getTrackingAssemblyItems(storeState);
+
+      expect(result).toEqual(trackingAssemblyItems);
+    });
+
+    it("should return the selected categories array", () => {
+      const trackingAssemblyItems = [{
+        id: '1',
+        itemDescription: 'Item 1',
+        quantity: 2,
+        price: 10,
+        sourceId: '123456',
+        source: ItemSourceType.Topaz,
+        calculationBase: CalculationBaseType.Count,
+        frequency: 1,
+        size: '2x2',
+        labor: 1,
+        priceUnit: 1,
+        laborUnit: 1,
+        hasMateria3DImage: false,
+      }]
+      storeState.assemblies_new.trackingAssemblyItems = trackingAssemblyItems;
+      const result = assembliesQuery.getTrackingAssemblyItems(storeState);
+
+      expect(result).toEqual(trackingAssemblyItems);
+    });
+  });
+
   it("getAssemblyItems() should return the 'assemblyItems' array", () => {
     const items: AssemblyItemUi[] = [
       {
@@ -52,8 +101,8 @@ describe('Assemblies Selectors', () => {
         sourceId: '123456',
         source: ItemSourceType.Topaz,
         calculationBase: CalculationBaseType.Count,
-        frequency: 1, 
-        size: '2x2', 
+        frequency: 1,
+        size: '2x2',
         labor: 1,
         priceUnit: 1,
         laborUnit: 1,
@@ -67,8 +116,8 @@ describe('Assemblies Selectors', () => {
         sourceId: '12345',
         source: 'contentlistmanager',
         calculationBase: CalculationBaseType.Length,
-        frequency: 1, 
-        size: '4x4', 
+        frequency: 1,
+        size: '4x4',
         labor: 1,
         priceUnit: 1,
         laborUnit: 1,

@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
@@ -28,6 +29,7 @@ namespace sxui_e2e.Pages
     private By _byButtonDeleteOrder = By.Id("deleteOrder");
     private By _byButtonSave = By.Id("saveButton");
     private By _byButtonSend = By.Id("sendButton");
+    private By _byButtonSyncToErp = By.Id("btnSyncToERP");
     private By _byConfirmationPopUp = By.Id("modalContainer");
     private By _byContactEmail = By.CssSelector("[data-test-field='inputContactEmail']");
     private By _byDeliveryMethodDropDownArrow = By.Id("deliveryMethod");
@@ -36,6 +38,8 @@ namespace sxui_e2e.Pages
     private By _byDigitalOrderStatus = By.Id("orderStatus");
     private By _byEmailOrderToSupplierCheckbox = By.Id("emailOrderToSupplierCheckbox");
     private By _byEmailOrderToSupplierCheckboxReady = By.CssSelector("#emailOrderToSupplierCheckbox[aria-checked='false']");
+    private By _byErpSyncChipText = By.Id("chipText");
+    private By _byGlCode = By.Id("glCode");
     private By _byInternalNote = By.Id("internalNotes");
     private By _byInvalidQuantityMessage = By.CssSelector(".dx-overlay-wrapper.dx-datagrid-invalid-message");
     private By _byItemDeleteDisabled = By.CssSelector("#deleteItem.btn-disabled");
@@ -45,6 +49,8 @@ namespace sxui_e2e.Pages
     private By _byItemsGridDescription = By.CssSelector("[data-test-field='componentName']");
     private By _byOrderNumber = By.Id("purchaseOrderNumber");
     private By _byOrderStatus = By.Id("selectedStatus");
+    private By _byOrderStatusDropdownArrow = By.CssSelector("#dropDownOrderStatus > div > span");
+    private By _byOrderStatusDropdownList = By.CssSelector("#dropDownOrderStatus div[role='option']");
     private By _byRequiredDateInput = By.Id("inputRequiredByDate");
     private By _byRowSelected = By.CssSelector(".dx-selection");
     private By _bySameAddressAsBilling = By.Id("sameAddressCheckbox");
@@ -77,11 +83,12 @@ namespace sxui_e2e.Pages
     public void ClickItemRow() => ActionsHelper.Click(_byItemRowSelector);
 
     public void ClickOrderDetailsTab() => ActionsHelper.ClickShadowRoot(_byTabParent, _byTabInactive);
-
+    public void ClickOrderStatusDropdown() => ActionsHelper.Click(_byOrderStatusDropdownArrow);
+    public void ClickOrderStatus(int index) => ActionsHelper.Click(_byOrderStatusDropdownList, index: index);
+    public void ClickOrderSyncToErpButton() => ActionsHelper.Click(_byButtonSyncToErp);
     public void ClickSaveButton() => ActionsHelper.Click(_byButtonSave);
 
     public void ClickSendOrderButton() => ActionsHelper.Click(_byButtonSend);
-
     public void EnterBillingAddress1(string address1)
     {
       ActionsHelper.Clear(_byBillingAddress1);
@@ -126,6 +133,7 @@ namespace sxui_e2e.Pages
       ActionsHelper.ClickOnEqualText(_byDeliveryMethodDropDownItem, method);
     }
 
+    public void EnterGlCode(string code) => ActionsHelper.SendKeys(_byGlCode, code);
     public void EnterInternalNote(string note) => ActionsHelper.SendKeys(_byInternalNote, note);
 
     public void EnterItemQuantity(string quantity) => ActionsHelper.SendKeys(_byItemInputQuantity, quantity + Keys.Enter, index: 0);
@@ -147,7 +155,7 @@ namespace sxui_e2e.Pages
     public string ReturnDeliveryMethod(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byDeliveryMethodEntry, attributeValue);
 
     public string ReturnDigitalOrderStatus() => ActionsHelper.ReturnText(_byDigitalOrderStatus);
-
+    public string ReturnErpSyncText() => ActionsHelper.ReturnText(_byErpSyncChipText);
     public string ReturnInvalidQuantityMessage() => ActionsHelper.ReturnText(_byInvalidQuantityMessage);
 
     public int ReturnItemCount() => ActionsHelper.ReturnCount(_byItemRowSelector, Times.FIVE_SECONDS);
@@ -160,12 +168,11 @@ namespace sxui_e2e.Pages
     public string ReturnTotalCost() => ActionsHelper.ReturnText(_byTotalOrderCost);
 
     public string ReturnTotalQuantity() => ActionsHelper.ReturnText(_byTotalOrderQuantity);
-
-    public void WaitUntilConfirmationPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byConfirmationPopUp);
-
-    public void WaitUntilEmailOrderToSupplierCheckboxReady() => WaitHelper.WaitUntilElementIsVisible(_byEmailOrderToSupplierCheckboxReady);
-
     public void WaitUntilButtonDeleteItemVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonDeleteItem);
+    public void WaitUntilConfirmationPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byConfirmationPopUp);
+    public void WaitUntilEmailOrderToSupplierCheckboxReady() => WaitHelper.WaitUntilElementIsVisible(_byEmailOrderToSupplierCheckboxReady);
+    public void WaitUntilErpSyncSubmittedVisible() => WaitHelper.WaitUntilElementIsVisible(_byErpSyncChipText);
+    public void WaitUntilItemDeleteDisabledVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDeleteDisabled);
 
     public void WaitUntilItemQuantityVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemQuantity);
     public void WaitUntilItemDescriptionIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemsGridDescription);

@@ -25,13 +25,13 @@
     "listToSeededListMoveError": "Les listes ne peuvent pas être déplacées dans Trimble Recommendations"
   },
   "contentListsGrid": {
-    "noItems": "Le dossier sélectionné ne contient aucun élément",
-    "noItemsDescription": "Sélectionnez un autre dossier pour voir vos éléments",
+    "noItems": "Aucune éléments trouvée",
+    "noItemsDescription": "Il semble que vous n'ayez pas encore ajouté de contenu. <br/>Cliquez sur le bouton <b>{{buttonName}}</b> pour ajouter une nouvelle élément.",
     "selectContentList": "Sélectionnez une liste",
     "selectContentListDescription": "Sélectionnez une liste sur la gauche pour voir vos articles",
     "toolbar": {
       "createItem": "Créer un article",
-      "createItemDisabledTooltip": "[--]",
+      "createItemDisabledTooltip": "La création d'articles est déjà en cours",
       "addItem": "Ajouter un item",
       "deleteItemTooltip": "Retirer l'objet",
       "deleteItemTooltipDisabled": "Sélectionnez un élément à supprimer",
@@ -43,7 +43,9 @@
     "itemCreatedSuccess": "L'article a été ajouté avec succès",
     "itemCreatedFailure": "L'élément n'a pas été sauvegardé avec succès",
     "itemDeletedSuccess": "L'élément a été supprimé avec succès de la liste",
-    "itemDeletedFailure": "Échec de la suppression de l'élément de la liste"
+    "itemDeletedFailure": "Échec de la suppression de l'élément de la liste",
+    "itemUpdatedSuccess": "L'élément a été sauvegardé avec succès",
+    "itemUpdatedFailure": "L'élément n'a pas été sauvegardé avec succès"
   },
   "contentListManagement": {
     "createNewList": "Créer une nouvelle liste",
@@ -56,7 +58,8 @@
     "createButton": "Créer",
     "renameButton": "Sauvegarder",
     "noValueValidationMessage": "Le nom est obligatoire",
-    "duplicateValueValidationMessage": "Le nom doit être unique au même niveau"
+    "duplicateValueValidationMessage": "Le nom doit être unique au même niveau",
+    "seededListTooltip": "Seule une liste de niveau supérieur peut être créée lorsqu'une liste Trimble recommandée est sélectionnée"
   },
   "contentListItemManagement": {
     "addItemsToList": "Ajouter des éléments à la liste",

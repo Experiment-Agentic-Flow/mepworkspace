@@ -1,8 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-
-import { AfterViewInit, Component, Inject, Input, OnInit, QueryList, ViewChildren,} from '@angular/core';
+import { AfterViewInit, Component, Inject, Input, OnInit, QueryList, ViewChild, ViewChildren,ChangeDetectorRef } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -12,9 +11,13 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import { IManageModePanelFrameFacade, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import {
+  IManageModePanelFrameFacade,
+  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
+} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { SystemCategories } from '../../models/system-categories';
+import { SysQueContextMenuComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 
 @Component({
   selector: 'sysque-manage-src-mode-panel-frame',
@@ -44,7 +47,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   selectedItems: Item[] = [];
   categories = SystemCategories.getSystemCategories().slice(2, 7);
 
-  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade) {}
+  constructor(
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade, private cd: ChangeDetectorRef) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
@@ -60,12 +64,13 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
     ];
     this.categoryMenuItems = [
-      { label: GlobalConstants.AddCategory, disabled: false }, 
-      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
+      { label: GlobalConstants.CreateCategory, disabled: false },
       { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' },
-      { divider : true, disabled: true }, 
-      { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' }
+      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' },
+      { divider: true, disabled: true },
+      { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' },
     ];
+    this.cd.detectChanges();
   }
 
   ngOnInit(): void {
@@ -92,6 +97,17 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     });
   }
 
+  @ViewChild('systemContextMenu') systemContextMenu: SysQueContextMenuComponent;
+  @ViewChild('categoryContextMenu') categoryContextMenu: SysQueContextMenuComponent;
+  closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent): void {
+    // Close other context menu
+    [this.systemContextMenu, this.categoryContextMenu].forEach((contextMenu) => {
+      if (contextMenu !== currentContextMenu) {
+        contextMenu.hideContextMenu();
+      }
+    });
+  }
+
   updateCopiedItemList(e: Item) {
     this.selectedItems = this.facade.getLocalStorageUpdateForCopiedItems();
     this.selectedItems.push(e);
@@ -104,13 +120,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
 
   onValueChanged(e: any) {
     if (e.value === undefined || e.event === undefined) return;
-
-    this.clearFittingsAndCategories();
     this.state.selectedSystem = e.value;
     this.system = e.value;
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
+    this.categoryList$ = of([]);
     this.clearFittingsAndCategories();
     this.initializeSystem(e.value);
     this.updateMenuItems();
@@ -121,7 +136,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   clearFittingsAndCategories() {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
-    this.categoryList$ = of([]);
     this.facade.updateLocalStorage(GlobalConstants.CopiedItems, []);
     this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
     this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
@@ -220,16 +234,22 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     }
   }
 
-  handleCategoryContextMenuItem(item: string){
+  handleCategoryContextMenuItem(item: string) {
+    this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
+    let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
-      case GlobalConstants.AddCategory:
+      case GlobalConstants.CreateCategory:
+        createDialog(sysquePopupConfig, GlobalConstants.CREATE_CATEGORY_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(GlobalConstants.CREATE_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
       case GlobalConstants.RemoveCategory:
+        createDialog(sysquePopupConfig, GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
       case GlobalConstants.RenameCategory:
+        createDialog(sysquePopupConfig, GlobalConstants.RENAME_CATEGORY_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
-      case GlobalConstants.CopyCategoryToSystem:
-        break
     }
   }
 

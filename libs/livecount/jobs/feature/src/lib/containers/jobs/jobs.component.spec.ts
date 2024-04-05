@@ -33,9 +33,8 @@ describe('JobsComponent', () => {
       selectedProjectId$: EMPTY,
       hasProjectsFeatureOnLC$: EMPTY,
       featureFlagData$: EMPTY,
-      featureCreateJobs$: EMPTY,
-      loadAllEstimates: () => { },
-      selectEstimate: () =>{},
+      loadAllEstimates: () => {},
+      selectEstimate: () => {},
     });
     spyOnAllFunctions(stateService);
 
@@ -77,7 +76,6 @@ describe('JobsComponent', () => {
       stateService.selectedProjectId$ = of('selectedProjectId');
       stateService.allEstimates$ = of([]);
       stateService.hasProjectsFeatureOnLC$ = of(false);
-      stateService.featureCreateJobs$ = of(false);
       stateService.featureFlagData$ = of({} as FeatureToggleData);
 
       createComponent();
@@ -86,7 +84,6 @@ describe('JobsComponent', () => {
     });
 
     it('should filter jobs by projectId if the hasProjectsFeatureOnLC is true', () => {
-      stateService.featureCreateJobs$ = of(false);
       stateService.featureFlagData$ = of({} as FeatureToggleData);
       stateService.hasProjectsFeatureOnLC$ = of(true);
       stateService.selectedProjectId$ = of('projectId');
@@ -102,7 +99,6 @@ describe('JobsComponent', () => {
     });
 
     it('should filter jobs if the hasProjectsFeatureOnLC is true and the projectId is NO_PROJECT', () => {
-      stateService.featureCreateJobs$ = of(false);
       stateService.featureFlagData$ = of({} as FeatureToggleData);
       stateService.hasProjectsFeatureOnLC$ = of(true);
       stateService.selectedProjectId$ = of(NO_PROJECT);
@@ -118,7 +114,6 @@ describe('JobsComponent', () => {
     });
 
     it('should not filter jobs if the hasProjectsFeatureOnLC is false', () => {
-      stateService.featureCreateJobs$ = of(false);
       stateService.featureFlagData$ = of({} as FeatureToggleData);
       stateService.hasProjectsFeatureOnLC$ = of(false);
       stateService.selectedProjectId$ = of('projectId');
@@ -137,28 +132,10 @@ describe('JobsComponent', () => {
 
     using
       .cases([true, false])
-      .it(
-        'should set hideCreateEstimateButton different to featureCreateJobs$ from the stateService',
-        (isCreateJobsFeatureEnabled) => {
-          stateService.featureFlagData$ = of({} as FeatureToggleData);
-          stateService.hasProjectsFeatureOnLC$ = of(false);
-          stateService.selectedProjectId$ = of('');
-          stateService.allEstimates$ = of([]);
-          stateService.featureCreateJobs$ = of(isCreateJobsFeatureEnabled);
-
-          createComponent();
-
-          expect(component.hideCreateEstimateButton).toEqual(!isCreateJobsFeatureEnabled);
-        }
-      );
-
-    using
-      .cases([true, false])
       .it('should set hideCopyEstimateButton different to LC_DebugTools from the stateService', (LC_DebugTools) => {
         stateService.hasProjectsFeatureOnLC$ = of(false);
         stateService.selectedProjectId$ = of('');
         stateService.allEstimates$ = of([]);
-        stateService.featureCreateJobs$ = of(false);
         stateService.featureFlagData$ = of({ LC_DebugTools } as FeatureToggleData);
 
         createComponent();
@@ -229,7 +206,7 @@ describe('JobsComponent', () => {
     it('it should trigger a selectEstimate action', () => {
       createComponent();
       const expectedEstimate = {
-        id: '123587'
+        id: '123587',
       } as Estimate;
       component.onRowDblClick(expectedEstimate);
 

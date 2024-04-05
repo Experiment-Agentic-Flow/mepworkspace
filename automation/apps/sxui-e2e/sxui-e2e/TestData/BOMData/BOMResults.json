@@ -47,12 +47,12 @@
     "ItemExpectedNumberOfOrders": "1",
     "ItemLesserExpectedOutstandingQuantity": "600",
     "ExpectedNumberOfItems": "9 items selected",
-    "ExpectedManufacturer": "Arlington",
-    "ExpectedCatalogNumber": "SG38",
-    "ExpectedDescription": "Flex / AC-90 / MC Connector Saddle Type",
-    "ExpectedRequiredQuantity": "678",
+    "ExpectedManufacturer": "WeldBend",
+    "ExpectedCatalogNumber": "10040000",
+    "ExpectedDescription": "CS 90 LR Elbow STD",
+    "ExpectedRequiredQuantity": "1",
     "ExpectedOrderedQuantity": "0",
-    "ExpectedOutstandingQuantity": "678"
+    "ExpectedOutstandingQuantity": "1"
   },
   {
     "ItemExpectedNumberOfOrders": "1",

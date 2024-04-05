@@ -1,4 +1,8 @@
-import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit } from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, HostListener, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -10,6 +14,7 @@ import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-i
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, IAddFittingPanelFrameFacade } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 
 @Component({
   selector: 'sysque-add-fitting-panel-frame',
@@ -26,6 +31,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   @Input() fittingsList$: Observable<Item[]>;
   @Input() showAddFittingBtn: boolean;
   @Input() showRootPath: boolean;
+  @Output() onShowInEnclosingFolder: EventEmitter<Item> = new EventEmitter();
 
   tooltipItems: TooltipItem[] = [];
   defaultCategory: string;
@@ -47,15 +53,16 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
     ];
     this.categoryMenuItems = [
-      { label: GlobalConstants.AddCategory, disabled: false }, 
-      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }, 
-      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' }
+      { label: GlobalConstants.CreateCategory, disabled: false }, 
+      { label: GlobalConstants.RenameCategory, disabled: this.defaultCategory === '' },
+      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' }
     ];
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.fittingsList$ = of(this.addFittingState.fittingList)
     this.categoryList$ = of(this.addFittingState.categoryList)
     this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
     this.fittingsList$ = of(this.fittingsList);
+    this.cdr.detectChanges();
   }
 
   ngOnInit(): void {
@@ -148,6 +155,17 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.updateState();
   }
 
+  @ViewChild('systemContextMenu') systemContextMenu: SysQueContextMenuComponent;
+  @ViewChild('categoryContextMenu') categoryContextMenu: SysQueContextMenuComponent;
+  closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent): void {
+    // Close other context menu
+    [this.systemContextMenu, this.categoryContextMenu].forEach(contextMenu => {
+      if (contextMenu !== currentContextMenu) {
+        contextMenu.hideContextMenu();
+      }
+    });
+  }
+
   handleContextMenuItem(item: string) {
     this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
     let sysquePopupConfig = new SysquePopupConfig();
@@ -159,7 +177,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
       case GlobalConstants.RenameSystem:
         createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
-       this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
+        this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
 
       case GlobalConstants.RemoveSystem:
@@ -173,12 +191,20 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   }
 
   handleCategoryContextMenuItem(item: string){
+    this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
+    let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
-      case GlobalConstants.AddCategory:
+      case GlobalConstants.CreateCategory:
+        createDialog(sysquePopupConfig, GlobalConstants.CREATE_CATEGORY_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(GlobalConstants.CREATE_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
       case GlobalConstants.RemoveCategory:
+        createDialog(sysquePopupConfig, GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
       case GlobalConstants.RenameCategory:
+        createDialog(sysquePopupConfig, GlobalConstants.RENAME_CATEGORY_NAME_DIALOG);
+        this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
         break;
     }
   }
@@ -199,6 +225,10 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.facade.resetManageState();
     this.facade.resetFittingModeState();
     this.cdr.detectChanges();
+  }
+
+  showInEnclosingFolder(item: Item): void {
+    this.onShowInEnclosingFolder.emit(item);
   }
 
   storageEventListener(event: StorageEvent) {
