@@ -8,6 +8,8 @@ import { Observable } from 'rxjs';
 import { MEPToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
+import config from 'devextreme/core/config';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-quantity-takeoff-manager-overview',
@@ -15,6 +17,8 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./quantity-takeoff-manager-overview.component.scss'],
 })
 export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
+  windowRef: Window = window;
+  popupPosition = { my: "top", at: "top" };
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
 
   filter: FilterOptions;
@@ -24,12 +28,23 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   currentGridState$: Observable<any>;
   groupInfo: string[];
   hiddenColumnsInfo: string[];
+  twoDView: boolean = true;
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private router: Router,
   ) {
+    config({
+      floatingActionButtonConfig : {
+        position: {
+          my: 'right top',
+          at: 'right top',
+          offset: '-70 120'
+        },
+      },
+    });
     this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
     this.stateService.checkApplicationSettingsGroupExists();
   }
@@ -80,4 +95,15 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
     this.groupInfo = event.groupInfo;
     this.hiddenColumnsInfo = event.hiddenColumnInfo;
   }
+
+  get URLimage(): string {
+    return this.twoDView ? 'assets/images/SegmentedSwitch_2D.svg' : 'assets/images/SegmentedSwitch_3D.svg';
+  }
+
+  addRow(){
+    this.twoDView = ! this.twoDView;
+    this.on3DViewerToggleChange.emit(!this.twoDView);
+    if (this.twoDView) this.router.navigate(['/quantity-takeoff']);
+  }
+
 }

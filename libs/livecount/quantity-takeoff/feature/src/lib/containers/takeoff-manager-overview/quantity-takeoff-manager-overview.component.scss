@@ -1,3 +1,25 @@
 .takeoff-item-grid-container {
   width: 100%;
 }
+::ng-deep .dx-fa-button.dx-fa-button-main .dx-overlay-content {
+  box-shadow: unset;
+  border-radius: unset;
+  background-color: unset;
+}
+
+::ng-deep .dx-fa-button.dx-fa-button-main .dx-overlay-content.dx-state-hover {
+  box-shadow: unset;
+  border-radius: unset;
+  background-color: unset;
+}
+
+::ng-deep .dx-fa-button.dx-fa-button-main .dx-overlay-content.dx-state-active {
+  box-shadow: unset;
+  border-radius: unset;
+  background-color: unset;
+}
+::ng-deep .dx-fa-button-icon{
+  width: 100% !important;
+  height: 62% !important;
+  // right: 30% !important;
+}
