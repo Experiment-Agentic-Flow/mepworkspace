@@ -330,7 +330,7 @@ describe('LibraryTakeoffEffects', () => {
         contentCatalog: 'catalog',
         availableSizes: [{ size: '1x1', unitPrice: 1, laborHours: 0 }],
         itemSize: '1x1',
-        installationType: 'installation-type'
+        installationType: 'installation-type',
         material: 'material',
         color: 'color',
         finish: 'finish',
