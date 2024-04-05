@@ -67,19 +67,19 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator edits the count in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheCountInTheEditTakeoffAssemblySlider()
     {
-      _assembliesHelper.EditAssemblyQuantity(contentData[32].Quantity, 0, contentData[27].MeasureType);
+      _assembliesHelper.EditAssemblyQuantity(contentData[27].Quantity, 0, contentData[27].MeasureType);
     }
 
     [When(@"the estimator edits the length and count in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheLengthAndCountInTheEditTakeoffAssemblySlider()
     {
-      _assembliesHelper.EditAssemblyQuantity(contentData[34].Quantity, 0, contentData[29].MeasureType);
+      _assembliesHelper.EditAssemblyQuantity(contentData[29].Quantity, 0, contentData[29].MeasureType);
     }
 
     [When(@"the estimator edits the length in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheLengthInTheEditTakeoffAssemblySlider()
     {
-      _assembliesHelper.EditAssemblyQuantity(contentData[33].Quantity, 0, contentData[28].MeasureType);
+      _assembliesHelper.EditAssemblyQuantity(contentData[28].Quantity, 0, contentData[28].MeasureType);
     }
   }
 }
