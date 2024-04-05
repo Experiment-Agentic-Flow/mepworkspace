@@ -14,7 +14,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
     private actions$: Actions,
     private broadcastService: BroadcastService,
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
-  ) {}
+  ) { }
 
   //the link annotation action from main application will be intercepted here and broadcasted to the split primary drawing if we are in split mode
   //this is because the split primary drawing is detached from the main application
@@ -127,7 +127,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
       withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
       filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
       map(() => {
-        return EstimateTakeoffActions.enableTakeoff();
+        return EstimateTakeoffActions.toggleTakeoff({ toggleTakeoff: false });
       })
     )
   );

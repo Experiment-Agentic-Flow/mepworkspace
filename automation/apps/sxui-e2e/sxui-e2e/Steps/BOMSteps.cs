@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.pricing.Helpers;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using Newtonsoft.Json;
@@ -181,7 +180,9 @@ namespace sxui_e2e.Steps
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnProjectName());
       Assert.Equal((_scenarioContext.ScenarioInfo.Title + "_combined"), _bomDetailPage.ReturnBOMName());
       _bomHelper.DeleteBomByDeleteAllBomItems();
+      _waitHelper.PowerNap("xlarge");
       _bomHelper.DeleteBomFromBomList();
+      _waitHelper.PowerNap("xlarge");
       _bomHelper.DeleteBomFromBomList();
       _projectHelper.DeleteAllProjects();
     }

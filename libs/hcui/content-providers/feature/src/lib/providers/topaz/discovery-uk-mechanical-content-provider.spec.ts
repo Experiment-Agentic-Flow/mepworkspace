@@ -22,6 +22,7 @@ describe('Discovery UK Mechanical Content Provider', () => {
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
+      isTopazExtendedAttributesEnabled$: of(true),
     });
 
     const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => EMPTY });
@@ -56,7 +57,7 @@ describe('Discovery UK Mechanical Content Provider', () => {
     const expectedConfig = { provider: 'uk-mech' } as any;
     const configFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.MechanicalUK, LaborUnits.TrimbleLabor)
+      .withArgs(TopazComponentProvider.MechanicalUK, LaborUnits.TrimbleLabor, true)
       .and.returnValue(of(expectedConfig));
 
     const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
@@ -98,22 +99,24 @@ describe('Discovery UK Mechanical Content Provider', () => {
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
-        expect(item).toEqual(jasmine.objectContaining({
-          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'item-description-1',
-          itemId: 'id-1',
-          itemType: 'item-type-1',
-          installationType: 'installation-type-1',
-          laborHours: 10,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: measureType.measureTypeEnum,
-          priceQuantity: 100,
-          laborQuantity: 100,
-          size: 'size-1',
-          unitPrice: 1000,
-          itemProps: { componentProp: 'value' },
-        }));
+        expect(item).toEqual(
+          jasmine.objectContaining({
+            catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+            catalogNumber: 'catalog-number-1',
+            itemDescription: 'item-description-1',
+            itemId: 'id-1',
+            itemType: 'item-type-1',
+            installationType: 'installation-type-1',
+            laborHours: 10,
+            manufacturerName: 'manufacturer-name-1',
+            measureType: measureType.measureTypeEnum,
+            priceQuantity: 100,
+            laborQuantity: 100,
+            size: 'size-1',
+            unitPrice: 1000,
+            itemProps: { componentProp: 'value' },
+          })
+        );
       });
     });
   });
@@ -151,22 +154,24 @@ describe('Discovery UK Mechanical Content Provider', () => {
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
-        expect(item).toEqual(jasmine.objectContaining({
-          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'item-description-1',
-          itemId: 'id-1',
-          itemType: 'item-type-1',
-          installationType: 'installation-type-1',
-          laborHours: 10,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: ItemMeasureType.Count,
-          priceQuantity: 100,
-          laborQuantity: 100,
-          size: 'size-1',
-          unitPrice: 1000,
-          itemProps: { componentProp: 'value' },
-        }));
+        expect(item).toEqual(
+          jasmine.objectContaining({
+            catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+            catalogNumber: 'catalog-number-1',
+            itemDescription: 'item-description-1',
+            itemId: 'id-1',
+            itemType: 'item-type-1',
+            installationType: 'installation-type-1',
+            laborHours: 10,
+            manufacturerName: 'manufacturer-name-1',
+            measureType: ItemMeasureType.Count,
+            priceQuantity: 100,
+            laborQuantity: 100,
+            size: 'size-1',
+            unitPrice: 1000,
+            itemProps: { componentProp: 'value' },
+          })
+        );
       });
     });
   });

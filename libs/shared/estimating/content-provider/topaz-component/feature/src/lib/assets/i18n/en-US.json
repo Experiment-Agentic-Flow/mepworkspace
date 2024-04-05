@@ -8,7 +8,10 @@
     "priceQuantity": "Price Unit",
     "size": "Size",
     "unitPrice": "Price",
-    "installationType": "Installation Type"
+    "installationType": "Installation Type",
+    "color": "Color",
+    "finish": "Finish",
+    "material": "Material"
   },
   "providers": {
     "topazElectricalNA": "Trade Service",

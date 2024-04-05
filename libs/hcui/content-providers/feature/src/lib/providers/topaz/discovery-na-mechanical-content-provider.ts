@@ -26,10 +26,12 @@ export class DiscoveryNAMechanicalContentProvider implements ContentProvider {
   ) {
     this.stateService.laborUnits$
       .pipe(
-        switchMap((laborUnits) => {
+        withLatestFrom(this.stateService.isTopazExtendedAttributesEnabled$),
+        switchMap(([laborUnits, isTopazExtendedAttributesEnabled]) => {
           return this.topazComponentSearchConfigFactory.getSearchConfig(
             TopazComponentProvider.MechanicalNA,
-            laborUnits
+            laborUnits,
+            isTopazExtendedAttributesEnabled
           );
         })
       )

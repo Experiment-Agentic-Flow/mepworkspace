@@ -263,6 +263,16 @@ export class MenuDefinition {
     };
   }
 
+  estimateWBS(): Menu {
+    return {
+      id: 'menuEstimateWBS',
+      text: this.translocoService.translate('leftNavigation.estimateWBS'),
+      link: '/estimatewbs',
+      icon: 'icon-filter-list.svg',
+      items: [],
+    };
+  }
+
   separator(): Menu {
     return <any>{
       isSeparator: true,
