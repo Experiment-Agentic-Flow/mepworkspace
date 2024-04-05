@@ -46,7 +46,6 @@ import { featureScopeFactory } from '../../transloco.scope';
 })
 export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
-  @ViewChild('viewerParent') viewerParent: ElementRef;
   @ViewChild(AssemblyDetailsComponent) assemblyDetails: AssemblyDetailsComponent;
   isAssemblyValid = false;
   isNewAssembly = true;
@@ -56,7 +55,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   assemblyName: string;
   assemblyItems: AssemblyItemUi[];
   isSpinnerVisible$: Observable<boolean>;
-  access3DViewer: boolean = false;
   leaveDialog: {
     afterClosed$: Observable<boolean>;
   };
@@ -75,11 +73,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.stateService.selectedCustomerId$
       .pipe(take(1))
       .subscribe((customerId) => (this.currentCustomerId = customerId));
-    this.stateService.access3DViewer$
-      .pipe(take(1))
-      .subscribe((access3DViewer) => {
-        this.access3DViewer = access3DViewer
-      });
   }
 
   ngOnInit() {

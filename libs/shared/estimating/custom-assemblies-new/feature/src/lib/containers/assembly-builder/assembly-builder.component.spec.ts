@@ -24,12 +24,6 @@ import { StoreModule } from '@ngrx/store';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 
-jest.mock('@technology/web3d', () => {
-  return {
-    __esModule: true,
-  };
-});
-
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
   let fixture: ComponentFixture<AssemblyBuilderComponent>;
@@ -74,8 +68,7 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
 
     stateService = MockService(StateService, {
-      selectedCustomerId$: EMPTY,
-      access3DViewer$: EMPTY,
+      selectedCustomerId$: EMPTY
     });
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -152,7 +145,7 @@ describe('AssemblyBuilderComponent', () => {
       const assemblyItems = [
         {
           id: '1', source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          labor: 1, price: 3, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 2
         } as AssemblyItemUi,
       ];
@@ -186,7 +179,7 @@ describe('AssemblyBuilderComponent', () => {
       const assemblyItems = [
         {
           id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          labor: 1, price: 3, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
@@ -206,7 +199,7 @@ describe('AssemblyBuilderComponent', () => {
       const assemblyItems = [
         {
           id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          labor: 1, price: 3, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
@@ -228,7 +221,7 @@ describe('AssemblyBuilderComponent', () => {
         const assemblyItems = [
           {
             id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-            labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+            labor: 1, price: 3, size: '1/2',
             itemDescription: 'description', calculationBase: CalculationBaseType.Count,
           } as AssemblyItemUi,
         ];
@@ -253,7 +246,7 @@ describe('AssemblyBuilderComponent', () => {
       const assemblyItems = [
         {
           id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          labor: 1, price: 3, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
@@ -274,20 +267,6 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
 
       expect(component.assemblyName).toEqual(undefined);
-    });
-
-    it('should have access to 3DViewer', () => {
-      stateService.access3DViewer$ = of(true);
-
-      initComponent();
-      expect(component.access3DViewer).toBe(true);
-    });
-
-    it('should NOT have access to3DViewer', () => {
-      stateService.access3DViewer$ = of(false);
-
-      initComponent();
-      expect(component.access3DViewer).toBe(false);
     });
   });
 
@@ -351,7 +330,7 @@ describe('AssemblyBuilderComponent', () => {
       assemblyItems = [
         {
           id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          labor: 1, price: 3, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
@@ -391,7 +370,6 @@ describe('AssemblyBuilderComponent', () => {
           sourceId: '23',
           labor: 1,
           price: 3,
-          hasMateria3DImage: true,
           size: '1/2',
           itemDescription: 'description',
           calculationBase: CalculationBaseType.Count,
@@ -445,7 +423,6 @@ describe('AssemblyBuilderComponent', () => {
           sourceId: '23',
           labor: 1,
           price: 3,
-          hasMateria3DImage: true,
           size: '1/2',
           itemDescription: 'description',
           calculationBase: CalculationBaseType.Count,
@@ -499,7 +476,6 @@ describe('AssemblyBuilderComponent', () => {
           sourceId: '23',
           labor: 1,
           price: 3,
-          hasMateria3DImage: true,
           size: '1/2',
           itemDescription: 'description',
           calculationBase: CalculationBaseType.Count,
@@ -553,7 +529,6 @@ describe('AssemblyBuilderComponent', () => {
           sourceId: '23',
           labor: 1,
           price: 3,
-          hasMateria3DImage: true,
           size: '1/2',
           itemDescription: 'description',
           calculationBase: CalculationBaseType.Count,
@@ -603,7 +578,6 @@ describe('AssemblyBuilderComponent', () => {
           sourceId: '23',
           labor: 1,
           price: 3,
-          hasMateria3DImage: true,
           size: '1/2',
           itemDescription: 'description',
           calculationBase: CalculationBaseType.Count,

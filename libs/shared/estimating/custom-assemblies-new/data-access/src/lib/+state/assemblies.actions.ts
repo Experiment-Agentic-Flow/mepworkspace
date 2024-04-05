@@ -2,7 +2,6 @@ import {
   Assembly,
   AssemblyItemUi,
   ContentList,
-  MeasureType,
   SplitterConfig,
   ListCategories,
   ReplaceAssemblyRequest,
@@ -42,16 +41,6 @@ export const createListSuccess = createAction(
   props<{ categories: ListCategories, newList: ContentList }>()
 );
 export const createListFailure = createAction('[Assemblies_new] Create List Failure', props<{ error: any }>());
-
-export const updateAssemblyItemIn3D = createAction(
-  '[Assemblies_new] Update Assembly Item In 3D',
-  props<{ id: string; measureType: MeasureType; quantity: number }>()
-);
-export const updateAssemblyItemIn3DSuccess = createAction('[Assemblies_new] Update Assembly Item In 3D Success');
-export const updateAssemblyItem3DFailure = createAction(
-  '[Assemblies_new] Update Assembly Item In 3D Failure',
-  props<{ error: any }>()
-);
 
 export const deleteAssemblyItem = createAction(
   '[Assemblies_new] Delete Assembly Item',

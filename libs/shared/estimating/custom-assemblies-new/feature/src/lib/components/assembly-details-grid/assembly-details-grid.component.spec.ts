@@ -35,10 +35,6 @@ describe('AssemblyDetailsGridComponent', () => {
     }),
   } as any;
 
-  const stateServiceStub = MockService(StateService, {
-    access3DViewer$: EMPTY,
-  });
-
   beforeEach(async () => {
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.selectedList$ = of({ id: '', description: '' } as ContentList);
@@ -50,7 +46,6 @@ describe('AssemblyDetailsGridComponent', () => {
       providers: [
         { provide: TranslocoService, useValue: { translate: () => { return '' } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
       ],
@@ -167,7 +162,7 @@ describe('AssemblyDetailsGridComponent', () => {
       const expectedAssemblies = [
         {
           id: '1', source: ItemSourceType.Topaz, sourceId: '12345677',
-          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          labor: 1, price: 3, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 1
         } as AssemblyItemUi,
       ] as AssemblyItemUi[];
@@ -175,7 +170,7 @@ describe('AssemblyDetailsGridComponent', () => {
       assembliesFacadeStub.assemblyItems$ = of([
         {
           id: '1', source: ItemSourceType.Topaz, sourceId: '12345677',
-          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          labor: 1, price: 3, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 1
         } as AssemblyItemUi,
       ]);

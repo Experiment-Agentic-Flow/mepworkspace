@@ -453,8 +453,7 @@ describe('Assemblies Reducer', () => {
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
+        laborUnit: 1
       };
       const action = AssembliesActions.addAssemblyItem({ assemblyItem: newAssemblyItem });
       const newState = reducer(initialState, action);
@@ -474,8 +473,7 @@ describe('Assemblies Reducer', () => {
             price: 10,
             labor: 5,
             priceUnit: 2,
-            laborUnit: 1,
-            hasMateria3DImage: true
+            laborUnit: 1
           },
         ],
       });
@@ -497,8 +495,7 @@ describe('Assemblies Reducer', () => {
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
+        laborUnit: 1
       },
       {
         id: '2',
@@ -512,8 +509,7 @@ describe('Assemblies Reducer', () => {
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
+        laborUnit: 1
       }];
       const action = AssembliesActions.addAssemblyItems({ assemblyItems: newAssemblyItems });
       const newState = reducer(initialState, action);
@@ -548,8 +544,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -563,8 +558,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
       ];
       initialState.assemblyItems = assemblyItems;
@@ -648,8 +642,7 @@ describe('Assemblies Reducer', () => {
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true,
+        laborUnit: 1
       } as AssemblyItemUi;
       initialState.assemblyItems = [item];
       const state = Object.freeze({ ...initialState });
@@ -686,8 +679,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         }
       ];
 
@@ -719,8 +711,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         }
       ];
 
@@ -752,8 +743,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -767,8 +757,7 @@ describe('Assemblies Reducer', () => {
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
@@ -776,7 +765,7 @@ describe('Assemblies Reducer', () => {
         return {
           ...item, quantity: item.quantity * 2, price: item.price * 2,
           labor: item.labor * 2, priceUnit: item.priceUnit * 2,
-          laborUnit: item.laborUnit * 2, hasMateria3DImage: false,
+          laborUnit: item.laborUnit * 2,
           calculationBase: CalculationBaseType.Length
         }
       })
@@ -806,8 +795,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -821,8 +809,7 @@ describe('Assemblies Reducer', () => {
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
@@ -830,7 +817,7 @@ describe('Assemblies Reducer', () => {
         return {
           ...item, quantity: item.quantity * 2, price: item.price * 2,
           labor: item.labor * 2, priceUnit: item.priceUnit * 2,
-          laborUnit: item.laborUnit * 2, hasMateria3DImage: false,
+          laborUnit: item.laborUnit * 2,
           calculationBase: CalculationBaseType.Length
         }
       })
@@ -861,8 +848,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -876,8 +862,7 @@ describe('Assemblies Reducer', () => {
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
@@ -885,7 +870,7 @@ describe('Assemblies Reducer', () => {
         return {
           ...item, quantity: item.quantity * 2, price: item.price * 2,
           labor: item.labor * 2, priceUnit: item.priceUnit * 2,
-          laborUnit: item.laborUnit * 2, hasMateria3DImage: false,
+          laborUnit: item.laborUnit * 2,
           calculationBase: CalculationBaseType.Length
         }
       })
@@ -934,8 +919,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -949,8 +933,7 @@ describe('Assemblies Reducer', () => {
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
@@ -958,7 +941,7 @@ describe('Assemblies Reducer', () => {
         return {
           ...item, quantity: item.quantity * 2, price: item.price * 2,
           labor: item.labor * 2, priceUnit: item.priceUnit * 2,
-          laborUnit: item.laborUnit * 2, hasMateria3DImage: false,
+          laborUnit: item.laborUnit * 2,
           calculationBase: CalculationBaseType.Length
         }
       })
@@ -988,8 +971,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -1003,8 +985,7 @@ describe('Assemblies Reducer', () => {
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
@@ -1012,7 +993,7 @@ describe('Assemblies Reducer', () => {
         return {
           ...item, quantity: item.quantity * 2, price: item.price * 2,
           labor: item.labor * 2, priceUnit: item.priceUnit * 2,
-          laborUnit: item.laborUnit * 2, hasMateria3DImage: false,
+          laborUnit: item.laborUnit * 2,
           calculationBase: CalculationBaseType.Length
         }
       })
@@ -1043,8 +1024,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -1058,8 +1038,7 @@ describe('Assemblies Reducer', () => {
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
@@ -1067,7 +1046,7 @@ describe('Assemblies Reducer', () => {
         return {
           ...item, quantity: item.quantity * 2, price: item.price * 2,
           labor: item.labor * 2, priceUnit: item.priceUnit * 2,
-          laborUnit: item.laborUnit * 2, hasMateria3DImage: false,
+          laborUnit: item.laborUnit * 2,
           calculationBase: CalculationBaseType.Length
         }
       })
