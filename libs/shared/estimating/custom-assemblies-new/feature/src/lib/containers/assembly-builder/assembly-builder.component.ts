@@ -47,7 +47,7 @@ import { featureScopeFactory } from '../../transloco.scope';
 export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   @ViewChild('viewerParent') viewerParent: ElementRef;
-  @ViewChild(AssemblyDetailsComponent) assemblyGrid: AssemblyDetailsComponent;
+  @ViewChild(AssemblyDetailsComponent) assemblyDetails: AssemblyDetailsComponent;
   isAssemblyValid = false;
   breadCrumbs: Breadcrumb[];
   currentCustomerId: string;
@@ -152,10 +152,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   }
 
   onSaveAssembly() {
-    const dataGrid = this.assemblyGrid.assemblyDetailsGrid.mepGrid.dxGrid.instance;
+    const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
     //Check if the grid has pending changes and save them 
     if (dataGrid.hasEditData()) {
-      dataGrid.saveEditData().then(async () => {
+      dataGrid.saveEditData().then(() => {
         if (dataGrid.hasEditData()) {
           //Validation rules are not met
           this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
@@ -169,7 +169,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   }
 
   onCloseAssembly() {
-    const dataGrid = this.assemblyGrid.assemblyDetailsGrid.mepGrid.dxGrid.instance;
+    const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
     const hasUnsavedChanges =
       (JSON.stringify(this.assemblyItems) !== JSON.stringify(this.trackingItems)) ||
       (this.assemblyName !== this.trackingAssemblyName);
