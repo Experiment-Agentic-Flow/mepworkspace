@@ -280,6 +280,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
 
   private canComponentDeactivate(): boolean | Observable<boolean> {
+    if(!this.mepGridApi || !this.mepGrid.dxGrid) {
+      return true;
+    }
+
     this.mepGrid.dxGrid.instance.closeEditCell();
 
     if (!this.mepGridApi.isNewRowActive() || !this.mepGridApi.newRowHasChanges() || this.mepGridApi.isNewRowValid()) {
