@@ -20,29 +20,37 @@ import {
 import {
   AssemblyLibrarySearchAdapter,
   AssemblyLibrarySearchService,
+  AssemblyLibrarySearchServiceNew,
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class WorkbenchAssembliesMechanicalContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   contentSearchConfig: ContentSearchProviderConfig;
+  featureDevTrimbleCreatorReplacement: boolean = false;
 
   constructor(
     private searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
+    private assemblyLibrarySearchServiceNew: AssemblyLibrarySearchServiceNew,
     private translocoService: TranslocoService,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private licenseFacade: LicenseFacade,
   ) {
     this.searchConfigFactory
       .getSearchConfig(DiscriminatorIndustry.Mechanical)
       .subscribe((config) => {
         this.contentSearchConfig = config;
       });
+    this.licenseFacade.featureDevTrimbleCreatorReplacement$.subscribe((featureFlag) => {
+      this.featureDevTrimbleCreatorReplacement = featureFlag;
+    });
   }
 
-  getContentDetails(assemblyId: string) {
+  getContentDetails(assemblyId: string, assemblyName: string) {
     const searchAdapter = this.contentSearchConfig.searchAdapter as AssemblyLibrarySearchAdapter;
     return of(searchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId)).pipe(
       switchMap((assembly) => {
@@ -50,16 +58,21 @@ export class WorkbenchAssembliesMechanicalContentProvider implements ContentProv
         if (assembly?.components?.length > 0) {
           return of(cloneDeep(assembly));
         }
-        return this.assemblyLibrarySearchService.getAssemblyDetails(assemblyId);
+        // New Workbench Endpoint
+        if (this.featureDevTrimbleCreatorReplacement) {
+          return this.assemblyLibrarySearchServiceNew.getAssemblyDetails(assemblyId);
+        } else {
+          return this.assemblyLibrarySearchService.getAssemblyDetails(assemblyId);
+        }
       }),
       withLatestFrom(of(true)),
       map(([assembly]) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType,
-          itemId: assembly.assemblyId,
-          itemDescription: assembly.name,
+          itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId, // New Workbench Endpoint
+          itemDescription: assembly.name ? assembly.name : assemblyName, // New Workbench Endpoint - remove
           catalogNumber: undefined,
-          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components),
+          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components ? assembly.components : assembly.items), // New Workbench Endpoint - remove components
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: undefined,
@@ -70,15 +83,31 @@ export class WorkbenchAssembliesMechanicalContentProvider implements ContentProv
           catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
         };
 
-        const assemblyType =
-          (item.assemblyType as string) === 'Count'
-            ? AssemblyType.Count
-            : (item.assemblyType as string) === 'Length'
-            ? AssemblyType.Length
-            : (item.assemblyType as string) === 'Length & Count'
-            ? AssemblyType.LengthAndCount
-            : item.assemblyType;
-        item.assemblyType = assemblyType;
+        if (this.featureDevTrimbleCreatorReplacement) {
+          let assemblyType = [];
+          item.children.forEach((child) => {
+            assemblyType.push(child.measureType);
+          });
+          if (assemblyType.includes('count')) {
+            if (assemblyType.includes('length')) {
+              item.assemblyType = AssemblyType.LengthAndCount;
+            } else {
+              item.assemblyType = AssemblyType.Count;
+            }
+          } else {
+            item.assemblyType = AssemblyType.Length;
+          }
+        } else {
+          const assemblyType =
+            (item.assemblyType as string) === 'Count'
+              ? AssemblyType.Count
+              : (item.assemblyType as string) === 'Length'
+              ? AssemblyType.Length
+              : (item.assemblyType as string) === 'Length & Count'
+              ? AssemblyType.LengthAndCount
+              : item.assemblyType;
+          item.assemblyType = assemblyType;
+        }
 
         switch (item.assemblyType) {
           case undefined:

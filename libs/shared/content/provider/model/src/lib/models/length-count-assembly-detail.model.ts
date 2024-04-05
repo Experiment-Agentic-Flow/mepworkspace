@@ -2,13 +2,13 @@ import { LengthCountAssemblyComponent } from "./length-count-assembly-component.
 
 export interface LengthCountAssemblyDetail {
   assemblyId: string;
-  assemblyType: string;
+  assemblyType?: string;
   continent?: string;
   group?: string;
   name: string;
   subgroup?: string;
   tradeDiscipline?: string;
-  components: LengthCountAssemblyComponent[];
+  components?: LengthCountAssemblyComponent[];
   items?: LengthCountAssemblyComponent[]; // New Workbench Endpoint - remove components
   path?: string;
   downloadUrl?: string;

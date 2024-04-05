@@ -96,15 +96,31 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
           catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
         };
 
-        const assemblyType =
-          (item.assemblyType as string) === 'Count'
-            ? AssemblyType.Count
-            : (item.assemblyType as string) === 'Length'
-            ? AssemblyType.Length
-            : (item.assemblyType as string) === 'Length & Count'
-            ? AssemblyType.LengthAndCount
-            : item.assemblyType;
-        item.assemblyType = assemblyType;
+        if (this.featureDevTrimbleCreatorReplacement) {
+          let assemblyType = [];
+          item.children.forEach((child) => {
+            assemblyType.push(child.measureType);
+          });
+          if (assemblyType.includes('count')) {
+            if (assemblyType.includes('length')) {
+              item.assemblyType = AssemblyType.LengthAndCount;
+            } else {
+              item.assemblyType = AssemblyType.Count;
+            }
+          } else {
+            item.assemblyType = AssemblyType.Length;
+          }
+        } else {
+          const assemblyType =
+            (item.assemblyType as string) === 'Count'
+              ? AssemblyType.Count
+              : (item.assemblyType as string) === 'Length'
+              ? AssemblyType.Length
+              : (item.assemblyType as string) === 'Length & Count'
+              ? AssemblyType.LengthAndCount
+              : item.assemblyType;
+          item.assemblyType = assemblyType;
+        }
 
         switch (item.assemblyType) {
           case undefined:
