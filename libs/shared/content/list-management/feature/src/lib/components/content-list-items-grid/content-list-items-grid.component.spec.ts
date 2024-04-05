@@ -12,12 +12,12 @@ import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-int
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, Subject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentListItemsGridComponent } from './content-list-items-grid.component';
 
@@ -121,6 +121,7 @@ describe('ContentListItemsGridComponent', () => {
         addRow: jest.fn(),
         cancelEditData: jest.fn(),
         refresh: jest.fn(),
+        closeEditCell: jest.fn(),
       }),
     } as DxDataGridComponent;
   }
@@ -156,7 +157,20 @@ describe('ContentListItemsGridComponent', () => {
   });
 
   describe('No data infographic', () => {
-    it('should set a translate no data infographic title', () => {
+    it('should show an add items image', () => {
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList$ = of({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+
+      initializeComponent();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toEqual(`assets/estimation/images/no-items.svg`);
+    });
+
+    it('should have a translated no data infographic title', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
       contentListFacade.selectedList$ = of({
         id: '1234',
@@ -169,7 +183,7 @@ describe('ContentListItemsGridComponent', () => {
       expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual(`${translationScope}.noItems`);
     });
 
-    it('should set a translate no data infographic message', () => {
+    it('should have a translated no data infographic message', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
       contentListFacade.selectedList$ = of({
         id: '1234',
@@ -182,7 +196,7 @@ describe('ContentListItemsGridComponent', () => {
       expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual(`${translationScope}.noItemsDescription`);
     });
 
-    it('should configure no data infographic to show always', () => {
+    it('should be configured to show always when no data is present', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
       contentListFacade.selectedList$ = of({
         id: '1234',
@@ -193,6 +207,33 @@ describe('ContentListItemsGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
+    });
+
+    it('should reference the add buton when adding items is enabled', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      jest.spyOn(transloco, 'translate');
+
+      initializeComponent(false, {
+        isAddItemEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      expect(transloco.translate).toHaveBeenCalledWith('listManagement.contentListsGrid.noItemsDescription', 
+        { buttonName: 'listManagement.contentListsGrid.toolbar.addItem' });
+    });
+
+    it('should reference the create buton when creating items is enabled', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      jest.spyOn(transloco, 'translate');
+
+      initializeComponent(false, {
+        isAddItemEnabled: signal(false),
+        isCreateItemEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      expect(transloco.translate).toHaveBeenCalledWith('listManagement.contentListsGrid.noItemsDescription', 
+        { buttonName: 'listManagement.contentListsGrid.toolbar.createItem' });
     });
   });
 
@@ -705,19 +746,94 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     describe('Delete new row', () => {
-      it('should delete the new row when new row is active', () => {
+      it('should delete the new row when no changes done on new row', () => {
         initializeComponent();
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(false) });
 
-        const isNewRowActive = signal(false);
-        component.onGridApiReady({ isNewRowActive });
-
-        const deleteToolbarItem = queryDeleteToolbarItem();
-        isNewRowActive.set(true);
         // Act
+        const deleteToolbarItem = queryDeleteToolbarItem();
         deleteToolbarItem.itemClicked({});
 
         expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+      });
+
+      it('should delete the new row when discard button clicked from the discard changes modal', () => {
+        initializeComponent();
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(true) });
+        const mepDialogService = TestBed.inject(MepDialogService);
+        jest.spyOn(mepDialogService, 'discardChangesConfirmation').mockReturnValue({
+          afterClosed$: of(true),
+        });
+
+        // Act
+        const deleteToolbarItem = queryDeleteToolbarItem();
+        deleteToolbarItem.itemClicked({});
+
+        expect(mepDialogService.discardChangesConfirmation).toHaveBeenCalled();
+        expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+      });
+
+      it('should focus last focused cell when cancel button clicked from the discard changes modal', () => {
+        initializeComponent();
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        const gridApi = {
+          isNewRowActive: signal(true),
+          newRowHasChanges: signal(true),
+          focusLastEditedCell: jest.fn(),
+        };
+        component.onGridApiReady(gridApi);
+        const mepDialogService = TestBed.inject(MepDialogService);
+        jest.spyOn(mepDialogService, 'discardChangesConfirmation').mockReturnValue({
+          afterClosed$: of(false),
+        });
+
+        // Act
+        const deleteToolbarItem = queryDeleteToolbarItem();
+        deleteToolbarItem.itemClicked({});
+
+        expect(mepDialogService.discardChangesConfirmation).toHaveBeenCalled();
+        expect(gridApi.focusLastEditedCell).toHaveBeenCalled();
+      });
+
+      it('should not automatically save the new row when the delete button is pressed', () => {
+        initializeComponent();
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(true) });
+        const mepDialogService = TestBed.inject(MepDialogService);
+        const afterClosedSubject = new Subject<boolean>();
+        jest.spyOn(mepDialogService, 'discardChangesConfirmation').mockReturnValue({
+          afterClosed$: afterClosedSubject.asObservable(),
+        });
+
+        // Act
+        const deleteToolbarItem = queryDeleteToolbarItem();
+        deleteToolbarItem.itemClicked({});
+        const rowInsertingEvent: any = { cancel: false };
+        component.gridOptions.onRowInserting(rowInsertingEvent);
+
+        expect(rowInsertingEvent.cancel).toBeTruthy();
+      });
+
+      it('should allow new row insert when new row delete is not in progress', () => {
+        initializeComponent();
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(true) });
+        const mepDialogService = TestBed.inject(MepDialogService);
+        const afterClosedSubject = new Subject<boolean>();
+        jest.spyOn(mepDialogService, 'discardChangesConfirmation').mockReturnValue({
+          afterClosed$: afterClosedSubject.asObservable(),
+        });
+
+        // Act
+        const deleteToolbarItem = queryDeleteToolbarItem();
+        deleteToolbarItem.itemClicked({});
+        afterClosedSubject.next(true);
+        const rowInsertingEvent: any = { cancel: false };
+        component.gridOptions.onRowInserting(rowInsertingEvent);
+
+        expect(rowInsertingEvent.cancel).toBeFalsy();
       });
     });
 
@@ -862,6 +978,111 @@ describe('ContentListItemsGridComponent', () => {
           errorRowEnabled: false,
         })
       );
+    });
+  });
+
+  describe('Component can deactivate', () => {
+    it('should allow deactivation when list items grid is not ready', () => {
+      initializeComponent();
+      component.onGridApiReady(null);
+
+      const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
+
+      expect(canDeactivate).toBeTruthy();
+    });
+
+    it('should allow deactivation when list not selected', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: null } as any;
+      component.onGridApiReady({ isNewRowActive: signal(false) });
+
+      const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
+
+      expect(canDeactivate).toBeTruthy();
+    });
+
+    it('should allow deactivation when list items grid row is not new', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.onGridApiReady({ isNewRowActive: signal(false) });
+
+      const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
+
+      expect(canDeactivate).toBeTruthy();
+    });
+
+    it('should allow deactivation when list items grid new row has no changes', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(false) });
+
+      const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
+
+      expect(canDeactivate).toBeTruthy();
+    });
+
+    it('should allow deactivation when list items grid new row has valid data', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.onGridApiReady({
+        isNewRowActive: signal(true),
+        newRowHasChanges: signal(true),
+        isNewRowValid: signal(true),
+      });
+
+      const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
+
+      expect(canDeactivate).toBeTruthy();
+    });
+
+    it('should allow deactivation when confirm button clicked on discard changes modal', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.onGridApiReady({
+        isNewRowActive: signal(true),
+        newRowHasChanges: signal(true),
+        isNewRowValid: signal(false),
+      });
+      const mepDialogService = TestBed.inject(MepDialogService);
+      const afterClosedSubject = new Subject<boolean>();
+      jest.spyOn(mepDialogService, 'discardChangesConfirmation').mockReturnValue({
+        afterClosed$: afterClosedSubject.asObservable(),
+      });
+
+      const emits = [];
+      (component.listItemOptions.canComponentDeactivate() as Observable<boolean>).subscribe((canDeactivate) =>
+        emits.push(canDeactivate)
+      );
+      afterClosedSubject.next(true);
+
+      expect(mepDialogService.discardChangesConfirmation).toHaveBeenCalled();
+      expect(emits[0]).toBeTruthy();
+    });
+
+    it('should focus last edited cell when cancel button clicked on discard changes modal', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      const gridApi = {
+        isNewRowActive: signal(true),
+        newRowHasChanges: signal(true),
+        isNewRowValid: signal(false),
+        focusLastEditedCell: jest.fn(),
+      };
+      component.onGridApiReady(gridApi);
+      const mepDialogService = TestBed.inject(MepDialogService);
+      const afterClosedSubject = new Subject<boolean>();
+      jest.spyOn(mepDialogService, 'discardChangesConfirmation').mockReturnValue({
+        afterClosed$: afterClosedSubject.asObservable(),
+      });
+
+      const emits = [];
+      (component.listItemOptions.canComponentDeactivate() as Observable<boolean>).subscribe((canDeactivate) =>
+        emits.push(canDeactivate)
+      );
+      afterClosedSubject.next(false);
+
+      expect(mepDialogService.discardChangesConfirmation).toHaveBeenCalled();
+      expect(gridApi.focusLastEditedCell).toHaveBeenCalled();
     });
   });
 });
