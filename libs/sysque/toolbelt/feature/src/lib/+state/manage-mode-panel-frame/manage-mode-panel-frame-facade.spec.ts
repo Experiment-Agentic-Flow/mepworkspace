@@ -78,7 +78,7 @@ describe('ManageModePanelFrameFacade', () => {
     defaultFor: '',
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: ''
+    itemPath: '',
   };
 
   beforeEach(() => {
@@ -117,6 +117,7 @@ describe('ManageModePanelFrameFacade', () => {
             checkIfAlreadyExistsInDestination: jest.fn(),
             getReplaceItemsUpdate: jest.fn(),
             getLocalStorageUpdateForCopiedItems: jest.fn(),
+            getLocalStorageForHangerSetUpStatus: jest.fn(),
           },
         },
       ],
@@ -386,7 +387,7 @@ describe('ManageModePanelFrameFacade', () => {
       offSetType: '',
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -443,15 +444,19 @@ describe('ManageModePanelFrameFacade', () => {
         isReplace: false,
         isReplaceAll: false,
         isCancel: false,
+        destCategory: 'DestCategory',
+        ifDestIsCustomContent: 'false',
+        needToSetUpHangerStatus: false,
       },
     ];
     const fittingStatus: PastedItemsInfo[] = [];
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(fittingStatus);
 
-    const result = facade.checkForDuplicateItemsInDestination(pastedItemInfo,true);
+    const result = facade.checkForDuplicateItemsInDestination(pastedItemInfo, true);
 
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
       pastedItemInfo,
+      true,
     ]);
     expect(result).toEqual(fittingStatus);
   });
@@ -522,11 +527,34 @@ describe('ManageModePanelFrameFacade', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
 
     expect(result.length).toBeGreaterThan(0);
+  });
+
+  it('should check if hanger is disabled', () => {
+    const systemName = 'Test System';
+    const expectedResult = true;
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(expectedResult);
+
+    const result = facade.checkIfHangerIsDisabled(systemName);
+
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckIfHangerIsDisabled, [
+      systemName,
+    ]);
+    expect(result).toEqual(expectedResult);
+  });
+
+  it('should get local storage for hanger set up status', () => {
+    const expectedValue = true;
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedValue);
+
+    const result = facade.getLocalStorageForHangerSetUpStatus();
+
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CopyCategoryIsHangerSetUp);
+    expect(result).toEqual(expectedValue);
   });
 });

@@ -69,6 +69,10 @@ export interface IManageModePanelFrameFacade {
   checkForDuplicateItemsInDestination(items: PastedItemsInfo[], isCopyPasteLogic: boolean): PastedItemsInfo[];
 
   getLocalStorageForDuplicateKeyStatus(): boolean;
+
+  getLocalStorageForHangerSetUpStatus(): boolean
+
+  checkIfHangerIsDisabled(systemName: string): boolean
 }
 
 export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>(
