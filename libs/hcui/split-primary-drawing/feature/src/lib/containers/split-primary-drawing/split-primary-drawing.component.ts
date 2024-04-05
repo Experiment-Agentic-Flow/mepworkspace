@@ -116,6 +116,10 @@ export class SplitPrimaryDrawingComponent {
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
+      case CANVAS_CALLBACK_NAME.endRunCallBack: {
+        this.primaryDrawingFacade.commitTakeoff();
+        break;
+      }
       case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
         // Checking for if the user has:
         // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
@@ -181,12 +185,7 @@ export class SplitPrimaryDrawingComponent {
         filter((activeTakeoff) => !!activeTakeoff)
       )
       .subscribe((activeTakeoff) => {
-        if (activeTakeoff.estimateLineItemId) {
-          this.estimateLineItemId = activeTakeoff.estimateLineItemId;
-        } else {
-          this.estimateLineItemId = activeTakeoff.takeoffIdValue;
-        }
-
+        this.estimateLineItemId = activeTakeoff.estimateLineItemId;
         this.setTakeoffTool(activeTakeoff.measureType, activeTakeoff.itemDescription);
 
         this.takeoffAutomaticFittingService.initFittingsGeneration(
@@ -197,7 +196,7 @@ export class SplitPrimaryDrawingComponent {
   }
 
   private resetRunOnTakeoffFinished() {
-    this.primaryDrawingFacade.cancelTakeoffFromSplitTakeoff$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.primaryDrawingFacade.finishTakeoffFromSplitTakeoff$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.canvasManager.cancelRun(true);
       this.takeoffAutomaticFittingService.finalizeFittingGeneration();
     });
