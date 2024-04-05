@@ -18,6 +18,7 @@ import {
   DxTemplateModule,
   DxPopupModule,
   DxTooltipModule,
+  DxSpeedDialActionModule,
 } from 'devextreme-angular';
 import { TakeoffPanelComponent } from './components/takeoff-panel/quantity-takeoff-panel.component';
 import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-details/add-takeoff-item-details.component';
@@ -53,6 +54,7 @@ export const takeoffRoutes: Route[] = [
 
 @NgModule({
   imports: [
+    DxSpeedDialActionModule,
     CommonModule,
     RouterModule.forChild(takeoffRoutes),
     TranslocoModule,
