@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
+import { AnnotationSelectionManager } from '../framework/core/annotation-selection.manager';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
@@ -21,5 +22,15 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
   }
 
-  constructor(private readonly store: Store) {}
+  selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false) {
+    // TODO dispatch action
+    this.annotationSelectionManager.selectAnnotationsByTakeoffId(takeoffIds, isExternal);
+  }
+
+  selectAnnotationsByGroupIds(groupIds: string[], isExternal: boolean = false) {
+    // TODO dispatch action
+    this.annotationSelectionManager.selectAnnotationsByGroupIds(groupIds, isExternal);
+  }
+
+  constructor(private readonly store: Store, private annotationSelectionManager: AnnotationSelectionManager) {}
 }

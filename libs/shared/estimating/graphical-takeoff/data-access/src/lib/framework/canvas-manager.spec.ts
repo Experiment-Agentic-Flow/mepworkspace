@@ -4637,33 +4637,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('selectObjectsByTakeoffId', () => {
-    it('should discard canvas ActiveObject if Selector.getObjectsByTakeoffId return an empty collection', () => {
-      const takeoffId = 'test-takeoffId';
-
-      canvasManager.selectObjectsByTakeoffId(takeoffId, true);
-
-      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
-      expect(Selector.getObjectsByTakeoffId).toHaveBeenCalledWith(takeoffId);
-
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-    });
-
-    it('should select canvas ActiveObject if Selector.getObjectsByTakeoffId return an annotations collection', () => {
-      const takeoffId = 'test-takeoffId';
-      const takeoff = { selectable: true };
-
-      spyResults.Selector.getObjectsByTakeoffId = [takeoff];
-
-      canvasManager.selectObjectsByTakeoffId(takeoffId, true);
-
-      expect(Selector.getObjectsByTakeoffId).toHaveBeenCalledWith(takeoffId);
-      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(takeoff as any, { isExternal: true } as any);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-    });
-  });
-
   describe('nextOnDrawingCompare()', () => {
     it('should invoke notify of "nextOnDrawingCompareCallBack"', () => {
       canvasManager.nextOnDrawingCompare();
