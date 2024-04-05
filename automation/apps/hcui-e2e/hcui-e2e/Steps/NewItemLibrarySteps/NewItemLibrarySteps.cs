@@ -93,6 +93,13 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _itemLibraryHelper.EditAnItemAfterCreating(itemlibraryData[11], toastMessageDataList[12]);
     }
 
+    [Given(@"the estimator creates and edit a length based item")]
+    public void GivenTheEstimatorCreatesAndEditAnItem()
+    {
+      WhenTheEstimatorCreatesALengthBasedItemInAnItemList();
+      _newItemLibraryHelper.EditAnItemAfterCreating(itemlibraryData[11], toastMessageDataList[12]);
+    }
+
     [Given(@"the estimator adds the length based item to the favorites list")]
     public void GivenTheEstimatorAddsTheItemToTheFavoritesListFromAnItem()
     {

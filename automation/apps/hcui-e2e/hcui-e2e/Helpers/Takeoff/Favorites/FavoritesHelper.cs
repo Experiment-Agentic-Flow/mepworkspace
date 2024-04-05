@@ -30,7 +30,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       _waitHelper = waitHelper;
     }
 
-    public void SearchForFavorites(int index = 0)
+    public void SearchForFavorites(int index = 1)
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickFavoritesLink();
@@ -52,7 +52,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void SearchForFavoritesInGraphical(int index = 0)
+    public void SearchForFavoritesInGraphical(int index = 1)
     {
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _contentSearchPage.ClickFavoritesLink();
