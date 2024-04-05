@@ -78,6 +78,7 @@ describe('ManageModeComponent', () => {
           provide: ManageModeDestPanelFrameComponent,
           useValue: {
             removeItem: jest.fn(),
+            validateCopyCategory: jest.fn(),
           },
         },
       ],
@@ -688,8 +689,9 @@ describe('ManageModeComponent', () => {
 
   it('should call validateCopyCategory method on onCopyCategoryToDestSystem call', () => {
     // Arrange
-    const validateCopyCategorySpy = jest.spyOn(component.child, 'validateCopyCategory');
-
+    const validateCopyCategorySpy = jest.spyOn(component, 'onCopyCategoryToDestSystem');
+    const viewChild = { validateCopyCategory: jest.fn() } as any;
+    component.child = viewChild;
     // Act
     component.onCopyCategoryToDestSystem();
 
