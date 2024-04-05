@@ -551,10 +551,8 @@ describe('OrderItemsComponent', () => {
 
   describe('Datasource', () => {
     it('should show order lines which are not deleted', () => {
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.orderLines$ = of(mockOrderLine);
-
-      const fixture = TestBed.createComponent(OrderItemsComponent);
+      component.orderLines = mockOrderLine.items;
+      component.order = mockOrder;
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -564,16 +562,9 @@ describe('OrderItemsComponent', () => {
     });
 
     it('should show order lines which are not deleted from multiple pages', () => {
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      const orderService = TestBed.inject(OrderService);
-
       mockOrderLines.totalPages = 2;
-      ordersFacade.order$ = of(mockOrder);
-      ordersFacade.orderLines$ = of(mockOrderLines);
-
-      spyOn(orderService, 'getOrderLinesByOrderId').and.returnValue(of(mockOrderLines));
-
-      const fixture = TestBed.createComponent(OrderItemsComponent);
+      component.orderLines = mockOrderLines.items;
+      component.order = mockOrder;
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -962,16 +953,15 @@ describe('OrderItemsComponent', () => {
 
   describe('Sync Order Event', () => {
     it('should call the syncOrderEvent when the ErpSync button was clicked', () => {
-      const stateService = TestBed.inject(StateService);
       const ordersFacade = TestBed.inject(OrdersFacade);
 
-      stateService.isSendToERPEnabled$ = of(true);
       mockOrder.erpSync.status = { value: ProgressStatusEnum.Pending };
       ordersFacade.order$ = of(mockOrder);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       component = fixture.componentInstance;
       component.syncToERPButtonEnabled = false;
+      component.isSendToERPEnabled = true;
 
       fixture.detectChanges();
       spyOn(component, 'syncOrderEvent').and.callThrough();
@@ -992,10 +982,8 @@ describe('OrderItemsComponent', () => {
 
   describe('Sync to ERP button', () => {
     it('should be visible when isSendToERPEnabled$ is true', () => {
-      const stateService = TestBed.inject(StateService);
       const ordersFacade = TestBed.inject(OrdersFacade);
 
-      stateService.isSendToERPEnabled$ = of(true);
       mockOrder.erpSync.status = { value: ProgressStatusEnum.Pending };
       ordersFacade.order$ = of(mockOrder);
 
@@ -1008,6 +996,7 @@ describe('OrderItemsComponent', () => {
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       component = fixture.componentInstance;
+      component.isSendToERPEnabled = true;
       fixture.detectChanges();
 
       const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP')).nativeElement as HTMLButtonElement;
@@ -1015,11 +1004,9 @@ describe('OrderItemsComponent', () => {
     });
 
     it('should not be visible when isSendToERPEnabled$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isSendToERPEnabled$ = of(false);
-
       const fixture = TestBed.createComponent(OrderItemsComponent);
       component = fixture.componentInstance;
+      component.isSendToERPEnabled = false;
       fixture.detectChanges();
 
       const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP'));
@@ -1030,12 +1017,13 @@ describe('OrderItemsComponent', () => {
       const stateService = TestBed.inject(StateService);
       const ordersFacade = TestBed.inject(OrdersFacade);
 
-      stateService.isSendToERPEnabled$ = of(true);
       mockOrder.erpSync = new ErpSync();
       ordersFacade.order$ = of(mockOrder);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.componentInstance.syncToERPButtonEnabled = false;
+      component = fixture.componentInstance;
+      component.isSendToERPEnabled = true;
       fixture.detectChanges();
 
       const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP')).nativeElement as HTMLButtonElement;
@@ -1043,15 +1031,15 @@ describe('OrderItemsComponent', () => {
     });
 
     it('should be enabled when order status is "Ordered"', () => {
-      const stateService = TestBed.inject(StateService);
       const ordersFacade = TestBed.inject(OrdersFacade);
 
-      stateService.isSendToERPEnabled$ = of(true);
       mockOrder.erpSync.status = { value: ProgressStatusEnum.Pending };
       ordersFacade.order$ = of(mockOrder);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.componentInstance.syncToERPButtonEnabled = true;
+      component = fixture.componentInstance;
+      component.isSendToERPEnabled = true;
       fixture.detectChanges();
 
       const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP')).nativeElement as HTMLButtonElement;
@@ -1121,10 +1109,10 @@ describe('OrderItemsComponent', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
 
         spyOn(ordersFacade, 'setOrderLinesResolution');
-        ordersFacade.orderLines$ = of(testData.orderLines);
 
         const fixture = TestBed.createComponent(OrderItemsComponent);
         component = fixture.componentInstance;
+        component.orderLines = testData.orderLines.items;
         fixture.detectChanges();
 
         component.acceptAllChanges();
@@ -1155,10 +1143,10 @@ describe('OrderItemsComponent', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
 
         spyOn(ordersFacade, 'setOrderLinesResolution');
-        ordersFacade.orderLines$ = of(testData.orderLines);
 
         const fixture = TestBed.createComponent(OrderItemsComponent);
         component = fixture.componentInstance;
+        component.orderLines = testData.orderLines.items;
         fixture.detectChanges();
 
         component.acceptAllChanges();
@@ -1184,12 +1172,10 @@ describe('OrderItemsComponent', () => {
       it(`should not be visible when the order is ${testData.order.isDigital} and status is ${testData.order.status}`, () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = of(testData.order);
-        ordersFacade.orderLines$ = of({
-          items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 10 } as Pricing }],
-        } as Paginated<OrderLineResponse>);
 
         const fixture = TestBed.createComponent(OrderItemsComponent);
         component = fixture.componentInstance;
+        component.orderLines = [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 10 } as Pricing }] as OrderLineResponse[];
         fixture.detectChanges();
 
         const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'));
@@ -1226,12 +1212,10 @@ describe('OrderItemsComponent', () => {
     it(`should be disabled when there is no order line with resolution changes pending`, () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
-      ordersFacade.orderLines$ = of({
-        items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 10 } as Pricing }],
-      } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       component = fixture.componentInstance;
+      component.orderLines = [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 10 } as Pricing }] as OrderLineResponse[];
       fixture.detectChanges();
 
       const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'))
@@ -1242,12 +1226,10 @@ describe('OrderItemsComponent', () => {
     it(`should be disabled when status is resubmitted`, () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse);
-      ordersFacade.orderLines$ = of({
-        items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 10 } as Pricing }],
-      } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       component = fixture.componentInstance;
+      component.orderLines = [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 10 } as Pricing }] as OrderLineResponse[];
       fixture.detectChanges();
 
       const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'))
@@ -1382,9 +1364,6 @@ describe('OrderItemsComponent', () => {
         fixture.detectChanges();
 
         expect(ordersFacade.syncOrder).toHaveBeenCalled();
-        component.isSendToERPEnabled$.subscribe((val) => {
-          expect(val).toEqual(true);
-        });
         expect(component.syncDateTime).toEqual(undefined);
       });
 
@@ -1398,9 +1377,6 @@ describe('OrderItemsComponent', () => {
         isSyncOrderFailureSubject.next({ reason: 'reason', type: 'action' });
         fixture.detectChanges();
 
-        component.isSendToERPEnabled$.subscribe((val) => {
-          expect(val).toEqual(true);
-        });
         expect(component.syncDateTime).toEqual(undefined);
         expect(toastService.error).toHaveBeenCalledWith('Purchase Order purchase-order-no-1 sync failed because reason', null, 3000);
       });
@@ -1416,16 +1392,10 @@ describe('OrderItemsComponent', () => {
         fixture.detectChanges();
 
         expect(ordersFacade.syncOrder).not.toHaveBeenCalled();
-        component.isSendToERPEnabled$.subscribe((val) => {
-          expect(val).toEqual(true);
-        });
         expect(component.syncDateTime).toEqual(undefined);
       });
 
       it('should display error-toast message', () => {
-        component.isSendToERPEnabled$.subscribe((val) => {
-          expect(val).toEqual(true);
-        });
         expect(component.syncDateTime).toEqual(undefined);
         expect(toastService.error).not.toHaveBeenCalled();
       });
@@ -2166,43 +2136,6 @@ describe('OrderItemsComponent', () => {
         component.initializeERPStatus(order);
 
         expect(component.erpStatusDisplay).toEqual(status[1]);
-      });
-    });
-  });
-
-  describe('setVisibilityOfSyncButton', () => {
-    it('the erpSync button should be visibile when isSendToERPEnabled$ is true and erpSync.status is undefined', () => {
-      let fixture = TestBed.createComponent(OrderItemsComponent);
-      let ordersFacade = TestBed.inject(OrdersFacade);
-      let stateService = TestBed.inject(StateService);
-
-      let component = fixture.componentInstance;
-      mockOrder.erpSync.status.value = undefined;
-
-      stateService.isSendToERPEnabled$ = of(true);
-      ordersFacade.order$ = of(mockOrder);
-
-      component['setVisibilityOfSyncButton']();
-
-      component.isSendToERPEnabled$.subscribe((result) => {
-        expect(result).toEqual(true);
-      });
-    });
-
-    it('the erpSync button should not be visibile when isSendToERPEnabled$ is true and erpSync.status has value', () => {
-      let fixture = TestBed.createComponent(OrderItemsComponent);
-      let ordersFacade = TestBed.inject(OrdersFacade);
-      let stateService = TestBed.inject(StateService);
-      let component = fixture.componentInstance;
-
-      stateService.isSendToERPEnabled$ = of(true);
-      mockOrder.erpSync.status.value = ProgressStatusEnum.Completed;
-      ordersFacade.order$ = of(mockOrder);
-
-      component['setVisibilityOfSyncButton']();
-
-      component.isSendToERPEnabled$.subscribe((result) => {
-        expect(result).toEqual(false);
       });
     });
   });

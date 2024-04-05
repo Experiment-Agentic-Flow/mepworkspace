@@ -1,0 +1,52 @@
+<div class="order-items-card" id="orderItemsCard" *transloco="let t; read: translationBaseSelector">
+  <div class="order-items" id="orderItems">
+
+    <div class="order-items-heading fx-layout-align-space-between-center" id="orderItemsHeading">
+      <div class="order-items-title" id="orderItemsTitle">
+        {{ t('orderTitle') }} ({{ orderLines?.length }})
+      </div>
+      <div class="order-items-erp-sync" id="orderItemsErpSync">
+        <div class="action-item" #sendToERPButton>
+          <button
+            *ngIf="isSendToERPEnabled"
+            (click)="syncOrderEvent()"
+            id="btnSyncToERP"
+            class="theme-button-outline action-item"
+            [disabled]="!syncToERPButtonEnabled"
+          >
+            {{ t('sendToERP') }}
+          </button>
+          <dx-tooltip [target]="sendToERPButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend" id="btnSyncToERPTooltip">
+            {{ t('sendToERP') }}
+          </dx-tooltip>
+        </div>
+        <div class="{{ erpStatusFailed ? 'flex-column-reverse' : 'flex-end' }}"
+             *ngIf="!isSendToERPEnabled || erpStatusFailed" #erpStatusElement>
+
+          <mep-chip
+                  text="{{ erpStatusDisplay }}"
+                  [backgroundColor]="'#FFFFFF'"
+                  [color]="erpStatusColor"
+                  [borderColor]="erpStatusColor"
+                  [showClearButton]="false"
+          ></mep-chip>
+
+          <dx-tooltip *ngIf="erpStatusFailed" [target]="erpStatusElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend" id="erpStatusFailedTooltip">
+            {{ erpStatusTooltip }}
+          </dx-tooltip>
+          <div *ngIf="erpStatusFailed" class="sync-data-date-margin"></div>
+          <span *ngIf="erpDateDisplay" id="syncDateTime" class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mep-grid mep-grid-compact" id="orderItemsGridContainer">
+      <mep-grid
+        id="orderItemsGrid"
+        [gridOptions]="gridOptions"
+        [isLoadPanelDisabled]="true">
+      </mep-grid>
+    </div>
+
+  </div>
+</div>
