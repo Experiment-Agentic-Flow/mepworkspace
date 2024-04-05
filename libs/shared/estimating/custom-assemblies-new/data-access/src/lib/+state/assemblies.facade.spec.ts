@@ -55,7 +55,6 @@ describe('AssembliesFacade', () => {
       labor: 5,
       priceUnit: 2,
       laborUnit: 1,
-      hasMateria3DImage: true
     },
     {
       id: '2',
@@ -69,8 +68,7 @@ describe('AssembliesFacade', () => {
       price: 20,
       labor: 10,
       priceUnit: 4,
-      laborUnit: 2,
-      hasMateria3DImage: false
+      laborUnit: 2
     },
     {
       id: '3',
@@ -85,7 +83,6 @@ describe('AssembliesFacade', () => {
       labor: 15,
       priceUnit: 6,
       laborUnit: 3,
-      hasMateria3DImage: true
     },
   ];
 
@@ -325,8 +322,7 @@ describe('AssembliesFacade', () => {
       price: 10,
       labor: 5,
       priceUnit: 2,
-      laborUnit: 1,
-      hasMateria3DImage: true
+      laborUnit: 1
     };
 
     subject.addAssemblyItem(assemblyItem);
@@ -349,8 +345,7 @@ describe('AssembliesFacade', () => {
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
+        laborUnit: 1
       }
     ];
 
@@ -374,8 +369,7 @@ describe('AssembliesFacade', () => {
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
+        laborUnit: 1
       }
     ];
 
@@ -392,22 +386,6 @@ describe('AssembliesFacade', () => {
       subject.deleteAssemblyItem(assemblyId);
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId }));
-    });
-  });
-
-  describe('updateAssemblyItemIn3D', () => {
-    [MeasureType.Count, MeasureType.Length].forEach((value) => {
-      it(`should dispatch an action to update item quantity in 3D for measure type ${value}`, () => {
-        const subject = TestBed.inject(AssembliesFacade);
-
-        subject.updateAssemblyItemIn3D('1', value, 10);
-
-        expect(store.dispatch).toHaveBeenCalledWith(
-
-
-          AssembliesActions.updateAssemblyItemIn3D({ id: '1', measureType: value, quantity: 10 })
-        );
-      });
     });
   });
 

@@ -81,8 +81,7 @@ describe('Assemblies Selectors', () => {
         size: '2x2',
         labor: 1,
         priceUnit: 1,
-        laborUnit: 1,
-        hasMateria3DImage: false,
+        laborUnit: 1
       }]
       storeState.assemblies_new.trackingAssemblyItems = trackingAssemblyItems;
       const result = assembliesQuery.getTrackingAssemblyItems(storeState);
@@ -105,8 +104,7 @@ describe('Assemblies Selectors', () => {
         size: '2x2',
         labor: 1,
         priceUnit: 1,
-        laborUnit: 1,
-        hasMateria3DImage: false,
+        laborUnit: 1
       },
       {
         id: '2',
@@ -120,8 +118,7 @@ describe('Assemblies Selectors', () => {
         size: '4x4',
         labor: 1,
         priceUnit: 1,
-        laborUnit: 1,
-        hasMateria3DImage: false,
+        laborUnit: 1
       },
     ];
     storeState.assemblies_new.assemblyItems = items;
