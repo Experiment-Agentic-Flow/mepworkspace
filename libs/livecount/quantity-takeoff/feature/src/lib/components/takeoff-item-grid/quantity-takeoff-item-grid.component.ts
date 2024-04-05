@@ -43,6 +43,7 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Guid } from 'guid-typescript';
 import { ItemTypesQuantitiesMapping } from '../../assets/default-data/item-types-quantities-mapping';
 import { vi } from 'date-fns/locale';
+import { QuantityNames } from '../../assets/default-data/quantity-names';
 
 @Component({
   selector: 'mep-quantity-takeoff-item-grid',
@@ -446,6 +447,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           );
         }
       });
+      let currentVisibleColumns = [...this.quantityTakeoffItemDetailColumns, ...this.columnsToShow];
+      //set the visible index of the columns only for the visible columns in order
+      currentVisibleColumns.forEach((column) => {
+        this.mepGrid.dxGrid.instance.columnOption(column, 'visibleIndex', currentVisibleColumns.indexOf(column));
+      });
     }
     //before grid initialization, update the grid option
     this.gridOptions.columns?.map((column) => {
@@ -501,8 +507,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   private removeDuplicateColumns(tempCol: any[]) {
     let result = [];
-    tempCol.forEach((col) => {
-      if (!result.includes(col)) {
+    Object.values(QuantityNames).forEach((col) => {
+      if (tempCol.includes(col) && !result.includes(col)) {
         result.push(col);
       }
     });
@@ -555,14 +561,14 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         case ValidEditOperations.orderChange: {
           this.isGridEdited = event.previousValue !== event.value;
           console.log('orderChange', this.isGridEdited);
+          break;
         }
         case ValidEditOperations.filtering:
         case ValidEditOperations.grouping:
-        case ValidEditOperations.sorting:
-          {
-            this.isGridEdited = event.value !== null || (event.value === null && event.previousValue !== null);
-          }
-          return;
+        case ValidEditOperations.sorting: {
+          this.isGridEdited = event.value !== null || (event.value === null && event.previousValue !== null);
+          break;
+        }
       }
 
       this.quantityTakeoffManagerFacade.setGridEdited(this.isGridEdited);
@@ -646,28 +652,23 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
-  onApplyChanges(changes: { visibleList: { id: string; text: string }[]; reorderedColumn?: string[] }) {
+  onApplyChanges(changes: { visibleList: { id: string; text: string }[] }) {
     let currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
       return col.name;
     });
     let visibleListColumn = changes.visibleList.map((col) => col.id);
     this.handlePropertiesColumnConfigurations(currentVisibleColumns, visibleListColumn);
-    console.log(
-      '1--------',
-      currentVisibleColumns,
-      visibleListColumn,
-      currentVisibleColumns.length === visibleListColumn.length && currentVisibleColumns === visibleListColumn
-    );
-
-    if (!(currentVisibleColumns.length === visibleListColumn.length && currentVisibleColumns === visibleListColumn)) {
-      this.handleColumnsVisibility(visibleListColumn);
-      currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
-        return col.name;
-      });
+    if (
+      !(
+        currentVisibleColumns.length === visibleListColumn.length &&
+        currentVisibleColumns === visibleListColumn &&
+        currentVisibleColumns.every((column, index) => column === visibleListColumn[index])
+      )
+    ) {
+      this.handleColumnVisibilityAndOrder(visibleListColumn);
     }
-    if (!currentVisibleColumns.every((column, index) => column === visibleListColumn[index])) {
-      this.handleColumnOrder(visibleListColumn, currentVisibleColumns, changes.reorderedColumn);
-    }
+    this.mepGrid.dxGrid.instance.repaint();
+    this.quantityTakeoffManagerFacade.setGridEdited(true);
     this.viewGroupingAndHiddenColumnInfo.emit({
       groupInfo: this.isGroupingApplied ? this.groupKeys : undefined,
       hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
@@ -686,12 +687,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
-  handleColumnsVisibility(visibleListColumn: string[]) {
-    console.log(
-      'if case ================================>',
-      visibleListColumn,
-      this.mepGrid.dxGrid.instance.getVisibleColumns()
-    );
+  handleColumnVisibilityAndOrder(visibleListColumn: string[]) {
+    //set Visibility
     this.getAllApplicableColumns()?.forEach((columnName) => {
       this.mepGrid.dxGrid.instance.columnOption(
         columnName,
@@ -699,49 +696,18 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         visibleListColumn.findIndex((col) => col === columnName) > -1
       );
     });
-    this.mepGrid.dxGrid.instance.repaint();
-    console.log('-------------------', this.mepGrid.dxGrid.instance.getVisibleColumns());
-    this.quantityTakeoffManagerFacade.setGridEdited(true);
-  }
-
-  handleColumnOrder(visibleListColumn: string[], currentVisibleColumns: string[], reorderedColumn: string[]) {
-    console.log(
-      'if case ================================>',
-      visibleListColumn,
-      this.mepGrid.dxGrid.instance.getVisibleColumns(),
-      this.mepGrid.dxGrid.columns
-    );
-
-    reorderedColumn.forEach((column) => {
-      let allColumns: any = this.mepGrid.dxGrid.columns;
-      let oldIndex = this.mepGrid.dxGrid?.instance.getVisibleColumns().find((col) => col.name === column).visibleIndex;
-      let index = visibleListColumn.findIndex((col) => col === column);
-      let newIndex = this.mepGrid.dxGrid?.instance
-        .getVisibleColumns()
-        .find((col) => col.name === visibleListColumn[index - 1]).visibleIndex;
-      console.log(column, 'oldIndex', oldIndex, 'newIndex', newIndex);
-
-      if (oldIndex < newIndex) {
-        for (let i = oldIndex + 1; i <= newIndex; i++) {
-          console.log(allColumns[i].name, 'visibleIndex', i - 1);
-
-          this.mepGrid.dxGrid.instance.columnOption(i, 'visibleIndex', i - 1);
-        }
-        this.mepGrid.dxGrid.instance.columnOption(column, 'visibleIndex', newIndex);
-      } else {
-        newIndex++;
-        for (let i = newIndex; i < oldIndex; i++) {
-          console.log(allColumns[i].name, 'visibleIndex', i + 1);
-
-          this.mepGrid.dxGrid.instance.columnOption(allColumns[i].name, 'visibleIndex', i + 1);
-        }
-        this.mepGrid.dxGrid.instance.columnOption(column, 'visibleIndex', newIndex);
-      }
-      console.log('-------------------', this.mepGrid.dxGrid.columns);
+    //set the column order as per the visible list
+    let column = this.mepGrid.dxGrid?.instance
+      .getVisibleColumns()
+      .filter((column) => column.groupIndex === undefined)
+      .map((col) => col.name);
+    column.forEach((columnName) => {
+      this.mepGrid.dxGrid.instance.columnOption(
+        columnName,
+        'visibleIndex',
+        visibleListColumn.findIndex((col) => col === columnName)
+      );
     });
-    this.mepGrid.dxGrid.instance.repaint();
-    console.log('-------------------', this.mepGrid.dxGrid.instance.getVisibleColumns());
-    this.quantityTakeoffManagerFacade.setGridEdited(true);
   }
 
   removeColumnConfiguration(columnNames: string[]) {
