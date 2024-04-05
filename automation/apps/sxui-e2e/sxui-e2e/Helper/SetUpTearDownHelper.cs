@@ -1,3 +1,4 @@
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using sxui_e2e.Pages;
@@ -16,10 +17,11 @@ public class SetUpTearDownHelper
   private QuoteHelper _quoteHelper;
   private ScenarioContext _scenarioContext;
   private Spinners _spinners;
+  private WaitHelper _waitHelper;
 
   public SetUpTearDownHelper(BOMDetailPage bomDetailPage, BomHelper bomHelper, OrderHelper orderHelper, QuoteHelper quoteHelper,
           ProjectDetailsPage projectDetailPage, ProjectHelper projectHelper, ScenarioContext scenarioContext,
-          Spinners spinners)
+          Spinners spinners, WaitHelper waitHelper)
   {
     _bomDetailPage = bomDetailPage;
     _bomHelper = bomHelper;
@@ -29,6 +31,7 @@ public class SetUpTearDownHelper
     _projectHelper = projectHelper;
     _scenarioContext = scenarioContext;
     _spinners = spinners;
+    _waitHelper = waitHelper;
   }
 
   public void DeleteBomDeleteAllProjects()

@@ -89,12 +89,8 @@ export enum CloseoutActionTypes {
   LoadTotalLabor = '[Closeout] LoadTotalLabor',
   TotalLaborLoaded = '[Closeout] TotalLaborLoaded',
   LoadTotalLaborUsingLineItemData = '[Closeout] LoadTotalLabor Using Line Item Data',
-  LoadTotalLaborFromLineItem = '[Closeout] Load Total Labor From Line Item',
-  LoadTotalLaborFromLineItemSuccess = '[Closeout] Load Total Labor From Line Item Success',
   LoadLaborDetailFromLineItem = '[Closeout] Load Labor Detail From Line Item',
   LoadLaborDetailFromLineItemSuccess = '[Closeout] Load Labor Detail From Line Item Success',
-  LoadTotalPriceFromLineItem = '[Closeout] Load Total Price From Line Item',
-  LoadTotalPriceFromLineItemSuccess = '[Closeout] Load Total Price From Line Item Success',
   LoadLineItemError = '[Closeout] Load Line Item Error',
 }
 
@@ -426,16 +422,6 @@ export class UpdateDrawingsBreakdownsModel implements Action {
 //END BREAKDOWN
 
 //BEGIN CLOSEOUT USING LINE ITEM DATA
-export class LoadTotalLaborFromLineItem implements Action {
-  readonly type = CloseoutActionTypes.LoadTotalLaborFromLineItem;
-  constructor(public selectedEstimateId: string) {}
-}
-
-export class LoadTotalLaborFromLineItemSuccess implements Action {
-  readonly type = CloseoutActionTypes.LoadTotalLaborFromLineItemSuccess;
-  constructor(public totalLabor: number) {}
-}
-
 export class LoadLaborDetailFromLineItem implements Action {
   readonly type = CloseoutActionTypes.LoadLaborDetailFromLineItem;
   constructor(public selectedEstimateId: string) {}
@@ -446,15 +432,6 @@ export class LoadLaborDetailFromLineItemSuccess implements Action {
   constructor(public breakdowns: { drawingBreakdowns: LaborHoursBreakdown[]; wbsBreakdowns: LaborHoursBreakdown[] }) {}
 }
 
-export class LoadTotalPriceFromLineItem implements Action {
-  readonly type = CloseoutActionTypes.LoadTotalPriceFromLineItem;
-  constructor(public selectedEstimateId: string) {}
-}
-
-export class LoadTotalPriceFromLineItemSuccess implements Action {
-  readonly type = CloseoutActionTypes.LoadTotalPriceFromLineItemSuccess;
-  constructor(public totalPrice: number) {}
-}
 
 export class LoadLineItemError implements Action {
   readonly type = CloseoutActionTypes.LoadLineItemError;
@@ -666,6 +643,21 @@ export const updateSubPayloadState = createAction(
   props<{ contractPayload: ContractPayloadModel, subContractorGroup: SubContractorGroup, estimateId: string }>()
 );
 
+export const loadTotalLaborAndTotalPriceFromLineItem = createAction(
+  '[Closeout] Load Total Labor And Total Price From Line Item',
+  props<{ selectedEstimateId: string }>()
+);
+
+export const loadTotalLaborAndTotalPriceFromLineItemSuccess = createAction(
+  '[Closeout] Load Total Labor And Total Price From Line Item Success',
+  props<{ totalLabor: number, totalPrice :number }>()
+);
+
+export const  loadTotalLaborAndTotalPriceFromLineItemFailure = createAction(
+  '[Closeout] Load Total Labor And Total Price From Line Item Failure',
+  props<{ error: any }>()
+);
+
 //END CLOSEOUT USING LINE ITEM DATA
 
 export type CloseoutAction =
@@ -733,12 +725,8 @@ export type CloseoutAction =
   | FinalPricingTotalsUpdated
   | UpdateLaborPricingModel
   | UpdateTotals
-  | LoadTotalLaborFromLineItem
-  | LoadTotalLaborFromLineItemSuccess
   | LoadLaborDetailFromLineItem
   | LoadLaborDetailFromLineItemSuccess
-  | LoadTotalPriceFromLineItem
-  | LoadTotalPriceFromLineItemSuccess
   | LoadLineItemError;
 
 export const fromCloseoutActions = {
@@ -813,14 +801,8 @@ export const fromCloseoutActions = {
   UpdateGlobalFactorsModel,
   UpdateSystemsBreakdownsModel,
   UpdateDrawingsBreakdownsModel,
-
   FinalPricingTotalsUpdated,
-
-  LoadTotalLaborFromLineItem,
-  LoadTotalLaborFromLineItemSuccess,
   LoadLaborDetailFromLineItem,
   LoadLaborDetailFromLineItemSuccess,
-  LoadTotalPriceFromLineItem,
-  LoadTotalPriceFromLineItemSuccess,
   LoadLineItemError,
 };

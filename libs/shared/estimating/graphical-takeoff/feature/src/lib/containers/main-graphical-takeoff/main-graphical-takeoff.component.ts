@@ -149,7 +149,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   canRotate = true;
 
   isDrawingCompareListDialogVisible = false;
-  drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
 
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
@@ -986,13 +985,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
       .pipe(
         filter((isSuccess) => isSuccess),
-        withLatestFrom(this.drawingsFacade.allDrawings$),
         take(1)
       )
-      .subscribe(([_, allDrawings]) => {
-        this.drawingCompareList =
-          allDrawings?.filter((d) => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
-
+      .subscribe(() => {
         this.isDrawingComparePanelOpen = false;
         this.isDrawingCompareListDialogVisible = true;
       });

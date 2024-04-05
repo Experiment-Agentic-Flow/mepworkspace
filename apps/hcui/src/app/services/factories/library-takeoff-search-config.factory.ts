@@ -31,7 +31,7 @@ export class LibraryTakeoffSearchConfigFactory {
     this.searchProviderConfigs$ = combineLatest([
       this.estimatesFacade.selectedEstimate$.pipe(
         filter((estimate) => !!estimate),
-        map((estimate) => ({ industry: estimate.industry, region: estimate.region, laborUnits: estimate.laborUnits }))
+        map((estimate) => ({ industry: estimate.industry, laborUnits: estimate.laborUnits }))
       ),
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
@@ -40,7 +40,7 @@ export class LibraryTakeoffSearchConfigFactory {
     ]).pipe(
       switchMap(
         ([
-          { industry, region, laborUnits },
+          { industry, laborUnits },
           isUKLicense,
           isTopazDiscoveryNAMechEnabled,
           isItemLibraryNewEnabled,
@@ -91,7 +91,7 @@ export class LibraryTakeoffSearchConfigFactory {
           }
 
           if (isItemLibraryNewEnabled) {
-            configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(region));
+            configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig());
           } else {
             configs.push(this.itemLibrarySearchConfigFactoryOld.getSearchConfig(isUKLicense, industry));
           }

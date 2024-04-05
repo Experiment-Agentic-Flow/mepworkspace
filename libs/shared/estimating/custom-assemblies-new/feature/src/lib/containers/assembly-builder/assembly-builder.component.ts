@@ -49,6 +49,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   @ViewChild('viewerParent') viewerParent: ElementRef;
   @ViewChild(AssemblyDetailsComponent) assemblyDetails: AssemblyDetailsComponent;
   isAssemblyValid = false;
+  isNewAssembly = true;
   breadCrumbs: Breadcrumb[];
   currentCustomerId: string;
   trackingAssemblyName: string;
@@ -87,6 +88,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
+        if (assembly) {
+          this.isNewAssembly = false;
+        }
         this.assemblyItems = items;
         this.trackingAssemblyName = assembly?.description;
         //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
@@ -106,7 +110,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.assembliesFacade.trackingAssemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((trackingItems) => {
       this.trackingItems = trackingItems;
     });
-
   }
 
   onValidateAssembly(e) {
@@ -161,10 +164,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
           this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
           return;
         }
-        this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
+        this.saveAssembly();
       });
     } else {
-      this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
+      this.saveAssembly();
     }
   }
 
@@ -209,5 +212,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  private saveAssembly() {
+    if (this.isNewAssembly) {
+      this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyItems);
+    } else {
+      this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
+    }
   }
 }
