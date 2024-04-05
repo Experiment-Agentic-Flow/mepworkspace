@@ -121,7 +121,7 @@ export class FavoriteListsFeatureStateService extends StateService {
           }
 
           if (devFavouritesNewUXEnabled && itemLibraryNewEnabled) {
-            configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(settings.region));
+            configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig());
           } else {
             industries.forEach((industry) => {
               configs.push(this.itemLibrarySearchConfigFactoryOld.getSearchConfig(isUKLicense, industry));

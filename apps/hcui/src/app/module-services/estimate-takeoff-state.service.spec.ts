@@ -322,7 +322,6 @@ describe('EstimateTakeoffStateService', () => {
 
       const itemLibrarySearchConfigFactory = TestBed.inject(ItemLibrarySearchConfigFactory);
       spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
-        .withArgs('NA' as Region)
         .and.returnValue(
           of({
             providerName: 'ItemLibrary',
