@@ -12,10 +12,8 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 
 describe('AssemblyLibrarySearchAdapter', () => {
   let rootFolderPath;
-  // let featureDevTrimbleCreatorReplacement;
   beforeEach(() => {
     rootFolderPath = 'Electrical';
-    // featureDevTrimbleCreatorReplacement = false;
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const assemblyLibrarySearchServiceNewStub = MockService(AssemblyLibrarySearchServiceNew);
     const mepToastServiceStub = MockService(MepToastService);
