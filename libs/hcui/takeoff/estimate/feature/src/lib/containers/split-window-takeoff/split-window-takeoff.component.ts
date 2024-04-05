@@ -109,7 +109,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$,
       this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$,
     ])
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroy))
       .subscribe(([isTakeoffPanelOpenForEdit, isTakeoffPanelOpenForLinking]) => {
         let isPrimaryDrawingDisabled = isTakeoffPanelOpenForEdit || isTakeoffPanelOpenForLinking;
         this.estimateTakeoffFacade.changePrimaryDrawingStatus(isPrimaryDrawingDisabled);

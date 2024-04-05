@@ -24,11 +24,6 @@ export class SplitPrimaryDrawingFacade {
       selectedLineItemId: string;
     };
   }>;
-  broadcastedPrimaryDrawingStatus$: Observable<{
-    payload: {
-      isPrimaryDrawingDisabled: boolean;
-    };
-  }>;
   takeoffQuantityCleared$: Observable<void>;
   selectedLineItemToBeLinked$: Observable<{
     payload: {
@@ -39,6 +34,11 @@ export class SplitPrimaryDrawingFacade {
   }>;
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
   activeTakeoff$ = this.store.select(primaryDrawingQuery.getActiveTakeoff);
+  broadcastedPrimaryDrawingStatus$: Observable<{
+    payload: {
+      isPrimaryDrawingDisabled: boolean;
+    };
+  }>;
 
   constructor(private store: Store<PrimaryDrawingPartialState>, private actions$: Actions) {
     this.linkLineItemAnnotationCompleted$ = this.actions$.pipe(

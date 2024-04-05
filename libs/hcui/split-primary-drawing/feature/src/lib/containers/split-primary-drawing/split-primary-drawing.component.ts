@@ -30,8 +30,7 @@ export class SplitPrimaryDrawingComponent {
   isSpinnerVisible = false;
   isDrawingCompareMode = false;
   drawingCompareConfig: DrawingCompareConfig;
-  changePrimaryDrawingStatus$: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(null);
-  isPrimaryDrawingVisible = false;
+  isPrimaryDrawingDisabled = false;
 
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
@@ -111,7 +110,7 @@ export class SplitPrimaryDrawingComponent {
     this.primaryDrawingFacade.broadcastedPrimaryDrawingStatus$
       .pipe(takeUntilDestroyed())
       .subscribe((action) => {
-        this.isPrimaryDrawingVisible = action.payload.isPrimaryDrawingDisabled;
+        this.isPrimaryDrawingDisabled = action.payload.isPrimaryDrawingDisabled;
       });
   }
 
@@ -179,10 +178,9 @@ export class SplitPrimaryDrawingComponent {
     this.primaryDrawingFacade.activeTakeoff$
       .pipe(
         takeUntilDestroyed(),
-        withLatestFrom(this.primaryDrawingFacade.broadcastedPrimaryDrawingStatus$),
-        filter(([activeTakeoff, isPrimaryDrawingDissabled]) => !!activeTakeoff && (isPrimaryDrawingDissabled.payload.isPrimaryDrawingDisabled === false))
+        filter((activeTakeoff) => !!activeTakeoff)
       )
-      .subscribe(([activeTakeoff, _]) => {
+      .subscribe((activeTakeoff) => {
         if (activeTakeoff.estimateLineItemId) {
           this.estimateLineItemId = activeTakeoff.estimateLineItemId;
         } else {

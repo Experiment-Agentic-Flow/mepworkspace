@@ -4,7 +4,7 @@
   mepSpinnerPosition="centre">
   <ng-container *ngIf="!isDrawingCompareMode">
     <mep-main-graphical-takeoff
-    [class.disabled]="isPrimaryDrawingVisible"
+    [class.disabled]="isPrimaryDrawingDisabled"
     (scaleChanged)="onScaleChanged($event)"
     (canvasCallback)="onCanvasCallback($event)"
     (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
