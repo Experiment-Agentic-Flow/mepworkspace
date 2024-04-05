@@ -8,7 +8,6 @@ import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageListComponent } from './manage-list.component';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
@@ -31,7 +30,6 @@ describe('ManageListComponent', () => {
       imports: [ManageListComponent,
         MockModule(SharedUserInterfaceMepDialogModule),
         MockModule(SharedUserInterfaceMepSpinnerModule),
-        MockModule(SharedEstimatingUserInterfaceIndustryToolbarModule),
         DevExtremeModule, FormsModule, ReactiveFormsModule],
       providers: [
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
