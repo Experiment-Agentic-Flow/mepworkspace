@@ -27,11 +27,19 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     public localStorageService: LocalStorageService,
     private backendService: BackendService,
     private stateManager: SystemStateManager,
-  ) { }  
+  ) { } 
+
+  checkIfHangerIsDisabled(systemName: string): boolean {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfHangerIsDisabled, [systemName]);
+  }
   
   getLocalStorageForDuplicateKeyStatus(): boolean {
    return this.localStorageService.getStorage(GlobalConstants.CanExecutePasteLogic);
   }
+
+  getLocalStorageForHangerSetUpStatus(): boolean {
+    return this.localStorageService.getStorage(GlobalConstants.CopyCategoryIsHangerSetUp);
+   }
 
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);

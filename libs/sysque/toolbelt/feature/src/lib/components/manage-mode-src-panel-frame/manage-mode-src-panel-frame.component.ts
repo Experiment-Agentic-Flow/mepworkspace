@@ -2,7 +2,19 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Inject,
+  Input,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -30,7 +42,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() isSystemSource: boolean;
   @Input() key: string;
   @Input() showRootPath: boolean;
-  @Output() onCopyCategoryToSystem: EventEmitter<string> = new EventEmitter<string>();;
+  @Output() onCopyCategoryToSystem: EventEmitter<string> = new EventEmitter<string>();
   categoryList$: Observable<TabDescription[]>;
   fittingsList$: Observable<Item[]>;
   systemInfo$: Observable<SystemInfo[]>;
@@ -49,7 +61,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   selectedItems: Item[] = [];
   categories = SystemCategories.getSystemCategories().slice(2, 7);
 
-  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade, private cd: ChangeDetectorRef) {}
+  constructor(
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
+    private cd: ChangeDetectorRef
+  ) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
@@ -241,19 +256,31 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     switch (item) {
       case GlobalConstants.CreateCategory:
         createDialog(sysquePopupConfig, GlobalConstants.CREATE_CATEGORY_NAME_DIALOG);
-        this.facade.sendPopupRoutingAction(GlobalConstants.CREATE_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
+        this.facade.sendPopupRoutingAction(
+          GlobalConstants.CREATE_CATEGORY_NAME_DIALOG,
+          sysquePopupConfig.width,
+          sysquePopupConfig.height
+        );
         break;
       case GlobalConstants.RemoveCategory:
         createDialog(sysquePopupConfig, GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG);
-        this.facade.sendPopupRoutingAction(GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
+        this.facade.sendPopupRoutingAction(
+          GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG,
+          sysquePopupConfig.width,
+          sysquePopupConfig.height
+        );
         break;
       case GlobalConstants.RenameCategory:
         createDialog(sysquePopupConfig, GlobalConstants.RENAME_CATEGORY_NAME_DIALOG);
-        this.facade.sendPopupRoutingAction(GlobalConstants.RENAME_CATEGORY_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
+        this.facade.sendPopupRoutingAction(
+          GlobalConstants.RENAME_CATEGORY_NAME_DIALOG,
+          sysquePopupConfig.width,
+          sysquePopupConfig.height
+        );
         break;
       case GlobalConstants.CopyCategoryToSystem:
-      this.onCopyCategoryToSystem.emit(this.defaultCategory);
-        break
+        this.onCopyCategoryToSystem.emit(this.defaultCategory);
+        break;
     }
   }
 

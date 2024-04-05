@@ -278,6 +278,7 @@ export class GlobalConstants {
     public static GetVisibleInvisibleSystems: string = 'GetVisibleInvisibleSystems'
     public static OnExportButtonClicked: string = 'OnExportButtonClicked'
     public static ConfigurationLocationDialogName: string = 'Change Configuration Location';
+    public static CheckIfHangerIsDisabled: string = 'CheckIfHangerIsDisabled'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -315,6 +316,15 @@ export class GlobalConstants {
     public static SrcCopiedItems: string ="srcCopiedItems";
     public static IsCustomContent: string = "isCustomContent";
     public static CanExecutePasteLogic: string = "canExecutePasteLogic";
+   
+
+    //Keys for copy category
+     public static CopyCategoryReplaceDuplicate: string = "copyCategoryReplaceDuplicate";
+    public static  CopyCategoryIsHangerSetUp: string = "copyCategoryIsHangerSetUp";
+    public static  ShowHangerSetUp: string = "showHangerSetUp";
+    public static  BuildingLayout: string = "buildinglayout";
+    public static  CopyCategory: string = "copyCategory";
+
     
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
@@ -364,6 +374,9 @@ export class GlobalConstants {
     public static CopyCategoryAlreadyExistPart: string = 'Some straight(s) or fitting(s) already exists in';
     public static CopyCategoryDoReplaceExistingPart: string = 'Do you want to replace?';
     public static CopyCategoryDoReplaceExistingTitle : string='Some fitting(s) exists';
+    public static CopyCategoryDoReplaceExistingBody: string = "'Do you wish to replace the' ";
+    public static HangerSetUpAlertBody: string = 'To use the hangers in this system you will need to set them up, would you like to do this now?';
+    public static HangerSetUpAlertTitle: string = 'Specification Details Missing';
 
 
 
