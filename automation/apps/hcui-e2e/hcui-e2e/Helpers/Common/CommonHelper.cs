@@ -976,6 +976,7 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.CreateEstimate();
       _navigationMenuPage.ClickCloseoutLink();
     }
+
     public void CommonStepsToTakeoffCustomItemAndNavigateToCloseout()
     {
       CommonStepsTillTakeOffWithoutDrawings();
