@@ -125,7 +125,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     };
 
     this.gridOptions.onRowInserting = (e) => {
-        e.cancel = this.isDeleteInProgress;
+      e.cancel = this.isDeleteInProgress;
     };
 
     this.gridOptions.sorting = { mode: 'multiple' };
@@ -238,9 +238,13 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   private setupNoDataInfoGraphic() {
     this.gridOptions.noDataInfoGraphic = {
-      imageSrc: 'assets/estimation/images/sad-faces.svg',
+      imageSrc: 'assets/estimation/images/no-items.svg', //HON-26122 - Move asset to a wider scope
       title: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItems`),
-      message: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItemsDescription`),
+      message: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItemsDescription`, {
+        buttonName: this.listItemOptions.isAddItemEnabled()
+          ? this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`)
+          : this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
+      }),
       showOnlyOnInitialLoad: false,
     };
   }
@@ -280,7 +284,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
 
   private canComponentDeactivate(): boolean | Observable<boolean> {
-    if(!this.mepGridApi || !this.mepGrid.dxGrid) {
+    if (!this.mepGridApi || !this.mepGrid.dxGrid) {
       return true;
     }
 
@@ -302,7 +306,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
     return canDeactivate$;
   }
-
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
