@@ -19,6 +19,7 @@
       "outputs": ["{workspaceRoot}/testreports/shared-content-list-management-feature"],
       "options": {
         "jestConfig": "libs/shared/content/list-management/feature/jest.config.ts",
+        "tsConfig": "libs/shared/content/list-management/feature/tsconfig.spec.json",
         "passWithNoTests": true
       },
       "configurations": {

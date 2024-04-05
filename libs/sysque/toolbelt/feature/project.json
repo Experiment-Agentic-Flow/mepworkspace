@@ -9,7 +9,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/sysque/toolbelt/feature/jest.config.js"
+        "jestConfig": "libs/sysque/toolbelt/feature/jest.config.js",
+        "tsConfig": "libs/sysque/toolbelt/feature/tsconfig.spec.json"
       },
       "configurations": {
         "ci": {

@@ -11,6 +11,7 @@
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-symbol-points-feature"],
       "options": {
         "jestConfig": "libs/shared/estimating/symbol-points/feature/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/symbol-points/feature/tsconfig.spec.json",
         "passWithNoTests": true
       },
       "configurations": {

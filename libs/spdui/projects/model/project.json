@@ -14,7 +14,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/spdui/projects/model/jest.config.ts"
+        "jestConfig": "libs/spdui/projects/model/jest.config.ts",
+        "tsConfig": "libs/spdui/projects/model/tsconfig.spec.json"
       },
       "configurations": {
         "ci": {

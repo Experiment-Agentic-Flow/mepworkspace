@@ -10,7 +10,7 @@
       "options": {
         "outputPath": "dist/tools/workspace-plugin",
         "main": "tools/workspace-plugin/src/index.ts",
-        "tsConfig": "tools/workspace-plugin/tsconfig.lib.json",
+        "tsConfig": "tools/workspace-plugin/tsconfig.spec.json",
         "assets": [
           {
             "input": "./tools/workspace-plugin/src",
