@@ -5,7 +5,6 @@ import {
   ListCategories,
   MeasureType,
   SplitterConfig,
-  TopazItem,
   ContentList,
   ReplaceAssemblyRequest,
   CreateAssemblyRequest
@@ -19,7 +18,7 @@ import { assembliesQuery } from './assemblies.selectors';
   providedIn: 'root',
 })
 export class AssembliesFacade {
-  constructor(protected store: Store<AssembliesPartialState>) {}
+  constructor(protected store: Store<AssembliesPartialState>) { }
 
   lists$ = this.store.select(assembliesQuery.getAllLists);
   selectedCategories$ = this.store.select(assembliesQuery.getSelectedCategories);
@@ -53,7 +52,7 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.tryCreateList({ categories, contentList }));
   }
 
-  renameList(selectedList : ContentList, newListDescription: string) {
+  renameList(selectedList: ContentList, newListDescription: string) {
     this.store.dispatch(AssembliesActions.renameList({ selectedList, newListDescription }));
   }
 
@@ -86,7 +85,11 @@ export class AssembliesFacade {
   }
 
   saveAssembly(name: string, assemblyItems: AssemblyItemUi[]) {
-    this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems}));
+    this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems }));
+  }
+
+  saveNewAssembly(name: string, assemblyItems: AssemblyItemUi[]) {
+    this.store.dispatch(AssembliesActions.saveNewAssembly({ name, assemblyItems }));
   }
 
   selectAssembly(selectedAssembly: Assembly) {

@@ -1,7 +1,6 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.TestData;
-using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -16,20 +15,18 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
   {
     private AssertHelper _assertHelper;
     private CommonHelper _commonHelper;
-    private ProjectHelper _projectHelper;
     private string _scenarioRegionIndustry;
     private List<EstimateLineItemData> graphicalContentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"));
     private List<EstimateLineItemData> itemLibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ItemLibrary.json"));
     private List<EstimateLineItemData> customAssemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomAssembly.json"));
 
     public GraphicalTakeoff_Favorites_Steps(
-       AssertHelper assertHelper, CommonHelper commonHelper, ProjectHelper projectHelper,
+       AssertHelper assertHelper, CommonHelper commonHelper,
        ScenarioContext scenarioContext
       )
     {
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
-      _projectHelper = projectHelper;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 

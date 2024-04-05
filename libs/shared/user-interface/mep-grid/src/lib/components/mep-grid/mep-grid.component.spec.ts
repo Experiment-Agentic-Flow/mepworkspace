@@ -93,6 +93,12 @@ describe('MEPGridComponent', () => {
       get isNewRowActive() {
         return null;
       },
+      get isNewRowValid() {
+        return null;
+      },
+      get newRowHasChanges() {
+        return null;
+      },
     });
     TestBed.configureTestingModule({
       imports: [
@@ -168,7 +174,11 @@ describe('MEPGridComponent', () => {
     it('should emit the grid api as part of the gridApiReady event during initialization', () => {
       const rowService = TestBed.inject(MepGridRowEditingService);
       const newRowActiveSignal = signal(false).asReadonly();
+      const newRowValidSignal = signal(false).asReadonly();
+      const newRowHasChangesSignal = signal(false).asReadonly();
       spyOnProperty(rowService, 'isNewRowActive', 'get').and.returnValue(newRowActiveSignal);
+      spyOnProperty(rowService, 'isNewRowValid', 'get').and.returnValue(newRowValidSignal);
+      spyOnProperty(rowService, 'newRowHasChanges', 'get').and.returnValue(newRowHasChangesSignal);
       const { fixture } = initComponent(false);
       const emitSpy = spyOn(fixture.componentInstance.gridApiReady, 'emit');
 
@@ -176,7 +186,44 @@ describe('MEPGridComponent', () => {
 
       expect(emitSpy).toHaveBeenCalled();
       const api = emitSpy.calls.mostRecent().args[0];
-      expect(api.isNewRowActive).toBe(newRowActiveSignal);
+      expect(api).toEqual(
+        jasmine.objectContaining({
+          isNewRowActive: newRowActiveSignal,
+          isNewRowValid: newRowValidSignal,
+          newRowHasChanges: newRowHasChangesSignal,
+        })
+      );
+    });
+
+    it('should focus last edited cell', () => {
+      const rowService = TestBed.inject(MepGridRowEditingService);
+      const newRowActiveSignal = signal(false).asReadonly();
+      const newRowValidSignal = signal(false).asReadonly();
+      const newRowHasChangesSignal = signal(false).asReadonly();
+      spyOnProperty(rowService, 'isNewRowActive', 'get').and.returnValue(newRowActiveSignal);
+      spyOnProperty(rowService, 'isNewRowValid', 'get').and.returnValue(newRowValidSignal);
+      spyOnProperty(rowService, 'newRowHasChanges', 'get').and.returnValue(newRowHasChangesSignal);
+      const { fixture, component } = initComponent(false);
+      
+      const emitSpy = spyOn(component.gridApiReady, 'emit');
+      fixture.detectChanges();
+      const api = emitSpy.calls.mostRecent().args[0];
+      const lastFocusedCell = document.createElement('div');
+      component.dxGrid = {
+        instance: {
+          editCell: jasmine.createSpy('editCell'),
+          focus: jasmine.createSpy('focus'),
+          getCellElement: jasmine.createSpy('getCellElement').and.returnValue(lastFocusedCell),
+        },
+        focusedRowIndex: 0,
+        focusedColumnIndex: 2,
+      } as any;
+
+      api.focusLastEditedCell();
+
+      expect(component.dxGrid.instance.editCell).toHaveBeenCalledWith(0, 2);
+      expect(component.dxGrid.instance.getCellElement).toHaveBeenCalledWith(0, 2);
+      expect(component.dxGrid.instance.focus).toHaveBeenCalledWith(lastFocusedCell);
     });
   });
 
@@ -189,8 +236,14 @@ describe('MEPGridComponent', () => {
       expect(rowService.setEditingOptions).toHaveBeenCalledWith(component.gridOptions.editing);
     });
 
-    ['onSaved', 'onEditCanceled', 'onNewRowInitialized', 'onFocusedCellChanging', 'onRowValidating', 'onEditorPreparing']
-    .forEach((eventName: keyof MepGridRowEditingService) => {
+    [
+      'onSaved',
+      'onEditCanceled',
+      'onNewRowInitialized',
+      'onFocusedCellChanging',
+      'onRowValidating',
+      'onEditorPreparing',
+    ].forEach((eventName: keyof MepGridRowEditingService) => {
       it(`should delegate the event: ${eventName} to the row editing service`, () => {
         const rowService = TestBed.inject(MepGridRowEditingService);
         const eventSpy = spyOn(rowService, eventName as any);

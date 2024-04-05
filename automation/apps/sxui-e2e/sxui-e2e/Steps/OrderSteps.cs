@@ -1,6 +1,6 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using MEP.automation.pricing.Helpers;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using sxui_e2e.Helper;
@@ -21,6 +21,8 @@ namespace sxui_e2e.Steps
 
     private static List<ProjectFields> _projectFieldsDataAll;
     private BOMCreation _bomCreation;
+    private BOMCreation _bomCreationErp;
+    private BOMCreation _bomCreationSysque;
     private BOMDetailPage _bomdetailPage;
     private BomHelper _bomHelper;
     private BOMListPage _bomListPage;
@@ -30,49 +32,66 @@ namespace sxui_e2e.Steps
     private OrderDetailPage _orderDetailPage;
     private OrderHelper _orderHelper;
     private PricingHelper _pricingHelper;
-    private PriceHelper _pricingSupporter;
     private ProjectDetailsData _projectDetailsData;
     private ProjectDetailsPage _projectDetailsPage;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private SetUpTearDownHelper _setUpTearDownHelper;
+    private WaitHelper _waitHelper;
     private string expectedOrder;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
     public OrderSteps(BomHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
                       BOMDetailPage bomdetailPage, BOMListPage bomListPage, ProjectHelper projectHelper, ScenarioContext scenarioContext,
-                      PriceHelper pricingSupporter, ProjectDetailsPage projectDetailsPage,
-                      SetUpTearDownHelper setUpTearDownHelper, WebDriverManager WebDriverManager) : base(WebDriverManager)
+                      ProjectDetailsPage projectDetailsPage, SetUpTearDownHelper setUpTearDownHelper, WaitHelper waitHelper,
+                      WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
-      _projectHelper = projectHelper;
       _bomHelper = bOMHelper;
       _bomdetailPage = bomdetailPage;
+      _bomCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
+      _bomCreationErp = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[9];
+      _bomCreationSysque = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[5];
+      _bomListPage = bomListPage;
+      _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMData/BOMResults.json"))[0];
+      _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
       _myQuotesOrdersPage = myQuotesOrdersPage;
       _orderDetailPage = orderDetailPage;
       _orderHelper = orderHelper;
       _pricingHelper = pricingHelper;
-      _bomdetailPage = bomdetailPage;
-      _bomListPage = bomListPage;
-      _bomCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
-      _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
-      _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMData/BOMResults.json"))[0];
-      _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
       _projectDetailsData = JsonConvert.DeserializeObject<List<ProjectDetailsData>>(File.ReadAllText(@"TestData/ProjectData/ProjectDetailsData.json"))[0];
-      _projectFields = _projectFieldsDataAll[0];
-      _scenarioContext = scenarioContext;
-      _pricingSupporter = pricingSupporter;
       _projectDetailsPage = projectDetailsPage;
+      _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
+      _projectFields = _projectFieldsDataAll[0];
+      _projectHelper = projectHelper;
+      _scenarioContext = scenarioContext;
       _setUpTearDownHelper = setUpTearDownHelper;
+      _waitHelper = waitHelper;
     }
 
-    public void CreateOrder(string projectName, string type = "manual")
+    public void CreateProjectBomOrder(string projectName, string type = "manual", BOMCreation bomCreation = null)
     {
-      _setUpTearDownHelper.SetupProjectAndBOM(_bomCreation, _projectFields);
-      _bomHelper.InitiatePricing();
-      _pricingHelper.GetPrices(type);
-      _pricingSupporter.WaitForBOMUpdate();
-      _bomdetailPage.WaitUntilCheckBoxVisible();
+      if (bomCreation == null)
+      {
+        bomCreation = _bomCreation;
+      }
+
+      CreateProjectBOMAndPrice(type, bomCreation);
+
+      if (type == "erpsync")
+      {
+        _bomdetailPage.WaitUntilStatusBackgroundInvisible();
+        _bomdetailPage.WaitUntilBOMGroupingVisible();
+        _bomdetailPage.ClickCheckbox(0);
+        _bomdetailPage.ClickEditBomLineButton();
+        _bomdetailPage.EnterCostCode(bomCreation.ErpCostCode);
+        _waitHelper.PowerNap("small");
+        _bomdetailPage.ClickEditBomItemsSaveButton();
+        Spinners.WaitForTinyBlueSpinnerToBeInvisible();
+        Spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+        _bomHelper.WaitForToast();
+      }
+
       _orderHelper.FillOutOrder(type);
     }
 
@@ -85,19 +104,24 @@ namespace sxui_e2e.Steps
       Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
-      //_orderHelper.DeleteAllOrders();
+      _bomListPage.ClickProjectNameBreadCrumb();
+      _myQuotesOrdersPage.ClickOrderNumber();
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"BOM lesser quantities are accurate")]
     public void ThenBOMLesserQuantitiesAreAccurate()
     {
-      _bomdetailPage.MoveScrollbarToRight(xyCoords);
       Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity(0));
       Assert.Equal(_bomCreation.ItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity(0));
       Assert.Equal(_bOMResults.ItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
-      //_orderHelper.DeleteAllOrders();
+      _bomListPage.ClickProjectNameBreadCrumb();
+      _myQuotesOrdersPage.ClickOrderNumber();
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the digital order is submitted")]
@@ -111,21 +135,30 @@ namespace sxui_e2e.Steps
     public void ThenTheErrorMessageIsDisplayed()
     {
       Assert.Equal(_messages.InvalidQuantityMessage, _orderDetailPage.ReturnInvalidQuantityMessage());
-      //_orderHelper.DeleteAllOrders();
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the item is deleted from the order")]
     public void ThenTheItemIsDeletedFromTheOrder()
     {
       Assert.Equal((previousItemCount - 1), _orderDetailPage.ReturnItemCount());
-      //_orderHelper.DeleteAllOrders();
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the order is created")]
     public void ThenTheOrderIsCreated()
     {
-      _orderHelper.AssertOrderDetails();
+      _orderHelper.AssertOrderDetailsWithTotals();
       //_orderHelper.DeleteAllOrders();
+    }
+
+    [Then(@"the order is created with sysque Bom")]
+    public void ThenTheOrderIsCreatedWithSysqueBom()
+    {
+      _orderHelper.AssertOrderDetails();
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
     }
 
     [Then(@"the order is deleted")]
@@ -141,8 +174,8 @@ namespace sxui_e2e.Steps
     [Then(@"the order is edited")]
     public void ThenTheOrderIsEdited()
     {
-      _orderHelper.AssertOrderDetails(true);
-      //_orderHelper.DeleteAllOrders();
+      _orderHelper.AssertOrderDetailsWithTotals(true);
+      _setUpTearDownHelper.DeleteOrderBOMAndProject();
     }
 
     [Then(@"the order is submitted")]
@@ -150,6 +183,13 @@ namespace sxui_e2e.Steps
     {
       Assert.Equal("Submitted", _orderDetailPage.ReturnOrderStatus());
       //_orderHelper.DeleteAllOrders();
+    }
+
+    [Then(@"the order is submitted for ERP Sync")]
+    public void ThenTheOrderIsSubmittedForERPSync()
+    {
+      Assert.Equal("Ordered", _orderDetailPage.ReturnOrderStatus());
+      Assert.Equal("ERP Sync Submitted", _orderDetailPage.ReturnErpSyncText());
     }
 
     [When(@"the item quantity is negative")]
@@ -179,7 +219,15 @@ namespace sxui_e2e.Steps
     [When(@"the user creates an order")]
     public void WhenTheUserCreatesAnOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title);
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
+    }
+
+    [When(@"the user creates an order with sysque Bom")]
+    public void WhenTheUserCreatesAnOrderWithSysqueBom()
+    {
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title, "sysque", _bomCreationSysque);
+      expectedOrder = _orderDetailPage.ReturnOrderNumber();
+      _orderHelper.SaveAndReopenOrder(expectedOrder);
     }
 
     [When(@"the user deletes all items from the order")]
@@ -202,7 +250,7 @@ namespace sxui_e2e.Steps
     [When(@"the user deletes an order")]
     public void WhenTheUserDeletesAnOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title);
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
       _bomListPage.ClickProjectNameBreadCrumb();
       Spinners.WaitForBigBlueSpinnerToBeInvisible();
       _myQuotesOrdersPage.ClickOrderNumber();
@@ -213,7 +261,7 @@ namespace sxui_e2e.Steps
     [When(@"the user edits an order")]
     public void WhenTheUserEditsAnOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title);
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderHelper.SaveAndReopenOrder(expectedOrder);
       _orderHelper.EditOrder();
@@ -227,18 +275,35 @@ namespace sxui_e2e.Steps
       _orderHelper.SaveAndReopenOrder(expectedOrder);
     }
 
+    [When(@"the user sends an order to ERP")]
+    public void WhenTheUserSendsAnOrderToERP()
+    {
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title, "erpsync", _bomCreationErp);
+      _orderHelper.SendOrder();
+      _orderHelper.OrderSyncToErp();
+    }
+
     [When(@"the user submits a digital order")]
     public void WhenTheUserSubmitsADigitalOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title, "digital");
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title, "digital");
       _orderHelper.SendOrder();
     }
 
     [When(@"the user submits an order")]
     public void WhenTheUserSubmitsAnOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title);
+      CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
       _orderHelper.SendOrder();
+    }
+
+    private void CreateProjectBOMAndPrice(string type, BOMCreation bomCreation)
+    {
+      _setUpTearDownHelper.SetupProjectAndBOM(bomCreation, _projectFields);
+      _bomHelper.InitiatePricing();
+      _pricingHelper.GetPrices(type);
+      _pricingHelper.WaitForBOMUpdate();
+      _bomdetailPage.WaitUntilCheckBoxVisible();
     }
   }
 }

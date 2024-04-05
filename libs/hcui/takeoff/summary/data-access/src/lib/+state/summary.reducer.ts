@@ -22,7 +22,6 @@ export interface SummaryState {
   filterMissingLaborItems: boolean;
   replacedItemDetails: ReplacedItemDetail[];
   selectedReplacedItemDetail: ReplacedItemDetail;
-  pricingUpdateStatus: { progress: number; progressText: string };
 }
 
 export interface SummaryPartialState {
@@ -42,7 +41,6 @@ export const initialState: SummaryState = {
   filterMissingLaborItems: false,
   replacedItemDetails: [],
   selectedReplacedItemDetail: null,
-  pricingUpdateStatus: undefined,
 };
 
 export function summaryReducer(
@@ -50,56 +48,6 @@ export function summaryReducer(
   action: SummaryAction | RouterNavigatedAction
 ): SummaryState {
   switch (action.type) {
-    case SummaryActionTypes.SummaryLoaded:
-    case SummaryActionTypes.ManufacturerPricingUpdate: {
-      state = {
-        ...state,
-        pricingUpdateStatus: { progress: 0, progressText: '' },
-      };
-      break;
-    }
-
-    case SummaryActionTypes.CheckingPrices: {
-      state = {
-        ...state,
-        pricingUpdateStatus: {
-          progress: 30,
-          progressText: 'CheckingPrices',
-        },
-      };
-      break;
-    }
-
-    case SummaryActionTypes.ApplyingPrices: {
-      state = {
-        ...state,
-        pricingUpdateStatus: { progress: 70, progressText: 'ApplyingPrices' },
-      };
-      break;
-    }
-
-    case SummaryActionTypes.PricingUpdateCompleted: {
-      state = {
-        ...state,
-        pricingUpdateStatus: {
-          progress: 100,
-          progressText: 'PricingUpdateCompleted',
-        },
-      };
-      break;
-    }
-
-    case SummaryActionTypes.PricingUpdateFailed: {
-      state = {
-        ...state,
-        pricingUpdateStatus: {
-          progress: state.pricingUpdateStatus.progress,
-          progressText: 'PricingUpdateFailed',
-        },
-      };
-      break;
-    }
-
     case SummaryActionTypes.SummaryGridLoadSuccess: {
       state = {
         ...state,

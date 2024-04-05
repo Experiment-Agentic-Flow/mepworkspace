@@ -25,13 +25,13 @@
     "listToSeededListMoveError": "Lists cannot be moved into Trimble Recommendations"
   },
   "contentListsGrid": {
-    "noItems": "Selected Folder has no items",
-    "noItemsDescription": "Select another folder to see your items",
+    "noItems": "No Items Found",
+    "noItemsDescription": "Looks like you haven't added any content yet. <br/> Click the <b>{{buttonName}}</b> button to add a new item.",
     "selectContentList": "Select a List",
     "selectContentListDescription": "Select a list on the left to see your items",
     "toolbar": {
       "createItem": "Create Item",
-      "createItemDisabledTooltip": "[--]",
+      "createItemDisabledTooltip": "Item creation is already in progress",
       "addItem": "Add Item",
       "deleteItemTooltip": "Remove Item",
       "deleteItemTooltipDisabled": "Select an item to be removed",
@@ -43,7 +43,9 @@
     "itemCreatedSuccess": "Item successfully added",
     "itemCreatedFailure": "Item was not successfully saved",
     "itemDeletedSuccess": "The item was successfully removed from the list",
-    "itemDeletedFailure": "Failed to remove the item from the list"
+    "itemDeletedFailure": "Failed to remove the item from the list",
+    "itemUpdatedSuccess": "Item was successfully saved",
+    "itemUpdatedFailure": "Item was not successfully saved"
   },
   "contentListManagement": {
     "createNewList": "Create New list",
@@ -56,7 +58,8 @@
     "createButton": "Create",
     "renameButton": "Save",
     "noValueValidationMessage": "Name is required",
-    "duplicateValueValidationMessage": "Name must be unique at the same level"
+    "duplicateValueValidationMessage": "Name must be unique at the same level",
+    "seededListTooltip": "Only a top level list can be created when a Trimble Recommended list is selected"
   },
   "contentListItemManagement": {
     "addItemsToList": "Add Items to List",

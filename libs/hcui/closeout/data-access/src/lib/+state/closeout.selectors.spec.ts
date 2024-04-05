@@ -1,5 +1,5 @@
 import { closeoutQuery } from './closeout.selectors';
-import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, BreakdownPayloadModel } from  '../models';
+import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, BreakdownPayloadModel } from '../models';
 
 describe('Closeout Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -390,39 +390,39 @@ describe('Closeout Selectors', () => {
 
   describe('getStatus()', () => {
     it('should return isBusy from state', () => {
-      storeState.closeout.isBusy= false;
+      storeState.closeout.isBusy = false;
       const result = closeoutQuery.getStatus(storeState);
       expect(result).toEqual(false);
     });
   });
 
   describe('closeout using line item data', () => {
-    it("getLineItemTotalLabor() should return the value of 'lineItemTotalLabor'", () => {
-      const storeState = { closeout: { lineItemTotalLabor: 0 } };
-      const result = closeoutQuery.getLineItemTotalLabor(storeState);
+    it("getLineItemTotalLaborAndPrice() should return the value of 'lineItemTotalLaborAndPrice'", () => {
+      const storeState = { closeout: { lineItemTotalLaborAndPrice: {
+        totalPrice: 10,
+        totalLabor: 12,
+      } } };
+      const result = closeoutQuery.getLineItemTotalLaborAndPrice(storeState);
 
-      expect(result).toBe(0);
+      expect(result.totalLabor).toBe(12);
+      expect(result.totalPrice).toBe(10);
     });
 
-    it("getLineItemTotalPrice() should return the value of 'lineItemTotalPrice'", () => {
-      const storeState = { closeout: { lineItemTotalPrice: 0 } };
-      const result = closeoutQuery.getLineItemTotalPrice(storeState);
+    it("getLineItemBreakdowns() should return the value of 'lineItemBreakdowns'", () => {
+      let lineItemBreakdowns = {
+        drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
+        wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }]
+      };
 
-      expect(result).toBe(0);
-    });
+      const storeState = {
+        closeout: {
+          lineItemBreakdowns: lineItemBreakdowns,
 
-    it("getLineItemDrawingBreakdowns() should return the value of 'lineItemDrawingBreakdowns'", () => {
-      const storeState = { closeout: { lineItemDrawingBreakdowns: [] } };
-      const result = closeoutQuery.getLineItemDrawingBreakdowns(storeState);
+        }
+      };
+      const result = closeoutQuery.getLineItemBreakdowns(storeState);
 
-      expect(result).toEqual([]);
-    });
-
-    it("getLineItemWbsBreakdowns() should return the value of 'lineItemWbsBreakdowns'", () => {
-      const storeState = { closeout: { lineItemWbsBreakdowns: [] } };
-      const result = closeoutQuery.getLineItemWbsBreakdowns(storeState);
-
-      expect(result).toEqual([]);
+      expect(result).toEqual(lineItemBreakdowns);
     });
   });
 });
