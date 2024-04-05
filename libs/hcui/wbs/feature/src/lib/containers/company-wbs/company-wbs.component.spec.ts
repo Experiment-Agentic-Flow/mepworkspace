@@ -297,7 +297,7 @@ describe('CompanyWbsComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const selectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1' };
+      const selectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1', industry: DiscriminatorIndustry.Electrical };
       component.openSelectedCategory(selectedCategory);
 
       expect(setSelectedCategorySpy).toHaveBeenCalledWith(selectedCategory);
@@ -311,7 +311,7 @@ describe('CompanyWbsComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const selectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1' };
+      const selectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1', industry: DiscriminatorIndustry.Electrical };
       component.openSelectedCategory(selectedCategory);
 
       expect(routeSpy).toHaveBeenCalledWith(['/mycontent/companywbs/', selectedCategory.name]);

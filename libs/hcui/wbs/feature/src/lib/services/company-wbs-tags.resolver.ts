@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, take, switchMap, of, throwError, merge } from 'rxjs';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Tier } from '@hcworkspace/hcui/wbs/model';
 
@@ -13,7 +13,7 @@ import { Tier } from '@hcworkspace/hcui/wbs/model';
 export class CompanyWbsTagsResolver {
   constructor(
     private wbsFacade: WbsFacade,
-    private wbsStateService: WbsActions.WbsStateService,
+    private wbsStateService: WbsStateService,
     private actions$: Actions
   ) {}
 
@@ -49,7 +49,7 @@ export class CompanyWbsTagsResolver {
           );
           treeInformationList.push({
             forestId: systemWbsReferenceDataTree.forestId,
-            treeId: categoryInfo.id,
+            treeId: systemWbsReferenceDataTree.treeId,
             deletedNodes: false,
           });
         }
