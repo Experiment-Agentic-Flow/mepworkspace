@@ -11,6 +11,7 @@ import { EMPTY, of } from 'rxjs';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import DataSource from 'devextreme/data/data_source';
 import { LoadResult } from 'devextreme/common/data/custom-store';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('CompanyTagsComponent', () => {
   @Component({
@@ -32,7 +33,7 @@ describe('CompanyTagsComponent', () => {
     });
 
     const wbsFacadeStub: WbsFacade = <any>{
-      tagsForCategory$: EMPTY,
+      wbsNodes$: EMPTY,
     };
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -43,6 +44,10 @@ describe('CompanyTagsComponent', () => {
         reRenderOnLangChange: false,
       },
       langChanges$: of(),
+    };
+
+    const toastService: ToastService = <any>{
+      success() {},
     };
 
     TestBed.configureTestingModule({
@@ -61,6 +66,7 @@ describe('CompanyTagsComponent', () => {
         { provide: WbsTagsGridColumnDefinition, useValue: MockService(WbsTagsGridColumnDefinition) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: ToastService, useFactory: () => toastService },
       ],
     })
       .overrideComponent(CompanyTagsComponent, {
@@ -111,7 +117,7 @@ describe('CompanyTagsComponent', () => {
       });
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.tagsForCategory$ = of([<any>{ id: '1', name: 'n1' }]);
+      wbsFacade.wbsNodes$ = of([<any>{ id: '1', name: 'n1' }]);
 
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
@@ -148,7 +154,7 @@ describe('CompanyTagsComponent', () => {
       });
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.tagsForCategory$ = of([
+      wbsFacade.wbsNodes$ = of([
         <WbsNode>{ id: '1', nodeName: 'n1', treeId: 't1', forestId: 'f1' },
         <WbsNode>{ id: '2', nodeName: 'k2', treeId: 't2', forestId: 'f1' },
         <WbsNode>{ id: '3', nodeName: 'a3', treeId: 't3', forestId: 'f1' },
