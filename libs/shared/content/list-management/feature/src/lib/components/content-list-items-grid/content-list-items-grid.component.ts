@@ -23,6 +23,7 @@ import {
 import { ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
+  MepGridApi,
   MEPGridComponent,
   MEPGridOptions,
   createEditingOptions,
@@ -32,7 +33,6 @@ import {
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { getDeleteToolbarItem, getPrimaryToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { MepGridApi } from 'libs/shared/user-interface/mep-grid/src/lib/models/mep-grid-api';
 import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
