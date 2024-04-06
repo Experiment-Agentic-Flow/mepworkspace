@@ -50,6 +50,16 @@ const defaultSignalToolbarItem: MEPToolbarItem = {
   useSignals: true,
 };
 
+export const getAddToolbarItem = (item: Partial<MEPToolbarItem>) => {
+  const createItem = { ...defaultSignalToolbarItem, template: 'addAction', ...item };
+  return createItem as MEPToolbarItem;
+};
+
+export const getEditToolbarItem = (item: Partial<MEPToolbarItem>) => {
+  const createItem = { ...defaultSignalToolbarItem, template: 'editAction', ...item };
+  return createItem as MEPToolbarItem;
+};
+
 export const getPrimaryToolbarItem = (item: Partial<MEPToolbarItem>) => {
   const createItem = { ...defaultSignalToolbarItem, template: 'createAction', ...item };
   return createItem as MEPToolbarItem;

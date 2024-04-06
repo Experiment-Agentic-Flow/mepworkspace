@@ -10,7 +10,7 @@ import { Signal } from '@angular/core';
  */
 export interface MepGridApi {
   isNewRowActive: Signal<boolean>;
-  isNewRowValid: Signal<boolean>;
-  newRowHasChanges: Signal<boolean>;
+  isRowValid: Signal<boolean>;
+  isRowDirty: Signal<boolean>;
   focusLastEditedCell: () => void;
 }

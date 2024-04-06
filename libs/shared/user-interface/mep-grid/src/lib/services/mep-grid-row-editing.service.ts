@@ -5,6 +5,7 @@ import {
   EditorPreparingEvent,
   FocusedCellChangingEvent,
   InitNewRowEvent,
+  RowValidatingEvent,
   SavedEvent,
 } from 'devextreme/ui/data_grid';
 
@@ -18,12 +19,13 @@ import {
 export class MepGridRowEditingService {
   private editingOptions = createEditingOptions();
   private isNewRowActiveSignal = signal(false);
-  private isNewRowValidSignal = signal(false);
-  private newRowHasChangesSignal = signal(false);
-  readonly isNewRowActive = this.isNewRowActiveSignal.asReadonly();
-  readonly isNewRowValid = this.isNewRowValidSignal.asReadonly();
-  readonly newRowHasChanges = this.newRowHasChangesSignal.asReadonly();
+  private isRowValidSignal = signal(false);
+  private isRowDirtySignal = signal(false);
 
+  readonly isNewRowActive = this.isNewRowActiveSignal.asReadonly();
+  readonly isRowValid = this.isRowValidSignal.asReadonly();
+  readonly isRowDirty = this.isRowDirtySignal.asReadonly();
+  
   setEditingOptions(options: MEPEditingOptions) {
     this.editingOptions = options;
   }
@@ -32,26 +34,29 @@ export class MepGridRowEditingService {
     if (this.isInsertOperation(e.changes)) {
       this.isNewRowActiveSignal.set(false);
     }
+    this.isRowDirtySignal.set(false);
   }
 
   onEditorPreparing(e: EditorPreparingEvent) {
     if (e.parentType === 'dataRow') {
-      // When the value in the editor is deleted, a null value is passed which is accepted regardless of a min value being defined.
-      // This change is to make minValue = minValue and not minValue | null.
-      if (this.editingOptions.enforceMinValue) {
-        const defaultValueChangeHandler = e.editorOptions.onValueChanged;
-        e.editorOptions.onValueChanged = (args) => {
-          if (this.isNewRowActive()) {
-            this.newRowHasChangesSignal.set(true);
-          }
+      const defaultKeyDownHandler = e.editorOptions.onKeyDown;
+      e.editorOptions.onKeyDown = (e) => {
+        this.isRowDirtySignal.set(true);
+        defaultKeyDownHandler(e);
+      }
 
+      const defaultValueChangeHandler = e.editorOptions.onValueChanged;
+      e.editorOptions.onValueChanged = (args) => {
+        // When the value in the editor is deleted, a null value is passed which is accepted regardless of a min value being defined.
+        // This change is to make minValue = minValue and not minValue | null.
+        if (this.editingOptions.enforceMinValue) {
           const minValue = e.editorOptions?.min;
           if (args.value === null && minValue) {
             args.value = minValue;
           }
-          defaultValueChangeHandler(args);
-        };
-      }
+        }
+        defaultValueChangeHandler(args);
+      };
     }
   }
 
@@ -63,7 +68,7 @@ export class MepGridRowEditingService {
 
   onNewRowInitialized(e: InitNewRowEvent) {
     this.isNewRowActiveSignal.set(true);
-    this.newRowHasChangesSignal.set(false);
+    this.isRowDirtySignal.set(false);
   }
 
   onRowValidating(e) {
@@ -74,15 +79,13 @@ export class MepGridRowEditingService {
       e.component.editCell(e.brokenRules[0].index, e.brokenRules[0].columnIndex);
       e.component.deselectAll();
     }
-
-    if (this.isNewRowActive()) {
-      this.isNewRowValidSignal.set(e.isValid);
-    }
+    this.isRowValidSignal.set(e.isValid);
   }
 
   onSaved(e: SavedEvent) {
     if (this.isInsertOperation(e.changes)) {
       this.isNewRowActiveSignal.set(false);
+      this.isRowDirtySignal.set(false);
     }
   }
 

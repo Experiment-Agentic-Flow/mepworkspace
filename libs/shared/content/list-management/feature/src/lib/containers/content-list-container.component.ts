@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, Signal } from '@angular/core';
 import { ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 
@@ -10,7 +10,7 @@ import { ContentListOptions } from '@hcworkspace/shared/content/list-management/
 export class ContentListContainerComponent implements OnInit {
   @Input() options: ContentListOptions;
   isAddListItemOpened = false;
-  
+  isEditingItem = false;
   constructor(private scopeService: ScopeService) {}
 
   ngOnInit() {
@@ -22,5 +22,9 @@ export class ContentListContainerComponent implements OnInit {
 
   onAddListItemClicked() {
     this.isAddListItemOpened = true;
+  }
+
+  onItemEditingChanged(isEditingItem: boolean) {
+    this.isEditingItem = isEditingItem;
   }
 }

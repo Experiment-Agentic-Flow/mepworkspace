@@ -100,8 +100,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnInit() {
     this.gridApiReady.emit({
       isNewRowActive: this.mepGridRowEditingService.isNewRowActive,
-      isNewRowValid: this.mepGridRowEditingService.isNewRowValid,
-      newRowHasChanges: this.mepGridRowEditingService.newRowHasChanges,
+      isRowValid: this.mepGridRowEditingService.isRowValid,
+      isRowDirty: this.mepGridRowEditingService.isRowDirty,
       focusLastEditedCell: this.focusLastEditedCell.bind(this),
     });
 
