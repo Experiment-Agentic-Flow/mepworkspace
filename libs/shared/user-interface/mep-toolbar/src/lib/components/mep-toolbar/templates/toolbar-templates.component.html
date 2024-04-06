@@ -27,13 +27,13 @@
 
 <div *dxTemplate="let action of 'editAction'" id="editContainer" #editContainer>
   <button
-    *ngIf="!(action.hideItem$ | async)"
+    *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
     id="{{ action.id ? action.id : 'editButton' }}"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="theme-input-icon ticons ticons-edit action-icon"
     (click)="onItemClicked('edit', action)"
-    [disabled]="action.disableItem$ | async"
+    [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
   ></button>
   <ng-container
       *ngTemplateOutlet="tooltipContent; context: { action: action, target: editContainer }"
@@ -47,13 +47,13 @@
 
 <div *dxTemplate="let action of 'addAction'" id="addContainer" #addContainer>
   <button
-    *ngIf="!(action.hideItem$ | async)"
+    *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
     id="{{ action.id ? action.id : 'addButton' }}"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="theme-input-icon ticons ticons-add action-icon icon-large"
     (click)="onItemClicked('add', action)"
-    [disabled]="action.disableItem$ | async"
+    [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
   ></button>
   <ng-container
       *ngTemplateOutlet="tooltipContent; context: { action: action, target: addContainer }"

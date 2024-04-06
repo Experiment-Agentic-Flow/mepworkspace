@@ -3,7 +3,10 @@
     <as-split-area [size]="25" [minSize]="25">
       <as-split direction="vertical">
         <as-split-area>
-          <mep-content-list-tree class="content-list-tree" [categories]="options.categories"></mep-content-list-tree>
+          <mep-content-list-tree class="content-list-tree" 
+            [listChangesInProgress]="isEditingItem"
+            [categories]="options.categories">
+          </mep-content-list-tree>
         </as-split-area>
       </as-split>
     </as-split-area>
@@ -15,6 +18,7 @@
         class="content-list-grid"
         [isAddListItemOpen]="isAddListItemOpened"
         [listItemOptions]="options.listItemOptions"
+        (itemEditingChanged)="onItemEditingChanged($event)"
       ></mep-content-list-items-grid>
     </as-split-area>
   </as-split>
