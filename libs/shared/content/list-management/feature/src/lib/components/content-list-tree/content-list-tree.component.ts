@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, signal } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
@@ -9,7 +9,7 @@ import {
   createToolbarItem,
   defaultDeleteToolbarItem,
   getAddToolbarItem,
-  getEditToolbarItem
+  getEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
@@ -27,7 +27,9 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
   @Input() listChangesInProgress: boolean = false;
 
-  isListManagementDisabledSignal = signal(false);
+  isListBeingModified = signal(false);
+  isListSelected = signal(false);
+  isListReadOnly = signal(false);
   contentListTreeDataSource: DataSource;
   noDataText: string;
   selectedList: ContentList;
@@ -60,6 +62,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
     this.contentListFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
       this.selectedList = selectedList;
+      this.isListSelected.set(!!selectedList);
+      this.isListReadOnly.set(selectedList?.isSeeded);
     });
 
     this.contentListFacade.expandedListIds$.pipe(takeUntilDestroyed()).subscribe((expandedListIds) => {
@@ -73,12 +77,6 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.contentListFacade.loadLists(this.categories);
-
-    this.contentListFacade.selectedList$
-      .pipe(map((list) => !Boolean(list) || list.isSeeded))
-      .subscribe((isDisabled) => {
-        this.isListManagementDisabledSignal.set(isDisabled);
-      });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -87,7 +85,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     }
 
     if (changes.listChangesInProgress) {
-      this.isListManagementDisabledSignal.set(changes.listChangesInProgress.currentValue);
+      this.isListBeingModified.set(changes.listChangesInProgress.currentValue);
     }
   }
 
@@ -218,7 +216,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       getEditToolbarItem({
         id: 'editListButton',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
-        isDisabled: this.isListManagementDisabledSignal.asReadonly(),
+        isDisabled: computed(() => !this.isListSelected() || this.isListReadOnly() || this.isListBeingModified()),
         tooltip: this.getEditTooltip(),
         itemClicked: (action: MEPToolbarItem) => {
           this.isEditModeEnabled = true;
@@ -228,7 +226,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       getAddToolbarItem({
         id: 'addListButton',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
-        isDisabled: this.isListManagementDisabledSignal.asReadonly(),
+        isDisabled: computed(() => this.isListReadOnly() || this.isListBeingModified()),
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`)),
         itemClicked: (action: MEPToolbarItem) => {
           this.isEditModeEnabled = false;
