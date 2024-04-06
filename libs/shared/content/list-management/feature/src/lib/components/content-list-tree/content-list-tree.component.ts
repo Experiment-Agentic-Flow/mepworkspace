@@ -9,6 +9,7 @@ import {
   createToolbarItem,
   defaultDeleteToolbarItem,
   getAddToolbarItem,
+  getDeleteToolbarItem,
   getEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -192,23 +193,10 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
   private setupToolbarItems() {
     this.toolbarItems = [
-      createToolbarItem({
-        ...defaultDeleteToolbarItem,
+      getDeleteToolbarItem({
         id: 'deleteListButton',
-        disableItem$: this.contentListFacade.selectedList$.pipe(map((list) => !Boolean(list) || list.isSeeded)),
-        tooltipText$: this.contentListFacade.selectedList$.pipe(
-          map((list) =>
-            list
-              ? this.translocoService.translate(
-                  `${featureScopeName}.contentListsTree.toolbar.${
-                    list.isSeeded ? 'seededListTooltipDisabled' : 'deleteListTooltip'
-                  }`
-                )
-              : this.translocoService.translate(
-                  `${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`
-                )
-          )
-        ),
+        isDisabled: computed(() => !this.isListSelected() || this.isListReadOnly() || this.isListBeingModified()),
+        tooltip: this.getDeleteTooltip(),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteList();
         },
@@ -256,6 +244,27 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       });
 
     return editTooltipSignal.asReadonly();
+  }
+
+  private getDeleteTooltip() {
+    const deleteTooltipSignal = signal('');
+    this.contentListFacade.selectedList$
+      .pipe(
+        map((list) =>
+          list
+            ? this.translocoService.translate(
+                `${featureScopeName}.contentListsTree.toolbar.${
+                  list.isSeeded ? 'seededListTooltipDisabled' : 'deleteListTooltip'
+                }`
+              )
+            : this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`)
+        )
+      )
+      .subscribe((tooltip) => {
+        deleteTooltipSignal.set(tooltip);
+      });
+
+    return deleteTooltipSignal.asReadonly();
   }
 
   private deleteList() {
