@@ -408,7 +408,7 @@ describe('DrawingsFacade', () => {
 
       subject.editDrawingVersionText('drawing-id', 'new versionText', 'old versionText');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingVersionText('drawing-id', 'new VersionText', 'old VersionText'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingVersionText('drawing-id', 'new versionText', 'old versionText'));
     });
   });
 
