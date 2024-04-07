@@ -420,6 +420,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.router.navigate(['/graphical-takeoff']);
     }
   }
+  
   getScalesData(drawing) {
     if (drawing?.hasAnnotations && drawing?.scale?.scaleType !== ScaleType.NoScale) {
       return this.scalesData.filter((x) => x.scaleType !== ScaleType.NoScale);
