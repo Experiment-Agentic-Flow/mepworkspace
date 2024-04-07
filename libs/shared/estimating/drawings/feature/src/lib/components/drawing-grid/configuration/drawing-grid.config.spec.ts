@@ -14,6 +14,9 @@ describe('DrawingGridConfig', () => {
     name: {
       dataField: 'originalFileName',
     },
+    versionText: {
+      dataField: 'V1',
+    },
     hasAnnotations: {
       dataField: 'hasAnnotations',
     },
@@ -43,7 +46,7 @@ describe('DrawingGridConfig', () => {
   });
 
   it('should provide the right columns ', () => {
-    const dataFields = ['', 'thumbnailPath', 'originalFileName', 'hasAnnotations', 'status', 'scale', 'createdDate'];
+    const dataFields = ['', 'thumbnailPath', 'originalFileName', 'V1', 'hasAnnotations', 'status', 'scale', 'createdDate'];
     const config = TestBed.inject(DrawingGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
