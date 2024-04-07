@@ -59,6 +59,12 @@ export class DrawingsService {
     ]);
   }
 
+  updateDrawingVersionText(drawingId: string, newVersionText: string) {
+    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
+      { op: 'replace', path: '/versionText', value: newVersionText },
+    ]);
+  }
+
   swapDrawings(
     originalDrawingId: string,
     revisedDrawingId: string,

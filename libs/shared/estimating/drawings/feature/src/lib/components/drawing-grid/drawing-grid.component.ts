@@ -25,6 +25,7 @@ import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
+import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -43,6 +44,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   oldDrawingName: string;
+  newDrawingVersionText: string;
+  oldDrawingVersionText: string;  
   scalesData: Array<Scale> = [];
   scalesMenuData;
   scaleMultiplier = null;
@@ -324,19 +327,26 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  onRowUpdating = (event) => {
+  onRowUpdating = (event: RowUpdatingEvent<Drawing, string>) => {
     const updatePropertyName = Object.keys(event.newData)[0];
     if (updatePropertyName === 'name') {
       this.newDrawingName = event.newData[updatePropertyName];
       this.oldDrawingName = event.oldData[updatePropertyName];
+    } else if (updatePropertyName === 'versionText') {
+      this.newDrawingVersionText = event.newData[updatePropertyName];
+      this.oldDrawingVersionText = event.oldData[updatePropertyName];
     }
   };
 
-  onRowUpdated = (event) => {
+  onRowUpdated = (event: RowUpdatedEvent<Drawing, string>) => {
     if (this.newDrawingName) {
       this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
       this.newDrawingName = undefined;
       this.oldDrawingName = undefined;
+    } else if (this.newDrawingVersionText) {
+      this.drawingsFacade.editDrawingVersionText(event.data.id, this.newDrawingVersionText, this.oldDrawingVersionText);
+      this.newDrawingVersionText = undefined;
+      this.oldDrawingVersionText = undefined;
     }
   };
 

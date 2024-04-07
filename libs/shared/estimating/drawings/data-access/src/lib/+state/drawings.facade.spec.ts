@@ -21,6 +21,7 @@ import {
   DeleteDrawingOverlay,
   DeleteDrawings,
   EditDrawingName,
+  EditDrawingVersionText,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
@@ -396,6 +397,18 @@ describe('DrawingsFacade', () => {
       subject.editDrawingName('drawing-id', 'new name', 'old name');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingName('drawing-id', 'new name', 'old name'));
+    });
+  });
+
+  describe('editDrawingVersionText', () => {
+    it('should dispatch an EditDrawingVersionText action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.editDrawingVersionText('drawing-id', 'new versionText', 'old versionText');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingVersionText('drawing-id', 'new VersionText', 'old VersionText'));
     });
   });
 

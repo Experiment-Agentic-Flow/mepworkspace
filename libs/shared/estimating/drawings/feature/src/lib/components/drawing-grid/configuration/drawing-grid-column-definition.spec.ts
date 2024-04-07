@@ -59,6 +59,16 @@ describe('DrawingGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'versionText',
+        expected: {
+          dataField: 'versionText',
+          alignment: 'left',
+          allowSorting: true,
+          cssClass: 'read-only-cell',
+          width: '10%',
+        },
+      },
+      {
         propertyName: 'hasAnnotations',
         expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '10%' },
       },

@@ -21,6 +21,7 @@ import {
   DeleteDrawingOverlay,
   DeleteDrawings,
   EditDrawingName,
+  EditDrawingVersionText,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
@@ -199,6 +200,10 @@ export class DrawingsFacade {
     this.store.dispatch(new EditDrawingName(drawingId, newName, oldName));
   }
 
+  editDrawingVersionText(drawingId: string, newVersionText: string, oldVersionText: string) {
+    this.store.dispatch(new EditDrawingVersionText(drawingId, newVersionText, oldVersionText));
+  }
+    
   editDrawingOrder(drawingId: string, newOrder: number, oldOrder: number) {
     this.store.dispatch(new EditDrawingOrder(drawingId, newOrder, oldOrder));
   }

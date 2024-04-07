@@ -43,6 +43,9 @@ import {
   EditDrawingName,
   EditDrawingNameError,
   EditDrawingNameSuccess,
+  EditDrawingVersionText,
+  EditDrawingVersionTextError,
+  EditDrawingVersionTextSuccess,
   EditDrawingOrder,
   EditDrawingOrderError,
   EditDrawingOrderSuccess,
@@ -294,6 +297,21 @@ export class DrawingsEffects implements OnInitEffects {
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('drawings.editDrawingName') + action.newName);
             return of(new EditDrawingNameError(action.drawingId, action.oldName));
+          })
+        );
+      })
+    )
+  );
+
+  editDrawingVersionText$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<EditDrawingVersionText>(DrawingsActionTypes.EditDrawingVersionText),
+      concatMap((action) => {
+        return this.drawingService.updateDrawingVersionText(action.drawingId, action.newVersionText).pipe(
+          mapTo(new EditDrawingVersionTextSuccess()),
+          catchError((err) => {
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingVersionTextUpdateError', { versionText: action.newVersionText }));
+            return of(new EditDrawingVersionTextError(action.drawingId, action.oldVersionText));
           })
         );
       })

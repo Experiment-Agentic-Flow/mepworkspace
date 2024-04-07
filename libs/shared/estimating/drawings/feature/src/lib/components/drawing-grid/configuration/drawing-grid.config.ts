@@ -22,7 +22,7 @@ export class DrawingGridConfig {
   }
 
   private getGridColumns() {
-    const { selection, thumbnailPath, name, hasAnnotations, status, scale, uploaded } = this.columnDefinitions;
-    return [selection, thumbnailPath, name, hasAnnotations, status, scale, uploaded];
+    const { selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded } = this.columnDefinitions;
+    return [selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded];
   }
 }

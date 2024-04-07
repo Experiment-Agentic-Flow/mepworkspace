@@ -37,6 +37,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     private drawingsService: DrawingsService,
     private drawingsFacade: DrawingsFacade
   ) {
+
     this.scalesService.scales$.pipe(take(1)).subscribe((scaleData) => {
       this.scalesData = scaleData;
     });
@@ -93,6 +94,30 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       ],
       width: '20%',
       calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
+    });
+  }
+
+  get versionText(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'versionText',
+      caption: this.translocoService.translate('drawingsFeature.newDrawingList.versionText'),
+      cssClass: 'read-only-cell',
+      sortOrder: 'asc',
+      sortingMethod: this.sortingMethod,
+      allowSorting: true,
+      allowEditing: true,
+      allowSearch: true,
+      width: '10%',
+      calculateCellValue: (rowData: Drawing) => {
+        // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
+        let versionText = rowData?.versionText;
+        if ( ! versionText) {
+          const versionNumber = (rowData?.versionNumber ?? 1);
+          versionText = this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', { versionNumber: versionNumber });
+        }
+
+        return versionText;
+      },
     });
   }
 
