@@ -670,6 +670,19 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
+    it('should return false if link to estimating step is active', () => {
+      (annotationObjectInfo.supportsLock as jasmine.Spy).and.returnValue(false);
+
+      const selectedObject = {} as FabricAnnotation;
+      const result = contextProcessor.canToggleLock({
+        selectedObject,
+        groups: [[selectedObject]],
+        isLinkToEstimatingStep: true,
+      } as ContextInfo);
+
+      expect(result).toBe(false);
+    });
+
     it('should return true even if multiple groups are selected', () => {
       (annotationObjectInfo.supportsLock as jasmine.Spy).and.returnValue(true);
 
