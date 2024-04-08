@@ -3,13 +3,13 @@ import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import $ from 'jquery';
+import cloneDeep from 'lodash/cloneDeep';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItemView, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemUi } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
-import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { featureScopeName } from '../../transloco.scope';
@@ -31,17 +31,14 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   unsubscribe$ = new Subject<void>();
-  private selectedRow = new BehaviorSubject<AssemblyItemView>(undefined);
-  private assemblyItemViews: AssemblyItemView[] = [];
-  //Initially the Data source needs to be updated to receive the items from Creator NPM
-  private gridDataSourceUpdateRequired = true;
-  private currentSelection: AssemblyItemView[];
+  private selectedRow = new BehaviorSubject<AssemblyItemUi>(undefined);
+  private assemblyItems: AssemblyItemUi[] = [];
+  private currentSelection: AssemblyItemUi[];
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
-    private assemblyItemsUpdateMonitor: AssemblyItemsUpdateMonitor
   ) {}
 
   ngOnInit(): void {
@@ -51,42 +48,13 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([assemblyItems]) => {
         this.mepGrid?.dxGrid?.instance?.selectRows(this.currentSelection, true);
-        //Check if updating the data source is required
-        //If no update is needed set 'gridDataSourceUpdateRequired' to 'true' in order to wait for the next action that might require update
-        if (!this.gridDataSourceUpdateRequired) {
-          this.gridDataSourceUpdateRequired = true;
-          return;
-        }
-
-        //TODO - Replace assemblyItemView with assemblyItemUI
-        this.assemblyItemViews = assemblyItems.map((item) => {
-          return {
-            id: item.id,
-            topazId: item.sourceId,
-            itemDescription: item.itemDescription,
-            size: item.size,
-            base: item.calculationBase,
-            quantity: { value: item.quantity, oldValue: item.quantity },
-            price: item.price,
-            labor: item.labor,
-            measureType: item.calculationBase === 'Count' ? MeasureType.Count : MeasureType.Length,
-            hasMateria3DImage: item.hasMateria3DImage,
-          };
-        });
-        this.gridOptions.dataSource = this.assemblyItemViews;
+        //Create a copy of the assemblyItems in the state
+        this.assemblyItems = cloneDeep(assemblyItems);
+        this.gridOptions.dataSource = this.assemblyItems;
 
         if (!this.selectedRow.value) {
           //emit an undefined to force reevaluate the tooltip for disabled delete button
           this.selectedRow.next(undefined);
-        }
-      });
-
-    //when saving assembly in AssemblyBuilderComponent, the assembly items grid will be first updated
-    this.assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((updateStatusAssemblyItemsGrid) => {
-        if (updateStatusAssemblyItemsGrid === UPDATE_STATUS.updateNeeded) {
-          this.updateAssemblyItemGridData();
         }
       });
 
@@ -127,7 +95,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       },
     ];
     this.gridOptions.onRowUpdated = this.onRowUpdated;
-    this.gridOptions.onEditingStart = this.onEditingStart;
   }
 
   private deleteSelectedAssemblyItem(id: string) {
@@ -135,8 +102,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   private addNoDataText(event: any) {
-    //TODO - do we need this?
-    if (this.assemblyItemViews.length != 0) {
+    if (this.assemblyItems.length != 0) {
       return;
     }
 
@@ -155,27 +121,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  private updateAssemblyItemGridData() {
-    const dataGrid = this.mepGrid.dxGrid.instance;
-    //if assembly item value has been changed
-    if (dataGrid.hasEditData()) {
-      dataGrid.saveEditData().then(async () => {
-        if (dataGrid.hasEditData()) {
-          //the changed value is invalid, editing has to be stopped until valid data is entered, the update of the grid failed
-          this.assembliesFacade.setIsEditingAssemblyItem(false);
-          this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateFailure);
-        } else {
-          //the changed value is successfully saved, the update of the grid is completed
-          this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateCompleted);
-        }
-      });
-    } else {
-      //assembly item was only clicked, its value has not been changed, update is completed
-      this.assembliesFacade.setIsEditingAssemblyItem(false);
-      this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateCompleted);
-    }
-  }
-
   onRowValidating = (e) => {
     this.validateAssembly.emit(e.isValid);
   };
@@ -186,21 +131,11 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   onRowUpdated = (event) => {
-    //set the update status for the assembly items grid on initial value
-    this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.none);
-    //The data is already in the grid when we update the row quantity so we do not need to update the Data Source
-    //The data is Updated for Creator in the 'onRowUpdated' method
-    this.gridDataSourceUpdateRequired = false;
-    event.data.quantity.oldValue = event.data.quantity.value;
-    const updateAssemblyItem = event.data as AssemblyItemView;
+    const updateAssemblyItem = event.data as AssemblyItemUi;
     this.assembliesFacade.updateAssemblyItem(
       updateAssemblyItem.id,
-      updateAssemblyItem.quantity.value
+      updateAssemblyItem.quantity
     );
-  };
-
-  onEditingStart = () => {
-    this.assembliesFacade.setIsEditingAssemblyItem(true);
   };
 
   onKeyDown(e) {

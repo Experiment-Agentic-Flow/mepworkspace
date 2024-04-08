@@ -3,6 +3,7 @@ using liveCount_e2e.TestData.CircleData;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.Dimension;
 using liveCount_e2e.TestData.LinkedLength.MoveLinkedLength;
+using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -121,6 +122,13 @@ namespace liveCount_e2e.Helper
     public void MovedLinkedLengthAssertHelper(MoveLinkedLengthData moveLinkedLengthData)
     {
       Assert.Equal(moveLinkedLengthData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    }
+
+    public void LengthAnnotationAssertHelper(LengthData lengthData)
+    {
+      Assert.Equal(lengthData.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal(lengthData.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal(lengthData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
   }
 }
