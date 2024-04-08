@@ -2,7 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
@@ -14,17 +15,13 @@ describe('LinkTakeoffComponent', () => {
   let fixture: ComponentFixture<LinkTakeoffComponent>;
 
   let annotationObjectInfo: AnnotationObjectInfo;
-  let activeCanvasService: ActiveCanvasService;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
+  let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(async () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
-
-    activeCanvasService = MockService(ActiveCanvasService);
-    activeCanvasService.nextTakeoff$ = new BehaviorSubject<NextTakeoff>(null);
-    spyOnAllFunctions(activeCanvasService);
 
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup>(null);
@@ -33,22 +30,33 @@ describe('LinkTakeoffComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
+    const nextTakeoff$ = of(undefined);
+    graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get nextTakeoff() {
+        return undefined;
+      },
+      get nextTakeoff$() {
+        return nextTakeoff$;
+      },
+      setNextTakeoff: jasmine.createSpy('setNextTakeoff'),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [LinkTakeoffComponent],
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
       ],
     }).compileComponents();
   });
@@ -61,7 +69,7 @@ describe('LinkTakeoffComponent', () => {
 
   it('nextTakeoff$ should be activeCanvasService.nextTakeoff$', () => {
     // must be defined for use in template
-    expect(component.nextTakeoff$).toBe(activeCanvasService.nextTakeoff$);
+    expect(component.nextTakeoff$).toBe(graphicalTakeoffApi.nextTakeoff$);
   });
 
   describe('canLinkSelectedAnnotationGroup$', () => {
@@ -73,7 +81,7 @@ describe('LinkTakeoffComponent', () => {
         isLinkToEstimatingStep: true,
         command: { tool: { name: validToolName } },
       } as NextTakeoff;
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
+      spyOnProperty(graphicalTakeoffApi, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
 
       (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.callFake((obj, toolName) => {
         return obj?.id === 'valid-annotation-id' && toolName === validToolName;
@@ -150,7 +158,7 @@ describe('LinkTakeoffComponent', () => {
         isLinkToEstimatingStep: false,
         takeoffId: 'test-takeoffId',
       } as NextTakeoff;
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
+      spyOnProperty(graphicalTakeoffApi, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
 
       component.cancel();
 
@@ -163,8 +171,8 @@ describe('LinkTakeoffComponent', () => {
         isLinkToEstimatingStep: true,
         takeoffId: 'test-takeoffId',
       } as NextTakeoff;
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
-      activeCanvasService.nextTakeoff$ = of(nextTakeoff);
+      spyOnProperty(graphicalTakeoffApi, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
+      spyOnProperty(graphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(of(nextTakeoff));
 
       component.cancel();
 
@@ -180,13 +188,13 @@ describe('LinkTakeoffComponent', () => {
         takeoffId: 'test-takeoffId',
       } as NextTakeoff;
 
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
-      activeCanvasService.nextTakeoff$ = of(nextTakeoff);
+      spyOnProperty(graphicalTakeoffApi, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
+      spyOnProperty(graphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(of(nextTakeoff));
 
       component.goToLinkToEstimatingStep();
 
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
-      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith({ ...nextTakeoff, isLinkToEstimatingStep: true });
+      expect(graphicalTakeoffApi.setNextTakeoff).toHaveBeenCalledWith({ ...nextTakeoff, isLinkToEstimatingStep: true });
     });
   });
 
@@ -208,7 +216,7 @@ describe('LinkTakeoffComponent', () => {
         ],
       } as AnnotationGroup;
       (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(selectedAnnotationGroup);
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+      spyOnProperty(graphicalTakeoffApi, 'nextTakeoff', 'get').and.returnValue({
         takeoffId: 'next-takeoffId',
       } as NextTakeoff);
     });
