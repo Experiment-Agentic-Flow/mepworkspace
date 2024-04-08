@@ -140,6 +140,27 @@ describe('DrawingGridColumnDefinition', () => {
     });
   });
 
+  describe('versionText calculateCellValue', () => {
+    it(`should show V1 if no version properties `, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      definitions.formatVersionText = (versionNumber: number) => { return 'V' + versionNumber };
+      expect(definitions.versionText.calculateCellValue({ })).toEqual('V1');
+    });
+
+    it(`should use versionNumber if no versionText`, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      definitions.formatVersionText = (versionNumber: number) => { return 'V' + versionNumber };
+
+      expect(definitions.versionText.calculateCellValue({ versionNumber: 3 })).toEqual('V3');
+    });
+
+    it(`should use versionText if present`, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      expect(definitions.versionText.calculateCellValue({ versionText: 'Version 3', versionNumber: 3 })).toEqual('Version 3');
+    });
+  });
+
   describe('scale', () => {
     describe('customizeText', () => {
       it('should return cell text if defined', () => {

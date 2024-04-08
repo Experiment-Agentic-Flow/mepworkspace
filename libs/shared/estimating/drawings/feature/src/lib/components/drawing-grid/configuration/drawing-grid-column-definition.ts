@@ -112,8 +112,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
         // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
         let versionText = rowData?.versionText;
         if ( ! versionText) {
-          const versionNumber = (rowData?.versionNumber ?? 1);
-          versionText = this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', { versionNumber: versionNumber });
+          versionText = this.formatVersionText(rowData?.versionNumber ?? 1);
         }
 
         return versionText;
@@ -190,6 +189,10 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       .drawingNameExists(event.data.estimateId, event.value)
       .pipe(map((result) => !result))
       .toPromise();
+  }
+
+  formatVersionText(versionNumber: number): string { 
+    return this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', { versionNumber: versionNumber });
   }
 
   ngOnDestroy(): void {
