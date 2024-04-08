@@ -53,6 +53,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   @ViewChild('viewerParent') viewerParent: ElementRef;
 
   isAssemblyValid = false;
+  isNewAssembly = true;
   breadCrumbs: Breadcrumb[];
   currentCustomerId: string;
   assemblyName: string;
@@ -64,7 +65,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     afterClosed$: Observable<boolean>;
   };
   config: SplitterConfig;
-  assembliesHiddenIndustryList: string;
   private isEditingAssemblyItem = false;
   private isSavingAssembly = false;
 
@@ -118,6 +118,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
+        if (assembly) {
+          this.isNewAssembly = false;
+        }
         this.assemblyItems = items;
         //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
         this.assemblyName =
@@ -152,7 +155,11 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
           }
           //save assembly when the update is completed
           if (updateStatusAssemblyItemsGrid === UPDATE_STATUS.updateCompleted) {
-            this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
+            if (this.isNewAssembly) {
+              this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyItems);
+            } else {
+              this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
+            }
           }
         }
       });
@@ -209,7 +216,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         //if one or more assembly items have been edited, ensure the assembly item data grid is updated before saving assembly
         this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateNeeded);
       } else {
-        this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
+        if (this.isNewAssembly) {
+          this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyItems);
+        } else {
+          this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
+
+        }
       }
     }
   }
