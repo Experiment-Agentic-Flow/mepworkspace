@@ -51,7 +51,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
       _addAssemblyPage.SelectContentSource(contentSource);
       _addAssemblyPage.ClickFirstItem(itemIndex);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _addAssemblyPage.ClickFirstDataRow();
+      _addAssemblyPage.ClickFavoritesOrItemFirstDataRow();
       _addAssemblyPage.ClickAddItem();
       _addAssemblyPage.WaitForGreenToastMessageToBeInVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -84,7 +84,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickFirstItem(favoritesIndex);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _addAssemblyPage.ClickFirstDataRow();
+      _addAssemblyPage.ClickFavoritesOrItemFirstDataRow();
       _addAssemblyPage.ClickAddItem();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickClosePanel();

@@ -47,7 +47,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     [Then(@"the item is created")]
     public void ThenTheItemIsCreated()
     {
-      _assertHelper.AssertItemsGrid(itemlibraryData[9], listIndex);
+      _assertHelper.AssertItemsGrid(itemlibraryData[13], listIndex);
     }
 
     [Then(@"the item is deleted")]
@@ -71,12 +71,18 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _itemLibraryHelper.DeleteAnItem(rowIndexOfItem, toastMessageDataList[11]);
     }
 
+    [Given(@"the estimator creates an empty size item library item in an item list")]
+    public void GivenTheEstimatorCreatesAnEmptySizeItemLibraryItemInAnItemList()
+    {
+      _commonHelper.CommonStepsToCreateList("Item Library");
+      var item = new List<EstimateLineItemData>() { itemlibraryData[7] };
+      _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], true);
+    }
+
     [Given(@"the estimator creates a length based item")]
     public void WhenTheEstimatorCreatesALengthBasedItemInAnItemList()
     {
-      _commonHelper.SelectMenuFromMyContent("Item Library");
-      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
-      _favoritesHelper.CreateList(firsListName, toastMessageDataList[3]);
+      _commonHelper.CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { itemlibraryData[3] };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], true);
     }
@@ -84,9 +90,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     [Given(@"the estimator creates a count based item")]
     public void WhenTheEstimatorCreatesACountBasedItem()
     {
-      _commonHelper.SelectMenuFromMyContent("Item Library");
-      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
-      _favoritesHelper.CreateList(firsListName, toastMessageDataList[3]);
+      _commonHelper.CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { itemlibraryData[9] };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10]);
     }
@@ -107,9 +111,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     [Given(@"the estimator creates a new count based item in an item list")]
     public void GivenTheEstimatorCreatesANewCountBasedItemInAnItemList()
     {
-      _commonHelper.SelectMenuFromMyContent("Item Library");
-      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
-      _favoritesHelper.CreateList(firsListName, toastMessageDataList[3]);
+      _commonHelper.CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { itemlibraryData[2] };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10]);
     }
@@ -120,14 +122,10 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _commonHelper.NavigateToFavoritesPageAndAddAnItem(itemlibraryData[2]);
     }
 
-    // cut
-
     [Given(@"the estimator creates a count based item and length based item")]
     public void GivenTheEstimatorCreatesACountBasedItemAndLengthBasedItem()
     {
-      _commonHelper.SelectMenuFromMyContent("Item Library");
-      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
-      _favoritesHelper.CreateList(firsListName, toastMessageDataList[3]);
+      _commonHelper.CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { itemlibraryData[4] };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], false);
 
@@ -144,9 +142,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     [Given(@"the estimator creates a length based item and count based item")]
     public void GivenTheEstimatorCreatesALengthBasedItemAndCountBasedItem()
     {
-      _commonHelper.SelectMenuFromMyContent("Item Library");
-      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
-      _favoritesHelper.CreateList(firsListName, toastMessageDataList[3]);
+      _commonHelper.CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { itemlibraryData[3] };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], true);
 
@@ -163,9 +159,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     [Given(@"the estimator creates multiple count based items")]
     public void GivenTheEstimatorCreatesMultipleCountBasedItems()
     {
-      _commonHelper.SelectMenuFromMyContent("Item Library");
-      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
-      _favoritesHelper.CreateList(firsListName, toastMessageDataList[3]);
+      _commonHelper.CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { itemlibraryData[2] };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10]);
 
@@ -181,9 +175,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     [Given(@"the estimator creates multiple length based items")]
     public void GivenTheEstimatorCreatesMultipleLengthBasedItems()
     {
-      _commonHelper.SelectMenuFromMyContent("Item Library");
-      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
-      _favoritesHelper.CreateList(firsListName, toastMessageDataList[3]);
+      _commonHelper.CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { itemlibraryData[3] };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], true);
 
