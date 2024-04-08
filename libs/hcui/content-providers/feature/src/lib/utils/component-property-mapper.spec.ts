@@ -33,7 +33,10 @@ describe('ComponentPropertyMapper', () => {
         unitPrice: 3.21,
         itemDescription: 'description',
         modelSources: [],
-        laborValues: {}
+        laborValues: {},
+        material: 'material-1',
+        color: 'color-1',
+        finish: 'finish-1'
       };
       const result = subject.mapDiscoveryItemToComponent(item);
 

@@ -34,6 +34,17 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.setGridOptions();
+    this.setupNoDataInfoGraphic();
+  }
+
+  private setupNoDataInfoGraphic() {
+    this.gridOptions.noDataInfoGraphic = {
+      imageSrc: 'assets/estimation/images/no-items.svg',
+      title: this.translocoService.translate('wbs.grid.noItems'),
+      message: this.translocoService.translate('wbs.grid.noItemsDescription'),
+      showOnlyOnInitialLoad: false,
+    };
+    this.setGridOptions();
   }
 
   onEditCanceled(e) {

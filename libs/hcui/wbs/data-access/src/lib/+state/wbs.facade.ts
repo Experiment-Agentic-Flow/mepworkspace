@@ -1,3 +1,4 @@
+import { WbsIndustry } from './../models/wbsIndustry';
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
@@ -92,13 +93,13 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.categorySelected({ category: selectedCategory }));
   }
 
-  getCompanyCategories(region: WbsRegion, tier: Tier): Observable<WbsTreeResponse[]> {
+  getCompanyCategories(region: WbsRegion, tier: Tier, companyIndustries: DiscriminatorIndustry[] = []): Observable<WbsTreeResponse[]> {
     return combineLatest([
       this.store.select(wbsQuery.getAllWbsReferenceData),
       this.store.select(wbsQuery.getCustomerTrees),
     ]).pipe(
       map(([wbsReferenceData, customerTrees]) => {
-        const referenceCategories = wbsReferenceData.filter((item) => item.region === region && item.tier === tier);
+        const referenceCategories = wbsReferenceData.filter(item => item.region === region && item.tier === tier && companyIndustries.some((industry) => industry === item.industry));
         let companyCategories: WbsTreeResponse[] = [];
 
         referenceCategories.forEach((refCategory) => {

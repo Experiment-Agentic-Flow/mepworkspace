@@ -443,6 +443,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe(() => {
         this.refreshGrid();
       });
+
+    this.estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.refreshGrid();
+    });
   }
 
   private addNoDataText(event: any) {

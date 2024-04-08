@@ -314,14 +314,15 @@ describe('CloseoutFacade', () => {
     expect(isLoaded).toBe(true);
   });
 
-  it('loadTotalLaborFromLineItem should dispatch an action with the selected id to load the data', () => {
+
+  it('loadTotalLaborAndTotalPriceFromLineItem should dispatch an action with the selected id to load the data', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(CloseoutFacade);
 
-    subject.loadTotalLaborFromLineItem('test');
+    subject.loadTotalLaborAndTotalPriceFromLineItem('test');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(new CloseoutActions.LoadTotalLaborFromLineItem('test'));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(CloseoutActions.loadTotalLaborAndTotalPriceFromLineItem({selectedEstimateId: 'test'}));
   });
 
   it('loadLaborDetailFromLineItem should dispatch an action with the selected id to load the data', () => {
@@ -334,24 +335,16 @@ describe('CloseoutFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(new CloseoutActions.LoadLaborDetailFromLineItem('test'));
   });
 
-  it('loadTotalPriceFromLineItem should dispatch an action with the selected id to load the data', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(CloseoutFacade);
-
-    subject.loadTotalPriceFromLineItem('test');
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(new CloseoutActions.LoadTotalPriceFromLineItem('test'));
-  });
-
   // will be fixed as part HON-10027 because the current setup of the state management in this library does not allow for such tests
   // will need to use mockstore and remove the old way of defining a testing module for root, doing this now will break existing tests.
   xdescribe('line item data selectors', () => {
-    it('lineItemTotalLabor$ should return the total labor retrieved from line item service', () => {
+    it('lineItemTotalLaborAndPrice$ should return the total labor and total price retrieved from line item service', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === closeoutQuery.getLineItemTotalLabor) {
-          return of(1);
+        if (selector === closeoutQuery.getLineItemTotalLaborAndPrice) {
+          return of({
+            lineItemTotalLaborAndPrice: {totalPrice :10, totalLabor:12}
+          });
         }
 
         return EMPTY;
@@ -360,15 +353,20 @@ describe('CloseoutFacade', () => {
       const subject = TestBed.inject(CloseoutFacade);
 
       const emits = [];
-      subject.lineItemTotalLabor$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(1);
+      subject.lineItemTotalLaborAndTotalPrice$.subscribe((result) => emits.push(result));
+      expect(emits[0].totalPrice).toEqual(10);
+      expect(emits[0].totalLabor).toEqual(12);
     });
 
-    it('lineItemTotalPrice$ should return the total price retrieved from line item service', () => {
+    it('lineItemBreakdowns$ should return the information of lineItemBreakdowns retrieved from line item service', () => {
       const mockStore = TestBed.inject(Store);
+      let  lineItemBreakdowns= {
+        drawingBreakdowns:[{ name: 'drawings', summaryLaborHours: 1.66 }],
+        wbsBreakdowns:[{ name: 'wbs', summaryLaborHours: 1.66 }]
+      }
       spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === closeoutQuery.getLineItemTotalPrice) {
-          return of(1);
+        if (selector === closeoutQuery.getLineItemBreakdowns) {
+          return of(lineItemBreakdowns);
         }
 
         return EMPTY;
@@ -377,42 +375,8 @@ describe('CloseoutFacade', () => {
       const subject = TestBed.inject(CloseoutFacade);
 
       const emits = [];
-      subject.lineItemTotalPrice$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(1);
-    });
-
-    it('lineItemDrawingBreakdowns$ should return the total drawing breakdowns retrieved from line item service', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === closeoutQuery.getLineItemDrawingBreakdowns) {
-          return of([]);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(CloseoutFacade);
-
-      const emits = [];
-      subject.lineItemDrawingBreakdowns$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual([]);
-    });
-
-    it('lineItemWbsBreakdowns$ should return the total wbs breakdowns retrieved from line item service', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === closeoutQuery.getLineItemWbsBreakdowns) {
-          return of([]);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(CloseoutFacade);
-
-      const emits = [];
-      subject.lineItemWbsBreakdowns$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual([]);
+      subject.lineItemBreakdowns$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(lineItemBreakdowns);
     });
   });
 

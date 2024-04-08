@@ -31,7 +31,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   estimateViewModel: HcuiEstimateViewModel;
   user: string;
   userId: string;
-  featureDuplicateEstimate: boolean;
 
   constructor(
     private translocoService: TranslocoService,
@@ -78,14 +77,11 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     this.stateService.clearSelectedEstimate();
     this.user = this.route.snapshot.data['user'];
 
-    combineLatest([this.stateService.userId$, this.stateService.featureDuplicateEstimate$])
+    this.stateService.userId$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([userId, featureDuplicateEstimate]) => {
+      .subscribe((userId) => {
         this.userId = userId;
-        this.featureDuplicateEstimate = featureDuplicateEstimate;
-        if (featureDuplicateEstimate) {
-          this.stateService.duplicateEstimateHubConnection(userId);
-        }
+        this.stateService.duplicateEstimateHubConnection(userId);
       });
   }
 
@@ -131,9 +127,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if(this.featureDuplicateEstimate){
-      this.stateService.disconnectDuplicateEstimateHub(this.userId);
-    }
+    this.stateService.disconnectDuplicateEstimateHub(this.userId);
+
     this.unsubscribe.next();
   }
 }

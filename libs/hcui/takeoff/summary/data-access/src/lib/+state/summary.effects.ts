@@ -3,8 +3,6 @@ import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import {
-  ManufacturerPricingUpdateDisconnected,
-  PricingUpdateCompleted,
   SummaryActionTypes,
   SummaryNotificationLoaded,
   SummaryNotificationError,
@@ -15,139 +13,25 @@ import {
   AlternateItemSelected,
   GetReplacedItemDetailSuccess,
   GetReplacedItemDetailError,
-  CheckingPrices,
-  ApplyingPrices,
-  PricingUpdateFailed,
-  SummaryLoaded,
-  SummaryUnloaded,
 } from './summary.actions';
-import { map, take, mergeMap, switchMap, catchError, withLatestFrom, filter, tap } from 'rxjs/operators';
-import { combineLatest, merge, of } from 'rxjs';
+import { map, take, mergeMap, switchMap, catchError, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, of } from 'rxjs';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryFacade } from './summary.facade';
 import { summaryQuery } from './summary.selectors';
 import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
-import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/takeoff/summary/tokens';
-import {
-  HubAction,
-  switchMapHubToAction,
-  signalrDisconnected,
-  signalrHubUnstarted,
-  startSignalRHub,
-  createSignalRHub,
-  stopSignalRHub,
-} from 'ngrx-signalr-core';
-import { ManufacturerPriceUpdateStatus } from '../models/manufacturer-price-update-status.model';
-
-export const ngrxSignalr = {
-  switchMapHubToAction,
-  startSignalRHub,
-  createSignalRHub,
-  stopSignalRHub,
-};
 
 @Injectable()
 export class SummaryEffects {
   constructor(
     private actions$: Actions,
-    private actionsHub$: Actions<HubAction>,
     private estimatesFacade: HcuiEstimatesFacade,
     private lineItemSummaryService: EstimateLineItemSummaryService,
     private summaryFacade: SummaryFacade,
-    private store: Store<SummaryPartialState>,
-    @Inject(PRICING_UPDATE_SIGNALR_BASE_CONFIG) private pricingUpdateSignalrBaseConfig: any
+    private store: Store<SummaryPartialState>
   ) {}
-
-  summaryLoaded$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SummaryActionTypes.SummaryLoaded),
-      switchMap((action: SummaryLoaded) => {
-        const hub = {
-          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.manufacturerPriceUpdateId}`,
-          hubName: this.pricingUpdateSignalrBaseConfig.hubName,
-          automaticReconnect: true,
-        };
-        return of(ngrxSignalr.createSignalRHub(hub));
-      })
-    )
-  );
-
-  summaryUnloaded$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SummaryActionTypes.SummaryUnloaded),
-      switchMap((action: SummaryUnloaded) => {
-        const hub = {
-          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.manufacturerPriceUpdateId}`,
-          hubName: this.pricingUpdateSignalrBaseConfig.hubName,
-          automaticReconnect: true,
-        };
-        return of(ngrxSignalr.stopSignalRHub(hub));
-      })
-    )
-  );
-
-  listenToPricingUpdateEvents$ = createEffect(() =>
-    this.actionsHub$.pipe(
-      ofType(signalrHubUnstarted),
-      filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
-      ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onCheckingPrices$ = hub.on(ManufacturerPriceUpdateStatus.CheckingPrices).pipe(
-          map(() => {
-            return new CheckingPrices();
-          })
-        );
-
-        const onApplyingPrices$ = hub.on(ManufacturerPriceUpdateStatus.ApplyingPrices).pipe(
-          map(() => {
-            return new ApplyingPrices();
-          })
-        );
-
-        const onPricingUpdateCompleted$ = hub.on(ManufacturerPriceUpdateStatus.PricingUpdateCompleted).pipe(
-          map(() => {
-            return new PricingUpdateCompleted();
-          })
-        );
-
-        const onPricingUpdateFailed$ = hub.on(ManufacturerPriceUpdateStatus.PricingUpdateFailed).pipe(
-          map(() => {
-            return new PricingUpdateFailed();
-          })
-        );
-
-        return merge(
-          onCheckingPrices$,
-          onApplyingPrices$,
-          onPricingUpdateCompleted$,
-          onPricingUpdateFailed$,
-          of(ngrxSignalr.startSignalRHub(hub))
-        );
-      })
-    )
-  );
-
-  hubDisconnected$ = createEffect(() =>
-    this.actionsHub$.pipe(
-      ofType(signalrDisconnected),
-      filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
-      map(() => {
-        return new ManufacturerPricingUpdateDisconnected();
-      })
-    )
-  );
-
-  manufacturerPricingUpdate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SummaryActionTypes.ManufacturerPricingUpdate),
-      switchMap((action: any) => {
-        return this.lineItemSummaryService
-          .manufacturerPricingUpdate(action.groupId, action.estimateId, action.acceptMockPriceUpdates)
-          .pipe(map(() => ({ type: 'NO_ACTION' })));
-      })
-    )
-  );
 
   loadSummaryNotifications$ = createEffect(() =>
     this.actions$.pipe(

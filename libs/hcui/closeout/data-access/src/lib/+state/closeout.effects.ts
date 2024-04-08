@@ -4,7 +4,7 @@ import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { fetch, pessimisticUpdate } from '@ngrx/router-store/data-persistence';
-import { of } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { BreakdownsPayload } from '../models';
 import { CloseoutService } from '../services/closeout.service';
@@ -19,7 +19,7 @@ export class CloseoutEffects {
     private closeoutFacade: CloseoutFacade,
     private closeoutPartialStateStore$: Store<CloseoutPartialState>,
     private closeoutService: CloseoutService
-  ) {}
+  ) { }
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
 
   loadLabor$ = createEffect(() =>
@@ -703,47 +703,27 @@ export class CloseoutEffects {
   //END BREAKDOWN FACTORING
 
   //START CLOSEOUT USING LINE ITEM DATA
-  loadTotalLaborFromLineItem$ = createEffect(() =>
+
+  loadTotalLaborAndTotalPriceFromLineItem$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CloseoutActions.CloseoutActionTypes.LoadTotalLaborFromLineItem),
-      withLatestFrom(this.closeoutPartialStateStore$),
-      fetch({
-        run: (action: CloseoutActions.LoadTotalLaborFromLineItem, state: any) => {
-          return this.closeoutService.getTotalLaborFromLineItem(action.selectedEstimateId).pipe(
-            map((data) => {
-              return new CloseoutActions.LoadTotalLaborFromLineItemSuccess(data);
-            })
-          );
-        },
-        onError: (action: CloseoutActions.LoadTotalLaborFromLineItem, error) => {
-          console.error('Error', error);
-          this.apiErrorRaise(error, 'LoadTotalLaborFromLineItem');
-          return new CloseoutActions.LoadLineItemError(error);
-        },
+      ofType(CloseoutActions.loadTotalLaborAndTotalPriceFromLineItem),
+      switchMap((action) => {
+        return forkJoin([
+          this.closeoutService.getTotalPriceFromLineItem(action.selectedEstimateId),
+          this.closeoutService.getTotalLaborFromLineItem(action.selectedEstimateId),
+        ]).pipe(
+          map(([totalPrice, totalLabor]) => {
+            return CloseoutActions.loadTotalLaborAndTotalPriceFromLineItemSuccess({ totalLabor, totalPrice });
+          }),
+          catchError((error) => {
+
+            return of(CloseoutActions.loadTotalLaborAndTotalPriceFromLineItemFailure({ error }));
+          })
+        );
       })
     )
   );
 
-  loadTotalPriceFromLineItem$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CloseoutActions.CloseoutActionTypes.LoadTotalPriceFromLineItem),
-      withLatestFrom(this.closeoutPartialStateStore$),
-      fetch({
-        run: (action: CloseoutActions.LoadTotalPriceFromLineItem, state: any) => {
-          return this.closeoutService.getTotalPriceFromLineItem(action.selectedEstimateId).pipe(
-            map((data) => {
-              return new CloseoutActions.LoadTotalPriceFromLineItemSuccess(data);
-            })
-          );
-        },
-        onError: (action: CloseoutActions.LoadTotalPriceFromLineItem, error) => {
-          console.error('Error', error);
-          this.apiErrorRaise(error, 'LoadTotalPriceFromLineItem');
-          return new CloseoutActions.LoadLineItemError(error);
-        },
-      })
-    )
-  );
 
   loadLaborDetailFromLineItem$ = createEffect(() =>
     this.actions$.pipe(
@@ -1181,16 +1161,14 @@ export class CloseoutEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.createLineItemPayload),
       withLatestFrom(
-        this.closeoutFacade.lineItemTotalLabor$,
-        this.closeoutFacade.lineItemTotalPrice$,
-        this.closeoutFacade.lineItemDrawingBreakdowns$,
-        this.closeoutFacade.lineItemWbsBreakdowns$
+        this.closeoutFacade.lineItemTotalLaborAndTotalPrice$,
+        this.closeoutFacade.lineItemBreakdowns$,
       ),
-      switchMap(([action, totalLabor, totalPrice, drawingBreakdowns, wbsBreakdowns]) => {
-        const lineItemTotalLabor = totalLabor ?? 0;
-        const lineItemTotalPrice = totalPrice ?? 0;
-        const lineItemDrawingBreakdowns = drawingBreakdowns ?? [];
-        const lineItemWbsBreakdowns = wbsBreakdowns ?? [];
+      switchMap(([action, lineItemTotalLaborAndTotalPrice, lineItemBreakdowns]) => {
+        const lineItemTotalLabor = lineItemTotalLaborAndTotalPrice.totalLabor ?? 0;
+        const lineItemTotalPrice = lineItemTotalLaborAndTotalPrice.totalPrice ?? 0;
+        const lineItemDrawingBreakdowns = lineItemBreakdowns.drawingBreakdowns ?? [];
+        const lineItemWbsBreakdowns = lineItemBreakdowns.wbsBreakdowns ?? [];
 
         const lineItemPayload: BreakdownsPayload = {
           drawingBreakdowns: lineItemDrawingBreakdowns,
