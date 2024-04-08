@@ -28,7 +28,7 @@ namespace hcui_e2e.Pages.CustomAssembly
     private By _byLibraryLink = By.CssSelector(".aseembly-item-search-toolbar #estimateTakeoffSearch");
     private By _bySearchButton = By.CssSelector("mep-content-search[data-test='assembly-item-search-library'] button[id='btnSearch']");
     private By _bySelectFirstRow = By.CssSelector("[data-test-field='catalogNumber']");
-    private By _byNewFavSelectFirstRow = By.CssSelector("[data-test-field = \"itemProps.catalogNumber\"]");
+    private By _byFavoritesSelectFirstRow = By.CssSelector("[data-test-field = \"itemProps.catalogNumber\"]");
 
     #endregion By locators
 
@@ -52,7 +52,7 @@ namespace hcui_e2e.Pages.CustomAssembly
 
     public void ClickFirstDataRow() => ActionsHelper.Click(_bySelectFirstRow);
 
-    public void ClickNewFavFirstDataRow() => ActionsHelper.Click(_byNewFavSelectFirstRow);
+    public void ClickFavoritesOrItemFirstDataRow() => ActionsHelper.Click(_byFavoritesSelectFirstRow);
 
     public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
 

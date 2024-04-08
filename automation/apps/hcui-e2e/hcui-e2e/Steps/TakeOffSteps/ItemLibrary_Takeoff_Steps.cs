@@ -108,7 +108,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheItemIsDisplayedInTheAuditTrail()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryData[2], 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryData[13], 0);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -116,7 +116,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheLengthBasedItemIsDisplayedInTheAuditTrail()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryData[3], 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryData[12], 0);
       _projectHelper.DeleteAllProjects();
     }
 
