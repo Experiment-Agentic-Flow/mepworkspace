@@ -8,11 +8,13 @@ import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/co
 import { Route, RouterModule } from '@angular/router';
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 import { ItemLibraryListItemResolver } from './services/item-library-list-item.resolver';
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 
 export const itemLibrayRoutes: Route[] = [
   {
     path: '',
     component: ItemLibraryContainerComponent,
+    canDeactivate: [CanDeactivateGuard],
   },
 ];
 

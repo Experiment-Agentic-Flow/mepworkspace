@@ -4,7 +4,7 @@ export interface IFeatureToggle {
   BreakdownFactor: boolean;
   TruEst_UKLicense: boolean;
   TruEst_MCAA_Labor: boolean;
-  TruEst_DEV_NECALabor: boolean;  
+  TruEst_DEV_NECALabor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_LMP: boolean;
@@ -50,7 +50,6 @@ export interface IFeatureToggle {
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_EditAssemblyAfterTO: boolean;
-  TruEst_DEV_DuplicateEstimate: boolean;
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
   CX_Distributor_Management_NAMech: boolean;
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
@@ -65,6 +64,9 @@ export interface IFeatureToggle {
   TruEst_DEV_NewCompanyWBSPage: boolean;
   CT_TrimbleCreatorReplacement: boolean;
   TruEst_DEV_TopazExtendedAttributes: boolean;
+  TruEst_LC_DrawingVersioning: boolean;
+  TruEst_DEV_EstimateLevelWBS: boolean;
+  CT_AssemblyItemsEnhancements: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -74,7 +76,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruestEventLog: boolean;
   TruEst_UKLicense: boolean;
   TruEst_MCAA_Labor: boolean;
-  TruEst_DEV_NECALabor: boolean;  
+  TruEst_DEV_NECALabor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_LMP: boolean;
@@ -91,7 +93,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
-  LC_CreateJobs: boolean;
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_CX_Procurement: boolean;
   LC_DebugTools: boolean;
@@ -127,7 +128,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_EditAssemblyAfterTO: boolean;
-  TruEst_DEV_DuplicateEstimate: boolean;
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
   TruEst_DEV_SaveEditedAssembly: boolean;
   CX_Distributor_Management_NAMech: boolean;
@@ -143,6 +143,9 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_NewCompanyWBSPage: boolean;
   CT_TrimbleCreatorReplacement: boolean;
   TruEst_DEV_TopazExtendedAttributes: boolean;
+  TruEst_LC_DrawingVersioning: boolean;
+  TruEst_DEV_EstimateLevelWBS: boolean;
+  CT_AssemblyItemsEnhancements: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -152,7 +155,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruestEventLog: false,
   TruEst_UKLicense: false,
   TruEst_MCAA_Labor: false,
-  TruEst_DEV_NECALabor: false,  
+  TruEst_DEV_NECALabor: false,
   TruEst_Takeoff_FullPricing: false,
   TruEst_Dev_SetCountLength: false,
   TruEst_LMP: false,
@@ -169,7 +172,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CX_Supplier_Pricing: false,
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
-  LC_CreateJobs: false,
   TruEst_LC_MultiPageRuns: false,
   TruEst_CX_Procurement: false,
   LC_DebugTools: false,
@@ -205,7 +207,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
   TruEst_DEV_EditAssemblyAfterTO: false,
-  TruEst_DEV_DuplicateEstimate: false,
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: false,
   TruEst_DEV_SaveEditedAssembly: false,
   CX_Distributor_Management_NAMech: false,
@@ -221,4 +222,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_NewCompanyWBSPage: false,
   CT_TrimbleCreatorReplacement: false,
   TruEst_DEV_TopazExtendedAttributes: false,
+  TruEst_LC_DrawingVersioning: false,
+  TruEst_DEV_EstimateLevelWBS: false,
+  CT_AssemblyItemsEnhancements: false,
 };

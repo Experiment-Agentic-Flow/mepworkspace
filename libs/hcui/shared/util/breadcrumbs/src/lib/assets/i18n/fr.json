@@ -1,5 +1,6 @@
 {
   "projectsText": "Projets",
   "noProjectText": "Offres sans projet",
-  "allEstimatesText":"Toutes les offres"
+  "allEstimatesText":"Toutes les offres",
+  "notInvitedToProjectText":"Pas invité au projet"
 }

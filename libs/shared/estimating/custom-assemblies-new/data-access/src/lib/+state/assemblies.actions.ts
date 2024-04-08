@@ -1,13 +1,12 @@
 import {
   Assembly,
-  AssemblyItem,
+  AssemblyItemUi,
   ContentList,
-  MeasureType,
   SplitterConfig,
-  TopazItem,
   ListCategories,
   ReplaceAssemblyRequest,
   CreateAssemblyRequest,
+  ItemsResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -43,16 +42,6 @@ export const createListSuccess = createAction(
 );
 export const createListFailure = createAction('[Assemblies_new] Create List Failure', props<{ error: any }>());
 
-export const updateAssemblyItemIn3D = createAction(
-  '[Assemblies_new] Update Assembly Item In 3D',
-  props<{ id: string; measureType: MeasureType; quantity: number }>()
-);
-export const updateAssemblyItemIn3DSuccess = createAction('[Assemblies_new] Update Assembly Item In 3D Success');
-export const updateAssemblyItem3DFailure = createAction(
-  '[Assemblies_new] Update Assembly Item In 3D Failure',
-  props<{ error: any }>()
-);
-
 export const deleteAssemblyItem = createAction(
   '[Assemblies_new] Delete Assembly Item',
   props<{ id: string }>()
@@ -64,7 +53,7 @@ export const loadAssemblyItems = createAction(
 );
 export const loadAssemblyItemsSuccess = createAction(
   '[Assemblies_new] Load Assembly Items Success',
-  props<{ assemblyId: string, items: AssemblyItem[] }>()
+  props<{ assemblyId: string, items: AssemblyItemUi[] }>()
 );
 
 export const loadAssemblyItemsFailure = createAction(
@@ -89,13 +78,18 @@ export const createAssembly = createAction('[Assemblies_new] Create Assembly');
 export const createAssemblySuccess = createAction('[Assemblies_new] Create Assembly Success');
 export const createAssemblyFailure = createAction('[Assemblies_new] Create Assembly Failure', props<{ error: any }>());
 
-export const saveAssembly = createAction('[Assemblies_new] Save Assembly', props<{ name: string }>());
-export const saveAssemblySuccess = createAction('[Assemblies_new] Save Assembly Success', props<{ assembly: Assembly }>());
+export const saveAssembly = createAction('[Assemblies_new] Save Assembly', props<{ name: string, assemblyItems: AssemblyItemUi[] }>());
+export const saveNewAssembly = createAction('[Assemblies_new] Save New Assembly', props<{ name: string, assemblyItems: AssemblyItemUi[] }>());
+export const saveAssemblySuccess = createAction('[Assemblies_new] Save Assembly Success', props<{ assembly: Assembly, itemsResponse: ItemsResponse }>());
 export const saveAssemblyFailure = createAction('[Assemblies_new] Save Assembly Failure', props<{ error: any }>());
+export const saveAssemblyEditAssembly = createAction('[Assemblies_new] Save Assembly Edit Assembly', props<{ replaceAssemblyRequest: ReplaceAssemblyRequest }>());
+export const saveAssemblyEditAssemblySucces = createAction('[Assemblies_new] Save Assembly Edit Assembly Success', props<{ assembly: Assembly }>());
+export const saveAssemblyItemsSuccessEditAssemblyFailure = createAction('[Assemblies_new] Save Assembly Items Success Edit Assembly Failure', props<{ itemsResponse: ItemsResponse }>());
+export const saveAssemblyEditAssemblySuccessItemsFailure = createAction('[Assemblies_new] Save Assembly Edit Assembly Success Items Failure', props<{ assembly: Assembly }>());
 
-export const addTopazItem = createAction('[Assemblies_new] Add Topaz Item', props<{ topazItems: TopazItem[] }>());
+export const addAssemblyItem = createAction('[Assemblies_new] Add Assembly Item', props<{ assemblyItem: AssemblyItemUi }>());
 
-export const addAssemblyItem = createAction('[Assemblies_new] Add Assembly Item', props<{ assemblyItem: AssemblyItem }>());
+export const addAssemblyItems = createAction('[Assemblies_new] Add Assembly Items', props<{ assemblyItems: AssemblyItemUi[] }>());
 
 export const updateAssemblyItem = createAction(
   '[Assemblies_new] Update Assembly Item',
@@ -104,13 +98,13 @@ export const updateAssemblyItem = createAction(
 
 export const updateAssemblyItems = createAction(
   '[Assemblies_new] Update Assembly Items',
-  props<{ assemblyItems: AssemblyItem[] }>()
+  props<{ assemblyItems: AssemblyItemUi[] }>()
 );
 
-export const searchForTopazItems = createAction('[Assemblies_new] Search Topaz Items', props<{ topazIds: string[] }>());
-export const searchForTopazItemsSuccess = createAction('[Assemblies_new] Search Topaz Items Success');
-export const searchForTopazItemsFailure = createAction(
-  '[Assemblies_new] Search Topaz Items Failure',
+export const searchForItems = createAction('[Assemblies_new] Search Items', props<{ assemblyItems: AssemblyItemUi[] }>());
+export const searchForItemsSuccess = createAction('[Assemblies_new] Search Items Success');
+export const searchForItemsFailure = createAction(
+  '[Assemblies_new] Search Items Failure',
   props<{ error: any }>()
 );
 
@@ -176,14 +170,4 @@ export const duplicateAssemblyFailure = createAction('[Assemblies_new] Duplicate
 export const saveSplitterConfiguration = createAction(
   '[Assemblies_new] Save Splitter Configuration',
   props<{ config: SplitterConfig }>()
-);
-
-export const setIsEditingAssemblyItem = createAction(
-  '[Assemblies_new] Set IsEditingAssemblyItem',
-  props<{ isEditingAssemblyItem: boolean }>()
-);
-
-export const setIsSavingAssembly = createAction(
-  '[Assemblies_new] Set IsSavingAssembly',
-  props<{ isSavingAssembly: boolean }>()
 );

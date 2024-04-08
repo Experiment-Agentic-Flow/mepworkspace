@@ -5,12 +5,13 @@ import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotation
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ActiveCanvasService, NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MockService } from 'ng-mocks';
 import { NEVER, of, Subject } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsSender } from './notifications.sender';
+import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('NotificationsSender', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -19,6 +20,7 @@ describe('NotificationsSender', () => {
   let drawingsFacade: DrawingsFacade;
   let notificationsSender: NotificationsSender;
   let detachedWindowService: DetachedWindowService;
+  let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
@@ -41,6 +43,13 @@ describe('NotificationsSender', () => {
     spyOnAllFunctions(detachedWindowService);
     (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(false);
 
+    graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get nextTakeoff() {
+        return undefined;
+      },
+      clearNextTakeoff: jasmine.createSpy('clearNextTakeoff'),
+    });
+
     notificationsSender = TestBed.configureTestingModule({
       providers: [
         {
@@ -60,6 +69,10 @@ describe('NotificationsSender', () => {
           useValue: drawingsFacade,
         },
         { provide: DetachedWindowService, useValue: detachedWindowService },
+        {
+          provide: SharedGraphicalTakeoffApi,
+          useValue: graphicalTakeoffApi,
+        },
       ],
     }).inject(NotificationsSender);
   });
@@ -268,13 +281,13 @@ describe('NotificationsSender', () => {
             abbreviation: 'ft',
           },
         } as Scale);
-        spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+        spyOnProperty(graphicalTakeoffApi, 'nextTakeoff').and.returnValue({
           takeoffId: 'test-takeoff-id',
         } as NextTakeoff);
 
         notificationsSender.initialize(() => {});
 
-        expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+        expect(graphicalTakeoffApi.clearNextTakeoff).toHaveBeenCalled();
       });
 
       it('should not be sent when an unlinked group is saved', () => {

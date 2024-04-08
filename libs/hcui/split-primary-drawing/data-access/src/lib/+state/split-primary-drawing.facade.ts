@@ -18,7 +18,7 @@ export class SplitPrimaryDrawingFacade {
   linkLineItemAnnotationFailed$: Observable<void>;
   deleteTakeoffFailed$: Observable<{ annotationGroupId: string }>;
   deleteTakeoffCompleted$: Observable<void>;
-  cancelTakeoffFromSplitTakeoff$: Observable<void>;
+  finishTakeoffFromSplitTakeoff$: Observable<void>;
   broadcastedSelectAnnotationByEstimateLineItemId$: Observable<{
     payload: {
       selectedLineItemId: string;
@@ -52,8 +52,8 @@ export class SplitPrimaryDrawingFacade {
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastDeleteTakeoffFailed)
     );
 
-    this.cancelTakeoffFromSplitTakeoff$ = this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoffFromSplitTakeoff)
+    this.finishTakeoffFromSplitTakeoff$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastFinishTakeoffFromSplitTakeoff)
     );
 
     this.takeoffQuantityCleared$ = this.actions$.pipe(
@@ -117,11 +117,23 @@ export class SplitPrimaryDrawingFacade {
     );
   }
 
+  commitTakeoff() {
+    this.store.dispatch(SplitPrimaryDrawingActions.commitTakeoff());
+  }
+
   cancelTakeoff() {
     this.store.dispatch(SplitPrimaryDrawingActions.cancelTakeoff());
   }
 
   setCurrentAnnotationGroup(currentAnnotation: AnnotationGroup) {
     this.store.dispatch(SplitPrimaryDrawingActions.setCurrentAnnotationGroup({ currentAnnotation }));
+  }
+
+  cancelLinkAnnotation() {
+    this.store.dispatch(SplitPrimaryDrawingActions.cancelLinkAnnotation());
+  }
+
+  toggleTakeoff(toggleTakeoff: boolean) {
+    this.store.dispatch(SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff }));
   }
 }

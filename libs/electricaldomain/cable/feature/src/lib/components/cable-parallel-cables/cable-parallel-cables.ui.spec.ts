@@ -1,0 +1,41 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CableParallelCablesUi } from './cable-parallel-cables.ui';
+import { CableFacade, ParallelCablesSettings, ParallelCablesSettingsOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { Observable, of } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+
+describe('CableParallelCablesUi', () => {
+  let component: CableParallelCablesUi;
+  let fixture: ComponentFixture<CableParallelCablesUi>;
+  let parallelCables : ParallelCablesSettings = { isSpacedMoreThanTwo: true, noInParallel: 3}
+  let parallelCablesOpts: ParallelCablesSettingsOptions = {isSpacedMoreThanTwo: { available: true, notAvailableReason: "" },
+noInParallel: {additionalInfo: "", available: true, decimalPlaces: 2, maxValue: 10, maxValueInclusive: true, minValue: 2, minValueInclusive: true, notAvailableReason: ""}
+}
+  let cableFacade : Partial<CableFacade> = {
+    parallelCables$: of(parallelCables),
+    fetchedParallelCablesSettingsOptions$ : of(parallelCablesOpts)
+  }
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CableParallelCablesUi,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })],
+
+      providers: [{provide: CableFacade, useValue: cableFacade}]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(CableParallelCablesUi);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

@@ -18,11 +18,8 @@ import {
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  NextTakeoff,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -89,11 +86,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedAnnotationGroup: AnnotationGroup = null;
   disableGraphicalTakeoff = false;
   isSaveEditedAssembliesEnabled: boolean;
+  autoTakeoffSnackbarBottom: string;
 
   constructor(
-    public drawingSnackbarService: DrawingCanvasSnackbarService,
-    public stateService: StateService,
-    private activeCanvasService: ActiveCanvasService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsFacade: AnnotationsFacade,
     private autocountFacade: AutocountFacade,
@@ -105,10 +100,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private localStorageService: LocalStorageService,
     private navigationFacade: NavigationFacade,
     private router: Router,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
+    private takeoffPanelFacade: TakeoffPanelFacade,
     private toastService: MepToastService,
     private toolsProvider: ToolsProvider,
-    private takeoffPanelFacade: TakeoffPanelFacade,
-    private takeoffAutomaticFittingService: TakeoffAutomaticFittingService
+    public drawingSnackbarService: DrawingCanvasSnackbarService,
+    public stateService: StateService
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -264,7 +262,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         this.onToggleSpinner(false);
-        this.activeCanvasService.clearNextTakeoff();
+        this.sharedGraphicalTakeoffApi.clearNextTakeoff();
       });
 
     this.stateService.selectedAnnotationGroup$
@@ -301,7 +299,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         linkAnnotation.lineItemType === AnnotationGroupType.lengthTakeoff
           ? this.toolsProvider.lengthTakeoffAnnotation
           : this.toolsProvider.manualCountTakeoffAnnotation;
-      this.activeCanvasService.setNextTakeoff({
+      this.sharedGraphicalTakeoffApi.setNextTakeoff({
         takeoffId: this.selectedLineItemId,
         command: takeoffTool,
         isLinkToEstimatingStep: true,
@@ -668,6 +666,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.splitComponent.unit = 'pixel';
       this.bottomPanelSplitSize = this.defaultCollapsedBottomPanelSplitPixel;
       this.isSplitDisabled = true;
+      this.setAutocountSnackbarBottom(this.bottomPanelSplitSize, false);
     }
   }
 
@@ -683,10 +682,23 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     const previousSplitSize = this.localStorageService.get<number>(this.splitSizeStorageKey);
     this.canvasSplitSize = previousSplitSize ? 100 - previousSplitSize : this.defaultCanvasSplit;
     this.bottomPanelSplitSize = previousSplitSize ? previousSplitSize : this.defaultBottomPanelSplit;
+    this.setAutocountSnackbarBottom(this.bottomPanelSplitSize, true);
   }
 
   onDragEnd(e: { sizes: number[] }) {
     this.localStorageService.set(this.splitSizeStorageKey, e.sizes[1]);
+    this.setAutocountSnackbarBottom(e.sizes[1], true);
+  }
+
+  setAutocountSnackbarBottom(value: number, convertFromPercentage: boolean) {
+    if (convertFromPercentage) {
+      //Move the snackbar closer to the top of the split bar dragger based on the percentage
+      const offset = value > 60 ? 45 : value > 50 ? 35 : value > 40 ? 25 : value > 30 ? 15 : 10;
+      this.autoTakeoffSnackbarBottom = `calc(${value}% - ${offset}px)`;
+    } else {
+      //Move the snackbar up 15px to allow for the split bar dragger
+      this.autoTakeoffSnackbarBottom = value + 20 + 'px';
+    }
   }
 
   private setTakeoffTool(estimateLineItemId: string, measureType: ItemMeasureType, itemDescription: string) {
@@ -731,7 +743,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private setDetailWhenIsLinkToEstimateStep() {
-    this.activeCanvasService.nextTakeoff$
+    this.sharedGraphicalTakeoffApi.nextTakeoff$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((nextTakeoff: NextTakeoff): void => {
         const isTakeoffInProgress = Boolean(nextTakeoff);

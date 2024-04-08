@@ -9,16 +9,16 @@
     *ngIf="!(action.hideItem$ | async)"
     id="{{ action.id ? action.id : 'deleteButton' }}"
     type="button"
-    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    [ngClass]="{ 'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async) }"
     class="theme-input-icon action-icon icon-small"
     (click)="onItemClicked('delete', action)"
-    [disabled]="action.disableItem$ | async"
+    [disabled]="action.useSignals ? action.isDisabled() : (action.disableItem$ | async)"
   ><i class="modus-icons">delete</i>
 </button>
   <ng-container
       *ngTemplateOutlet="tooltipContent; context: { action: action, target: deleteContainer }"
   ></ng-container>
-  <ng-container *ngIf = "!action.tooltipText && !(action.tooltipText$ | async)">
+  <ng-container *ngIf = "!action.tooltip && !action.tooltipText && !(action.tooltipText$ | async)">
     <ng-container
         *ngTemplateOutlet="tooltipDefaultContent; context: { action: action, target: deleteContainer }"
     ></ng-container>
@@ -62,9 +62,9 @@
 
 <div *dxTemplate="let action of 'createAction'" id="createContainer" #createContainer>
   <button
-    *ngIf="!(action.hideItem$ | async)"
+    *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
     id="{{ action.id ? action.id : 'createButton' }}"
-    [disabled]="action.disableItem$ | async"
+    [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
     class="btn btn-primary action-button"
     type="button"
     data-dismiss="selected"
@@ -228,15 +228,15 @@
 <ng-template #tooltipContent let-tooltipTarget="target" let-action="action">
   <dx-tooltip
     id="tooltip_{{ action.id }}"
-    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    *ngIf="action.useSignals ? action.tooltip() : (action.tooltipText || !!(action.tooltipText$ | async))"
     [target]="tooltipTarget"
     showEvent="dxhoverstart"
     hideEvent="dxhoverend"
     (onShowing)="onShowing($event)"
   >
-    <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+    <span>{{ action.useSignals ? action.tooltip() : action.tooltipText || (action.tooltipText$ | async) }}</span>
     <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+      <span>{{ action.useSignals ? action.tooltip() : action.tooltipText || (action.tooltipText$ | async) }}</span>
     </div>
   </dx-tooltip>
 </ng-template>

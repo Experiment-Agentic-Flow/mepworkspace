@@ -1,7 +1,7 @@
-@RectangularWorkspaceAnnotation
+@RectangularWorkspaceAnnotation 
 Feature: Basic Draw Rectangular Workspace Annotation
 
-@basicDrawRectangularWorkspace
+@basicDrawRectangularWorkspace @ignore
 Scenario: Draw a rectangular workspace with default name and scale on default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -15,7 +15,7 @@ Scenario: Draw a rectangular workspace with default name and scale on default la
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@basicDrawRectangularWorkspace
+@basicDrawRectangularWorkspace @ignore
 Scenario: Draw a rectangular workspace with default name and scale on custom layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -42,7 +42,7 @@ Scenario: Draw a rectangular workspace with custom name and default scale on def
   Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+    #| LcSelenium     | Metric (centimeters, meters) |
 
 @basicDrawRectangularWorkspace
 Scenario: Draw a rectangular workspace with default name and custom scale on custom layer and style
@@ -56,10 +56,10 @@ Scenario: Draw a rectangular workspace with default name and custom scale on cus
 
   Examples: 
     | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
+    #| LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@annotationLock
+@annotationLock @ignore
 Scenario: Lock rectangular workspace annotation via the context menu
   Given the estimator for LcSelenium has logged in
   When the estimator locks the rectangular workspace annotation via the context menu

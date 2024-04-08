@@ -5,12 +5,12 @@ import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
-  EstimatesResolverService,
   EstimatesWithoutProjectResolverService,
   ProjectEstimatesResolverService,
   UserResolverService,
   AllEstimatesComponent,
   AllEstimatesResolverService,
+  DeletedProjectGuard,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
@@ -245,7 +245,6 @@ const appRoutes: Routes = [
     resolve: {
       ProjectsResolverService,
       EstimatesWithoutProjectResolverService,
-      EstimatesResolverService,
       user: UserResolverService,
     },
     data: {
@@ -282,7 +281,9 @@ const appRoutes: Routes = [
   {
     path: 'mycontent/item-library-new',
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/item-library/feature').then((m) => m.SharedEstimatingItemLibraryFeatureModule),
+      import('@hcworkspace/shared/estimating/item-library/feature').then(
+        (m) => m.SharedEstimatingItemLibraryFeatureModule
+      ),
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },
@@ -344,7 +345,7 @@ const appRoutes: Routes = [
   {
     path: 'estimate-takeoff',
     children: estimateTakeoffRoutes(menuType),
-    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -358,15 +359,20 @@ const appRoutes: Routes = [
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
+      deletedProjectGuard: { redirectTo: 'all-estimates' },
       menuType: menuType.estimates,
     },
-    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver, AssembliesTakeoffResolver },
+    resolve: {
+      WbsNodesResolverService,
+      breadcrumbData: BreadcrumbRoutingResolver,
+      AssembliesTakeoffResolver,
+    },
   },
   {
     path: 'graphical-takeoff',
     loadChildren: () =>
       import('@hcworkspace/takeoff/graphical/feature').then((m) => m.HcuiTakeoffGraphicalFeatureModule),
-    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -380,6 +386,7 @@ const appRoutes: Routes = [
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
+      deletedProjectGuard: { redirectTo: 'all-estimates' },
       menuType: menuType.estimates,
       menuItemIds: ['menuGraphicalTakeoff'],
     },
@@ -444,7 +451,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'summary',
-    loadChildren: () => import('@hcworkspace/hcui/takeoff/summary/feature').then((m) => m.HcuiTakeoffSummaryFeatureModule),
+    loadChildren: () =>
+      import('@hcworkspace/hcui/takeoff/summary/feature').then((m) => m.HcuiTakeoffSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
       //the breadcrumbs are added on the child routes
@@ -561,7 +569,7 @@ const appRoutes: Routes = [
     path: 'all-estimates',
     component: AllEstimatesComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-    resolve: {ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
+    resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_DEV_EstimatesLandingPage', redirectTo: 'projects', useDefaultRedirect: false },
@@ -572,6 +580,10 @@ const appRoutes: Routes = [
   {
     path: 'mycontent/companywbs',
     loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.wbsFeatureRoutes),
+  },
+  {
+    path: 'estimatewbs',
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.estimateWbsRoutes),
   }
 ];
 

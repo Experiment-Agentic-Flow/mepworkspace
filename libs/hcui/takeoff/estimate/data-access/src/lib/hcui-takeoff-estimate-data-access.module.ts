@@ -11,7 +11,7 @@ import { EstimateTakeoffAssembliesEffects } from './+state/estimate-takeoff.asse
     CommonModule,
     StoreModule.forFeature(ESTIMATETAKEOFF_FEATURE_KEY, estimatesTakeoffReducer),
     EffectsModule.forFeature([EstimateTakeoffEffects, EstimateTakeoffAssembliesEffects]),
-  ],
+  ]
 })
 export class HcuiTakeoffEstimateDataAccessModule {
 }

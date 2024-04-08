@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { ItemLibraryContainerComponent } from './item-library-container.component';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
@@ -8,6 +8,7 @@ import { By } from '@angular/platform-browser';
 import { StateService } from '../application-services/state.service';
 import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
+import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
@@ -25,8 +26,7 @@ describe('ItemLibraryContainerComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [MockComponent(ContentListContainerComponent)],
-      declarations: [ItemLibraryContainerComponent],
+      declarations: [ItemLibraryContainerComponent, MockComponent(ContentListContainerComponent)],
       providers: [
         {
           provide: StateService,
@@ -37,16 +37,18 @@ describe('ItemLibraryContainerComponent', () => {
           useValue: itemLibraryGridColumnDefinition,
         },
       ],
-    }).overrideComponent(ItemLibraryContainerComponent, {
-      set: {
-        providers: [
-          {
-            provide: ItemLibraryGridColumnDefinition,
-            useFactory: () => itemLibraryGridColumnDefinition,
-          },
-        ],
-      },
-    }).compileComponents();
+    })
+      .overrideComponent(ItemLibraryContainerComponent, {
+        set: {
+          providers: [
+            {
+              provide: ItemLibraryGridColumnDefinition,
+              useFactory: () => itemLibraryGridColumnDefinition,
+            },
+          ],
+        },
+      })
+      .compileComponents();
   }));
 
   function initComponent() {
@@ -67,15 +69,12 @@ describe('ItemLibraryContainerComponent', () => {
         .injector.get(ContentListContainerComponent);
     };
 
-    it('should set the list categories based on the feature scope identifier and the current region', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.region$ = of('NA' as Region);
-
+    it('should set the list categories based on the feature scope identifier', () => {
       initComponent();
 
       const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.categories).toEqual([FEATURE_SCOPE_IDENTIFIER, 'NA']);
+      expect(contentListContainer.options.categories).toEqual([FEATURE_SCOPE_IDENTIFIER]);
     });
 
     it('should provide column options with the columns from the grid column definition', () => {
@@ -83,7 +82,9 @@ describe('ItemLibraryContainerComponent', () => {
 
       const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([{ caption: 'caption', dataField: 'dataField' }]);
+      expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([
+        { caption: 'caption', dataField: 'dataField' },
+      ]);
     });
 
     it('should disable the add item to list option', () => {
@@ -91,7 +92,7 @@ describe('ItemLibraryContainerComponent', () => {
 
       const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.listItemOptions.isAddItemToListEnabled).toBeFalsy();
+      expect(contentListContainer.options.listItemOptions.isAddItemEnabled()).toBeFalsy();
     });
 
     it('should enable the create item option', () => {
@@ -99,7 +100,43 @@ describe('ItemLibraryContainerComponent', () => {
 
       const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.listItemOptions.isCreateItemEnabled).toBeTruthy();
+      expect(contentListContainer.options.listItemOptions.isCreateItemEnabled()).toBeTruthy();
+    });
+  });
+
+  describe('Discard Changes', () => {
+    let options: ContentListOptions;
+
+    beforeEach(() => {
+      initComponent();
+      const contentListContainerComponent = fixture.debugElement
+        .query(By.directive(ContentListContainerComponent))
+        .injector.get(ContentListContainerComponent);
+      options = contentListContainerComponent.options;
+    });
+
+    it('should allow deactivation when list items component cannot have deactivation process', () => {
+      const emit = component.canDeactivate() as boolean;
+
+      expect(emit).toBeTruthy();
+    });
+
+    it('should allow deactivation when list items component can deactivate', () => {
+      options.listItemOptions.canComponentDeactivate = () => of(true);
+
+      const emits = [];
+      (component.canDeactivate() as Observable<boolean>).subscribe(response => emits.push(response))
+
+      expect(emits[0]).toBeTruthy();
+    });
+
+    it('should not allow deactivate when list items component cannot deactivate', () => {
+      options.listItemOptions.canComponentDeactivate = () => of(false);
+
+      const emits = [];
+      (component.canDeactivate() as Observable<boolean>).subscribe(response => emits.push(response))
+
+      expect(emits[0]).toBeFalsy();
     });
   });
 });

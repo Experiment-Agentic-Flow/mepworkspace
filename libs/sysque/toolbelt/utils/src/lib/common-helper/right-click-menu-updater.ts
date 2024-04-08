@@ -1,3 +1,4 @@
+import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
 export class RightClickMenuUpdater {
@@ -176,7 +177,7 @@ export class RightClickMenuUpdater {
   addFittingsManageModeElectricalTypeItems() {
     this.menuItems.push({ text: 'Copy' }, { text: 'Edit' }, { text: 'Delete' });
     if(this.windowName === "AddFittings"){
-      this.menuItems.push({ text: 'Go to this folder' });
+      this.menuItems.push({ text: GlobalConstants.ShowInEnclosingFolderLabel });
     }
   }
 
@@ -192,7 +193,7 @@ export class RightClickMenuUpdater {
     }
 
     if(this.windowName === "AddFittings"){
-      this.menuItems.push({ text: 'Go to this folder' });
+      this.menuItems.push({ text: GlobalConstants.ShowInEnclosingFolderLabel });
     }
   }
 

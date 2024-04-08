@@ -61,5 +61,23 @@
         "earthFaultDiscLimit": "Earth Fault Disconnection Limit",
         "auto": "{{details.auto}}",
         "fixed": "Fixed"
+    },
+    "grouping":{
+        "parallelCables": "Parallel cables",
+        "noOfParallelCables": "Numbers of cables in parallel (per phase)",
+        "spacedMoreThan":"Spaced more than two cable diameter (grouping not applied)",
+        "noInGroup": "Grouped Cables",
+        "totalNoGrpCkts": "Total number of grouped circuits",
+        "arrangement": "Arrangement",
+        "spacing": "Spacing",
+        "supports": "No. of Supports",
+        "supportsPerGroup": "Number of supports per group",
+        "simOverLoad": "Liable to simultaneous overload",
+        "notApplicable": "N/A",
+        "errors":{
+         "spacing": "Spacing should be a number between {{min}} and {{max}}." ,
+         "noInGroup": "No. in group should be an integar between {{min}} and {{max}}.",
+         "parallelCables": "No. of parallel cables should be an integer between {{min}} and {{max}}."
+        }
     }
 }

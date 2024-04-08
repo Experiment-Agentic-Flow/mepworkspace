@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { FileOrFolder } from '../../../feature/src/lib/models/fileOrFolder';
 import { FittingTreeView } from '../../../feature/src/lib/models/fitting-tree-view-vm';
 
@@ -68,3 +72,23 @@ export function convertTreeViewItemToFileOrFolder(treeViewItem: FittingTreeView)
     return fileOrFolder;
 }
 //#endregion
+
+export function getTreeViewItem(treeViewItems: FittingTreeView[], name: string): FittingTreeView | null {
+    for(const item of treeViewItems){
+        //the end of a node, we need to pass to the next node
+        if(item.id === null){
+            continue;
+        }
+        const id = item.id.toLocaleLowerCase();
+        if(id === name){
+            return item;
+        }
+        if(item.items){
+            const found = getTreeViewItem(item.items, name);
+            if(found){
+                return found;
+            }
+        }
+    }
+    return null;
+}

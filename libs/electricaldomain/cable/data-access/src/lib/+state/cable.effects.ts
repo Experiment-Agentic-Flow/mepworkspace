@@ -21,7 +21,7 @@ this.actions$.pipe(
   ofType(CableActions.getCableOptions),
   switchMap(
     action => {
-      return this.cableService$.getCableOptions(action.projectId, action.cableId, action.lang).pipe(
+      return this.cableService$.getCableOptions(action.projectId, action.cableId).pipe(
         map(
           (response: CableEntity) => {
             return CableActions.getCableOptionsSuccess({
@@ -78,7 +78,7 @@ callCableActionsUpdateCableOptions$ = createEffect(() =>
 this.actions$.pipe(
   ofType(CableActions.setCableType, CableActions.setCableTypeId, CableActions.setInstallationMethod, CableActions.setConfiguration, CableActions.setSizeIsAuto, 
     CableActions.setReducedNeutral, CableActions.setNoInParallel, CableActions.setIsSpacedMoreThanTwo, CableActions.setNoGroupedCircuits,
-    CableActions.setLiableToSimOverload, CableActions.setGroupingArrangement),
+    CableActions.setLiableToSimOverload, CableActions.setGroupingArrangement, CableActions.setSpacing),
   withLatestFrom(this.cableFacade$.fetchedProjectId$),
   withLatestFrom(this.cableFacade$.fetchedCableId$),
   withLatestFrom(this.cableFacade$.fetchedCable$),

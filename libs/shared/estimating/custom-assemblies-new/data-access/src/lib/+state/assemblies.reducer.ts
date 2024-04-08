@@ -1,11 +1,10 @@
 import {
   Assembly,
-  AssemblyItem,
+  AssemblyItemUi,
   ContentList,
   ListCategories,
   ListStatusMode,
   SplitterConfig,
-  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
@@ -16,14 +15,12 @@ export const ASSEMBLIES_FEATURE_KEY = 'assemblies_new'; // TODO replace with ass
 export interface AssembliesState {
   lists: ContentList[];
   selectedCategories: ListCategories;
-  assemblyItems: AssemblyItem[];
+  assemblyItems: AssemblyItemUi[]; // store assembly items (no matter the source) for the selected assembly
+  trackingAssemblyItems: AssemblyItemUi[]; // copy of the original items that is used to track changes
   selectedAssembly: Assembly;
   error: any;
   saveListStatus: string;
-  topazItems: TopazItem[];
   isSpinnerVisible: boolean;
-  isEditingAssemblyItem: boolean;
-  isSavingAssembly: boolean;
   expandedListsKeys: string[];
   assemblies: Assembly[];
   assembliesLoaded: boolean;
@@ -40,17 +37,16 @@ export const initialState: AssembliesState = {
   selectedCategories: null,
   selectedList: null,
   assemblyItems: [],
+  trackingAssemblyItems: [],
   selectedAssembly: null,
   error: null,
   saveListStatus: null,
-  topazItems: [],
   isSpinnerVisible: false,
-  isEditingAssemblyItem: false,
-  isSavingAssembly: false,
   expandedListsKeys: [],
   assemblies: [],
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
+  
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -212,6 +208,7 @@ const assembliesReducer = createReducer(
       }
       return list;
     }),
+    selectedList: { ...state.selectedList, description: action.newListDescription },
     error: null,
     saveListStatus: ListStatusMode.Done,
     isSpinnerVisible: false,
@@ -267,9 +264,8 @@ const assembliesReducer = createReducer(
     topazItems: [],
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
+  on(AssembliesActions.loadAssemblyItemsSuccess, (state) => ({
     ...state,
-    assemblyItems: action.items,
     isSpinnerVisible: false,
   })),
   on(AssembliesActions.loadAssemblyItemsFailure, (state) => ({
@@ -306,7 +302,7 @@ const assembliesReducer = createReducer(
       }
       deletedLists = toBeDeleted;
     }
-    
+
     // If the parent of the deleted list doesn't have other children, set hasChildren to false
     const deletedList = state.lists.find((list) => list.id === action.listId);
     if (deletedList) {
@@ -346,23 +342,14 @@ const assembliesReducer = createReducer(
     selectedAssembly: action.assembly,
   })),
   on(AssembliesActions.deleteAssemblyItem, (state, action) => {
-    const assemblyItemsWithoutDeleted: AssemblyItem[] = state.assemblyItems.filter((item) => item.id !== action.id);
+    const assemblyItemsWithoutDeleted: AssemblyItemUi[] = state.assemblyItems.filter((item) => item.id !== action.id);
 
     return {
       ...state,
       assemblyItems: assemblyItemsWithoutDeleted,
     };
   }),
-  on(AssembliesActions.addTopazItem, (state, action) => {
-    const allTopazItems: TopazItem[] = [...action.topazItems, ...state.topazItems];
-    const uniqueTopazItems = [...new Map(allTopazItems.map((item) => [item.id, item])).values()];
-    return {
-      ...state,
-      isSpinnerVisible: false,
-      topazItems: [...uniqueTopazItems],
-    };
-  }),
-  on(AssembliesActions.searchForTopazItemsFailure, (state) => {
+  on(AssembliesActions.searchForItemsFailure, (state) => {
     return {
       ...state,
       isSpinnerVisible: false,
@@ -371,6 +358,11 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.addAssemblyItem, (state, action) => ({
     ...state,
     assemblyItems: [action.assemblyItem, ...state.assemblyItems],
+  })),
+  on(AssembliesActions.addAssemblyItems, (state, action) => ({
+    ...state,
+    assemblyItems: [...action.assemblyItems],
+    trackingAssemblyItems: [...action.assemblyItems],
   })),
   on(AssembliesActions.updateAssemblyItem, (state, action) => {
     const updatedItems = state.assemblyItems.map((item) =>
@@ -382,38 +374,77 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.updateAssemblyItems, (state, action) => {
-    //the edit of one or multiple assembly items is finalized only when save assembly button is clicked
-    const isEditingAssemblyItems = !state.isSavingAssembly && state.isEditingAssemblyItem;
-
     return {
       ...state,
       assemblyItems: action.assemblyItems,
-      isEditingAssemblyItem: isEditingAssemblyItems,
     };
   }),
+  on(
+    AssembliesActions.saveAssemblyEditAssemblySucces,
+    AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure,
+    (state, action) => {
+      let currentAssemblies = [...state.assemblies];
+      currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
+      currentAssemblies = [action.assembly, ...currentAssemblies];
+
+      return {
+        ...state,
+        selectedAssembly: action.assembly,
+        assemblies: currentAssemblies,
+        isSpinnerVisible: false,
+      };
+    }
+  ),
+  on(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure, (state, action) => {
+    let currentAssemblyItems = [...state.assemblyItems];
+    if (action.itemsResponse.createdItems) {
+      action.itemsResponse.createdItems.forEach((responseItem) => {
+        currentAssemblyItems[responseItem.index] = {
+          ...currentAssemblyItems[responseItem.index],
+          id: responseItem.itemId,
+        };
+      });
+    }
+    return {
+      ...state,
+      assemblyItems: currentAssemblyItems,
+      trackingAssemblyItems: currentAssemblyItems, //Reset tracking assembly items
+      isSpinnerVisible: false,
+    };
+  }),
+  on(AssembliesActions.saveAssembly, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(AssembliesActions.saveAssemblyFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
   on(AssembliesActions.saveAssemblySuccess, (state, action) => {
+    // Save both assembly and assembly items
     let currentAssemblies = [...state.assemblies];
     currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
-
     currentAssemblies = [action.assembly, ...currentAssemblies];
 
+    let currentAssemblyItems = [...state.assemblyItems];
+    if (action.itemsResponse.createdItems) {
+      action.itemsResponse.createdItems.forEach((responseItem) => {
+        currentAssemblyItems[responseItem.index] = {
+          ...currentAssemblyItems[responseItem.index],
+          id: responseItem.itemId,
+        };
+      });
+    }
     return {
       ...state,
       selectedAssembly: action.assembly,
       assemblies: currentAssemblies,
+      assemblyItems: currentAssemblyItems,
+      trackingAssemblyItems: currentAssemblyItems, // Reset tracking assembly items
       isSpinnerVisible: false,
-      isSavingAssembly: false,
     };
   }),
-  on(AssembliesActions.saveAssembly, (state, action) => ({
-    ...state,
-    isSpinnerVisible: true,
-  })),
-  on(AssembliesActions.saveAssemblyFailure, (state, action) => ({
-    ...state,
-    isSpinnerVisible: false,
-  })),
-  on(AssembliesActions.moveAssembly, (state, action) => ({
+  on(AssembliesActions.moveAssembly, (state) => ({
     ...state,
     isSpinnerVisible: true,
   })),
@@ -468,7 +499,6 @@ const assembliesReducer = createReducer(
     ...state,
     assemblies: [],
     isSpinnerVisible: false,
-    error: action.error,
   })),
   on(AssembliesActions.deleteAssembly, (state) => ({
     ...state,
@@ -511,14 +541,6 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.duplicateAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
-  })),
-  on(AssembliesActions.setIsEditingAssemblyItem, (state, action) => ({
-    ...state,
-    isEditingAssemblyItem: action.isEditingAssemblyItem,
-  })),
-  on(AssembliesActions.setIsSavingAssembly, (state, action) => ({
-    ...state,
-    isSavingAssembly: action.isSavingAssembly,
   })),
   on(AssembliesActions.saveSplitterConfiguration, (state, action) => {
     const splitterConfigurations: SplitterConfig[] = state.splitterConfigurations.map((item) =>

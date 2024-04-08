@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { concatMap, map, switchMap } from 'rxjs/operators';
@@ -7,8 +11,8 @@ import {
   getFittingsListAction, getFittingsListActionSuccess, sendClosePopupAction, sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess,
   InitializeRootPath, InitializeRootPathSuccess, initializeProjectListSuccess, initializeProjectList, initializeWireFillList, initializeWireFillListSuccess,
   getProcessFittingStatus, getProcessFittingStatusSuccess, checkPanelSystem, checkPanelSystemSuccess, InitializePanelList, InitializePanelListSuccess,
-  getDockableCircuitListSuccess, getDockableCircuitList, updateIsClearance, updateIsClearanceSuccess, updateOnlyFitting, updateOnlyFittingSuccess, updateIsHangerNeeded, 
-  updateIsHangerNeededSuccess, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, GetHangerAndClearanceValuesSuccess, GetHangerAndClearanceValues, 
+  getDockableCircuitListSuccess, getDockableCircuitList, updateIsClearance, updateIsClearanceSuccess, updateOnlyFitting, updateOnlyFittingSuccess, updateIsHangerNeeded,
+  updateIsHangerNeededSuccess, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, GetHangerAndClearanceValuesSuccess, GetHangerAndClearanceValues,
   GetConfigurationLocation, GetConfigurationLocationSuccess, GetProjectsListSuccess, onAddProjectClickActionSuccess, onAddProjectClickAction, GetProjectsList,
 } from './toolbelt.actions';
 
@@ -144,7 +148,7 @@ export class ToolbeltEffects {
       ofType(initializeProjectList),
       concatMap((action) =>
         this.dataInitializerService
-          .InitializeProjectList(action.systemName)
+          .InitializeProjectList()
           .pipe(map((data) => data && initializeProjectListSuccess({ projectList: data })))
       )
     );
@@ -155,7 +159,7 @@ export class ToolbeltEffects {
       ofType(initializeWireFillList),
       concatMap((action) =>
         this.dataInitializerService
-          .InitializeWireList(action.projectName)
+          .InitializeWireList(action.projectName, action.categoryName)
           .pipe(map((data) => data && initializeWireFillListSuccess({ wireFillList: data })))
       )
     );
@@ -243,7 +247,7 @@ export class ToolbeltEffects {
       ofType(updateOnlyFitting),
       switchMap((action) =>
         this.dataInitializerService
-          .updateOnlyFitting(action.systemName, action.isChecked)
+          .updateOnlyFitting(action.categoryName, action.isChecked)
           .pipe(map((data: BooleanObject) => data && updateOnlyFittingSuccess({ isOnlyFittingUpdated: data })))
       )
     );

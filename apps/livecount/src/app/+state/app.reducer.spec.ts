@@ -9,6 +9,11 @@ describe('App Reducer', () => {
     constructor() {}
   }
 
+  class updateReducers implements Action {
+    readonly type = '@ngrx/store-devtools/update-reducers';
+    constructor() {}
+  }
+
   class TestAction implements Action {
     readonly type = 'test';
     constructor() {}
@@ -94,6 +99,18 @@ describe('App Reducer', () => {
 
     const originalState = { test: 1234 };
     const action = new TestAction();
+
+    const returnedMethod = localStorageSyncReducer(reducer);
+    returnedMethod(originalState, action);
+  });
+
+  it('should call the reducer if actionType is UPDATE_REDUCERS', () => {
+    const reducer = (state, action) => {
+      expect(state).toEqual({ test: { id: 1234 } });
+    };
+
+    const originalState = { test: { id: 1234 } };
+    const action = new updateReducers();
 
     const returnedMethod = localStorageSyncReducer(reducer);
     returnedMethod(originalState, action);

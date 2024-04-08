@@ -381,6 +381,13 @@ describe('SysqueBackendAnnotationSettingsService', () => {
         expect(result).toEqual(false);
     });
 
+    it('should get data to load by tab and annotation name', () => {
+        jest.spyOn(localStorageService, 'getStorage').mockReturnValue(dataFromXml);
+        jest.spyOn(annotationSettingsService, 'getTagDataFromLocalStorageByTagName').mockReturnValue(dataFromXml.cableTrayAnnotation[0]);
+        const result = annotationSettingsService.getDataToLoadByTabAndAnnonationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
+        expect(result).toEqual(dataFromXml.cableTrayAnnotation[0]);
+    });
+
     it('should send request to set Active Value To Local Storage By TabName And TagName', () => {
         jest.spyOn(localStorageService, 'getStorage').mockReturnValue(dataFromXml.cableTrayAnnotation[0]);
         jest.spyOn(localStorageService, 'updateStorage');

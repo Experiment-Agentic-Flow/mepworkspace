@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone, Output,  QueryList,  ViewChild,  ViewChildren} from '@angular/core';
+import { Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone, OnInit, Output,  QueryList,  ViewChild,  ViewChildren} from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -15,13 +15,15 @@ import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-c
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { IImageLabel } from '../../models/image-label-interface';
 
 @Component({
   selector: 'sysque-category-scope',
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
 })
-export class CategoryScopeComponent {
+export class CategoryScopeComponent implements OnInit{
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() manageMode: boolean;
@@ -31,6 +33,7 @@ export class CategoryScopeComponent {
   @Input() selectedSystem: any;
   @Input() key: string;
   @Output() copiedItemListChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() showInEnclosingFolder: EventEmitter<Item> = new EventEmitter<Item>();
   windowName: string;
   fittings: Item[];
   defaultItems: any;
@@ -53,13 +56,25 @@ export class CategoryScopeComponent {
   targetWidth: number = window.innerWidth - 300;
   targetHeight: number;
   imageContainerWidth: number;
+  imageLabel: IImageLabel;
   // this one can be any,
   // because will be used in the clearTimeout-browser-function
   tooltipTimeout: any;
   showTooltip: boolean = true;
   copiedItemNameList: string[] = [];
+  firstCategory: string;
 
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
+
+  ngOnInit(){
+    if(this.categoryList$){
+      this.categoryList$.subscribe((categories) => {
+        if (categories && categories.length > 0) {
+          this.firstCategory = categories[0].tabName;
+        }
+      });
+    }
+  }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
   @ViewChild(DxSelectBoxComponent) dxSelectBox: DxSelectBoxComponent;
@@ -91,6 +106,34 @@ export class CategoryScopeComponent {
   onDocumentRightClick(event: MouseEvent) {
     this.isMenuUpdated = false;
     this.showTooltip = false;
+  }
+
+  getImageLabel(item: Item): IImageLabel{
+    this.imageLabel = {label: '', hasDescription: true};
+    switch (item.imageDescriptionType) {
+      //case image with family name
+      case ImageDescriptionType.IFN:{
+        this.imageLabel.label = item.name;
+        break;
+      }
+      //case image with description instance
+      case ImageDescriptionType.IDS:{
+        this.imageLabel.label = item.descriptionInstance;
+        break;
+      }
+      //case image with description type
+      case ImageDescriptionType.IDT:{
+        this.imageLabel.label = item.descriptionType;
+        break;
+      }
+      //case image with no description
+      default:{
+        this.imageLabel.label = '';
+        this.imageLabel.hasDescription = false;
+        break;
+      }
+    }
+    return this.imageLabel;
   }
 
   updateMenuItems(item: Item) {
@@ -151,8 +194,12 @@ export class CategoryScopeComponent {
         this.categoryFacade.createAddFamilyInformationBasedOnItemType();
         break;
       }
-      case  GlobalConstants.Delete: {
+      case GlobalConstants.Delete: {
         this.deleteItemlogic(item.name);
+        break;
+      }
+      case GlobalConstants.ShowInEnclosingFolder:{
+        this.showInEnclosingFolder.emit(item);
         break;
       }
     }
@@ -167,7 +214,7 @@ export class CategoryScopeComponent {
   //#region Download fitting logic
 
   downloadFittingLogic(item: Item, i: number) {
-    this.setDialogProperties(item.description);
+    this.setDialogProperties(item.name);
 
     this.downloadProgress = 10;
     const intervalId = setInterval(() => {
@@ -177,7 +224,7 @@ export class CategoryScopeComponent {
           clearInterval(intervalId);
           this.isError = !this.categoryFacade.downloadFitting(item.id);
           if (!this.isError) {
-            this.updateTootltip(item.description, i);
+            this.updateTootltip(item.name, i);
           } else {
             this.setErrorDialogMessages();
           }
@@ -187,20 +234,20 @@ export class CategoryScopeComponent {
     }, 1500);
   }
 
-  setDialogProperties(itemDescription: string) {
+  setDialogProperties(itemName: string) {
     this.isLoading = true;
-    this.loadingMessage = itemDescription;
+    this.loadingMessage = itemName;
     this.showClose = false;
     this.alertType = AlertType.Info;
-    this.alertMessage = '<strong>Downloading</strong>' + '  ' + itemDescription;
+    this.alertMessage = '<strong>Downloading</strong>' + '  ' + itemName;
   }
 
-  updateTootltip(itemDescription: string, i: number) {
+  updateTootltip(itemName: string, i: number) {
     this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
     for (let index = 0; index < this.fittings.length; index++) {
-      if (this.fittings[index].description === itemDescription) {
+      if (this.fittings[index].name === itemName) {
         this.fittingsList[i] = this.fittings[index];
-        this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
+        this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i], this.firstCategory);
       }
     }
   }
@@ -257,7 +304,7 @@ export class CategoryScopeComponent {
   updateItemsList() {
     this.fittingsList = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
     for (let index = 0; index < this.fittingsList.length; index++) {
-      this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[index]);
+      this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[index], this.firstCategory);
     }
   }
 
@@ -478,6 +525,7 @@ export class CategoryScopeComponent {
   }
 
   tooltipMouseEnter(i: number) {
+    this.categoryFacade.getLocalStorageUpdate().next('tooltipenter');
     for (let index = 0; index < this.fittingsList.length; index++) {
       if (index !== i) {
         this.fittingsList[index].tooltipVisible = false;
@@ -496,7 +544,7 @@ export class CategoryScopeComponent {
 
   tooltipMouseLeave(e: any, i: number) {
     for (let index = 0; index < this.fittingsList.length; index++) {
-      if (e?.relatedTarget?.classList?.contains('dx-popover-arrow') && index === i) {
+      if ((e?.relatedTarget?.classList?.contains('img-borderless')|| e?.relatedTarget?.classList?.contains('dx-popover-arrow')) && index === i) {
         this.fittingsList[i].tooltipVisible = true;
       } else {
         this.fittingsList[index].tooltipVisible = false;
