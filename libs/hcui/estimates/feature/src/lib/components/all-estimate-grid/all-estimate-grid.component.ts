@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, OnInit, Output, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -9,7 +9,7 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
-import { filter, take, withLatestFrom } from 'rxjs';
+import { combineLatest, filter, take, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
@@ -67,14 +67,16 @@ export class HcuiAllEstimateGridComponent implements OnInit {
         this.isDataLoaded = true;
       });
 
-    this.estimatesFacade.managedEstimate$
+    combineLatest([this.estimatesFacade.selectedEstimate$, this.estimatesFacade.isOnManageEstimate$])
       .pipe(
-        filter((managedEstimate) => !!managedEstimate),
+        filter((selectedEstimate) => !!selectedEstimate),
         takeUntilDestroyed(this.destroy)
       )
-      .subscribe((managedEstimate: HcuiEstimate) => {
-        this.setManageEstimateFormFields(managedEstimate);
-        this.isManageEstimatePopUpVisible = true;
+      .subscribe(([selectedEstimate, isOnManageEstimate]) => {
+        if (isOnManageEstimate) {
+          this.setManageEstimateFormFields(selectedEstimate);
+          this.isManageEstimatePopUpVisible = true;
+        }
       });
     this.user = this.route.snapshot.data['user'];
 
@@ -96,13 +98,15 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   }
 
   onEditEstimate(estimate: HcuiEstimateViewModel) {
-    this.estimatesFacade.manageEstimate(estimate.id);
+    this.estimatesFacade.setIsOnManageEstimate(true);
+    this.estimatesFacade.selectEstimate(estimate.id);
   }
 
   onClosePopup() {
     this.isManageEstimatePopUpVisible = false;
     this.isNewEstimate = false;
-    this.estimatesFacade.clearManagedEstimate();
+    this.estimatesFacade.clearSelectedEstimate();
+    this.estimatesFacade.setIsOnManageEstimate(false);
   }
 
   private setManageEstimateFormFields(estimate: HcuiEstimate) {

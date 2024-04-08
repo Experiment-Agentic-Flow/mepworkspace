@@ -22,7 +22,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
   hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject);
   duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
-  managedEstimate$ = this.store.select(hcuiEstimatesQuery.getManagedEstimate);
+  isOnManageEstimate$ = this.store.select(hcuiEstimatesQuery.getIsOnManageEstimate);
   managedEstimatePageFrom$ = this.store.select(hcuiEstimatesQuery.getManagedEstimatePageFrom);
 
   constructor(
@@ -85,12 +85,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
-  manageEstimate(id: string) {
-    this.store.dispatch(HcuiEstimateActions.manageEstimate({ id }));
-  }
-
-  clearManagedEstimate() {
-    this.store.dispatch(HcuiEstimateActions.clearManagedEstimate());
+  setIsOnManageEstimate(isOnManageEstimate: boolean) {
+    this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
   }
 
   editEstimateFromAllEstimatesPage(estimate: HcuiEstimateViewModel) {
