@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
@@ -15,7 +15,7 @@ import {
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
@@ -648,11 +648,13 @@ describe('AssemblyBuilderComponent', () => {
       };
 
       component.onCloseAssembly();
+      const canDeactivate = component.canDeactivate();
 
-      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
+      expect(canDeactivate).toBe(true);
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES_NEW]);
     });
 
-    it('should show dialog and navigate to ASSEMBLIES when there are unsaved changes and user chooses to leave', () => {
+    it('should show dialog and navigate to ASSEMBLIES when there are unsaved changes and user chooses to leave', fakeAsync((done) => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
@@ -684,22 +686,23 @@ describe('AssemblyBuilderComponent', () => {
         afterClosed$: of(true),
       };
 
-
-      component.leaveDialog = {
-        afterClosed$: of(true),
-      };
       component.assemblyName = 'ModifiedAssemblyName';
       fixture.detectChanges();
 
       routerSpy.mockClear();
 
       component.onCloseAssembly();
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
+      result$.subscribe((result) => {
+        expect(result).toBe(false);
+        expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES_NEW]);
+        expect(component.leaveDialog).toBe(true);
+        done();
+      });
+    }));
 
-      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
-      expect(component.leaveDialog).toBe(null);
-    });
-
-    it('should show dialog and navigate to ASSEMBLIES when there are pending changes and user chooses to leave', () => {
+    it('should show dialog and navigate to ASSEMBLIES when there are pending changes and user chooses to leave', fakeAsync((done) => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
@@ -736,12 +739,17 @@ describe('AssemblyBuilderComponent', () => {
       routerSpy.mockClear();
 
       component.onCloseAssembly();
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
+      result$.subscribe((result) => {
+        expect(result).toBe(true);
+        expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES_NEW]);
+        expect(component.leaveDialog).toBe(null);
+        done();
+      });
+    }));
 
-      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
-      expect(component.leaveDialog).toBe(null);
-    });
-
-    it('should show dialog and stay on the current page when there are unsaved changes and user chooses to stay', () => {
+    it('should show dialog and stay on the current page when there are unsaved changes and user chooses to stay', fakeAsync((done) => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
@@ -779,11 +787,16 @@ describe('AssemblyBuilderComponent', () => {
       routerSpy.mockClear();
 
       component.onCloseAssembly();
-
-      expect(routerSpy).toBeCalledTimes(0);
-      expect(dialogSpy).toBeCalledTimes(1);
-      expect(component.leaveDialog).toBe(null);
-    });
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
+      result$.subscribe((result) => {
+        expect(result).toBe(false);
+        expect(routerSpy).toBeCalledTimes(0);
+        expect(dialogSpy).toBeCalledTimes(1);
+        expect(component.leaveDialog).toBe(null);
+        done();
+      });
+    }));
   });
 
   it('should set isSpinnerVisible from assembliesFacade.isSpinnerVisible$', () => {

@@ -9,7 +9,7 @@ import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
-import {  AssembliesFacade, ROUTE_PATHS,} from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { AssembliesFacade, ROUTE_PATHS, } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { AssemblyItemUi, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -19,6 +19,7 @@ import { StateService } from '../../application-services/state.service';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { featureScopeFactory } from '../../transloco.scope';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -44,10 +45,11 @@ import { featureScopeFactory } from '../../transloco.scope';
     }
   ]
 })
-export class AssemblyBuilderComponent implements OnInit, OnDestroy {
+export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   @ViewChild(AssemblyDetailsComponent) assemblyDetails: AssemblyDetailsComponent;
   isAssemblyValid = false;
+  navigateAway$: Subject<boolean> = new Subject<boolean>();
   isNewAssembly = true;
   breadCrumbs: Breadcrumb[];
   currentCustomerId: string;
@@ -103,6 +105,34 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.assembliesFacade.trackingAssemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((trackingItems) => {
       this.trackingItems = trackingItems;
     });
+  }
+
+  canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
+    const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
+    const hasUnsavedChanges =
+      (JSON.stringify(this.assemblyItems) !== JSON.stringify(this.trackingItems)) ||
+      (this.assemblyName !== this.trackingAssemblyName);
+    //Show dialog if the user has pending or unsaved changes
+    if (dataGrid.hasEditData() || hasUnsavedChanges) {
+      if (!this.leaveDialog) {
+        const dialogOptions = createDialogOptions({
+          title: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogTitle'),
+          message: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogMessage'),
+          primaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogLeaveButton'),
+          secondaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogStayButton'),
+        });
+        this.leaveDialog = this.mepDialogService.customDialog(dialogOptions);
+      }
+
+      this.leaveDialog.afterClosed$.subscribe((dialogResult) => {
+        this.leaveDialog = null;
+        this.navigateAway$.next(dialogResult);
+      });
+    }else {
+      return true;
+    } 
+
+    return this.navigateAway$;
   }
 
   onValidateAssembly(e) {
@@ -165,31 +195,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   }
 
   onCloseAssembly() {
-    const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
-    const hasUnsavedChanges =
-      (JSON.stringify(this.assemblyItems) !== JSON.stringify(this.trackingItems)) ||
-      (this.assemblyName !== this.trackingAssemblyName);
-    //Show dialog if the user has pending or unsaved changes
-    if (dataGrid.hasEditData() || hasUnsavedChanges) {
-      if (!this.leaveDialog) {
-        const dialogOptions = createDialogOptions({
-          title: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogTitle'),
-          message: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogMessage'),
-          primaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogLeaveButton'),
-          secondaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogStayButton'),
-        });
-        this.leaveDialog = this.mepDialogService.customDialog(dialogOptions);
-      }
-
-      this.leaveDialog.afterClosed$.subscribe((dialogResult) => {
-        this.leaveDialog = null;
-        if (dialogResult == true) {
-          this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
-        }
-      });
-    } else {
-      this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
-    }
+    //Try to navigate away from the page, the logic will be handled in the canDeactivate method
+    this.router.navigate([ROUTE_PATHS.ASSEMBLIES_NEW]); // TODO - change to assemblies when the migration is finished
   }
 
   onDragEnd(columnIndex: number, e: { gutterNum: number; sizes: number[] }) {

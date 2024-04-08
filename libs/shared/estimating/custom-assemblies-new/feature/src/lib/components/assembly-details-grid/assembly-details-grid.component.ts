@@ -3,6 +3,7 @@ import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import $ from 'jquery';
+import cloneDeep from 'lodash/cloneDeep';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -48,7 +49,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       .subscribe(([assemblyItems]) => {
         this.mepGrid?.dxGrid?.instance?.selectRows(this.currentSelection, true);
         //Create a copy of the assemblyItems in the state
-        this.assemblyItems = JSON.parse(JSON.stringify(assemblyItems));
+        this.assemblyItems = cloneDeep(assemblyItems);
         this.gridOptions.dataSource = this.assemblyItems;
 
         if (!this.selectedRow.value) {
