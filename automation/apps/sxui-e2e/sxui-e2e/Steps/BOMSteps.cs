@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.pricing.Helpers;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using Newtonsoft.Json;
@@ -89,8 +88,8 @@ namespace sxui_e2e.Steps
       _bomResultsAccubidAnywhere = _bomResultsDataAll[2];
       _bomResultsAutoBid = _bomResultsDataAll[0];
       _bomResultsContractMaster = _bomResultsDataAll[3];
-      _bomResultsExcelEstimateTemplate = _bomResultsDataAll[4];
-      _bomResultsExcelModelTemplate = _bomResultsDataAll[4];
+      _bomResultsExcelEstimateTemplate = _bomResultsDataAll[10];
+      _bomResultsExcelModelTemplate = _bomResultsDataAll[10];
       _bomResultsSysqueFabrication = _bomResultsDataAll[4];
       _bomResultsAddItem = _bomResultsDataAll[8];
       _bomResultsDeleteBomItem = _bomResultsDataAll[7];
@@ -181,7 +180,9 @@ namespace sxui_e2e.Steps
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnProjectName());
       Assert.Equal((_scenarioContext.ScenarioInfo.Title + "_combined"), _bomDetailPage.ReturnBOMName());
       _bomHelper.DeleteBomByDeleteAllBomItems();
+      _waitHelper.PowerNap("xlarge");
       _bomHelper.DeleteBomFromBomList();
+      _waitHelper.PowerNap("xlarge");
       _bomHelper.DeleteBomFromBomList();
       _projectHelper.DeleteAllProjects();
     }

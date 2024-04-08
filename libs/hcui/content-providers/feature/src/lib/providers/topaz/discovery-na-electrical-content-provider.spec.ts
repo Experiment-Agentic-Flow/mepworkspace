@@ -30,6 +30,7 @@ describe('Discovery NA Electrical Content Provider', () => {
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
+      isTopazExtendedAttributesEnabled$: of(true),
     });
 
     TestBed.configureTestingModule({
@@ -74,7 +75,7 @@ describe('Discovery NA Electrical Content Provider', () => {
     const expectedConfig = { provider: 'na-elec' } as any;
     const configFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor)
+      .withArgs(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor, true)
       .and.returnValue(of(expectedConfig));
 
     const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
@@ -104,6 +105,9 @@ describe('Discovery NA Electrical Content Provider', () => {
             itemDescription: 'item-description-1',
             itemType: 'item-type-1',
             installationType: 'installation-type-1',
+            material: 'material-1',
+            color: 'color-1',
+            finish: 'finish-1',
             laborHours: 10,
             laborQuantity: 100,
             manufacturerName: 'manufacturer-name-1',
@@ -124,6 +128,9 @@ describe('Discovery NA Electrical Content Provider', () => {
           itemId: 'id-1',
           itemType: 'item-type-1',
           installationType: 'installation-type-1',
+          material: 'material-1',
+          color: 'color-1',
+          finish: 'finish-1',
           laborHours: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: measureType.measureTypeEnum,
@@ -157,6 +164,9 @@ describe('Discovery NA Electrical Content Provider', () => {
             itemDescription: 'item-description-1',
             itemType: 'item-type-1',
             installationType: 'installation-type-1',
+            material: 'material-1',
+            color: 'color-1',
+            finish: 'finish-1',
             measureType: 'Count',
             laborHours: 10,
             laborQuantity: 100,
@@ -177,6 +187,9 @@ describe('Discovery NA Electrical Content Provider', () => {
           itemId: 'id-1',
           itemType: 'item-type-1',
           installationType: 'installation-type-1',
+          material: 'material-1',
+          color: 'color-1',
+          finish: 'finish-1',
           laborHours: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: ItemMeasureType.Count,

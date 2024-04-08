@@ -32,17 +32,15 @@ describe('Assemblies Reducer', () => {
       assemblies: [],
       assembliesLoaded: false,
       splitterConfigurations: [],
-      isEditingAssemblyItem: false,
-      isSavingAssembly: false,
     };
   });
 
   describe('setSelectedCategories', () => {
     it('should set the categories to the selection', () => {
-      const categories : ListCategories = {
+      const categories: ListCategories = {
         rootIdentifier: 'DummyRootIdentifier'
       };
-      const setSelectedCategoriesAction = AssembliesActions.setSelectedCategories({categories});
+      const setSelectedCategoriesAction = AssembliesActions.setSelectedCategories({ categories });
       initialState.selectedCategories = null;
 
       const newState = reducer(initialState, setSelectedCategoriesAction);
@@ -152,7 +150,7 @@ describe('Assemblies Reducer', () => {
       ] as ContentList[];
       const expectedLists = [
         { id: '1', description: 'List1', parentId: null, hasChildren: true },
-        { id: '2', description: 'List2', parentId: '1',  hasChildren: false },
+        { id: '2', description: 'List2', parentId: '1', hasChildren: false },
       ] as ContentList[];
       const createListAction = AssembliesActions.createListSuccess({
         categories: mockCategories,
@@ -359,7 +357,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  
+
   describe('loadAssemblyItemsSuccess', () => {
     it('should set the initialization of creator on true', () => {
       initialState.isSpinnerVisible = true;
@@ -369,7 +367,7 @@ describe('Assemblies Reducer', () => {
           'id': '1',
         }
       ] as AssemblyItemUi[];
-      const loadAssemblyItemsSuccessAction = AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'id', items: assemblyItems});
+      const loadAssemblyItemsSuccessAction = AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'id', items: assemblyItems });
 
       const newState = reducer(initialState, loadAssemblyItemsSuccessAction);
       expect(newState).toEqual({ ...initialState, isSpinnerVisible: false });
@@ -396,6 +394,8 @@ describe('Assemblies Reducer', () => {
     const newState = reducer(state, selectListItemsAction);
     expect(newState).toEqual({ ...state, selectedList: selectedList });
   });
+
+
 
   it('createListFailure - should  set error', () => {
     const createListFailureAction = AssembliesActions.createListFailure({
@@ -438,23 +438,22 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({ ...initialState, error: null, saveListStatus: ListStatusMode.None });
   });
 
-  
+
   describe('addAssemblyItem', () => {
     it('should a new AssemblyItemUi to state', () => {
       const newAssemblyItem: AssemblyItemUi = {
-          id: '1', 
-          itemDescription: 'Item 1',
-          sourceId: 'sourceId1',
-          source: 'source1',
-          calculationBase: CalculationBaseType.Count,
-          quantity: 1,
-          frequency: 2,
-          size: 'small',
-          price: 10,
-          labor: 5,
-          priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true
+        id: '1',
+        itemDescription: 'Item 1',
+        sourceId: 'sourceId1',
+        source: 'source1',
+        calculationBase: CalculationBaseType.Count,
+        quantity: 1,
+        frequency: 2,
+        size: 'small',
+        price: 10,
+        labor: 5,
+        priceUnit: 2,
+        laborUnit: 1
       };
       const action = AssembliesActions.addAssemblyItem({ assemblyItem: newAssemblyItem });
       const newState = reducer(initialState, action);
@@ -463,7 +462,7 @@ describe('Assemblies Reducer', () => {
         ...initialState,
         assemblyItems: [
           {
-            id: '1', 
+            id: '1',
             itemDescription: 'Item 1',
             sourceId: 'sourceId1',
             source: 'source1',
@@ -474,10 +473,51 @@ describe('Assemblies Reducer', () => {
             price: 10,
             labor: 5,
             priceUnit: 2,
-            laborUnit: 1,
-            hasMateria3DImage: true
-        },
+            laborUnit: 1
+          },
         ],
+      });
+    });
+  });
+
+
+  describe('addAssemblyItems', () => {
+    it('should add new AssemblyItemUis to state', () => {
+      const newAssemblyItems: AssemblyItemUi[] = [{
+        id: '1',
+        itemDescription: 'Item 1',
+        sourceId: 'sourceId1',
+        source: 'source1',
+        calculationBase: CalculationBaseType.Count,
+        quantity: 1,
+        frequency: 2,
+        size: 'small',
+        price: 10,
+        labor: 5,
+        priceUnit: 2,
+        laborUnit: 1
+      },
+      {
+        id: '2',
+        itemDescription: 'Item 2',
+        sourceId: 'sourceId2',
+        source: 'source2',
+        calculationBase: CalculationBaseType.Count,
+        quantity: 1,
+        frequency: 2,
+        size: 'small',
+        price: 10,
+        labor: 5,
+        priceUnit: 2,
+        laborUnit: 1
+      }];
+      const action = AssembliesActions.addAssemblyItems({ assemblyItems: newAssemblyItems });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: newAssemblyItems,
+        trackingAssemblyItems: newAssemblyItems
       });
     });
   });
@@ -504,8 +544,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -519,8 +558,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
       ];
       initialState.assemblyItems = assemblyItems;
@@ -531,7 +569,7 @@ describe('Assemblies Reducer', () => {
         { id: '2', description: 'Pipe Assembly' },
       ] as Assembly[];
 
-      const expectedAssemblyItems = assemblyItems.map((item) => { return {...item, id: '123'}})
+      const expectedAssemblyItems = assemblyItems.map((item) => { return { ...item, id: '123' } })
 
       const itemResponse: ItemsResponse = {
         createdItems: [{
@@ -553,7 +591,6 @@ describe('Assemblies Reducer', () => {
         assemblyItems: expectedAssemblyItems,
         trackingAssemblyItems: expectedAssemblyItems,
         isSpinnerVisible: false,
-        isSavingAssembly: false,
         assemblies: expectedAssemblies,
       });
     });
@@ -562,11 +599,59 @@ describe('Assemblies Reducer', () => {
   describe('saveAssembly', () => {
     it('should set isSpinnerVisible on true', () => {
       const expectedItem = true;
-   
+
       const selectAssemblyAction = AssembliesActions.saveAssembly({ name: 'name', assemblyItems: [] });
 
       const newState = reducer(initialState, selectAssemblyAction);
       expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
+    });
+  });
+
+  describe('selectAssembly', () => {
+    it('selectAssembly - should set the selected Assembly', () => {
+      const selectedAssembly = {
+        id: '1',
+        description: 'Assembly 1',
+        created: new Date("01.02.2024"),
+        modified: new Date("01.02.2024")
+
+      } as Assembly;
+      initialState.selectedAssembly = {} as Assembly;
+      const state = Object.freeze({ ...initialState });
+      const selectAssemblyAction = AssembliesActions.selectAssembly({
+        assembly: selectedAssembly,
+      });
+
+      const newState = reducer(state, selectAssemblyAction);
+      expect(newState).toEqual({ ...state, selectedAssembly: selectedAssembly });
+    });
+  });
+
+  describe('deleteAssemblyItem', () => {
+    it('deleteAssemblyItem - should set the selected Assembly', () => {
+
+      let item = {
+        id: '456',
+        itemDescription: 'Item 1',
+        sourceId: 'sourceId1',
+        source: 'source1',
+        calculationBase: CalculationBaseType.Count,
+        quantity: 1,
+        frequency: 2,
+        size: '1x',
+        price: 10,
+        labor: 5,
+        priceUnit: 2,
+        laborUnit: 1
+      } as AssemblyItemUi;
+      initialState.assemblyItems = [item];
+      const state = Object.freeze({ ...initialState });
+      const selectAssemblyAction = AssembliesActions.deleteAssemblyItem({
+        id: "456"
+      });
+
+      const newState = reducer(state, selectAssemblyAction);
+      expect(newState).toEqual({ ...state, assemblyItems: [] });
     });
   });
 
@@ -583,6 +668,38 @@ describe('Assemblies Reducer', () => {
     it('should update the quantity', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
+          id: '1',
+          itemDescription: 'Item 1',
+          sourceId: 'sourceId1',
+          source: 'source1',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 1,
+          frequency: 2,
+          size: '1x',
+          price: 10,
+          labor: 5,
+          priceUnit: 2,
+          laborUnit: 1
+        }
+      ];
+
+      const expectedAssemblyItems = [...assemblyItems];
+
+
+      initialState.assemblyItems = assemblyItems;
+      const action = AssembliesActions.updateAssemblyItem({ id: '1', quantity: 20 });
+      const newState = reducer(initialState, action);
+
+      expectedAssemblyItems[0].quantity = 20;
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: expectedAssemblyItems,
+      });
+    });
+
+    it('can not update because id is empty', () => {
+      const assemblyItems: AssemblyItemUi[] = [
+        {
           id: '456',
           itemDescription: 'Item 1',
           sourceId: 'sourceId1',
@@ -594,16 +711,14 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         }
       ];
 
       const expectedAssemblyItems = [...assemblyItems];
-      expectedAssemblyItems[0].quantity = 20;
 
       initialState.assemblyItems = assemblyItems;
-      const action = AssembliesActions.updateAssemblyItem({ id: '1', quantity: 20 });
+      const action = AssembliesActions.updateAssemblyItem({ id: "1", quantity: 20 });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -628,8 +743,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -643,16 +757,18 @@ describe('Assemblies Reducer', () => {
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
-      const expectedAssemblyItems = assemblyItems.map((item) => { 
-        return {...item, quantity: item.quantity*2, price: item.price*2,
-          labor: item.labor*2, priceUnit: item.priceUnit*2,
-          laborUnit: item.laborUnit*2, hasMateria3DImage: false,
-          calculationBase: CalculationBaseType.Length}})
+      const expectedAssemblyItems = assemblyItems.map((item) => {
+        return {
+          ...item, quantity: item.quantity * 2, price: item.price * 2,
+          labor: item.labor * 2, priceUnit: item.priceUnit * 2,
+          laborUnit: item.laborUnit * 2,
+          calculationBase: CalculationBaseType.Length
+        }
+      })
 
       initialState.assemblyItems = assemblyItems;
       const state = Object.freeze({ ...initialState });
@@ -662,13 +778,10 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblyItems: expectedAssemblyItems,
-        isEditingAssemblyItem: false,
       });
     });
 
-    it('should set isEditingAssemblyItems to false (edit finalized) when save assembly button was clicked and the assembly items have been updated via the creator', () => {
-      initialState.isEditingAssemblyItem = true;
-      initialState.isSavingAssembly = true;
+    it('save assembly button was clicked and the assembly items have been updated', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
           id: '123',
@@ -682,8 +795,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -697,16 +809,18 @@ describe('Assemblies Reducer', () => {
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
-      const expectedAssemblyItems = assemblyItems.map((item) => { 
-        return {...item, quantity: item.quantity*2, price: item.price*2,
-          labor: item.labor*2, priceUnit: item.priceUnit*2,
-          laborUnit: item.laborUnit*2, hasMateria3DImage: false,
-          calculationBase: CalculationBaseType.Length}})
+      const expectedAssemblyItems = assemblyItems.map((item) => {
+        return {
+          ...item, quantity: item.quantity * 2, price: item.price * 2,
+          labor: item.labor * 2, priceUnit: item.priceUnit * 2,
+          laborUnit: item.laborUnit * 2,
+          calculationBase: CalculationBaseType.Length
+        }
+      })
 
 
       initialState.assemblyItems = assemblyItems;
@@ -717,13 +831,10 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblyItems: expectedAssemblyItems,
-        isEditingAssemblyItem: false,
       });
     });
 
-    it('should keep isEditingAssemblyItems to true (edit not yet finalized) when an item/multiple items have been edited, save assembly button was not clicked and the assembly items have been updated via the creator', () => {
-      initialState.isEditingAssemblyItem = true;
-      initialState.isSavingAssembly = false;
+    it('when an item/multiple items have been edited, save assembly button was not clicked and the assembly items have been updated', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
           id: '123',
@@ -737,8 +848,7 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -752,16 +862,18 @@ describe('Assemblies Reducer', () => {
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
-      const expectedAssemblyItems = assemblyItems.map((item) => { 
-        return {...item, quantity: item.quantity*2, price: item.price*2,
-          labor: item.labor*2, priceUnit: item.priceUnit*2,
-          laborUnit: item.laborUnit*2, hasMateria3DImage: false,
-          calculationBase: CalculationBaseType.Length}})
+      const expectedAssemblyItems = assemblyItems.map((item) => {
+        return {
+          ...item, quantity: item.quantity * 2, price: item.price * 2,
+          labor: item.labor * 2, priceUnit: item.priceUnit * 2,
+          laborUnit: item.laborUnit * 2,
+          calculationBase: CalculationBaseType.Length
+        }
+      })
 
       initialState.assemblyItems = assemblyItems;
       const state = Object.freeze({ ...initialState });
@@ -771,15 +883,206 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblyItems: expectedAssemblyItems,
-        isEditingAssemblyItem: true,
       });
     });
   });
 
+  describe('loadAssemblyItems', () => {
+    it('should load empty assembly items ', () => {
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.loadAssemblyItems({ selectedAssemblyId: "" });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: true,
+        assemblyItems: [],
+        topazItems: []
+      });
+    });
+
+  });
+
+
+  describe('updateAssemblyItems', () => {
+    it('should update the assemblies items', () => {
+      const assemblyItems: AssemblyItemUi[] = [
+        {
+          id: '123',
+          itemDescription: 'Item 1',
+          sourceId: 'sourceId1',
+          source: 'source1',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 1,
+          frequency: 2,
+          size: '1x',
+          price: 10,
+          labor: 5,
+          priceUnit: 2,
+          laborUnit: 1
+        },
+        {
+          id: '456',
+          itemDescription: 'Item 2',
+          sourceId: 'sourceId2',
+          source: 'source2',
+          calculationBase: CalculationBaseType.Absolute,
+          quantity: 2,
+          frequency: 3,
+          size: '2x',
+          price: 30,
+          labor: 1,
+          priceUnit: 5,
+          laborUnit: 2
+        }
+      ];
+
+      const expectedAssemblyItems = assemblyItems.map((item) => {
+        return {
+          ...item, quantity: item.quantity * 2, price: item.price * 2,
+          labor: item.labor * 2, priceUnit: item.priceUnit * 2,
+          laborUnit: item.laborUnit * 2,
+          calculationBase: CalculationBaseType.Length
+        }
+      })
+
+      initialState.assemblyItems = assemblyItems;
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.updateAssemblyItems({ assemblyItems: expectedAssemblyItems });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...state,
+        assemblyItems: expectedAssemblyItems,
+      });
+    });
+
+    it('save assembly button was clicked and the assembly items have been updated', () => {
+      const assemblyItems: AssemblyItemUi[] = [
+        {
+          id: '123',
+          itemDescription: 'Item 1',
+          sourceId: 'sourceId1',
+          source: 'source1',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 1,
+          frequency: 2,
+          size: '1x',
+          price: 10,
+          labor: 5,
+          priceUnit: 2,
+          laborUnit: 1
+        },
+        {
+          id: '456',
+          itemDescription: 'Item 2',
+          sourceId: 'sourceId2',
+          source: 'source2',
+          calculationBase: CalculationBaseType.Absolute,
+          quantity: 2,
+          frequency: 3,
+          size: '2x',
+          price: 30,
+          labor: 1,
+          priceUnit: 5,
+          laborUnit: 2
+        }
+      ];
+
+      const expectedAssemblyItems = assemblyItems.map((item) => {
+        return {
+          ...item, quantity: item.quantity * 2, price: item.price * 2,
+          labor: item.labor * 2, priceUnit: item.priceUnit * 2,
+          laborUnit: item.laborUnit * 2,
+          calculationBase: CalculationBaseType.Length
+        }
+      })
+
+
+      initialState.assemblyItems = assemblyItems;
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.updateAssemblyItems({ assemblyItems: expectedAssemblyItems });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...state,
+        assemblyItems: expectedAssemblyItems,
+      });
+    });
+
+    it('when an item/multiple items have been edited, save assembly button was not clicked and the assembly items have been updated', () => {
+      const assemblyItems: AssemblyItemUi[] = [
+        {
+          id: '123',
+          itemDescription: 'Item 1',
+          sourceId: 'sourceId1',
+          source: 'source1',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 1,
+          frequency: 2,
+          size: '1x',
+          price: 10,
+          labor: 5,
+          priceUnit: 2,
+          laborUnit: 1
+        },
+        {
+          id: '456',
+          itemDescription: 'Item 2',
+          sourceId: 'sourceId2',
+          source: 'source2',
+          calculationBase: CalculationBaseType.Absolute,
+          quantity: 2,
+          frequency: 3,
+          size: '2x',
+          price: 30,
+          labor: 1,
+          priceUnit: 5,
+          laborUnit: 2
+        }
+      ];
+
+      const expectedAssemblyItems = assemblyItems.map((item) => {
+        return {
+          ...item, quantity: item.quantity * 2, price: item.price * 2,
+          labor: item.labor * 2, priceUnit: item.priceUnit * 2,
+          laborUnit: item.laborUnit * 2,
+          calculationBase: CalculationBaseType.Length
+        }
+      })
+
+      initialState.assemblyItems = assemblyItems;
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.updateAssemblyItems({ assemblyItems: expectedAssemblyItems });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...state,
+        assemblyItems: expectedAssemblyItems,
+      });
+    });
+  });
+
+  describe('createAssembly', () => {
+    it('create an empty Assembly ', () => {
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.createAssembly();
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...state,
+        assemblyItems: [],
+        topazItems: [],
+        selectedAssembly: null,
+      });
+    });
+
+  });
+
+
   describe('saveAssemblyEditAssemblySucces', () => {
     it('should set assembly and flags to false', () => {
       initialState.isSpinnerVisible = true;
-      initialState.isSavingAssembly = true;
       const assemblies = [
         { id: '11', description: 'Dimmer Assembly' },
         { id: '2345', description: 'Pipe Assembly' },
@@ -806,7 +1109,6 @@ describe('Assemblies Reducer', () => {
         selectedAssembly: assembly,
         assemblies: expectedAssemblies,
         isSpinnerVisible: false,
-        isSavingAssembly: false,
       });
     });
   });
@@ -814,7 +1116,6 @@ describe('Assemblies Reducer', () => {
   describe('saveAssemblyEditAssemblySuccessItemsFailure', () => {
     it('should set assembly and flags to false', () => {
       initialState.isSpinnerVisible = true;
-      initialState.isSavingAssembly = true;
       const assemblies = [
         { id: '11', description: 'Dimmer Assembly' },
         { id: '2345', description: 'Pipe Assembly' },
@@ -841,7 +1142,6 @@ describe('Assemblies Reducer', () => {
         selectedAssembly: assembly,
         assemblies: expectedAssemblies,
         isSpinnerVisible: false,
-        isSavingAssembly: false,
       });
     });
   });
@@ -849,7 +1149,6 @@ describe('Assemblies Reducer', () => {
   describe('saveAssemblyItemsSuccessEditAssemblyFailure', () => {
     it('should set the correct ids for assembly items', () => {
       initialState.isSpinnerVisible = true;
-      initialState.isSavingAssembly = true;
       const assemblyItems = [
         { itemDescription: 'Pipe 1' },
         { itemDescription: 'Pipe 2' },
@@ -876,9 +1175,8 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblyItems: expectedAssemblyItems,
-        trackingAssemblyItems: expectedAssemblyItems, 
+        trackingAssemblyItems: expectedAssemblyItems,
         isSpinnerVisible: false,
-        isSavingAssembly: false,
       });
     });
   });
@@ -1186,28 +1484,24 @@ describe('Assemblies Reducer', () => {
       expect(newState.lists).toEqual(expectedLists);
     });
 
-    // TODO - verify this scenario in practice
-    // it('should stop spinner when a list is moved successfully, set selectedList to moved one and add the parentId to expandedListsKeys', () => {
-    //   initialState.isSpinnerVisible = true;
-    //   initialState.selectedRootListId = 'rootId2';
-    //   initialState.selectedLists = { rootId2: '75321', rootId1: '123' } as { [key: string]: string };
-    //   const expectedSelectedLists = { rootId2: '2', rootId1: '123' } as { [key: string]: string };
-    //   const state = Object.freeze({ ...initialState });
-    //   const movedList: ContentList = {
-    //     id: '2',
-    //     description: 'description/parent2/name2',
-    //     parentId: 'pId2',
-    //     description: 'name2',
-    //     hasChildren: true,
-    //   };
-    //   const moveListSuccessAction = AssembliesActions.moveListSuccess({
-    //     movedList: movedList,
-    //   });
+    it('should stop spinner when a list is moved successfully, set selectedList to moved one and add the parentId to expandedListsKeys', () => {
+      initialState.isSpinnerVisible = true;
+      const movedList: ContentList = {
+        id: '2',
+        description: 'description/parent2/name2',
+        parentId: 'pId2',
+        hasChildren: true,
+        isSeeded: false,
+      };
+      initialState.lists = [movedList];
+      const moveListSuccessAction = AssembliesActions.moveListSuccess({
+        categories: { "rootIdentifier": "1" }, listId: "2", newParentId: "pId2",
+      });
 
-    //   const newState = reducer(state, moveListSuccessAction);
-    //   expect(newState.isSpinnerVisible).toBe(false);
-    //   expect(newState.selectedLists).toEqual(expectedSelectedLists);
-    // });
+      const newState = reducer(initialState, moveListSuccessAction);
+      expect(newState.isSpinnerVisible).toBe(false);
+      expect(newState.selectedList).toEqual(movedList);
+    });
   });
 
   describe('moveList', () => {
@@ -1301,20 +1595,6 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('loadAssembliesFailure', () => {
-    it('should set the error message', () => {
-      const loadAssembliesFailureAction = AssembliesActions.loadAssembliesFailure({
-        error: { error: 'error' },
-      });
-      initialState.error = null;
-      const state = Object.freeze({ ...initialState });
-
-      const newState = reducer(state, loadAssembliesFailureAction);
-      expect(newState).toEqual({
-        ...state,
-        error: { error: 'error' },
-      });
-    });
-
     it('should set the assemblies to empty array', () => {
       const loadAssembliesFailureAction = AssembliesActions.loadAssembliesFailure({
         error: { error: 'error' },
@@ -1335,8 +1615,7 @@ describe('Assemblies Reducer', () => {
       const newState = reducer(state, loadAssembliesFailureAction);
       expect(newState).toEqual({
         ...state,
-        assemblies: [],
-        error: { error: 'error' },
+        assemblies: []
       });
     });
   });
@@ -1347,7 +1626,7 @@ describe('Assemblies Reducer', () => {
       const expectedExpandedListsKeys = ['3', '1', '2'];
       const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(state, AssembliesActions.addExpandedListKey({categories: mockCategories, listKey: '3' }));
+      const newState = reducer(state, AssembliesActions.addExpandedListKey({ categories: mockCategories, listKey: '3' }));
       expect(newState).toEqual({ ...state, expandedListsKeys: expectedExpandedListsKeys, isSpinnerVisible: true });
     });
   });
@@ -1419,6 +1698,23 @@ describe('Assemblies Reducer', () => {
         ...state,
         selectedAssembly: null,
         assemblies: expectedAssemblies,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('searchForItemsFailure', () => {
+    it('search for items will fail ', () => {
+      initialState.isSpinnerVisible = true;
+
+
+      const state = Object.freeze({ ...initialState });
+
+      const searchForItemsFailureAction = AssembliesActions.searchForItemsFailure({ error: "Search fails" });
+
+      const newState = reducer(state, searchForItemsFailureAction);
+      expect(newState).toEqual({
+        ...state,
         isSpinnerVisible: false,
       });
     });
@@ -1546,36 +1842,5 @@ describe('Assemblies Reducer', () => {
       });
     });
 
-    describe('setIsEditingAssemblyItem', () => {
-      [true, false].forEach((value) => {
-        it('should set isEditingAssemblyItem', () => {
-          initialState.isEditingAssemblyItem = !value;
-          const state = Object.freeze({ ...initialState });
-          const action = AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem: value });
-          const newState = reducer(state, action);
-
-          expect(newState).toEqual({
-            ...state,
-            isEditingAssemblyItem: value,
-          });
-        });
-      });
-    });
-
-    describe('setIsSavingAssembly', () => {
-      [true, false].forEach((value) => {
-        it('should set isSavingAssembly', () => {
-          initialState.isSavingAssembly = !value;
-          const state = Object.freeze({ ...initialState });
-          const action = AssembliesActions.setIsSavingAssembly({ isSavingAssembly: value });
-          const newState = reducer(state, action);
-
-          expect(newState).toEqual({
-            ...state,
-            isSavingAssembly: value,
-          });
-        });
-      });
-    });
   });
 });

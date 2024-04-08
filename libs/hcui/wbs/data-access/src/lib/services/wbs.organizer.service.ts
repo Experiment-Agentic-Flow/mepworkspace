@@ -12,6 +12,7 @@ import {
   ListNodesOptions,
   ListNodesResponse,
   ListTreesResponse,
+  ListTreesOptions,
   NodeResponse,
   OrgChangesetRequest,
   OrgChangesetResponseInline,
@@ -123,12 +124,16 @@ export class WbsOrganizerService {
     const params: ListNodesOptions = {
       deleted: deletedNodes,
       fields: 'metadata',
+      top: 500
     };
     return from(this.organizerClient.listNodes(forestId, treeId, params));
   }
 
   listTrees(forestId: string): Observable<TC.ServiceResponse<ListTreesResponse>> {
-    return from(this.organizerClient.listTrees(forestId));
+    const params: ListTreesOptions = {
+      top: 500
+    };
+    return from(this.organizerClient.listTrees(forestId, params));
   }
 
   //Connect Organizer does not handle the activations and claims refresh when a user first request resources on organizer API and this cause authorization issues

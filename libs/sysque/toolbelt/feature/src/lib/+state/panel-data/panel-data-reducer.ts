@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
+import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 import { CircuitList } from '../../models/paneldata-info';
 import { InitializeProjectDataSuccess,InitializePanelDataSuccess,InitializeCircuitDataSuccess, ValidatePanelCircuitDataSuccess,
   ChangeApplyPanelDialogSize, ApplyPanelDataSuccess} from './panel-data-actions';

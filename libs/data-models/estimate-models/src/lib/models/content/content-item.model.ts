@@ -10,6 +10,9 @@ export interface ContentItem<T = any> {
   assemblyItemFrequency?: number;
   itemType?: string;
   installationType?: string;
+  material?: string;
+  color?: string;
+  finish?: string;
   laborHours: number;
   manufacturerName: string;
   materialName?: string;

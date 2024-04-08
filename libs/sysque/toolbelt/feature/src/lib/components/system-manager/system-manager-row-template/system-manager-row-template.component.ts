@@ -17,10 +17,7 @@ export class SystemManagerRowTemplateComponent {
   @Output() checkedChange = new EventEmitter<any>();
 
   // This is used only to emit the label of the row where the checkbox was checked
-  public onCheckedChange(event: any) {
-    // This is to check that the checkbox was checked, not unchecked
-    if (event.detail) {
-      this.checkedChange.emit(this.rowVm.label);
-    }
+  public onCheckedChange(event: any): void {
+    this.checkedChange.emit({ label: this.rowVm.label, detail: event.detail });
   }
 }

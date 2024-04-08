@@ -1,11 +1,7 @@
-using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.Assemblies;
 using hcui_e2e.Helpers.Takeoff.EstimateAssemblies;
-using hcui_e2e.Helpers.Takeoff.favoritesHelper;
-using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.TestData;
-using MEP.automation.assemblyLibrary.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -109,7 +105,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
       _assembliesHelper.CommonStepsBeforeTakeoffAssembly();
 
-      _estimateAssembliesHelper.AddFavoriteToEstimateAssemblies(newFavoritesIndex);
+      _estimateAssembliesHelper.AddFavoriteToEstimateAssemblies();
 
       _estimateAssembliesHelper.TakeoffEstimateAssemblies(length_Assembly, quantity, true);
     }
@@ -156,6 +152,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _estimateAssembliesHelper.TakeoffEstimateAssemblies(lncAssembly, quantity, true);
     }
 
+    [When(@"the estimator takeoff a count based Trade Service item from Favorites in Fullscreen Takeoff")]
     [Given(@"the estimator takeoff a count based Trade Service item from Favorites in Fullscreen Takeoff")]
     public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavoritesInFullscreenTakeoff()
     {
@@ -168,16 +165,10 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen();
     }
 
-    [When(@"the estimator takeoff a count based Trade Service item from Favorites in Fullscreen Takeoff")]
-    public void WhenTheEstimatorTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreenTakeoff()
-    {
-      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen(true);
-    }
-
     [When(@"the estimator takeoff a length based Trade Service item from Favorites in Fullscreen Takeoff")]
     public void WhenTheEstimatorTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen(true);
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen();
     }
 
     [Then(@"the favorite Trade Service item is displayed in the audit trail")]

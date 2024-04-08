@@ -34,7 +34,7 @@ namespace hcui_e2e.Features.Estimate
     [Given(@"the estimator has created a project")]
     public void GivenTheUserHasCreatedAProject()
     {
-      _projectHelper.CreateProject(projectName);
+      _projectHelper.CreateProject(projectName, null, true);
       _estimatesPage.IsEstimatesPageVisible();
       _waitHelper.PowerNap("large");
       _projectsPage.ClickProjectsLink();

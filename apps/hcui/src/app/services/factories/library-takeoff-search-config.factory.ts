@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { BuildingDataSearchConfigFactory } from '@hcworkspace/hcui/content-provider/building-data/feature';
-import { ItemLibrarySearchConfigFactory as ItemLibrarySearchConfigFactoryOld} from '@hcworkspace/hcui/content-provider/item-library/feature';
+import { ItemLibrarySearchConfigFactory as ItemLibrarySearchConfigFactoryOld } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
@@ -31,44 +31,74 @@ export class LibraryTakeoffSearchConfigFactory {
     this.searchProviderConfigs$ = combineLatest([
       this.estimatesFacade.selectedEstimate$.pipe(
         filter((estimate) => !!estimate),
-        map((estimate) => ({ industry: estimate.industry, region: estimate.region, laborUnits: estimate.laborUnits }))
+        map((estimate) => ({ industry: estimate.industry, laborUnits: estimate.laborUnits }))
       ),
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
       this.licenseFacade.featureItemLibraryNew$,
-
+      this.licenseFacade.featureTopazExtendedAttributes$,
     ]).pipe(
-      switchMap(([{ industry, region, laborUnits }, isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNewEnabled]) => {
-        const configs: Observable<ContentSearchProviderConfig>[] = [];
-        if (isUKLicense) {
-          if (industry === DiscriminatorIndustry.Electrical) {
-            configs.push(
-              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK, LaborUnits.TrimbleLabor)
-            );
-          }
-          if (industry === DiscriminatorIndustry.Mechanical) {
-            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK, LaborUnits.TrimbleLabor));
-          }
-        } else {
-          if (industry === DiscriminatorIndustry.Electrical) {
-            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA, laborUnits));
+      switchMap(
+        ([
+          { industry, laborUnits },
+          isUKLicense,
+          isTopazDiscoveryNAMechEnabled,
+          isItemLibraryNewEnabled,
+          isTopazExtendedAttributesEnabled,
+        ]) => {
+          const configs: Observable<ContentSearchProviderConfig>[] = [];
+          if (isUKLicense) {
+            if (industry === DiscriminatorIndustry.Electrical) {
+              configs.push(
+                this.topazComponentSearchConfigFactory.getSearchConfig(
+                  TopazComponentProvider.ElectricalUK,
+                  LaborUnits.TrimbleLabor,
+                  isTopazExtendedAttributesEnabled
+                )
+              );
+            }
+            if (industry === DiscriminatorIndustry.Mechanical) {
+              configs.push(
+                this.topazComponentSearchConfigFactory.getSearchConfig(
+                  TopazComponentProvider.MechanicalUK,
+                  LaborUnits.TrimbleLabor,
+                  isTopazExtendedAttributesEnabled
+                )
+              );
+            }
           } else {
-            if (isTopazDiscoveryNAMechEnabled) {
-              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA, laborUnits));
+            if (industry === DiscriminatorIndustry.Electrical) {
+              configs.push(
+                this.topazComponentSearchConfigFactory.getSearchConfig(
+                  TopazComponentProvider.ElectricalNA,
+                  laborUnits,
+                  isTopazExtendedAttributesEnabled
+                )
+              );
             } else {
-              configs.push(this.buildingDataSearchConfigFactory.getSearchConfig());
+              if (isTopazDiscoveryNAMechEnabled) {
+                configs.push(
+                  this.topazComponentSearchConfigFactory.getSearchConfig(
+                    TopazComponentProvider.MechanicalNA,
+                    laborUnits,
+                    isTopazExtendedAttributesEnabled
+                  )
+                );
+              } else {
+                configs.push(this.buildingDataSearchConfigFactory.getSearchConfig());
+              }
             }
           }
-        }
 
-        if (isItemLibraryNewEnabled) {
-          configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(region));
-        } else {
-          configs.push(this.itemLibrarySearchConfigFactoryOld.getSearchConfig(isUKLicense, industry));
-        }
+          if (isItemLibraryNewEnabled) {
+            configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig());
+          } else {
+            configs.push(this.itemLibrarySearchConfigFactoryOld.getSearchConfig(isUKLicense, industry));
+          }
 
-        return forkJoin(configs);
-      })
+          return forkJoin(configs);
+        }
+      )
     );
 
     return this.searchProviderConfigs$;

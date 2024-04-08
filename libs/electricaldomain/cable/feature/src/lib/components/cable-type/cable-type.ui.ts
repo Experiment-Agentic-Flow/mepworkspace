@@ -17,7 +17,7 @@ defineCustomElements();
   templateUrl: './cable-type.ui.html',
   styleUrls: ['./cable-type.ui.scss'],
 })
-export class CableTypeUi implements OnInit {
+export class CableTypeUi {
 
   cableTypeId$: Observable<number | undefined>;
   cableTypeIdOpts$ : Observable<CableTypeOptions | undefined>;
@@ -25,10 +25,6 @@ export class CableTypeUi implements OnInit {
   constructor(private cableFacade: CableFacade) {
     this.cableTypeId$ = cableFacade.cableTypeId$;
     this.cableTypeIdOpts$ = cableFacade.fetchedCableTypeOptions$;
-  }
-
-  ngOnInit(): void {
-    
   }
 
   getCableTypeIdText(cableTypeId: number, opts: CableTypeOptions) : string {
