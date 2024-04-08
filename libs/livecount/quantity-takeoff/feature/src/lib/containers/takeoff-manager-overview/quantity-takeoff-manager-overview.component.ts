@@ -29,6 +29,7 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   groupInfo: string[];
   hiddenColumnsInfo: string[];
   twoDView: boolean = true;
+  imageURL: string;
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
@@ -41,7 +42,7 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
         position: {
           my: 'right top',
           at: 'right top',
-          offset: '-70 120'
+          offset: '-50 120'
         },
       },
     });
@@ -50,6 +51,7 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    this.getImageURL();
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
   }
@@ -96,14 +98,15 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
     this.hiddenColumnsInfo = event.hiddenColumnInfo;
   }
 
-  get URLimage(): string {
-    return this.twoDView ? 'assets/images/SegmentedSwitch_2D.svg' : 'assets/images/SegmentedSwitch_3D.svg';
-  }
-
-  addRow(){
+  changingView(){
     this.twoDView = ! this.twoDView;
+    this.getImageURL()
     this.on3DViewerToggleChange.emit(!this.twoDView);
     if (this.twoDView) this.router.navigate(['/quantity-takeoff']);
+  }
+
+  getImageURL(){
+    this.imageURL = this.twoDView ? 'assets/images/SegmentedSwitch_2D.svg' : 'assets/images/SegmentedSwitch_3D.svg'
   }
 
 }

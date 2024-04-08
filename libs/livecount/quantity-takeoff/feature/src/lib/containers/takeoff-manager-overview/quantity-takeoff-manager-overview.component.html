@@ -1,6 +1,6 @@
 <div class="takeoff-item-grid-container h-100" *transloco="let t; read: 'quantityTakeoffFeature.addTakeoff'">
-  <dx-speed-dial-action class="abcdef" [icon]="URLimage" hint="Edit" content='Contacts' (onClick)="addRow()">   
-</dx-speed-dial-action>
+  <dx-speed-dial-action [elementAttr]="{ class: 'switchView' }" [icon]="imageURL" (onClick)="changingView()">
+  </dx-speed-dial-action>
   <mep-quantity-takeoff-item-grid
     (addTakeoff)="onAddTakeoffButtonClick()"
     (on3DViewerToggleChange)="on3DViewToggleClick($event)"
