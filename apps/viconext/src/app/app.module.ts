@@ -98,7 +98,6 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
-import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -150,7 +149,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
-    QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
+    QuantityTakeoffDataAccessModule,
     QuantityTakeoffFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule,
