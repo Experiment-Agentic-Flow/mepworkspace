@@ -27,6 +27,16 @@ export abstract class SharedGraphicalTakeoffApi {
    * Resets the value of next takeoff, essentially cancelling an in-progress takeoff.
    */
   abstract clearNextTakeoff(): void;
+
+  /**
+   * Selects annotations by takeoff ids.
+   */
+  abstract selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal?: boolean): void;
+
+  /**
+   * Selects annotations by group ids.
+   */
+  abstract selectAnnotationsByGroupIds(groupIds: string[], isExternal?: boolean): void;
 }
 
 /**

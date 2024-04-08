@@ -2,11 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
 
 describe('SharedGraphicalTakeoffApiService', () => {
   let activeCanvasService: ActiveCanvasService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     const nextTakeoff$ = of(undefined);
@@ -21,8 +23,15 @@ describe('SharedGraphicalTakeoffApiService', () => {
       clearNextTakeoff: jasmine.createSpy('clearNextTakeoff'),
     });
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
     TestBed.configureTestingModule({
-      providers: [SharedGraphicalTakeoffApiService, { provide: ActiveCanvasService, useValue: activeCanvasService }],
+      providers: [
+        SharedGraphicalTakeoffApiService,
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+      ],
     });
   });
 
@@ -51,5 +60,21 @@ describe('SharedGraphicalTakeoffApiService', () => {
     api.clearNextTakeoff();
 
     expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+  });
+
+  it('selectAnnotationsByTakeoffIds should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.selectAnnotationsByTakeoffIds(['takeoff-id'], false);
+
+    expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['takeoff-id'], false);
+  });
+
+  it('selectAnnotationsByGroupIds should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.selectAnnotationsByGroupIds(['group-id'], false);
+
+    expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).toHaveBeenCalledWith(['group-id'], false);
   });
 });
