@@ -3,13 +3,12 @@ import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
-import { combineLatest, filter, map, switchMap, take, zip } from 'rxjs';
+import { combineLatest, filter, map, take } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CompanyWbsBreadcrumbResolver {
-  selectedCategory: { id: string; name: string; treeName: string; forestId: string; };
   constructor(
     private wbsFacade: WbsFacade,
     private translocoService: TranslocoService,
