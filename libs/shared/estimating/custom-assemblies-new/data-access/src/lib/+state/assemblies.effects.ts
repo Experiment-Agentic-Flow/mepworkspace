@@ -268,7 +268,6 @@ export class AssembliesEffects {
                 labor: matchingTopazItem.labor,
                 priceUnit: matchingTopazItem.priceUnit,
                 laborUnit: matchingTopazItem.laborUnit,
-                hasMateria3DImage: matchingTopazItem.hasMateria3DImage
               };
             });
             return AssembliesActions.addAssemblyItems({ assemblyItems: modifiedItems });
