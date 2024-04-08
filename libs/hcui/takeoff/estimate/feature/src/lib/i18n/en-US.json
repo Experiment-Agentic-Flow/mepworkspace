@@ -38,6 +38,8 @@
     "itemIs": "Item Is",
     "itemType": "Item Type",
     "installationType": "Installation Type",
+    "color": "Color",
+    "finish": "Finish",
     "manufacturer": "Manufacturer",
     "quantityIs": "Quantity Is",
     "size": "Size",

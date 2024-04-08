@@ -179,6 +179,9 @@ describe('TakeoffContentService', () => {
           discountMultiplier: 1,
           itemType: 'item-type',
           installationType: 'item-installation-type',
+          material: 'material',
+          color: 'color',
+          finish: 'finish',
           laborHours: 0.03,
           laborValues: {
             [LaborUnits.NECANormal]: 5.0,
@@ -223,6 +226,12 @@ describe('TakeoffContentService', () => {
             jasmine.objectContaining<EstimateLineItem>({
               catalog: Catalog.Topaz,
               catalogNumber: 'item-catalog-number',
+              componentProperties: {
+                installationType: 'item-installation-type',
+                material: 'material',
+                color: 'color',
+                finish: 'finish'
+              },
               itemDescription: 'item-description',
               itemId: 'item-id',
               itemType: 'item-type',

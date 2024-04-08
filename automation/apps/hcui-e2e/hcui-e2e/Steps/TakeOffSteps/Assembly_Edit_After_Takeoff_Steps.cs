@@ -44,7 +44,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheEditedCountOnlyAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[7].Message);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[32], 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[27], 0);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -52,7 +52,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheEditedLenghtOnlyAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[7].Message);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[33], 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[28], 0);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -60,7 +60,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheEditedLnCAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[7].Message);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[34], 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[29], 0);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -74,19 +74,19 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator edits the count in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheCountInTheEditTakeoffAssemblySlider()
     {
-      _assembliesHelper.EditAssemblyQuantity(contentData[32].Quantity, 0, contentData[32].MeasureType);
+      _assembliesHelper.EditAssemblyQuantity(contentData[27].Quantity, 0, contentData[27].MeasureType);
     }
 
     [When(@"the estimator edits the length and count in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheLengthAndCountInTheEditTakeoffAssemblySlider()
     {
-      _assembliesHelper.EditAssemblyQuantity(contentData[34].Quantity, 0, contentData[34].MeasureType);
+      _assembliesHelper.EditAssemblyQuantity(contentData[29].Quantity, 0, contentData[29].MeasureType);
     }
 
     [When(@"the estimator edits the length in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheLengthInTheEditTakeoffAssemblySlider()
     {
-      _assembliesHelper.EditAssemblyQuantity(contentData[33].Quantity, 0, contentData[33].MeasureType);
+      _assembliesHelper.EditAssemblyQuantity(contentData[28].Quantity, 0, contentData[28].MeasureType);
     }
 
     [When(@"the estimator opens the edit takeoff assembly slider")]

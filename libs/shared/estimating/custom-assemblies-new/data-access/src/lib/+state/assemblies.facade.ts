@@ -32,8 +32,6 @@ export class AssembliesFacade {
   expandedListsKeys$ = this.store.select(assembliesQuery.getExpandedListsKeys);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
-  isEditingAssemblyItem$ = this.store.select(assembliesQuery.getIsEditingAssemblyItem);
-  isSavingAssembly$ = this.store.select(assembliesQuery.getIsSavingAssembly);
 
   splitterConfigurationForAssemblies$ = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
@@ -108,10 +106,6 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.updateAssemblyItems({ assemblyItems }));
   }
 
-  updateAssemblyItemIn3D(id: string, measureType: MeasureType, quantity: number) {
-    this.store.dispatch(AssembliesActions.updateAssemblyItemIn3D({ id, measureType, quantity }));
-  }
-
   updateAssemblyItem(id: string, quantity: number) {
     this.store.dispatch(AssembliesActions.updateAssemblyItem({ id, quantity }));
   }
@@ -142,13 +136,5 @@ export class AssembliesFacade {
 
   saveSplitterConfiguration(config: SplitterConfig) {
     this.store.dispatch(AssembliesActions.saveSplitterConfiguration({ config }));
-  }
-
-  setIsEditingAssemblyItem(isEditingAssemblyItem: boolean) {
-    this.store.dispatch(AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem }));
-  }
-
-  setIsSavingAssembly(isSavingAssembly: boolean) {
-    this.store.dispatch(AssembliesActions.setIsSavingAssembly({ isSavingAssembly }));
   }
 }
