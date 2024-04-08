@@ -8,7 +8,7 @@ import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-ty
 import { PropertiesListItemsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm";
 import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
 import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm";
-import { SysqueSizeRangeVM } from "../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm";
+import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm";
 import { SysqueDatagridSizeRangeComponent } from "libs/sysque/shared/ui/src/lib/components/sysque-datagrid-size-range/sysque-datagrid-size-range.component";
 
 
@@ -32,10 +32,9 @@ export class CableTrayFamilyInformation implements OnInit {
     typeDescription: string = '';
     projectDataButtonInfo: SysqueSwitchButtonVM;
     wallTypeButtonInfo: SysqueSwitchButtonVM;
-    sizeRangeData: SysqueSizeRangeVM[] = [];
-    sizeRangeTitle: string = '';
+    dataGrid: SysqueSizeRangeVM;
 
-    selectedSizeRangeData: SysqueSizeRangeVM[] = [];
+    selectedSizeRangeData: SysqueSizeRangeItemsVM[] = [];
 
     constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) {
 
@@ -111,8 +110,9 @@ export class CableTrayFamilyInformation implements OnInit {
         };
 
         //size range
-        this.sizeRangeTitle = 'Size Range';
-        this.sizeRangeData = this.addFamilyInformationFacade.convertCableTrayStringToSysqueSizeRangeVM("6x4x6x4x6x4x6x4,6x5x6x5x6x5x6x5,6x6x6x6x6x6x6x6,6x7x6x7x6x7x6x7,9x4x9x4x9x4x9x4,9x5x9x5x9x5x9x5,9x6x9x6x9x6x9x6,9x7x9x7x9x7x9x7,12x4x12x4x12x4x12x4,12x5x12x5x12x5x12x5,12x6x12x6x12x6x12x6,12x7x12x7x12x7x12x7,18x4x18x4x18x4x18x4,18x5x18x5x18x5x18x5,18x6x18x6x18x6x18x6,18x7x18x7x18x7x18x7,24x4x24x4x24x4x24x4,24x5x24x5x24x5x24x5,24x6x24x6x24x6x24x6,24x7x24x7x24x7x24x7,30x4x30x4x30x4x30x4,30x5x30x5x30x5x30x5,30x6x30x6x30x6x30x6,30x7x30x7x30x7x30x7,36x4x36x4x36x4x36x4,36x5x36x5x36x5x36x5,36x6x36x6x36x6x36x6,36x7x36x7x36x7x36x7,42x4x42x4x42x4x42x4,42x5x42x5x42x5x42x5,42x6x42x6x42x6x42x6,42x7x42x7x42x7x42x7");
+        this.dataGrid = new SysqueSizeRangeVM();
+        this.dataGrid.title = 'Size Range';
+        this.dataGrid.sizeRangeItems =  this.addFamilyInformationFacade.convertCableTrayStringToSysqueSizeRangeVM("6x4x6x4x6x4x6x4,6x5x6x5x6x5x6x5,6x6x6x6x6x6x6x6,6x7x6x7x6x7x6x7,9x4x9x4x9x4x9x4,9x5x9x5x9x5x9x5,9x6x9x6x9x6x9x6,9x7x9x7x9x7x9x7,12x4x12x4x12x4x12x4,12x5x12x5x12x5x12x5,12x6x12x6x12x6x12x6,12x7x12x7x12x7x12x7,18x4x18x4x18x4x18x4,18x5x18x5x18x5x18x5,18x6x18x6x18x6x18x6,18x7x18x7x18x7x18x7,24x4x24x4x24x4x24x4,24x5x24x5x24x5x24x5,24x6x24x6x24x6x24x6,24x7x24x7x24x7x24x7,30x4x30x4x30x4x30x4,30x5x30x5x30x5x30x5,30x6x30x6x30x6x30x6,30x7x30x7x30x7x30x7,36x4x36x4x36x4x36x4,36x5x36x5x36x5x36x5,36x6x36x6x36x6x36x6,36x7x36x7x36x7x36x7,42x4x42x4x42x4x42x4,42x5x42x5x42x5x42x5,42x6x42x6x42x6x42x6,42x7x42x7x42x7x42x7");
         this.addFamilyInformationFacade.showWindow();
     }
 

@@ -2,16 +2,16 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { SysqueSizeRangeVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
+import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 
 //#region CableTray
-export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): SysqueSizeRangeVM[] {
+export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): SysqueSizeRangeItemsVM[] {
     const rows = inputString.trim().split(',').map(row => row.trim().split('x').map(Number));
     const numColumns = rows[0].length / 2;
-    const result: SysqueSizeRangeVM[] = [];
+    const result: SysqueSizeRangeItemsVM[] = [];
   
     for (let j = 0; j < rows.length; j++) {
-      const data: SysqueSizeRangeVM = { id: j };
+      const data: SysqueSizeRangeItemsVM = { id: j };
   
       for (let i = 0; i < numColumns; i++) {
         data[`Width${i + 1}`] = rows[j][2 * i];
@@ -24,7 +24,7 @@ export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): 
     return result;
   }
 
-  export function convertCableTraySysqueSizeRangeVMToString(sysqueSizeRangeItems: SysqueSizeRangeVM[]): string {
+  export function convertCableTraySysqueSizeRangeVMToString(sysqueSizeRangeItems: SysqueSizeRangeItemsVM[]): string {
     let outputString = '';
   
     for (let i = 0; i < sysqueSizeRangeItems.length; i++) {

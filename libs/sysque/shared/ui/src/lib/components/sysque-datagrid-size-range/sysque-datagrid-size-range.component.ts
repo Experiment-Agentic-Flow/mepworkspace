@@ -3,7 +3,7 @@
  */
 
 import { Component, Input, OnInit } from '@angular/core';
-import { ColumnsData, convertSysqueSizeRangeVMToColumns, getSysqueSizeRangeVMByColumnMaxValue, getSysqueSizeRangeVMByColumnMinValue, SysqueSelectionVM, SysqueSizeRangeVM } from '../../models/sysque-size-range-vm';
+import { ColumnsData, convertSysqueSizeRangeVMToColumns, getSysqueSizeRangeVMByColumnMaxValue, getSysqueSizeRangeVMByColumnMinValue, SysqueSelectionVM, SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from '../../models/sysque-size-range-vm';
 
 @Component({
   selector: 'sysque-datagrid-size-range',
@@ -11,21 +11,7 @@ import { ColumnsData, convertSysqueSizeRangeVMToColumns, getSysqueSizeRangeVMByC
   styleUrls: ['./sysque-datagrid-size-range.component.scss'],
 })
 export class SysqueDatagridSizeRangeComponent implements OnInit {
-  @Input() title: string;
-  @Input() columnAutoWidth: boolean = true;
-  @Input() columnHidingEnabled: boolean = true;
-  @Input() allowColumnResizing: boolean = true;
-  @Input() columnResizingMode: string = 'widget';
-  @Input() columnMinWidth: number = 30;
-  @Input() showColumnLines: boolean = false;
-  @Input() showRowLines: boolean = false;
-  @Input() rowAlternationEnabled: boolean = true;
-  @Input() selection: SysqueSelectionVM = {
-    mode: 'multiple',
-    showCheckBoxesMode: 'always'
- };
-  @Input() sizeRangeItems: SysqueSizeRangeVM[];
-  @Input() height: string = '100%';
+  @Input() dataGrid: SysqueSizeRangeVM = new SysqueSizeRangeVM();
   columns: ColumnsData[] = [];
 
   selectedMinSizeRange: string;
@@ -33,30 +19,30 @@ export class SysqueDatagridSizeRangeComponent implements OnInit {
   selectedMaxSizeRange: string;
   sizeMaxRanges: string[];
   
-  minSelectedItems: SysqueSizeRangeVM[] = [];
-  maxSelectedItems: SysqueSizeRangeVM[] = [];
+  minSelectedItems: SysqueSizeRangeItemsVM[] = [];
+  maxSelectedItems: SysqueSizeRangeItemsVM[] = [];
 
   // selected items in the grid
-  selectedItem: SysqueSizeRangeVM[] = [];
+  selectedItem: SysqueSizeRangeItemsVM[] = [];
   selectedRowKeys: any[] = [];
 
   ngOnInit(): void {
 
-    this.columns = convertSysqueSizeRangeVMToColumns(this.sizeRangeItems);
+    this.columns = convertSysqueSizeRangeVMToColumns(this.dataGrid.sizeRangeItems);
 
-    this.sizeMinRanges = this.sizeMaxRanges = [...new Set(this.sizeRangeItems.map(row => row[Object.keys(row)[1]]).map(String))];
+    this.sizeMinRanges = this.sizeMaxRanges = [...new Set(this.dataGrid.sizeRangeItems.map(row => row[Object.keys(row)[1]]).map(String))];
 
-    this.selectedItem = this.sizeRangeItems;
+    this.selectedItem = this.dataGrid.sizeRangeItems;
   }
 
   onMinSizeRangeChanged(event: string) {
     this.selectedMinSizeRange = event;
-    this.minSelectedItems = getSysqueSizeRangeVMByColumnMinValue(this.sizeRangeItems, parseInt(event));
+    this.minSelectedItems = getSysqueSizeRangeVMByColumnMinValue(this.dataGrid.sizeRangeItems, parseInt(event));
   }
 
   onMaxSizeRangeChanged(event: string) {
     this.selectedMaxSizeRange = event;
-    this.maxSelectedItems = getSysqueSizeRangeVMByColumnMaxValue(this.sizeRangeItems, parseInt(event));
+    this.maxSelectedItems = getSysqueSizeRangeVMByColumnMaxValue(this.dataGrid.sizeRangeItems, parseInt(event));
 
     this.selectedItem = this.minSelectedItems.filter(item => this.maxSelectedItems.some(maxItem => maxItem.id === item.id));
     this.selectedRowKeys = this.selectedItem.map(item => item.id);
