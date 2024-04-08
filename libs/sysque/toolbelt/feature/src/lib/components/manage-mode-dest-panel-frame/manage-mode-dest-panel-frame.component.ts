@@ -60,9 +60,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
   constructor(
-    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade,
-    private cd: ChangeDetectorRef
-  ) {}
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade, private cd: ChangeDetectorRef) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
@@ -86,6 +84,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       { label: 'Remove System', disabled: this.system === '' },
     ];
     this.clearFittingsAndCategories();
+    this.categoryList$ = of([]);
     this.systemInfo$ = of(this.state.systemList);
     this.fittingsList$ = undefined;
     this.categoryList$ = undefined;
@@ -141,6 +140,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.executePasteItemsAction(copiedItems);
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
+    this.resetItemStyle(null, false);
     this.resetItemStyle(null, false);
   }
 
@@ -255,6 +255,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.menuItems[2].disabled = this.system === '';
 
     this.clearFittingsAndCategories();
+    this.categoryList$ = of([]);
     this.initializeSystem(e.value);
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
@@ -316,6 +317,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.fittingsList = result;
     this.fittingsList$ = of(result);
     this.state.selectedCategory = e.value;
+    this.defaultCategory = e.value;
     this.updateState();
   }
 
@@ -365,16 +367,23 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
     ];
 
+    const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];
+
     const panelStates = [GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE];
 
     if (event && panelStates.includes(event.key) && event.newValue !== event.oldValue) {
       this.state.fittingList = [];
       this.state = event.newValue && JSON.parse(event.newValue);
+      this.cd.detectChanges();
     }
 
     if (event && systemActions.includes(event.key)) {
       this.facade.updateSystemList();
       this.systemInfo$ = this.facade.selectSystems();
+    }
+
+    if (event && categoryActions.includes(event.key)) {
+      this.storageEventListenerForCategories(event.key);
     }
 
     if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
@@ -410,6 +419,29 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       return { ...item, isReplaceAll: replaceAll };
     });
     this.onPasteEventLogic(this.copiedItemList);
+  }
+
+  storageEventListenerForCategories(key: string): void {
+    this.sourceState = this.facade.getManageModeSourceState();
+    let categoryList: TabDescription[];
+    let currentCategory = this.state.selectedCategory;
+    this.categoryList$.subscribe((categories) => {
+      categoryList = categories;
+    });
+    this.retrieveCategories(this.state.selectedSystem);
+    if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
+      this.state.selectedCategory = currentCategory;
+    }
+    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS && this.state.selectedSystem === this.sourceState.selectedSystem) {
+      for (let i = 0; i < categoryList.length; i++) {
+        if (categoryList[i].tabName !== this.state.categoryList[i].tabName && categoryList[i].tabName === this.state.selectedCategory) {
+          this.state.selectedCategory = this.state.categoryList[i].tabName;
+          break;
+        }
+      }
+    }
+    this.onCategoryChanged({ value: this.state.selectedCategory, event: "event from storage event listener" });
+    this.cd.detectChanges();
   }
 
   updateState() {

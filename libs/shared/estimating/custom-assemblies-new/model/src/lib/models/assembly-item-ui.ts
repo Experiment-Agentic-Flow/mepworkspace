@@ -13,5 +13,4 @@ export interface AssemblyItemUi {
   labor: number;
   priceUnit: number;
   laborUnit: number;
-  hasMateria3DImage: boolean;
 }

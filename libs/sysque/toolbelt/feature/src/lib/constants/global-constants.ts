@@ -39,6 +39,7 @@ export class GlobalConstants {
     public static ADD_FITTING_INFO: string = "addToSystemResponse";
     public static MANAGE_MODE_SYSTEM_STATE: string = "manageModeSystemState";
     public static SYSTEM_CREATION_SUCCESS: string = "systemCreationSuccess";
+    public static CATEGORY_CREATION_SUCCESS: string = "categoryCreationSuccess";
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
     public static PANEL_DATA_RESPONSE: string = 'applyPanelDataResponse';
@@ -51,6 +52,7 @@ export class GlobalConstants {
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
     public static SYSTEM_DELETED_SUCCESS: string = "systemDeletedSuccess";
     public static SYSTEM_RENAMED_SUCCESS: string = "systemRenamedSuccess";
+    public static CATEGORY_RENAMED_SUCCESS: string = "categoryRenamedSuccess";
     public static PLACECOUPLING_RESPONSE: string = "PlaceCouplingResponse";
     public static CONVERTSYSTEM_RESPONSE: string = "ConvertSystemResponse";
     public static CONVERT_OPTION_TITLE: string = "convertOptionTitle";
@@ -210,6 +212,8 @@ export class GlobalConstants {
     public static SystemName = 'System Name';
     public static System = 'System';
     public static Category = 'Category';
+    public static CreateCategoryReuqestName = 'CreateCategory';
+    public static Scope = 'scope';
 
     //Keys for message handler
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
@@ -387,8 +391,11 @@ export class GlobalConstants {
     public static BodyForDeleteFitting: string = 'Do you want to delete?';
     public static BodyForUnableDelete: string = "Can't delete ";
     public static BodyForErrorDelete: string = 'Error encountered while deleting. Please try again.';
+    public static ErrorCategoryOptions = 'Some error occurred. Please try again.';
     public static SystemExportSuccess: string = "SysQue Systems exported successfully";
     public static NoSysQueSystem: string = 'Please select SysQue Systems';
+    public static NameAlreadyExists = ' name already exists';
+    public static GenericTab = 'Generic Tab name not allowed in CustomContent';
 
     // Keys for System Manager
     public static ContainmentKey: string = 'Containment';

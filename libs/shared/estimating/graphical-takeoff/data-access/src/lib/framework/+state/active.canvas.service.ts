@@ -1,17 +1,11 @@
 import { Injectable } from '@angular/core';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasCommand, CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { BehaviorSubject, race, Subject } from 'rxjs';
+import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { BehaviorSubject, Subject, race } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
-
-export interface NextTakeoff {
-  takeoffId: string;
-  command: CanvasCommand;
-  isLinkToEstimatingStep: boolean;
-  canDraw: boolean;
-}
 
 @Injectable({
   providedIn: 'root',
