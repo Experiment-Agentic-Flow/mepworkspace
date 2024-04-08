@@ -360,11 +360,6 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.ClickFirstDataRow();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      if (regionIndustry == RegionIndustry.USMech.ToString() && _contentSearchPage.IsSelectSizeDropDownDisplayed())
-      {
-        _contentSearchPage.ClickSelectSizeDropdown();
-        _contentSearchPage.SelectSize(content.Size);
-      }
 
       if (takeoffAssembly == false)
       {

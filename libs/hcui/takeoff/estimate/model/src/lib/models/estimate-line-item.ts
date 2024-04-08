@@ -70,4 +70,7 @@ export interface AnnotationProperties {
 
 export interface ComponentProperties {
   installationType?: string;
+  material?: string;
+  color?: string;
+  finish?: string;
 }

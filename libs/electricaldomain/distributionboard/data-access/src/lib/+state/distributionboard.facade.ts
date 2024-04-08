@@ -106,4 +106,8 @@ export class DistributionBoardFacade {
   updateLocalDemandThreshold(localDemandThreshold: number): void {
     this.store.dispatch(DistributionBoardActions.setLocalDemandThreshold({localDemandThreshold}))
   }
+
+  updateVoltageDropReserve(voltageDropReserve: number): void {
+    this.store.dispatch(DistributionBoardActions.setVoltageDropReserve({voltageDropReserve}))
+  }
 }
