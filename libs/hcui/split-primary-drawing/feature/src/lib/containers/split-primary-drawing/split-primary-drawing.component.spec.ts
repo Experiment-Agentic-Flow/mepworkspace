@@ -66,7 +66,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ = new Subject<{
       payload: { selectedLineItemId: string };
     }>();
-    splitPrimaryDrawingFacade.broadcastedPrimaryDrawingStatus$ = new Subject<{
+    splitPrimaryDrawingFacade.broadcastedSetIsPrimaryDrawingDisabled$ = new Subject<{
       payload: { isPrimaryDrawingDisabled: boolean };
     }>();
     splitPrimaryDrawingFacade.takeoffQuantityCleared$ = new Subject<void>();
@@ -902,14 +902,14 @@ describe('SplitPrimaryDrawingComponent', () => {
     });
   });
 
-  describe('broadcastedPrimaryDrawingStatus$', () => {
+  describe('broadcastedSetIsPrimaryDrawingDisabled$', () => {
     [true,false].forEach((testCase) => {
       it('should set isPrimaryDrawingVisible based on the action payload', () => {
         initComponent();
         component.isPrimaryDrawingDisabled = !testCase;
 
         (
-          splitPrimaryDrawingFacade.broadcastedPrimaryDrawingStatus$ as Subject<{
+          splitPrimaryDrawingFacade.broadcastedSetIsPrimaryDrawingDisabled$ as Subject<{
             payload: { isPrimaryDrawingDisabled: boolean };
           }>
         ).next({ payload: { isPrimaryDrawingDisabled: testCase } });

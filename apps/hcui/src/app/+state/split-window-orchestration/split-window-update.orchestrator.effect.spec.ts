@@ -135,31 +135,31 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     });
   });
 
-  describe('updatePrimaryDrawingStatus$', () => {
+  describe('isPrimaryDrawingDisabled$', () => {
     [true, false].forEach((testCase) => {
-      it(`should publish SplitPrimaryDrawingBroadcastActions.broadcastChangePrimaryDrawingStatus with ${testCase} when isPrimaryDrawingDetached is true`, () => {
+      it(`should publish SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingDisabled with ${testCase} when isPrimaryDrawingDetached is true`, () => {
         (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
         actions$ = hot('a', {
-          a: EstimateTakeoffActions.changePrimaryDrawingStatus({ isPrimaryDrawingDisabled: testCase }),
+          a: EstimateTakeoffActions.setIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled: testCase }),
         });
 
-        effects.updatePrimaryDrawingStatus$.subscribe();
+        effects.isPrimaryDrawingDisabled$.subscribe();
         getTestScheduler().flush();
 
-        expect(broadcastService.publish).toHaveBeenCalledOnceWith(SplitPrimaryDrawingBroadcastActions.broadcastChangePrimaryDrawingStatus({ isPrimaryDrawingDisabled: testCase }));
+        expect(broadcastService.publish).toHaveBeenCalledOnceWith(SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled: testCase }));
       })
     });
 
     [true, false].forEach((testCase) => {
-      it(`should not publish SplitPrimaryDrawingBroadcastActions.broadcastChangePrimaryDrawingStatus with ${testCase} when isPrimaryDrawingDetached is false`, () => {
+      it(`should not publish SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingDisabled with ${testCase} when isPrimaryDrawingDetached is false`, () => {
         (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
         actions$ = hot('a', {
-          a: EstimateTakeoffActions.changePrimaryDrawingStatus({ isPrimaryDrawingDisabled: testCase }),
+          a: EstimateTakeoffActions.setIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled: testCase }),
         });
 
-        effects.updatePrimaryDrawingStatus$.subscribe();
+        effects.isPrimaryDrawingDisabled$.subscribe();
         getTestScheduler().flush();
 
         expect(broadcastService.publish).not.toHaveBeenCalled();
