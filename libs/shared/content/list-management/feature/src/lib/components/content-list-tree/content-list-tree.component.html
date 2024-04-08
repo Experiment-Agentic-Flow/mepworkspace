@@ -3,7 +3,7 @@
 <mep-manage-content-list
   *ngIf="isManageListPopUpVisible"
   [selectedList]="selectedList"
-  [isListManagementDisabled]="isEditModeEnabled"
+  [isEditModeEnabled]="isEditModeEnabled"
   (closePopup)="onClosePopup()"
   (listAdded)="onListAdded($event)"
   (listEdited)="onListEdited($event)"
@@ -39,7 +39,7 @@
       [onAdd]="onAdd"
       [group]="'none'"
     ></dxo-row-dragging>
-    <dxo-selection mode="single"></dxo-selection>
+    <dxo-selection [mode]="isListSelectionDisabled ? 'none' : 'single'" ></dxo-selection>
     <dxi-column
       dataField="description"
       [visible]="true"

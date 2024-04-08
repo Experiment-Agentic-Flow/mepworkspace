@@ -27,6 +27,7 @@ import { featureScopeName } from '../../transloco.scope';
 export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
   @Input() isListManagementDisabled: boolean = false;
+  @Input() isListSelectionDisabled: boolean = false;
 
   isListManagementDisabledSignal = signal(false); // Can be removed once input signals are available
   isListSelected = signal(false);
