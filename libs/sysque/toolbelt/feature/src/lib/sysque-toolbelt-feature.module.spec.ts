@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { SysqueToolbeltFeatureModule } from './sysque-toolbelt-feature.module';
 

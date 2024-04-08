@@ -1,55 +1,54 @@
-import { SystemManagerComponent } from "../../components/system-manager/system-manager.component";
-import { SysquePopupConfig } from "../../models/sysque-popup-config";
-import { SystemManagerDialog } from "./system-manager-dialog";
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 
-describe('AddFamilyInformationDialog', () => {
-    let dialog: SystemManagerDialog;
-    let config: SysquePopupConfig;
-  
+import { SystemManagerComponent } from '../../components/system-manager/system-manager.component';
+import { GlobalConstants } from '../../constants/global-constants';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { SystemManagerInfo } from '../../models/system-manager-model';
+import { SystemManagerDialog } from './system-manager-dialog';
+
+describe('SystemManagerDialog', () => {
+  let dialog: SystemManagerDialog;
+  let config: SysquePopupConfig;
+
+  beforeEach(() => {
+    dialog = new SystemManagerDialog();
+    config = new SysquePopupConfig();
+  });
+
+  it('should create', () => {
+    expect(dialog).toBeTruthy();
+  });
+
+  describe('create', () => {
     beforeEach(() => {
-      dialog = new SystemManagerDialog();
-      config = new SysquePopupConfig();
+      dialog.create(config);
     });
-  
-    it('should create', () => {
-      expect(dialog).toBeTruthy();
+
+    it('should create an instance of SystemManagerComponent', () => {
+      expect(config.component).toBe(SystemManagerComponent);
     });
-  
-    describe('create', () => {
-      beforeEach(() => {
-        dialog.create(config);
-      });
-  
-      it('should set component to SystemManagerComponent', () => {
-        expect(config.component).toBe(SystemManagerComponent);
-      });
-  
-      it('should set dragEnabled to true', () => {
-        expect(config.dragEnabled).toBe(true);
-      });
-  
-      it('should set visible to true', () => {
-        expect(config.visible).toBe(true);
-      });
-  
-      it('should set width to 875', () => {
-        expect(config.width).toBe(875);
-      });
-  
-      it('should set height to 920', () => {
-        expect(config.height).toBe(920);
-      });
-  
-      it('should set componentTitle to an empty string', () => {
-        expect(config.componentTitle).toBe('');
-      });
-  
-      it('should set hideOnOutsideClick to false', () => {
-        expect(config.hideOnOutsideClick).toBe(false);
-      });
-  
-      it('should set showCloseButton to true', () => {
-        expect(config.showCloseButton).toBe(true);
-      });
+
+    it('should set the correct data for SystemManagerInfo', () => {
+      dialog.create(config);
+      const systemManagerInfo = config.data as SystemManagerInfo;
+      expect(systemManagerInfo.importButton).toEqual(GlobalConstants.ImportButton);
+      expect(systemManagerInfo.columnsName).toEqual(GlobalConstants.ColumnsName);
+      expect(systemManagerInfo.addButton).toEqual(GlobalConstants.AddSystemButton);
+      expect(systemManagerInfo.exportButton).toEqual(GlobalConstants.ExportButton);
+      expect(systemManagerInfo.cancelRequestButton).toEqual(GlobalConstants.CancelRequestButton);
+    });
+
+    it('should set the correct properties for SysquePopupConfig', () => {
+      dialog.create(config);
+      expect(config.dragEnabled).toEqual(true);
+      expect(config.visible).toEqual(true);
+      expect(config.width).toEqual(900);
+      expect(config.height).toEqual(750);
+      expect(config.componentTitle).toEqual(GlobalConstants.SYSTEM_MANAGER_DIALOG);
+      expect(config.hideOnOutsideClick).toEqual(false);
+      expect(config.showCloseButton).toEqual(true);
     });
   });
+});

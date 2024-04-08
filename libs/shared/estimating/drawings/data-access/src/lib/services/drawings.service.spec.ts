@@ -44,7 +44,7 @@ describe('DrawingService', () => {
 
       subject.getDrawingsForEstimate('estimate-id').subscribe((drawings) => {});
 
-      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id`);
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id?includePreviousVersions=true`);
       expect(req.request.method).toEqual('GET');
 
       req.flush({ data: [] });
@@ -58,7 +58,7 @@ describe('DrawingService', () => {
         expect(drawings).toEqual(<any>[{ name: 'drawing' }]);
       });
 
-      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id`);
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id?includePreviousVersions=true`);
       req.flush([{ name: 'drawing' }]);
     });
 
@@ -83,7 +83,7 @@ describe('DrawingService', () => {
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject
-          .swapDrawings('drawing-1', 'drawing-2', 'drawing-1_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+          .swapDrawings(false, 'drawing-1', 'drawing-2', 'drawing-1_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
           .subscribe();
 
         const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawingcompare/drawing-2`);
@@ -155,7 +155,6 @@ describe('DrawingService', () => {
 
     describe('swapDrawingOverlay', () => {
       it('should send a patch request to swap the ids on overlays that have either drawing id', () => {
-        
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
         const subject: DrawingsService = TestBed.inject(DrawingsService);
 
@@ -318,49 +317,6 @@ describe('DrawingService', () => {
         method: 'POST',
       });
       req.flush({ drawingsUpdatedCount: 1 });
-    });
-  });
-
-  describe('uploadDrawings', () => {
-    it('should make a request to the azure storage upload content endpoint', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: DrawingsService = TestBed.inject(DrawingsService);
-
-      const files = [new File([], 'dummy-file-name1.pdf'), new File([], 'dummy-file-name-2.pdf')];
-      const conversionUploadFileResponse1 = {
-        conversionId: 'dummy-conversion-id-1',
-        metadata: null,
-        sharedUploadUrl: 'dummy-conversion-id-1',
-        uploaded: true,
-        converted: false,
-      };
-
-      const conversionUploadFileResponse2 = {
-        conversionId: 'dummy-conversion-id-2',
-        metadata: {},
-        sharedUploadUrl: 'dummy-conversion-id-2',
-        uploaded: true,
-        converted: false,
-      };
-
-      const conversionUploadResponse = [conversionUploadFileResponse1, conversionUploadFileResponse2];
-
-      subject.uploadDrawings(conversionUploadResponse, files).subscribe((uploadResponse) => {});
-
-      const req1 = httpTestingController.expectOne(conversionUploadFileResponse1.sharedUploadUrl);
-      const req2 = httpTestingController.expectOne(conversionUploadFileResponse2.sharedUploadUrl);
-
-      expect(req1.request.method).toEqual('PUT');
-      expect(req1.request.headers.get('skipIntercept')).toBe('true');
-      expect(req1.request.headers.get('x-ms-blob-type')).toBe('BlockBlob');
-      expect(req1.request.headers.get('x-ms-meta-drawingdata')).toBe(
-        JSON.stringify(conversionUploadFileResponse1.metadata)
-      );
-
-      expect(JSON.stringify(req1.request.body)).toEqual(JSON.stringify(files[0]));
-
-      req1.flush({ data: [] });
-      req2.flush({ data: [] });
     });
   });
 

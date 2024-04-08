@@ -224,16 +224,16 @@ describe('PrimaryDrawingFacade', () => {
     });
   });
 
-  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoff and cancelTakeoff$ should return the action', () => {
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastFinishTakeoff and finishTakeoff$ should return the action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const emits = [];
 
-    facade.cancelTakeoffFromSplitTakeoff$.subscribe((completed) => emits.push(completed));
+    facade.finishTakeoffFromSplitTakeoff$.subscribe((completed) => emits.push(completed));
 
-    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoffFromSplitTakeoff());
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastFinishTakeoffFromSplitTakeoff());
 
     expect(emits[0]).toEqual({
-      type: '[Split Primary Drawing Broadcast] Cancel Takeoff From Split Takeoff',
+      type: '[Split Primary Drawing Broadcast] Finish Takeoff From Split Takeoff',
     });
   });
 
@@ -326,5 +326,34 @@ describe('PrimaryDrawingFacade', () => {
     facade.cancelTakeoff();
 
     expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.cancelTakeoff());
+  });
+
+  it('should dispatch cancelLinkAnnotation action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.cancelLinkAnnotation();
+
+    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.cancelLinkAnnotation());
+  });
+
+  it('should dispatch toggleTakeoff action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.toggleTakeoff(true);
+
+    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff: true }));
+  });
+
+  describe('commitTakeoff$', () => {
+    it('should dispatch commitTakeoff action', () => {
+      facade = TestBed.inject(SplitPrimaryDrawingFacade);
+      const spy = spyOn(store, 'dispatch');
+
+      facade.commitTakeoff();
+
+      expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.commitTakeoff());
+    });
   });
 });

@@ -69,23 +69,23 @@ describe('Projects Reducer', () => {
       initialState.selectedProjectId = undefined;
 
       // Act
-      const action = ProjectsActions.createProjectSuccess(<any>{ name: 'project2', id: 'project2' });
+      const action = ProjectsActions.createProjectSuccess({ name: 'project2', id: 'project2' } as ProjectResponse);
       const newState = projectsReducer(initialState, action);
 
       // Assert
       expect(newState.projects).toEqual(jasmine.arrayContaining([{ name: 'project2', id: 'project2' }]));
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
       expect(newState.selectedProjectId).toEqual('project2');
-      expect(newState.selectedProject).toEqual(<any>{ name: 'project2', id: 'project2' });
+      expect(newState.selectedProject).toEqual({ name: 'project2', id: 'project2' } as ProjectResponse);
     });
 
     it('CreateProjectSuccess - Should add the project to the existing list of projects, set the selectedProjectId and set ProjectStatus to CreateProjectSuccess', () => {
-      initialState.projects = <any>[{ name: 'project1', id: 'project1' }];
+      initialState.projects = [{ name: 'project1', id: 'project1' }] as ProjectResponse[];
       initialState.projectStatus = ProjectStatus.Undefined;
       initialState.selectedProjectId = undefined;
 
       // Act
-      const action = ProjectsActions.createProjectSuccess(<any>{ name: 'project2', id: 'project2' });
+      const action = ProjectsActions.createProjectSuccess({ name: 'project2', id: 'project2' } as ProjectResponse);
       const newState = projectsReducer(initialState, action);
 
       // Assert
@@ -97,7 +97,7 @@ describe('Projects Reducer', () => {
       );
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
       expect(newState.selectedProjectId).toEqual('project2');
-      expect(newState.selectedProject).toEqual(<any>{ name: 'project2', id: 'project2' });
+      expect(newState.selectedProject).toEqual({ name: 'project2', id: 'project2' } as ProjectResponse);
     });
 
     it('createProjectSuccess - should reset the files and folders', () => {
@@ -144,17 +144,17 @@ describe('Projects Reducer', () => {
     });
 
     it('EditProjectSuccess - Should update the existing list of projects and set ProjectStatus to EditProjectSuccess', () => {
-      initialState.projects = <any>[{ name: 'project1' }];
+      initialState.projects = [{ name: 'project1' }] as ProjectResponse[];
       initialState.projectStatus = ProjectStatus.Undefined;
 
       // Act
-      const action = ProjectsActions.editProjectSuccess(<any>{ name: 'project2' });
+      const action = ProjectsActions.editProjectSuccess({ name: 'project2' } as ProjectResponse);
       const newState = projectsReducer(initialState, action);
 
       // Assert
       expect(newState.projects).toEqual(jasmine.arrayContaining([{ name: 'project2' }]));
       expect(newState.projectStatus).toEqual(ProjectStatus.EditProjectSuccess);
-      expect(newState.selectedProject).toEqual(<any>{ name: 'project2' });
+      expect(newState.selectedProject).toEqual({ name: 'project2' } as ProjectResponse);
     });
 
     it('editProjectError - should set the ProjectStatus to EditProjectFailed', () => {
@@ -246,7 +246,7 @@ describe('Projects Reducer', () => {
   describe('selectProject', () => {
     it('should set the selectedProjectId', () => {
       initialState.selectedProjectId = undefined;
-      initialState.projects = [<any>{ name: 'test', id: '123456' }];
+      initialState.projects = [{ name: 'test', id: '123456' } as ProjectResponse];
 
       // Act
       const action = ProjectsActions.selectProject('123456');
@@ -254,12 +254,12 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.selectedProjectId).toEqual('123456');
-      expect(newState.selectedProject).toEqual(<any>{ name: 'test', id: '123456' });
+      expect(newState.selectedProject).toEqual({ name: 'test', id: '123456' } as ProjectResponse);
     });
 
     it('should reset selected project', () => {
       initialState.selectedProjectId = '123456';
-      initialState.selectedProject = <any>{ name: 'test', id: '123456' };
+      initialState.selectedProject = { name: 'test', id: '123456' } as ProjectResponse;
 
       // Act
       const action = ProjectsActions.resetSelectedProject();
@@ -287,6 +287,21 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.filesAndFolders).toEqual([]);
+    });
+  });
+
+  describe('setProjectWithoutAccess', () => {
+    it('should set the selectedProjectId with selectedProject', () => {
+      initialState.selectedProjectId = undefined;
+      initialState.selectedProject = undefined;
+
+      const expectedSelectedProject = { id: '123456', name: undefined, rootId: undefined, access: "NO_ACCESS" } as ProjectResponse;
+
+      const action = ProjectsActions.setProjectWithoutAccess('123456');
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.selectedProject).toEqual(expectedSelectedProject);
+      expect(newState.selectedProjectId).toEqual('123456');
     });
   });
 
@@ -380,6 +395,35 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.filesAndFolders).toEqual([]);
+    });
+  });
+
+  describe('getProjectFailure ', () => {
+    it('should add the projectId to the deletedProjectsIds list if PROJECT_DELETED error is received when retrieving the project from Connect and the projectId is not found in the deletedProjectsIds list', () => {
+      initialState.deletedProjectsIds = ['id1', 'id2'];
+
+      const action = ProjectsActions.getProjectFailure({ errorMessage: { error: { errorcode: 'PROJECT_DELETED'} }, projectId: 'id3' });
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.deletedProjectsIds).toEqual(['id1', 'id2', 'id3']);
+    });
+
+    it('should not add the projectId to the deletedProjectsIds list if PROJECT_DELETED error is received when retrieving the project from Connect and the projectId is found in the deletedProjectsIds list', () => {
+      initialState.deletedProjectsIds = ['id1', 'id2'];
+
+      const action = ProjectsActions.getProjectFailure({ errorMessage: { error: { errorcode: 'PROJECT_DELETED'} }, projectId: 'id1' });
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.deletedProjectsIds).toEqual(['id1', 'id2']);
+    });
+
+    it('should not add the projectId to the deletedProjectsIds list if  USER_NOT_IN_PROJECT error is received when retrieving the project from Connect', () => {
+      initialState.deletedProjectsIds = ['id1', 'id2'];
+
+      const action = ProjectsActions.getProjectFailure({ errorMessage: { error: { errorcode: 'USER_NOT_IN_PROJECT'} }, projectId: 'id3' });
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.deletedProjectsIds).toEqual(['id1', 'id2']);
     });
   });
 

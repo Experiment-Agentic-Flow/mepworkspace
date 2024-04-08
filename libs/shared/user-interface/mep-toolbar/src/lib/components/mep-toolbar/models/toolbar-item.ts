@@ -1,3 +1,4 @@
+import { Signal, computed, signal } from '@angular/core';
 import { dxToolbarItem } from 'devextreme/ui/toolbar';
 import { Observable, of } from 'rxjs';
 
@@ -11,10 +12,12 @@ export interface MEPToolbarItem extends dxToolbarItem {
   showPopupOnClick?: boolean;
   popupTemplateRef?: any;
   htmlTemplateRef?: any;
+  isDisabled?: Signal<boolean>;
   disableItem$?: Observable<boolean>;
   hideItem$?: Observable<boolean>;
   tooltipText$?: Observable<string>;
   tooltipText?: string;
+  tooltip?: Signal<string>;
   templateCssClass?: string;
   items?: DropDownButtonItem[];
   id?: string;
@@ -24,14 +27,37 @@ export interface MEPToolbarItem extends dxToolbarItem {
   itemClicked?: (e: any) => void;
   dataProductAttribute?: string;
   name?: string;
+  useSignals?: boolean
+  isVisible?: Signal<boolean>
 }
 
 const defaultToolbarItem: MEPToolbarItem = {
   showPopupOnClick: false,
+  isDisabled: null,
   disableItem$: of(false),
   location: 'after',
   tooltipText$: of(undefined),
   hideItem$: of(false),
+  useSignals: false,
+};
+
+const defaultSignalToolbarItem: MEPToolbarItem = {
+  showPopupOnClick: false,
+  isDisabled: signal(false),
+  location: 'after',
+  tooltip: signal(null),
+  isVisible: signal(true),
+  useSignals: true,
+};
+
+export const getPrimaryToolbarItem = (item: Partial<MEPToolbarItem>) => {
+  const createItem = { ...defaultSignalToolbarItem, template: 'createAction', ...item };
+  return createItem as MEPToolbarItem;
+};
+
+export const getDeleteToolbarItem = (item: Partial<MEPToolbarItem>) => {
+  const deleteItem = { ...defaultSignalToolbarItem, template: 'deleteAction', ...item };
+  return deleteItem;
 };
 
 export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {
@@ -67,7 +93,7 @@ export const defaultCustomHtmlToolbarItem: MEPToolbarItem = createToolbarItem({
 });
 
 export const defaultSecondaryButtonToolbarItem: MEPToolbarItem = createToolbarItem({
- template: 'secondaryButtonAction'
+  template: 'secondaryButtonAction',
 });
 
 export const defaultDropDownButtonItem: MEPToolbarItem = createToolbarItem({

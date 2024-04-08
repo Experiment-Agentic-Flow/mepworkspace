@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { PropertiesListItemsVM } from '../../models/sysque-properties-list-vm';
 

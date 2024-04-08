@@ -1,57 +1,52 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  ContentListGridFacade,
+  ContentListFacade,
   ContentListItemFacade,
   CustomStoreProviderService,
   ListItemResolverProvider,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
-  MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
   createEditingOptions,
-  createSelectionOptions,
   createGridOptions,
+  createSelectionOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { getDeleteToolbarItem, getPrimaryToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
-import { map, take, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
+import { MepGridApi } from 'libs/shared/user-interface/mep-grid/src/lib/models/mep-grid-api';
 
 @Component({
   selector: 'mep-content-list-items-grid',
   templateUrl: './content-list-items-grid.component.html',
   styleUrls: ['./content-list-items-grid.component.scss'],
-  providers: [ContentListGridFacade, ContentListItemFacade, CustomStoreProviderService],
+  providers: [CustomStoreProviderService],
 })
 export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
-  private isDeleteButtonDisabled$: Observable<boolean>;
-  private selectedItemId$ = new BehaviorSubject<string | null>(null);
-  private isReadonlyContentList$ = new BehaviorSubject<boolean>(false);
-  private isNewRowActive$ = new BehaviorSubject<boolean>(false);
+  private readonly selectedItemId = signal(null);
+  private readonly isReadonlyContentList = signal(false);
+  private mepGridApi: MepGridApi;
+  private isDeleteInProgress = false;
 
   hasNoLists = false;
   selectedListId: string;
   gridOptions: MEPGridOptions;
 
-  @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
-  @Input() columnOptions: MEPColumnOptions[] = [];
-
-  // HON-25725 - Remove dependency on external component state and drive by item state instead
   @Input() set isAddListItemOpen(value: boolean) {
     if (!value) {
-      this.refreshGrid();
+      this.refreshGrid(); // HON-25725 - Remove dependency on external component state and drive by item state instead
     }
   }
-  @Input() isAddItemToListEnabled: boolean;
-  @Input() isCreateItemEnabled: boolean;
-
+  @Input() listItemOptions: ListItemOptions;
+  @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
@@ -59,72 +54,67 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private contentListItemFacade: ContentListItemFacade,
-    private contentListGridFacade: ContentListGridFacade,
+    private contentListFacade: ContentListFacade,
     private customStoreProviderService: CustomStoreProviderService,
     private itemResolverProvider: ListItemResolverProvider
   ) {
-    this.isDeleteButtonDisabled$ = combineLatest([this.isReadonlyContentList$, this.selectedItemId$]).pipe(
-      takeUntilDestroyed(),
-      map(([isListReadonly, selectedItemId]) => isListReadonly || !selectedItemId)
-    );
+    // HON-25758 - Create generic OperationToastService
     this.toastOnOperationFailure({
       created: { stream$: this.contentListItemFacade.itemCreatedFailure$, translationKey: 'itemCreatedFailure' },
-      deleted: { stream$: this.contentListGridFacade.itemDeletedFailure$, translationKey: 'itemDeletedFailure' },
+      deleted: { stream$: this.contentListItemFacade.itemDeletedFailure$, translationKey: 'itemDeletedFailure' },
+      updated: { stream$: this.contentListItemFacade.itemUpdatedFailure$, translationKey: 'itemUpdatedFailure' },
     });
 
     this.toastOnOperationSuccess({
       created: { stream$: this.contentListItemFacade.itemCreatedSuccess$, translationKey: 'itemCreatedSuccess' },
       deleted: {
-        stream$: this.contentListGridFacade.itemDeletedSuccess$,
+        stream$: this.contentListItemFacade.itemDeletedSuccess$,
         translationKey: 'itemDeletedSuccess',
         refresh: true,
       },
+      updated: { stream$: this.contentListItemFacade.itemUpdatedSuccess$, translationKey: 'itemUpdatedSuccess' },
     });
   }
 
   ngOnInit(): void {
+    this.listItemOptions.canComponentDeactivate = () => this.canComponentDeactivate();
     this.configureGridOptions();
 
-    this.contentListGridFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
+    this.contentListFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
       this.mepGrid?.dxGrid.instance.cancelEditData();
       this.selectedListId = list?.id;
-      this.isReadonlyContentList$.next(list?.isSeeded);
+      this.isReadonlyContentList.set(list?.isSeeded);
       this.refreshGrid();
     });
   }
 
+  onGridApiReady(gridApi) {
+    this.mepGridApi = gridApi;
+  }
+
   private configureGridOptions() {
     this.gridOptions = createGridOptions({
-      columns: this.columnOptions, // HON-25724: Add check for columns or provide a default column when not configured
+      columns: this.listItemOptions.columnOptions, // HON-25724: Add check for columns or provide a default column when not configured
       editing: createEditingOptions({
-        allowAdding: this.isCreateItemEnabled,
+        allowAdding: this.listItemOptions.isCreateItemEnabled(),
         mode: 'cell',
-        allowUpdating: this.isCreateItemEnabled,
+        allowUpdating: this.listItemOptions.isCreateItemEnabled(),
         selectTextOnEditStart: true,
       }),
     });
     this.gridOptions.selection = createSelectionOptions({
-      showRowSelector: this.isCreateItemEnabled,
+      showRowSelector: this.listItemOptions.isCreateItemEnabled(),
     });
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId);
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
+
     this.gridOptions.onSelectionChanged = (e) => {
-      this.selectedItemId$.next(e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0].id : null);
+      this.selectedItemId.set(e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0] : null);
     };
-    this.gridOptions.onEditCanceled = (e) => {
-      if (this.isInsertOperation(e.changes)) {
-        this.isNewRowActive$.next(false);
-      }
-    };
-    this.gridOptions.onSaved = (e) => {
-      if (this.isInsertOperation(e.changes)) {
-        this.isNewRowActive$.next(false);
-      }
-    };
+
     this.gridOptions.onInitNewRow = (e) => {
-      this.isNewRowActive$.next(true);
       e.promise = new Promise<any>((resolve) => {
         this.itemResolverProvider
           .getCurrentResolver()
@@ -133,14 +123,19 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
           .subscribe((newItem) => resolve((e.data = newItem)));
       });
     };
+
+    this.gridOptions.onRowInserting = (e) => {
+      e.cancel = this.isDeleteInProgress;
+    };
+
     this.gridOptions.sorting = { mode: 'multiple' };
     this.gridOptions.repaintChangesOnly = true;
 
-    this.setupToolbarOptions();
     this.setupNoDataInfoGraphic();
+    this.setupToolbarOptions();
   }
 
-  // HON-25726: Create delete item dialog service to handle this responsbility
+  // HON-25726: Create delete item dialog service to handle this responsibility
   private deleteListItem() {
     const deleteItemTitle = `${featureScopeName}.contentListsGrid.deleteItemDialogTitle`;
     const deleteItemDescription = `${featureScopeName}.contentListsGrid.deleteItemDialogDescription`;
@@ -155,11 +150,29 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
     const result = this.dialogService.customDialog(dialogOptions);
 
-    result.afterClosed$.pipe(withLatestFrom(this.selectedItemId$)).subscribe(([deleteConfirmed, selectedItemId]) => {
+    result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.contentListGridFacade.itemDeleted(this.selectedListId, selectedItemId);
+        this.contentListItemFacade.itemDeleted(this.selectedListId, this.selectedItemId());
       }
     });
+  }
+
+  private deleteNewListItem() {
+    if (this.mepGridApi.newRowHasChanges()) {
+      this.isDeleteInProgress = true;
+      const discardChangesConfirmationDialog = this.dialogService.discardChangesConfirmation();
+      discardChangesConfirmationDialog.afterClosed$.subscribe((dialogResult) => {
+        if (dialogResult) {
+          this.mepGrid.dxGrid.instance.cancelEditData();
+        } else {
+          this.mepGridApi.focusLastEditedCell();
+        }
+
+        this.isDeleteInProgress = false;
+      });
+    } else {
+      this.mepGrid.dxGrid.instance.cancelEditData();
+    }
   }
 
   private refreshGrid() {
@@ -196,85 +209,102 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   // HON-25599: Improve encapsulation of toolbar configuration
   private setupToolbarOptions() {
     this.gridOptions.toolbarOptions.items = [
-      {
-        ...defaultDeleteToolbarItem,
+      getDeleteToolbarItem({
         id: 'deleteContentListItem',
-        disableItem$: this.isDeleteButtonDisabled$,
-        tooltipText$: this.isDeleteButtonDisabled$.pipe(
-          map((isDisabled) => {
-            if (isDisabled) {
-              if (this.isReadonlyContentList$.value == true) {
-                return this.translocoService.translate(
-                  `${featureScopeName}.contentListsGrid.toolbar.itemReadonlyTooltip`
-                );
-              }
-              return this.translocoService.translate(
-                `${featureScopeName}.contentListsGrid.toolbar.deleteItemTooltipDisabled`
-              );
-            }
-            return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.deleteItemTooltip`);
-          })
+        isDisabled: computed(
+          () => this.isReadonlyContentList() || (!this.selectedItemId() && !this.mepGridApi.isNewRowActive())
         ),
-        itemClicked: (e) => {
-          this.deleteListItem();
-        },
-      },
-      {
-        ...defaultCreateToolbarItem,
-        text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
-        disableItem$: this.isReadonlyContentList$,
-        hideItem$: of(!this.isAddItemToListEnabled),
-        tooltipText$: this.isReadonlyContentList$.pipe(
-          map((isReadonly) => {
-            if (isReadonly) {
-              return this.translocoService.translate(
-                `${featureScopeName}.contentListsGrid.toolbar.itemReadonlyTooltip`
-              );
-            }
-            return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`);
-          })
-        ),
+        tooltip: computed(() => this.getDeleteTooltip()),
+        itemClicked: () => this.onDeleteItemClicked(),
+      }),
+      getPrimaryToolbarItem({
         id: 'addContentListItem',
-        itemClicked: (e) => {
-          this.addItemClicked.emit(true);
-        },
-      },
-      {
-        ...defaultCreateToolbarItem,
-        text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
-        disableItem$: combineLatest([this.isReadonlyContentList$, this.isNewRowActive$]).pipe(
-          map(([isReadOnly, isNewRowActive]) => isReadOnly || isNewRowActive)
-        ),
-        hideItem$: of(!this.isCreateItemEnabled),
-        tooltipText$: combineLatest([this.isReadonlyContentList$, this.isNewRowActive$]).pipe(
-          map(([isReadonly, isNewRowActive]) => {
-            const tooltipKey = isReadonly
-              ? 'itemReadonlyTooltip'
-              : isNewRowActive
-              ? 'creatingItemTooltip'
-              : 'createItem';
-            return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.${tooltipKey}`);
-          })
-        ),
+        text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
+        isDisabled: this.isReadonlyContentList.asReadonly(),
+        isVisible: this.listItemOptions.isAddItemEnabled,
+        tooltip: computed(() => this.getAddTooltip()),
+        itemClicked: () => this.addItemClicked.emit(true),
+      }),
+      getPrimaryToolbarItem({
         id: 'createContentListItem',
-        itemClicked: () => {
-          this.mepGrid.dxGrid.instance.addRow();
-        },
-      },
+        text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
+        isDisabled: computed(() => this.mepGridApi.isNewRowActive() || this.isReadonlyContentList()),
+        isVisible: this.listItemOptions.isCreateItemEnabled,
+        tooltip: computed(() => this.getCreateTooltip()),
+        itemClicked: () => this.mepGrid.dxGrid.instance.addRow(),
+      }),
     ];
   }
 
   private setupNoDataInfoGraphic() {
     this.gridOptions.noDataInfoGraphic = {
-      imageSrc: 'assets/estimation/images/sad-faces.svg',
+      imageSrc: 'assets/estimation/images/no-items.svg', //HON-26122 - Move asset to a wider scope
       title: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItems`),
-      message: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItemsDescription`),
+      message: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItemsDescription`, {
+        buttonName: this.listItemOptions.isAddItemEnabled()
+          ? this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`)
+          : this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
+      }),
       showOnlyOnInitialLoad: false,
     };
   }
 
-  private isInsertOperation(changes: any[]) {
-    return changes.some((change) => change.type === 'insert');
+  private onDeleteItemClicked() {
+    if (this.mepGridApi.isNewRowActive()) {
+      this.deleteNewListItem();
+    } else {
+      this.deleteListItem();
+    }
+  }
+
+  // HON-25922 - Extract into tooltipProvider
+  private getCreateTooltip() {
+    const key = this.isReadonlyContentList()
+      ? 'itemReadonlyTooltip'
+      : this.mepGridApi.isNewRowActive()
+      ? 'createItemDisabledTooltip'
+      : 'createItem';
+
+    return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.${key}`);
+  }
+
+  private getDeleteTooltip() {
+    const key = this.isReadonlyContentList()
+      ? 'itemReadonlyTooltip'
+      : !this.selectedItemId() && !this.mepGridApi.isNewRowActive()
+      ? 'deleteItemTooltipDisabled'
+      : 'deleteItemTooltip';
+
+    return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.${key}`);
+  }
+
+  private getAddTooltip() {
+    const key = this.isReadonlyContentList() ? 'itemReadonlyTooltip' : 'addItem';
+    return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.${key}`);
+  }
+
+  private canComponentDeactivate(): boolean | Observable<boolean> {
+    if(!this.mepGridApi || !this.mepGrid?.dxGrid) {
+      return true;
+    }
+
+    this.mepGrid.dxGrid.instance.closeEditCell();
+
+    if (!this.mepGridApi.isNewRowActive() || !this.mepGridApi.newRowHasChanges() || this.mepGridApi.isNewRowValid()) {
+      return true;
+    }
+
+    const canDeactivate$: Subject<boolean> = new Subject<boolean>();
+    const discardChangesConfirmationDialog = this.dialogService.discardChangesConfirmation();
+    discardChangesConfirmationDialog.afterClosed$.subscribe((dialogResult) => {
+      canDeactivate$.next(dialogResult);
+
+      if (!dialogResult) {
+        this.mepGridApi.focusLastEditedCell();
+      }
+    });
+
+    return canDeactivate$;
   }
 
   ngOnDestroy(): void {

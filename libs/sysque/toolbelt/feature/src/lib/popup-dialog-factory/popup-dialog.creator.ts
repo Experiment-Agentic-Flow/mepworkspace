@@ -7,9 +7,9 @@ import { AboutDialog } from "./dialogs/about-dialog";
 import { ImportScheduleDialog } from "./dialogs/import-schedule-dialog";
 import { PanelDialog } from "./dialogs/paneldata-dialog";
 import { PopupDialog } from "./popup-dialog.interface";
-import { CreateSystemDialog } from "./dialogs/create-system-dialog";
-import { RenameSystemDialog } from "./dialogs/rename-system-dialog";
-import { RemoveSystemDialog } from "./dialogs/remove-system-dialog";
+import { CreateSystemCategoryDialog } from "./dialogs/create-system-category-dialog";
+import { RenameSystemCategoryDialog } from "./dialogs/rename-system-category-dialog";
+import { RemoveSystemCategoryDialog } from "./dialogs/remove-system-category-dialog";
 import { ConfigurationLocationDialog } from "./dialogs/configuration-location-dialog";
 import { PlaceCouplingDialog } from "./dialogs/place-coupling-dialog";
 import { CovertSystemDialog } from "./dialogs/convert-system-dialog";
@@ -25,8 +25,8 @@ import { SystemManagerDialog } from "./dialogs/system-manager-dialog";
 import { AddNewProjectDialog } from "./dialogs/add-new-project-dialog";
 
 export abstract class PopupDialogCreator {
-
-    public abstract createDialog(sysquePopupConfig: any): PopupDialog;
+    
+    public abstract createDialog(sysquePopupConfig: any, componentTitle?: string): PopupDialog;
 }
 
 //Create an instance for AboutDialog
@@ -43,24 +43,24 @@ export class ImportScheduleDialogCreator extends PopupDialogCreator {
     }
 }
 
-//Create an instance for CreateSystemDialog
-export class CreateSystemDialogCreator extends PopupDialogCreator {
-    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-        return new CreateSystemDialog().create(sysquePopupConfig);
+//Create an instance for CreateSystemCategoryDialog
+export class CreateSystemCategoryDialogCreator extends PopupDialogCreator {
+    public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
+        return new CreateSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
     }
 }
 
-//Create an instance for RenameSystemDialog
-export class RenameSystemDialogCreator extends PopupDialogCreator {
-    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-        return new RenameSystemDialog().create(sysquePopupConfig);
+//Create an instance for RenameSystemCategoryDialog
+export class RenameSystemCategoryDialogCreator extends PopupDialogCreator {
+    public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
+        return new RenameSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
     }
 }
 
-//Create an instance for RemoveSystemDialog
-export class RemoveSystemDialogCreator extends PopupDialogCreator {
-    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-        return new RemoveSystemDialog().create(sysquePopupConfig);
+//Create an instance for RemoveSystemCategoryDialog
+export class RemoveSystemCategoryDialogCreator extends PopupDialogCreator {
+    public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
+        return new RemoveSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
     }
 }
 

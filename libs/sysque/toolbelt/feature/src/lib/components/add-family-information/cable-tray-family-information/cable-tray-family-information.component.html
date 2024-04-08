@@ -22,17 +22,39 @@
                                 [propertiesListItems]="propertiesListItems">
                             </sysque-properties-list>
                         </div>
-                        <div class="conectors-container">
-                            <!--connectors shared component-->
+                        <div class="service-type-container">
+                            <sysque-dropdown-service-type 
+                                [data]="serviceTypeData"
+                                [serviceTypeName]="serviceTypeName">
+                            </sysque-dropdown-service-type>
+                        </div>
+                        <div class="connectors-container">
+                            <sysque-dropdown-connectors
+                                [title]="connectorsTitle"
+                                [connectors]="connectorsItems">
+                            </sysque-dropdown-connectors>
                         </div>
                         <div class="instance-description-container">
-                             <!--instance-description shared component-->
+                            <sysque-text-area-description 
+                                [label]="instanceDescriptionLabel" 
+                                [description]="instanceDescription">
+                            </sysque-text-area-description>
                         </div>
                         <div class="type-description-container">
-                               <!--type-description shared component-->
+                            <sysque-text-area-description 
+                            [label]="typeDescriptionLabel" 
+                            [description]="typeDescription">
+                        </sysque-text-area-description>
                         </div>
                         <div class="project-data-container">
-                              <!--project-data shared component-->
+                            <sysque-switch-button 
+                                [buttonInfo]="projectDataButtonInfo">
+                            </sysque-switch-button>
+                        </div>
+                        <div class="wall-type-container">
+                            <sysque-switch-button 
+                                [buttonInfo]="wallTypeButtonInfo">
+                            </sysque-switch-button>
                         </div>
                     </div>
                 </div>

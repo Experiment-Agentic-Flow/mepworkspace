@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DocumentToConvert, DrawingsSelectionOptions, Page } from '@hcworkspace/shared/estimating/drawings/model';
+import { DocumentToConvert, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
@@ -303,10 +303,11 @@ export class DrawingsEffects implements OnInitEffects {
   swapDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType<SwapDrawings>(DrawingsActionTypes.SwapDrawings),
-      withLatestFrom(this.stateService.selectedEstimateId$),
-      concatMap(([action, selectedEstimateId]) => {
+      withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.featureDrawingVersioningEnabled$),
+      concatMap(([action, selectedEstimateId, featureDrawingVersioningEnabled]) => {
         return this.drawingService
           .swapDrawings(
+            featureDrawingVersioningEnabled,
             action.originalDrawingId,
             action.revisedDrawingId,
             action.originalDrawingNewName,

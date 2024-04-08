@@ -4,6 +4,4 @@ import { Injectable } from '@angular/core';
 export class Models3DConfig {
   psetsURI: string;
   connectURI: string;
-  model3DQuantityTakeoffURI: string;
-  modelsServiceURI: string;
 }

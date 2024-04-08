@@ -3,7 +3,7 @@ import { select, Store, Action } from '@ngrx/store';
 
 import * as DistributionBoardActions from './distributionboard.actions';
 import * as DistributionBoardSelectors from './distributionboard.selectors';
-import { DiversityMode, ViewDistributionBoard } from './distributionboard.models';
+import { Diversity, DiversityMode, ViewDistributionBoard } from './distributionboard.models';
 import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -45,5 +45,69 @@ export class DistributionBoardFacade {
 
   updateDiversityMode(diversityMode: DiversityMode): void {
     this.store.dispatch(DistributionBoardActions.setDiversityMode({diversityMode}))
+  }
+
+  updateManualDiversityL1(manualDiversityL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setManualDiversityL1({manualDiversityL1}))
+  }
+
+  updateManualDiversityL2(manualDiversityL2: number): void {
+    this.store.dispatch(DistributionBoardActions.setManualDiversityL2({manualDiversityL2}))
+  }
+
+  updateManualDiversityL3(manualDiversityL3: number): void {
+    this.store.dispatch(DistributionBoardActions.setManualDiversityL3({manualDiversityL3}))
+  }
+
+  updateLockManualDiversity(lockManualDiversity: boolean): void {
+    this.store.dispatch(DistributionBoardActions.setLockManualDiversity({lockManualDiversity}))
+  }
+
+  updateLoadCurrentL1(loadCurrentL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrentL1({loadCurrentL1}))
+  }
+
+  updateLoadCurrentL2(loadCurrentL2: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrentL2({loadCurrentL2}))
+  }
+
+  updateLoadCurrentL3(loadCurrentL3: number): void {
+    this.store.dispatch(DistributionBoardActions.setLoadCurrentL3({loadCurrentL3}))
+  }
+
+  updateLockDefinedLoad(lockDefinedLoad: boolean): void {
+    this.store.dispatch(DistributionBoardActions.setLockDefinedLoad({lockDefinedLoad}))
+  }
+
+  updatePowerFactorL1(powerFactorL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setPowerFactorL1({powerFactorL1}))
+  }
+
+  updatePowerFactorL2(powerFactorL2: number): void {
+    this.store.dispatch(DistributionBoardActions.setPowerFactorL2({powerFactorL2}))
+  }
+
+  updatePowerFactorL3(powerFactorL3: number): void {
+    this.store.dispatch(DistributionBoardActions.setPowerFactorL3({powerFactorL3}))
+  }
+
+  updateThirdHarmonicL1(thirdHarmonicL1: number): void {
+    this.store.dispatch(DistributionBoardActions.setThirdHarmonicL1({thirdHarmonicL1}))
+  }
+
+  updateThirdHarmonicL2(thirdHarmonicL2: number): void {
+    this.store.dispatch(DistributionBoardActions.setThirdHarmonicL2({thirdHarmonicL2}))
+  }
+
+  updateThirdHarmonicL3(thirdHarmonicL3: number): void {
+    this.store.dispatch(DistributionBoardActions.setThirdHarmonicL3({thirdHarmonicL3}))
+  }
+
+  updateLocalDemandThreshold(localDemandThreshold: number): void {
+    this.store.dispatch(DistributionBoardActions.setLocalDemandThreshold({localDemandThreshold}))
+  }
+
+  updateVoltageDropReserve(voltageDropReserve: number): void {
+    this.store.dispatch(DistributionBoardActions.setVoltageDropReserve({voltageDropReserve}))
   }
 }

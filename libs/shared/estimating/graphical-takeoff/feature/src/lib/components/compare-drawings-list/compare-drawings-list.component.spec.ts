@@ -4,9 +4,13 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CompareDrawingsListComponent } from './compare-drawings-list.component';
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent, MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { CompareDrawingsListGridConfig } from './configuration/compare-drawings-list-grid-config';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { FoldersTreeViewComponent } from '@hcworkspace/shared/platform/project-files/feature';
+import { EMPTY, of } from 'rxjs';
+import { DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('CompareDrawingsListComponent', () => {
   const mockList = <any>[
@@ -100,6 +104,7 @@ describe('CompareDrawingsListComponent', () => {
     },
   };
 
+
   const getMockGridOptions = () => {
     return {
       editing: {
@@ -126,6 +131,11 @@ describe('CompareDrawingsListComponent', () => {
       return {
         editing: {},
         hoverStateEnabled: false,
+        scrolling: { showScrollbar: '' },
+        toolbarOptions: { 
+          visible: false,
+          elementAttr: {},
+        },
       };
     },
   };
@@ -134,6 +144,11 @@ describe('CompareDrawingsListComponent', () => {
   let fixture: ComponentFixture<CompareDrawingsListComponent>;
 
   beforeEach(async () => {
+    const drawingsFacade = MockService(DrawingsFacade,{
+      currentDrawings$: of([]),
+      selectedDrawing$: EMPTY,
+    });
+
     await TestBed.configureTestingModule({
       imports: [TranslocoLocaleModule, 
         TranslocoTestingModule.forRoot({
@@ -148,10 +163,12 @@ describe('CompareDrawingsListComponent', () => {
         CompareDrawingsListComponent,
         MockComponent(MEPGridComponent),
         MockDirective(MEPTemplateDirective),
+        MockComponent(FoldersTreeViewComponent)
       ],
       providers: [
         TranslocoService,
         { provide: CompareDrawingsListGridConfig, useFactory: () => compareDrawingsListGridConfigStub },
+        { provide: DrawingsFacade, useFactory: () => drawingsFacade },
       ],
     }).compileComponents();
   });
@@ -166,11 +183,91 @@ describe('CompareDrawingsListComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should update the drawing list when inputs changed', waitForAsync(() => {
-    component.drawingsList = mockList;
-    fixture.detectChanges();
-    expect(component._drawingsList).toBe(mockList);
-  }));
+  describe('onSelectionChanged', () => {
+    it('should set the datasource on the grid and only include digital drawings and omit the current drawing', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.currentDrawings$ = of(<any>[
+        { id: '1', name: 'dummy1', isDigitalDrawing: true },
+        { id: '2', name: 'dummy2', isDigitalDrawing: true },
+        { id: '3', name: 'dummy3', isDigitalDrawing: true },
+        { id: '4', name: 'Non Digital', isDigitalDrawing: false },
+      ]);
+      drawingsFacade.selectedDrawing$ = of(<any>{ id: '1', name: 'dummy1', isDigitalDrawing: true });
+
+      component.ngOnInit();
+
+      expect(component.gridOptions.dataSource).toEqual([ 
+        { id: '2', name: 'dummy2', isDigitalDrawing: true },
+        { id: '3', name: 'dummy3', isDigitalDrawing: true }
+      ]);
+    });
+  });
+
+  describe('onUnmanagedDrawingSelection', () => {
+    it('should set the Current Drawings Selection to unmanaged', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.setCurrentDrawingsSelection = jasmine.createSpy();
+      
+      component.onUnmanagedDrawingSelection();
+
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledWith({ type: DrawingsSelectionOptions.unmanaged  });
+    });
+  });
+
+  describe('onFolderSelectionChanged', () => {
+    it('should set the Current Drawings Selection to all when the folder is null', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.setCurrentDrawingsSelection = jasmine.createSpy();
+      
+      component.onFolderSelectionChanged(null);
+
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledWith({ type: DrawingsSelectionOptions.all  });
+    });
+
+    it('should set the Current Drawings Selection to all when the folder is not selected', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.setCurrentDrawingsSelection = jasmine.createSpy();
+      
+      component.onFolderSelectionChanged(<any>{selected: false});
+
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledWith({ type: DrawingsSelectionOptions.all  });
+    });
+
+    it('should set the Current Drawings Selection to folder wit the name and id', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.setCurrentDrawingsSelection = jasmine.createSpy();
+      
+      component.onFolderSelectionChanged(<any>{id: '1', name: 'Folder123', selected: true});
+
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledWith({ type: DrawingsSelectionOptions.folder, id: '1', name: 'Folder123' });
+    });
+  });
+
+  describe('Unmanaged Drawings Link', () => {
+    it('should show the unmanaged drawings link if unmanagedDrawings is greater than 0', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.unmanagedDrawings$ = of(<any>[{id: "123"}]);
+      
+      const fixture = TestBed.createComponent(CompareDrawingsListComponent);
+      fixture.detectChanges();
+
+      const unmanagedDrawingsLink = fixture.debugElement.query(By.css('.unmanaged-drawings-button'));
+
+      expect(unmanagedDrawingsLink).toBeTruthy();
+    });
+
+    it('should hide the unmanaged drawings link if unmanagedDrawings is 0', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.unmanagedDrawings$ = of(<any>[]);
+      
+      const fixture = TestBed.createComponent(CompareDrawingsListComponent);
+      fixture.detectChanges();
+
+      const unmanagedDrawingsLink = fixture.debugElement.query(By.css('.unmanaged-drawings-button'));
+
+      expect(unmanagedDrawingsLink).toBeFalsy();
+    });
+  });
 
   it('should create a grid options for mep-grid', () => {
     const configSpy = spyOn(component, 'getGridConfigs');
@@ -183,12 +280,6 @@ describe('CompareDrawingsListComponent', () => {
     fixture.detectChanges();
     component.gridOptions.onSelectionChanged(gridMockData);
     expect(component.onSelectionChanged).toHaveBeenCalled();
-  });
-
-  it('should receive drawings list as an input and load the grid', () => {
-    component.drawingsList = mockList;
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#drawingCompareList')).toBeTruthy();
   });
 
   it('should emit the row selection event to the drawing base for drawing compare', () => {
@@ -207,7 +298,6 @@ describe('CompareDrawingsListComponent', () => {
   });
 
   it('should set specific configuration to the mep-grid', () => {
-    component.drawingsList = mockList;
     component.gridOptions = getMockGridOptions();
 
     fixture.detectChanges();
@@ -220,12 +310,40 @@ describe('CompareDrawingsListComponent', () => {
   });
 
   it('should clear the grid row selection', () => {
-    component.drawingsList = mockList;
     component.gridOptions = getMockGridOptions();
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
     spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
     component.clearRowSelection();
     fixture.detectChanges();
     expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+  });
+
+  describe('getGridConfigs', () => {
+    it('should create the grid options', () => {
+      const compareDrawingsListGridConfig = TestBed.inject(CompareDrawingsListGridConfig);
+      spyOn(compareDrawingsListGridConfig, 'getGridOptions').and.returnValue(<any>{
+        scrolling: { showScrollbar: '' },
+        toolbarOptions: { 
+          visible: false,
+          elementAttr: {},
+        },
+      });
+      
+      const fixture = TestBed.createComponent(CompareDrawingsListComponent);
+      component = fixture.componentInstance;
+      component.getGridConfigs();
+
+      expect(component.gridOptions).toEqual(jasmine.objectContaining({                 
+        toolbarOptions: {
+          visible: true,
+          elementAttr: { id: 'drawingCompareList' }
+        },
+        searchPanel: { 
+          visible: true, 
+          width: 240, 
+          placeholder: 'sharedGraphicalTakeoffFeature.drawings.search'
+        }
+      }));
+    });
   });
 });

@@ -7,13 +7,17 @@ import { StorageService } from '../services/storage.service';
   templateUrl: './authentication-header.component.html',
   styleUrls: ['./authentication-header.component.scss'],
 })
+
 export class AuthenticationHeaderComponent implements OnInit, OnDestroy {
   customerName: string;
   private subscription: Subscription;
 
-  constructor(public storageService: StorageService) {}
+  constructor(
+    public storageService: StorageService
+    ) { }
 
   ngOnInit(): void {
+    console.log('AUTH HEADER IS CALLED');
     // Subscribe to the customerName observable
     this.subscription = this.storageService.customerName.subscribe(name => {
       this.customerName = name;

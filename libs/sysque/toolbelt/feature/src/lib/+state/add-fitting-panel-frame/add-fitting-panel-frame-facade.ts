@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { IAddFittingPanelFrameFacade } from "@hcworkspace/sysque/toolbelt/data-access";
 import { Store } from "@ngrx/store";
 import { Injectable } from "@angular/core";
@@ -9,7 +13,7 @@ import { InitializeSystemInfo, sendPopupRoutingAction } from "../toolbelt.action
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
-import {  SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
+import { SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper//tooltip-item-info";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
@@ -92,7 +96,7 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
         return of(state.systemList)
     }
 
-    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
-        return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
+    getTooltipItemInfo(item: Item, category: string): TooltipItem[]{
+        return new TooltipItemInfo().getTooltipItemInfo(item, category);
     }
 }
