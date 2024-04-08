@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Signal } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 
