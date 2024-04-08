@@ -1,0 +1,46 @@
+<div class="top-container">
+    <label class="title">{{title}}</label>
+    <sysque-select-box 
+        [width]="114" 
+        [height]="30" 
+        [value]="selectedMinSizeRange"
+        [data]="sizeMinRanges"
+        (valueChanged)="onMinSizeRangeChanged($event.value)"
+        placeholder="Min">
+    </sysque-select-box>
+    <sysque-select-box 
+        [width]="114" 
+        [height]="30" 
+        [value]="selectedMaxSizeRange"
+        [data]="sizeMaxRanges"
+        (valueChanged)="onMaxSizeRangeChanged($event.value)"
+        placeholder="Max">
+    </sysque-select-box>
+</div>
+<div class="circuit-grid-body">
+    <dx-data-grid id="gridContainer" 
+        #sizeGrid 
+        keyExpr="id"
+        [dataSource]="sizeRangeItems" 
+        [columns]="columns"
+        [columnAutoWidth]="true"
+        [columnHidingEnabled]="true" 
+        [allowColumnResizing]="true" 
+        [columnResizingMode]="'widget'" 
+        [columnMinWidth]="30"
+        [columnAutoWidth]="true" 
+        [showColumnLines]="false"
+        [showRowLines]="false"
+        [sorting]="{ allowSearch: false, visible: false}"
+        [selection]="{
+            mode: 'multiple',
+            showCheckBoxesMode: 'always'
+         }" 
+        [selectedRowKeys]="selectedRowKeys"
+        [rowAlternationEnabled]="true"
+        height="100%"
+        >
+        <dxo-column-resizing [enabled]="true"></dxo-column-resizing>
+        <dxo-sorting [mode]="'none'"></dxo-sorting>
+    </dx-data-grid>
+</div>
