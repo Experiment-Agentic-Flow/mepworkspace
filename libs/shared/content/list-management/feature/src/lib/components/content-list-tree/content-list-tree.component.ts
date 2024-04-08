@@ -26,9 +26,9 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
-  @Input() listChangesInProgress: boolean = false;
+  @Input() isListManagementDisabled: boolean = false;
 
-  isListBeingModified = signal(false);
+  isListManagementDisabledSignal = signal(false); // Can be removed once input signals are available
   isListSelected = signal(false);
   isListReadOnly = signal(false);
   contentListTreeDataSource: DataSource;
@@ -85,8 +85,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       this.contentListFacade.loadLists(changes.categories.currentValue);
     }
 
-    if (changes.listChangesInProgress) {
-      this.isListBeingModified.set(changes.listChangesInProgress.currentValue);
+    if (changes.isListManagementDisabled) {
+      this.isListManagementDisabledSignal.set(changes.isListManagementDisabled.currentValue);
     }
   }
 
@@ -195,7 +195,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.toolbarItems = [
       getDeleteToolbarItem({
         id: 'deleteListButton',
-        isDisabled: computed(() => !this.isListSelected() || this.isListReadOnly() || this.isListBeingModified()),
+        isDisabled: computed(() => !this.isListSelected() || this.isListReadOnly() || this.isListManagementDisabledSignal()),
         tooltip: this.getDeleteTooltip(),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteList();
@@ -204,7 +204,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       getEditToolbarItem({
         id: 'editListButton',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
-        isDisabled: computed(() => !this.isListSelected() || this.isListReadOnly() || this.isListBeingModified()),
+        isDisabled: computed(() => !this.isListSelected() || this.isListReadOnly() || this.isListManagementDisabledSignal()),
         tooltip: this.getEditTooltip(),
         itemClicked: (action: MEPToolbarItem) => {
           this.isEditModeEnabled = true;
@@ -214,7 +214,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       getAddToolbarItem({
         id: 'addListButton',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
-        isDisabled: computed(() => this.isListReadOnly() || this.isListBeingModified()),
+        isDisabled: computed(() => this.isListReadOnly() || this.isListManagementDisabledSignal()),
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`)),
         itemClicked: (action: MEPToolbarItem) => {
           this.isEditModeEnabled = false;

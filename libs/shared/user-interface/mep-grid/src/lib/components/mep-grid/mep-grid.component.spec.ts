@@ -93,10 +93,13 @@ describe('MEPGridComponent', () => {
       get isNewRowActive() {
         return null;
       },
-      get isNewRowValid() {
+      get isRowValid() {
         return null;
       },
-      get newRowHasChanges() {
+      get isRowDirty() {
+        return null;
+      },
+      get isRowEditing() {
         return null;
       },
     });
@@ -174,11 +177,13 @@ describe('MEPGridComponent', () => {
     it('should emit the grid api as part of the gridApiReady event during initialization', () => {
       const rowService = TestBed.inject(MepGridRowEditingService);
       const newRowActiveSignal = signal(false).asReadonly();
-      const newRowValidSignal = signal(false).asReadonly();
-      const newRowHasChangesSignal = signal(false).asReadonly();
+      const rowValidSignal = signal(false).asReadonly();
+      const rowHasChangesSignal = signal(false).asReadonly();
+      const rowIsEditingSignal = signal(false).asReadonly();
       spyOnProperty(rowService, 'isNewRowActive', 'get').and.returnValue(newRowActiveSignal);
-      spyOnProperty(rowService, 'isNewRowValid', 'get').and.returnValue(newRowValidSignal);
-      spyOnProperty(rowService, 'newRowHasChanges', 'get').and.returnValue(newRowHasChangesSignal);
+      spyOnProperty(rowService, 'isRowValid', 'get').and.returnValue(rowValidSignal);
+      spyOnProperty(rowService, 'isRowDirty', 'get').and.returnValue(rowHasChangesSignal);
+      spyOnProperty(rowService, 'isRowEditing', 'get').and.returnValue(rowIsEditingSignal);
       const { fixture } = initComponent(false);
       const emitSpy = spyOn(fixture.componentInstance.gridApiReady, 'emit');
 
@@ -189,8 +194,9 @@ describe('MEPGridComponent', () => {
       expect(api).toEqual(
         jasmine.objectContaining({
           isNewRowActive: newRowActiveSignal,
-          isNewRowValid: newRowValidSignal,
-          newRowHasChanges: newRowHasChangesSignal,
+          isRowValid: rowValidSignal,
+          isRowDirty: rowHasChangesSignal,
+          isRowEditing: rowIsEditingSignal
         })
       );
     });
@@ -201,8 +207,8 @@ describe('MEPGridComponent', () => {
       const newRowValidSignal = signal(false).asReadonly();
       const newRowHasChangesSignal = signal(false).asReadonly();
       spyOnProperty(rowService, 'isNewRowActive', 'get').and.returnValue(newRowActiveSignal);
-      spyOnProperty(rowService, 'isNewRowValid', 'get').and.returnValue(newRowValidSignal);
-      spyOnProperty(rowService, 'newRowHasChanges', 'get').and.returnValue(newRowHasChangesSignal);
+      spyOnProperty(rowService, 'isRowValid', 'get').and.returnValue(newRowValidSignal);
+      spyOnProperty(rowService, 'isRowDirty', 'get').and.returnValue(newRowHasChangesSignal);
       const { fixture, component } = initComponent(false);
       
       const emitSpy = spyOn(component.gridApiReady, 'emit');
@@ -243,6 +249,8 @@ describe('MEPGridComponent', () => {
       'onFocusedCellChanging',
       'onRowValidating',
       'onEditorPreparing',
+      'onEditingStart',
+      'onCellPrepared'
     ].forEach((eventName: keyof MepGridRowEditingService) => {
       it(`should delegate the event: ${eventName} to the row editing service`, () => {
         const rowService = TestBed.inject(MepGridRowEditingService);

@@ -108,12 +108,13 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   onGridApiReady(gridApi) {
     this.mepGridApi = gridApi;
     
-    // Can be simplified once we have output signals as part of next angular update
+    // The gridApi being used to drive this state is scoped to this component, meaning any related stage changes
+    // that need to propagate out of this component requires us to either:
+    // A. Declare an effect to monitor the signal and emit when changes occur
+    // B. Expose the signal directly is some fashion (perhaps the use of a component store would be a possibility)
     runInInjectionContext(this.environmentInjector, () => {
       effect(() => {
-        const isItemEditing = computed(() => this.mepGridApi.isNewRowActive() || this.mepGridApi.isRowDirty());
-        this.itemEditingChanged.emit(isItemEditing());
-        return isItemEditing;
+        this.itemEditingChanged.emit(this.mepGridApi.isNewRowActive() || this.mepGridApi.isRowDirty());
       });
     });
   }

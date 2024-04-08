@@ -3,7 +3,7 @@
 <mep-manage-content-list
   *ngIf="isManageListPopUpVisible"
   [selectedList]="selectedList"
-  [isEditModeEnabled]="isEditModeEnabled"
+  [isListManagementDisabled]="isEditModeEnabled"
   (closePopup)="onClosePopup()"
   (listAdded)="onListAdded($event)"
   (listEdited)="onListEdited($event)"

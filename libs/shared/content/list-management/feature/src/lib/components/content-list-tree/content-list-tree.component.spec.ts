@@ -15,6 +15,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { By } from '@angular/platform-browser';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('ContentListTreeComponent', () => {
   let component: ContentListTreeComponent;
@@ -172,183 +173,213 @@ describe('ContentListTreeComponent', () => {
         expect(component.isEditModeEnabled).toBeFalsy();
       });
 
-      it('should call translate for disabled delete tooltip text when no list is selected', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        contentListFacade.selectedList$ = of(null);
-        initComponent();
+      describe('Delete button', () => {
+        const queryDeleteToolbarItem = (): MEPToolbarItem =>
+          component.toolbarItems.find((item) => item.id === 'deleteListButton');
 
-        component.toolbarItems[0].tooltipText$.subscribe();
+        it('should be disabled when no list is selected', () => {
+          contentListFacade.selectedList$ = of(null);
+          initComponent();
+  
+         const deleteButton = queryDeleteToolbarItem();
+  
+          expect(deleteButton.isDisabled()).toBeTruthy();
+        });
+  
+        it('should be disabled when seeded list is selected', () => {
+          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          initComponent();
+  
+          const deleteButton = queryDeleteToolbarItem();
+  
+          expect(deleteButton.isDisabled()).toBeTruthy();
+        });
+  
+        it('should be enabled when a list is selected', () => {
+          contentListFacade.selectedList$ = of({
+            id: '1234',
+            description: 'test1',
+          } as ContentList);
+          initComponent();
+  
+          const deleteButton = queryDeleteToolbarItem();
+  
+          expect(deleteButton.isDisabled()).toBeFalsy();
+        });
 
-        expect(translateSpy).toHaveBeenCalledWith(
-          `${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`
-        );
-      });
+        it('should set translated disabled tooltip text when no list is selected', () => {
+          contentListFacade.selectedList$ = of(null);
+          initComponent();
+  
+          const deleteButton = queryDeleteToolbarItem();
+  
+          expect(deleteButton.tooltip()).toEqual(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`);
+        });
+  
+        it('should set translated disabled tooltip text when seededList list is selected', () => {
+          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          initComponent();
+  
+          const deleteButton = queryDeleteToolbarItem();
+  
+          expect(deleteButton.tooltip()).toEqual(`${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`);
+        });
+  
+        it('should set translated tooltip text when a list is selected', () => {
+          contentListFacade.selectedList$ = of({
+            id: '1234',
+            description: 'test1',
+          } as ContentList);
+          initComponent();
+  
+          const deleteButton = queryDeleteToolbarItem();
+  
+          expect(deleteButton.tooltip()).toEqual(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltip`);
+        });
+  
+      })
 
-      it('should call translate for disabled delete tooltip text when seededList list is selected', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
-        initComponent();
+      describe('Edit button', () => {
+        const queryEditToolbarItem = (): MEPToolbarItem =>
+          component.toolbarItems.find((item) => item.id === 'editListButton');
 
-        component.toolbarItems[0].tooltipText$.subscribe();
+        it('should set a translated disabled tooltip text when no list is selected', () => {
+          contentListFacade.selectedList$ = of(null);
+          initComponent();
+  
+          const editButton = queryEditToolbarItem();
+  
+          expect(editButton.tooltip()).toEqual(`${featureScopeName}.contentListsTree.toolbar.editListTooltipDisabled`);
+        });
+  
+        it('should set a translated disabled tooltip text when seeded list is selected', () => {
+          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          initComponent();
+  
+          const editButton = queryEditToolbarItem();
+  
+          expect(editButton.tooltip()).toEqual(`${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`);
+        });
+  
+        it('should set a translated tooltip text when a list is selected', () => {
+          contentListFacade.selectedList$ = of({
+            id: '1234',
+            description: 'test1',
+          } as ContentList);
+          initComponent();
+  
+          const editButton = queryEditToolbarItem();
+  
+          expect(editButton.tooltip()).toEqual(`${featureScopeName}.contentListsTree.toolbar.editListTooltip`);
+        });
 
-        expect(translateSpy).toHaveBeenCalledWith(
-          `${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`
-        );
-      });
+        it('should be disabled when no list is selected', () => {
+          contentListFacade.selectedList$ = of(null);
+          initComponent();
+  
+          const editButton = queryEditToolbarItem();
+  
+          expect(editButton.isDisabled()).toBeTruthy();
+        });
 
-      it('should call translate for enabled delete tooltip text when a list is selected', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        contentListFacade.selectedList$ = of({
-          id: '1234',
-          description: 'test1',
-        } as ContentList);
-        initComponent();
+        it('should be disabled when seeded list is selected', () => {
+          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          initComponent();
+  
+          const editButton = queryEditToolbarItem();
+  
+          expect(editButton.isDisabled()).toBeTruthy();
+        });
+  
+        it('should be enabled when a list is selected', () => {
+          contentListFacade.selectedList$ = of({
+            id: '1234',
+            description: 'test1',
+          } as ContentList);
+          initComponent();
+  
+          const editButton = queryEditToolbarItem();
+  
+          expect(editButton.isDisabled()).toBeFalsy();
+        });
 
-        component.toolbarItems[0].tooltipText$.subscribe();
+        it('should set isManageListPopUpVisible to true and isEditModeEnabled to true when edit item clicked', () => {
+          initComponent();
+  
+          component.toolbarItems[1].itemClicked();
+  
+          expect(component.isManageListPopUpVisible).toBeTruthy();
+          expect(component.isEditModeEnabled).toBeTruthy();
+        });
+      })
 
-        expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltip`);
-      });
+      describe('Add button', () => {
+        const queryAddToolbarItem = (): MEPToolbarItem =>
+          component.toolbarItems.find((item) => item.id === 'addListButton');
 
-      it('should be disabled the delete button when no list is selected', () => {
-        contentListFacade.selectedList$ = of(null);
-        initComponent();
+        it('should be enabled when no list is selected', () => {
+          contentListFacade.selectedList$ = of(null);
+          initComponent();
+  
+          const addButton = queryAddToolbarItem();
+  
+          expect(addButton.isDisabled()).toBeFalsy();
+        });
 
-        let result: boolean;
-        component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
+        it('should be disabled when seeded list is selected', () => {
+          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          initComponent();
+  
+          const addButton = queryAddToolbarItem();
+  
+          expect(addButton.isDisabled()).toBeTruthy();
+        });
 
-        expect(result).toBeTruthy();
-      });
+        it('should be disabled when list management is configured as disabled', () => {
+          contentListFacade.selectedList$ = of({ isSeeded: false } as ContentList);
+          initComponent();
+          component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
+  
+          const addButton = queryAddToolbarItem();
+  
+          expect(addButton.isDisabled()).toBeTruthy();
+        });
 
-      it('should be disabled the delete button when seeded list is selected', () => {
-        contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
-        initComponent();
+        it('should be enabled when list management is configured as enabled', () => {
+          contentListFacade.selectedList$ = of({ isSeeded: false } as ContentList);
+          initComponent();
+          component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
+          
+          // Act
+          component.ngOnChanges({ isListManagementDisabled: { currentValue: false } as any });
+          const addButton = queryAddToolbarItem();
+  
+          expect(addButton.isDisabled()).toBeFalsy();
+        });
 
-        let result: boolean;
-        component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
+        it('should set a translated add tooltip text', () => {
+          contentListFacade.selectedList$ = of({
+            id: '1234',
+            description: 'test1',
+          } as ContentList);
+          initComponent();
+  
+          const addButton = queryAddToolbarItem();
+  
+          expect(addButton.tooltip()).toEqual(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`);
+        });
 
-        expect(result).toBeTruthy();
-      });
+        it('should set translated "add top level only" tooltip when seeded list is selected', () => {
+          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          initComponent();
+          
+          const addButton = queryAddToolbarItem();
 
-      it('should be enabled the delete button when a list is selected', () => {
-        contentListFacade.selectedList$ = of({
-          id: '1234',
-          description: 'test1',
-        } as ContentList);
-        initComponent();
-
-        let result: boolean;
-        component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
-
-        expect(result).toBeFalsy();
-      });
-
-      it('should call translate for disabled edit tooltip text when no list is selected', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        contentListFacade.selectedList$ = of(null);
-        initComponent();
-
-        component.toolbarItems[1].tooltipText$.subscribe();
-
-        expect(translateSpy).toHaveBeenCalledWith(
-          `${featureScopeName}.contentListsTree.toolbar.editListTooltipDisabled`
-        );
-      });
-
-      it('should call translate for disabled edit tooltip text when seeded list is selected', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
-        initComponent();
-
-        component.toolbarItems[1].tooltipText$.subscribe();
-
-        expect(translateSpy).toHaveBeenCalledWith(
-          `${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`
-        );
-      });
-
-      it('should call translate for enabled edit tooltip text when a list is selected', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        contentListFacade.selectedList$ = of({
-          id: '1234',
-          description: 'test1',
-        } as ContentList);
-        initComponent();
-
-        component.toolbarItems[1].tooltipText$.subscribe();
-
-        expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.toolbar.editListTooltip`);
-      });
-
-      it('should set translate for add top level only tooltip text when seeded list is selected', () => {
-        contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
-        initComponent();
-
-        expect(component.toolbarItems[2].tooltipText).toEqual(
-          `${featureScopeName}.contentListsTree.toolbar.addListTooltip`
-        );
-      });
-
-      it('should call translate for enabled add tooltip text', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        contentListFacade.selectedList$ = of({
-          id: '1234',
-          description: 'test1',
-        } as ContentList);
-        initComponent();
-
-        component.toolbarItems[2].tooltipText$.subscribe();
-
-        expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`);
-      });
-
-      it('should be disabled the edit button when no list is selected', () => {
-        contentListFacade.selectedList$ = of(null);
-        initComponent();
-
-        let result: boolean;
-        component.toolbarItems[1].disableItem$.subscribe((value) => (result = value));
-
-        expect(result).toBeTruthy();
-      });
-
-      it('should be disabled the edit button when seeded list is selected', () => {
-        contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
-        initComponent();
-
-        let result: boolean;
-        component.toolbarItems[1].disableItem$.subscribe((value) => (result = value));
-
-        expect(result).toBeTruthy();
-      });
-
-      it('should be enabled the edit button when a list is selected', () => {
-        contentListFacade.selectedList$ = of({
-          id: '1234',
-          description: 'test1',
-        } as ContentList);
-        initComponent();
-
-        let result: boolean;
-        component.toolbarItems[1].disableItem$.subscribe((value) => (result = value));
-
-        expect(result).toBeFalsy();
-      });
-
-      it('should set isManageListPopUpVisible to true and isEditModeEnabled to true when edit item clicked', () => {
-        initComponent();
-
-        component.toolbarItems[1].itemClicked();
-
-        expect(component.isManageListPopUpVisible).toBeTruthy();
-        expect(component.isEditModeEnabled).toBeTruthy();
-      });
+          expect(addButton.tooltip()).toEqual(
+            `${featureScopeName}.contentListsTree.toolbar.addListTooltip`
+          );
+        });
+      })
     });
   });
 
