@@ -1,5 +1,4 @@
 using hcui_e2e.Helpers.Estimates;
-using hcui_e2e.Helpers.NewFavoritesLists;
 using hcui_e2e.Helpers.NewItemLibrary;
 using hcui_e2e.Helpers.Takeoff.EstimateAssemblies;
 using hcui_e2e.Helpers.Takeoff.EstimateItems;
@@ -13,7 +12,6 @@ using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.NavigationMenu;
-using hcui_e2e.Pages.NewFavoritesLists;
 using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData;
 using liveCount_e2e.Helper;
@@ -42,7 +40,7 @@ namespace hcui_e2e.Helpers.Common
 {
   public class CommonHelper
   {
-    private static NewFavoritesDataModel favoritesName = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"))[0];
+    private static FavoritesDataModel favoritesName = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"))[0];
     private Takeoff.Assemblies.AssembliesHelper _assembliesHelper;
     private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
     private MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper _assemblyLibraryHelper;
@@ -60,7 +58,6 @@ namespace hcui_e2e.Helpers.Common
     private EstimateItemsHelper _estimateItemsHelper;
     private EstimatesPage _estimatesPage;
     private FavoritesHelper _favoritesHelper;
-    private string _favoritesListName = "TestFirstListName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private FavoritesListsPage _favoritesListsPage;
     private GraphicalTakeOffHelper.GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private DrawingHelper.DrawingHelper _hcuiDrawingHelper;
@@ -76,8 +73,7 @@ namespace hcui_e2e.Helpers.Common
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
     private NavigationHelper _navigationHelper;
     private NavigationMenuPage _navigationMenuPage;
-    private NewFavoritesListsHelper _newFavoritesListsHelper;
-    private NewFavoritesListsPage _newFavoritesListsPage;
+    private FavoritesListsPage _newFavoritesListsPage;
     private ProjectHelper _projectHelper;
     private string _scenarioRegionIndustry;
     private Spinners _spinner;
@@ -93,12 +89,11 @@ namespace hcui_e2e.Helpers.Common
     private EstimateLineItemData naElecItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     private EstimateLineItemData naElecItem_lengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
     private string quantity = "  10  ";
-    private int indexForNewFavorites = 1;
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
     private int[] xyCoords = { 200, 200, 400, 400 };
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-    private static List<NewFavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
+    private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
     private NewItemLibraryHelper _newItemLibraryHelper;
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private int rowIndex = 0;
@@ -117,8 +112,7 @@ namespace hcui_e2e.Helpers.Common
       ItemLibraryHelper itemLibraryHelper, TradeServiceHelper tradeServiceHelper,
       LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage, NavigationMenuPage navigationMenuPage,
       NavigationHelper navigationHelper,
-      NewFavoritesListsHelper newFavoritesListsHelper,
-      NewFavoritesListsPage NewFavoritesListsPage,
+      FavoritesListsPage NewFavoritesListsPage,
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
       Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper,
       Takeoff.Assemblies.AssembliesHelper assembliesHelper, EstimateAssembliesHelper estimateAssembliesHelper, FavoritesHelper favoritesHelper,
@@ -147,7 +141,6 @@ namespace hcui_e2e.Helpers.Common
       _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
       _navigationHelper = navigationHelper;
       _navigationMenuPage = navigationMenuPage;
-      _newFavoritesListsHelper = newFavoritesListsHelper;
       _newFavoritesListsPage = NewFavoritesListsPage;
       _projectHelper = projectHelper;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
@@ -249,19 +242,19 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToAddACountBasedItemLibraryItemToFavorite()
     {
       SelectMenuFromMyContent("Item Library");
-      _newFavoritesListsHelper.DeleteAllLists(toastMessageDataList[4]);
-      _newFavoritesListsHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
+      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
       _newItemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
-      NavigateToAppropriateFavoritesPageAndAddAnItem(naElecItem);
+      NavigateToFavoritesPageAndAddAnItem(naElecItem);
     }
 
     public void CommonStepsToAddALengthBasedItemLibraryItemToFavorite()
     {
       SelectMenuFromMyContent("Item Library");
-      _newFavoritesListsHelper.DeleteAllLists(toastMessageDataList[4]);
-      _newFavoritesListsHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
+      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
       _newItemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
-      NavigateToAppropriateFavoritesPageAndAddAnItem(naElecItem_lengthBased);
+      NavigateToFavoritesPageAndAddAnItem(naElecItem_lengthBased);
     }
 
     public void CommonStepsToChangeTheCanvasScaleInGraphicalTakeoff()
@@ -367,11 +360,6 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.ClickFirstDataRow();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      if (regionIndustry == RegionIndustry.USMech.ToString() && _contentSearchPage.IsSelectSizeDropDownDisplayed())
-      {
-        _contentSearchPage.ClickSelectSizeDropdown();
-        _contentSearchPage.SelectSize(content.Size);
-      }
 
       if (takeoffAssembly == false)
       {
@@ -427,79 +415,49 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInFullscreen(bool isNewFavorites = false)
+    public void CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInFullscreen()
     {
       SelectMenuFromMyContent("Item Library");
-      _newFavoritesListsHelper.DeleteAllLists(toastMessageDataList[4]);
-      _newFavoritesListsHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
+      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
       _newItemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
-      NavigateToAppropriateFavoritesPageAndAddAnItem(naElecItem);
+      NavigateToFavoritesPageAndAddAnItem(naElecItem);
       CommonStepsTillTakeOffWithoutDrawings();
-      if (isNewFavorites)
-      {
-        _favoritesHelper.SearchForFavorites(indexForNewFavorites);
-      }
-      else
-      {
-        _favoritesHelper.SearchForFavorites();
-      }
+      _favoritesHelper.SearchForFavorites();
       Takeoff(naElecItem, quantity);
     }
 
-    public void CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInGraphical(bool isNewFavorites = false)
+    public void CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInGraphical()
     {
       SelectMenuFromMyContent("Item Library");
-      _newFavoritesListsHelper.DeleteAllLists(toastMessageDataList[4]);
-      _newFavoritesListsHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
+      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
       _newItemLibraryHelper.CreateAnItem(itemlibraryData[9], rowIndex, toastMessageDataList[10]);
-      NavigateToAppropriateFavoritesPageAndAddAnItem(naElecItem);
+      NavigateToFavoritesPageAndAddAnItem(naElecItem);
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      if (isNewFavorites)
-      {
-        _favoritesHelper.SearchForFavoritesInGraphical(indexForNewFavorites);
-      }
-      else
-      {
-        _favoritesHelper.SearchForFavoritesInGraphical();
-      }
+      _favoritesHelper.SearchForFavoritesInGraphical();
       TakeOffMyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInGraphical(bool isNewFavorites = false)
+    public void CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInGraphical()
     {
-      NavigateToAppropriateFavoritesPageAndAddItem(_lengthAndCountBasedAssembly, true);
+      NavigateToFavoritesPageAndAddItem(_lengthAndCountBasedAssembly, true);
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      if (isNewFavorites)
-      {
-        _favoritesHelper.SearchForFavoritesInGraphical(indexForNewFavorites);
-      }
-      else
-      {
-        _favoritesHelper.SearchForFavoritesInGraphical();
-      }
+      _favoritesHelper.SearchForFavoritesInGraphical();
       TakeOffMyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullscreen(bool isNewFavorites = false)
+    public void CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullscreen()
     {
-      NavigateToAppropriateFavoritesPageAndAddItem(_lengthAndCountBasedAssembly, true);
+      NavigateToFavoritesPageAndAddItem(_lengthAndCountBasedAssembly, true);
       CommonStepsTillTakeOffWithoutDrawings();
-
-      if (isNewFavorites)
-      {
-        _favoritesHelper.SearchForFavorites(indexForNewFavorites);
-      }
-      else
-      {
-        _favoritesHelper.SearchForFavorites();
-      }
-
+      _favoritesHelper.SearchForFavorites();
       Takeoff(_lengthAndCountBasedAssembly, quantity, true);
     }
 
@@ -529,26 +487,19 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen(bool isNewFavorites = false)
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen()
     {
-      NavigateToAppropriateFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItem);
+      NavigateToFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItem);
       _favoritesHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithoutDrawings();
-      if (isNewFavorites)
-      {
-        _favoritesHelper.SearchForFavorites(indexForNewFavorites);
-      }
-      else
-      {
-        _favoritesHelper.SearchForFavorites();
-      }
+      _favoritesHelper.SearchForFavorites();
       Takeoff(_countBasedTradeServiceFavoriteItem, quantity);
     }
 
     public void CommonStepsToTakeoffATrimbleRecommendedListInFullscreen(EstimateLineItemData content)
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _favoritesHelper.SearchForFavorites();
+      _favoritesHelper.SearchForFavorites(rowIndex);
       _favoritesHelper.DrilldownSearch();
       _contentSearchPage.ClickFirstDataRow();
       _contentSearchPage.ClickTakeoffButton();
@@ -570,29 +521,20 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _favoritesHelper.SearchForFavoritesInGraphical();
+      _favoritesHelper.SearchForFavoritesInGraphical(rowIndex);
       _favoritesHelper.DrilldownSearch();
       TakeOffMyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    //this method can be replaced with CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(),
-    //and pass itemType instead of _countBasedTradeServiceFavoriteItem
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical(bool isNewFavorites = false)
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical()
     {
-      NavigateToAppropriateFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItem);
+      NavigateToFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItem);
       _favoritesHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      if (isNewFavorites)
-      {
-        _favoritesHelper.SearchForFavoritesInGraphical(indexForNewFavorites);
-      }
-      else
-      {
-        _favoritesHelper.SearchForFavoritesInGraphical();
-      }
+      _favoritesHelper.SearchForFavoritesInGraphical();
       TakeOffMyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
@@ -689,36 +631,29 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInFullscreen(bool isNewFavorites = false)
+    public void CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInFullscreen()
     {
       SelectMenuFromMyContent("Item Library");
-      _newFavoritesListsHelper.DeleteAllLists(toastMessageDataList[4]);
-      _newFavoritesListsHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
+      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
       _newItemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
-      NavigateToAppropriateFavoritesPageAndAddAnItem(naElecItem_lengthBased);
+      NavigateToFavoritesPageAndAddAnItem(naElecItem_lengthBased);
       CommonStepsTillTakeOffWithoutDrawings();
-      if (isNewFavorites)
-      {
-        _favoritesHelper.SearchForFavorites(indexForNewFavorites);
-      }
-      else
-      {
-        _favoritesHelper.SearchForFavorites();
-      }
+      _favoritesHelper.SearchForFavorites();
       Takeoff(naElecItem_lengthBased, quantity);
     }
 
     public void CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInGraphical()
     {
       SelectMenuFromMyContent("Item Library");
-      _newFavoritesListsHelper.DeleteAllLists(toastMessageDataList[4]);
-      _newFavoritesListsHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
+      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
       _newItemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
-      NavigateToAppropriateFavoritesPageAndAddAnItem(naElecItem_lengthBased);
+      NavigateToFavoritesPageAndAddAnItem(naElecItem_lengthBased);
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _favoritesHelper.SearchForFavoritesInGraphical(indexForNewFavorites);
+      _favoritesHelper.SearchForFavoritesInGraphical();
       TakeOffMyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
@@ -726,8 +661,8 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffALengthBasedItemLibraryItemInFullscreen()
     {
       SelectMenuFromMyContent("Item Library");
-      _newFavoritesListsHelper.DeleteAllLists(toastMessageDataList[4]);
-      _newFavoritesListsHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
+      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
       _newItemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
       CommonStepsTillTakeOffWithoutDrawings();
       _itemLibraryHelper.SearchForItemLibrary(naElecItem_lengthBased.Source);
@@ -738,8 +673,8 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical()
     {
       SelectMenuFromMyContent("Item Library");
-      _newFavoritesListsHelper.DeleteAllLists(toastMessageDataList[4]);
-      _newFavoritesListsHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
+      _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
       _newItemLibraryHelper.CreateAnItem(naElecItem_lengthBased, rowIndex, toastMessageDataList[10], true);
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
@@ -749,48 +684,25 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen(bool isNewFavorites = false)
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen()
     {
-      NavigateToAppropriateFavoritesPageAndAddItem(_lengthBasedTradeServiceFavoriteItem);
+      NavigateToFavoritesPageAndAddItem(_lengthBasedTradeServiceFavoriteItem);
       _favoritesHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithoutDrawings();
-      if (isNewFavorites)
-      {
-        _favoritesHelper.SearchForFavorites(indexForNewFavorites);
-      }
-      else
-      {
-        _favoritesHelper.SearchForFavorites();
-      }
+      _favoritesHelper.SearchForFavorites();
       Takeoff(_lengthBasedTradeServiceFavoriteItem, quantity);
     }
 
-    public void CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(EstimateLineItemData itemType, bool isNewFavorites = false, bool drawAnnotationForLinkInSplit = false)
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInGraphical()
     {
-      NavigateToAppropriateFavoritesPageAndAddItem(itemType);
+      NavigateToFavoritesPageAndAddItem(_lengthBasedTradeServiceFavoriteItem);
       _favoritesHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-
-      if (isNewFavorites)
-      {
-        _favoritesHelper.SearchForFavoritesInGraphical(indexForNewFavorites);
-      }
-      else
-      {
-        _favoritesHelper.SearchForFavoritesInGraphical();
-      }
-
+      _favoritesHelper.SearchForFavoritesInGraphical();
       TakeOffMyContentInGraphicalTakeOff();
-
-      if (drawAnnotationForLinkInSplit)
-      {
-        CommonStepsToEnterDataInTakeoffPanel(itemType, quantity, false);
-        CommonStepsAfterTakeoff();
-      }
-      else
-        CommonStepsToDrawInCanvasAndContextMenuCommit();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemInFullscreen()
@@ -817,56 +729,19 @@ namespace hcui_e2e.Helpers.Common
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
-      CommonStepsToEnterDataInTakeoffPanel(_lengthBasedTradeService, quantity, false);
+      CommonStepsToEnterDataInTakeoffPanel(_lengthBasedTradeService, quantity, true);
       CommonStepsAfterTakeoff();
       CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemInGraphicalWithoutAnnotations()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
-      TakeOffLibraryContentInGraphicalTakeOff();
-      CommonStepsToEnterDataInTakeoffPanel(_countBasedTradeServiceContent, quantity, false);
-      CommonStepsAfterTakeoff();
-      CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
-    }
-
-    public void CommonStepsToTakeoffALengthBasedEstimateItemInGraphicalWithoutAnnotations()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      TakeoffEstimateItemInGraphicalTakeoff(_lengthBasedCustomItem);
-      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
-    }
-
-    public void CommonStepsToTakeoffACountBasedEstimateItemInGraphicalWithoutAnnotations()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      TakeoffEstimateItemInGraphicalTakeoff(_countBasedCustomItem);
-      CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
-    }
-
-    public void CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical(bool isNewFavorites = false)
+    public void CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical()
     {
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _assembliesHelper.CommonStepsToSearchForAssemblies(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      if (isNewFavorites)
-      {
-        _estimateAssembliesHelper.AddFavoriteToEstimateAssemblies(indexForNewFavorites);
-      }
-      else
-      {
-        _estimateAssembliesHelper.AddFavoriteToEstimateAssemblies();
-      }
+      _estimateAssembliesHelper.AddFavoriteToEstimateAssemblies();
       _estimateAssembliesHelper.MakeEstimateAssembliesDescriptionUnique();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
@@ -979,44 +854,28 @@ namespace hcui_e2e.Helpers.Common
       _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
     }
 
-    public void NavigateToAppropriateFavoritesPageAndAddItem(EstimateLineItemData searchItem, bool assemblyItem = false)
+    public void NavigateToFavoritesPageAndAddItem(EstimateLineItemData searchItem, bool assemblyItem = false)
     {
       if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
       {
         _favoritesListsPage.ClickMenuMyContent();
       }
-      if (_favoritesListsPage.CheckForFavoritesLists())
-      {
-        _favoritesHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
-        _favoritesHelper.AddItemToAFavoritesList(_scenarioRegionIndustry, searchItem);
-      }
-      else
-      {
-        _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
-        _navigationMenuPage.ClickFavoritesListsMenu();
-        _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
-        _newFavoritesListsHelper.AddItemsToAFavoritesList(searchItem, toastMessageDataList[5], assemblyItem);
-      }
+      _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
+      _navigationMenuPage.ClickFavoritesListsMenu();
+      _favoritesHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
+      _favoritesHelper.AddItemsToAFavoritesList(searchItem, toastMessageDataList[5], assemblyItem);
     }
 
-    public void NavigateToAppropriateFavoritesPageAndAddAnItem(EstimateLineItemData searchItem)
+    public void NavigateToFavoritesPageAndAddAnItem(EstimateLineItemData searchItem)
     {
       if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
       {
         _favoritesListsPage.ClickMenuMyContent();
       }
-      if (_favoritesListsPage.CheckForFavoritesLists())
-      {
-        _favoritesHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
-        _favoritesHelper.AddItemToAFavoritesList(_scenarioRegionIndustry, searchItem);
-      }
-      else
-      {
-        _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
-        _navigationMenuPage.ClickFavoritesListsMenu();
-        _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
-        _newFavoritesListsHelper.AddItemToFavoritesFromItemLibrary(searchItem, toastMessageDataList[5]);
-      }
+      _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
+      _navigationMenuPage.ClickFavoritesListsMenu();
+      _favoritesHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
+      _favoritesHelper.AddItemToFavoritesFromItemLibrary(searchItem, toastMessageDataList[5]);
     }
 
     public void NavigateToPrimaryApplicationWindow()
@@ -1087,14 +946,6 @@ namespace hcui_e2e.Helpers.Common
     {
       CommonStepsToTakeoff(content, quantity, takeoffAssembly, regionIndustry);
       CommonStepsAfterTakeoff();
-    }
-
-    public void TakeoffEstimateItemInGraphicalTakeoff(EstimateLineItemData itemType)
-    {
-      _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, itemType);
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void TakeOffLibraryContentInGraphicalTakeOff()

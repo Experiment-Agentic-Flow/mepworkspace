@@ -28,24 +28,24 @@ export class RemoveSystemCategoryComponent {
   @Output() close = new EventEmitter();
   result: Observable<SystemOptionsReturnCodes>;
   systemState: SysqueElectricalState;
-  message = '';
+  windowType = '';
 
   constructor(@Inject(REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemCategoryFacade) { }
 
   ngOnInit(): void {
-    this.message = this.componentTitle.includes(GlobalConstants.System) ? GlobalConstants.System : GlobalConstants.Category;
+    this.windowType = this.componentTitle.includes(GlobalConstants.System) ? GlobalConstants.System : GlobalConstants.Category;
     this.removeSystemFacade.showWindow();
     this.systemState = this.removeSystemFacade.getSystemState();
-    this.data.msgSystemName = this.systemState?.selectedSystem;
+    this.data.msgSystemName = this.windowType === GlobalConstants.System ? this.systemState?.selectedSystem : this.systemState?.selectedCategory;
   }
 
-  closeWindow() {
+  closeWindow(): void {
     this.removeSystemFacade.closeWindow();
     this.visible = false;
     this.close.emit();
   }
 
-  removeSystem() {
+  removeSystem(): void {
     this.result = this.removeSystemFacade.removeSystem('OnRemoveSystemDialogClick', this.data.msgSystemName);
     if (this.result != null) {
       this.removeSystemFacade.updateSystemInfo(this.data.msgSystemName);
