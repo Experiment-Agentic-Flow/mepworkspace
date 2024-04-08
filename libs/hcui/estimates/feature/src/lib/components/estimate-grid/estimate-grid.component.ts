@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject } from 'rxjs';
@@ -34,7 +33,6 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
 
   isCreateEstimatePopUpVisible: boolean;
   isDuplicateEstimatePopUpVisible: boolean;
-  isDuplicateEstimateFeatureEnabled = false;
 
   autoCreateEstimateQueryParams: {
     estimateId: string;
@@ -93,15 +91,13 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
         withLatestFrom(
           this.estimatesFacade.loaded$,
           this.stateService.selectedProjectId$,
-          this.stateService.featureFlagData$
         ),
-        filter(([, , selectedProjectId, ,]) => selectedProjectId !== undefined),
+        filter(([, , selectedProjectId]) => selectedProjectId !== undefined),
         takeUntilDestroyed()
       )
-      .subscribe(([allEstimates, loaded, projectId, ffData]) => {
+      .subscribe(([allEstimates, loaded, projectId]) => {
         this.projectId = projectId;
-        this.isDuplicateEstimateFeatureEnabled = ffData.TruEst_DEV_DuplicateEstimate;
-        
+
         if (this.autoCreateEstimateMode) {
           this.validateAutoCreateEstimate(this.autoCreateEstimateQueryParams.estimateId, allEstimates);
         }

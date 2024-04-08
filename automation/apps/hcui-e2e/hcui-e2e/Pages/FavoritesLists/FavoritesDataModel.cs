@@ -1,6 +1,6 @@
-namespace hcui_e2e.Pages.NewFavoritesLists
+namespace hcui_e2e.Pages.FavoritesLists
 {
-  public class NewFavoritesDataModel
+  public class FavoritesDataModel
   {
     public string FavoriteListName { get; set; }
 
