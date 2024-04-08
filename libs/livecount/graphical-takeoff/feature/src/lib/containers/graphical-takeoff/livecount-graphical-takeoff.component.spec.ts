@@ -2,11 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  NextTakeoff,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CompareDrawingsComponent,
   DrawingCanvasSnackbarService,
@@ -21,9 +18,9 @@ import { LinkTakeoffComponent } from '../link-takeoff/link-takeoff.component';
 import { LiveCountGraphicalTakeoffComponent } from './livecount-graphical-takeoff.component';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
-  let activeCanvasService: ActiveCanvasService;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
+  let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let navigationFacade: NavigationFacade;
   let toastService: ToastService;
@@ -32,11 +29,6 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   let fixture: ComponentFixture<LiveCountGraphicalTakeoffComponent>;
 
   beforeEach(async () => {
-    activeCanvasService = MockService(ActiveCanvasService, {
-      nextTakeoff$: of(null),
-    });
-    spyOnAllFunctions(activeCanvasService);
-
     navigationFacade = MockService(NavigationFacade);
     spyOnAllFunctions(navigationFacade);
 
@@ -52,6 +44,12 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
+    graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get nextTakeoff$() {
+        return of(null);
+      },
+    });
+
     await TestBed.configureTestingModule({
       declarations: [
         LiveCountGraphicalTakeoffComponent,
@@ -61,12 +59,12 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: ToastService, useValue: toastService },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
       ],
     }).compileComponents();
   });
@@ -206,10 +204,12 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
   describe('next Takeoff', () => {
     it('should display linkExistingTakeoff snackbar', () => {
-      activeCanvasService.nextTakeoff$ = of({
-        takeoffId: 'takeoffId',
-        isLinkToEstimatingStep: false,
-      } as NextTakeoff);
+      spyOnProperty(graphicalTakeoffApi, 'nextTakeoff$').and.returnValue(
+        of({
+          takeoffId: 'takeoffId',
+          isLinkToEstimatingStep: false,
+        } as NextTakeoff)
+      );
 
       fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -219,10 +219,12 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     });
 
     it('should display linkToEstimating snackbar', () => {
-      activeCanvasService.nextTakeoff$ = of({
-        takeoffId: 'takeoffId',
-        isLinkToEstimatingStep: true,
-      } as NextTakeoff);
+      spyOnProperty(graphicalTakeoffApi, 'nextTakeoff$').and.returnValue(
+        of({
+          takeoffId: 'takeoffId',
+          isLinkToEstimatingStep: true,
+        } as NextTakeoff)
+      );
 
       fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -232,7 +234,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     });
 
     it('should hide linkTakeoff snackbars when next takeoff model is undefined', () => {
-      activeCanvasService.nextTakeoff$ = of(null);
+      spyOnProperty(graphicalTakeoffApi, 'nextTakeoff$').and.returnValue(of(null));
 
       fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
       component = fixture.componentInstance;
