@@ -25,8 +25,8 @@
     "listToSeededListMoveError": "Lists cannot be moved into Trimble Recommendations"
   },
   "contentListsGrid": {
-    "noItems": "Selected Folder has no items",
-    "noItemsDescription": "Select another folder to see your items",
+    "noItems": "No Items Found",
+    "noItemsDescription": "Looks like you haven't added any content yet. <br/> Click the <b>{{buttonName}}</b> button to add a new item.",
     "selectContentList": "Select a List",
     "selectContentListDescription": "Select a list on the left to see your items",
     "toolbar": {
@@ -35,7 +35,7 @@
       "deleteItemTooltip": "Remove Item",
       "deleteItemTooltipDisabled": "Select an item to be removed",
       "itemReadonlyTooltip": "Trimble Recommendations lists cannot be modified",
-      "createItemDisabledTooltip": "[--]"
+      "createItemDisabledTooltip": "Item creation is already in progress"
     },
     "deleteItemDialogTitle": "Remove Item?",
     "deleteItemDialogDescription": "This will permanently remove this item from the list",
@@ -58,7 +58,8 @@
     "createButton": "Create",
     "renameButton": "Save",
     "noValueValidationMessage": "Name is required",
-    "duplicateValueValidationMessage": "Name must be unique at the same level"
+    "duplicateValueValidationMessage": "Name must be unique at the same level",
+    "seededListTooltip": "Only a top level list can be created when a Trimble Recommended list is selected"
   },
   "contentListItemManagement": {
     "addItemsToList": "[Add Items to List]",

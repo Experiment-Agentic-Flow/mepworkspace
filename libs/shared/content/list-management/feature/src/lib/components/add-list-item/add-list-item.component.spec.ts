@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { AddListItemComponent } from './add-list-item.component';
-import { AddListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -17,7 +17,7 @@ describe('AddListItemComponent', () => {
   let fixture: ComponentFixture<AddListItemComponent>;
 
   beforeEach(waitForAsync(() => {
-    const addListItemFacade = MockService(AddListItemFacade, {
+    const contentListItemFacade = MockService(ContentListItemFacade, {
       addItemSuccess$: EMPTY,
       addItemFailure$: EMPTY,
       isAddItemSpinnerVisible$: EMPTY,
@@ -33,10 +33,11 @@ describe('AddListItemComponent', () => {
         }),
       ],
       declarations: [AddListItemComponent, SliderPanelTestDoubleComponent, MockComponent(ContentSearchComponent)],
-      providers: [AddListItemFacade, { provide: MepToastService, useFactory: () => MockService(MepToastService) }],
+      providers: [
+        { provide: ContentListItemFacade, useFactory: () => contentListItemFacade },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
+      ],
     }).compileComponents();
-
-    TestBed.overrideProvider(AddListItemFacade, { useFactory: () => addListItemFacade });
   }));
 
   function setupFixture() {
@@ -52,8 +53,8 @@ describe('AddListItemComponent', () => {
   });
 
   it('should show spinner on the panel when adding item to list', () => {
-    const addListItemFacade = TestBed.inject(AddListItemFacade);
-    addListItemFacade.isAddItemSpinnerVisible$ = of(true);
+    const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+    contentListItemFacade.isAddItemSpinnerVisible$ = of(true);
     setupFixture().detectChanges();
 
     // Act
@@ -61,7 +62,9 @@ describe('AddListItemComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    const sliderPanel = fixture.debugElement.query(By.directive(SliderPanelTestDoubleComponent)).injector.get(SliderPanelTestDoubleComponent);
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelTestDoubleComponent))
+      .injector.get(SliderPanelTestDoubleComponent);
     expect(sliderPanel.showMepBusy).toBeTruthy();
   });
 
@@ -139,7 +142,7 @@ describe('AddListItemComponent', () => {
   });
 
   it('should call the facade with the item that was selected to be added to the list', () => {
-    const addItemFacade = TestBed.inject(AddListItemFacade);
+    const addItemFacade = TestBed.inject(ContentListItemFacade);
     jest.spyOn(addItemFacade, 'itemSelectedToAdd');
 
     const itemAddedSubject = new Subject();
@@ -156,34 +159,34 @@ describe('AddListItemComponent', () => {
 
   describe('Status Toasts', () => {
     it('should show a success message when the item was added successfully', () => {
-      const itemAddedSuccessSubject = new Subject<void>();
+      const itemAddedSuccessSubject = new Subject<any>();
 
-      const addItemFacade = TestBed.inject(AddListItemFacade);
-      addItemFacade.addItemSuccess$ = itemAddedSuccessSubject.asObservable();
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      contentListItemFacade.addItemSuccess$ = itemAddedSuccessSubject.asObservable();
 
       const toastService = TestBed.inject(MepToastService);
       jest.spyOn(toastService, 'success');
       setupFixture().detectChanges();
 
       // Act
-      itemAddedSuccessSubject.next();
+      itemAddedSuccessSubject.next({});
 
       // Assert
       expect(toastService.success).toHaveBeenCalledWith('listManagement.addListItem.addItemSuccess');
     });
 
     it('should show an error message when the item failed to be added', () => {
-      const itemAddedFailedSubject = new Subject<void>();
+      const itemAddedFailedSubject = new Subject<any>();
 
-      const addItemFacade = TestBed.inject(AddListItemFacade);
-      addItemFacade.addItemFailure$ = itemAddedFailedSubject.asObservable();
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      contentListItemFacade.addItemFailure$ = itemAddedFailedSubject.asObservable();
 
       const toastService = TestBed.inject(MepToastService);
       jest.spyOn(toastService, 'error');
       setupFixture().detectChanges();
 
       // Act
-      itemAddedFailedSubject.next();
+      itemAddedFailedSubject.next({});
 
       // Assert
       expect(toastService.error).toHaveBeenCalledWith('listManagement.addListItem.addItemFailure');

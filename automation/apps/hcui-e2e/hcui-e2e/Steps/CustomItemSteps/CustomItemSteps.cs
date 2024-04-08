@@ -126,43 +126,43 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Given(@"the estimator retakeoff count based custom item as count based custom item")]
     public void GivenTheEstimatorRetakeoffCountBasedCustomItemAsCountBasedCustomItem()
     {
-      _estimateItemsHelper.RetakeoffEstimateItem(2, _reTakeoffCountBasedCustomItemAsCountBased.ItemDescription, _reTakeoffCountBasedCustomItemAsCountBased.MeasureType, _reTakeoffCountBasedCustomItemAsCountBased.Quantity);
+      _estimateItemsHelper.RetakeoffEstimateItem(2, _reTakeoffCountBasedCustomItemAsCountBased.MeasureType, _reTakeoffCountBasedCustomItemAsCountBased.Quantity);
     }
 
     [Given(@"the estimator retakeoff count based custom item as length based custom item")]
     public void GivenTheEstimatorRetakeoffCountBasedCustomItemAsLengthBasedCustomItem()
     {
-      _estimateItemsHelper.RetakeoffEstimateItem(2, _reTakeoffCountBasedCustomItemAsLengthBased.ItemDescription, _reTakeoffCountBasedCustomItemAsLengthBased.MeasureType, _reTakeoffCountBasedCustomItemAsLengthBased.Quantity);
+      _estimateItemsHelper.RetakeoffEstimateItem(2, _reTakeoffCountBasedCustomItemAsLengthBased.MeasureType, _reTakeoffCountBasedCustomItemAsLengthBased.Quantity);
     }
 
     [Given(@"the estimator retakeoff count based custom item at index (.*) as count based custom item")]
     public void GivenTheEstimatorRetakeoffCountBasedCustomItemAtIndexAsCountBasedCustomItem(int index)
     {
-      _estimateItemsHelper.RetakeoffEstimateItem(index, _reTakeoffCountBasedCustomItemAsCountBased.ItemDescription, _reTakeoffCountBasedCustomItemAsCountBased.MeasureType, _reTakeoffCountBasedCustomItemAsCountBased.Quantity);
+      _estimateItemsHelper.RetakeoffEstimateItem(index, _reTakeoffCountBasedCustomItemAsCountBased.MeasureType, _reTakeoffCountBasedCustomItemAsCountBased.Quantity);
     }
 
     [Given(@"the estimator retakeoff empty size custom item at index (.*)")]
     public void GivenTheEstimatorRetakeoffEmptySizeCustomItemAtIndex(int index)
     {
-      _estimateItemsHelper.RetakeoffEstimateItem(index, _customItemWithEmptySize.ItemDescription, _customItemWithEmptySize.MeasureType, _customItemWithEmptySize.Quantity);
+      _estimateItemsHelper.RetakeoffEstimateItem(index, _customItemWithEmptySize.MeasureType, _customItemWithEmptySize.Quantity);
     }
 
     [Given(@"the estimator retakeoff length based custom item as count based custom item")]
     public void GivenTheEstimatorRetakeoffLengthBasedCustomItemAsCountBasedCustomItem()
     {
-      _estimateItemsHelper.RetakeoffEstimateItem(2, _reTakeoffLengthBasedCustomItemAsCountBased.ItemDescription, _reTakeoffLengthBasedCustomItemAsCountBased.MeasureType, _reTakeoffLengthBasedCustomItemAsCountBased.Quantity);
+      _estimateItemsHelper.RetakeoffEstimateItem(2, _reTakeoffLengthBasedCustomItemAsCountBased.MeasureType, _reTakeoffLengthBasedCustomItemAsCountBased.Quantity);
     }
 
     [Given(@"the estimator retakeoff length based custom item as length based custom item")]
     public void GivenTheEstimatorRetakeoffLengthBasedCustomItemAsLengthBasedCustomItem()
     {
-      _estimateItemsHelper.RetakeoffEstimateItem(2, _reTakeoffLengthBasedCustomItemAsLengthBased.ItemDescription, _reTakeoffLengthBasedCustomItemAsLengthBased.MeasureType, _reTakeoffLengthBasedCustomItemAsLengthBased.Quantity);
+      _estimateItemsHelper.RetakeoffEstimateItem(2, _reTakeoffLengthBasedCustomItemAsLengthBased.MeasureType, _reTakeoffLengthBasedCustomItemAsLengthBased.Quantity);
     }
 
     [Given(@"the estimator retakeoff length based custom item at index (.*) as length based custom item")]
     public void GivenTheEstimatorRetakeoffLengthBasedCustomItemAtIndexAsLengthBasedCustomItem(int index)
     {
-      _estimateItemsHelper.RetakeoffEstimateItem(index, _reTakeoffLengthBasedCustomItemAsLengthBased.ItemDescription, _reTakeoffLengthBasedCustomItemAsLengthBased.MeasureType, _reTakeoffLengthBasedCustomItemAsLengthBased.Quantity);
+      _estimateItemsHelper.RetakeoffEstimateItem(index, _reTakeoffLengthBasedCustomItemAsLengthBased.MeasureType, _reTakeoffLengthBasedCustomItemAsLengthBased.Quantity);
     }
 
     [Given(@"the estimator selects to Create and Takeoff Custom Item slider")]
@@ -325,7 +325,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [When(@"the estimator selects a custom item and click on takeoff button enters quantity to retakeoff item")]
     public void WhenTheEstimatorSelectsACustomItemAndClickOnTakeoffButtonEntersQuantityToRetakeoffItem()
     {
-      _estimateItemsHelper.RetakeoffEstimateItem(1, _reTakeoffCountBasedCustomItemAsCountBased.ItemDescription, _reTakeoffCountBasedCustomItemAsCountBased.MeasureType, _reTakeoffCountBasedCustomItemAsCountBased.Quantity);
+      _estimateItemsHelper.RetakeoffEstimateItem(1, _reTakeoffCountBasedCustomItemAsCountBased.MeasureType, _reTakeoffCountBasedCustomItemAsCountBased.Quantity);
     }
 
     [When(@"the estimator selects the custom item and click on delete icon")]

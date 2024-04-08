@@ -13,5 +13,8 @@
   "cancelWarningMessage": "Are you sure you want to cancel? All changes will not be saved",
   "yesCancel": "Yes, Cancel",
   "no": "No",
-  "confirmation": "Confirmation"
+  "confirmation": "Confirmation",
+  "discardChangesTitle": "Discard Changes?",
+  "discardChangesMessage": "Changes you made will not be saved",
+  "discardButton": "Discard"
 }

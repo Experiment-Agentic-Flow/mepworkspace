@@ -5,7 +5,6 @@ import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
-  EstimatesResolverService,
   EstimatesWithoutProjectResolverService,
   ProjectEstimatesResolverService,
   UserResolverService,
@@ -246,7 +245,6 @@ const appRoutes: Routes = [
     resolve: {
       ProjectsResolverService,
       EstimatesWithoutProjectResolverService,
-      EstimatesResolverService,
       user: UserResolverService,
     },
     data: {
@@ -582,6 +580,10 @@ const appRoutes: Routes = [
   {
     path: 'mycontent/companywbs',
     loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.wbsFeatureRoutes),
+  },
+  {
+    path: 'estimatewbs',
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.estimateWbsRoutes),
   }
 ];
 

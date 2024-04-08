@@ -1,13 +1,34 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableArrangementUi } from './cable-arrangement.ui';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CableFacade, GroupingArrangement } from '@hcworkspace/electricaldomain/cable/data-access';
+import { of } from 'rxjs';
+import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 describe('CableArrangementUi', () => {
   let component: CableArrangementUi;
   let fixture: ComponentFixture<CableArrangementUi>;
+  let opts : SelectionOptions<GroupingArrangement> = {
+    availableOptions: [{
+      available: true,
+      displayValue: "Horizontal Spaced",
+      notAvailableReason:'',
+      value: GroupingArrangement.HorizontalSpaced
+    }],
+    available: true,
+    notAvailableReason: ''
+  }
+  let cableFacade: Partial<CableFacade> = {
+    groupingArrangement$: of(GroupingArrangement.HorizontalSpaced),
+    groupingArrangementOpts$ : of(opts)
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CableArrangementUi],
+      imports: [CableArrangementUi, TranslocoTestingModule.forRoot({
+        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+      })],
+      providers: [{provide: CableFacade, useValue: cableFacade}]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableArrangementUi);

@@ -96,6 +96,9 @@ describe('DiscoverySearchRectangularAdapter', () => {
               },
               attributes: {
                 measureType: 'measure-type-1',
+                material: 'material-1',
+                finish: 'finish-1',
+                color: 'color-1',
               },
               contributors: [
                 {
@@ -135,6 +138,9 @@ describe('DiscoverySearchRectangularAdapter', () => {
             unitPrice: 1000,
             modelSources: [],
             laborValues: {},
+            material: 'material-1',
+            finish: 'finish-1',
+            color: 'color-1',
           });
 
         const subject = TestBed.inject(DiscoverySearchRectangularAdapter);
@@ -164,6 +170,9 @@ describe('DiscoverySearchRectangularAdapter', () => {
             unitPrice: 1000,
             modelSources: [],
             laborValues: {},
+            material: 'material-1',
+            finish: 'finish-1',
+            color: 'color-1',
           },
         ]);
       });
@@ -185,6 +194,9 @@ describe('DiscoverySearchRectangularAdapter', () => {
               },
               attributes: {
                 measureType: 'measure-type-1',
+                material: 'material-1',
+                finish: 'finish-1',
+                color: 'color-1',
               },
               contributors: [
                 {
@@ -207,22 +219,27 @@ describe('DiscoverySearchRectangularAdapter', () => {
         };
         const discoverySearchService = TestBed.inject(DiscoverySearchService);
         spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchReponse));
-        spyOn(discoveryItemMapper, 'mapToDiscoveryItem').withArgs(searchReponse.items[0], LaborUnits.TrimbleLabor).and.returnValue({
-          catalogNumber: 'catalog-number-1',
-          id: 'component-id-1',
-          itemDescription: 'description-1',
-          itemType: 'class-1',
-          installationType: 'installation-type-1',
-          laborHours: 100,
-          laborQuantity: 10,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: 'measure-type-1',
-          size: 'No Size',
-          priceQuantity: 100,
-          unitPrice: 1000,
-          modelSources: [],
-          laborValues: {},
-        });
+        spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
+          .withArgs(searchReponse.items[0], LaborUnits.TrimbleLabor)
+          .and.returnValue({
+            catalogNumber: 'catalog-number-1',
+            id: 'component-id-1',
+            itemDescription: 'description-1',
+            itemType: 'class-1',
+            installationType: 'installation-type-1',
+            laborHours: 100,
+            laborQuantity: 10,
+            manufacturerName: 'manufacturer-name-1',
+            measureType: 'measure-type-1',
+            size: 'No Size',
+            priceQuantity: 100,
+            unitPrice: 1000,
+            modelSources: [],
+            laborValues: {},
+            material: 'material-1',
+            finish: 'finish-1',
+            color: 'color-1',
+          });
 
         const subject = TestBed.inject(DiscoverySearchRectangularAdapter);
         const emits = [];
@@ -251,6 +268,9 @@ describe('DiscoverySearchRectangularAdapter', () => {
             unitPrice: 1000,
             modelSources: [],
             laborValues: {},
+            material: 'material-1',
+            finish: 'finish-1',
+            color: 'color-1',
           },
         ]);
       });
