@@ -6,6 +6,7 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
+using System.Collections.Generic;
 using Xunit;
 
 namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
@@ -81,6 +82,53 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       _itemsPage.WaitForGreenToastMessageToBeVisible();
 
       _itemsPage.VerifyGreenToastMessage(toastMessage.Message);
+    }
+
+    public void CreateItem(List<EstimateLineItemData> items, int listIndex, Common.ToastMessage toastMessage, bool quantityIs = false, bool secondItemquantityIs = false)
+    {
+      _itemsPage.ClickItemDisplayed(listIndex);
+
+      foreach (var item in items)
+      {
+        _itemsPage.ClickCreateItemButton();
+
+        _itemsPage.EnterCatalogNumber(item.CatalogNumber);
+
+        _itemsPage.EnterItemDescription(item.ItemDescription);
+
+        _itemsPage.EnterSize(item.Size);
+
+        _itemsPage.EnterMaterial(item.Material);
+
+        _itemsPage.EnterItemType(item.ItemType);
+
+        _itemsPage.EnterManufacturer(item.Manufacturer);
+
+        _itemsPage.EnterPrice(item.Price);
+
+        _itemsPage.EnterPriceUnit(item.PriceUnit);
+
+        _itemsPage.EnterLabor(item.Labor);
+
+        _itemsPage.EnterLaborUnit(item.LaborUnit);
+
+        if (quantityIs || secondItemquantityIs == false)
+        {
+          _itemsPage.SelectCountQuantityIs(item.MeasureType);
+        }
+        else
+        {
+          _itemsPage.SelectLengthQuantityIs(item.MeasureType);
+        }
+
+        _itemsPage.HitTabKey();
+
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+        _itemsPage.WaitForGreenToastMessageToBeVisible();
+
+        _itemsPage.VerifyGreenToastMessage(toastMessage.Message);
+      }
     }
 
     public void DeleteAnItem(string rowIndexOfItem, Common.ToastMessage toastMessage)
@@ -183,11 +231,14 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       _contentSearchPage.SelectContentSource(contentSource);
     }
 
+    //CreateMultipleItemLists
     public void CreateItem(EstimateLineItemData item, bool quantityIs = false)
     {
       _itemsPage.DoubleClickItemListDisplayed();
       CommonStepsToCreateItemList(item, quantityIs);
     }
+
+    //CreateMultipleItemLists
 
     public void CreateItemList(string itemListName)
     {
@@ -205,11 +256,14 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       CreateSecondItem(item2, secondItemquantityIs);
     }
 
+    //CreateMultipleItemLists
     public void CreateSecondItem(EstimateLineItemData item, bool quantityIs = false)
     {
       _itemsPage.DoubleClickSecondItemListDisplayed();
       CommonStepsToCreateItemList(item, quantityIs);
     }
+
+    //CreateMultipleItemLists
 
     public void CreateSecondItemList(string itemListName)
     {
@@ -217,6 +271,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       CommonStepsToCreateSecondItemList(itemListName);
     }
 
+    //CreateMultipleItemLists
     public void DeleteAllFolders()
     {
       CommonStepsForMyContentSetUp();

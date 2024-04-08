@@ -3,7 +3,7 @@ Feature: Item Takeoff
 Scenario: Create a count based item and then take off
 
   Given the estimator for <regionIndustry> has logged in
-  And the estimator choose to create an item in the list
+  And the estimator creates a count based item
   When the estimator take off a count item without drawing
   Then the item is displayed in the audit trail
 

@@ -16,7 +16,7 @@
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
-    "Price": "2.80",
+    "Price": "2804.82",
     "Labor": "0.500",
     "LaborUnit": "1",
     "PriceUnit": "100",
@@ -32,18 +32,18 @@
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
     "WorkBreakdown": "WBS",
-    "NetPrice": "2.80",
+    "NetPrice": "2804.82",
     "Count": "10.00",
     "Length": "",
     "Size": "2xDx1/2",
     "TotalLabor": "5.000",
-    "TotalPrice": "0.28"
+    "TotalPrice": "280.48"
   },
   // Length based Item Library item - Sample Data 1
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
-    "Price": "2.80",
+    "Price": "2804.82",
     "Labor": "0.500",
     "LaborUnit": "1",
     "PriceUnit": "100",
@@ -59,12 +59,12 @@
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
     "WorkBreakdown": "WBS",
-    "NetPrice": "2.80",
+    "NetPrice": "2804.82",
     "Length": "10.00",
     "Count": "",
     "Size": "2xDx1/2",
     "TotalLabor": "5.000",
-    "TotalPrice": "0.28"
+    "TotalPrice": "280.48"
   },
   // Count based Item Library item - Sample Data 2
   {
@@ -161,7 +161,7 @@
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
-    "Price": "2.80",
+    "Price": "2804.82",
     "Labor": "0.500",
     "LaborUnit": "1",
     "PriceUnit": "100",
@@ -186,7 +186,7 @@
   },
   // Message when all the items inside a list are deleted
   {
-    "NoData": "Selected Folder has no items\r\nSelect another folder to see your items"
+    "NoData": "No Items Found\\r\\nLooks like you haven't added any content yet. Click the Create Item button to add a new item"
   },
   // Updated item after creating and editing an item
   {
