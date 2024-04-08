@@ -2,7 +2,24 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export interface SysqueSizeRangeVM {
+export class SysqueSizeRangeVM {
+    title?: string;
+    columnAutoWidth?: boolean = true;
+    columnHidingEnabled?: boolean = true;
+    allowColumnResizing?: boolean = true;
+    columnResizingMode?: string = 'widget';
+    columnMinWidth?: number = 30;
+    showColumnLines?: boolean = false;
+    showRowLines?: boolean = false;
+    rowAlternationEnabled?: boolean = true;
+    selection?: SysqueSelectionVM ={
+        mode: 'multiple',
+        showCheckBoxesMode: 'always'
+      };
+    sizeRangeItems?: SysqueSizeRangeItemsVM[];
+    height?: string = '100%';
+}
+export interface SysqueSizeRangeItemsVM {
     id: number;
     [key: string]: number
 }
@@ -20,7 +37,7 @@ export interface SysqueSelectionVM {
     showCheckBoxesMode?: string;
 }
 
-export function convertSysqueSizeRangeVMToColumns(sizeRangeItems: SysqueSizeRangeVM[]): ColumnsData[] {
+export function convertSysqueSizeRangeVMToColumns(sizeRangeItems: SysqueSizeRangeItemsVM[]): ColumnsData[] {
     const columns: ColumnsData[] = [];
         // Iterate over the keys of each data object
         Object.keys(sizeRangeItems[0]).forEach(key => {
@@ -32,14 +49,14 @@ export function convertSysqueSizeRangeVMToColumns(sizeRangeItems: SysqueSizeRang
     return columns;
 }
 
-export function getSysqueSizeRangeVMByColumnMinValue(sizeRangeItems: SysqueSizeRangeVM[], value: number): SysqueSizeRangeVM[] {
+export function getSysqueSizeRangeVMByColumnMinValue(sizeRangeItems: SysqueSizeRangeItemsVM[], value: number): SysqueSizeRangeItemsVM[] {
     return sizeRangeItems.filter(row => {
         const firstColumnName = Object.keys(row)[1];
         return row[firstColumnName] >= value;
     });
 }
 
-export function getSysqueSizeRangeVMByColumnMaxValue(sizeRangeItems: SysqueSizeRangeVM[], value: number): SysqueSizeRangeVM[] {
+export function getSysqueSizeRangeVMByColumnMaxValue(sizeRangeItems: SysqueSizeRangeItemsVM[], value: number): SysqueSizeRangeItemsVM[] {
     return sizeRangeItems.filter(row => {
         const firstColumnName = Object.keys(row)[1];
         return row[firstColumnName] <= value;

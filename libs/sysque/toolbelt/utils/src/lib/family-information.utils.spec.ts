@@ -3,13 +3,13 @@
  */
 
 import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString } from './family-information.utils';
-import { SysqueSizeRangeVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
+import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
 
 describe('Family Information Utils', () => {
 
     it('should convert a string to SysqueSizeRangeVM array', () => {
         const inputString = '10x20,30x40';
-        const expectedOutput: SysqueSizeRangeVM[] = [
+        const expectedOutput: SysqueSizeRangeItemsVM[] = [
             { id: 0, Width1: 10, Height1: 20 },
             { id: 1, Width1: 30, Height1: 40 },
         ];
@@ -18,7 +18,7 @@ describe('Family Information Utils', () => {
     });
 
     it('should convert a SysqueSizeRangeVM array to a string', () => {
-        const input: SysqueSizeRangeVM[] = [
+        const input: SysqueSizeRangeItemsVM[] = [
             { id: 0, Width1: 10, Height1: 20 },
             { id: 1, Width1: 30, Height1: 40 },
         ];

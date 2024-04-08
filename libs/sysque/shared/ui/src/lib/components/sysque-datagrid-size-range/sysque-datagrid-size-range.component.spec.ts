@@ -16,8 +16,8 @@ describe('SysqueDatagridSizeRangeComponent', () => {
 
     fixture = TestBed.createComponent(SysqueDatagridSizeRangeComponent);
     component = fixture.componentInstance;
-    component.title = 'test';
-    component.sizeRangeItems = [
+    component.dataGrid.title = 'test';
+    component.dataGrid.sizeRangeItems = [
       {
         id: 1,
         'width1': 10,
@@ -84,11 +84,11 @@ describe('SysqueDatagridSizeRangeComponent', () => {
   });
 
   it('should set the title', () => {
-    expect(component.title).toBeDefined();
+    expect(component.dataGrid.title).toBeDefined();
   });
 
   it('should set the sizeRangeItems', () => {
-    expect(component.sizeRangeItems).toBeDefined();
+    expect(component.dataGrid.sizeRangeItems).toBeDefined();
   });
 
   it('should call ngOnInit', () => {
@@ -110,7 +110,7 @@ describe('SysqueDatagridSizeRangeComponent', () => {
   });
 
   it('should update selectedItem and selectedRowKeys based on minSelectedItems and maxSelectedItems', () => {
-    component.sizeRangeItems = [  
+    component.dataGrid.sizeRangeItems = [  
       { id: 1, Width1: 10, Height1: 20 },
       { id: 2, Width1: 30, Height1: 40 },
       { id: 3, Width1: 50, Height1: 60 },

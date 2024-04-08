@@ -6,7 +6,7 @@ import { IAddFamilyInformationFacade } from "@hcworkspace/sysque/toolbelt/data-a
 import { Injectable } from "@angular/core";
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
 import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString } from "../../../../../utils/src/lib/family-information.utils";
-import { SysqueSizeRangeVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
+import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
@@ -18,11 +18,11 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
         this.backendService.onShowWindow();
     }
 
-    convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeVM[] {
+    convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
         return convertCableTrayStringToSysqueSizeRangeVM(data);
     }
 
-    convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeVM[]): string {
+    convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
         return convertCableTraySysqueSizeRangeVMToString(data);
     }
 
