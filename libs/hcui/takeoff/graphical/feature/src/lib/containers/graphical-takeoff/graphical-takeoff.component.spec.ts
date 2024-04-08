@@ -900,7 +900,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
-
+      linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
       createComponent();
 
       expect(component.activeDrawing).toEqual(drawing);
@@ -914,6 +914,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
+      linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
 
       createComponent();
 
@@ -927,6 +928,7 @@ describe('GraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
         } as Drawing);
         stateService.selectedDrawing$ = selectedDrawingSubject;
+        linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
 
         createComponent();
         component.isScaleSet = true;
@@ -953,6 +955,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
+      linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
 
       createComponent();
 
@@ -977,7 +980,8 @@ describe('GraphicalTakeoffComponent', () => {
     it('should close the bottom panel for drawing without scale', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
-
+      linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
+      
       createComponent();
       component.isBottomPanelOpen = true;
       fixture.detectChanges();
