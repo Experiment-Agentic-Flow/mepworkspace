@@ -1,25 +1,37 @@
 .takeoff-item-grid-container {
   width: 100%;
 }
-::ng-deep .dx-fa-button.dx-fa-button-main .dx-overlay-content {
-  box-shadow: unset;
-  border-radius: unset;
-  background-color: unset;
-}
+::ng-deep .switchView.dx-fa-button.dx-fa-button-main {
+  .dx-overlay-content {
+    box-shadow: unset;
+    border-radius: unset;
+    background-color: unset;
+    z-index: 1 !important;
+  }
 
-::ng-deep .dx-fa-button.dx-fa-button-main .dx-overlay-content.dx-state-hover {
-  box-shadow: unset;
-  border-radius: unset;
-  background-color: unset;
-}
+  .dx-overlay-content.dx-state-hover {
+    box-shadow: unset;
+    border-radius: unset;
+    background-color: unset;
+  }
 
-::ng-deep .dx-fa-button.dx-fa-button-main .dx-overlay-content.dx-state-active {
-  box-shadow: unset;
-  border-radius: unset;
-  background-color: unset;
-}
-::ng-deep .dx-fa-button-icon{
-  width: 100% !important;
-  height: 62% !important;
-  // right: 30% !important;
+  .dx-overlay-content.dx-state-active {
+    box-shadow: unset;
+    border-radius: unset;
+    background-color: unset;
+  }
+  .dx-overlay-wrapper .dx-overlay-content .dx-fa-button-icon {
+    width: 71px !important;
+    height: 31px !important;
+  }
+
+  .dx-overlay-wrapper .dx-overlay-content .dx-fa-button-icon {
+    width: 71px !important;
+    height: 31px !important;
+    padding: none !important;
+  }
+
+  .dx-overlay-wrapper {
+    z-index: 1000 !important;
+  }
 }
