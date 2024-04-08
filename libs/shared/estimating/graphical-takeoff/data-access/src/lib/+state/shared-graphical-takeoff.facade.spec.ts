@@ -1,7 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { toggleAddImageNoProjectPopup, toggleRenameCurrentDrawingForm } from './shared-graphical-takeoff.actions';
+import {
+  selectAnnotationsByGroupIds,
+  selectAnnotationsByTakeoffIds,
+  toggleAddImageNoProjectPopup,
+  toggleRenameCurrentDrawingForm,
+} from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 
 describe('SharedGraphicalTakeoffFacade', () => {
@@ -38,6 +43,32 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.toggleAddImageNoProjectPopup(true);
       expect(dispatchSpy).toHaveBeenCalledWith(toggleAddImageNoProjectPopup(true));
+    });
+  });
+
+  describe('selectAnnotationsByTakeoffIds', () => {
+    it('should dispatch action to select annotations by takeoff ids', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.selectAnnotationsByTakeoffIds(['1', '2']);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(
+        selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false })
+      );
+    });
+  });
+
+  describe('selectAnnotationsByGroupIds', () => {
+    it('should dispatch action to select annotations by group ids', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.selectAnnotationsByGroupIds(['1', '2']);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(
+        selectAnnotationsByGroupIds({ groupIds: ['1', '2'], isExternal: false })
+      );
     });
   });
 });

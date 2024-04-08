@@ -21,7 +21,7 @@ export class AnnotationSelectionManager {
     this.selectAnnotationsOnCanvas(allAnnotations, isExternal);
   }
 
-  selectAnnotationsByTakeoffId(takeoffIds: string[], isExternal: boolean = false) {
+  selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false) {
     const distinctTakeoffIds = [...new Set(takeoffIds)];
 
     let allTakeoffs: FabricObject[] = [];
