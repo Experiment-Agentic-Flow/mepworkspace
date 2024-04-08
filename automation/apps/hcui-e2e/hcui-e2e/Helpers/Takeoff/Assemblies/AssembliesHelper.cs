@@ -4,6 +4,7 @@ using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomAssembly;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using Xunit;
 
 namespace hcui_e2e.Helpers.Takeoff.Assemblies
 {
@@ -110,6 +111,15 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
+    public void OpenAssemblyInSlider(int index)
+    {
+      _auditTrailHelper.SelectAnAssemblyToEdit(index);
+
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      _contentSearchPage.WaitForPriceFieldToBeVisible();
+    }
+
     public void SearchForAssembly(string contentSource, string searchString)
     {
       CommonStepsToSearchForAssemblies(contentSource, searchString);
@@ -119,6 +129,12 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
     {
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       CommonStepsToSearchForAssembliesInGraphicalTakeOff(contentSource, searchString);
+    }
+
+    public void ValidateInputFieldsDisabled()
+    {
+      Assert.False(_contentSearchPage.IsLengthQuantityTextBoxEnabled());
+      Assert.False(_contentSearchPage.IsCountQuantityTextBoxEnabled());
     }
 
     public void TakeOffAssemblyContentInGraphicalTakeOff()

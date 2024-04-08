@@ -64,6 +64,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the quantity input fields are disabled")]
+    public void ThenTheQuantityInputFieldsAreDisabled()
+    {
+      _assembliesHelper.ValidateInputFieldsDisabled();
+      _projectHelper.DeleteAllProjects();
+    }
+
     [When(@"the estimator edits the count in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheCountInTheEditTakeoffAssemblySlider()
     {
@@ -80,6 +87,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorEditsTheLengthInTheEditTakeoffAssemblySlider()
     {
       _assembliesHelper.EditAssemblyQuantity(contentData[33].Quantity, 0, contentData[33].MeasureType);
+    }
+
+    [When(@"the estimator opens the edit takeoff assembly slider")]
+    public void WhenTheEstimatorOpensTheEditTakeoffAssemblySlider()
+    {
+      _assembliesHelper.OpenAssemblyInSlider(0);
     }
   }
 }
