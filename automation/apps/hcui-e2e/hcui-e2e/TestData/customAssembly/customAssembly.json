@@ -316,9 +316,9 @@
     "Drawing": "No drawing",
     "Labor": "0.955",
     "MeasureType": "",
-    "NetPrice": "19.63",
+    "NetPrice": "47.65",
     "Origin": "Manual",
-    "Price": "19.63",
+    "Price": "47.65",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -328,7 +328,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "9.547",
-    "TotalPrice": "196.33",
+    "TotalPrice": "476.53",
     "WorkBreakdown": "WBS"
   },
   // Custom Count only assembly
