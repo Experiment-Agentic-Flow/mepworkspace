@@ -10,13 +10,13 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
   [Binding]
   public sealed class LinkAndUnlinkAnnotationSteps
   {
-    private LinkUnlinkHelper _linkUnlinkHelper;
+    private LinkAndUnlinkHelper _linkUnlinkHelper;
 
     private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private EstimateLineItemData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
     private EstimateLineItemData _lengthBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
 
-    public LinkAndUnlinkAnnotationSteps(LinkUnlinkHelper linkUnlinkHelper)
+    public LinkAndUnlinkAnnotationSteps(LinkAndUnlinkHelper linkUnlinkHelper)
     {
       _linkUnlinkHelper = linkUnlinkHelper;
     }

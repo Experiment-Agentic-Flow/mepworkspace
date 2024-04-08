@@ -14,7 +14,7 @@ using Xunit;
 
 namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 {
-  public class LinkUnlinkHelper
+  public class LinkAndUnlinkHelper
   {
     private AuditTrailPage _auditTrailPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
@@ -31,7 +31,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     private ToastMessage greenToastMessage_unlinkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[1];
     private int lineItemRowindex = 0;
 
-    public LinkUnlinkHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
+    public LinkAndUnlinkHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage, CommonHelper commonHelper,
       ContentSearchPage contentSearchPage, GraphicalTakeOffPage graphicalTakeOffPage, LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage,
       ProjectHelper projectHelper, Spinners spinner, WaitHelper waitHelper)
