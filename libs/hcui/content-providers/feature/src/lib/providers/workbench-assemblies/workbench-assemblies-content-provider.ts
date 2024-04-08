@@ -71,13 +71,13 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
 
         // New Workbench Endpoint - determine assembly type based on items children
         if (this.featureDevTrimbleCreatorReplacement) {
-          let assemblyType = [];
+          let itemMeasureTypes: ItemMeasureType[] = [];
           item.children.forEach((child) => {
-            assemblyType.push(child.measureType);
+            itemMeasureTypes.push(child.measureType);
           });
           item.assemblyType =
-            assemblyType.includes('count') ?
-              (assemblyType.includes('length') ? AssemblyType.LengthAndCount : AssemblyType.Count)
+            itemMeasureTypes.includes(ItemMeasureType.Count) ?
+              (itemMeasureTypes.includes(ItemMeasureType.Length) ? AssemblyType.LengthAndCount : AssemblyType.Count)
               : AssemblyType.Length;
         } else {
           const assemblyType =
