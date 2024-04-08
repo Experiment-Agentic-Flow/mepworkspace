@@ -133,6 +133,7 @@ describe('DrawingsEffects', () => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isNoDrawingRequired$ = of(true);
+    stateService.featureDrawingVersioningEnabled$ = of(false);
 
     drawingsService = MockService(DrawingsService);
     const toastServiceStub = MockService(ToastService);
@@ -1204,7 +1205,7 @@ describe('DrawingsEffects', () => {
       });
 
       expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsSuccess() }));
-      expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', 'orig name_old', {
+      expect(serviceSpy).toHaveBeenCalledWith(false, 'orig_id', 'rev_id', 'orig name_old', {
         a: 1,
         b: 2,
         c: 3,
@@ -1226,7 +1227,7 @@ describe('DrawingsEffects', () => {
 
       expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsError() }));
 
-      expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', 'orig name_old', {
+      expect(serviceSpy).toHaveBeenCalledWith(false, 'orig_id', 'rev_id', 'orig name_old', {
         a: 1,
         b: 2,
         c: 3,

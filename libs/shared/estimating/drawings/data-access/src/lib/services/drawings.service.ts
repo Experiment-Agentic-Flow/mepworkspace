@@ -23,8 +23,8 @@ export class DrawingsService {
     private httpClient: HttpClient
   ) {}
 
-  getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
-    return this.httpClient.get<Drawing[]>(`${this.drawingsBaseUri}/drawing/list/${estimateId}`);
+  getDrawingsForEstimate(estimateId: string, includePreviousVersions = true): Observable<Drawing[]> {
+    return this.httpClient.get<Drawing[]>(`${this.drawingsBaseUri}/drawing/list/${estimateId}?includePreviousVersions=`+ includePreviousVersions);
   }
 
   saveDocumentToConvert(documentToConvert: DocumentToConvert) {
@@ -66,16 +66,27 @@ export class DrawingsService {
   }
 
   swapDrawings(
+    featureDrawingVersioningEnabled: boolean,
     originalDrawingId: string,
     revisedDrawingId: string,
     originalDrawingNewName: string,
     revisedDrawingMatrix: TransformMatrix
   ) {
-    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/drawingcompare/${revisedDrawingId}`, [
-      { op: 'replace', path: '/name', value: originalDrawingNewName },
-      { op: 'replace', path: '/id', value: originalDrawingId },
-      { op: 'replace', path: '/transformMatrix', value: revisedDrawingMatrix },
-    ]);
+    if (!featureDrawingVersioningEnabled) {
+      return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/drawingcompare/${revisedDrawingId}`, [
+        { op: 'replace', path: '/name', value: originalDrawingNewName },
+        { op: 'replace', path: '/id', value: originalDrawingId },
+        { op: 'replace', path: '/transformMatrix', value: revisedDrawingMatrix },
+      ]);
+    } else {
+      return this.httpClient.post(`${this.drawingsBaseUri}/drawing/versions`, 
+        { 
+        originalDrawingId: originalDrawingId, 
+        revisedDrawingId: revisedDrawingId, 
+        revisedDrawingTransformMatrix: revisedDrawingMatrix
+        }
+      );
+    }
   }
 
   getDrawingsWithAnnotations(estimateId: string) {

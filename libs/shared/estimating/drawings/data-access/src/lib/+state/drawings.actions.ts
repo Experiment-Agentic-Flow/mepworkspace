@@ -332,7 +332,7 @@ export class SwapDrawings implements Action {
     public originalDrawingId: string,
     public revisedDrawingId: string,
     public originalDrawingNewName,
-    public revisedDrawingMatrix: TransformMatrix
+    public revisedDrawingMatrix: TransformMatrix,
   ) {}
 }
 
