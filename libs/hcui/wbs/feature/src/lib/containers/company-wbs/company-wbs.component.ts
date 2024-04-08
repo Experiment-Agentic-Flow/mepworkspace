@@ -1,5 +1,5 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Component, Inject} from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsCategoryGridComponent, WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -22,7 +22,7 @@ import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estim
   standalone: true,
   imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule, WbsCategoryGridComponent],
   providers: [
-    WbsCategoryGridConfig, 
+    WbsCategoryGridConfig,
     WbsGridColumnDefinition,
     {
       provide: TRANSLOCO_SCOPE,
@@ -33,7 +33,7 @@ import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estim
 })
 export class CompanyWbsComponent {
   gridOptions: MEPGridOptions;
-  wbsList: { id: string; name: string; treeName: string; forestId:string; industry: DiscriminatorIndustry }[];
+  wbsList: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry }[];
   translationScope: ProviderScope;
   isTranslationLoaded$: Observable<boolean> = of(false);
 
@@ -43,37 +43,43 @@ export class CompanyWbsComponent {
     private wbsStateService: WbsStateService,
     private translocoService: TranslocoService,
     private router: Router,
-    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
-    ) {
-      this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]) {
 
-      combineLatest([this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$, this.translocoService.selectTranslate('grid.name', {}, this.translationScope)]).pipe(
-        takeUntilDestroyed(),
-        switchMap(([companySettings, featureProFixedWBS]) => {
-          const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
-          return this.wbsFacade.getCompanyCategories(companySettings.region, tier);
-        })
-      ).subscribe((companyCategories) => {
-        this.isTranslationLoaded$ = of(true);
-        this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
+    this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
 
-        this.wbsList = companyCategories.map((category) => ({
-          id: category.id,
-          name: this.translocoService.translate('workBreakdownStructure.treeNames.' + category.name),
-          treeName: category.name,
-          forestId: category.forestId,
-          industry: category.industry
-        }));
+    combineLatest([
+      this.wbsStateService.companySettings$, 
+      this.wbsStateService.featureProFixedWBS$, 
+      this.wbsStateService.featureHvacIndustry$, 
+      this.translocoService.selectTranslate('grid.name', {}, this.translationScope)
+    ]).pipe(
+      takeUntilDestroyed(),
+      switchMap(([companySettings, featureProFixedWBS, hvacIndustryEnabled]) => {
+        const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
 
-        this.sortWbsByNameAndIndustry(this.wbsList);
+        return this.wbsFacade.getCompanyCategories(companySettings.region, tier, this.setAvailableIndustry(companySettings.selectedIndustries, hvacIndustryEnabled));
+      })
+    ).subscribe((companyCategories) => {
+      this.isTranslationLoaded$ = of(true);
+      this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
 
-        this.gridOptions.dataSource = new DataSource({
-          store: new ArrayStore({
-            key: 'id',
-            data: this.wbsList
-          }),
-        });
+      this.wbsList = companyCategories.map((category) => ({
+        id: category.id,
+        name: this.translocoService.translate('workBreakdownStructure.treeNames.' + category.name),
+        treeName: category.name,
+        forestId: category.forestId,
+        industry: category.industry
+      }));
+
+      this.sortWbsByNameAndIndustry(this.wbsList);
+
+      this.gridOptions.dataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: this.wbsList
+        }),
       });
+    });
   }
 
   sortWbsByNameAndIndustry(list: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[]) {
@@ -88,5 +94,12 @@ export class CompanyWbsComponent {
   openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; forestId: string }) {
     this.wbsFacade.setSelectedCategory(wbsCategory);
     this.router.navigate(['/mycontent/companywbs/', wbsCategory.name]);
+  }
+
+  private setAvailableIndustry(companyIndustries: DiscriminatorIndustry[] = [], hvacEnabled: boolean): DiscriminatorIndustry[] {
+    if (!hvacEnabled) {
+      return companyIndustries.filter(industry => industry !== DiscriminatorIndustry.HVAC);
+    }
+    return companyIndustries
   }
 }

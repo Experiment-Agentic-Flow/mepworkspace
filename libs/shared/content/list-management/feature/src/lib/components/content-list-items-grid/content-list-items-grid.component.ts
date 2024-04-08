@@ -284,7 +284,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
 
   private canComponentDeactivate(): boolean | Observable<boolean> {
-    if (!this.mepGridApi || !this.mepGrid.dxGrid) {
+    if(!this.mepGridApi || !this.mepGrid?.dxGrid) {
       return true;
     }
 
