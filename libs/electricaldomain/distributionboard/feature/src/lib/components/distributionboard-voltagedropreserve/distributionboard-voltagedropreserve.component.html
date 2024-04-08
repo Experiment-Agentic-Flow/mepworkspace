@@ -7,6 +7,7 @@
             </div>
             <div class="common-nav-list-item" style="padding: 0px 0px 15px 0px;">
                 <div class="modus-text-input" style="padding-top:8px; padding-left:25px; width: 170px;">
+                    <label class="label-text-normal">Percentage (%)</label>
                     <div class="input-container medium"
                         [ngClass]="{'error' : checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent.valueAsNumber, dbdiversity.opts!.voltageDropReserveInPercent!) === false }">
                         <input #voltageDropReserveInPercent inputmode="numeric" maxlength="10" type="number"
@@ -19,19 +20,13 @@
                         class="sub-text error">{{getvoltageDropReserveInPercentError('Voltage Drop Reserve', voltageDropReserveInPercent.valueAsNumber,
                                                 dbdiversity.opts!.voltageDropReserveInPercent!)}}</label>
                 </div>
-                <div class="modus-text-input" style="padding-top:15px; padding-left:5px; width: 20px;">
-                    <label class="label-text-normal">%</label>
-                </div>
-                <div class="modus-text-input" style="padding-top:8px; padding-left:10px; width: 170px;"
-                    [ngClass]="{'disabled' : true}">
-                    <div class="input-container medium">
+                <div class="modus-text-input" style="padding-top:8px; padding-left:10px; width: 170px;">
+                    <label class="label-text-normal">Voltage (V)</label>
+                    <div class="input-container medium modus-text-input-custom">
                         <input #voltageDropReserveInVolts inputmode="numeric" maxlength="10" type="number"
-                            name="voltageDropReserveInVolts" id="voltageDropReserveInVolts"
+                            name="voltageDropReserveInVolts" id="voltageDropReserveInVolts" [readonly]="true"
                             [value]="getvoltageDropReserveInVolts(dbdiversity.setting!.voltageDropReserveInPercent, dbdiversity.opts!.supplySecondaryV1Actual!)" />
                     </div>
-                </div>
-                <div class="modus-text-input" style="padding-top:15px; padding-left:5px; width: 20px;">
-                    <label class="label-text-normal">V</label>
                 </div>
             </div>
         </div>
