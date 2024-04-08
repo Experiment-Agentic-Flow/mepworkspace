@@ -5,6 +5,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DxTemplateModule } from 'devextreme-angular';
 import { ModelSourcesTemplateComponent } from './templates/model-sources-template.component';
+import { SharedEstimatingContentProviderItemLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 
 @NgModule({
   imports: [
@@ -12,6 +13,7 @@ import { ModelSourcesTemplateComponent } from './templates/model-sources-templat
     TranslocoDirective,
     TranslocoLocaleModule,
     SharedContentProviderTopazDiscoveryDataAccessModule,
+    SharedEstimatingContentProviderItemLibraryFeatureModule,
     DxTemplateModule,
   ],
   declarations: [ModelSourcesTemplateComponent],
