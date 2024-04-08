@@ -120,7 +120,7 @@ export class EstimateTakeoffFacade {
     );
   }
 
-  changePrimaryDrawingStatus(isPrimaryDrawingDisabled: boolean) {
-    this.store.dispatch(EstimateTakeoffActions.changePrimaryDrawingStatus({ isPrimaryDrawingDisabled }));
+  setIsPrimaryDrawingDisabled(isPrimaryDrawingDisabled: boolean) {
+    this.store.dispatch(EstimateTakeoffActions.setIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled }));
   }
 }

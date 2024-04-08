@@ -128,6 +128,6 @@ export const broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess = createAct
 
 export const broadcastTakeoffFailure = createAction('[Split Primary Drawing Broadcast] Takeoff Commit Failure');
 
-export const broadcastChangePrimaryDrawingStatus = createAction(
-  '[Split Primary Drawing Broadcast] Change Primary Drawing Status', (payload: { isPrimaryDrawingDisabled: boolean }) => ({ payload })
+export const broadcastSetIsPrimaryDrawingDisabled = createAction(
+  '[Split Primary Drawing Broadcast] Set Is Primary Drawing Disabled', (payload: { isPrimaryDrawingDisabled: boolean }) => ({ payload })
 )

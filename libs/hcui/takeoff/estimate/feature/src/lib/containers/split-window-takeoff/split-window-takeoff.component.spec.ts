@@ -400,8 +400,8 @@ describe('SplitWindowTakeoffComponent', () => {
       { isTakeoffPanelOpenForEditStatus: false, isTakeoffPanelOpenForLinking: true, expectedprimaryDrawingStatus: true },
       { isTakeoffPanelOpenForEditStatus: true, isTakeoffPanelOpenForLinking: true, expectedprimaryDrawingStatus: true },
     ].forEach((testCase) => {
-      it('should dispach EstimateTakeoffFacade.changePrimaryDrawingStatus with correct values', () => {
-        const spy = spyOn(estimateTakeoffFacade, 'changePrimaryDrawingStatus');
+      it('should dispach EstimateTakeoffFacade.setIsPrimaryDrawingDisabled with correct values', () => {
+        const spy = spyOn(estimateTakeoffFacade, 'setIsPrimaryDrawingDisabled');
         takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = of(testCase.isTakeoffPanelOpenForEditStatus);
         takeoffPanelFacade.isTakeoffPanelOpenForLinking$ = of(testCase.isTakeoffPanelOpenForLinking);
 

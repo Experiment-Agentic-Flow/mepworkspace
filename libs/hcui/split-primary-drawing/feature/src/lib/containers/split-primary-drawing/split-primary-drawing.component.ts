@@ -107,7 +107,7 @@ export class SplitPrimaryDrawingComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.primaryDrawingFacade.broadcastedPrimaryDrawingStatus$
+    this.primaryDrawingFacade.broadcastedSetIsPrimaryDrawingDisabled$
       .pipe(takeUntilDestroyed())
       .subscribe((action) => {
         this.isPrimaryDrawingDisabled = action.payload.isPrimaryDrawingDisabled;
