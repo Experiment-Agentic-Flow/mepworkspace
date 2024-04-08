@@ -12,7 +12,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
   public class LinkAnnotationInPrimaryDrawingWindow
   {
     private CommonHelper _commonHelper;
-    private LinkUnlinkHelper _linkUnlinkHelper;
+    private LinkAndUnlinkHelper _linkUnlinkHelper;
 
     private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
@@ -20,7 +20,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private EstimateLineItemData _lengthBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
     private EstimateLineItemData _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
 
-    public LinkAnnotationInPrimaryDrawingWindow(CommonHelper commonHelper, LinkUnlinkHelper linkUnlinkHelper)
+    public LinkAnnotationInPrimaryDrawingWindow(CommonHelper commonHelper, LinkAndUnlinkHelper linkUnlinkHelper)
     {
       _commonHelper = commonHelper;
       _linkUnlinkHelper = linkUnlinkHelper;
@@ -47,14 +47,14 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [Given(@"the estimator takeoff a Length based Favorite Item in Graphical Takeoff without Annotations")]
     public void GivenTheEstimatorTakeoffALengthBasedFavoriteItemInGraphicalTakeoffWithoutAnnotations()
     {
-      _commonHelper.CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(_lengthBasedTradeServiceFavoriteItem, false, true);
+      _commonHelper.CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(_lengthBasedTradeServiceFavoriteItem, true, true);
       _commonHelper.CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
     }
 
     [Given(@"the estimator takeoff a Count based Favorite Item in Graphical Takeoff without Annotations")]
     public void GivenTheEstimatorTakeoffACountBasedFavoriteItemInGraphicalTakeoffWithoutAnnotations()
     {
-      _commonHelper.CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(_countBasedTradeServiceContent, false, true);
+      _commonHelper.CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(_countBasedTradeServiceContent, true, true);
       _commonHelper.CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
     }
 
