@@ -3,7 +3,7 @@
  */
 
 import { Component, Input, OnInit } from '@angular/core';
-import { ColumnsData, convertSysqueSizeRangeVMToColumns, getSysqueSizeRangeVMByColumnMaxValue, getSysqueSizeRangeVMByColumnMinValue, SysqueSizeRangeVM } from '../../models/sysque-size-range-vm';
+import { ColumnsData, convertSysqueSizeRangeVMToColumns, getSysqueSizeRangeVMByColumnMaxValue, getSysqueSizeRangeVMByColumnMinValue, SysqueSelectionVM, SysqueSizeRangeVM } from '../../models/sysque-size-range-vm';
 
 @Component({
   selector: 'sysque-datagrid-size-range',
@@ -12,7 +12,20 @@ import { ColumnsData, convertSysqueSizeRangeVMToColumns, getSysqueSizeRangeVMByC
 })
 export class SysqueDatagridSizeRangeComponent implements OnInit {
   @Input() title: string;
+  @Input() columnAutoWidth: boolean = true;
+  @Input() columnHidingEnabled: boolean = true;
+  @Input() allowColumnResizing: boolean = true;
+  @Input() columnResizingMode: string = 'widget';
+  @Input() columnMinWidth: number = 30;
+  @Input() showColumnLines: boolean = false;
+  @Input() showRowLines: boolean = false;
+  @Input() rowAlternationEnabled: boolean = true;
+  @Input() selection: SysqueSelectionVM = {
+    mode: 'multiple',
+    showCheckBoxesMode: 'always'
+ };
   @Input() sizeRangeItems: SysqueSizeRangeVM[];
+  @Input() height: string = '100%';
   columns: ColumnsData[] = [];
 
   selectedMinSizeRange: string;

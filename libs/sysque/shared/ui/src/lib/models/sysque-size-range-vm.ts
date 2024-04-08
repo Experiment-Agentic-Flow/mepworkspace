@@ -12,6 +12,14 @@ export interface ColumnsData {
     caption: string;
 }
 
+export interface SysqueSelectionVM {
+    allowSelectAll?: boolean;
+    deferred?: boolean;
+    mode?: string;
+    selectAllMode?: string;
+    showCheckBoxesMode?: string;
+}
+
 export function convertSysqueSizeRangeVMToColumns(sizeRangeItems: SysqueSizeRangeVM[]): ColumnsData[] {
     const columns: ColumnsData[] = [];
         // Iterate over the keys of each data object
