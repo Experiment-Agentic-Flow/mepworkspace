@@ -4,12 +4,7 @@ import {
   DiscoverySearchAdapter,
   DiscoverySearchAdapterFactory,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import {
-  ProviderScope,
-  TranslocoService,
-  TranslocoTestingModule,
-  TRANSLOCO_SCOPE,
-} from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { TopazComponentProvider } from '../../../../model/src/lib/topaz-component-source.enum';
@@ -40,8 +35,8 @@ describe('ComponentSearchConfigFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -75,7 +70,13 @@ describe('ComponentSearchConfigFactory', () => {
         },
       ].forEach((testCase) => {
         it(`should return configuration with an adapter configured with result filters for provider: ${testCase.provider}`, () => {
-          const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, [], testCase.expectedFilters, testCase.laborUnits);
+          const expectedAdapter = new DiscoverySearchAdapter(
+            undefined,
+            undefined,
+            [],
+            testCase.expectedFilters,
+            testCase.laborUnits
+          );
 
           const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
           spyOn(searchAdapterFactory, 'createAdapter')
@@ -89,7 +90,9 @@ describe('ComponentSearchConfigFactory', () => {
 
           const subject = TestBed.inject(ComponentSearchConfigFactory);
           let searchConfig: ContentSearchProviderConfig;
-          subject.getSearchConfig(testCase.provider, testCase.laborUnits).subscribe((result) => (searchConfig = result));
+          subject
+            .getSearchConfig(testCase.provider, testCase.laborUnits)
+            .subscribe((result) => (searchConfig = result));
 
           expect(searchConfig.searchAdapter).toEqual(expectedAdapter);
         });
@@ -115,7 +118,13 @@ describe('ComponentSearchConfigFactory', () => {
         },
       ].forEach((testCase) => {
         it(`should return configuration with an adapter configured with source filters for provider: ${testCase.provider}`, () => {
-          const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, testCase.expectedFilters, [], testCase.laborUnits);
+          const expectedAdapter = new DiscoverySearchAdapter(
+            undefined,
+            undefined,
+            testCase.expectedFilters,
+            [],
+            testCase.laborUnits
+          );
 
           const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
           spyOn(searchAdapterFactory, 'createAdapter')
@@ -129,7 +138,9 @@ describe('ComponentSearchConfigFactory', () => {
 
           const subject = TestBed.inject(ComponentSearchConfigFactory);
           let searchConfig: ContentSearchProviderConfig;
-          subject.getSearchConfig(testCase.provider, testCase.laborUnits).subscribe((result) => (searchConfig = result));
+          subject
+            .getSearchConfig(testCase.provider, testCase.laborUnits)
+            .subscribe((result) => (searchConfig = result));
 
           expect(searchConfig.searchAdapter).toEqual(expectedAdapter);
         });
@@ -141,11 +152,13 @@ describe('ComponentSearchConfigFactory', () => {
     it('should return configuration with the supported columns', () => {
       const expectedColumns = [{ dataField: 'column-a', caption: '' }];
       const columnFactory = TestBed.inject(ColumnFactory);
-      spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
+      spyOn(columnFactory, 'getColumns').withArgs(true).and.returnValue(of(expectedColumns));
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ComponentSearchConfigFactory);
-      subject.getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor).subscribe((result) => (searchConfig = result));
+      subject
+        .getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor, true)
+        .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });

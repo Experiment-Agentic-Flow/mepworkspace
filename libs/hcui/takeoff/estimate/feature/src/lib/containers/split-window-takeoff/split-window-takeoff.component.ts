@@ -5,9 +5,10 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { Observable, Subject, combineLatest, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -28,6 +29,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private selectedEstimateId: string;
   private userId: string;
   private unsubscribe$ = new Subject<void>();
+  isTakeoffDisabled$ = new BehaviorSubject(false);
 
   constructor(
     private stateService: StateService,
@@ -87,6 +89,15 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
 
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
+
+    this.estimateTakeoffFacade.linkAnnotation$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
+      this.isTakeoffDisabled$.next(true);
+    });
+
+    this.estimateTakeoffFacade.toggleTakeoff$.pipe(takeUntilDestroyed(this.destroy))
+      .subscribe((toggleTakeoff) => {
+        this.isTakeoffDisabled$.next(toggleTakeoff.toggleTakeoff);
+      });
   }
 
   private combinePrimaryDrawingWindow() {

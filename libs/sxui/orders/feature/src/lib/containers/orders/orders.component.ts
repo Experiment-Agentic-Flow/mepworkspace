@@ -13,14 +13,14 @@ import {
   MEPToolbarItem,
   defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import {
   OrderLineResponse,
   OrderResponse,
-  OrderStatusEnum,
-  PhaseTypeEnum,
+  OrderStatusEnum, Paginated,
+  PhaseTypeEnum, ProgressStatusEnum,
   ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -31,7 +31,10 @@ import { OrderItemsComponent } from '../../components/order-items/order-items.co
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SxuiProjectsActions } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
-import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
+import { ProcurementProjectResponse, UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
+import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
+import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
+import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
 
 @Component({
   selector: 'mep-orders',
@@ -42,7 +45,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
   @ViewChild('backToPreviousPage', { static: true }) backToPreviousPage: TemplateRef<any>;
   @ViewChild(OrderDetailsComponent) orderDetailsComponent: OrderDetailsComponent;
+  @ViewChild(OrderDetailsCardComponent) orderDetailsCardComponent: OrderDetailsCardComponent;
   @ViewChild(OrderItemsComponent) orderItemsComponent: OrderItemsComponent;
+  @ViewChild(OrderItemsCardComponent) orderItemsCardComponent: OrderItemsCardComponent;
 
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
@@ -69,6 +74,13 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   confirmButtonDisabledStatus$: Observable<any>;
   convertButtonDisabledStatus$: Observable<any>;
   isOrderSaved: boolean;
+  isSubmitted: boolean;
+  orderLines: OrderLineResponse[];
+  isSendToERPEnabled: boolean;
+  relationships: RelationshipResponse[] = [];
+  vendorCode: string;
+  erpJobCode: string;
+  changedSubmittedToOrdered: boolean = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -78,6 +90,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private route: ActivatedRoute,
     private location: Location,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private orderService: OrderService,
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private navigationFacade: NavigationFacade,
@@ -115,7 +128,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.stateService.selectedCustomer$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedCustomer) => {
       this.contractorName = selectedCustomer.accountName;
     });
-    
+
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
         filter(([order, _]) => !!order),
@@ -130,6 +143,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.isQuote = this.order.phaseType === PhaseTypeEnum.Quote;
         this.setupBreadCrumbs();
         this.setupToolbar();
+        this.isSubmitted = this.order.status.value === OrderStatusEnum.Submitted;
+        this.setVisibilityOfSyncButton();
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
@@ -143,6 +158,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupConfirmButtonDisabledStream();
     this.setupConvertButtonDisabledStream();
     this.setupApplyChangesButtonDisabledStream();
+    this.setupOrderLines();
+    this.setupVendorCode();
   }
 
   navigateToPreviousPage() {
@@ -179,6 +196,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onOrderDetailsValidationChanged(e: { isValid: boolean }) {
     this.isInvalid$.next(!e.isValid);
+  }
+
+  handleChangedSubmittedToOrdered($event: boolean) {
+    this.changedSubmittedToOrdered = $event;
   }
 
   calculateSendButtonStatus(isEmailToSupplier: boolean, isDigitalOrder) {
@@ -614,7 +635,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.stateService.deleteOrderCompleted$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((_) => {
           this.isBusy = false;
           this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteSuccess': 'deleteOrderSuccess'}`))
-          
+
           this.navigateToPreviousPage();
           this.stateService.stopExistingHubConnection(selectedOrderId);
         });
@@ -816,12 +837,20 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onSyncOrderValidationChanged(event) {
     if (event) {
-      this.orderItemsComponent.syncOrder();
+      if (this.isSubmitted || this.changedSubmittedToOrdered) {
+        this.orderItemsCardComponent.syncOrder();
+      } else {
+        this.orderItemsComponent.syncOrder();
+      }
     }
   }
 
   onSynOrderButtonClicked() {
-    this.orderDetailsComponent.submitSyncRequest();
+    if (this.isSubmitted || this.changedSubmittedToOrdered) {
+      this.orderDetailsCardComponent.submitSyncRequest();
+    } else {
+      this.orderDetailsComponent.submitSyncRequest();
+    }
   }
 
   checkChangesPendingButtonsEnabled() {
@@ -843,6 +872,120 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
       orderLine.responsePricing?.quantity > 0
     );
+  }
+
+  setupOrderLines() {
+    let results: OrderLineResponse[] = [];
+
+    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      if (result) {
+        this.orderLines = cloneDeep(result.items?.filter((orderLine) => !orderLine.isDeleted));
+
+        for (let index = 2; index <= result?.totalPages; index++) {
+          this.orderService
+            .getOrderLinesByOrderId(this.order?.id)
+            .pipe(
+              map(
+                (pageResult) =>
+                  <Paginated<OrderLineResponse>>{
+                    ...pageResult,
+                    items: [...pageResult?.items].map((orderLines) => <OrderLineResponse>{ ...orderLines }),
+                  }
+              )
+            )
+            .subscribe((response) => {
+              response.items.forEach((item) => {
+                results.push(item);
+              });
+            });
+
+          this.orderLines = results;
+        }
+      }
+    });
+  }
+
+  private setVisibilityOfSyncButton() {
+    combineLatest([
+      this.stateService.isSendToERPEnabled$,
+      this.ordersFacade.order$.pipe(
+        map((order) => {
+          if (order && order.erpSync) {
+            return order.erpSync.status?.value === ProgressStatusEnum.Failed || !order.erpSync.status?.value;
+          }
+        })
+      ),
+    ])
+      .pipe(
+        map(([sendEnabled, orderHasSynced]) => sendEnabled && orderHasSynced),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(isSendToERPEnabled => this.isSendToERPEnabled = isSendToERPEnabled);
+  }
+
+  setupVendorCode() {
+    this.ordersFacade.isLoadOrderSuccess$.pipe(take(1)).subscribe((response) => {
+      this.getErpJobCode(response.orderResponse);
+      this.loadRelationships().then((relationships) => {
+        this.relationships = relationships;
+
+        if(response.orderResponse.phaseType === PhaseTypeEnum.Quote) {
+          this.relationships = this.relationships.filter((relationship) => relationship.status === RelationshipStatus.Approved);
+        }
+
+        if(response.orderResponse.phaseType === PhaseTypeEnum.Order && !response.orderResponse.erpSync.vendorCode) {
+          this.vendorCode = this.relationships.find((relationship) => relationship.distributor.id === response.orderResponse.supplierId)?.erpVendorCode;
+        } else {
+          this.vendorCode = response.orderResponse.erpSync.vendorCode;
+        }
+
+        if (response.orderResponse.supplierName) {
+          this.stateService.loadContacts(1, 100, response.orderResponse.supplierId);
+        }
+      });
+    });
+  }
+
+  private getErpJobCode(order: OrderResponse) {
+    let erpJobCode = order?.erpSync?.erpJobCode;
+
+    if(erpJobCode) {
+      this.erpJobCode = erpJobCode;
+    } else {
+      this.stateService.getProject(order.projectId);
+
+      this.stateService.selectedProject$.pipe(
+        filter((selectedProject) => selectedProject != null),
+        takeUntil(this.unsubscribe$)
+      ).subscribe((selectedProject) => {
+        this.erpJobCode = (selectedProject as ProcurementProjectResponse)?.procurement?.erpJobCode;
+      });
+    }
+  }
+
+  async loadRelationships(): Promise<RelationshipResponse[]> {
+    let relationships: RelationshipResponse[] = [];
+    const response = await this.loadRelationshipsByPage();
+    relationships = [...response.relationships];
+
+    for (let index = 2; index <= response.totalPages; index++) {
+      const nextPageResponse = await this.loadRelationshipsByPage(index);
+      relationships = [...relationships, ...nextPageResponse.relationships];
+    }
+
+    return relationships;
+  }
+
+  async loadRelationshipsByPage(pageNumber = 1): Promise<{relationships: RelationshipResponse[], totalPages: number}> {
+    return new Promise((resolve) => {
+      this.stateService.loadRelationships(pageNumber, 100, '');
+
+      this.stateService.relationships$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+        if(response && response.items && response.totalPages) {
+          resolve({ relationships: response.items, totalPages: response.totalPages });
+        }
+      });
+    });
   }
 
   ngOnDestroy(): void {
