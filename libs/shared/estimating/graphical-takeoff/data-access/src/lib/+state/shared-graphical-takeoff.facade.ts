@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import { AnnotationSelectionManager } from '../framework/core/annotation-selection.manager';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
@@ -23,16 +22,12 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false) {
-    // TODO dispatch action when is implemented shared-graphical-takeoff-framework
-    // and then use annotationSelectionManager
-    this.annotationSelectionManager.selectAnnotationsByTakeoffId(takeoffIds, isExternal);
+    this.store.dispatch(SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds, isExternal }));
   }
 
   selectAnnotationsByGroupIds(groupIds: string[], isExternal: boolean = false) {
-    // TODO dispatch action when is implemented shared-graphical-takeoff-framework
-    // and then use annotationSelectionManager
-    this.annotationSelectionManager.selectAnnotationsByGroupIds(groupIds, isExternal);
+    this.store.dispatch(SharedGraphicalTakeoffActions.selectAnnotationsByGroupIds({ groupIds, isExternal }));
   }
 
-  constructor(private readonly store: Store, private annotationSelectionManager: AnnotationSelectionManager) {}
+  constructor(private readonly store: Store) {}
 }

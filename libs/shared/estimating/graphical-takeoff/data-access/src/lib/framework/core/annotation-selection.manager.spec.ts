@@ -186,7 +186,7 @@ describe('AnnotationSelectionManager', () => {
     });
   });
 
-  describe('selectAnnotationsByTakeoffId', () => {
+  describe('selectAnnotationsByTakeoffIds', () => {
     it('should select annotations by takeoff ids on canvas', () => {
       // Arrange
       const takeoffIds = ['1', '2', '3'];
@@ -197,7 +197,7 @@ describe('AnnotationSelectionManager', () => {
       });
 
       // Act
-      service.selectAnnotationsByTakeoffId(takeoffIds, isExternal);
+      service.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
 
       // Assert
       expect(selectorGetObjectsByTakeoffIdSpy).toHaveBeenCalledTimes(3);
@@ -241,7 +241,7 @@ describe('AnnotationSelectionManager', () => {
       });
 
       // Act
-      service.selectAnnotationsByTakeoffId(takeoffIds, isExternal);
+      service.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
 
       // Assert
       expect(selectorGetObjectsByTakeoffIdSpy).toHaveBeenCalledTimes(3);
@@ -283,7 +283,7 @@ describe('AnnotationSelectionManager', () => {
       });
 
       // Act
-      service.selectAnnotationsByTakeoffId(takeoffIds);
+      service.selectAnnotationsByTakeoffIds(takeoffIds);
 
       // Assert
       expect(selectorGetObjectsByTakeoffIdSpy).toHaveBeenCalledTimes(3);
@@ -307,7 +307,7 @@ describe('AnnotationSelectionManager', () => {
       });
 
       // Act
-      service.selectAnnotationsByTakeoffId(takeoffIds, isExternal);
+      service.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
 
       // Assert
       expect(selectorGetObjectsByTakeoffIdSpy).toHaveBeenCalledTimes(3);
@@ -329,7 +329,7 @@ describe('AnnotationSelectionManager', () => {
       const selectorGetObjectsByTakeoffIdSpy = spyOn(Selector, 'getObjectsByTakeoffId');
 
       // Act
-      service.selectAnnotationsByTakeoffId(takeoffIds, isExternal);
+      service.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
 
       // Assert
       expect(selectorGetObjectsByTakeoffIdSpy).not.toHaveBeenCalled();
