@@ -424,9 +424,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(
         distinctUntilChanged(),
         takeUntil(this.unsubscribe$),
-        withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$)
+        withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$, this.linkedViewService.linkingInProgress$)
       )
-      .subscribe(([selectedDrawing, isTakeoffPanelOpen]) => {
+      .subscribe(([selectedDrawing, isTakeoffPanelOpen, linkingInProgress]) => {
         this.activeDrawing = selectedDrawing;
 
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
@@ -435,7 +435,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.takeoffPanelFacade.takeoffPanelCancelled();
         }
 
-        if (this.isScaleSet || !selectedDrawing.isDigitalDrawing) {
+        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && ! linkingInProgress) {
           this.openAndEnableBottomPanel();
         } else {
           this.closeAndDisableBottomPanel();
