@@ -79,7 +79,6 @@ export class WbsFacade {
     return this.store.dispatch(WbsActions.loadTagsForCategory({ categoryInfo: categoryInfo }));
   }
 
-
   getCompanyCategories(region: WbsRegion, tier: Tier): Observable<WbsTreeResponse[]> {
     return combineLatest([
       this.store.select(wbsQuery.getAllWbsReferenceData),

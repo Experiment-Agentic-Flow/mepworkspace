@@ -1,7 +1,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DiscriminatorIndustry, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, EstimationSettings, Region } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -44,6 +44,7 @@ describe('WbsEffects', () => {
 
   let wbsServiceStub: WbsService = <any>{
     loadReferenceData() {},
+    createEstimateWbs(wbsEstimateFilter: any) {}
   };
 
   const wbsFacade: WbsFacade = <any>{
@@ -956,6 +957,70 @@ describe('WbsEffects', () => {
           );
         }
       );
+  });
+
+  describe('saveWbsForEstimate', () => {
+    it('should return saveWbsForEstimateSuccess action with the wbs estimate trees and estimate payload', () => {
+      const expectedPayload = {
+        wbsEstimateFilter: {
+          industry: DiscriminatorIndustry.Electrical,
+          tier: Tier.Pro,
+          region: <Region>'US',
+          customerForestId: 'testForest'
+        },
+        estimate: <any>{
+          id: 'estimate1',
+          name: 'test estimate'
+        }
+      };
+
+      actions$ = hot('a', { a: WbsActions.saveWbsForEstimate({ wbsEstimateFilter: expectedPayload.wbsEstimateFilter, estimate: expectedPayload.estimate }) });
+
+      const trees = [
+        <any>{
+          treeId: 'testtreeId1',
+          name: 'testNodeName1',
+        },
+        <any>{
+          treeId: 'testtreeId2',
+          name: 'testNodeName2',
+        },
+      ];
+
+      const wbsService = TestBed.inject(WbsService);
+      const createEstimateWbsSpy = spyOn(wbsService, 'createEstimateWbs').and.returnValue(of(trees));
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.saveWbsForEstimate$).toBeObservable(
+        hot('a', { a: WbsActions.saveWbsForEstimateSuccess({ wbsEstimateTrees: trees, estimate: expectedPayload.estimate }) })
+      );
+      expect(createEstimateWbsSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return saveWbsForEstimateError action when there is an error on load trees', () => {
+      const expectedPayload = {
+        wbsEstimateFilter: {
+          industry: DiscriminatorIndustry.Electrical,
+          tier: Tier.Pro,
+          region: <Region>'US',
+          customerForestId: 'testForest'
+        },
+        estimate: <any>{
+          id: 'estimate1',
+          name: 'test estimate'
+        }
+      };
+
+      actions$ = hot('a', { a: WbsActions.saveWbsForEstimate({ wbsEstimateFilter: expectedPayload.wbsEstimateFilter, estimate: expectedPayload.estimate }) });
+
+      const wbsService = TestBed.inject(WbsService);
+      spyOn(wbsService, 'createEstimateWbs').and.returnValue(cold('#', {}, 'error'));
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.saveWbsForEstimate$).toBeObservable(hot('a', { a: WbsActions.saveWbsForEstimateError() }));
+    });
   });
 
   describe('checkAndCreateCustomerWbsForest$', () => {

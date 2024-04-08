@@ -9,6 +9,9 @@ export const createEstimateWithWbs = createAction(
   props<{ estimate: HcuiEstimateViewModel }>()
 );
 
+export const failedEstimateWithWbsCreation = createAction(
+  '[Estimate] Create Wbs For Estimate Failed');
+
 export const deleteAllEstimatesForProject = createAction(
   '[Estimates] Delete All Estimates For Project',
   props<{ projectId: string }>()

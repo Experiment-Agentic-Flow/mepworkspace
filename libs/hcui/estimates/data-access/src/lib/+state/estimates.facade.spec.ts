@@ -473,4 +473,21 @@ describe('HcuiEstimatesFacade', () => {
     expect(emits[0]).toEqual(managedEstimatePageFrom);
   });
 
+  it('should dispatch a createEstimateWithWbs action when createEstimateWithWbs is called', () => {
+    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+    const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+
+    const subject = TestBed.inject(HcuiEstimatesFacade);
+    const estimate = <any>{
+      id: 'test1',
+      name: 'Test estimate',
+      isDeleted: false
+    };
+
+    subject.createEstimateWithWbs(estimate);
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      HcuiEstimateActions.createEstimateWithWbs({ estimate })
+    );
+  });
+
 });

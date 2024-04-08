@@ -10,11 +10,11 @@ import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/est
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
@@ -76,6 +76,7 @@ describe('ManageEstimateComponent', () => {
 
     const estimatesFacadeStub = {
       createEstimate() {},
+      createEstimateWithWbs() {},
       editEstimate() {},
       editEstimateFromAllEstimatesPage() {},
       manageEstimateWithNewProject() {},
@@ -1238,7 +1239,7 @@ describe('ManageEstimateComponent', () => {
         });
 
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
+        const createEstimateWithWbsSpy = spyOn(estimatesFacade, 'createEstimateWithWbs');
         const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
 
         initComponent();
@@ -1258,7 +1259,7 @@ describe('ManageEstimateComponent', () => {
 
         component.onSubmit();
 
-        expect(createEstimateSpy).not.toHaveBeenCalled();
+        expect(createEstimateWithWbsSpy).not.toHaveBeenCalled();
         expect(editEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel, false);
       });
 
@@ -1275,7 +1276,7 @@ describe('ManageEstimateComponent', () => {
         });
 
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
+        const createEstimateWithWbsSpy = spyOn(estimatesFacade, 'createEstimateWithWbs');
         const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
 
         initComponent();
@@ -1294,7 +1295,7 @@ describe('ManageEstimateComponent', () => {
 
         component.onSubmit();
 
-        expect(createEstimateSpy).not.toHaveBeenCalled();
+        expect(createEstimateWithWbsSpy).not.toHaveBeenCalled();
         expect(editEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel, true);
       });
 
@@ -1311,7 +1312,7 @@ describe('ManageEstimateComponent', () => {
         });
 
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
+        const createEstimateWithWbsSpy = spyOn(estimatesFacade, 'createEstimateWithWbs');
         const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
         const editEstimateFromAllEstimatesPageSpy = spyOn(estimatesFacade, 'editEstimateFromAllEstimatesPage');
 
@@ -1331,7 +1332,7 @@ describe('ManageEstimateComponent', () => {
 
         component.onSubmit();
 
-        expect(createEstimateSpy).not.toHaveBeenCalled();
+        expect(createEstimateWithWbsSpy).not.toHaveBeenCalled();
         expect(editEstimateSpy).not.toHaveBeenCalled();
         expect(editEstimateFromAllEstimatesPageSpy).toHaveBeenCalled();
       });
