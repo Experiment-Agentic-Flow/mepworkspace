@@ -23,6 +23,7 @@ import { CableTrayFamilyInformationDialog } from "./dialogs/cable-tray-family-in
 import { FieldFabFamilyInformationDialog } from "./dialogs/field-fab-family-information";
 import { SystemManagerDialog } from "./dialogs/system-manager-dialog";
 import { AddNewProjectDialog } from "./dialogs/add-new-project-dialog";
+import { ProjectDataDialog } from "./dialogs/project-data-dialog";
 
 export abstract class PopupDialogCreator {
     
@@ -173,5 +174,13 @@ export class AddNewProjectDialogCreator extends PopupDialogCreator {
 
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
         return new AddNewProjectDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+
+//Create an instance for Add New Project data Dialog
+export class ProjectDataDialogCreator extends PopupDialogCreator {    
+
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+        return new ProjectDataDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
