@@ -33,25 +33,25 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator takeoff a Count based Trade Service item from New Favorites in Graphical Takeoff")]
     public void WhenTheEstimatorTakeoffACountBasedTradeServiceItemFromNewFavoritesInGraphicalTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical(true);
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical();
     }
 
     [When(@"the estimator takeoff a Length based Trade Service item from New Favorites in Graphical Takeoff")]
     public void WhenTheEstimatorTakeoffALengthBasedTradeServiceItemFromNewFavoritesInGraphicalTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphical(true);
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInGraphical();
     }
 
     [When(@"the estimator takeoff a Count based Item Library item from Favorites in Graphical Takeoff")]
     public void WhenTheEstimatorTakeoffACountBasedItemLibraryItemFromFavoritesInGraphicalTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInGraphical(true);
+      _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInGraphical();
     }
 
     [When(@"the estimator takeoff after adding a count based Favorites item to a Length only assembly")]
     public void WhenTheEstimatorChooseToGraphicalTakeOffALengthOnlyAssemblyAndACountBasedFavoritesItem()
     {
-      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical(true);
+      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical();
     }
 
     [When(@"the estimator takeoff a Length based Item Library item from Favorites in Graphical Takeoff")]
@@ -63,7 +63,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator takeoff a length and count Assembly from Favorites in Graphical Takeoff")]
     public void WhenTheEstimatorTakeoffALengthAndCountAssemblyFromFavoritesInGraphicalTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInGraphical(true);
+      _commonHelper.CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInGraphical();
     }
 
     [When(@"the estimator takeoff a Trimble Recommended list in Graphical Takeoff")]
