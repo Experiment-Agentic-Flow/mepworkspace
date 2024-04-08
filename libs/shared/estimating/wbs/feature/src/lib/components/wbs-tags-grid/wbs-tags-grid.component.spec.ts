@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { WbsTagsGridComponent } from './wbs-tags-grid.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';

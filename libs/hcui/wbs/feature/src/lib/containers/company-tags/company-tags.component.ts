@@ -90,7 +90,7 @@ export class CompanyTagsComponent {
           this.wbsFacade.wbsNodes$.pipe(
             take(1),
             map((customerWbsNodes) => {
-              const tags = cloneDeep(
+              const tags: { id: string; name: string; forestId: string; treeId: string }[] = cloneDeep(
                 customerWbsNodes.map((tag) => ({
                   id: tag.id,
                   name: tag.nodeName,
@@ -98,8 +98,12 @@ export class CompanyTagsComponent {
                   treeId: tag.treeId,
                 }))
               );
+              this.sortTagsByName(tags);
 
-              return this.sortTagsByName(tags);
+              return {
+                data: tags,
+                totalCount: tags.length,
+              }
             })
           )
         );
@@ -133,6 +137,6 @@ export class CompanyTagsComponent {
   }
 
   private sortTagsByName(tagList: { id: string; name: string; forestId: string; treeId: string }[]) {
-    return tagList.sort((a, b) => a.name.localeCompare(b.name));
+    tagList.sort((a, b) => a.name.localeCompare(b.name));
   }
 }

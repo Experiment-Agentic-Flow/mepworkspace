@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable, Subject, map, takeUntil } from 'rxjs';
@@ -44,7 +44,6 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
       message: this.translocoService.translate('wbs.grid.noItemsDescription'),
       showOnlyOnInitialLoad: false,
     };
-    this.setGridOptions();
   }
 
   onEditCanceled(e) {
