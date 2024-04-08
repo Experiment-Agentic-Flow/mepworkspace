@@ -109,6 +109,50 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'installationType',
+        expected: {
+          dataField: 'componentProperties.installationType',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          alignment: 'left',
+          allowSorting: false,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'material',
+        expected: {
+          dataField: 'componentProperties.material',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          alignment: 'left',
+          allowSorting: false,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'color',
+        expected: {
+          dataField: 'componentProperties.color',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          alignment: 'left',
+          allowSorting: false,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'finish',
+        expected: {
+          dataField: 'componentProperties.finish',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          alignment: 'left',
+          allowSorting: false,
+          allowFiltering: true,
+        },
+      },
+      {
         propertyName: 'count',
         expected: {
           dataField: 'count',

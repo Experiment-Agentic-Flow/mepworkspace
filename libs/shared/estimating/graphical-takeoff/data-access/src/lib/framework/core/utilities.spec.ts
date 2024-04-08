@@ -4,6 +4,7 @@ import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CANVAS_OBJECT_GROUP_TYPE,
   CANVAS_OBJECT_TYPE,
@@ -19,7 +20,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
-import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
+import { ActiveCanvasService } from '../+state/active.canvas.service';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { StateService } from '../../application-services/state.service';

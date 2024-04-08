@@ -30,7 +30,6 @@ import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/mo
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsActionTypes } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -49,8 +48,7 @@ export class OrchestrationEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private wbsFacade: WbsFacade,
-    private estimatesFacade: HcuiEstimatesFacade,
-    private licenseFacade: LicenseFacade
+    private estimatesFacade: HcuiEstimatesFacade
   ) { }
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
@@ -276,8 +274,6 @@ export class OrchestrationEffects {
   duplicateEstimateSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.duplicateEstimateSuccess),
-      withLatestFrom(this.licenseFacade.featureDuplicateEstimate$),
-      filter(([_, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
       mergeMap(() => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         return [

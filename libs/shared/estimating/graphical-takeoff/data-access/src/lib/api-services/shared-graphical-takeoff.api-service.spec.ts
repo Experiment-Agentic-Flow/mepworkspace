@@ -1,0 +1,55 @@
+import { TestBed } from '@angular/core/testing';
+import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
+import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
+
+describe('SharedGraphicalTakeoffApiService', () => {
+  let activeCanvasService: ActiveCanvasService;
+
+  beforeEach(() => {
+    const nextTakeoff$ = of(undefined);
+    activeCanvasService = MockService(ActiveCanvasService, {
+      get nextTakeoff() {
+        return undefined;
+      },
+      get nextTakeoff$() {
+        return nextTakeoff$;
+      },
+      setNextTakeoff: jasmine.createSpy('setNextTakeoff'),
+      clearNextTakeoff: jasmine.createSpy('clearNextTakeoff'),
+    });
+
+    TestBed.configureTestingModule({
+      providers: [SharedGraphicalTakeoffApiService, { provide: ActiveCanvasService, useValue: activeCanvasService }],
+    });
+  });
+
+  it('nextTakeoff$ should be activeCanvasService.nextTakeoff$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.nextTakeoff$).toBe(activeCanvasService.nextTakeoff$);
+  });
+
+  it('nextTakeoff should get activeCanvasService.nextTakeoff', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.nextTakeoff).toBe(activeCanvasService.nextTakeoff);
+  });
+
+  it('setNextTakeoff should set next takeoff', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    const nextTakeoff = { takeoffId: 'takeoff-id' } as NextTakeoff;
+    api.setNextTakeoff(nextTakeoff);
+
+    expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith(nextTakeoff);
+  });
+
+  it('clearNextTakeoff should clear next takeoff', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.clearNextTakeoff();
+
+    expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+  });
+});

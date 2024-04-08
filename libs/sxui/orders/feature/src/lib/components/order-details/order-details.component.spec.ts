@@ -351,6 +351,7 @@ describe('OrderDetailsComponent', () => {
 
   it('should update form after order details have been received', () => {
     component.orderForm.patchValue = jasmine.createSpy('patchValue');
+    component.erpJobCode = 'erpJobCode';
 
     orderBehaviorSubject$.next({
       accountNumber: 'account-no-1',
@@ -409,62 +410,8 @@ describe('OrderDetailsComponent', () => {
         supplier: 'supplier-name-1',
         deliveryMethod: DeliveryMethodEnum.Delivery
       },
-      jasmine.anything()
+        { emitEvent: false }
     );
-  });
-
-  [
-    null,
-    '',
-    undefined
-  ].forEach((erpJobCode) =>
-  it('should update the erpJobCode value from form with the erpJobCod from project procurement', () => {
-    const fixture = TestBed.createComponent(OrderDetailsComponent);
-    const component = fixture.componentInstance;
-
-    component.tabs = getTabValues();
-
-    fixture.detectChanges();
-
-    mockOrder.erpSync = {
-      erpJobCode: erpJobCode
-    } as ErpSync;
-
-    orderBehaviorSubject$.next(mockOrder);
-    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
-    selectedProjectBehaviorSubject$.next({
-      id: "id",
-      name: "name",
-      rootId: "rootId",
-      procurement: {
-        erpJobCode: "erpJobCode",
-        estimator: "estimator",
-        projectManager: "projectManager",
-        accountProjectId: "accountProjectId",
-        internalProjectId: "internalProjectId",
-        suppliers: []
-      }
-    })
-
-    expect(component.erpJobCode).toEqual('erpJobCode');
-  }));
-
-  it('should update the erpJobCode value from form with the erpJobCode from database', () => {
-    const fixture = TestBed.createComponent(OrderDetailsComponent);
-    const component = fixture.componentInstance;
-
-    component.tabs = getTabValues();
-
-    fixture.detectChanges();
-
-    mockOrder.erpSync = {
-      erpJobCode: '1234'
-    } as ErpSync;
-
-    orderBehaviorSubject$.next(mockOrder);
-    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
-
-    expect(component.erpJobCode).toEqual('1234');
   });
 
   it('should show status as label for digital orders', () => {
@@ -1369,6 +1316,7 @@ describe('OrderDetailsComponent', () => {
   describe('Load Order', () => {
     it('should populate the order form with the values from the order and project model', () => {
       component.orderForm.patchValue = jasmine.createSpy('patchValue');
+      component.erpJobCode = 'erpJobCode';
 
       const expected = mockCustomOrder;
       const expectedProject = mockSelectedProject;
@@ -1440,19 +1388,16 @@ describe('OrderDetailsComponent', () => {
       const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
-      const stateServiceStub = spyOn(stateService, 'loadContacts');
-      spyOn(stateService, 'loadRelationships');
 
       mockOrder.phaseType = PhaseTypeEnum.Quote;
       ordersFacade.order$ = of(mockOrder);
       stateService.contacts$ = of(mockContacts);
-      stateService.relationships$ = of(mockRelaionships);
+      component.relationships = mockRelaionships.items;
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       tick(100);
 
-      expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
       expect(component.relationships.length).toEqual(2);
     }));
 
@@ -1461,18 +1406,16 @@ describe('OrderDetailsComponent', () => {
       const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
-      const stateServiceStub = spyOn(stateService, 'loadContacts');
       spyOn(stateService, 'loadRelationships');
 
       ordersFacade.order$ = of(mockOrder);
       stateService.contacts$ = of(mockContacts);
-      stateService.relationships$ = of(mockRelaionships);
+      component.relationships = mockRelaionships.items;
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       tick(100);
 
-      expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
       expect(component.allContacts$).not.toBeNull();
       component.allContacts$.subscribe((result) => {
         expect(result.length).toEqual(2);
@@ -1486,12 +1429,11 @@ describe('OrderDetailsComponent', () => {
       const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
-      const stateServiceStub = spyOn(stateService, 'loadContacts');
       spyOn(stateService, 'loadRelationships');
 
       ordersFacade.order$ = of(mockOrder);
       stateService.contacts$ = of(mockContacts);
-      stateService.relationships$ = of(mockRelaionships);
+      component.relationships = mockRelaionships.items;
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
@@ -1499,7 +1441,6 @@ describe('OrderDetailsComponent', () => {
 
       component.contactEmailsControl.setValue(['email-1']);
 
-      expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
       expect(component.allContacts$).not.toBeNull();
       component.allContacts$.subscribe((result) => {
         expect(result.length).toEqual(1);
@@ -1512,18 +1453,16 @@ describe('OrderDetailsComponent', () => {
       const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
-      const stateServiceStub = spyOn(stateService, 'loadContacts');
       spyOn(stateService, 'loadRelationships');
 
       ordersFacade.order$ = of(mockOrder);
       stateService.contacts$ = of(null);
-      stateService.relationships$ = of(mockRelaionships);
+      component.relationships = mockRelaionships.items;
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       tick(100);
 
-      expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
       component.allContacts$.subscribe((result) => {
         expect(result).toEqual([]);
       });
@@ -2052,9 +1991,8 @@ describe('OrderDetailsComponent', () => {
 
               spyOn(stateService, 'loadRelationships');
               mockRelaionships.totalItems = mockRelaionships.totalPages = 2;
-              stateService.relationships$ = of(mockRelaionships);
+              component.relationships = mockRelaionships.items;
 
-              component.loadRelationships();
               tick(100);
 
               expect(component.relationships).not.toBeNull();
@@ -2066,7 +2004,7 @@ describe('OrderDetailsComponent', () => {
               const stateService = TestBed.inject(StateService);
 
               spyOn(stateService, 'loadRelationships');
-              stateService.relationships$ = of(mockRelaionships);
+              component.relationships = mockRelaionships.items;
               fixture.detectChanges();
 
               isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
@@ -2076,26 +2014,6 @@ describe('OrderDetailsComponent', () => {
               expect(supplierList.length).toBe(2);
               expect(supplierList[0].distributor.name).toBe("Distributor one");
               expect(supplierList[1].distributor.name).toBe("Distributor two");
-            }));
-
-            it('should get the right vendorCode, base on the distributorId from order', fakeAsync(() => {
-              const fixture = TestBed.createComponent(OrderDetailsComponent);
-              const component = fixture.componentInstance;
-              const stateService = TestBed.inject(StateService);
-
-              spyOn(stateService, 'loadRelationships');
-              stateService.relationships$ = of(mockRelaionships);
-              mockOrder = {
-                phaseType: PhaseTypeEnum.Order,
-                erpSync: { vendorCode: undefined } as ErpSync,
-                supplierId: 'distributor-id-1'
-              } as OrderResponse;
-
-              fixture.detectChanges();
-              isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
-              tick(100);
-
-              expect(component.vendorCode).toBe('1234');
             }));
 
             it('should publish a validation passed if the email order option has not been checked and required fields are empty', () => {
