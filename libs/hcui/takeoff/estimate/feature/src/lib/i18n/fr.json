@@ -38,6 +38,8 @@
     "itemIs": "L'article est basé sur",
     "itemType": "Type d'article",
     "installationType": "Type d'installation",
+    "color": "Couleur",
+    "finish": "Finition",
     "manufacturer": "Fabricant",
     "quantityIs": "La quantité est",
     "size": "Dimension",

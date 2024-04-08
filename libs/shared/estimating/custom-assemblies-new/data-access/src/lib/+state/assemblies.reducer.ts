@@ -211,7 +211,7 @@ const assembliesReducer = createReducer(
       }
       return list;
     }),
-    selectedList: { ...state.selectedList, description: action.newListDescription},
+    selectedList: { ...state.selectedList, description: action.newListDescription },
     error: null,
     saveListStatus: ListStatusMode.Done,
     isSpinnerVisible: false,
@@ -405,7 +405,7 @@ const assembliesReducer = createReducer(
   ),
   on(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure, (state, action) => {
     let currentAssemblyItems = [...state.assemblyItems];
-    if (action.itemsResponse.createdItems) { //TODO - do we need this if
+    if (action.itemsResponse.createdItems) {
       action.itemsResponse.createdItems.forEach((responseItem) => {
         currentAssemblyItems[responseItem.index] = {
           ...currentAssemblyItems[responseItem.index],
@@ -436,7 +436,7 @@ const assembliesReducer = createReducer(
     currentAssemblies = [action.assembly, ...currentAssemblies];
 
     let currentAssemblyItems = [...state.assemblyItems];
-    if (action.itemsResponse.createdItems) { //TODO - do we need this if ?
+    if (action.itemsResponse.createdItems) {
       action.itemsResponse.createdItems.forEach((responseItem) => {
         currentAssemblyItems[responseItem.index] = {
           ...currentAssemblyItems[responseItem.index],
