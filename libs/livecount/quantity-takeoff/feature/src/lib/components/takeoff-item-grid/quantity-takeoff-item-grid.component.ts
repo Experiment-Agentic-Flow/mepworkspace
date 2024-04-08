@@ -107,11 +107,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
     this.quantityTakeoffItemDetailColumns = [
+      this.rowSelector,
       this.takeoffItemGridColumnDefinition.itemDescription.name,
       this.takeoffItemGridColumnDefinition.itemType.name,
       this.takeoffItemGridColumnDefinition.origin.name,
       this.takeoffItemGridColumnDefinition.documentName.name,
-      this.rowSelector,
     ];
   }
 
@@ -655,13 +655,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       return col.name;
     });
     let visibleListColumn = changes.visibleList.map((col) => col.id);
-    this.handlePropertiesColumnConfigurations(currentVisibleColumns, visibleListColumn);
     if (
       !(
         currentVisibleColumns.length === visibleListColumn.length &&
         currentVisibleColumns.every((column, index) => column === visibleListColumn[index])
       )
     ) {
+      this.handlePropertiesColumnConfigurations(currentVisibleColumns, visibleListColumn);
       this.handleColumnVisibilityAndOrder(visibleListColumn);
       this.mepGrid.dxGrid.instance.repaint();
       this.quantityTakeoffManagerFacade.setGridEdited(true);
@@ -702,7 +702,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.mepGrid.dxGrid.instance.columnOption(
         columnName,
         'visibleIndex',
-        visibleListColumn.findIndex((col) => col === columnName)
+        visibleListColumn.findIndex((col) => col === columnName) + 1
       );
     });
   }
@@ -712,13 +712,14 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.mepGrid.dxGrid?.instance.deleteColumn(columnName);
     });
   }
+
   addColumnConfiguration(columnNames: string[]) {
     columnNames.forEach((columnName) => {
       let column = createColumnOptions({
         dataField: columnName,
         name: columnName,
         dataType: 'string',
-        visible: true,
+        visible: false,
         caption: columnName.split(',')[0], // to show only propertyName
         allowEditing: false,
         allowSorting: false,
