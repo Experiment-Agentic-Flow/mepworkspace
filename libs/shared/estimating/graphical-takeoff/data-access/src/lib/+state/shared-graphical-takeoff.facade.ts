@@ -23,12 +23,14 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false) {
-    // TODO dispatch action
+    // TODO dispatch action when is implemented shared-graphical-takeoff-framework
+    // and then use annotationSelectionManager
     this.annotationSelectionManager.selectAnnotationsByTakeoffId(takeoffIds, isExternal);
   }
 
   selectAnnotationsByGroupIds(groupIds: string[], isExternal: boolean = false) {
-    // TODO dispatch action
+    // TODO dispatch action when is implemented shared-graphical-takeoff-framework
+    // and then use annotationSelectionManager
     this.annotationSelectionManager.selectAnnotationsByGroupIds(groupIds, isExternal);
   }
 
