@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
 import { AssemblyPriceLaborComponent } from '../assembly-price-labor/assembly-price-labor.component';
@@ -31,7 +31,7 @@ export class AssemblyDetailsComponent implements OnInit {
   @Output() validateAssembly = new EventEmitter<boolean>();
   @Output() changeAssemblyName = new EventEmitter<string>();
   @Input() assemblyName: string;
-
+  @ViewChild(AssemblyDetailsGridComponent, { static: false }) public assemblyDetailsGrid: AssemblyDetailsGridComponent; 
   assemblyNameForm: FormGroup;
 
   constructor(private formBuilder: FormBuilder) { }

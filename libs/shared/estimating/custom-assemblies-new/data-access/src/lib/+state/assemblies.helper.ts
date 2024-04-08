@@ -18,8 +18,7 @@ export class AssembliesHelper {
       price: priceLaborDetail.unitPrice ?? 0,
       labor: labor,
       priceUnit: priceLaborDetail.priceQuantity ?? 1,
-      laborUnit: priceLaborDetail.laborQuantity ?? 1,
-      hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
+      laborUnit: priceLaborDetail.laborQuantity ?? 1
     };
 
     return topazData;
