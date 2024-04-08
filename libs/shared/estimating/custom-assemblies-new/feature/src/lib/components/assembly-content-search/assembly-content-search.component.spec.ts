@@ -27,7 +27,6 @@ describe('AssemblyContentSearchComponent', () => {
 
   const assembliesFacadeStub = {
     addAssemblyItem() {},
-    addAssemblyItemIn3D() {},
   };
 
   beforeEach(async () => {
@@ -123,8 +122,7 @@ describe('AssemblyContentSearchComponent', () => {
         price: 0,
         labor: 0,
         priceUnit: 1,
-        laborUnit: 1,
-        hasMateria3DImage: false
+        laborUnit: 1
       };
 
       const item = {
@@ -170,8 +168,7 @@ describe('AssemblyContentSearchComponent', () => {
         price: 2,
         labor: 3,
         priceUnit: 3,
-        laborUnit: 5,
-        hasMateria3DImage: false
+        laborUnit: 5
       };
 
       const item = {
@@ -216,8 +213,7 @@ describe('AssemblyContentSearchComponent', () => {
         price: 2,
         labor: 3,
         priceUnit: 5,
-        laborUnit: 5,
-        hasMateria3DImage: false
+        laborUnit: 5
       };
 
       const item = {
@@ -262,8 +258,7 @@ describe('AssemblyContentSearchComponent', () => {
         price: 2,
         labor: 3,
         priceUnit: 7,
-        laborUnit: 7,
-        hasMateria3DImage: false
+        laborUnit: 7
       };
 
       const item = {
