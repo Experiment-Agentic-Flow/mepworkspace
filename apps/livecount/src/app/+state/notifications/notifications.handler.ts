@@ -13,11 +13,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { combineLatest } from 'rxjs';
@@ -43,9 +39,7 @@ export class NotificationsHandler {
     private router: Router,
     private stylesFacade: StylesFacade,
     private toolsProvider: ToolsProvider,
-    private detachedWindowService: DetachedWindowService,
-    // TODO use API from graphical-takeoff-framework
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    private detachedWindowService: DetachedWindowService
   ) {}
 
   handle(message: ReceivedNotificationMessage) {
@@ -155,8 +149,7 @@ export class NotificationsHandler {
         const takeoffIds: string[] = message.actionParams.takeoffId;
 
         if (this.activeCanvasService.isInitializedCanvasManager) {
-          //TODO use API from graphical-takeoff-framework
-          this.sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds(takeoffIds, true);
+          this.graphicalTakeoffApi.selectAnnotationsByTakeoffIds(takeoffIds, true);
         }
         break;
       }

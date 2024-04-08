@@ -12,11 +12,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -33,18 +29,17 @@ describe('NotificationsHandler', () => {
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
   let customerFacade: CustomerFacade;
+  let detachedWindowService: DetachedWindowService;
   let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
   let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let layersFacade: LayersFacade;
+  let licenseFacade: LicenseFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let notificationsHandler: NotificationsHandler;
   let router: Router;
   let stylesFacade: StylesFacade;
-  let licenseFacade: LicenseFacade;
-  let detachedWindowService: DetachedWindowService;
   let toolsProvider: ToolsProvider;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
@@ -76,6 +71,7 @@ describe('NotificationsHandler', () => {
         return undefined;
       },
       clearNextTakeoff: jasmine.createSpy('clearNextTakeoff'),
+      selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
     });
 
     layersFacade = MockService(LayersFacade);
@@ -104,10 +100,6 @@ describe('NotificationsHandler', () => {
     toolsProvider = MockService(ToolsProvider);
     spyOnAllFunctions(toolsProvider);
 
-    //TODO: fix this
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
-    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
     notificationsHandler = TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -119,63 +111,20 @@ describe('NotificationsHandler', () => {
         }),
       ],
       providers: [
-        {
-          provide: ActiveCanvasService,
-          useValue: activeCanvasService,
-        },
-        {
-          provide: AnnotationsFacade,
-          useValue: annotationsFacade,
-        },
-        {
-          provide: CanvasManager,
-          useValue: canvasManager,
-        },
-        {
-          provide: CustomerFacade,
-          useValue: customerFacade,
-        },
-        {
-          provide: DrawingsFacade,
-          useValue: drawingsFacade,
-        },
-        {
-          provide: EstimatesFacade,
-          useValue: estimatesFacade,
-        },
-        {
-          provide: SharedGraphicalTakeoffApi,
-          useValue: graphicalTakeoffApi,
-        },
-        {
-          provide: LayersFacade,
-          useValue: layersFacade,
-        },
-        {
-          provide: MepAuthenticateFacade,
-          useValue: mepAuthenticateFacade,
-        },
-        {
-          provide: StylesFacade,
-          useValue: stylesFacade,
-        },
-        {
-          provide: Router,
-          useValue: router,
-        },
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: CanvasManager, useValue: canvasManager },
+        { provide: CustomerFacade, useValue: customerFacade },
         { provide: DetachedWindowService, useValue: detachedWindowService },
-        {
-          provide: LicenseFacade,
-          useValue: licenseFacade,
-        },
-        {
-          provide: ToolsProvider,
-          useValue: toolsProvider,
-        },
-        {
-          provide: SharedGraphicalTakeoffFacade,
-          useValue: sharedGraphicalTakeoffFacade,
-        },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: LayersFacade, useValue: layersFacade },
+        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
+        { provide: Router, useValue: router },
+        { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
+        { provide: StylesFacade, useValue: stylesFacade },
+        { provide: ToolsProvider, useValue: toolsProvider },
       ],
     }).inject(NotificationsHandler);
   });
@@ -1083,8 +1032,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        //TODO: fix this test
-        expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(
+        expect(graphicalTakeoffApi.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(
           ['test-takeoffId1', 'test-takeoffId2'],
           true
         );
@@ -1101,8 +1049,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        //TODO: fix this test
-        expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+        expect(graphicalTakeoffApi.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
       });
     });
 
