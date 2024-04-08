@@ -1,0 +1,89 @@
+<sysque-popup
+  [(visible)]="visible"
+  [componentTitle]="componentTitle"
+  [width]="width"
+  [height]="height"
+  [dragEnabled]="dragEnabled"
+  [hideOnOutsideClick]="hideOnOutsideClick"
+  (onHiding)="closeWindow()"
+>
+<div class="content-wrapper">
+   
+   <table class="table table-striped">
+    <thead>
+      <tr style="height: 30px;">
+        <th style="background-color: white;">Push</th>
+        <th style="background-color: white;">Parameter</th>
+        <th style="background-color: white;">Value</th>
+      </tr>
+    </thead>
+    <tbody>
+        <!-- <dx-scroll-view direction="vertical" class="scroll-view-wrapper"> -->
+      <tr *ngFor="let item  of projectDataList">
+        <td>
+          <modus-checkbox style="padding-top: 3px" (checkboxClick)="onValueChanged($event, item)"  [checked]="item.isPushed"></modus-checkbox>
+        </td>
+         <td>
+          <dx-select-box
+            class="chevrondownmed1"
+            [dataSource]="item.params"
+            [value]=""
+            (onValueChanged)="onProjectValueChanged($event)"
+            placeholder="Default"
+                  >
+            <div *dxTemplate="let data of 'dropDownButton'">
+              <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
+            </div>
+          </dx-select-box>
+        </td>
+        <td>
+          <div class="schedule-name-container">
+            <input
+              type="text"
+              placeholder="Text"
+              class="schedule-name-input"
+              pattern="[a-zA-Z].*"
+              (input)="onUserInputChanged()"
+              [(ngModel)]=item.value
+            />
+       
+          
+          </div>
+        </td>
+          <td>
+            <img  class="ticonsX" alt="Delete" src="assets/img/Circle.png" (click)="onDismissClick()" >
+          </td>
+      </tr>
+      <!-- </dx-scroll-view> -->
+ 
+    </tbody>
+  </table>
+
+  <div class="description-container">
+  <div class="add-button-container">
+    <dx-button class="add-btn" (onClick)="onAddRowClick()">
+      <img style="margin-right: 10px" src="assets/img/slide_add.png" alt="logo" />
+      Add Row
+    </dx-button>
+  </div>
+  <div class="export-button-container">
+    <dx-button class="export-sys-btn" (onClick)="onExportClick()">
+      <img style="margin-right: 10px" src="assets/img/addCircle.png" alt="logo" />
+     Add project Parameter
+    </dx-button>
+  </div>
+</div>
+</div>
+
+<div style="margin-top: 20px; width: 100%;">
+    <sysque-alert [alertType]="alertType" [message]="warningMessage" [isDissmisible]="showClose" [alertName]="'Caution1'" [showAlertName]="true"
+      *ngIf="showOrNotShow"></sysque-alert>
+  </div>
+
+<div class="bottom-container">
+<dx-button id="discard-button" class="discard-button" text="Discard"></dx-button>
+<dx-button id="apply-button" class="apply-button" text="Apply"></dx-button>
+</div>
+
+
+</sysque-popup>
