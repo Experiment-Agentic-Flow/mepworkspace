@@ -1,6 +1,6 @@
 namespace liveCount_e2e.TestData.LengthData
 {
-  internal class LengthData
+  public class LengthData
   {
     public string adders { get; set; }
     public string elevation { get; set; }

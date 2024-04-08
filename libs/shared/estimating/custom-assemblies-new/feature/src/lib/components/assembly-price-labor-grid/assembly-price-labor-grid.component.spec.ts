@@ -113,8 +113,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 2,
           labor: 6,
           priceUnit: 1,
-          laborUnit: 1,
-          hasMateria3DImage: false,
+          laborUnit: 1
         },
         {
           id: '2',
@@ -128,8 +127,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 3,
           labor: 4,
           priceUnit: 2,
-          laborUnit: 2,
-          hasMateria3DImage: false,
+          laborUnit: 2
         }
       ])
     );
@@ -161,8 +159,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 250,
           labor: 12,
           priceUnit: 3,
-          laborUnit: 4,
-          hasMateria3DImage: false,
+          laborUnit: 4
         },
         {
           id: '2',
@@ -176,8 +173,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 1500,
           labor: 225,
           priceUnit: 3,
-          laborUnit: 4,
-          hasMateria3DImage: false,
+          laborUnit: 4
         }
       ];
 
@@ -202,8 +198,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 250,
           labor: 12,
           priceUnit: 2,
-          laborUnit: 4,
-          hasMateria3DImage: false,
+          laborUnit: 4
         },
         {
           id: '2',
@@ -217,8 +212,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 1500,
           labor: 225,
           priceUnit: 3,
-          laborUnit: 5,
-          hasMateria3DImage: false,
+          laborUnit: 5
         }
       ];
 
@@ -244,8 +238,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 250,
           labor: 12,
           priceUnit: 3,
-          laborUnit: 4,
-          hasMateria3DImage: false,
+          laborUnit: 4
         }
       ];
       
