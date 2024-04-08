@@ -75,6 +75,7 @@ describe('ContentListContainerComponent', () => {
       .query(By.directive(ContentListTreeComponent))
       .injector.get(ContentListTreeComponent);
     }
+    
     it('should configure categories to load appropriate content list tree', () => {
       setupFixture();
       component.options.categories = ['category1', 'category2'];
@@ -86,6 +87,32 @@ describe('ContentListContainerComponent', () => {
       const contentListTreeComponent = listTreeQuery();
       expect(contentListTreeComponent.categories).toEqual(['category1', 'category2']);
     });
+
+    it('should disable list management when items are being modified', ()=> {
+      setupFixture();
+
+      // Act
+     component.onItemEditingChanged(true);
+     fixture.detectChanges();
+
+      // Assert
+      const contentListTreeComponent = listTreeQuery();
+      expect(contentListTreeComponent.isListManagementDisabled).toEqual(true);
+    })
+
+    it('should enable list management when items are no longer being modified', ()=> {
+      setupFixture();
+      component.onItemEditingChanged(true);
+      fixture.detectChanges();
+      
+      // Act
+      component.onItemEditingChanged(false);
+      fixture.detectChanges();
+
+      // Assert
+      const contentListTreeComponent = listTreeQuery();
+      expect(contentListTreeComponent.isListManagementDisabled).toEqual(false);
+    })
   });
 
   describe('Content list items grid', () => {

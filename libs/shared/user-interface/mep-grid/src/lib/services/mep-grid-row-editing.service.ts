@@ -1,13 +1,13 @@
 import { Injectable, signal } from '@angular/core';
-import { MEPEditingOptions, createEditingOptions } from '../components/mep-grid/options/editing-options';
 import {
   EditCanceledEvent,
+  EditingStartEvent,
   EditorPreparingEvent,
   FocusedCellChangingEvent,
   InitNewRowEvent,
-  RowValidatingEvent,
-  SavedEvent,
+  SavedEvent
 } from 'devextreme/ui/data_grid';
+import { MEPEditingOptions, createEditingOptions } from '../components/mep-grid/options/editing-options';
 
 /**
  * The `MepGridRowEditingService` handles row editing customizations (defined within MEPEditingOptions) and exposes
@@ -21,11 +21,14 @@ export class MepGridRowEditingService {
   private isNewRowActiveSignal = signal(false);
   private isRowValidSignal = signal(false);
   private isRowDirtySignal = signal(false);
+  private isRowEditingSignal = signal(false);
+  private editingRowKeySignal = signal(null);
 
   readonly isNewRowActive = this.isNewRowActiveSignal.asReadonly();
   readonly isRowValid = this.isRowValidSignal.asReadonly();
   readonly isRowDirty = this.isRowDirtySignal.asReadonly();
-  
+  readonly isRowEditing = this.isRowEditingSignal.asReadonly();
+
   setEditingOptions(options: MEPEditingOptions) {
     this.editingOptions = options;
   }
@@ -34,7 +37,22 @@ export class MepGridRowEditingService {
     if (this.isInsertOperation(e.changes)) {
       this.isNewRowActiveSignal.set(false);
     }
+    this.isRowEditingSignal.set(false);
     this.isRowDirtySignal.set(false);
+    this.editingRowKeySignal.set(null);
+  }
+
+  onCellPrepared(e) {
+    if(this.isRowEditing() && this.editingRowKeySignal() === e.key && !e.row.isEditing) {
+      this.editingRowKeySignal.set(undefined);
+      this.isRowEditingSignal.set(false);
+      this.isRowDirtySignal.set(false);
+    }
+  }
+
+  onEditingStart(e: EditingStartEvent) {
+    this.editingRowKeySignal.set(e.key);
+    this.isRowEditingSignal.set(true);
   }
 
   onEditorPreparing(e: EditorPreparingEvent) {
@@ -42,8 +60,8 @@ export class MepGridRowEditingService {
       const defaultKeyDownHandler = e.editorOptions.onKeyDown;
       e.editorOptions.onKeyDown = (e) => {
         this.isRowDirtySignal.set(true);
-        defaultKeyDownHandler(e);
-      }
+        defaultKeyDownHandler?.(e);
+      };
 
       const defaultValueChangeHandler = e.editorOptions.onValueChanged;
       e.editorOptions.onValueChanged = (args) => {
@@ -85,8 +103,10 @@ export class MepGridRowEditingService {
   onSaved(e: SavedEvent) {
     if (this.isInsertOperation(e.changes)) {
       this.isNewRowActiveSignal.set(false);
-      this.isRowDirtySignal.set(false);
     }
+    this.isRowDirtySignal.set(false);
+    this.isRowEditingSignal.set(false);
+    this.editingRowKeySignal.set(null);
   }
 
   private isInsertOperation(changes: any[]) {
