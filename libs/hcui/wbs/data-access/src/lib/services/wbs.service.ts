@@ -16,6 +16,6 @@ export class WbsService {
   }
 
   createEstimateWbs(wbsEstimateFilter: any): Observable<WorkBreakdownTree[]> {
-    return this.httpClient.post<WorkBreakdownTree[]>(`${this.wbsReferenceDataURI}/referencedata/estimatewbs`, wbsEstimateFilter);
+    return this.httpClient.post<WorkBreakdownTree[]>(`${this.wbsReferenceDataURI}/wbs/estimatewbs`, wbsEstimateFilter);
   }
 }

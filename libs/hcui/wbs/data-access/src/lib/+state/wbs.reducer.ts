@@ -42,7 +42,7 @@ export const initialState: WbsState = {
   additionalTreesToCreate: [],
   isWbsUpdateInProgress: false,
   defaultNodeCopies: [],
-  selectedCategory: undefined,
+  selectedCategory: undefined
 };
 
 export const reducer = createReducer(

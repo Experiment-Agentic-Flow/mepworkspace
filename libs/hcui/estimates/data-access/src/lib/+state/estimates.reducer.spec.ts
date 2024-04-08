@@ -530,7 +530,7 @@ describe('HcuiEstimatesReducer', () => {
       } as HcuiEstimatesState;
 
       const result = reducer(state, HcuiEstimateActions.editEstimateFromAllEstimatesPageFailure({ error: 'error' }));
-      
+
       expect(result.isSpinnerVisible).toBeFalsy();
       expect(result.isActionResultSuccessfull).toBeFalsy();
       expect(result.estimateLaborChangeSaving).toBeFalsy();
@@ -538,5 +538,31 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
+  it('should set isSpinnerVisible to true on createEstimateWithWbs', () => {
+    const state = {
+      isSpinnerVisible: false,
+    };
 
+    const result = reducer(
+      <any>state,
+      HcuiEstimateActions.createEstimateWithWbs({
+        estimate: <any>{ id: 'test' },
+      })
+    );
+
+    expect(result.isSpinnerVisible).toEqual(true);
+  });
+
+  it('should set isSpinnerVisible to false on createEstimateWithWbs', () => {
+    const state = {
+      isSpinnerVisible: true,
+    };
+
+    const result = reducer(
+      <any>state,
+      HcuiEstimateActions.failedEstimateWithWbsCreation()
+    );
+
+    expect(result.isSpinnerVisible).toEqual(false);
+  });
 });
