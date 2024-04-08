@@ -55,14 +55,7 @@ export const duplicateEstimateFailed = createAction(
 export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob Orchestrator Disconnected');
 
 
-//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
-export const manageEstimate = createAction('[Estimates] Manage Estimate', props<{ id: string }>());
-//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
-export const manageEstimateSuccess = createAction('[Estimates] Manage Estimate Success', props<{ managedEstimate: Estimate }>());
-//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
-export const manageEstimateFailure = createAction('[Estimates] Manage Estimate Failure', props<{ error: any }>());
-//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
-export const clearManagedEstimate = createAction('[Estimates] Clear Managed Estimate');
+export const setIsOnManageEstimate = createAction('[Estimates] isOnManageEstimate', props<{ isOnManageEstimate: boolean }>());
 //TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the  Estimate model. this action should be removed in this refactor HON-25732.
 export const editEstimateFromAllEstimatesPage = createAction('[Estimates] Edit Estimate From All Estimates Page', props<{ estimate: Estimate }>());
 //TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.

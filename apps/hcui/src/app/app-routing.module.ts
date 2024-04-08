@@ -568,6 +568,7 @@ const appRoutes: Routes = [
     path: 'all-estimates',
     component: AllEstimatesComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canDeactivate: [CanDeactivateGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },

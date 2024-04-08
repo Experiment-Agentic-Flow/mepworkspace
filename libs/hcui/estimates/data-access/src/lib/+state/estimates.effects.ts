@@ -138,29 +138,12 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     { dispatch: false }
   );
 
-  manageEstimate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(HcuiEstimateActions.manageEstimate),
-      switchMap((action) => {
-        return this.estimateDataService.getEstimate(action.id).pipe(
-          map((data) => {
-            return HcuiEstimateActions.manageEstimateSuccess({ managedEstimate: data });
-          }),
-          catchError((error) => {
-            console.error('Manage Estimate Error', error);
-            this.apiErrorRaise(error, 'manageEstimate');
-            return of(HcuiEstimateActions.manageEstimateFailure({ error }));
-          })
-        );
-      })
-    )
-  );
 
   //TODO: this is a hack to edit estimate from the all estimates page. This HcuiEstimateActions.editEstimateFromAllEstimatesPage action should be removed in this refactor HON-25732
   editEstimateFromAllEstimatesPage$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.editEstimateFromAllEstimatesPage),
-      withLatestFrom(this.projectsFacade.allUserProjects$, this.estimatesFacade.managedEstimate$),
+      withLatestFrom(this.projectsFacade.allUserProjects$, this.estimatesFacade.selectedEstimate$),
       switchMap(([action, allUserProjects, managedEstimate]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
           mergeMap((data) => {
