@@ -61,7 +61,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     afterClosed$: Observable<boolean>;
   };
   config: SplitterConfig;
-  assembliesHiddenIndustryList: string;
   private trackingItems: AssemblyItemUi[] = [];
 
   constructor(
