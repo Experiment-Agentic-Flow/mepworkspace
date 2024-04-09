@@ -190,15 +190,15 @@ export class OrchestrationEffects {
       ofType(HcuiEstimateActions.createEstimateWithWbs),
       withLatestFrom(this.licenseFacade.featureProFixedWBS$, this.wbsFacade.customerForestId$),
       map(([action, isFeatureProFixed, customerForestId ]) => {
+        const estimate = action.estimate;
+        estimate.id = action.estimate.id ?? Guid.create().toString();
         var wbsEstimateFilter: any = {
           industry: action.estimate.industry,
-          estimateId: action.estimate.id ?? Guid.create().toString(),
           tier: isFeatureProFixed ? Tier.Pro : Tier.Base,
           region: action.estimate.region,
-          customerForestId: customerForestId
+          customerForestId: customerForestId,
+          estimateId: estimate.id
         };
-        const estimate = action.estimate;
-        estimate.id = wbsEstimateFilter.estimateId;
 
         return WbsActions.saveWbsForEstimate({ wbsEstimateFilter: wbsEstimateFilter, estimate: estimate });
       })
@@ -217,6 +217,15 @@ export class OrchestrationEffects {
       }
     )
   ));
+
+  failedEstimateWithWbsCreation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.saveWbsForEstimateError),
+      map((action) => {
+        return HcuiEstimateActions.failedEstimateWithWbsCreation();
+      })
+    )
+  );
 
   clearDrawings$ = createEffect(() =>
     this.actions$.pipe(

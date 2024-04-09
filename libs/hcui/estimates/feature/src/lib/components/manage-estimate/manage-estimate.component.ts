@@ -5,7 +5,6 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
   DRAFT,
   EstimateInfo,
@@ -338,8 +337,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAppSettingsRequiredDataForNewEstimate() {
     this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.region = this.region;
-    //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
-    this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
   }
 
   mapViewModelToFormFields() {
@@ -528,18 +525,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onDoNotCopyFromEstimateOptionClicked() {
     this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
-  }
-
-  private getTreeListForCurrentIndustry() {
-    return this.referenceWbsTreeListForRegion
-      .filter((tree) => tree.industry === this.currentIndustry.type)
-      .map((wbsTree) => {
-        return <WorkBreakdownTree>{
-          id: wbsTree.treeId,
-          name: wbsTree.treeName,
-          color: wbsTree.color,
-        };
-      });
   }
 
   private handleCreateEstimateFromTemplate() {

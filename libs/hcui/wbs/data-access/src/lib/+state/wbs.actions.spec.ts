@@ -173,7 +173,8 @@ describe('Wbs Actions', () => {
           industry: DiscriminatorIndustry.Electrical,
           tier: Tier.Pro,
           region: 'US',
-          customerForestId: 'customer_test'
+          customerForestId: 'customer_test',
+          estimateId: 'test1'
         },
         estimate: {
           id: 'test1',
