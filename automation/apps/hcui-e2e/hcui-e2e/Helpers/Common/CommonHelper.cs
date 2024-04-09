@@ -708,8 +708,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(EstimateLineItemData itemType, bool isNewFavorites = false, bool drawAnnotationForLinkInSplit = false)
     {
-      //NavigateToAppropriateFavoritesPageAndAddItem(itemType);
-      _favoritesHelper.WaitForAllThreeSpinnersToBeInvisible();
+      NavigateToFavoritesPageAndAddItem(itemType);
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
