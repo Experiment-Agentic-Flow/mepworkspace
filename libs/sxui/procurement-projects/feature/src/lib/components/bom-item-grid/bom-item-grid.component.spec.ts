@@ -45,6 +45,7 @@ import { GENERAL_CONSTANTS } from '../../assets/constants/create-bom-constants';
 import { AssignProjectPopupComponent } from '../assign-project-dialog/assign-project-popup.component';
 import { DxTooltipModule } from 'devextreme-angular';
 import { CopyItemsDialogComponent } from '../copy-items-dialog/copy-items-dialog.component';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 describe('BomGridComponent', () => {
   let actions$: Subject<any>;
@@ -184,6 +185,10 @@ describe('BomGridComponent', () => {
       isRefreshPricesFailure$: EMPTY
     });
 
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      ordersBreadcrumbs$: EMPTY,
+    });
+
     const bomServiceStub = {
       getDataSourceConfiguration: () => { },
     } as any;
@@ -218,7 +223,7 @@ describe('BomGridComponent', () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           }
-        }), 
+        }),
         TranslocoLocaleModule,
         DxTooltipModule
       ],
@@ -241,6 +246,7 @@ describe('BomGridComponent', () => {
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: BomOrderCalculationService, useFactory: () => bomOrderCalculationServiceStub },
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: PricingStatusService, useFactory: () => MockService(PricingStatusService) },
         provideMockActions(() => actions$),
         provideTranslocoLocale(),
@@ -390,7 +396,7 @@ describe('BomGridComponent', () => {
     it('should set displayCopyDialog to true and call selectedBomLines', () => {
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       const selectedBomLinesSpy = spyOn(projectsFacade, 'selectedBomLines');
-      
+
       component.selectedRows$.next([{ id: 1, supplierName: 'supplier-name-1' }]);
       component.copyBtnClick();
 
@@ -783,6 +789,7 @@ describe('BomGridComponent', () => {
 
       projectsFacade.isDeleteBomSuccess$ = isDeleteBomSuccess.asObservable();
       projectsFacade.isDeleteBomFailure$ = isDeleteBomFailure.asObservable();
+      projectsFacade.selectedProject$ = of(<ProjectResponse>{ id: 'project-id-1', name: 'project-name-1' });
       projectsFacade.isDeleteBomLinesSuccess$ = of(bomLineIds);
       projectsFacade.bomLines$ = of({
         ...mockBomLines,
@@ -790,6 +797,7 @@ describe('BomGridComponent', () => {
       });
 
       component['deleteBom']('1');
+      component.selectedProject = { id: 'project-id-1', name: 'project-name-1', rootId: 'test' };
     });
 
     it('should call displaySuccessMessage', () => {
@@ -831,6 +839,14 @@ describe('BomGridComponent', () => {
 
       fixture.detectChanges();
       expect((component as any).displayDeleteBomDialog).toHaveBeenCalled();
+    });
+
+    it('should update breadcrumbs after success delete BOM and delete BOM lines', () => {
+      spyOn((component as any), 'setBreadcrumbsAfterBomDelete');
+
+      isDeleteBomSuccess.next(true);
+
+      expect(component.setBreadcrumbsAfterBomDelete).toHaveBeenCalled();
     });
 
     it('should delete BOM and delete BOM lines', () => {
@@ -3277,7 +3293,7 @@ describe('BomGridComponent', () => {
       ]);
       expect(component.refreshButtonDisabled()).toBe(true);
     });
-  
+
     it('should not disable refresh button if all selected rows have supplier name and supplier id', () => {
       component.selectedRows$.next([
         { supplierName: 'Supplier 1', supplierId: '1' },
@@ -3295,11 +3311,11 @@ describe('BomGridComponent', () => {
 
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
-  
+
       component.refreshButtonTooltip();
       expect(translocoService.translate).toHaveBeenCalledWith('procurementProjects.projectDetails.bomGrid.refreshPrices.tooltipForNoSupplier');
     });
-  
+
     it('should return default tooltip if all selected rows have supplier name', () => {
       component.selectedRows$.next([
         { supplierName: 'Supplier 1', supplierId: '1' },
@@ -3335,7 +3351,7 @@ describe('BomGridComponent', () => {
     projectsFacade.isRefreshPricesFailure$ = isRefreshPricesFailureSubject.asObservable();
   });
 
-  it('should call refreshPrices with correct parameters', () => { 
+  it('should call refreshPrices with correct parameters', () => {
     component.selectedBom = { name: 'BomName', id: 'mockAggregateId' } as BomModel;
 
     mockSelectedBomLine = {
@@ -3371,7 +3387,7 @@ describe('BomGridComponent', () => {
     const refreshPricesSpy = spyOn(projectsFacade, 'refreshPrices');
     const stateServiceSpy = spyOn(stateService, 'createHubConnection');
     spyOn(projectsFacade.selectedBomLines$, 'pipe').and.returnValue(of([mockSelectedBomLine]));
-    
+
     component.refreshBtnClick();
     isRefreshPricesSuccessSubject.next({ pricingRequestId: 'mockPricingRequestId' });
     fixture.detectChanges();
@@ -3381,7 +3397,7 @@ describe('BomGridComponent', () => {
     expect(refreshPricesSpy).toHaveBeenCalledWith(mockRefreshRequest);
   });
 
-  it('should call refreshPrices with correct parameters when it is failing to refresh the prices', () => { 
+  it('should call refreshPrices with correct parameters when it is failing to refresh the prices', () => {
     const stateServiceSpy = spyOn(stateService, 'createHubConnection');
     const toastService = TestBed.inject(ToastService);
     spyOn(toastService, 'error');
@@ -3390,7 +3406,7 @@ describe('BomGridComponent', () => {
     transloco.translateObject = jasmine
     .createSpy('translateObject')
     .and.returnValue('Failed to refresh the prices');
-    
+
     component.refreshBtnClick();
     isRefreshPricesFailureSubject.next(true);
     fixture.detectChanges();
