@@ -9,11 +9,10 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { LoadResult } from 'devextreme/common/data/custom-store';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 import CustomStore from 'devextreme/data/custom_store';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('CompanyTagsComponent', () => {
   @Component({
@@ -54,7 +53,7 @@ describe('CompanyTagsComponent', () => {
       langChanges$: of(),
     };
 
-    const toastService: ToastService = <any>{
+    const toastService: MepToastService = <any>{
       success() {},
     };
 
@@ -75,7 +74,7 @@ describe('CompanyTagsComponent', () => {
         { provide: WbsTagsGridColumnDefinition, useValue: MockService(WbsTagsGridColumnDefinition) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        { provide: ToastService, useFactory: () => toastService },
+        { provide: MepToastService, useFactory: () => toastService },
       ],
     })
       .overrideComponent(CompanyTagsComponent, {
