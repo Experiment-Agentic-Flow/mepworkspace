@@ -94,7 +94,6 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-  ############ this needs to be considered ? ~~~~~~~~~~~~~
 
 Scenario: Replace Count based Item Library item with Count based Item Library item
   Given the estimator for <regionIndustry> has logged in
