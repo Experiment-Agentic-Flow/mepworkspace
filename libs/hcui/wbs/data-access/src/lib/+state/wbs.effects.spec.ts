@@ -966,7 +966,8 @@ describe('WbsEffects', () => {
           industry: DiscriminatorIndustry.Electrical,
           tier: Tier.Pro,
           region: <Region>'US',
-          customerForestId: 'testForest'
+          customerForestId: 'testForest',
+          estimateId: 'estimate1'
         },
         estimate: <any>{
           id: 'estimate1',
@@ -1004,7 +1005,8 @@ describe('WbsEffects', () => {
           industry: DiscriminatorIndustry.Electrical,
           tier: Tier.Pro,
           region: <Region>'US',
-          customerForestId: 'testForest'
+          customerForestId: 'testForest',
+          estimateId: 'estimate1'
         },
         estimate: <any>{
           id: 'estimate1',

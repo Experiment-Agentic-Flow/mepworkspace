@@ -134,7 +134,7 @@ export const loadTagsForCategoryError = createAction('[Wbs] Load Tags For Catego
 
 export const saveWbsForEstimate = createAction(
   '[Wbs] Create Wbs for Estimate',
-  props<{ wbsEstimateFilter: { industry: DiscriminatorIndustry, tier: Tier, region: Region, customerForestId: string }, estimate: any }>()
+  props<{ wbsEstimateFilter: { industry: DiscriminatorIndustry, tier: Tier, region: Region, customerForestId: string, estimateId: string }, estimate: any }>()
 );
 
 export const saveWbsForEstimateSuccess = createAction(
