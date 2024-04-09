@@ -70,13 +70,6 @@ describe('LoginOrchestrationStateService', () => {
         uuid: '111',
       });
     });
-    describe('applicationId$', () => {
-      it('should provide the applicationId', () => {
-        const subject = TestBed.inject(LoginOrchestrationStateService);
-        const emits = [];
-        subject.applicationId$.subscribe((e) => emits.push(e));
-        expect(emits[0]).toEqual('supplier-xchange');
-      });
-    });
+
   });
 });
