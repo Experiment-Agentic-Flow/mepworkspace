@@ -12,6 +12,9 @@ import { StateService } from '../../application-services/state.service';
 import { AssemblyContentSearchComponent } from './assembly-content-search.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Guid } from 'guid-typescript';
+import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyContentSearchComponent', () => {
   let component: AssemblyContentSearchComponent;
@@ -26,12 +29,12 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   const assembliesFacadeStub = {
-    addAssemblyItem() {},
-    addAssemblyItemIn3D() {},
+    addAssemblyItem() { },
+    addAssemblyItemIn3D() { },
   };
 
   beforeEach(async () => {
-    const translocoServiceStub: TranslocoService = <any> {
+    const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key) {
         return of(key);
       },
@@ -47,7 +50,7 @@ describe('AssemblyContentSearchComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [ 
+      imports: [
         AssemblyContentSearchComponent,
         AngularSvgIconModule.forRoot(),
         HttpClientTestingModule,
@@ -59,6 +62,7 @@ describe('AssemblyContentSearchComponent', () => {
         },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
+        { provide: ItemLibrarySearchConfigFactory, useValue: { getSearchConfig() { return EMPTY; } } },
       ],
     }).compileComponents();
 
@@ -82,18 +86,25 @@ describe('AssemblyContentSearchComponent', () => {
 
   it('should add the content search configuration for each content provider', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.contentProviders$ = of(<any>[
-      { id: '1', contentSearchConfig: { providerKey: 'first' } },
-      { id: '2', contentSearchConfig: { providerKey: 'second' } },
+    stateService.contentProviders$ = of(<ContentProvider[]>[
+      { providerKey: "first", contentSearchConfig: { providerName: 'first' } },
+      { providerKey: "ItemLibrary", contentSearchConfig: { providerName: 'ItemLibrary' } },
+
     ]);
+    const itemLibrarySearchConfigFactory = TestBed.inject(ItemLibrarySearchConfigFactory);
+    jest.spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
+      .mockReturnValue(
+        of({
+          providerName: 'ItemLibrary',
+        } as ContentSearchProviderConfig)
+      );
 
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.contentSearchOptions.providers).toEqual(<any>[
-      { providerKey: 'first' },
-      { providerKey: 'second' },
-    ]);
+    expect(fixture.componentInstance.contentSearchOptions.providers).toEqual(
+      [{ providerName: 'first' }, { providerName: 'ItemLibrary' }]
+    );
   });
 
   describe('onContentSearchReady', () => {
@@ -110,7 +121,7 @@ describe('AssemblyContentSearchComponent', () => {
         },
       };
       fixture.componentInstance.onContentSearchReady(searchOptions);
-   
+
       const expectedAssemblyItem: AssemblyItemUi = {
         id: fakeGuid,
         source: ItemSourceType.Topaz,
@@ -157,7 +168,7 @@ describe('AssemblyContentSearchComponent', () => {
         },
       };
       fixture.componentInstance.onContentSearchReady(searchOptions);
-   
+
       const expectedAssemblyItem: AssemblyItemUi = {
         id: fakeGuid,
         source: ItemSourceType.Topaz,
@@ -182,7 +193,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceQuantity: 3,
         laborQuantity: 5,
-        measureType:MeasureType.Length,
+        measureType: MeasureType.Length,
         modelSources: ['buildingData'],
       };
       addItemSubject.next({ data: [item] });
