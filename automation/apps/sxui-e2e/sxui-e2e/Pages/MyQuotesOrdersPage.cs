@@ -20,6 +20,7 @@ namespace sxui_e2e.Pages
     private By _byOrderRow = By.CssSelector("div[data-test-field=number]");
     private By _byProjectNameHeader = By.CssSelector("[data-test-header='projectName']");
     private By _byQuoteOrderHeader = By.CssSelector("[data-test-header='number']");
+    private By _byQuoteOrderNumber = By.CssSelector(".dx-datagrid-rowsview a");
     private By _byRequiredByDateHeader = By.CssSelector("[data-test-header='requiredByDate']");
     private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
     private By _bySearchBox = By.CssSelector(".dx-texteditor-input");
@@ -57,6 +58,7 @@ namespace sxui_e2e.Pages
 
     public string ReturnQuoteOrderHeader() => ActionsHelper.ReturnText(_byQuoteOrderHeader);
 
+    public string ReturnQuoteOrderNum(int index = 1) => ActionsHelper.ReturnText(_byQuoteOrderNumber, index: index);
     public string ReturnRequiredByDateHeader() => ActionsHelper.ReturnText(_byRequiredByDateHeader);
 
     public string ReturnStatusHeader() => ActionsHelper.ReturnText(_byStatusHeader);
