@@ -14,11 +14,21 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { TakeoffPanelComponent } from '../../components/takeoff-panel/quantity-takeoff-panel.component';
 import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-overview.component';
+import { DxSpeedDialActionModule } from 'devextreme-angular';
+import { ActivatedRoute } from '@angular/router';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
   let fixture: ComponentFixture<TakeoffManagerOverviewComponent>;
   let takeoffItemGridStub: any;
+  
+  const activatedRouteMock = {
+    paramMap: of({
+      get: () => {
+        return 'modelId';
+      },
+    }),
+  } as any;
 
   beforeEach(async () => {
     const newItem = {
@@ -61,6 +71,7 @@ describe('TakeoffManagerOverviewComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        DxSpeedDialActionModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -82,6 +93,7 @@ describe('TakeoffManagerOverviewComponent', () => {
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
       ],
     }).compileComponents();
   });
@@ -118,6 +130,28 @@ describe('TakeoffManagerOverviewComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should change between 2D and 3D', () => {
+    component.twoDView = true;
+    let emitSpy = spyOn(component.on3DViewerToggleChange, 'emit');
+
+    component.floatingButtonClicked();
+
+    expect(component.twoDView).toBeFalse();
+    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_3D.svg');
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('should change between 3D and 2D', () => {
+    component.twoDView = false;
+    let emitSpy = spyOn(component.on3DViewerToggleChange, 'emit');
+
+    component.floatingButtonClicked();
+
+    expect(component.twoDView).toBeTrue();
+    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_2D.svg');
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
   it('should emit selected Takeoff Id From Grid', () => {
     let spy = spyOn(component.takeoffIdToSelect, 'emit');
     component.selectedTakeoffIdFromGrid('123');
@@ -144,4 +178,14 @@ describe('TakeoffManagerOverviewComponent', () => {
     component.updateGroupingAndHiddenColumnInfo({groupInfo:event});
     expect(component.groupInfo).toEqual(event);
   });
+
+  it('should set twoDView when modelId is not set in the route', () => {
+    activatedRouteMock.paramMap = of({
+      get: () => {},
+    });
+    fixture.detectChanges();
+    component.ngOnInit();
+    expect(component.twoDView).toBeFalse();
+  });
+
 });
