@@ -5,6 +5,7 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { WbsEstimateFilter } from '../models/wbsEstimateFilter';
 
 export const bulkUpdateNodes = createAction(
   '[Wbs] Bulk Update Nodes',
@@ -134,7 +135,7 @@ export const loadTagsForCategoryError = createAction('[Wbs] Load Tags For Catego
 
 export const saveWbsForEstimate = createAction(
   '[Wbs] Create Wbs for Estimate',
-  props<{ wbsEstimateFilter: { industry: DiscriminatorIndustry, tier: Tier, region: Region, customerForestId: string, estimateId: string }, estimate: any }>()
+  props<{ wbsEstimateFilter: WbsEstimateFilter, estimate: HcuiEstimateViewModel }>()
 );
 
 export const saveWbsForEstimateSuccess = createAction(

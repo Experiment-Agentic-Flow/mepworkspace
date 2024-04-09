@@ -74,7 +74,6 @@ describe('ManageEstimateComponent', () => {
     };
 
     const estimatesFacadeStub = {
-      createEstimate() {},
       createEstimateWithWbs() {},
       editEstimate() {},
       editEstimateFromAllEstimatesPage() {},

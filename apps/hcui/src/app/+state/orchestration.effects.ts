@@ -25,7 +25,7 @@ import {
   EstimateLineItemSummaryService,
   SummaryActionTypes,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsEstimateFilter, WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
@@ -49,7 +49,8 @@ export class OrchestrationEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private wbsFacade: WbsFacade,
-    private estimatesFacade: HcuiEstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade,
+    private licenseFacade: LicenseFacade
   ) { }
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
@@ -191,7 +192,7 @@ export class OrchestrationEffects {
       map(([action, isFeatureProFixed, customerForestId ]) => {
         const estimate = action.estimate;
         estimate.id = action.estimate.id ?? Guid.create().toString();
-        var wbsEstimateFilter: any = {
+        var wbsEstimateFilter: WbsEstimateFilter = {
           industry: action.estimate.industry,
           tier: isFeatureProFixed ? Tier.Pro : Tier.Base,
           region: action.estimate.region,
