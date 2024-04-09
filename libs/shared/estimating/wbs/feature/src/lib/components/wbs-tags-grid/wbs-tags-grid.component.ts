@@ -32,7 +32,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
   isCellEditing = false;
 
   constructor(
-    private translocoService: TranslocoService, 
+    private translocoService: TranslocoService,
     private dialogService: MepDialogService
   ) {}
 
@@ -135,12 +135,14 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
       message: this.translocoService.translate(deleteTagDescription),
       primaryButtonText: this.translocoService.translate('wbs.yesDeleteTag'),
       secondaryButtonText: this.translocoService.translate('wbs.noCancel'),
+      dialogWidth: '445px',
+      useInnerHTML: true,
     });
 
     const result = this.dialogService.customDialog(dialogOptions);
     result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        // delete tag implementation 
+        // delete tag implementation
       }
     });
   }
