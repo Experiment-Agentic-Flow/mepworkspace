@@ -73,7 +73,6 @@ describe('CompanyTagsComponent', () => {
       providers: [
         { provide: WbsTagsGridConfig, useValue: gridConfigStub },
         { provide: WbsTagsGridColumnDefinition, useValue: MockService(WbsTagsGridColumnDefinition) },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         {
           provide: TranslocoService,

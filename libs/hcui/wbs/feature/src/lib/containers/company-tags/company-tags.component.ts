@@ -28,7 +28,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
+    },
   ],
 })
 export class CompanyTagsComponent {
@@ -49,12 +49,13 @@ export class CompanyTagsComponent {
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
 
-    combineLatest([this.wbsFacade.tagsForCategory$, this.translocoService.selectTranslate('grid.name', {}, this.translationScope)]).pipe(
-      takeUntilDestroyed()
-      ).subscribe(([tags,_]) => {
+    this.translocoService
+      .selectTranslate('grid.name', {}, this.translationScope)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
         this.isTranslationLoaded$ = of(true);
-    this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
-    this.configureDataSource();
+        this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
+        this.configureDataSource();
       });
 
     this.handleSuccessEvents();
@@ -98,7 +99,7 @@ export class CompanyTagsComponent {
   private configureDataSource() {
     const dataSource = new CustomStore({
       key: 'id',
-      insert: (tag: { id: string, name: string}) => {
+      insert: (tag: { id: string; name: string }) => {
         this.onSaveTag(tag);
         const success$ = this.wbsFacade.tagCreatedSuccess$.pipe(filter((item) => !!item));
         const failure$ = this.wbsFacade.tagCreatedFailure$.pipe(filter((item) => !!item));
@@ -123,7 +124,7 @@ export class CompanyTagsComponent {
               return {
                 data: tags,
                 totalCount: tags.length,
-              }
+              };
             })
           )
         );

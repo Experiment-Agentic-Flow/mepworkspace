@@ -4,7 +4,7 @@
     "name": "Name",
     "industry": "Industry",
     "noItems": "No Tags Found",
-      "noItemsDescription": "Add tags to help organize and filter your estimate into logical segments. <br/> Click the <b>Create Tag</b> button to add a new tag.",
+    "noItemsDescription": "Add tags to help organize and filter your estimate into logical segments. <br/> Click the <b>Create Tag</b> button to add a new tag.",
     "toolbar": {
       "createTag": "Create Tag"
     }
