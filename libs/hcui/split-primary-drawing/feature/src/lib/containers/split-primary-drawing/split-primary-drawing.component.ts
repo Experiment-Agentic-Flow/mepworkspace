@@ -182,7 +182,7 @@ export class SplitPrimaryDrawingComponent {
     this.primaryDrawingFacade.activeTakeoff$
       .pipe(
         takeUntilDestroyed(),
-        filter((activeTakeoff) => !!activeTakeoff)
+        filter((activeTakeoff) => !!activeTakeoff && !this.isPrimaryDrawingDisabled)
       )
       .subscribe((activeTakeoff) => {
         this.estimateLineItemId = activeTakeoff.estimateLineItemId;
