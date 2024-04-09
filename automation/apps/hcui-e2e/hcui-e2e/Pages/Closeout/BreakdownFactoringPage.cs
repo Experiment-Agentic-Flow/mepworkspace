@@ -32,7 +32,6 @@ namespace hcui_e2e.Pages.Closeout
     private By _byDeleteBreakdownIcon = By.Id("deleteBreakdownImage");
     private By _byRemoveBreakdownButton = By.Id("btnRemoveBreakdown");
     private By _byRemoveBreakdownText = By.CssSelector(".breakdown-sidebar .remove-breakdown-text");
-
     #endregion By locators
 
     #region methods
@@ -44,7 +43,6 @@ namespace hcui_e2e.Pages.Closeout
     }
     public void WaitUntilBreakdownFactoringContentIsVisible() => ActionsHelper.IsElementVisible(_byBreakdownFactoringContent);
     public void WaitUntilDrawingBreakdownContentIsVisible() => ActionsHelper.IsElementVisible(_byDrawingBreakdownContent);
-
     public string ReturnGlobalAdjHours() => ActionsHelper.ReturnText(_byGlobalAdjHours);
     public string ReturnUnFactoredLaborHours()
     {
@@ -64,7 +62,6 @@ namespace hcui_e2e.Pages.Closeout
     public void ClickBackToLaborLink() => ActionsHelper.Click(_byBackToLaborLink);
     public void ClickAddaBreakdownButton() => ActionsHelper.Click(_byAddaBreakdownButton);
     public void ClickSelectBreakdownDropdown() => ActionsHelper.Click(_bySelectBreakdownDropdown);
-
     public void SelectBreakdown(string breakdownName)
     {
       ClickSelectBreakdownDropdown();

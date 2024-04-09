@@ -118,6 +118,5 @@ namespace hcui_e2e.Steps.CloseoutSteps
     {
       Assert.True(_breakdownFactoringPage.IsRemoveBreakdownTextDisplayed());
     }
-
   }
 }
