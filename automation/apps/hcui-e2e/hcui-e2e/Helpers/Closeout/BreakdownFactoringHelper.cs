@@ -27,7 +27,6 @@ namespace hcui_e2e.Helpers.Closeout
       _breakdownFactoringPage.EnterGlobalFactor(breakdownFactoringData.GlobalFactor);
       _waitHelper.PowerNap("large");
     }
-
     public void AddaBreakdown(string breakdownName)
     {
       _waitHelper.PowerNap("large");
@@ -35,7 +34,6 @@ namespace hcui_e2e.Helpers.Closeout
       _breakdownFactoringPage.SelectBreakdown(breakdownName);
       _waitHelper.PowerNap("large");
     }
-
     public void VerifyCalculatedTotalValues(CloseoutLineItemData calculatedTotalValues)
     {
       _waitHelper.PowerNap("large");
@@ -47,7 +45,6 @@ namespace hcui_e2e.Helpers.Closeout
       Assert.Equal(calculatedTotalValues.ProjectTotal, _closeoutPage.ReturnProjectTotal());
       _projectHelper.DeleteAllProjects();
     }
-
     public void VerifyCalculatedTotalValuesForDrawingBreakdown(CloseoutLineItemData calculatedTotalValues)
     {
       _waitHelper.PowerNap("large");
@@ -70,7 +67,6 @@ namespace hcui_e2e.Helpers.Closeout
       _breakdownFactoringPage.EnterDrawingFactor(breakdownFactoringData.DrawingFactor);
       _waitHelper.PowerNap("large");
     }
-
     public void DeleteBreakdown()
     {
       _waitHelper.PowerNap("large");
