@@ -28,6 +28,14 @@ namespace hcui_e2e.Helpers.Closeout
       _waitHelper.PowerNap("large");
     }
 
+    public void AddaBreakdown(string breakdownName)
+    {
+      _waitHelper.PowerNap("large");
+      _breakdownFactoringPage.ClickAddaBreakdownButton();
+      _breakdownFactoringPage.SelectBreakdown(breakdownName);
+      _waitHelper.PowerNap("large");
+    }
+
     public void VerifyCalculatedTotalValues(CloseoutLineItemData calculatedTotalValues)
     {
       _waitHelper.PowerNap("large");
@@ -38,6 +46,36 @@ namespace hcui_e2e.Helpers.Closeout
       Assert.Equal(calculatedTotalValues.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
       Assert.Equal(calculatedTotalValues.ProjectTotal, _closeoutPage.ReturnProjectTotal());
       _projectHelper.DeleteAllProjects();
+    }
+
+    public void VerifyCalculatedTotalValuesForDrawingBreakdown(CloseoutLineItemData calculatedTotalValues)
+    {
+      _waitHelper.PowerNap("large");
+      Assert.Equal(calculatedTotalValues.Drawing, _breakdownFactoringPage.ReturnDrawing());
+      Assert.Equal(calculatedTotalValues.DrawingFactor, _breakdownFactoringPage.ReturnDrawingFactor());
+      Assert.Equal(calculatedTotalValues.DrawingAdjHours, _breakdownFactoringPage.ReturnDrawingAdjHours());
+      Assert.Equal(calculatedTotalValues.GlobalAdjHoursInDrawingBreakdown, _breakdownFactoringPage.ReturnGlobalAdjHoursInDrawingBreakdown());
+      Assert.Equal(calculatedTotalValues.TotalDrawingHours, _breakdownFactoringPage.ReturnTotalLaborHours());
+      Assert.Equal(calculatedTotalValues.UnfactoredLaborHours, _breakdownFactoringPage.ReturnUnFactoredLaborHours());
+      Assert.Equal(calculatedTotalValues.TotalLaborFactor, _breakdownFactoringPage.ReturnTotalLaborFactor());
+      Assert.Equal(calculatedTotalValues.TotalLaborHoursFactoringFooter, _breakdownFactoringPage.ReturnTotalLaborHours());
+      Assert.Equal(calculatedTotalValues.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
+      Assert.Equal(calculatedTotalValues.ProjectTotal, _closeoutPage.ReturnProjectTotal());
+      _projectHelper.DeleteAllProjects();
+    }
+    public void EditDrawingFactor(CloseoutLineItemData breakdownFactoringData)
+    {
+      _waitHelper.PowerNap("large");
+      _breakdownFactoringPage.WaitUntilDrawingBreakdownContentIsVisible();
+      _breakdownFactoringPage.EnterDrawingFactor(breakdownFactoringData.DrawingFactor);
+      _waitHelper.PowerNap("large");
+    }
+
+    public void DeleteBreakdown()
+    {
+      _waitHelper.PowerNap("large");
+      _breakdownFactoringPage.ClickDeleteBreakdownIcon();
+      _breakdownFactoringPage.ClickRemoveBreakdownButton();
     }
   }
 }

@@ -1,19 +1,13 @@
 using hcui_e2e.Helpers.Closeout;
-using hcui_e2e.Helpers.Common;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
 using MEP.automation.core.Helpers;
-using MEP.automation.project.Helper;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using TechTalk.SpecFlow;
-using Xunit.Sdk;
+using Xunit;
 
 namespace hcui_e2e.Steps.CloseoutSteps
 {
@@ -82,5 +76,48 @@ namespace hcui_e2e.Steps.CloseoutSteps
     {
       _finalPricingPage.ClickBreakdownFactoringViewLink();
     }
+
+    [When(@"the estimator adds a drawing breakdown")]
+    public void WhenTheEstimatorAddsADrawingBreakdown()
+    {
+      _breakdownFactoringHelper.AddaBreakdown(closeoutDataList[2].Breakdown);
+    }
+
+    [Then(@"drawing breakdown should be calculated based on default drawing factor value")]
+    public void ThenDrawingBreakdownShouldBeCalculatedBasedOnDefaultDrawingFactorValue()
+    {
+      _breakdownFactoringHelper.VerifyCalculatedTotalValuesForDrawingBreakdown(closeoutDataList[2]);
+    }
+
+    [Given(@"the estimator adds a drawing breakdown")]
+    public void GivenTheEstimatorAddsADrawingBreakdown()
+    {
+      WhenTheEstimatorAddsADrawingBreakdown();
+    }
+
+    [When(@"the estimator edits drawing factor for drawing breakdown")]
+    public void WhenTheEstimatorEditsDrawingFactorForDrawingBreakdown()
+    {
+      _breakdownFactoringHelper.EditDrawingFactor(closeoutDataList[3]);
+    }
+
+    [Then(@"drawing breakdown should be calculated based on edited drawing factor value")]
+    public void ThenDrawingBreakdownShouldBeCalculatedBasedOnEditedDrawingFactorValue()
+    {
+      _breakdownFactoringHelper.VerifyCalculatedTotalValuesForDrawingBreakdown(closeoutDataList[3]);
+    }
+
+    [When(@"the estimator deletes drawing breakdown")]
+    public void WhenTheEstimatorDeletesDrawingBreakdown()
+    {
+      _breakdownFactoringHelper.DeleteBreakdown();
+    }
+
+    [Then(@"drawing breakdown should be deleted")]
+    public void ThenDrawingBreakdownShouldBeDeleted()
+    {
+      Assert.True(_breakdownFactoringPage.IsRemoveBreakdownTextDisplayed());
+    }
+
   }
 }
