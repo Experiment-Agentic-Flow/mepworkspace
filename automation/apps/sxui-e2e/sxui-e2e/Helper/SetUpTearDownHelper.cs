@@ -52,11 +52,6 @@ public class SetUpTearDownHelper
     _projectHelper.DeleteAllProjects();
   }
 
-  public void DeleteBomDeleteProject()
-  {
-    _bomHelper.DeleteBomByDeleteAllBomItems();
-    _projectHelper.DeleteAllProjects();
-  }
   public void DeleteOrderBOMAndProject()
   {
     _orderHelper.DeleteOrder();
@@ -93,14 +88,13 @@ public class SetUpTearDownHelper
     _spinners.WaitForBigBlueSpinnerToBeInvisible();
     _orderHelper.DeleteOrder();
     _toast.WaitForToastSuccessToBeVisible();
+    _toast.WaitForToastSuccessToBeInvisible();
     _bomDetailPage.ClickBreadcrumbProjectName();
     _projectDetailsPage.WaitUntilCreateNewBomButtonIsVisible();
     _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-    _projectDetailsPage.ClickShowAllBomsButton();
-    _spinners.WaitForBigBlueSpinnerToBeInvisible();
-    _bomHelper.DeleteBomFromBomList();
-    _projectHelper.NavigateToProjects();
-    _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
+    _projectDetailsPage.ClickBomName();
+    _bomHelper.SelectAllItemsInBOM();
+    DeleteBomDeleteAllProjects();
   }
 
   public void SetupProjectAndBOM(BOMCreation bOMCreation, ProjectFields projectFields)
