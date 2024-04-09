@@ -269,15 +269,17 @@ export class OrchestrationEffects {
   createEstimateWhenNewProjectWasCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
-      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
-      filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Create),
-      mergeMap(([action, pendingEstimate, pendingEstimateMode]) => {
+      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$, this.licenseFacade.featureEstimateLevelWBS$),
+      filter(([action, pendingEstimate, pendingEstimateMode, featureEstimateLevelWBS]) => pendingEstimateMode === PendingEstimateMode.Create),
+      mergeMap(([action, pendingEstimate, pendingEstimateMode, featureEstimateLevelWBS]) => {
         const newPendingEstimate = { ...pendingEstimate };
         newPendingEstimate.projectId = action.payload.id;
         pendingEstimate = newPendingEstimate;
         return [
           ProjectsActions.selectProject(action.payload.id),
-          HcuiEstimateActions.createEstimateWithWbs({ estimate: pendingEstimate })
+          featureEstimateLevelWBS ?
+            HcuiEstimateActions.createEstimateWithWbs({ estimate: pendingEstimate })
+            : EstimateActions.createEstimate({ estimate: pendingEstimate })
         ];
       })
     )
