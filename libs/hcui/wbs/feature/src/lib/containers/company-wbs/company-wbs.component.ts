@@ -1,18 +1,19 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsCategoryGridComponent, WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
-import { TranslocoModule } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsCategoryGridConfig } from './configuration/wbs-category-grid-config';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { Observable, switchMap, combineLatest } from 'rxjs';
+import { switchMap, combineLatest, of, Observable } from 'rxjs';
 import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
+import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
 
 @Component({
   selector: 'mep-company-wbs',
@@ -20,21 +21,38 @@ import { Router } from '@angular/router';
   styleUrls: ['./company-wbs.component.scss'],
   standalone: true,
   imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule, WbsCategoryGridComponent],
-  providers: [WbsCategoryGridConfig, WbsGridColumnDefinition],
+  providers: [
+    WbsCategoryGridConfig,
+    WbsGridColumnDefinition,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ],
 })
 export class CompanyWbsComponent {
   gridOptions: MEPGridOptions;
-  wbsList: { id: string; name: string; treeName: string; forestId:string; industry: DiscriminatorIndustry }[];
+  wbsList: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry }[];
+  translationScope: ProviderScope;
+  isTranslationLoaded$: Observable<boolean> = of(false);
 
   constructor(
     private wbsCategoryGridConfig: WbsCategoryGridConfig,
     private wbsFacade: WbsFacade,
     private wbsStateService: WbsStateService,
     private translocoService: TranslocoService,
-    private router: Router) {
-    this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
+    private router: Router,
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]) {
 
-    combineLatest([this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$, this.wbsStateService.featureHvacIndustry$]).pipe(
+    this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
+
+    combineLatest([
+      this.wbsStateService.companySettings$, 
+      this.wbsStateService.featureProFixedWBS$, 
+      this.wbsStateService.featureHvacIndustry$, 
+      this.translocoService.selectTranslate('grid.name', {}, this.translationScope)
+    ]).pipe(
       takeUntilDestroyed(),
       switchMap(([companySettings, featureProFixedWBS, hvacIndustryEnabled]) => {
         const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
@@ -42,6 +60,9 @@ export class CompanyWbsComponent {
         return this.wbsFacade.getCompanyCategories(companySettings.region, tier, this.setAvailableIndustry(companySettings.selectedIndustries, hvacIndustryEnabled));
       })
     ).subscribe((companyCategories) => {
+      this.isTranslationLoaded$ = of(true);
+      this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
+
       this.wbsList = companyCategories.map((category) => ({
         id: category.id,
         name: this.translocoService.translate('workBreakdownStructure.treeNames.' + category.name),
@@ -77,7 +98,7 @@ export class CompanyWbsComponent {
 
   private setAvailableIndustry(companyIndustries: DiscriminatorIndustry[] = [], hvacEnabled: boolean): DiscriminatorIndustry[] {
     if (!hvacEnabled) {
-      return companyIndustries.filter( industry => industry !== DiscriminatorIndustry.HVAC );
+      return companyIndustries.filter(industry => industry !== DiscriminatorIndustry.HVAC);
     }
     return companyIndustries
   }

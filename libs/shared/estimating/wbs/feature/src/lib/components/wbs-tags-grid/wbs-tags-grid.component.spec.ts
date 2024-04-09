@@ -247,7 +247,7 @@ describe('WbsTagsGridComponent', () => {
         selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] as any,
       });
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
-        expect(tooltipText).toEqual('workBreakdownStructure.deleteTag');
+        expect(tooltipText).toEqual("wbs.deleteTag");
         done();
       });
     });
@@ -276,7 +276,7 @@ describe('WbsTagsGridComponent', () => {
 
       component.onSelectionChanged([]);
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
-        expect(tooltipText).toEqual('workBreakdownStructure.selectTagToDelete');
+        expect(tooltipText).toEqual("wbs.selectTagToDelete");
         done();
       });
     });

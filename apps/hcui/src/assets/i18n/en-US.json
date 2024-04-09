@@ -1337,21 +1337,5 @@
     "title": "Uh-oh. No license was found.",
     "message": "No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.",
     "logOut": "Log out"
-  },
-  "wbs": {
-    "companyCategoryBreadcrumb": "Company Breakdowns",
-    "grid": {
-      "name": "Name",
-      "industry": "Industry",
-      "noItems": "No Tags Found",
-      "noItemsDescription": "Add tags to help organize and filter your estimate into logical segments. <br/> Click the <b>Create Tag</b> button to add a new tag.",
-      "toolbar": {
-        "createTag": "Create Tag"
-      }
-    },
-    "validationMessage": {
-      "nameRequired": "Tag name is required",
-      "nameAlreadyExists": "Tag name already exists in this breakdown"
-    }
   }
 }

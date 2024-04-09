@@ -5,7 +5,7 @@ import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsTagsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
@@ -13,6 +13,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { Guid } from 'guid-typescript';
 import CustomStore from 'devextreme/data/custom_store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { CommonModule } from '@angular/common';
 
 describe('CompanyTagsComponent', () => {
   @Component({
@@ -74,12 +75,30 @@ describe('CompanyTagsComponent', () => {
         { provide: WbsTagsGridColumnDefinition, useValue: MockService(WbsTagsGridColumnDefinition) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        {
+          provide: TranslocoService,
+          useValue: {
+            translate: () => {
+              return '';
+            },
+            selectTranslate: () => {
+              return new BehaviorSubject('abc');
+            },
+          },
+        },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: 'wbs',
+          },
+          multi: true,
+        },
         { provide: MepToastService, useFactory: () => toastService },
       ],
     })
       .overrideComponent(CompanyTagsComponent, {
         set: {
-          imports: [WbsTagsGridComponentStub],
+          imports: [WbsTagsGridComponentStub, CommonModule],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
           providers: [
             { provide: WbsTagsGridConfig, useValue: gridConfigStub },

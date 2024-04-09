@@ -1,4 +1,4 @@
-<div id="estimateWbsContainer" class="estimate-wbs-container mep-grid mep-grid-list">
+<div *ngIf="isTranslationLoaded$ | async" id="estimateWbsContainer" class="estimate-wbs-container mep-grid mep-grid-list">
     <mep-wbs-category-grid id="estimateWbsGrid" [gridOptions]="gridOptions"
         (rowDblClickEvent)="openSelectedCategory($event)"></mep-wbs-category-grid>
 </div>

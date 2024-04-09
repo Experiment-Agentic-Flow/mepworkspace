@@ -48,15 +48,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _spinner = spinners;
     }
 
-    [Then(@"the favorite Assembly item is displayed in the audit trail")]
-    public void ThenTheFavoriteAssemblyItemIsDisplayedInTheAuditTrail()
-    {
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[6], 0);
-      _projectHelper.DeleteAllProjects();
-      _itemLibraryHelper.DeleteAllItemLists();
-    }
-
     [When(@"the estimator take off a favorite Assembly item")]
     public void WhenTheEstimatorTakeOffAFavoritesAssemblyItem()
     {
@@ -76,7 +67,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator takeoff a length and count based Assembly from Favorites in Full screen Takeoff")]
     public void WhenTheEstimatorTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullScreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullscreen(true);
+      _commonHelper.CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullscreen();
     }
 
     [Then(@"the length and count based Assembly is displayed in the audit trail")]

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsTagsGridConfig } from './configuration/wbs-tags-grid-config';
 import { WbsTagsGridColumnDefinition, WbsTagsGridComponent } from '@hcworkspace/shared/estimating/wbs/feature';
@@ -6,11 +6,12 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
+import { Observable, combineLatest, of, Observer, lastValueFrom } from 'rxjs';
 import { filter, map, raceWith, take } from 'rxjs/operators';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import CustomStore from 'devextreme/data/custom_store';
-import { Observable, Observer, lastValueFrom } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
@@ -20,7 +21,15 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   styleUrls: ['./company-tags.component.scss'],
   standalone: true,
   imports: [CommonModule, WbsTagsGridComponent],
-  providers: [WbsTagsGridConfig, WbsTagsGridColumnDefinition],
+  providers: [
+    WbsTagsGridConfig,
+    WbsTagsGridColumnDefinition,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ],
 })
 export class CompanyTagsComponent {
   gridOptions: MEPGridOptions;
@@ -28,15 +37,26 @@ export class CompanyTagsComponent {
   defaultTagsCopies: WbsNode[];
   deletedWbsNodes: WbsNode[] = [];
   wbsTagsList: { id: string; name: string; forestId: string; treeId: string }[];
+  translationScope: ProviderScope;
+  isTranslationLoaded$: Observable<boolean> = of(false);
 
   constructor(
     private wbsTagsGridConfig: WbsTagsGridConfig,
     private wbsFacade: WbsFacade,
     private translocoService: TranslocoService,
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
     private toastService: MepToastService
   ) {
+    this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
+
+    combineLatest([this.wbsFacade.tagsForCategory$, this.translocoService.selectTranslate('grid.name', {}, this.translationScope)]).pipe(
+      takeUntilDestroyed()
+      ).subscribe(([tags,_]) => {
+        this.isTranslationLoaded$ = of(true);
     this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
     this.configureDataSource();
+      });
+
     this.handleSuccessEvents();
 
     this.wbsFacade.defaultNodeCopies$.pipe(takeUntilDestroyed()).subscribe((defaultNodeCopies) => {

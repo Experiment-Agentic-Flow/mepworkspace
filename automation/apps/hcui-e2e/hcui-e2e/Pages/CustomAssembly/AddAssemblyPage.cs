@@ -21,14 +21,14 @@ namespace hcui_e2e.Pages.CustomAssembly
     private By _byContentSources = By.CssSelector(".aseembly-item-search-grid #content-sources");
     private By _byCustomItemLink = By.CssSelector(".aseembly-item-search-toolbar #estimateTakeoffCustomItem");
     private By _byEstimateTakeoffSearch = By.Id("estimateTakeoffSearch");
-    private By _byFavoritesFirstItem = By.CssSelector(".assembly-item-search-panel #categoryTreeList [aria-level = '1'] [aria-colindex = '1']");
+    private By _byFirstItem = By.CssSelector(".assembly-item-search-panel #categoryTreeList [aria-level = '1'] [aria-colindex = '1']");
     private By _byFavoritesLink = By.CssSelector(".aseembly-item-search-toolbar #favoritesTakeoff");
     private By _byGreenToastMessage = By.Id("dx-toast-message");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byLibraryLink = By.CssSelector(".aseembly-item-search-toolbar #estimateTakeoffSearch");
     private By _bySearchButton = By.CssSelector("mep-content-search[data-test='assembly-item-search-library'] button[id='btnSearch']");
     private By _bySelectFirstRow = By.CssSelector("[data-test-field='catalogNumber']");
-    private By _byNewFavSelectFirstRow = By.CssSelector("[data-test-field = \"itemProps.catalogNumber\"]");
+    private By _byFavoritesSelectFirstRow = By.CssSelector("[data-test-field = \"itemProps.catalogNumber\"]");
 
     #endregion By locators
 
@@ -46,23 +46,13 @@ namespace hcui_e2e.Pages.CustomAssembly
 
     public void ClickCustomItemLink() => ActionsHelper.Click(_byCustomItemLink);
 
-    public void ClickFavoritesFirstItem(int index)
-    {
-      if (index == 0)
-      {
-        ActionsHelper.Click(_byFavoritesFirstItem);
-      }
-      else
-      {
-        ActionsHelper.Click(_byFavoritesFirstItem, index: index);
-      }
-    }
+    public void ClickFirstItem(int index) => ActionsHelper.Click(_byFirstItem, index: index);
 
     public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesLink);
 
     public void ClickFirstDataRow() => ActionsHelper.Click(_bySelectFirstRow);
 
-    public void ClickNewFavFirstDataRow() => ActionsHelper.Click(_byNewFavSelectFirstRow);
+    public void ClickFavoritesOrItemFirstDataRow() => ActionsHelper.Click(_byFavoritesSelectFirstRow);
 
     public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
 
