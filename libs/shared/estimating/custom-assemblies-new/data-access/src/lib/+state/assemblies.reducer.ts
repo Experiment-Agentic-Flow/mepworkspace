@@ -46,7 +46,6 @@ export const initialState: AssembliesState = {
   assemblies: [],
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
-  
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {

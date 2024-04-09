@@ -429,6 +429,7 @@ describe('AssembliesEffects', () => {
         id: '123',
         quantity: 1,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         sourceId: '1',
         source: ItemSourceType.Topaz,
         frequency: 0,

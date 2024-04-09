@@ -1,10 +1,12 @@
 import { CalculationBaseType } from "./calculation-base-type";
+import { MeasureType } from "./measure-type";
 
 export interface AssemblyItemUi {
   id: string;
   sourceId: string;
   source: string;
   calculationBase: CalculationBaseType;
+  measureType: MeasureType;
   quantity: number;
   frequency: number;
   itemDescription: string;
