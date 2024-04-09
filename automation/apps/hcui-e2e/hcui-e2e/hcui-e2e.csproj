@@ -92,6 +92,9 @@
     <None Update="TestData\AssemblyLibrary\AssemblyLibraryData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\Closeout\BreakdownFactoring.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\Closeout\DirectLabor.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
