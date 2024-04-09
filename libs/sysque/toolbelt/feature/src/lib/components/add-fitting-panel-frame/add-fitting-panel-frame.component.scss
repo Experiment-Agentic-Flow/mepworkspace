@@ -14,7 +14,7 @@
     background-color: var(--modus-btn-text-primary-bg, transparent);
     color: rgba(0, 0, 0, 0.9) !important;
     font-size: 14px;
-    font-family:  $primary-font;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
   }
@@ -22,7 +22,7 @@
   .panel_name {
     color: rgba(0, 0, 0, 0.9);
     font-size: 14px;
-    font-family:  $primary-font;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
     word-wrap: break-word;
@@ -81,7 +81,7 @@
   .panel-name ::ng-deep .dx-widget {
     color: rgba(0, 0, 0, 0.9);
     font-size: 14px;
-    font-family:  $primary-font;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
     word-wrap: break-word;
@@ -101,7 +101,7 @@
     cursor: pointer;
     display: inline-flex;
     flex-direction: row;
-    font-family:  $primary-font !important;
+    font-family: $primary-font !important;
     font-size: 14px;
     height: 1.5rem;
     text-align: center;
@@ -112,7 +112,7 @@
 
   .modus-checkbox label {
     color: rgba(0, 0, 0, 0.9) !important;
-    font-family:  $primary-font !important;
+    font-family: $primary-font !important;
     font-weight: 400;
     line-height: 20px;
     font-size: 14px;
@@ -134,7 +134,7 @@
     right: 0;
     top: 0;
   }
-  
+
   .group-btn {
     width: 26.43px;
     margin-top: 30px;
@@ -156,7 +156,7 @@
     text-align: center;
     color: rgba(0, 0, 0, 0.9);
     font-size: 14px;
-    font-family:  $primary-font;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
     word-wrap: break-word;
@@ -176,7 +176,6 @@
     flex-direction: column;
     width: 400px;
   }
-
 }
 
 .addFitting-mode {
@@ -192,13 +191,13 @@
   gap: 16px;
 }
 
-.std-position{
+.std-position {
   position: absolute !important;
   bottom: 0px !important;
   display: flex;
   flex-direction: column;
 }
-.manage-mode-position{
+.manage-mode-position {
   position: absolute !important;
   bottom: 70px !important;
 }
@@ -210,5 +209,3 @@
   cursor: pointer;
   gap: 8px;
 }
-
-

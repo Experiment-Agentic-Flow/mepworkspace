@@ -2,7 +2,17 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Inject,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild
+} from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { FittingTreeViewComponent } from '../add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
@@ -10,8 +20,13 @@ import { FittingTreeViewComponent } from '../add-fitting-tab/fitting-tree-view/f
 import { AddFittingTabComponent } from '../add-fitting-tab/add-fitting-tab.component';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { Subscription } from 'rxjs';
-import { ADD_FITTING_MODE_FACADE_TOKEN, IAddFittingModeFacade } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-mode-facade-interface';
+import {
+  ADD_FITTING_MODE_FACADE_TOKEN,
+  IAddFittingModeFacade
+} from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-mode-facade-interface';
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
+import { PastedItemsInfo } from '../../models/pasted-items-info';
+import { AddFittingPanelFrameComponent } from '../add-fitting-panel-frame/add-fitting-panel-frame.component';
 
 @Component({
   selector: 'sysque-add-fitting-mode',
@@ -28,8 +43,23 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();
   @ViewChild('tabPanel') tabPanel: AddFittingTabComponent;
 
-  constructor(private cdr: ChangeDetectorRef,
-    @Inject(ADD_FITTING_MODE_FACADE_TOKEN) public facade: IAddFittingModeFacade) { }
+  dialogTitle = '';
+  dialogContent = '';
+  replaceAll = false;
+  showDialog = false;
+  pasteItemInfoList: PastedItemsInfo[] = [];
+  duplicateItemList: PastedItemsInfo[];
+  duplicateListIndex = 0;
+  itemName: string = '';
+  currentItem: Item;
+  srcSelectedSystem: string;
+  destSelectedSystem: string;
+  @ViewChild(AddFittingPanelFrameComponent) child: AddFittingPanelFrameComponent;
+
+  constructor(
+    private cdr: ChangeDetectorRef,
+    @Inject(ADD_FITTING_MODE_FACADE_TOKEN) public facade: IAddFittingModeFacade
+  ) {}
 
   ngOnInit(): void {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
@@ -43,30 +73,131 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   }
 
   handleStorageEvent(event: StorageEvent): void {
-    if (event.key != GlobalConstants.ADD_TO_SYSTEM_ALERT) {
-      return;
-    }
-
     if (event.newValue === '') {
       return;
     }
 
-    this.warningMessage = JSON.parse(event.newValue);
+    if (event.key === GlobalConstants.ADD_TO_SYSTEM_ALERT) {
+      this.warningMessage = JSON.parse(event.newValue);
+    }
+
+    if (event.key === GlobalConstants.DuplicateItemsUpdate) {
+      const response = JSON.parse(event.newValue);
+      if (response) {
+        this.onShowDuplicateError(this.duplicateItemList);
+      }
+    }
+
     this.cdr.detectChanges();
   }
 
-  onDismissClick() {
+  onDismissClick(): void{
     this.warningMessage = '';
   }
 
-  onDoneClick() {
+  onDoneClick(): void {
     this.notifyDoneClick.emit();
   }
+
+  //#region Copy Paste logic
+
+  onPasteError(event: string): void {
+    this.warningMessage = event;
+    this.alertType = AlertType.Warning;
+    this.showDialog = false;
+
+    setTimeout(() => {
+      this.warningMessage = '';
+    }, 5000);
+  }
+
+  onShowDuplicateError(event: PastedItemsInfo[]): void {
+    if (this.duplicateItemList && this.duplicateListIndex > this.duplicateItemList.length - 1) {
+      this.executePasteLogic();
+      return;
+    }
+    if (!this.duplicateItemList) {
+      this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
+      this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
+      this.duplicateItemList = event.filter((x) => x.isDuplicate);
+      this.pasteItemInfoList = event;
+      this.replaceAll = false;
+    }
+
+    if (!this.replaceAll) {
+      this.getAlertInfo();
+    }
+  }
+
+  executePasteLogic(): void {
+    this.pasteItemInfoList = this.pasteItemInfoList.filter((item) => !item.isCancel);
+    if (this.pasteItemInfoList.length > 0) {
+      this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, this.pasteItemInfoList);
+      this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, true);
+    }
+    this.duplicateItemList = null;
+    this.duplicateListIndex = 0;
+    this.replaceAll = false;
+  }
+
+  getAlertInfo(): void {
+    this.itemName = this.duplicateItemList[this.duplicateListIndex].copiedItem.name;
+    this.currentItem = this.duplicateItemList[this.duplicateListIndex].copiedItem;
+    this.srcSelectedSystem = this.duplicateItemList[this.duplicateListIndex].srcSystemName;
+    this.destSelectedSystem = this.duplicateItemList[this.duplicateListIndex].destSystemName;
+    this.dialogTitle = GlobalConstants.ReplaceItemTitle;
+    this.dialogContent = GlobalConstants.ReplaceItemContent + this.itemName + ' in ' + this.destSelectedSystem + '?';
+    this.showDialog = true;
+    this.duplicateListIndex++;
+  }
+
+  onReplaceClick(): void {
+    if (this.replaceAll) {
+      this.updateItemsOnReplaceAllCheck();
+    } else {
+      this.updateItemsOnReplaceClick();
+    }
+  }
+
+  updateItemsOnReplaceClick(): void {
+    this.showDialog = false;
+    let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
+    this.pasteItemInfoList[indexToUpdate].isReplace = true;
+    this.onShowDuplicateError(this.duplicateItemList);
+  }
+
+  onCancelClick(): void {
+    this.showDialog = false;
+    let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
+    this.pasteItemInfoList[indexToUpdate].isCancel = true;
+    if (this.replaceAll) {
+      this.replaceAll = false;
+    }
+    this.child.removeItem(this.currentItem);
+  }
+
+  onReplaceAll(event: any): void {
+    this.replaceAll = event.detail;
+  }
+
+  updateItemsOnReplaceAllCheck(): void {
+    this.showDialog = false;
+    this.pasteItemInfoList = this.pasteItemInfoList.map((item) => {
+      if (item.isDuplicate) {
+        return { ...item, isReplaceAll: true };
+      } else {
+        return item;
+      }
+    });
+    this.executePasteLogic();
+  }
+
+  //#endregion
 
   onShowInEnclosingFolder(item: Item): void {
     this.switchTab();
     this.subscription = this.getTreeViewInstance();
-    let parentItem = this.getParentFolder(item)
+    let parentItem = this.getParentFolder(item);
     if (!parentItem) {
       return;
     }
@@ -98,7 +229,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   }
 
   private selectItemBasedOnName(item: FittingTreeView, name: string): FittingTreeView {
-    const selectedItem = item.items.find(x => x.text.toLocaleLowerCase() === name);
+    const selectedItem = item.items.find((x) => x.text.toLocaleLowerCase() === name);
     this.fittingTreeView.onItemClick(selectedItem);
     this.fittingTreeView.treeView.instance.selectItem(selectedItem);
     return selectedItem;

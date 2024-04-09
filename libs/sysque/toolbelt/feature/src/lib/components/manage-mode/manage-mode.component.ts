@@ -8,7 +8,10 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Observable } from 'rxjs';
-import { IManageModePanelFrameFacade,MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import {
+  IManageModePanelFrameFacade,
+  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN
+} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
 import { GlobalConstants } from '../../constants/global-constants';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
@@ -18,7 +21,6 @@ import { PastedItemsInfo } from '../../models/pasted-items-info';
   templateUrl: './manage-mode.component.html',
   styleUrls: ['./manage-mode.component.scss'],
 })
-
 export class ManageModeComponent implements OnInit {
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();
   @Output() replaceStatus = new EventEmitter<boolean[]>();
@@ -44,7 +46,7 @@ export class ManageModeComponent implements OnInit {
   destSelectedSystem: string;
   @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
 
-  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) { }
+  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
   ngOnInit(): void {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
@@ -80,8 +82,8 @@ export class ManageModeComponent implements OnInit {
 
   onShowDuplicateError(event: PastedItemsInfo[]) {
     if (this.duplicateItemList && this.duplicateListIndex > this.duplicateItemList.length - 1) {
-      this.executePasteLogic();   
-      return;  
+      this.executePasteLogic();
+      return;
     }
     if (!this.duplicateItemList) {
       this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
@@ -109,14 +111,12 @@ export class ManageModeComponent implements OnInit {
   }
 
   getAlertInfo() {
-    {
-      this.itemName = this.duplicateItemList[this.duplicateListIndex].copiedItem.name;
-      this.currentItem = this.duplicateItemList[this.duplicateListIndex].copiedItem;
-      this.srcSelectedSystem = this.duplicateItemList[this.duplicateListIndex].srcSystemName;
-      this.destSelectedSystem = this.duplicateItemList[this.duplicateListIndex].destSystemName;
-      this.showDialog = true;
-      this.duplicateListIndex++;
-    }
+    this.itemName = this.duplicateItemList[this.duplicateListIndex].copiedItem.name;
+    this.currentItem = this.duplicateItemList[this.duplicateListIndex].copiedItem;
+    this.srcSelectedSystem = this.duplicateItemList[this.duplicateListIndex].srcSystemName;
+    this.destSelectedSystem = this.duplicateItemList[this.duplicateListIndex].destSystemName;
+    this.showDialog = true;
+    this.duplicateListIndex++;
   }
 
   onReplaceClick() {
@@ -138,8 +138,7 @@ export class ManageModeComponent implements OnInit {
     this.showDialog = false;
     let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
     this.pasteItemInfoList[indexToUpdate].isCancel = true;
-    if(this.replaceAll)
-    {
+    if (this.replaceAll) {
       this.replaceAll = false;
     }
     this.child.removeItem(this.currentItem);

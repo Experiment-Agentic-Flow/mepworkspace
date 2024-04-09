@@ -71,7 +71,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
   constructor(
-    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade, private cd: ChangeDetectorRef) {}
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
+    private cd: ChangeDetectorRef
+  ) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
@@ -397,15 +399,21 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
       this.state.selectedCategory = currentCategory;
     }
-    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS && this.state.selectedSystem === this.sourceState.selectedSystem) {
+    if (
+      key === GlobalConstants.CATEGORY_RENAMED_SUCCESS &&
+      this.state.selectedSystem === this.sourceState.selectedSystem
+    ) {
       for (let i = 0; i < categoryList.length; i++) {
-        if (categoryList[i].tabName !== this.state.categoryList[i].tabName && categoryList[i].tabName === this.state.selectedCategory) {
+        if (
+          categoryList[i].tabName !== this.state.categoryList[i].tabName &&
+          categoryList[i].tabName === this.state.selectedCategory
+        ) {
           this.state.selectedCategory = this.state.categoryList[i].tabName;
           break;
         }
       }
     }
-    this.onCategoryChanged({ value: this.state.selectedCategory, event: "event from storage event listener" });
+    this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
     this.cd.detectChanges();
   }
 

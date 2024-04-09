@@ -9,11 +9,12 @@ import { Observable } from "rxjs";
 import { IAddFittingModeFacade } from "../../../../../data-access/src/lib/domain/facades-models/add-fitting-mode-facade-interface";
 import { FittingTreeView } from "../../models/fitting-tree-view-vm";
 import { getTreeViewItem } from "../../../../../utils/src/lib/file-folder.utils";
+import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 
 @Injectable({ providedIn: 'root' })
 export class AddFittingModeFacade implements IAddFittingModeFacade {
 
-    constructor(public fittingTreeViewService: FittingTreeViewService) { }
+    constructor(public fittingTreeViewService: FittingTreeViewService, public localStorageService:LocalStorageService) { }
 
     getFittingTreeViewInstance(): Observable<FittingTreeViewComponent> {
         return this.fittingTreeViewService.fittingTreeView$;
@@ -21,5 +22,9 @@ export class AddFittingModeFacade implements IAddFittingModeFacade {
 
     getTreeViewItem(treeViewDatasource: FittingTreeView[], itemFolderPath: string): FittingTreeView | null {
         return getTreeViewItem(treeViewDatasource, itemFolderPath)
+    }
+
+    updateLocalStorage(key: string, value: any): void {
+        this.localStorageService.updateStorage(key, value);
     }
 }

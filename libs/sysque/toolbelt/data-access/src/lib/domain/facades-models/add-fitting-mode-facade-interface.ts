@@ -10,6 +10,7 @@ import { Observable } from "rxjs";
 export interface IAddFittingModeFacade {
     getFittingTreeViewInstance(): Observable<FittingTreeViewComponent>;
     getTreeViewItem(treeViewDatasource: FittingTreeView[], itemFolderPath: string): FittingTreeView | null;
+    updateLocalStorage(key: string, value: any): void;
 }
 
 export const ADD_FITTING_MODE_FACADE_TOKEN = new InjectionToken<IAddFittingModeFacade>('ADD_FITTING_MODE_FACADE_TOKEN');
