@@ -377,6 +377,36 @@ describe('SplitPrimaryDrawingComponent', () => {
         expect(canvasManagerService.setTakeoffTool).not.toHaveBeenCalled();
       });
 
+      it('should NOT call canvas manager setTakeoffTool when starting takeoff and primary drawing window is disabled', () => {
+        initComponent();
+        component.isPrimaryDrawingDisabled = true
+
+        const estimateLineItemId = '1';
+
+        const activeTakeOff = {
+          estimateLineItemId,
+          measureType: ItemMeasureType.Length,
+          itemDescription: 'test',
+          isAssembly: true,
+        };
+
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: true,
+        } as Drawing);
+
+        (
+          splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
+            estimateLineItemId: string;
+            measureType: ItemMeasureType;
+            itemDescription: string;
+            isAssembly: boolean;
+          }>
+        ).next(activeTakeOff);
+
+        expect(canvasManagerService.setTakeoffTool).not.toHaveBeenCalled();
+      });
+
       [
         { measureType: ItemMeasureType.Length, isAssembly: true },
         { measureType: ItemMeasureType.Count, isAssembly: false },
@@ -913,9 +943,9 @@ describe('SplitPrimaryDrawingComponent', () => {
             payload: { isPrimaryDrawingDisabled: boolean };
           }>
         ).next({ payload: { isPrimaryDrawingDisabled: testCase } });
-  
+
         expect(component.isPrimaryDrawingDisabled).toEqual(testCase);
       });
-    })  
+    })
   });
 });
