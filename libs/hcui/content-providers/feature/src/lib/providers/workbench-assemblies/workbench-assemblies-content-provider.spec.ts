@@ -113,7 +113,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
 
       const emits = [];
-      subject.getContentDetails('42336', '100A 480V SERVICE').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(searchService.getAssemblyDetails).toHaveBeenCalled();
     });
@@ -136,7 +136,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       subject.featureDevTrimbleCreatorReplacement = true;
 
       const emits = [];
-      subject.getContentDetails('42336', '100A 480V SERVICE').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(searchServiceNew.getAssemblyDetails).toHaveBeenCalled();
     });
@@ -190,7 +190,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
         subject.featureDevTrimbleCreatorReplacement = true;
 
         const emits = [];
-        subject.getContentDetails('42336', '100A 480V SERVICE').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
         expect(searchServiceNew.getAssemblyDetails).toHaveBeenCalled();
       });
@@ -259,7 +259,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
 
           const emits = [];
-          subject.getContentDetails('42336', '100A 480V SERVICE').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
           expect(emits[0]).toEqual(
             jasmine.objectContaining({
@@ -301,7 +301,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
 
       const emits = [];
-      subject.getContentDetails('42336', '100A 480V SERVICE').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(searchService.getAssemblyDetails).toHaveBeenCalledWith('42336');
       expect(emits[0]).toEqual(
@@ -331,7 +331,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
 
       const emits = [];
-      subject.getContentDetails('42336', '100A 480V SERVICE').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(emits[0]).toEqual(
         jasmine.objectContaining({
@@ -373,7 +373,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
 
       const emits: ContentItem[] = [];
-      subject.getContentDetails('42336', '100A 480V SERVICE').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(emits[0].children).toEqual(
         jasmine.arrayContaining([
@@ -425,7 +425,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
 
       const emits: ContentItem[] = [];
-      subject.getContentDetails('42336', '100A 480V SERVICE').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(emits[0].children).toEqual(
         jasmine.arrayContaining([
@@ -466,7 +466,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           .and.returnValue(of(assemblyDetails));
 
         const emits: ContentItem[] = [];
-        subject.getContentDetails('42336', '100A 480V SERVICE').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
         expect(emits[0].children).toEqual(
           jasmine.arrayContaining([
@@ -495,7 +495,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           .and.returnValue(of(assemblyDetails));
 
         const emits: ContentItem[] = [];
-        subject.getContentDetails('42336', '100A 480V SERVICE').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
         expect(emits[0].children).toEqual(
           jasmine.arrayContaining([
@@ -537,7 +537,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
 
           const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
           const emits: ContentItem[] = [];
-          subject.getContentDetails('42336', '100A 480V SERVICE').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
           expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
         });
@@ -589,7 +589,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
 
           const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
           const emits: ContentItem[] = [];
-          subject.getContentDetails('42336', '100A 480V SERVICE').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
           expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
         });
@@ -605,14 +605,13 @@ describe('WorkbenchAssembliesContentProvider', () => {
         message: 'A error happened',
       };
       const mockAssemblyId = 'Error Id';
-      const mockAssemblyName = 'Error Name';
       spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').and.returnValue(throwError(mockError));
       spyOn(toastService, 'error');
       const translateSpy = spyOn(translateService, 'translate');
 
       const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
       const emits = [];
-      subject.getContentDetails(mockAssemblyId, mockAssemblyName).subscribe(
+      subject.getContentDetails(mockAssemblyId).subscribe(
         (_) => { },
         (error) => {
           emits.push(error);
@@ -658,7 +657,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           laborUnits$.next(testCase.laborUnits);
 
           const emits: ContentItem[] = [];
-          subject.getContentDetails('42336', 'name').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
           expect(emits[0].children).toEqual(
             jasmine.arrayContaining([

@@ -150,7 +150,7 @@ describe('AssemblyTakeoffEffects', () => {
         actions$.next(testCaseAction(selectedContent));
 
         // Assert
-        expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id-1', 'assembly-name');
+        expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id-1');
       });
 
       it('should dispatch an assembly loaded action containing the assembly', () => {

@@ -47,10 +47,12 @@ export class AssemblyTakeoffEffects {
       switchMap(([action, providers]) =>
         providers
           .find((p) => p.providerKey === action.catalog)
-          .getContentDetails(action.itemId, action.assemblyName)
+          .getContentDetails(action.itemId)
           .pipe(
             map((assemblyContent) => {
-              return AssemblyAction.assemblyLoaded({ assembly: this.assemblyMapperService.mapContentItemToAssembly(assemblyContent) });
+              let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent)
+              assembly.description = action.assemblyName;
+              return AssemblyAction.assemblyLoaded({ assembly: assembly });
             }),
             catchError((error) => {
               return of(CoreTakeoffAction.contentLoadingFailure({ error }));

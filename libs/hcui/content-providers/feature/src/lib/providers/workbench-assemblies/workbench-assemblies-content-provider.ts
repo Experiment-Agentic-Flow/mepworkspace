@@ -40,7 +40,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     });
   }
 
-  getContentDetails(assemblyId: string, assemblyName: string) {
+  getContentDetails(assemblyId: string) {
     let assemblyDetails;
     // New Workbench Endpoint
     if (this.featureDevTrimbleCreatorReplacement) {
@@ -53,7 +53,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType as AssemblyType,
           itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId,
-          itemDescription: assembly.name ? assembly.name : assemblyName,
+          itemDescription: assembly.name,
           catalogNumber: undefined,
           children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components ? assembly.components : assembly.items),
           laborHours: undefined,
