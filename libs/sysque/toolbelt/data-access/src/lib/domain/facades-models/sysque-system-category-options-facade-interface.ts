@@ -5,9 +5,11 @@
 import { InjectionToken } from '@angular/core';
 import { SysqueElectricalState, SystemOptionsReturnCodes } from '@hcworkspace/sysque/toolbelt/feature';
 import { Observable } from 'rxjs';
+import { CategoryOptionsReturnCodes } from '../../../../../feature/src/lib/models/category-options-return-codes';
 
 export interface ISystemCategoryOptionsFacade {
     requestSystemOptions(nameOfRequest: string, systemName: string, selectedCategory: string, oldSystemName?: string): Observable<SystemOptionsReturnCodes>;
+    requestCategoryOptions(requestName: string, newCategoryName: string, systemName: string, oldCategoryName?: string): CategoryOptionsReturnCodes;
     closeWindow(): void;
     windowResize(height: number): void;    
     updateSystemInfo(systemName: string): void;
