@@ -72,12 +72,12 @@ describe('LoginOrchestrationStateService', () => {
     });
   });
 
-  describe('applicationId$', () => {
-    it('should provide the applicationId', () => {
+  describe('subscriptionIdSKU$', () => {
+    it('should provide the subscriptionIdSKU', () => {
       const subject = TestBed.inject(LoginOrchestrationStateService);
       const emits = [];
-      subject.applicationId$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toEqual('livecount-next');
+      subject.subscriptionIdSKU$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toEqual('livecountSku');
     });
   });
 });

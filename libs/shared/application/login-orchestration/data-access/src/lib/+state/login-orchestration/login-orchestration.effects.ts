@@ -110,9 +110,9 @@ export class LoginOrchestrationEffects {
           this.stateService.customer$,
           this.stateService.applicationSettings$,
           this.stateService.license$,
-          this.stateService.applicationId$
+          this.stateService.subscriptionIdSKU$
         ),
-        map(([_, sessionToken, customer, companySettings, license, applicationId]) => {
+        map(([_, sessionToken, customer, companySettings, license, subscriptionIdSKU]) => {
           const userFields = new GainsightUser();
           let userDetails;
           try {
@@ -141,7 +141,10 @@ export class LoginOrchestrationEffects {
             (x) => x === DiscriminatorIndustry.Mechanical
           );
           userFields.BrowserLanguage = getBrowserCultureLang();
-          setSKUByAppId(userFields, applicationId);
+
+          if (subscriptionIdSKU) {
+            userFields[subscriptionIdSKU] = userFields.subscriptionId;
+          }
 
           const accountFields = new GainsightAccount();
           accountFields.id = customer.accountId;
@@ -153,31 +156,4 @@ export class LoginOrchestrationEffects {
       ),
     { dispatch: false }
   );
-}
-
-
-function setSKUByAppId(userFields: GainsightUser, applicationId: string) {
-
-  switch (applicationId) {
-    case 'mep': {
-      userFields.estimationmepSku = userFields.subscriptionId;
-      break;
-    }
-    case 'livecount-next': {
-      userFields.livecountSku = userFields.subscriptionId;
-      break;
-    }
-    case 'craft-table': {
-      userFields.workbenchSku = userFields.subscriptionId;
-      break;
-    }
-    case 'EstimationConstruct': {
-      userFields.estimationconstructSku = userFields.subscriptionId;
-      break;
-    }
-    default: {
-      break;
-    }
-  }
-  return userFields;
 }

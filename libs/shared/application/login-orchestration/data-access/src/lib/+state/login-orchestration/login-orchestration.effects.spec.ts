@@ -41,10 +41,13 @@ describe('LoginOrchestrationEffects', () => {
       get license$() {
         return of();
       },
-      get applicationId$() {
+      get subscriptionIdSKU$() {
         return of();
       },
-    } as any;
+      get clearLocalStorage$(){
+      return of();
+      }
+    } as StateService;
 
     const tokenParserService = {
       decodeJwtClaims: () => { },
@@ -149,7 +152,6 @@ describe('LoginOrchestrationEffects', () => {
         of({ region: 'region', industry: '', selectedIndustries: ['Electrical', 'Mechanical'] } as any)
       );
       spyOnProperty(stateService, 'license$').and.returnValue(of({ productSku: 'productSku' } as any));
-      spyOnProperty(stateService, 'applicationId$').and.returnValue(of('supplier-xchange'));
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -197,6 +199,7 @@ describe('LoginOrchestrationEffects', () => {
         of({ region: 'region', industry: '', selectedIndustries: ['Electrical'] } as any)
       );
       spyOnProperty(stateService, 'license$').and.returnValue(of(null));
+      spyOnProperty(stateService, 'subscriptionIdSKU$').and.returnValue(of('estimationmepSku'));
 
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
@@ -207,6 +210,7 @@ describe('LoginOrchestrationEffects', () => {
       };
       const tokenParserService = TestBed.inject(TokenParserService);
       spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+
 
       actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
 
@@ -244,7 +248,7 @@ describe('LoginOrchestrationEffects', () => {
         of({ region: 'region', industry: '', selectedIndustries: ['Mechanical'] } as any)
       );
       spyOnProperty(stateService, 'license$').and.returnValue(of({ sku: 'productSku' } as any));
-
+      spyOnProperty(stateService, 'subscriptionIdSKU$').and.returnValue(of('estimationmepSku '));
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -275,7 +279,7 @@ describe('LoginOrchestrationEffects', () => {
       });
     });
 
-    it(`should setup the Gainsight with customer details and set estimationmepSku with productSku value when applicationId is mep`, () => {
+    it(`should setup the Gainsight with customer details and set subscriptionIdSKU with productSku value when subscriptionIdSKU$ is set`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as MepAuthenticateActions.SessionToken);
 
@@ -290,7 +294,7 @@ describe('LoginOrchestrationEffects', () => {
         of(appSettings)
       );
       spyOnProperty(stateService, 'license$').and.returnValue(of({ productSku: 'productSku' } as TrimbleLicense));
-      spyOnProperty(stateService, 'applicationId$').and.returnValue(of('mep'));
+      spyOnProperty(stateService, 'subscriptionIdSKU$').and.returnValue(of('estimationmepSku'));
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -325,164 +329,6 @@ describe('LoginOrchestrationEffects', () => {
         getTestScheduler().flush();
       });
     });
-
-    it(`should setup the Gainsight with customer details and set livecountSku with productSku value when applicationId is livecount-next`, () => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as MepAuthenticateActions.SessionToken);
-
-      const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as Customer;
-      const stateService: StateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
-      const appSettings = {
-        region: 'US',
-        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
-      } as ApplicationSettings;
-
-      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
-        of(appSettings)
-      );
-
-      spyOnProperty(stateService, 'license$').and.returnValue(of({ productSku: 'productSku' } as TrimbleLicense));
-      spyOnProperty(stateService, 'applicationId$').and.returnValue(of('livecount-next'));
-      const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-      const tokenValue = {
-        given_name: 'test',
-        family_name: 'test2',
-      };
-      const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
-
-      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
-
-      subject.sendGainSightInfo$.subscribe(() => {
-        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            firstName: 'test',
-            lastName: 'test2',
-            id: 'uuid',
-            email: 'email',
-            RegionNameCustom: 'US',
-            isElectricalUser: true,
-            isMechanicalUser: true,
-            BrowserLanguage: getBrowserCultureLang(),
-            livecountSku: 'productSku'
-          }),
-          jasmine.objectContaining({
-            id: 'accountId',
-            name: 'accountName',
-            Program: 'sku',
-          })
-        );
-        getTestScheduler().flush();
-      });
-    });
-
-    it(`should setup the Gainsight with customer details and set workbenchSku with productSku value when applicationId is craft-table`, () => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as MepAuthenticateActions.SessionToken);
-
-      const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as Customer;
-      const stateService: StateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
-      const appSettings = {
-        region: 'US',
-        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
-
-      } as ApplicationSettings;
-      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
-        of(appSettings)
-      );
-      spyOnProperty(stateService, 'license$').and.returnValue(of({ productSku: 'productSku' } as TrimbleLicense));
-      spyOnProperty(stateService, 'applicationId$').and.returnValue(of('craft-table'));
-      const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-      const tokenValue = {
-        given_name: 'test',
-        family_name: 'test2',
-      };
-      const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
-
-      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
-
-      subject.sendGainSightInfo$.subscribe(() => {
-        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            firstName: 'test',
-            lastName: 'test2',
-            id: 'uuid',
-            email: 'email',
-            RegionNameCustom: 'US',
-            isElectricalUser: true,
-            isMechanicalUser: true,
-            BrowserLanguage: getBrowserCultureLang(),
-            workbenchSku: 'productSku'
-          }),
-          jasmine.objectContaining({
-            id: 'accountId',
-            name: 'accountName',
-            Program: 'sku',
-          })
-        );
-        getTestScheduler().flush();
-      });
-    });
-
-    it(`should setup the Gainsight with customer details and set estimationconstructSku with productSku value when applicationId is EstimationConstruct`, () => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as MepAuthenticateActions.SessionToken);
-
-      const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as Customer;
-      const stateService: StateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
-      const appSettings = {
-        region: 'US',
-        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
-
-      } as ApplicationSettings;
-      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
-        of(appSettings)
-      );
-      spyOnProperty(stateService, 'license$').and.returnValue(of({ productSku: 'productSku' } as TrimbleLicense));
-      spyOnProperty(stateService, 'applicationId$').and.returnValue(of('EstimationConstruct'));
-      const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-      const tokenValue = {
-        given_name: 'test',
-        family_name: 'test2',
-      };
-      const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
-
-      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
-
-      subject.sendGainSightInfo$.subscribe(() => {
-        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            firstName: 'test',
-            lastName: 'test2',
-            id: 'uuid',
-            email: 'email',
-            RegionNameCustom: 'US',
-            isElectricalUser: true,
-            isMechanicalUser: true,
-            BrowserLanguage: getBrowserCultureLang(),
-            estimationconstructSku: 'productSku'
-          }),
-          jasmine.objectContaining({
-            id: 'accountId',
-            name: 'accountName',
-            Program: 'sku',
-          })
-        );
-        getTestScheduler().flush();
-      });
-    });
-
   });
 
   describe('logoutWhenLicenseRenewFailed$', () => {
@@ -523,6 +369,19 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: new MepAuthenticateActions.DeleteLicense() });
 
       expect(subject.deleteLicense$).toBeObservable(hot('a', { a: LicenseActions.deleteLicense({ licenseId: 'id' }) }));
+    });
+  });
+
+  describe('clearToken$', () => {
+    it('should ClearTokenUnderFeatureFlag on MepAuthenticateActionTypes.CLEAR_TOKEN action type', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'license$').and.returnValue(of({ id: 'id' } as TrimbleLicense));
+      spyOnProperty(stateService, 'clearLocalStorage$').and.returnValue(of(true));
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: new MepAuthenticateActions.ClearToken() });
+
+      expect(subject.clearToken$).toBeObservable(hot('a', { a: new MepAuthenticateActions.ClearTokenUnderFeatureFlag(true) }));
     });
   });
 });

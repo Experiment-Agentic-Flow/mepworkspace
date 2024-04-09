@@ -4,11 +4,11 @@ import { StateService } from '@hcworkspace/shared/application/login-orchestratio
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable, of } from 'rxjs';
-import { environment } from '../../environments/environment';
+
 
 @Injectable({ providedIn: 'root' })
 export class LoginOrchestrationStateService extends StateService {
-  applicationId$: Observable<string>;
+  subscriptionIdSKU$: Observable<string>;
   customer$: Observable<Customer>;
   applicationSettings$: Observable<any>;
 
@@ -23,6 +23,5 @@ export class LoginOrchestrationStateService extends StateService {
     this.customer$ = this.customerFacade.customer$;
     this.applicationSettings$ = this.appSettingsFacade.applicationSettings$;
     this.license$ = this.licenseFacade.license$;
-    this.applicationId$ = of(environment.applicationId);
   }
 }
