@@ -94,7 +94,6 @@
     "uniqueListNameRequired": "Unique folder name is required",
     "closeButtonTooltip": "Close"
   },
-  "providerName":"Item Library",
   "noDataText": "There are no items to display.",
   "deleteConfirmButtonText": "Delete",
   "deleteCancelButtonText": "Cancel"
