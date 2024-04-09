@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, computed, signal } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
@@ -18,6 +18,7 @@ import DataSource from 'devextreme/data/data_source';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
+import { SelectionChangedEvent } from 'devextreme/ui/tree_list';
 
 @Component({
   selector: 'mep-content-list-tree',
@@ -27,7 +28,7 @@ import { featureScopeName } from '../../transloco.scope';
 export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
   @Input() isListManagementDisabled: boolean = false;
-  @Input() isListSelectionDisabled: boolean = false;
+  @Input() isSelectionChangeDisabled: boolean = false;
 
   isListManagementDisabledSignal = signal(false); // Can be removed once input signals are available
   isListSelected = signal(false);
@@ -91,11 +92,15 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     }
   }
 
-  onSelectionChanged(e) {
-    const selectedRowData: any[] = e.selectedRowsData;
-    if (selectedRowData.length === 1 && selectedRowData[0].id !== this.selectedList?.id) {
-      this.contentListFacade.listSelected(selectedRowData[0]);
-      e.component.navigateToRow(e.selectedRowKeys[0]);
+  onSelectionChanged(e: SelectionChangedEvent) {
+    console.log(e.selectedRowKeys);
+    if (e.selectedRowsData.length === 1 && e.selectedRowsData[0].id !== this.selectedList?.id) {
+      if (this.isSelectionChangeDisabled) {
+        e.component.selectRows(e.currentDeselectedRowKeys, false);
+      } else {
+        this.contentListFacade.listSelected(e.selectedRowsData[0]);
+        e.component.navigateToRow(e.selectedRowKeys[0]);
+      }
     }
   }
 
@@ -196,7 +201,9 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.toolbarItems = [
       getDeleteToolbarItem({
         id: 'deleteListButton',
-        isDisabled: computed(() => !this.isListSelected() || this.isListReadOnly() || this.isListManagementDisabledSignal()),
+        isDisabled: computed(
+          () => !this.isListSelected() || this.isListReadOnly() || this.isListManagementDisabledSignal()
+        ),
         tooltip: this.getDeleteTooltip(),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteList();
@@ -205,7 +212,9 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       getEditToolbarItem({
         id: 'editListButton',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
-        isDisabled: computed(() => !this.isListSelected() || this.isListReadOnly() || this.isListManagementDisabledSignal()),
+        isDisabled: computed(
+          () => !this.isListSelected() || this.isListReadOnly() || this.isListManagementDisabledSignal()
+        ),
         tooltip: this.getEditTooltip(),
         itemClicked: (action: MEPToolbarItem) => {
           this.isEditModeEnabled = true;
