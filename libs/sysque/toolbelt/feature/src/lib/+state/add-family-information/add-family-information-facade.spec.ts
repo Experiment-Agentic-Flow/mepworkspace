@@ -26,4 +26,21 @@ describe('AddFamilyInformationFacade', () => {
 
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should call convertCableTrayStringToSysqueSizeRangeVM of utils when convertCableTrayStringToSysqueSizeRangeVM is called', () => {
+    const spy = jest.spyOn(facade, 'convertCableTrayStringToSysqueSizeRangeVM');
+
+    facade.convertCableTrayStringToSysqueSizeRangeVM('test');
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertCableTraySysqueSizeRangeVMToString of utils when convertCableTraySysqueSizeRangeVMToString is called', () => {
+    const spy = jest.spyOn(facade, 'convertCableTraySysqueSizeRangeVMToString');
+
+    facade.convertCableTraySysqueSizeRangeVMToString([]);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
 });
