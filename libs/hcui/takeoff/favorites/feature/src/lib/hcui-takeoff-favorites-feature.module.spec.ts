@@ -1,12 +1,12 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HcuiTakeoffFavoritesFeatureModule, featureRoutes } from './hcui-takeoff-favorites-feature.module';
 
 describe('HcuiTakeoffFavoritesFeatureModule', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [HcuiTakeoffFavoritesFeatureModule],
     }).compileComponents();
-  }));
+  });
 
   // NB: This particular test does not do anything useful.
   //     It does NOT check for correct instantiation of the module.

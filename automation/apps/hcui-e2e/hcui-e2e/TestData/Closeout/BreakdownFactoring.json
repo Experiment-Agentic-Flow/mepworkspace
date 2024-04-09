@@ -1,0 +1,50 @@
+[
+  //Default Global Factor
+  {
+    "GlobalFactor": "1",
+    "GlobalAdjHours": "0.000",
+    "UnfactoredLaborHours": "0.000",
+    "TotalLaborFactor": "0.000",
+    "TotalLaborHoursFactoringFooter": "0.000",
+    "TotalLaborHours": "999.900",
+    "ProjectTotal": "$444.00"
+  },
+  //Edit Global Factor
+  {
+    "GlobalFactor": "2",
+    "GlobalAdjHours": "+999.900",
+    "UnfactoredLaborHours": "999.900",
+    "TotalLaborFactor": "2.000",
+    "TotalLaborHoursFactoringFooter": "1,999.800",
+    "TotalLaborHours": "1,999.800",
+    "ProjectTotal": "$444.00"
+  },
+  //Add a Drawing Breakdown
+  {
+    "Breakdown": "Drawing",
+    "Drawing": "No drawing",
+    "DrawingFactor": "1.000",
+    "DrawingAdjHours": "0.000",
+    "GlobalAdjHoursInDrawingBreakdown": "0.000",
+    "TotalDrawingHours": "999.900",
+    "UnfactoredLaborHours": "999.900",
+    "TotalLaborFactor": "1.000",
+    "TotalLaborHoursFactoringFooter": "999.900",
+    "TotalLaborHours": "999.900",
+    "ProjectTotal": "$444.00"
+  },
+  //Edit Drawing Breakdown
+  {
+    "Breakdown": "Drawing",
+    "Drawing": "No drawing",
+    "DrawingFactor": "2.000",
+    "DrawingAdjHours": "+999.900",
+    "GlobalAdjHoursInDrawingBreakdown": "0.000",
+    "TotalDrawingHours": "1,999.800",
+    "UnfactoredLaborHours": "999.900",
+    "TotalLaborFactor": "2.000",
+    "TotalLaborHoursFactoringFooter": "1,999.800",
+    "TotalLaborHours": "1,999.800",
+    "ProjectTotal": "$444.00"
+  }
+]

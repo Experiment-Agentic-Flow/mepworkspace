@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsTagsGridConfig } from './wbs-tags-grid-config';
 import { WbsTagsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
-import { TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { BehaviorSubject, EMPTY } from 'rxjs';
 import { MockService } from 'ng-mocks';
 
 describe('WbsTagsGridConfig', () => {
@@ -16,7 +17,17 @@ describe('WbsTagsGridConfig', () => {
             translate: () => {
               return '';
             },
+            selectTranslate: () => {
+              return new BehaviorSubject('');
+            },
           },
+        },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: 'wbs',
+          },
+          multi: true,
         },
       ],
     });

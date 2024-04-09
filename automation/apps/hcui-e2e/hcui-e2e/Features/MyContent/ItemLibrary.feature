@@ -1,132 +1,65 @@
 Feature: ItemLibrary
 
-Tests to create, cancel, edit, delete the ItemLibrary
+Tests for ItemLibraryNewUX
 
-Scenario: Create a New Folder
-	Given the estimator for <regionIndustry> has logged in
-	When the estimator creates a folder
-	Then the folder is created
-
-Examples:
-  | regionIndustry |
-  | USElec         |
-
-Scenario: Delete all Folders
-	Given the estimator for <regionIndustry> has logged in
-	When the estimator deletes all folders
-	Then all the folders are deleted
-
-	Examples:
-  | regionIndustry |
-  | USElec         |
-
-Scenario: Edit a Folder
-	Given the estimator for <regionIndustry> has logged in
-	When the estimator edits a folder
-	Then the folder is edited
-
-	Examples:
-  | regionIndustry |
-  | USElec         |
-
-Scenario: Create an Item List
-	Given the estimator for <regionIndustry> has logged in
-	When the estimator creates an item list
-	Then the item list is displayed
+Scenario: Create a list
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  When the estimator creates a new list
+  Then the new list is created
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library       |
 
-Scenario: Delete all Item List
-	Given the estimator for <regionIndustry> has logged in
-	When the estimator deletes all item lists
-	Then all the item lists are deleted
+Scenario: Delete all items
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  When the estimator deletes all the lists
+  Then all the lists are deleted
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library       |
 
-Scenario: Edit an Item List
-	Given the estimator for <regionIndustry> has logged in
-	When the estimator edits an item list
-	Then the item list is edited
+Scenario: Edits an item
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  When the estimator edits a List
+  Then the list is updated
 
-	Examples:
-  | regionIndustry |
-  | USElec         |
+Examples:
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library       |
 
-Scenario: Create a Subfolder
-	Given the estimator for <regionIndustry> has logged in
-	When the estimator creates a subfolder in a folder
-	Then the subfolder is created inside the folder
+  Scenario: Move items
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  When the estimator choose to move the lists
+  Then the list is moved
 
-	Examples:
-  | regionIndustry |
-  | USElec         |
+Examples:
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library       |
 
-Scenario: Create Item List in Folder
-	Given the estimator for <regionIndustry> has logged in
-	When the estimator creates an item list in a folder
-	Then the item list in the folder is created
+  Scenario: Create an item
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator creates a new list
+  When the estimator choose to create an item in the list
+  Then the item is created
 
-	Examples:
-  | regionIndustry |
-  | USElec         |
+Examples:
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library       |
 
-Scenario: No Folders or Item Lists
-	Given the estimator for <regionIndustry> has logged in
-	When there are no existing folders or item lists
-	Then a graphic is displayed stating that there are no folders or item lists
+  Scenario: Delete an item
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator creates a new list
+  When the estimator choose to delete an item in the list
+  Then the item is deleted
 
-	Examples:
-  | regionIndustry |
-  | USElec         |
-
-Scenario: Cancels New Item List Creation
-	Given the estimator for <regionIndustry> has logged in
-	When the estimator cancels an attempt to create a new Item List
-	Then the item is not displayed in the list
-
-	Examples:
-  | regionIndustry |
-  | USElec         |
-
-Scenario: Cancels New Folder Creation
-	Given the estimator for <regionIndustry> has logged in
-	When the estimator cancels an attempt to create a new Folder
-	Then the folder is not displayed in the list
-
-	Examples:
-  | regionIndustry |
-  | USElec         |
-
-Scenario: Folder persists after navigating away
-	Given the estimator for <regionIndustry> has logged in
-	When the estimator creates a folder
-  And navigates to another page and back to My Content > Item Library
-	Then the folder is displayed in the list
-
-	Examples:
-  | regionIndustry |
-  | USElec         |
-
-Scenario: Item List persists after navigating away
-	Given the estimator for <regionIndustry> has logged in
-  When the estimator creates an item list
-  And navigates to another page and back to My Content > Item Library
-  Then the item list is displayed
-
- Examples:
-  | regionIndustry |
-  | USElec         |
-
-Scenario: Item persists after navigating away
-	Given the estimator for <regionIndustry> has logged in
-  When the estimator creates a count based item in an item list
-  And navigates to another page and back to My Content > Item Library
-  Then the item is displayed in the item list
-  
-  Examples:
-  | regionIndustry |
-  | USElec         |
+Examples:
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library       |

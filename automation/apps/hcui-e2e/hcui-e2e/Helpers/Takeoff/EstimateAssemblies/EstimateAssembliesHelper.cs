@@ -14,6 +14,8 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
     private Spinners _spinner;
     private WaitHelper _waitHelper;
     private WBSHelper _wbsHelper;
+    private int favoritesIndex = 1;
+    private int itemIndex = 0;
 
     public EstimateAssembliesHelper(
     ContentSearchPage contentSearchPage, AddAssemblyPage addAssemblyPage, Spinners spinner,
@@ -39,7 +41,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
       _addAssemblyPage.ClickClosePanel();
     }
 
-    public void AddItemLibraryToEstimateAssemblies(string contentSource, int index = 0)
+    public void AddItemLibraryToEstimateAssemblies(string contentSource)
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
@@ -47,9 +49,9 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
       _addAssemblyPage.ClickLibraryLink();
       _addAssemblyPage.ClickContentSourcesDropdownArrow();
       _addAssemblyPage.SelectContentSource(contentSource);
-      _addAssemblyPage.ClickFavoritesFirstItem(index);
+      _addAssemblyPage.ClickFirstItem(itemIndex);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _addAssemblyPage.ClickFirstDataRow();
+      _addAssemblyPage.ClickFavoritesOrItemFirstDataRow();
       _addAssemblyPage.ClickAddItem();
       _addAssemblyPage.WaitForGreenToastMessageToBeInVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -74,24 +76,15 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
       _addAssemblyPage.ClickClosePanel();
     }
 
-    public void AddFavoriteToEstimateAssemblies(int index = 0)
+    public void AddFavoriteToEstimateAssemblies()
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
       _addAssemblyPage.ClickFavoritesLink();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _addAssemblyPage.ClickFavoritesFirstItem(index);
+      _addAssemblyPage.ClickFirstItem(favoritesIndex);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-
-      if (index == 0)
-      {
-        _addAssemblyPage.ClickFirstDataRow();
-      }
-      else
-      {
-        _addAssemblyPage.ClickNewFavFirstDataRow();
-      }
-
+      _addAssemblyPage.ClickFavoritesOrItemFirstDataRow();
       _addAssemblyPage.ClickAddItem();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickClosePanel();

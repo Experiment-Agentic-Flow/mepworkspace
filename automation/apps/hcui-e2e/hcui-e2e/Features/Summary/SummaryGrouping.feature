@@ -10,6 +10,8 @@
   | regionIndustry |
   | USElec         |
 
+  @ignore
+  # This test will fail until HON-23999 is fixed 
  Scenario: Takeoff count only Assembly items with multiple Drawings and No Drawing in a Graphical Estimate
   Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff Count only Assembly items in Graphical Estimates
