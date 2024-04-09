@@ -206,13 +206,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
               contentSearchProviderConfigs = this.stateService.assemblyFavoritesContentProviderConfigs$;
               break;
             case ToolbarOptions.Search:
-              contentSearchProviderConfigs = this.stateService.contentProviders$.pipe(
-                map((providers) =>
-                  providers
-                    .filter((provider) => provider.providerKey !== Catalog.Assemblies)
-                    .map((provider) => provider.contentSearchConfig)
-                )
-              );
+              contentSearchProviderConfigs = this.stateService.contentProviderConfigs$;
               break;
           }
 

@@ -3,11 +3,14 @@
  */
 
 import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { IPanelDataFacade, PANEL_DATA_FACADE_TOKEN, } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import {
+  IPanelDataFacade,
+  PANEL_DATA_FACADE_TOKEN,
+} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 import { Observable, Subscription } from 'rxjs';
-import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
-import { CircuitList} from '../../../models/paneldata-info';
-import { SelectedPanelDataItem } from '../../../models/selected-panel-data-items';
+import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
+import { CircuitList } from '../../../models/paneldata-info';
+import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DxSelectBoxComponent } from 'devextreme-angular';
@@ -54,10 +57,7 @@ export class ApplyPanelDataComponent implements OnInit {
   showDismissBtn: boolean = true;
   isDropDownOpened: boolean = false;
   @ViewChild('panelSelectBoxRef', { static: false }) selectBox: DxSelectBoxComponent;
-  constructor(
-    @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade
-  ) {
-  }
+  constructor(@Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade) {}
 
   ngOnInit(): void {
     this.panelDataFacade.localStorageUpdate(GlobalConstants.PANEL_DATA_RESPONSE, '');
@@ -115,8 +115,7 @@ export class ApplyPanelDataComponent implements OnInit {
       const response = JSON.parse(event.newValue);
       if (response == PanelCircuitDataReturnCodes.NoSelection) {
         this.showSysqueAlert(GlobalConstants.SelectFittingToApply, AlertType.Warning);
-      }
-      else if (response == PanelCircuitDataReturnCodes.Success) {
+      } else if (response == PanelCircuitDataReturnCodes.Success) {
         this.showDismissBtn = false;
         this.showSysqueAlert(GlobalConstants.SelectApplyPanelSuccessfully, AlertType.Success);
         this.isApplyButtonDisabled = true;
@@ -169,13 +168,12 @@ export class ApplyPanelDataComponent implements OnInit {
     }
   }
 
-  removeCircuit(circuitName: string) {
+  removeCircuit(circuitName: string): void {
     const circuitIndex = this.checkCircuits.indexOf(circuitName);
     if (circuitIndex !== -1) {
       this.checkCircuits.splice(circuitIndex, 1);
     }
-    if(this.checkCircuits.length === 0)
-    {
+    if (this.checkCircuits.length === 0) {
       this.isApplyButtonDisabled = true;
     }
   }
@@ -202,21 +200,23 @@ export class ApplyPanelDataComponent implements OnInit {
     this.resetDropDown();
   }
 
-   resetDropDown() {
+  resetDropDown(): void {
     if (this.selectBox.instance.option('isDirty')) {
       this.selectBox.instance.option('isDirty', false);
-      this.selectBox.instance.reset();
+      if (!this.panel) {
+        this.selectBox.instance.reset();
+      }
       this.selectBox.instance.close();
     }
     if (this.isDropDownOpened) {
       this.selectBox.instance.close();
     }
   }
-  onProjectOpened(){
+  onProjectOpened(): void {
     this.resetDropDown();
   }
 
-  onPanelOpened() {
+  onPanelOpened(): void {
     this.isDropDownOpened = true;
   }
 
@@ -232,7 +232,7 @@ export class ApplyPanelDataComponent implements OnInit {
     this.selectBox.instance.option('isDirty', true);
   }
 
-  getPanelData(initialize: boolean) {
+  getPanelData(initialize: boolean): void {
     this.panel = '';
     this.fetchPanelData(this.project, initialize);
 
@@ -268,7 +268,7 @@ export class ApplyPanelDataComponent implements OnInit {
     this.panelIndex = this.panelList.findIndex((panel) => panel === this.panel);
   }
 
-  getCircuitData() {
+  getCircuitData(): void {
     this.isWarning = false;
     if (this.isProjectAndPanelValid()) {
       this.fetchCircuitData();
@@ -295,35 +295,37 @@ export class ApplyPanelDataComponent implements OnInit {
     }
   }
 
-  saveData() {
+  saveData(): void {
     this.populateSelectedCircuits();
     this.prepareSelectedItem();
     this.applyPanelData();
   }
 
-  private populateSelectedCircuits() {
+  private populateSelectedCircuits(): void {
     this.checkCircuits.forEach((circuit) => {
       circuit = circuit.trim();
       this.selectedCircuits.push({ circuitName: circuit, isSelected: true });
     });
   }
 
-  private prepareSelectedItem() {
+  private prepareSelectedItem(): void {
     this.selectedItem = {
       selectedProjectName: this.project,
       selectedPanelName: this.panel,
       selectedCircuitLists: this.selectedCircuits,
       selectedSystemName: '',
+      selectedCategory: '',
+      selectedWireFillSpec: '',
     };
   }
 
-  private applyPanelData() {
+  private applyPanelData(): void {
     if (this.selectedCircuits.length > 0) {
       this.panelDataFacade.applyPanelData(this.selectedItem);
     }
   }
 
-  validateApplySelection() {
+  validateApplySelection(): void {
     this.validSelection$ = this.panelDataFacade.validateSelection();
     this.validSelectionSubscription = this.validSelection$.subscribe((response: string) => {
       if (response == PanelCircuitDataReturnCodes.ValidSelection.toString()) {
@@ -341,9 +343,9 @@ export class ApplyPanelDataComponent implements OnInit {
     });
   }
 
-  showAlert(response: string) {
-    let componentAlertTitle = "";
-    let msgContent = "";
+  showAlert(response: string): void {
+    let componentAlertTitle = '';
+    let msgContent = '';
     switch (JSON.parse(response)) {
       case PanelCircuitDataReturnCodes.NoSelection:
         componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionRequired;

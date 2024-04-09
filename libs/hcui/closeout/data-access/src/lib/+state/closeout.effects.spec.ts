@@ -75,7 +75,7 @@ describe('CloseoutEffects', () => {
       getAllLaborTotals() {
         return of();
       },
-      getLabor() {},
+      getLabor() { },
       getColumns() {
         return of();
       },
@@ -179,21 +179,18 @@ describe('CloseoutEffects', () => {
 
     const closeoutFacadeStub: CloseoutFacade = <any>{
       closeoutState$: of(<any>{}),
-      raiseApiError: function () {},
+      raiseApiError: function () { },
       breakdown$: of(<any>{}),
       finalPricing$: of(<any>{}),
       labor$: of(<any>{}),
-      get lineItemTotalLabor$() {
-        return of(100);
+
+      get lineItemBreakdowns$() {
+        return of({});
       },
-      get lineItemTotalPrice$() {
-        return of(100);
-      },
-      get lineItemDrawingBreakdowns$() {
-        return of([]);
-      },
-      get lineItemWbsBreakdowns$() {
-        return of([]);
+      get lineItemTotalLaborAndTotalPrice$() {
+        return of({
+          totalPrice: 100, totalLabor: 200
+        })
       },
       sub$: of(<any>{
         groups: [{ id: 1, subContractors: [{ id: 11 }] }, { id: 2 }, { id: 3 }],
@@ -238,52 +235,38 @@ describe('CloseoutEffects', () => {
     });
   });
 
-  describe('loadTotalLaborFromLineItem$', () => {
-    it('should call getTotalLaborFromLineItem() method and dispatch loadTotalLaborFromLineItemSuccess() action when service result is valid', () => {
+  describe('loadTotalLaborAndTotalPriceFromLineItem$', () => {
+    it('should call getTotalLaborFromLineItem() and getTotalPriceFromLineItem() methods and dispatch loadTotalLaborAndTotalPriceFromLineItemSuccess() action when service result is valid', () => {
       const closeoutService = TestBed.inject(CloseoutService) as jasmine.SpyObj<CloseoutService>;
-      const serviceSpy = spyOn(closeoutService, 'getTotalLaborFromLineItem').and.returnValue(of(0));
+      const serviceGetTotalLaborFromLineItemSpy = spyOn(closeoutService, 'getTotalLaborFromLineItem').and.returnValue(of(10));
+      const serviceGetTotalPriceFromLineItemSpy = spyOn(closeoutService, 'getTotalPriceFromLineItem').and.returnValue(of(12));
+      actions = hot('-a-|', { a: CloseoutActions.loadTotalLaborAndTotalPriceFromLineItem({ selectedEstimateId: 'test' }) });
 
-      actions = hot('-a-|', { a: new CloseoutActions.LoadTotalLaborFromLineItem('test') });
-
-      expect(effects.loadTotalLaborFromLineItem$).toBeObservable(
-        hot('-a-|', { a: new CloseoutActions.LoadTotalLaborFromLineItemSuccess(0) })
+      expect(effects.loadTotalLaborAndTotalPriceFromLineItem$).toBeObservable(
+        hot('-a-|', {
+          a: CloseoutActions.loadTotalLaborAndTotalPriceFromLineItemSuccess({
+            totalPrice: 12, totalLabor: 10
+          })
+        })
       );
-      expect(serviceSpy).toHaveBeenCalledWith('test');
+      expect(serviceGetTotalLaborFromLineItemSpy).toHaveBeenCalledWith('test');
+      expect(serviceGetTotalPriceFromLineItemSpy).toHaveBeenCalledWith('test');
+
     });
 
-    it('should dispatch loadLineItemError action when there is an error thrown by closeoutService.loadTotalLaborFromLineItem()', () => {
+    it('should dispatch loadTotalLaborAndTotalPriceFromLineItemFailure action when there is an error thrown by closeoutService.loadTotalLaborFromLineItem()', () => {
       const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getTotalLaborFromLineItem = () => throwError('error');
-
-      actions = hot('-a-|', { a: new CloseoutActions.LoadTotalLaborFromLineItem('test') });
-
-      expect(effects.loadTotalLaborFromLineItem$).toBeObservable(
-        hot('-a-|', { a: new CloseoutActions.LoadLineItemError('error') })
-      );
-    });
-  });
-
-  describe('loadTotalPriceFromLineItem$', () => {
-    it('should call getTotalPriceFromLineItem() method and dispatch loadTotalPriceFromLineItemSuccess() action when service result is valid', () => {
-      const closeoutService = TestBed.inject(CloseoutService) as jasmine.SpyObj<CloseoutService>;
-      const serviceSpy = spyOn(closeoutService, 'getTotalPriceFromLineItem').and.returnValue(of(0));
-
-      actions = hot('-a-|', { a: new CloseoutActions.LoadTotalPriceFromLineItem('test') });
-
-      expect(effects.loadTotalPriceFromLineItem$).toBeObservable(
-        hot('-a-|', { a: new CloseoutActions.LoadTotalPriceFromLineItemSuccess(0) })
-      );
-      expect(serviceSpy).toHaveBeenCalledWith('test');
-    });
-
-    it('should dispatch loadLineItemError action when there is an error thrown by closeoutService.getTotalPriceFromLineItem()', () => {
-      const closeoutService = TestBed.inject(CloseoutService);
       closeoutService.getTotalPriceFromLineItem = () => throwError('error');
 
-      actions = hot('-a-|', { a: new CloseoutActions.LoadTotalPriceFromLineItem('test') });
+      actions = hot('-a-|', { a: CloseoutActions.loadTotalLaborAndTotalPriceFromLineItem({ selectedEstimateId: 'test' }) });
 
-      expect(effects.loadTotalPriceFromLineItem$).toBeObservable(
-        hot('-a-|', { a: new CloseoutActions.LoadLineItemError('error') })
+      expect(effects.loadTotalLaborAndTotalPriceFromLineItem$).toBeObservable(
+        hot('-a-|', {
+          a: CloseoutActions.loadTotalLaborAndTotalPriceFromLineItemFailure({
+            error: 'error'
+          })
+        })
       );
     });
   });
@@ -1718,10 +1701,18 @@ describe('CloseoutEffects', () => {
   describe('createLineItemPayload', () => {
     it('should emit loadFinalPricingUsingLineItem', () => {
       const closeoutFacade = TestBed.inject(CloseoutFacade);
-      spyOnProperty(closeoutFacade, 'lineItemTotalLabor$').and.returnValue(of(100));
-      spyOnProperty(closeoutFacade, 'lineItemTotalPrice$').and.returnValue(of(100));
-      spyOnProperty(closeoutFacade, 'lineItemDrawingBreakdowns$').and.returnValue(of([]));
-      spyOnProperty(closeoutFacade, 'lineItemWbsBreakdowns$').and.returnValue(of([]));
+
+      let lineItemBreakdowns = {
+        drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
+        wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }]
+      };
+
+      let lineItemTotalLaborAndTotalPrice = {
+        totalPrice: 100, totalLabor: 200
+      };
+
+      spyOnProperty(closeoutFacade, 'lineItemTotalLaborAndTotalPrice$').and.returnValue(of(lineItemTotalLaborAndTotalPrice));
+      spyOnProperty(closeoutFacade, 'lineItemBreakdowns$').and.returnValue(of(lineItemBreakdowns));
 
       const subject = TestBed.inject(CloseoutEffects);
       actions = hot('-a', {
@@ -1735,7 +1726,7 @@ describe('CloseoutEffects', () => {
             lineItemPayload: {
               drawingBreakdowns: [],
               systemBreakdowns: [],
-              totalLabor: 100,
+              totalLabor: 200,
               totalPrice: 100,
               wbsBreakdowns: [],
             },

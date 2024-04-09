@@ -76,7 +76,8 @@ export class AssemblyContentSearchComponent implements OnInit {
         id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
         sourceId: itemData0.id,
         source: ItemSourceType.Topaz,
-        calculationBase: itemData0.measureType === 'Count' ? CalculationBaseType.Count : CalculationBaseType.Length,
+        calculationBase: CalculationBaseType.Count, //The item type should always be count
+        measureType: itemData0.measureType, //Used to display proper icon in the grid
         quantity: 1,
         frequency: 1,
         itemDescription: itemData0.itemDescription,
@@ -84,8 +85,7 @@ export class AssemblyContentSearchComponent implements OnInit {
         price: itemData0.unitPrice ?? 0,
         labor: itemData0.laborHours ?? 0,
         priceUnit: priceUnit,
-        laborUnit: laborUnit,
-        hasMateria3DImage: false
+        laborUnit: laborUnit
       };
       this.assembliesFacade.addAssemblyItem(assemblyItem);
     });
