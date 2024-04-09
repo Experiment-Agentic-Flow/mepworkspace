@@ -13,6 +13,7 @@ import {
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-wbs-tags-grid',
@@ -30,7 +31,10 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   isCellEditing = false;
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(
+    private translocoService: TranslocoService, 
+    private dialogService: MepDialogService
+  ) {}
 
   ngOnInit() {
     this.setGridOptions();
@@ -90,6 +94,9 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
           id: 'deleteEstimate',
           disableItem$: this.disableDeleteTag$,
           tooltipText$: this.deleteTooltip(),
+          itemClicked: (action: MEPToolbarItem) => {
+            this.deleteTag();
+          },
         },
         {
           ...defaultCreateToolbarItem,
@@ -117,6 +124,25 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSaved = () => this.onSaved();
     this.gridOptions.onEditCanceled = (event) => this.onEditCanceled(event);
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
+  }
+
+  private deleteTag() {
+    const deleteTagTitle = 'wbs.deleteTagDialogTitle';
+    const deleteTagDescription = 'wbs.deleteTagDialogDescription';
+
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(deleteTagTitle),
+      message: this.translocoService.translate(deleteTagDescription),
+      primaryButtonText: this.translocoService.translate('wbs.yesDeleteTag'),
+      secondaryButtonText: this.translocoService.translate('wbs.noCancel'),
+    });
+
+    const result = this.dialogService.customDialog(dialogOptions);
+    result.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        // delete tag implementation 
+      }
+    });
   }
 
   ngOnDestroy() {
