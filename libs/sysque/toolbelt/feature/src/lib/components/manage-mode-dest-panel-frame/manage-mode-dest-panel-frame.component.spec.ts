@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
@@ -11,15 +11,17 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
-import { QueryList } from '@angular/core';
+import { ChangeDetectorRef, QueryList, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ManageModeDestPanelFrameComponent } from './manage-mode-dest-panel-frame.component';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeDestPanelFrameComponent;
   let facade: any;
+  let fixture: ComponentFixture<ManageModeDestPanelFrameComponent>;
   const item1: Item = {
     descriptionInstance: 'Test Description',
     descriptionType: '',
@@ -65,7 +67,7 @@ describe('ManageModePanelFrameComponent', () => {
     defaultFor: '',
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: ''
+    itemPath: '',
   };
 
   const item2: Item = {
@@ -113,7 +115,7 @@ describe('ManageModePanelFrameComponent', () => {
     defaultFor: '',
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: ''
+    itemPath: '',
   };
   const destState: SysqueElectricalState = {
     selectedSystem: 'System1',
@@ -155,6 +157,9 @@ describe('ManageModePanelFrameComponent', () => {
     projectAndPanelName: [],
     wirefillSpec: '',
   };
+  let cdr = {
+    detectChanges: jest.fn(),
+  };
 
   beforeEach(() => {
     facade = {
@@ -176,13 +181,20 @@ describe('ManageModePanelFrameComponent', () => {
     };
 
     TestBed.configureTestingModule({
+      declarations: [ManageModeDestPanelFrameComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        ManageModeDestPanelFrameComponent,
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
         { provide: CategoryScopeComponent, useValue: {} },
+        { provide: ChangeDetectorRef, useValue: cdr },
       ],
     });
-    component = TestBed.inject(ManageModeDestPanelFrameComponent);
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ManageModeDestPanelFrameComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should initialize state on ngOnInit', () => {
@@ -209,6 +221,23 @@ describe('ManageModePanelFrameComponent', () => {
     window.dispatchEvent(mockEvent);
 
     expect(storageEventListenerSpy).toHaveBeenCalledWith(mockEvent);
+  });
+
+  it('should update addFittingState.categoryList when storage event key is CATEGORY_RENAMED_SUCCESS', () => {
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
+    const mockCategories = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    component.categoryList$ = of(mockCategories);
+    jest.spyOn(component, 'storageEventListenerForCategories');
+
+    component.storageEventListener(mockEvent);
+
+    expect(component.storageEventListenerForCategories).toHaveBeenCalled();
   });
 
   it('should close all other context menus on context menu showing', () => {
@@ -367,6 +396,7 @@ describe('ManageModePanelFrameComponent', () => {
       done();
     });
   });
+
   it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
@@ -385,6 +415,7 @@ describe('ManageModePanelFrameComponent', () => {
       expect(facade.selectSystems).toHaveBeenCalled();
     });
   });
+
   it('should handle context menu item click', () => {
     const mockFittings = [];
     const event = { itemData: { text: 'Paste' } };
@@ -560,6 +591,7 @@ describe('ManageModePanelFrameComponent', () => {
       expect(itemInfo.category).toBe(destState.selectedCategory);
     });
   });
+
   it('should check if fitting already exists in destination', () => {
     const replaceResponse: PastedItemsInfo[] = [
       {
@@ -611,5 +643,86 @@ describe('ManageModePanelFrameComponent', () => {
 
     expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, []);
     expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, []);
+  });
+
+  it('should handle CATEGORY_CREATION_SUCCESS', () => {
+    const mockState: SysqueElectricalState = {
+      systemList: [],
+      categoryList: [],
+      fittingList: [],
+      selectedCategory: '',
+      selectedSystem: 'system test',
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      isCableTrayClearance: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: ''
+    };
+    jest.spyOn(component.facade, 'getManageModeSourceState').mockReturnValue(mockState);
+    const mockCategories: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    component.state.selectedCategory = 'test1';
+    component.state.categoryList = mockCategories;
+    component.state.selectedSystem = 'system test';
+    component.categoryList$ = of(component.state.categoryList);
+    component.onCategoryChanged = jest.fn();
+
+    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_CREATION_SUCCESS);
+
+    expect(component.state.selectedCategory).toBe('test1');
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'test1', event: 'event from storage event listener' });
+  });
+
+  it('should handle CATEGORY_RENAMED_SUCCESS', () => {
+    const mockState: SysqueElectricalState = {
+      systemList: [],
+      categoryList: [],
+      fittingList: [],
+      selectedCategory: '',
+      selectedSystem: 'system test',
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      isCableTrayClearance: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: ''
+    };
+    jest.spyOn(component.facade, 'getManageModeSourceState').mockReturnValue(mockState);
+    const mockCategories1: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    const mockCategories2: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test3', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    component.state.categoryList = mockCategories1
+    component.state.selectedCategory = 'test2';
+    component.state.selectedSystem = 'system test';
+    component.categoryList$ = of(mockCategories1);
+    component.onCategoryChanged = jest.fn();
+    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories2));
+
+    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_RENAMED_SUCCESS);
+
+    expect(component.state.selectedCategory).toBe('test3');
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'test3', event: 'event from storage event listener' });
   });
 });

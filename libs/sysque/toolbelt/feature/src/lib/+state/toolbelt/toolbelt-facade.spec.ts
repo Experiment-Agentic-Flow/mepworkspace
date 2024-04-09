@@ -178,31 +178,31 @@ describe('ToolbeltFacade', () => {
   });
 
   it('should dispatch updateOnlyFitting action when updateOnlyFitting is called with valid parameters', () => {
-    const systemName = 'testSystem';
+    const elementShape = 'testShape';
     const isChecked = true;
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.updateOnlyFitting(systemName, isChecked);
+    facade.updateOnlyFitting(elementShape, isChecked);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(updateOnlyFitting({ systemName: systemName, isChecked: isChecked }));
+    expect(dispatchSpy).toHaveBeenCalledWith(updateOnlyFitting({ categoryName: elementShape, isChecked: isChecked }));
   });
 
   it('should not dispatch updateOnlyFitting action when systemName is empty', () => {
-    const systemName = '';
+    const elementShape = '';
     const isChecked = true;
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.updateOnlyFitting(systemName, isChecked);
+    facade.updateOnlyFitting(elementShape, isChecked);
 
     expect(dispatchSpy).not.toHaveBeenCalled();
   });
 
   it('should not dispatch updateOnlyFitting action when isChecked is undefined', () => {
-    const systemName = 'testSystem';
+    const elementShape = 'testShape';
     const isChecked = undefined;
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.updateOnlyFitting(systemName, isChecked);
+    facade.updateOnlyFitting(elementShape, isChecked);
 
     expect(dispatchSpy).not.toHaveBeenCalled();
   });

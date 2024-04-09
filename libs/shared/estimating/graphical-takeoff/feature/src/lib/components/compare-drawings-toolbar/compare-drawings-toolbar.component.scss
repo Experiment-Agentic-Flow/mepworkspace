@@ -4,10 +4,12 @@
 
 .compare-drawings-toolbar {
   display: flex;
+  flex-grow: 1;
+  flex-direction: row;
   position: relative;
   width: 100%;
   height: 64px;
-  background: #ffffff;
+  background-color: #ffffff;
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
   grid-gap: 1px;
   grid-template-columns: auto auto;
@@ -15,39 +17,30 @@
   font-weight: $font-weight-semi-bold;
   font-size: $font-size-regular;
   line-height: 21px;
+  gap: 20px;
 
   & .left-division {
     display: flex;
-    flex-direction: column;
-    padding: 20px 4px 20px 4px;
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding-left: 20px;
 
     & .drawing-name-row {
-      display: grid;
-      justify-content: left;
-      grid-auto-flow: column;
+      margin-right: 20px;
 
       & .drawing-name-label {
         font-weight: $font-weight-regular;
       }
-    }
-  }
 
-  & .mid-division {
-    display: flex;
-    padding: 20px;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
-    height: 50px;
-    position: relative;
-    top: 8px;
+      & .drawing-name {
+        font-weight: $font-weight-regular;
+      }
+    }
 
     & .manual-align-button {
-      border-radius: 2px;
-      color: $col_gray_dark_3;
-    }
-
-    & .cancel-button {
+      margin-left: 20px;
       color: $col_blue_dark;
       background-color: #ffffff;
       border: 1px solid $col_trimble_blue_light;
@@ -60,28 +53,37 @@
     }
   }
 
-  & .normal-mode {
-    width: 33%;
-  }
-  & .man-align-mode {
-    width: 45%;
-  }
-
   & .right-division {
     display: flex;
+    flex-grow: 1;
+    flex-direction: row;
     align-items: center;
-    justify-content: left;
-    padding: 0 20px;
-    align-content: center;
-    gap: 10px;
+    justify-content: flex-end;
+    gap: 20px;
+    padding-right: 20px;
 
-    & p {
-      margin-bottom: 0;
-      margin-left: 20px;
+    & .cancel-button {
+      color: $col_trimble_gray;
+      background-color: #ffffff;
+      border: 1px solid $col_trimble_gray;
+      border-radius: 2px;
+
+      &:hover:enabled {
+        background-color: $col_gray_2;
+        color: $col_trimble_gray;
+      }
     }
-  }
 
-  & .rightBorder {
-    border-right: 1px solid $col_gray_1;
+    & .save-overlay-button {
+      color: $col_blue_dark;
+      background-color: #ffffff;
+      border: 1px solid $col_trimble_blue_light;
+      border-radius: 2px;
+
+      &:hover:enabled {
+        background-color: $col_gray_2;
+        color: $col_trimble_gray;
+      }
+    }
   }
 }

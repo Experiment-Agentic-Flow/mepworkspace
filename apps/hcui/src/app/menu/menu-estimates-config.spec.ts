@@ -77,6 +77,9 @@ describe('MenuEstimatesConfig', () => {
     allEstimates() {
       return { id: 'menuAllEstimates' } as Menu;
     },
+    estimateWBS() {
+      return { id: 'menuEstimateWBS', link: '/estimatewbs' } as Menu;
+    },
   };
 
   const myDistributorsMenuServiceStub = {
@@ -99,7 +102,8 @@ describe('MenuEstimatesConfig', () => {
   const licenseFacadeStub = {
     featureProjectAttachments$: of(false),
     featureDistributorManagement$: of(false),
-    featureDevEstimatesLandingPage$: of(false)
+    featureDevEstimatesLandingPage$: of(false),
+    featureEstimateLevelWBS$: of(false),
   };
 
   const projectsFacadeStub = {
@@ -628,5 +632,38 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
     expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
     expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
+  });
+
+  it(`should include estimateWbs link for estimate when "featureEstimateLevelWBS$" feature flag true`, () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
+
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    projectsFacade.selectedProjectId$ = of('1');
+
+    myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
+
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureEstimateLevelWBS$ = of(true);
+
+    const subject = TestBed.inject(MenuEstimatesConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(11);
+    expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
+    expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
+    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
+    expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
+    expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[6].id).toEqual('menuEstimateWBS');
+    expect(emissions[0].menuTop[7].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[8].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[9].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[10].id).toEqual('menuCloseout');
   });
 });

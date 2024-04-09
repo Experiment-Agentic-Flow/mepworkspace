@@ -59,6 +59,7 @@ import {
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
+  TOOLS,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -149,7 +150,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   canRotate = true;
 
   isDrawingCompareListDialogVisible = false;
-  drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
 
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
@@ -764,7 +764,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autocountFacade.activeContext$.pipe(takeUntil(this.unsubscribe)).subscribe((context) => {
       this.snackbarService.toggleAutoCountDraw(false);
       this.snackbarService.toggleAutoCountDrawSecondary(false);
-      this.canvasManager.cancelRun(false);
+      if (this.activeCanvasToolName === TOOLS.patternSearch) {
+        this.canvasManager.cancelRun(false);
+      }
 
       switch (context?.type) {
         case AutocountContextType.DrawingPrimarySearch: {
@@ -986,13 +988,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
       .pipe(
         filter((isSuccess) => isSuccess),
-        withLatestFrom(this.drawingsFacade.allDrawings$),
         take(1)
       )
-      .subscribe(([_, allDrawings]) => {
-        this.drawingCompareList =
-          allDrawings?.filter((d) => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
-
+      .subscribe(() => {
         this.isDrawingComparePanelOpen = false;
         this.isDrawingCompareListDialogVisible = true;
       });

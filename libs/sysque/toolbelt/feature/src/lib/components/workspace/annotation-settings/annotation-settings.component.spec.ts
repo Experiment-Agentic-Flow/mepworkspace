@@ -114,7 +114,8 @@ describe('AnnotationSettingsComponent', () => {
     applyData: jest.fn(),
     getConduitSettingsDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
     getTagsStateFromStorageByTabName: jest.fn().mockReturnValue({}),
-    loadImageByTabAndState: jest.fn()
+    loadImageByTabAndState: jest.fn(),
+    getDataToLoadByTabAndAnnonationName: jest.fn().mockReturnValue(itemsFromXml),
   }
 
   const mockAnnotationSettings = {

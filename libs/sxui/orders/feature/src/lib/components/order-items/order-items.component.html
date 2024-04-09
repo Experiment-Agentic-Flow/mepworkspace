@@ -7,7 +7,7 @@
     <div *ngIf="!isQuote" class="{{ erpStatusFailed ? 'flex-center' : 'flex-end' }}">
       <div class="action-item" #sendToERPButton>
         <button
-          *ngIf="isSendToERPEnabled$ | async"
+          *ngIf="isSendToERPEnabled"
           (click)="syncOrderEvent()"
           id="btnSyncToERP"
           class="theme-button-outline action-item"
@@ -21,7 +21,7 @@
         </dx-tooltip>
       </div>
       <div class="{{ erpStatusFailed ? 'flex-column-reverse' : 'flex-end' }}"
-        *ngIf="!(isSendToERPEnabled$ | async) || erpStatusFailed" #erpStatusElement>
+        *ngIf="!isSendToERPEnabled || erpStatusFailed" #erpStatusElement>
 
         <mep-chip
           text="{{ erpStatusDisplay }}"
