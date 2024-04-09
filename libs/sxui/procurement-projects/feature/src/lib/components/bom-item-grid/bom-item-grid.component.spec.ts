@@ -797,7 +797,6 @@ describe('BomGridComponent', () => {
       });
 
       component['deleteBom']('1');
-      component.selectedProject = { id: 'project-id-1', name: 'project-name-1', rootId: 'test' };
     });
 
     it('should call displaySuccessMessage', () => {
