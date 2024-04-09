@@ -2,7 +2,8 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -21,16 +22,16 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isSpinnerVisible: boolean;
 
   constructor(
-    private activeCanvasService: ActiveCanvasService,
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
+    private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private navigationFacade: NavigationFacade,
     private snackbarService: DrawingCanvasSnackbarService,
     private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
-    this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
+    this.graphicalTakeoffApi.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
       if (nextTakeoff) {
         if (nextTakeoff.isLinkToEstimatingStep) {
           this.snackbarService.toggleLinkToEstimating(true);

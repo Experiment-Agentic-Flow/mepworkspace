@@ -438,7 +438,6 @@ describe('AssembliesEffects', () => {
         labor: 0,
         priceUnit: 0,
         laborUnit: 0,
-        hasMateria3DImage: false
       };
 
       const response = cold('a', { a: [item] });
@@ -520,7 +519,7 @@ describe('AssembliesEffects', () => {
   });
 
   describe('searchForItems', () => {
-    it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
+    it('should dispatch addTopazItem on success of Search For Topaz Items', () => {
       const topazItems = [
         {
           componentId: '1',
@@ -553,7 +552,6 @@ describe('AssembliesEffects', () => {
         source: ItemSourceType.Topaz,
         laborUnit: 3,
         calculationBase: CalculationBaseType.Count,
-        hasMateria3DImage: false,
       } as AssemblyItemUi;
 
       stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
@@ -594,7 +592,6 @@ describe('AssembliesEffects', () => {
         sourceId: '1',
         laborUnit: 1,
         calculationBase: CalculationBaseType.Count,
-        hasMateria3DImage: false,
       } as AssemblyItemUi;
 
       stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
@@ -638,7 +635,7 @@ describe('AssembliesEffects', () => {
       );
     });
 
-    it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
+    it('should dispatch addTopazItem on success of Search For Topaz Items', () => {
       const topazItems = [
         {
           componentId: '1',
@@ -672,7 +669,6 @@ describe('AssembliesEffects', () => {
         laborUnit: 3,
         calculationBase: CalculationBaseType.Count,
         source: ItemSourceType.Topaz,
-        hasMateria3DImage: true,
       } as AssemblyItemUi;
 
       stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));

@@ -84,8 +84,7 @@ export class AssemblyContentSearchComponent implements OnInit {
         price: itemData0.unitPrice ?? 0,
         labor: itemData0.laborHours ?? 0,
         priceUnit: priceUnit,
-        laborUnit: laborUnit,
-        hasMateria3DImage: false
+        laborUnit: laborUnit
       };
       this.assembliesFacade.addAssemblyItem(assemblyItem);
     });
