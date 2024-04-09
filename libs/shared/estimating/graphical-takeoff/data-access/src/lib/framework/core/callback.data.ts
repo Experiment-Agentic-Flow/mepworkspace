@@ -4,6 +4,7 @@ import { CanvasDataSaveOptions } from './data-serializer';
 
 export interface ObjectsSelectedCallbackData {
   selectedAnnotationIds: string[];
+  isExternal?: boolean;
 }
 
 export interface CancelRunCallBackData {

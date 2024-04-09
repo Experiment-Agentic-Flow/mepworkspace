@@ -44,6 +44,7 @@ export class AnnotationSelectionManager {
     }
 
     const activeSelection = new fabric.ActiveSelection(objectsToSelect, { canvas: ActiveCanvas.canvas });
+    // is triggered 'selection:created' fabric canvas event
     ActiveCanvas.canvas.setActiveObject(activeSelection, { isExternal } as any);
 
     ActiveCanvas.canvas.requestRenderAll();

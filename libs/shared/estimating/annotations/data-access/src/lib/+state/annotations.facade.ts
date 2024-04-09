@@ -155,6 +155,7 @@ export class AnnotationsFacade {
    * @deprecated Use `selectedAnnotationGroups$` instead (multiple annotation groups can be selected at the same time).
    */
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
+  selectionFromExternal$ = this.store.select(annotationsQuery.getSelectionFromExternal);
 
   selectedAnnotationGroups$ = this.store.select(annotationsQuery.getSelectedAnnotationGroups);
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
@@ -217,11 +218,11 @@ export class AnnotationsFacade {
   }
 
   /**
-   * Sets (initializes or replaces) a pending annotation group, which is only available on the client side and not yet 
-   * saved to the server. Call `commitPendingAnnotationGroup` afterwards to save the pending group to the server, or 
+   * Sets (initializes or replaces) a pending annotation group, which is only available on the client side and not yet
+   * saved to the server. Call `commitPendingAnnotationGroup` afterwards to save the pending group to the server, or
    * `discardPendingAnnotationGroup` to discard it.
-   * 
-   * Example use case: Image annotations are created as pending groups and are only saved to the server once the source 
+   *
+   * Example use case: Image annotations are created as pending groups and are only saved to the server once the source
    * Connect file is saved and we know its id (which can take multiple seconds).
    */
   setPendingAnnotationGroup(group: AnnotationGroup) {
@@ -270,8 +271,8 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.updateAnnotationScale(drawingId, scaleMultiplierRatio));
   }
 
-  setSelectedAnnotations(annotationIds: string[]) {
-    this.store.dispatch(AnnotationActions.setSelectedAnnotations(annotationIds));
+  setSelectedAnnotations(annotationIds: string[], isExternal: boolean = false) {
+    this.store.dispatch(AnnotationActions.setSelectedAnnotations(annotationIds, isExternal));
   }
 
   clearSelectedAnnotations() {

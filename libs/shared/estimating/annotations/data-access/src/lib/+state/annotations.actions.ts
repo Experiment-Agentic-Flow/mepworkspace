@@ -135,7 +135,7 @@ export const updateAnnotationScaleFailure = createAction(
 
 export const setSelectedAnnotations = createAction(
   '[Annotations] Set Selected Annotations',
-  (annotationIds: string[]) => ({ annotationIds })
+  (annotationIds: string[], isExternal: boolean) => ({ annotationIds, isExternal })
 );
 
 export const annotationJobStyleChanged = createAction('[Annotations] Job Style Changed', (selectedStyleId: string) => ({

@@ -29,12 +29,18 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract clearNextTakeoff(): void;
 
   /**
-   * Selects annotations by takeoff ids.
+   * @param takeoffIds - The ids of the takeoffs to be selected.
+   * @param isExternal If true, will emit that annotation selection is external. This can be used to check if the
+   * selection was made by an external system (e.g. desktop application), so that applications do not notify each other
+   * in a loop for what is selected.
    */
   abstract selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal?: boolean): void;
 
   /**
-   * Selects annotations by group ids.
+   * @param groupIds - The ids of the annotation groups to be selected.
+   * @param isExternal If true, will emit that annotation selection is external. This can be used to check if the
+   * selection was made by an external system (e.g. desktop application), so that applications do not notify each other
+   * in a loop for what is selected.
    */
   abstract selectAnnotationsByGroupIds(groupIds: string[], isExternal?: boolean): void;
 }

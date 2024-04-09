@@ -90,6 +90,7 @@ export interface AnnotationsState {
   activeCommand?: CanvasCommand;
   isAnnotationScaleUpdated: boolean;
   selectedAnnotationIds: string[];
+  selectionFromExternal: boolean;
   annotationsSaved: {
     annotationGroupIds: string[];
     /**
@@ -131,6 +132,7 @@ export const initialState: AnnotationsState = {
   activeCommand: null,
   isAnnotationScaleUpdated: false,
   selectedAnnotationIds: [],
+  selectionFromExternal: false,
   annotationsSaved: {
     annotationGroupIds: [],
     drawingId: '',
@@ -559,6 +561,7 @@ export function annotationsReducer(
       state = {
         ...state,
         selectedAnnotationIds: [...action.annotationIds],
+        selectionFromExternal: action.isExternal,
       };
       break;
     }
@@ -566,6 +569,7 @@ export function annotationsReducer(
       state = {
         ...state,
         selectedAnnotationIds: [],
+        selectionFromExternal: false,
       };
       break;
     }

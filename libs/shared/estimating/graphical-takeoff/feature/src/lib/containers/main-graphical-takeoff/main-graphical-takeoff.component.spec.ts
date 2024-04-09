@@ -2838,6 +2838,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should set selected annotations', () => {
         const data: ObjectsSelectedCallbackData = {
           selectedAnnotationIds: ['id-1', 'id-2'],
+          isExternal: false,
         };
         const callback = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
@@ -2846,7 +2847,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         createComponent().onNotifyUser(callback);
 
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith(['id-1', 'id-2']);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledOnceWith(['id-1', 'id-2'], data.isExternal);
       });
     });
 
