@@ -32,9 +32,9 @@
     "Drawing": "SinglePage",
     "Labor": "0.584",
     "MeasureType": "",
-    "NetPrice": "128.45",
+    "NetPrice": "156.47",
     "Origin": "Manual",
-    "Price": "128.45",
+    "Price": "156.47",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Count": "2.00",
@@ -43,7 +43,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "2.266",
-    "TotalPrice": "1,936.66",
+    "TotalPrice": "1,992.70",
     "WorkBreakdown": ""
   }
 ]

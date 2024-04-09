@@ -39,12 +39,12 @@ import { featureScopeFactory } from '../../../../transloco.scope';
       </div>
       <div class="right">
         <svg-icon
-          *ngIf="cell.data.calculationBase === 'Length'"
+          *ngIf="cell.data.measureType === 'Length'"
           class="svg-icon-length"
           src="assets/shared/images/icon-length.svg"
         ></svg-icon>
         <svg-icon
-          *ngIf="cell.data.calculationBase === 'Count'"
+          *ngIf="cell.data.measureType === 'Count'"
           class="svg-icon-count"
           src="assets/shared/images/icon-count.svg"
         ></svg-icon>

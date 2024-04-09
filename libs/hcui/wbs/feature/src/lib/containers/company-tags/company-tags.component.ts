@@ -1,4 +1,4 @@
-import { Component, Injectable } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsTagsGridConfig } from './configuration/wbs-tags-grid-config';
 import { WbsTagsGridColumnDefinition, WbsTagsGridComponent } from '@hcworkspace/shared/estimating/wbs/feature';
@@ -8,6 +8,9 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
+import { Observable, combineLatest, of } from 'rxjs';
 
 @Component({
   selector: 'mep-company-tags',
@@ -15,19 +18,36 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   styleUrls: ['./company-tags.component.scss'],
   standalone: true,
   imports: [CommonModule, WbsTagsGridComponent],
-  providers: [WbsTagsGridConfig, WbsTagsGridColumnDefinition],
+  providers: [
+    WbsTagsGridConfig, 
+    WbsTagsGridColumnDefinition,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ],
 })
 export class CompanyTagsComponent {
   gridOptions: MEPGridOptions;
   wbsTagsList: { id: string; name: string; forestId: string; treeId: string }[];
+  translationScope: ProviderScope;
+  isTranslationLoaded$: Observable<boolean> = of(false);
 
   constructor(
     private wbsTagsGridConfig: WbsTagsGridConfig,
-    private wbsFacade: WbsFacade
+    private wbsFacade: WbsFacade,
+    private translocoService: TranslocoService,
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
   ) {
-    this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
+    this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
 
-    this.wbsFacade.tagsForCategory$.pipe(takeUntilDestroyed()).subscribe((tags) => {
+    combineLatest([this.wbsFacade.tagsForCategory$, this.translocoService.selectTranslate('grid.name', {}, this.translationScope)]).pipe(
+    takeUntilDestroyed()
+    ).subscribe(([tags,_]) => {
+      this.isTranslationLoaded$ = of(true);
+      this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
+
       this.wbsTagsList = cloneDeep(
         tags.map((tag) => ({
           id: tag.id,

@@ -88,7 +88,7 @@ Scenario: Replace Multiple Instance Length based Trade Service item with Count b
 
 Scenario: Replace Multiple Instance Count based Trade Service item with Count based Item Library item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a count based item in an item list
+  And the estimator creates a count based item
   And the estimator takeoff multiple instance count based trade service item
   When the estimator choose to replace multiple instance count based Trade service item with count based Item Library item
   Then the multiple instance count based Trade service item should replace with the count based Item Library item in the Audit Trail
@@ -99,7 +99,7 @@ Examples:
 
 Scenario: Replace Multiple Instance Count based Trade Service item with Length based Item Library item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a length based item in an item list
+  And the estimator creates a length based item
   And the estimator takeoff multiple instance count based trade service item
   When the estimator choose to replace multiple instance count based Trade service item with length based Item Library item
   Then the multiple instance count based Trade service item should replace with the length based Item Library item in the Audit Trail
@@ -110,7 +110,7 @@ Examples:
 
 Scenario: Replace Multiple Instance Length based Trade Service item with Count based Item Library item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a count based item in an item list
+  And the estimator creates a count based item
   And the estimator takeoff multiple instance length based trade service item
   When the estimator choose to replace multiple instance length based Trade service item with count based Item Library item
   Then the multiple instance length based Trade service item should replace with the count based Item Library item in the Audit Trail
@@ -121,7 +121,7 @@ Examples:
 
 Scenario: Replace Multiple Instance Length based Trade Service item with Length based Item Library item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a length based item in an item list
+  And the estimator creates a length based item
   And the estimator takeoff multiple instance length based trade service item
   When the estimator choose to replace multiple instance length based Trade service item with length based Item Library item
   Then the multiple instance length based Trade service item should replace with the length based Item Library item in the Audit Trail
