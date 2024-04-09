@@ -7,5 +7,5 @@ export const assembliesConfigOld: AssembliesConfigOld = {
 };
 
 export const assembliesConfig: AssembliesConfig = {
-  assemblyURI: environment.assemblyURI,
+  assemblyURI: environment.assembliesURI,
 };
