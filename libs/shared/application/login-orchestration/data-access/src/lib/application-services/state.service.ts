@@ -6,4 +6,5 @@ export abstract class StateService {
   abstract applicationSettings$: Observable<any>;
   abstract license$: Observable<any>;
   clearLocalStorage$?: Observable<boolean>;
+  abstract applicationId$: Observable<string>;
 }

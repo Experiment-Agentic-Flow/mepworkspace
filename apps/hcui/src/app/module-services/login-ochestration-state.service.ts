@@ -3,11 +3,13 @@ import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class LoginOrchestrationStateService extends StateService {
+  applicationId$: Observable<string>;
   customer$: Observable<Customer>;
   applicationSettings$: Observable<any>;
   license$: Observable<any>;
@@ -25,5 +27,6 @@ export class LoginOrchestrationStateService extends StateService {
     this.clearLocalStorage$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_HCUI_ClearLocalStorage)
     );
+     this.applicationId$ = of(environment.applicationId);
   }
 }

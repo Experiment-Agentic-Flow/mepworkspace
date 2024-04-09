@@ -147,6 +147,7 @@ export class LoginOrchestrationEffects {
           userFields.firstName = userDetails.given_name;
 
           userFields.subscriptionId = license.productSku;
+          userFields.estimationconstructSku = userFields.subscriptionId;
           // Since company settings are not applicable for ECUI, not passing those details
           // userFields.RegionNameCustom = companySettings?.region;
           // userFields.IndustrySettingCustom = companySettings?.industry;

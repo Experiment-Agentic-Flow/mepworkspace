@@ -10,4 +10,8 @@ export class GainsightUser {
   BrowserLanguage: string;
   isElectricalUser: boolean;
   isMechanicalUser: boolean;
+  livecountSku?: string;
+  estimationmepSku? :string;
+  workbenchSku?: string;
+  estimationconstructSku?: string;
 }
