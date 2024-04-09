@@ -64,8 +64,13 @@
                         <div class="panel-l3"></div>
                         <div class="panel-l4"></div>
                     </div>
-                    <!-- content right- mock -->
-                    <div style="height:644px ; width: 506px;"></div>
+                    <div class="right-container">
+                        <sysque-datagrid-size-range 
+                            #sizeGrid 
+                            [dataGrid]="dataGrid"
+                            (selectedSizeRangeItems)="selectedSizeRangeData">
+                        </sysque-datagrid-size-range>
+                    </div>
                 </div>
             </div>
         </div>
@@ -76,10 +81,7 @@
             *ngIf="warningMessage"></sysque-alert>
     </div>
     <div class="action-container">
-        <dx-button id="discard-button" class="discard" text="Discard">
-        </dx-button>
-
-        <dx-button id="apply-button" class="apply" text="Apply">
+        <dx-button id="apply-button" class="done" (onClick) ="doneClick()" text="Done">
         </dx-button>
     </div>
 </div>

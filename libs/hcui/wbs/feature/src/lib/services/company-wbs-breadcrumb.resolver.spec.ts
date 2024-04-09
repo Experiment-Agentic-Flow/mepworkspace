@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { CompanyWbsBreadcrumbResolver } from './company-wbs-breadcrumb.resolver';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 
 describe('CompanyWbsBreadcrumbResolver', () => {
+  const scope = [{ scope: 'wbs' }, { scope: 'test' }];
   beforeEach(() => {
     const wbsFacadeStub: WbsFacade = <any>{
       getRegionalWbsReferenceDataByTier() {},
@@ -21,7 +22,16 @@ describe('CompanyWbsBreadcrumbResolver', () => {
           },
         }),
       ],
-      providers: [{ provide: WbsFacade, useFactory: () => wbsFacadeStub }],
+      providers: [
+        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: scope,
+          },
+          multi: true,
+        },
+      ],
     });
   });
 
@@ -35,7 +45,7 @@ describe('CompanyWbsBreadcrumbResolver', () => {
     wbsFacade.selectedCategory$ = of({ id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1' });
 
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'translate').and.returnValues('Company Breadcrumb', 'Area');
+    spyOn(transloco, 'translate').and.returnValues('Name','Company Breadcrumb', 'Area');
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {

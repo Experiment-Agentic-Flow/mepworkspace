@@ -36,16 +36,20 @@ namespace sxui_e2e.Steps
     private ProjectDetailsPage _projectDetailsPage;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
+    private QuoteHelper _quoteHelper;
     private ScenarioContext _scenarioContext;
     private SetUpTearDownHelper _setUpTearDownHelper;
+    private Spinners _spinners;
+    private Toast _toast;
     private WaitHelper _waitHelper;
     private string expectedOrder;
+    private string expectedQuote;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
-    public OrderSteps(BomHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
-                      BOMDetailPage bomdetailPage, BOMListPage bomListPage, ProjectHelper projectHelper, ScenarioContext scenarioContext,
-                      ProjectDetailsPage projectDetailsPage, SetUpTearDownHelper setUpTearDownHelper, WaitHelper waitHelper,
-                      WebDriverManager WebDriverManager) : base(WebDriverManager)
+    public OrderSteps(BOMDetailPage bomdetailPage, BomHelper bOMHelper, BOMListPage bomListPage, MyQuotesOrdersPage myQuotesOrdersPage,
+                      OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper, ProjectDetailsPage projectDetailsPage,
+                      ProjectHelper projectHelper, QuoteHelper quoteHelper, ScenarioContext scenarioContext, Spinners spinners,
+                      SetUpTearDownHelper setUpTearDownHelper, Toast toast, WaitHelper waitHelper, WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _bomHelper = bOMHelper;
       _bomdetailPage = bomdetailPage;
@@ -64,8 +68,11 @@ namespace sxui_e2e.Steps
       _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
       _projectFields = _projectFieldsDataAll[0];
       _projectHelper = projectHelper;
+      _quoteHelper = quoteHelper;
       _scenarioContext = scenarioContext;
       _setUpTearDownHelper = setUpTearDownHelper;
+      _spinners = spinners;
+      _toast = toast;
       _waitHelper = waitHelper;
     }
 
@@ -145,6 +152,15 @@ namespace sxui_e2e.Steps
       Assert.Equal((previousItemCount - 1), _orderDetailPage.ReturnItemCount());
       _setUpTearDownHelper.DeleteOrderBOMAndProject();
       _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the new Quote and Order are displayed")]
+    public void ThenTheNewQuoteAndOrderAreDisplayed()
+    {
+      Assert.Equal(2, _myQuotesOrdersPage.ReturnOrderCount());
+      Assert.Equal(expectedOrder, _myQuotesOrdersPage.ReturnQuoteOrderNum(0));
+      Assert.Equal(expectedQuote, _myQuotesOrdersPage.ReturnQuoteOrderNum(2));
+      _setUpTearDownHelper.DeleteQuoteOrderBOMProjectFromQuoteOrderList();
     }
 
     [Then(@"the order is created")]
@@ -230,6 +246,13 @@ namespace sxui_e2e.Steps
       _orderHelper.SaveAndReopenOrder(expectedOrder);
     }
 
+    [When(@"the user creates a Quote then an Order")]
+    public void WhenTheUserCreatesAQuoteThenAnOrder()
+    {
+      _setUpTearDownHelper.SetupProjectAndBOM(_bomCreation, _projectFields);
+      CreateQuotePriceBOMCreateOrder();
+    }
+
     [When(@"the user deletes all items from the order")]
     public void WhenTheUserDeletesAlltemsFromTheOrder()
     {
@@ -268,6 +291,20 @@ namespace sxui_e2e.Steps
       _orderHelper.SaveAndReopenOrder(expectedOrder);
     }
 
+    [When(@"the user Navigates to Quotes and Orders List page from Project Detail page")]
+    public void WhenTheUserNavigatesToQuotesAndOrdersListPageFromProjectDetailPage()
+    {
+      _projectHelper.NavigateToProjects();
+      _projectHelper.OpenProject(_scenarioContext.ScenarioInfo.Title);
+      _spinners.WaitForBigBlueSpinnerToBeVisible();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _projectDetailsPage.ClickShowAllQuotesAndOrders();
+      _spinners.WaitForBigBlueSpinnerToBeVisible();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+      _myQuotesOrdersPage.WaitUntilOrderNumberIsVisible();
+    }
+
     [When(@"the user saves and reopens order")]
     public void WhenTheUserSavesAndReopensOrder()
     {
@@ -304,6 +341,22 @@ namespace sxui_e2e.Steps
       _pricingHelper.GetPrices(type);
       _pricingHelper.WaitForBOMUpdate();
       _bomdetailPage.WaitUntilCheckBoxVisible();
+    }
+
+    private void CreateQuotePriceBOMCreateOrder()
+    {
+      _quoteHelper.CreateQuote(_scenarioContext.ScenarioInfo.Title);
+      expectedQuote = _orderDetailPage.ReturnOrderNumber();
+      _orderDetailPage.ClickBackButton();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+      _bomdetailPage.WaitUntilCheckBoxVisible();
+      _bomdetailPage.ClickCheckbox(0);
+      _bomHelper.InitiatePricing();
+      _pricingHelper.GetPrices("manual");
+      _pricingHelper.WaitForBOMUpdate();
+      _toast.WaitForToastSuccessToBeVisible();
+      _orderHelper.FillOutOrder("manual");
+      expectedOrder = _orderDetailPage.ReturnOrderNumber();
     }
   }
 }

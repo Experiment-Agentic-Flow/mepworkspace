@@ -81,6 +81,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.mepGridRowEditingService.onSaved(e);
   }
 
+  onEditingStart(e) {
+    this.mepGridRowEditingService.onEditingStart(e);
+  }
+
   onEditCanceled(e) {
     this.mepGridRowEditingService.onEditCanceled(e);
   }
@@ -100,8 +104,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnInit() {
     this.gridApiReady.emit({
       isNewRowActive: this.mepGridRowEditingService.isNewRowActive,
-      isNewRowValid: this.mepGridRowEditingService.isNewRowValid,
-      newRowHasChanges: this.mepGridRowEditingService.newRowHasChanges,
+      isRowValid: this.mepGridRowEditingService.isRowValid,
+      isRowDirty: this.mepGridRowEditingService.isRowDirty,
+      isRowEditing: this.mepGridRowEditingService.isRowEditing,
       focusLastEditedCell: this.focusLastEditedCell.bind(this),
     });
 
@@ -142,6 +147,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // this code is based an an support example from the DevExtreme forum
   onCellPrepared(event: CellPreparedEvent) {
+    this.mepGridRowEditingService.onCellPrepared(event);
     if (event.rowType === 'header') {
       if (this.gridOptions.showColumnHeaderTooltips && event.columnIndex < this.gridOptions?.columns?.length) {
         event.cellElement.addEventListener('mouseover', (mouseEvent: MouseEvent) =>

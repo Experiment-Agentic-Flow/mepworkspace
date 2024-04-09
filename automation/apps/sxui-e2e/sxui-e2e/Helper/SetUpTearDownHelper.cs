@@ -11,26 +11,30 @@ public class SetUpTearDownHelper
 {
   private BOMDetailPage _bomDetailPage;
   private BomHelper _bomHelper;
+  private MyQuotesOrdersPage _myQuotesOrdersPage;
   private OrderHelper _orderHelper;
   private ProjectDetailsPage _projectDetailsPage;
   private ProjectHelper _projectHelper;
   private QuoteHelper _quoteHelper;
   private ScenarioContext _scenarioContext;
   private Spinners _spinners;
+  private Toast _toast;
   private WaitHelper _waitHelper;
 
-  public SetUpTearDownHelper(BOMDetailPage bomDetailPage, BomHelper bomHelper, OrderHelper orderHelper, QuoteHelper quoteHelper,
+  public SetUpTearDownHelper(BOMDetailPage bomDetailPage, BomHelper bomHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderHelper orderHelper, QuoteHelper quoteHelper,
           ProjectDetailsPage projectDetailPage, ProjectHelper projectHelper, ScenarioContext scenarioContext,
-          Spinners spinners, WaitHelper waitHelper)
+          Spinners spinners, Toast toast, WaitHelper waitHelper)
   {
     _bomDetailPage = bomDetailPage;
     _bomHelper = bomHelper;
+    _myQuotesOrdersPage = myQuotesOrdersPage;
     _orderHelper = orderHelper;
     _quoteHelper = quoteHelper;
     _projectDetailsPage = projectDetailPage;
     _projectHelper = projectHelper;
     _scenarioContext = scenarioContext;
     _spinners = spinners;
+    _toast = toast;
     _waitHelper = waitHelper;
   }
 
@@ -68,6 +72,26 @@ public class SetUpTearDownHelper
   {
     _projectDetailsPage.ClickQuoteId();
     _quoteHelper.DeleteQuote();
+    _projectDetailsPage.ClickBomName();
+    _bomHelper.SelectAllItemsInBOM();
+    DeleteBomDeleteAllProjects();
+  }
+
+  public void DeleteQuoteOrderBOMProjectFromQuoteOrderList()
+  {
+    _myQuotesOrdersPage.ClickOrderNumber();
+    _spinners.WaitForBigBlueSpinnerToBeInvisible();
+    _orderHelper.DeleteOrder();
+    _toast.WaitForToastSuccessToBeVisible();
+    _myQuotesOrdersPage.WaitUntilOrderNumberIsVisible();
+    _myQuotesOrdersPage.ClickOrderNumber();
+    _spinners.WaitForBigBlueSpinnerToBeInvisible();
+    _orderHelper.DeleteOrder();
+    _toast.WaitForToastSuccessToBeVisible();
+    _toast.WaitForToastSuccessToBeInvisible();
+    _bomDetailPage.ClickBreadcrumbProjectName();
+    _projectDetailsPage.WaitUntilCreateNewBomButtonIsVisible();
+    _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     _projectDetailsPage.ClickBomName();
     _bomHelper.SelectAllItemsInBOM();
     DeleteBomDeleteAllProjects();

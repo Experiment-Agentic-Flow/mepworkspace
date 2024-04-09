@@ -39,7 +39,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     private gridConfig: AssemblyDetailsGridConfig,
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.setupGridOptions();
