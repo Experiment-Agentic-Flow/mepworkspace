@@ -1032,7 +1032,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToNavigateToCloseout()
     {
-      _projectHelper.CreateProject("ProjectTest");
+      _projectHelper.CreateProject("ProjectTest", null, true);
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate();
       _navigationMenuPage.ClickCloseoutLink();

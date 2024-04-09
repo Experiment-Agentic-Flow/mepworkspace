@@ -12,10 +12,12 @@ namespace hcui_e2e.Pages.Closeout
 
     #region By locators
     private By _byDirectLaborViewLink = By.CssSelector(".line-item-title .clickable-text.view-button");
+    private By _byBreakdownFactoringViewLink = By.CssSelector(".line-item-title .clickable-text.view-button");
     #endregion By locators
 
     #region methods 
     public void ClickDirectLaborViewLink() => ActionsHelper.Click(_byDirectLaborViewLink,1);
+    public void ClickBreakdownFactoringViewLink() => ActionsHelper.Click(_byBreakdownFactoringViewLink, 2);
     #endregion methods
   }
 }
