@@ -1,4 +1,18 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, computed, signal } from '@angular/core';
+import {
+  Component,
+  EnvironmentInjector,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  computed,
+  effect,
+  inject,
+  runInInjectionContext,
+  signal
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ContentListFacade,
@@ -9,6 +23,7 @@ import {
 import { ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
+  MepGridApi,
   MEPGridComponent,
   MEPGridOptions,
   createEditingOptions,
@@ -21,7 +36,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
-import { MepGridApi } from 'libs/shared/user-interface/mep-grid/src/lib/models/mep-grid-api';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -30,6 +44,8 @@ import { MepGridApi } from 'libs/shared/user-interface/mep-grid/src/lib/models/m
   providers: [CustomStoreProviderService],
 })
 export class ContentListItemsGridComponent implements OnDestroy, OnInit {
+  private environmentInjector = inject(EnvironmentInjector);
+
   private readonly unsubscribe$ = new Subject<void>();
   private readonly selectedItemId = signal(null);
   private readonly isReadonlyContentList = signal(false);
@@ -47,6 +63,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
   @Input() listItemOptions: ListItemOptions;
   @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
+  @Output() itemEditingChanged: EventEmitter<boolean> = new EventEmitter();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
@@ -90,6 +107,16 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   onGridApiReady(gridApi) {
     this.mepGridApi = gridApi;
+    
+    // The gridApi being used to drive this state is scoped to this component, meaning any related stage changes
+    // that need to propagate out of this component requires us to either:
+    // A. Declare an effect to monitor the signal and emit when changes occur
+    // B. Expose the signal directly is some fashion (perhaps the use of a component store would be a possibility)
+    runInInjectionContext(this.environmentInjector, () => {
+      effect(() => {
+        this.itemEditingChanged.emit(this.mepGridApi.isNewRowActive() || this.mepGridApi.isRowDirty());
+      });
+    });
   }
 
   private configureGridOptions() {
@@ -135,7 +162,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.setupToolbarOptions();
   }
 
-  // HON-25726: Create delete item dialog service to handle this responsibility
+  // HON-25726: Create delete item dialog service to handle this responsibility / standardize and reuse mep-dialog
   private deleteListItem() {
     const deleteItemTitle = `${featureScopeName}.contentListsGrid.deleteItemDialogTitle`;
     const deleteItemDescription = `${featureScopeName}.contentListsGrid.deleteItemDialogDescription`;
@@ -158,7 +185,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
 
   private deleteNewListItem() {
-    if (this.mepGridApi.newRowHasChanges()) {
+    if (this.mepGridApi.isRowDirty()) {
       this.isDeleteInProgress = true;
       const discardChangesConfirmationDialog = this.dialogService.discardChangesConfirmation();
       discardChangesConfirmationDialog.afterClosed$.subscribe((dialogResult) => {
@@ -284,13 +311,12 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
 
   private canComponentDeactivate(): boolean | Observable<boolean> {
-    if(!this.mepGridApi || !this.mepGrid?.dxGrid) {
+    if (!this.mepGridApi || !this.mepGrid?.dxGrid) {
       return true;
     }
-
     this.mepGrid.dxGrid.instance.closeEditCell();
 
-    if (!this.mepGridApi.isNewRowActive() || !this.mepGridApi.newRowHasChanges() || this.mepGridApi.isNewRowValid()) {
+    if (!this.mepGridApi.isNewRowActive() || !this.mepGridApi.isRowDirty() || this.mepGridApi.isRowValid()) {
       return true;
     }
 
