@@ -907,6 +907,7 @@ describe('GraphicalTakeoffComponent', () => {
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
       linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
+      
       createComponent();
 
       expect(component.activeDrawing).toEqual(drawing);
