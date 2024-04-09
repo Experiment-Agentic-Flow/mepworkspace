@@ -27,7 +27,6 @@ describe('AssemblyContentSearchComponent', () => {
 
   const assembliesFacadeStub = {
     addAssemblyItem() {},
-    addAssemblyItemIn3D() {},
   };
 
   beforeEach(async () => {
@@ -118,13 +117,13 @@ describe('AssemblyContentSearchComponent', () => {
         quantity: 1,
         frequency: 1,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         itemDescription: 'description',
         size: '1/2',
         price: 0,
         labor: 0,
         priceUnit: 1,
-        laborUnit: 1,
-        hasMateria3DImage: false
+        laborUnit: 1
       };
 
       const item = {
@@ -164,14 +163,14 @@ describe('AssemblyContentSearchComponent', () => {
         sourceId: 'component ID',
         quantity: 1,
         frequency: 1,
-        calculationBase: CalculationBaseType.Length,
+        calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Length,
         itemDescription: 'description',
         size: '1/2',
         price: 2,
         labor: 3,
         priceUnit: 3,
-        laborUnit: 5,
-        hasMateria3DImage: false
+        laborUnit: 5
       };
 
       const item = {
@@ -211,13 +210,13 @@ describe('AssemblyContentSearchComponent', () => {
         quantity: 1,
         frequency: 1,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         itemDescription: 'description',
         size: '1/2',
         price: 2,
         labor: 3,
         priceUnit: 5,
-        laborUnit: 5,
-        hasMateria3DImage: false
+        laborUnit: 5
       };
 
       const item = {
@@ -257,13 +256,13 @@ describe('AssemblyContentSearchComponent', () => {
         quantity: 1,
         frequency: 1,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         itemDescription: 'description',
         size: '1/2',
         price: 2,
         labor: 3,
         priceUnit: 7,
-        laborUnit: 7,
-        hasMateria3DImage: false
+        laborUnit: 7
       };
 
       const item = {
