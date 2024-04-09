@@ -21,6 +21,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -73,6 +74,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   trimbleConnectLicenseId: string;
   lastDuplicateEstimateId: string;
   userId: string;
+  featureEstimateLevelWBS: boolean;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -335,6 +337,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAppSettingsRequiredDataForNewEstimate() {
     this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.region = this.region;
+    if(!this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+      //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
+      this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
+    }
   }
 
   mapViewModelToFormFields() {
@@ -417,7 +423,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       if (this.isNewEstimate) {
         this.storeSelectedIndustry();
         this.estimateStateService.setProjectId(this.selectedProjectId);
-        this.estimateFacade.createEstimateWithWbs(this.estimateViewModel);
+        this.featureFlags.TruEst_DEV_EstimateLevelWBS ?
+          this.estimateFacade.createEstimateWithWbs(this.estimateViewModel);
+          : this.estimateFacade.createEstimate(this.estimateViewModel);
       } else if (this.isEstimateFromAllEstimatesPage) {
         this.estimateFacade.editEstimateFromAllEstimatesPage(this.estimateViewModel);
       } else {
@@ -523,6 +531,18 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onDoNotCopyFromEstimateOptionClicked() {
     this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
+  }
+
+  private getTreeListForCurrentIndustry() {
+    return this.referenceWbsTreeListForRegion
+      .filter((tree) => tree.industry === this.currentIndustry.type)
+      .map((wbsTree) => {
+        return <WorkBreakdownTree>{
+          id: wbsTree.treeId,
+          name: wbsTree.treeName,
+          color: wbsTree.color,
+        };
+      });
   }
 
   private handleCreateEstimateFromTemplate() {
