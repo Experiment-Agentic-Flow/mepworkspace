@@ -1,4 +1,4 @@
-<dx-list #list *ngIf="fixedVisibleColumnsList" [dataSource]="fixedVisibleColumnsList" keyExpr="id">
+<dx-list #list *ngIf="fixedVisibleColumnsList" [id]="id" [dataSource]="fixedVisibleColumnsList" keyExpr="id">
   <div class="row col-12 column-option-row">
     <div *dxTemplate="let item of 'item'; let i = index" class="column-option-template">
       <label class="col-10 label-style" style="padding-left: 49px">
@@ -14,9 +14,10 @@
     </div>
   </div>
 </dx-list>
-<dx-list #list [dataSource]="columnDetails" keyExpr="id">
+<dx-list #list [dataSource]="columnDetails" [id]="id" keyExpr="id">
   <div class="row col-12 column-option-row">
     <dxo-item-dragging
+      *ngIf="id === 'visibleColumnSection'"
       group="id"
       [data]="columnDetails"
       [allowReordering]="true"
