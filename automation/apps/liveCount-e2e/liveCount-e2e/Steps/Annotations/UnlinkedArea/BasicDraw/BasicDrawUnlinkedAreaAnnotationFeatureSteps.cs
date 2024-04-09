@@ -83,10 +83,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     #endregion Constructor
 
-    [When(@"the estimator draws an unlinked area annotation on default layer with default style")]
-    public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
+    [Then(@"the estimator validates the unlinked area annotation drawn")]
+    public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawn()
     {
-      DrawDefaultUnlinkedArea(); ;
+      _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.AreaAssertHelper(_expectedAreaData);
     }
 
     [When(@"the estimator draws an unlinked area annotation on custom layer with custom style")]
@@ -95,13 +98,11 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       DrawCustomUnlinkedArea();
     }
 
-    [Then(@"the estimator validates the unlinked area annotation drawn")]
-    public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawn()
+    [When(@"the estimator draws an unlinked area annotation on default layer with default style")]
+    public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
-      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
-      _assertHelper.AreaAssertHelper(_expectedAreaData);
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      DrawDefaultUnlinkedArea(); ;
     }
 
     [When(@"the estimator upload a single page drawing and draws an unlinked area annotation on custom layer with custom style")]

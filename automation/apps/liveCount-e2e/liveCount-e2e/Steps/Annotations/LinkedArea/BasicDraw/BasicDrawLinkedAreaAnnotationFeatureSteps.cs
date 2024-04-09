@@ -93,18 +93,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
 
       #endregion Constructor
 
-      [When(@"the estimator draws a linked area annotation on default layer with default style")]
-      public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
-      {
-        DrawDefaultLinkedArea();
-      }
-
-      [When(@"the estimator draws a linked area annotation on custom layer with custom style")]
-      public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnCustomLayerWithCustomStyle()
-      {
-        DrawCustomLinkedArea();
-      }
-
       [Then(@"the estimator validates the linked area annotation drawn")]
       public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawn()
       {
@@ -121,6 +109,18 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
         _assertHelper.CanvasAnnotationLinkStateHelper(_expectedUnlinkState);
         _assertHelper.AreaAssertHelper(_expectedAreaData);
+      }
+
+      [When(@"the estimator draws a linked area annotation on custom layer with custom style")]
+      public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnCustomLayerWithCustomStyle()
+      {
+        DrawCustomLinkedArea();
+      }
+
+      [When(@"the estimator draws a linked area annotation on default layer with default style")]
+      public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
+      {
+        DrawDefaultLinkedArea();
       }
 
       [When(@"the estimator locks the linked area annotation via the context menu")]
@@ -199,7 +199,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
           _expectedAreaData = _metricAreaData;
           _expectedStyleData = _defaultStyleData;
         }
-        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+        _canvasSetupHelper.LaunchCanvasSetActualSize();
         _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyCoords);
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       }
