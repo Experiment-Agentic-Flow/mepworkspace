@@ -173,7 +173,7 @@ describe('Orchestration effects', () => {
   });
 
   describe('createEstimateWhenNewProjectWasCreated$', () => {
-    it('should dispatch actions to selectProject and createEstimate when createProjectFromEstimateCreationSuccess is dispatched', () => {
+    it('should dispatch actions to selectProject and createEstimateWithWbs when createProjectFromEstimateCreationSuccess is dispatched', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
       estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
@@ -187,7 +187,7 @@ describe('Orchestration effects', () => {
       expect(subject.createEstimateWhenNewProjectWasCreated$).toBeObservable(
         hot('(ab)', {
           a: ProjectsActions.selectProject('test'),
-          b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
+          b: HcuiEstimateActions.createEstimateWithWbs({ estimate: <any>{ projectId: 'test' } }),
         })
       );
     });

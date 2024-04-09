@@ -277,7 +277,7 @@ export class OrchestrationEffects {
         pendingEstimate = newPendingEstimate;
         return [
           ProjectsActions.selectProject(action.payload.id),
-          EstimateActions.createEstimate({ estimate: pendingEstimate }),
+          HcuiEstimateActions.createEstimateWithWbs({ estimate: pendingEstimate })
         ];
       })
     )
