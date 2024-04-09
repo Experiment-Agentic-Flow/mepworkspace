@@ -8,7 +8,6 @@ import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
-  EstimatesResolverService,
   EstimatesWithoutProjectResolverService,
   ProjectEstimatesResolverService,
   UserResolverService,
@@ -247,7 +246,6 @@ const appRoutes: Routes = [
     resolve: {
       ProjectsResolverService,
       EstimatesWithoutProjectResolverService,
-      EstimatesResolverService,
       user: UserResolverService,
     },
     data: {

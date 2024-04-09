@@ -5,6 +5,7 @@ import {
   ItemsResponse,
   ListCategories,
   ListStatusMode,
+  MeasureType,
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import * as AssembliesActions from './assemblies.actions';
@@ -32,8 +33,6 @@ describe('Assemblies Reducer', () => {
       assemblies: [],
       assembliesLoaded: false,
       splitterConfigurations: [],
-      isEditingAssemblyItem: false,
-      isSavingAssembly: false,
     };
   });
 
@@ -440,7 +439,6 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({ ...initialState, error: null, saveListStatus: ListStatusMode.None });
   });
 
-
   describe('addAssemblyItem', () => {
     it('should a new AssemblyItemUi to state', () => {
       const newAssemblyItem: AssemblyItemUi = {
@@ -449,14 +447,14 @@ describe('Assemblies Reducer', () => {
         sourceId: 'sourceId1',
         source: 'source1',
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         quantity: 1,
         frequency: 2,
         size: 'small',
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
+        laborUnit: 1
       };
       const action = AssembliesActions.addAssemblyItem({ assemblyItem: newAssemblyItem });
       const newState = reducer(initialState, action);
@@ -470,14 +468,14 @@ describe('Assemblies Reducer', () => {
             sourceId: 'sourceId1',
             source: 'source1',
             calculationBase: CalculationBaseType.Count,
+            measureType: MeasureType.Count,
             quantity: 1,
             frequency: 2,
             size: 'small',
             price: 10,
             labor: 5,
             priceUnit: 2,
-            laborUnit: 1,
-            hasMateria3DImage: true
+            laborUnit: 1
           },
         ],
       });
@@ -493,14 +491,14 @@ describe('Assemblies Reducer', () => {
         sourceId: 'sourceId1',
         source: 'source1',
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         quantity: 1,
         frequency: 2,
         size: 'small',
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
+        laborUnit: 1
       },
       {
         id: '2',
@@ -508,14 +506,14 @@ describe('Assemblies Reducer', () => {
         sourceId: 'sourceId2',
         source: 'source2',
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         quantity: 1,
         frequency: 2,
         size: 'small',
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
+        laborUnit: 1
       }];
       const action = AssembliesActions.addAssemblyItems({ assemblyItems: newAssemblyItems });
       const newState = reducer(initialState, action);
@@ -544,14 +542,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId1',
           source: 'source1',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 1,
           frequency: 2,
           size: '1x',
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -559,14 +557,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId2',
           source: 'source2',
           calculationBase: CalculationBaseType.Length,
+          measureType: MeasureType.Length,
           quantity: 1,
           frequency: 2,
           size: '2x',
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
       ];
       initialState.assemblyItems = assemblyItems;
@@ -599,7 +597,6 @@ describe('Assemblies Reducer', () => {
         assemblyItems: expectedAssemblyItems,
         trackingAssemblyItems: expectedAssemblyItems,
         isSpinnerVisible: false,
-        isSavingAssembly: false,
         assemblies: expectedAssemblies,
       });
     });
@@ -651,8 +648,7 @@ describe('Assemblies Reducer', () => {
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true,
+        laborUnit: 1
       } as AssemblyItemUi;
       initialState.assemblyItems = [item];
       const state = Object.freeze({ ...initialState });
@@ -683,14 +679,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId1',
           source: 'source1',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 1,
           frequency: 2,
           size: '1x',
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         }
       ];
 
@@ -716,14 +712,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId1',
           source: 'source1',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 1,
           frequency: 2,
           size: '1x',
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         }
       ];
 
@@ -749,14 +745,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId1',
           source: 'source1',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 1,
           frequency: 2,
           size: '1x',
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -764,14 +760,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId2',
           source: 'source2',
           calculationBase: CalculationBaseType.Absolute,
+          measureType: MeasureType.Count,
           quantity: 2,
           frequency: 3,
           size: '2x',
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
@@ -779,7 +775,7 @@ describe('Assemblies Reducer', () => {
         return {
           ...item, quantity: item.quantity * 2, price: item.price * 2,
           labor: item.labor * 2, priceUnit: item.priceUnit * 2,
-          laborUnit: item.laborUnit * 2, hasMateria3DImage: false,
+          laborUnit: item.laborUnit * 2,
           calculationBase: CalculationBaseType.Length
         }
       })
@@ -792,13 +788,10 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblyItems: expectedAssemblyItems,
-        isEditingAssemblyItem: false,
       });
     });
 
-    it('should set isEditingAssemblyItems to false (edit finalized) when save assembly button was clicked and the assembly items have been updated via the creator', () => {
-      initialState.isEditingAssemblyItem = true;
-      initialState.isSavingAssembly = true;
+    it('save assembly button was clicked and the assembly items have been updated', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
           id: '123',
@@ -806,14 +799,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId1',
           source: 'source1',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 1,
           frequency: 2,
           size: '1x',
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -821,14 +814,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId2',
           source: 'source2',
           calculationBase: CalculationBaseType.Absolute,
+          measureType: MeasureType.Count,
           quantity: 2,
           frequency: 3,
           size: '2x',
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
@@ -836,7 +829,7 @@ describe('Assemblies Reducer', () => {
         return {
           ...item, quantity: item.quantity * 2, price: item.price * 2,
           labor: item.labor * 2, priceUnit: item.priceUnit * 2,
-          laborUnit: item.laborUnit * 2, hasMateria3DImage: false,
+          laborUnit: item.laborUnit * 2,
           calculationBase: CalculationBaseType.Length
         }
       })
@@ -850,13 +843,10 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblyItems: expectedAssemblyItems,
-        isEditingAssemblyItem: false,
       });
     });
 
-    it('should keep isEditingAssemblyItems to true (edit not yet finalized) when an item/multiple items have been edited, save assembly button was not clicked and the assembly items have been updated via the creator', () => {
-      initialState.isEditingAssemblyItem = true;
-      initialState.isSavingAssembly = false;
+    it('when an item/multiple items have been edited, save assembly button was not clicked and the assembly items have been updated', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
           id: '123',
@@ -864,14 +854,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId1',
           source: 'source1',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 1,
           frequency: 2,
           size: '1x',
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -879,14 +869,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId2',
           source: 'source2',
           calculationBase: CalculationBaseType.Absolute,
+          measureType: MeasureType.Count,
           quantity: 2,
           frequency: 3,
           size: '2x',
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
@@ -894,7 +884,7 @@ describe('Assemblies Reducer', () => {
         return {
           ...item, quantity: item.quantity * 2, price: item.price * 2,
           labor: item.labor * 2, priceUnit: item.priceUnit * 2,
-          laborUnit: item.laborUnit * 2, hasMateria3DImage: false,
+          laborUnit: item.laborUnit * 2,
           calculationBase: CalculationBaseType.Length
         }
       })
@@ -907,7 +897,6 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblyItems: expectedAssemblyItems,
-        isEditingAssemblyItem: true,
       });
     });
   });
@@ -938,14 +927,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId1',
           source: 'source1',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 1,
           frequency: 2,
           size: '1x',
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -953,14 +942,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId2',
           source: 'source2',
           calculationBase: CalculationBaseType.Absolute,
+          measureType: MeasureType.Count,
           quantity: 2,
           frequency: 3,
           size: '2x',
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
@@ -968,7 +957,7 @@ describe('Assemblies Reducer', () => {
         return {
           ...item, quantity: item.quantity * 2, price: item.price * 2,
           labor: item.labor * 2, priceUnit: item.priceUnit * 2,
-          laborUnit: item.laborUnit * 2, hasMateria3DImage: false,
+          laborUnit: item.laborUnit * 2,
           calculationBase: CalculationBaseType.Length
         }
       })
@@ -981,13 +970,10 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblyItems: expectedAssemblyItems,
-        isEditingAssemblyItem: false,
       });
     });
 
-    it('should set isEditingAssemblyItems to false (edit finalized) when save assembly button was clicked and the assembly items have been updated via the creator', () => {
-      initialState.isEditingAssemblyItem = true;
-      initialState.isSavingAssembly = true;
+    it('save assembly button was clicked and the assembly items have been updated', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
           id: '123',
@@ -995,14 +981,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId1',
           source: 'source1',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 1,
           frequency: 2,
           size: '1x',
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -1010,14 +996,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId2',
           source: 'source2',
           calculationBase: CalculationBaseType.Absolute,
+          measureType: MeasureType.Count,
           quantity: 2,
           frequency: 3,
           size: '2x',
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
@@ -1025,7 +1011,7 @@ describe('Assemblies Reducer', () => {
         return {
           ...item, quantity: item.quantity * 2, price: item.price * 2,
           labor: item.labor * 2, priceUnit: item.priceUnit * 2,
-          laborUnit: item.laborUnit * 2, hasMateria3DImage: false,
+          laborUnit: item.laborUnit * 2,
           calculationBase: CalculationBaseType.Length
         }
       })
@@ -1039,13 +1025,10 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblyItems: expectedAssemblyItems,
-        isEditingAssemblyItem: false,
       });
     });
 
-    it('should keep isEditingAssemblyItems to true (edit not yet finalized) when an item/multiple items have been edited, save assembly button was not clicked and the assembly items have been updated via the creator', () => {
-      initialState.isEditingAssemblyItem = true;
-      initialState.isSavingAssembly = false;
+    it('when an item/multiple items have been edited, save assembly button was not clicked and the assembly items have been updated', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
           id: '123',
@@ -1053,14 +1036,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId1',
           source: 'source1',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 1,
           frequency: 2,
           size: '1x',
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1,
-          hasMateria3DImage: true,
+          laborUnit: 1
         },
         {
           id: '456',
@@ -1068,14 +1051,14 @@ describe('Assemblies Reducer', () => {
           sourceId: 'sourceId2',
           source: 'source2',
           calculationBase: CalculationBaseType.Absolute,
+          measureType: MeasureType.Count,
           quantity: 2,
           frequency: 3,
           size: '2x',
           price: 30,
           labor: 1,
           priceUnit: 5,
-          laborUnit: 2,
-          hasMateria3DImage: true,
+          laborUnit: 2
         }
       ];
 
@@ -1083,7 +1066,7 @@ describe('Assemblies Reducer', () => {
         return {
           ...item, quantity: item.quantity * 2, price: item.price * 2,
           labor: item.labor * 2, priceUnit: item.priceUnit * 2,
-          laborUnit: item.laborUnit * 2, hasMateria3DImage: false,
+          laborUnit: item.laborUnit * 2,
           calculationBase: CalculationBaseType.Length
         }
       })
@@ -1096,7 +1079,6 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...state,
         assemblyItems: expectedAssemblyItems,
-        isEditingAssemblyItem: true,
       });
     });
   });
@@ -1121,7 +1103,6 @@ describe('Assemblies Reducer', () => {
   describe('saveAssemblyEditAssemblySucces', () => {
     it('should set assembly and flags to false', () => {
       initialState.isSpinnerVisible = true;
-      initialState.isSavingAssembly = true;
       const assemblies = [
         { id: '11', description: 'Dimmer Assembly' },
         { id: '2345', description: 'Pipe Assembly' },
@@ -1148,7 +1129,6 @@ describe('Assemblies Reducer', () => {
         selectedAssembly: assembly,
         assemblies: expectedAssemblies,
         isSpinnerVisible: false,
-        isSavingAssembly: false,
       });
     });
   });
@@ -1156,7 +1136,6 @@ describe('Assemblies Reducer', () => {
   describe('saveAssemblyEditAssemblySuccessItemsFailure', () => {
     it('should set assembly and flags to false', () => {
       initialState.isSpinnerVisible = true;
-      initialState.isSavingAssembly = true;
       const assemblies = [
         { id: '11', description: 'Dimmer Assembly' },
         { id: '2345', description: 'Pipe Assembly' },
@@ -1183,7 +1162,6 @@ describe('Assemblies Reducer', () => {
         selectedAssembly: assembly,
         assemblies: expectedAssemblies,
         isSpinnerVisible: false,
-        isSavingAssembly: false,
       });
     });
   });
@@ -1191,7 +1169,6 @@ describe('Assemblies Reducer', () => {
   describe('saveAssemblyItemsSuccessEditAssemblyFailure', () => {
     it('should set the correct ids for assembly items', () => {
       initialState.isSpinnerVisible = true;
-      initialState.isSavingAssembly = true;
       const assemblyItems = [
         { itemDescription: 'Pipe 1' },
         { itemDescription: 'Pipe 2' },
@@ -1220,7 +1197,6 @@ describe('Assemblies Reducer', () => {
         assemblyItems: expectedAssemblyItems,
         trackingAssemblyItems: expectedAssemblyItems,
         isSpinnerVisible: false,
-        isSavingAssembly: false,
       });
     });
   });
@@ -1886,36 +1862,5 @@ describe('Assemblies Reducer', () => {
       });
     });
 
-    describe('setIsEditingAssemblyItem', () => {
-      [true, false].forEach((value) => {
-        it('should set isEditingAssemblyItem', () => {
-          initialState.isEditingAssemblyItem = !value;
-          const state = Object.freeze({ ...initialState });
-          const action = AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem: value });
-          const newState = reducer(state, action);
-
-          expect(newState).toEqual({
-            ...state,
-            isEditingAssemblyItem: value,
-          });
-        });
-      });
-    });
-
-    describe('setIsSavingAssembly', () => {
-      [true, false].forEach((value) => {
-        it('should set isSavingAssembly', () => {
-          initialState.isSavingAssembly = !value;
-          const state = Object.freeze({ ...initialState });
-          const action = AssembliesActions.setIsSavingAssembly({ isSavingAssembly: value });
-          const newState = reducer(state, action);
-
-          expect(newState).toEqual({
-            ...state,
-            isSavingAssembly: value,
-          });
-        });
-      });
-    });
   });
 });
