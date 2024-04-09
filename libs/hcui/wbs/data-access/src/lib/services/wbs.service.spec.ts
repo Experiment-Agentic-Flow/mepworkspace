@@ -5,6 +5,7 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { WBS_REFERENCE_DATA_BASE_URI } from '@hcworkspace/hcui/wbs/tokens';
 import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsEstimateFilter } from '../models/wbsEstimateFilter';
 
 describe('WbsService', () => {
   beforeEach(() =>
@@ -52,17 +53,12 @@ describe('WbsService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: WbsService = TestBed.inject(WbsService);
 
-    const wbsEstimateFilter = <any>{
-      wbsEstimateFilter: {
-        industry: DiscriminatorIndustry.Electrical,
-        tier: Tier.Pro,
-        region: <Region>'US',
-        customerForestId: 'customertest' },
-      estimate: <any>{
-        id: 'estimate1',
-        name: 'estimate test'
-      }
-    }
+    const wbsEstimateFilter = <WbsEstimateFilter>{
+      industry: DiscriminatorIndustry.Electrical,
+      tier: Tier.Pro,
+      region: 'US',
+      customerForestId: 'customertest',
+      estimateId: 'estimate1' };
 
     const wbsEstimateDataResponse: WorkBreakdownTree[] = [
       <any>{

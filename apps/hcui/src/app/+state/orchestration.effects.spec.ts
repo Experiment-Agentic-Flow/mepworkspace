@@ -34,6 +34,7 @@ import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -70,6 +71,10 @@ describe('Orchestration effects', () => {
       getRegionalWbsReferenceDataByTierAndIndustry() {},
     };
 
+    const licenseFacadeStub: LicenseFacade = <any>{
+      featureProFixedWBS$: EMPTY,
+    };
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -89,6 +94,7 @@ describe('Orchestration effects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         provideMockActions(() => actions$),
       ],
     });

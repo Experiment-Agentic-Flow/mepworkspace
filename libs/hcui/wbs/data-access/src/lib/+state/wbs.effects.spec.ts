@@ -21,6 +21,7 @@ import * as WbsActions from './wbs.actions';
 import { WbsEffects } from './wbs.effects';
 import { WbsFacade } from './wbs.facade';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { WbsEstimateFilter } from '../models/wbsEstimateFilter';
 
 describe('WbsEffects', () => {
   let actions$;
@@ -44,7 +45,7 @@ describe('WbsEffects', () => {
 
   let wbsServiceStub: WbsService = <any>{
     loadReferenceData() {},
-    createEstimateWbs(wbsEstimateFilter: any) {}
+    createEstimateWbs() {}
   };
 
   const wbsFacade: WbsFacade = <any>{
@@ -962,7 +963,7 @@ describe('WbsEffects', () => {
   describe('saveWbsForEstimate', () => {
     it('should return saveWbsForEstimateSuccess action with the wbs estimate trees and estimate payload', () => {
       const expectedPayload = {
-        wbsEstimateFilter: {
+        wbsEstimateFilter: <WbsEstimateFilter>{
           industry: DiscriminatorIndustry.Electrical,
           tier: Tier.Pro,
           region: <Region>'US',
@@ -1001,7 +1002,7 @@ describe('WbsEffects', () => {
 
     it('should return saveWbsForEstimateError action when there is an error on load trees', () => {
       const expectedPayload = {
-        wbsEstimateFilter: {
+        wbsEstimateFilter: <WbsEstimateFilter>{
           industry: DiscriminatorIndustry.Electrical,
           tier: Tier.Pro,
           region: <Region>'US',
