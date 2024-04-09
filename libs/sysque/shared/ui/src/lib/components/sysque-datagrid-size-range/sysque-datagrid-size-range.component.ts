@@ -12,21 +12,20 @@ import { ColumnsData, convertSysqueSizeRangeVMToColumns, getSysqueSizeRangeVMByC
 })
 export class SysqueDatagridSizeRangeComponent implements OnInit {
   @Input() dataGrid: SysqueSizeRangeVM = new SysqueSizeRangeVM();
-  columns: ColumnsData[] = [];
+  public columns: ColumnsData[] = [];
+  public selectedMinSizeRange: string;
+  public sizeMinRanges: string[];
+  public selectedMaxSizeRange: string;
+  public sizeMaxRanges: string[];
 
-  selectedMinSizeRange: string;
-  sizeMinRanges: string[];
-  selectedMaxSizeRange: string;
-  sizeMaxRanges: string[];
-  
-  minSelectedItems: SysqueSizeRangeItemsVM[] = [];
-  maxSelectedItems: SysqueSizeRangeItemsVM[] = [];
+  public minSelectedItems: SysqueSizeRangeItemsVM[] = [];
+  public maxSelectedItems: SysqueSizeRangeItemsVM[] = [];
 
   // selected items in the grid
-  selectedItem: SysqueSizeRangeItemsVM[] = [];
-  selectedRowKeys: any[] = [];
+  public selectedItem: SysqueSizeRangeItemsVM[] = [];
+  public selectedRowKeys: any[] = [];
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
 
     this.columns = convertSysqueSizeRangeVMToColumns(this.dataGrid.sizeRangeItems);
 
@@ -35,12 +34,12 @@ export class SysqueDatagridSizeRangeComponent implements OnInit {
     this.selectedItem = this.dataGrid.sizeRangeItems;
   }
 
-  onMinSizeRangeChanged(event: string) {
+  public onMinSizeRangeChanged(event: string): void {
     this.selectedMinSizeRange = event;
     this.minSelectedItems = getSysqueSizeRangeVMByColumnMinValue(this.dataGrid.sizeRangeItems, parseInt(event));
   }
 
-  onMaxSizeRangeChanged(event: string) {
+  public onMaxSizeRangeChanged(event: string): void {
     this.selectedMaxSizeRange = event;
     this.maxSelectedItems = getSysqueSizeRangeVMByColumnMaxValue(this.dataGrid.sizeRangeItems, parseInt(event));
 
