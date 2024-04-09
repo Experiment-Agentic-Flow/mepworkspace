@@ -7,12 +7,12 @@ import * as cloneDeep from 'lodash/cloneDeep';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, map, raceWith, take } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import CustomStore from 'devextreme/data/custom_store';
 import { Observable, Observer, lastValueFrom } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-company-tags',
@@ -33,7 +33,7 @@ export class CompanyTagsComponent {
     private wbsTagsGridConfig: WbsTagsGridConfig,
     private wbsFacade: WbsFacade,
     private translocoService: TranslocoService,
-    private toastService: ToastService
+    private toastService: MepToastService
   ) {
     this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
     this.configureDataSource();

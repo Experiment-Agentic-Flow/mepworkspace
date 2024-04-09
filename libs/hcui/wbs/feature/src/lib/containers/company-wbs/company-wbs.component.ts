@@ -1,4 +1,3 @@
-import { WbsTreeResponse } from './../../../../../data-access/src/lib/models/wbsTreeResponse';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
