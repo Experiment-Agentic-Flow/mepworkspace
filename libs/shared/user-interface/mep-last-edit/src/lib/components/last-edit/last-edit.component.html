@@ -1,7 +1,7 @@
 <div *transloco="let t; read: translationBaseSelector">
-  <div class="last-edit">
+  <div class="last-edit" *ngIf="shouldDisplayLastEdit()">
     <div class="column">
-      <label id="lastEditText" class="column-text"> {{ t('lastEdit') }} </label>
+      <label id="lastEditText" class="column-text"> {{ t('title') }} </label>
     </div>
 
     <div class="column">
@@ -9,7 +9,7 @@
     </div>
 
     <div class="column">
-      <label id="editedByValue" class="column-value"> {{ editedBy}} </label>
+      <label id="editedByValue" class="column-value"> {{ editedBy }} </label>
     </div>
   </div>
 </div>

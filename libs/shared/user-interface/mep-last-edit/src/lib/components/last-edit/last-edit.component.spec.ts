@@ -1,8 +1,8 @@
 import { subHours, subDays } from 'date-fns';
 import { MEPLastEditComponent } from './last-edit.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 
 describe('lastTimeEdited', () => {
   let component: MEPLastEditComponent;
@@ -10,13 +10,19 @@ describe('lastTimeEdited', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MEPLastEditComponent],
-      providers: [
-        { provide: TranslocoService, useValue: { translate: () => { return '' } } },
+      imports: [TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: {
+          availableLangs: ['en'],
+          defaultLang: 'en',
+        }
+      }),
+        TranslocoLocaleModule
       ],
+      declarations: [MEPLastEditComponent],
     }).compileComponents();
 
-  
+
     fixture = TestBed.createComponent(MEPLastEditComponent);
     component = fixture.componentInstance;
   });
@@ -25,52 +31,108 @@ describe('lastTimeEdited', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set editedBy to " " if it is null', () => {
-    component.modifiedBy = null;
-    component.lastTimeEdited();
-    expect(component.editedBy).toEqual('');
+
+  describe('ngOnChanges', () => {
+    it('should call lastTimeEdited method', () => {
+      spyOn(component, 'lastTimeEdited');
+      component.ngOnChanges();
+      expect(component.lastTimeEdited).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set interval', fakeAsync(() => {
+      spyOn(component, 'lastTimeEdited');
+      component.ngOnChanges();
+      tick(60000);
+      expect(component.lastTimeEdited).toHaveBeenCalledTimes(2);
+      discardPeriodicTasks();
+    }));
   });
 
-  it('should set timeAgo to "-" if lastModifiedDate is null', () => {
-    component.lastModifiedDate = null;
-    component.lastTimeEdited();
-    expect(component.timeAgo).toEqual('-');
+  describe('ngOnDestroy', () => {
+    it('should clear interval', () => {
+      const intervalId = setInterval(() => { }, 60000);
+      spyOn(window, 'clearInterval');
+      component.intervalId = intervalId;
+      component.ngOnDestroy();
+      expect(window.clearInterval).toHaveBeenCalledWith(intervalId);
+    });
   });
 
-  it('should set timeAgo to "minutes ago" format if lastModifiedDate is within the last hour', () => {
-    const transloco = TestBed.inject(TranslocoService);
-    component.lastModifiedDate = new Date();
-    component.lastTimeEdited();
-    expect(component.timeAgo).toContain('minutes ago');
+
+  describe('lastTimeEdited', () => {
+    it('should set editedBy to " " if it is null', () => {
+      component.modifiedBy = null;
+      component.lastTimeEdited();
+      expect(component.editedBy).toEqual('');
+    });
+
+    it('should set editedBy', () => {
+      component.modifiedBy = 'User1';
+      component.lastTimeEdited();
+      expect(component.modifiedBy).toEqual('User1');
+    });
+
+    it('should set timeAgo to "-" if lastModifiedDate is null', () => {
+      component.lastModifiedDate = null;
+      component.lastTimeEdited();
+      expect(component.timeAgo).toEqual('-');
+    });
+
+    it('should set timeAgo to "minutes ago" format if lastModifiedDate is within the last hour', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'translate').and.returnValue("minutes ago");
+      component.lastModifiedDate = new Date();
+      component.lastTimeEdited();
+      expect(component.timeAgo).toContain('minutes ago');
+    });
+
+    it('should set timeAgo to "h:mm a" format if lastModifiedDate is within the last day but more than an hour ago', () => {
+      component.lastModifiedDate = subHours(new Date(), 2);
+      component.lastTimeEdited();
+      expect(component.timeAgo).toMatch(/\d{1,2}:\d{2} (AM|PM)/);
+    });
+
+    it('should set timeAgo to "Yesterday h:mm a" format if lastModifiedDate is within the last two days but more than a day ago', () => {
+      component.lastModifiedDate = subDays(new Date(), 1);
+      component.lastTimeEdited();
+      expect(component.timeAgo).toContain('Yesterday');
+    });
+
+    it('should set timeAgo to "EEE h:mm a" format if lastModifiedDate is within the last week but more than two days ago', () => {
+      component.lastModifiedDate = subDays(new Date(), 3);
+      component.lastTimeEdited();
+      expect(component.timeAgo).toMatch(/\w{3} \d{1,2}:\d{2} (AM|PM)/);
+    });
+
+    it('should set timeAgo to "MMM d, h:mm a" format if lastModifiedDate is within the current year but more than a week ago', () => {
+      component.lastModifiedDate = subDays(new Date(), 8);
+      component.lastTimeEdited();
+      expect(component.timeAgo).toMatch(/\w{3} \d{1,2}, \d{1,2}:\d{2} (AM|PM)/);
+    });
+
+    it('should set timeAgo to "MMM d, yyyy, h:mm a" format if lastModifiedDate is not within the current year', () => {
+      component.lastModifiedDate = subDays(new Date(), 365);
+      component.lastTimeEdited();
+      expect(component.timeAgo).toMatch(/\w{3} \d{1,2}, \d{4}, \d{1,2}:\d{2} (AM|PM)/);
+    });
+
   });
 
-  it('should set timeAgo to "h:mm a" format if lastModifiedDate is within the last day but more than an hour ago', () => {
-    component.lastModifiedDate = subHours(new Date(), 2);
-    component.lastTimeEdited();
-    expect(component.timeAgo).toMatch(/\d{1,2}:\d{2} (AM|PM)/);
-  });
+  describe('shouldDisplayLastEdit', () => {
+    it('should return false if lastModifiedDate is null', () => {
+      component.lastModifiedDate = null;
+      expect(component.shouldDisplayLastEdit()).toBeFalse();
+    });
 
-  it('should set timeAgo to "Yesterday h:mm a" format if lastModifiedDate is within the last two days but more than a day ago', () => {
-    component.lastModifiedDate = subDays(new Date(), 1);
-    component.lastTimeEdited();
-    expect(component.timeAgo).toContain('Yesterday');
-  });
+    it('should return false if modifiedBy is null', () => {
+      component.modifiedBy = null;
+      expect(component.shouldDisplayLastEdit()).toBeFalse();
+    });
 
-  it('should set timeAgo to "EEE h:mm a" format if lastModifiedDate is within the last week but more than two days ago', () => {
-    component.lastModifiedDate = subDays(new Date(), 3);
-    component.lastTimeEdited();
-    expect(component.timeAgo).toMatch(/\w{3} \d{1,2}:\d{2} (AM|PM)/);
-  });
-
-  it('should set timeAgo to "MMM d, h:mm a" format if lastModifiedDate is within the current year but more than a week ago', () => {
-    component.lastModifiedDate = subDays(new Date(), 8);
-    component.lastTimeEdited();
-    expect(component.timeAgo).toMatch(/\w{3} \d{1,2}, \d{1,2}:\d{2} (AM|PM)/);
-  });
-
-  it('should set timeAgo to "MMM d, yyyy, h:mm a" format if lastModifiedDate is not within the current year', () => {
-    component.lastModifiedDate = subDays(new Date(), 365);
-    component.lastTimeEdited();
-    expect(component.timeAgo).toMatch(/\w{3} \d{1,2}, \d{4}, \d{1,2}:\d{2} (AM|PM)/);
+    it('should return true if lastModifiedDate and modifiedBy are not null', () => {
+      component.lastModifiedDate = new Date();
+      component.modifiedBy = 'Test User';
+      expect(component.shouldDisplayLastEdit()).toBeTrue();
+    });
   });
 });

@@ -14,9 +14,9 @@ export class MEPLastEditComponent implements OnChanges {
   editedBy: string;
   intervalId: any;
 
-  readonly translationBaseSelector = 'lastEdit';
+  readonly translationBaseSelector = 'mepLastEdit';
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
   ngOnChanges(): void {
     this.lastTimeEdited();
@@ -33,7 +33,7 @@ export class MEPLastEditComponent implements OnChanges {
 
   lastTimeEdited() {
     const lastModified = this.lastModifiedDate ? new Date(this.lastModifiedDate) : null;
-    this.editedBy = this.modifiedBy ? `${this.translocoService.translate('by')} ${this.modifiedBy}` : '';
+    this.editedBy = this.modifiedBy ? `${this.translocoService.translate(`${this.translationBaseSelector}.by`)} ${this.modifiedBy}` : '';
 
     const now = new Date();
     const diffInMinutes = differenceInMinutes(now, lastModified).toLocaleString();
@@ -42,7 +42,7 @@ export class MEPLastEditComponent implements OnChanges {
     if (lastModified !== null) {
       switch (true) {
         case Number(diffInMinutes) < 60:
-          this.timeAgo = `${diffInMinutes} minutes ago`;
+          this.timeAgo = `${diffInMinutes} ${this.translocoService.translate(`${this.translationBaseSelector}.minutesAgo`)}`;
           break;
         case Number(diffInDays) < 1:
           this.timeAgo = format(lastModified, 'h:mm a');
@@ -62,5 +62,10 @@ export class MEPLastEditComponent implements OnChanges {
     } else {
       this.timeAgo = '-';
     }
+  }
+
+  shouldDisplayLastEdit(): boolean {
+    return this.lastModifiedDate !== null &&
+      this.modifiedBy !== null;
   }
 }
