@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import {
+  DiscoveryNAContentProvider,
   DiscoveryNAElectricalContentProvider,
   DiscoveryNAMechanicalContentProvider,
+  DiscoveryUKContentProvider,
   DiscoveryUKElectricalContentProvider,
   DiscoveryUKMechanicalContentProvider,
 } from '@hcworkspace/ctui/content-providers/feature';
@@ -15,7 +17,7 @@ import { map, take } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class AssembliesContentProviderFactory {
+export class AssembliesContentProviderFactoryOld {
   contentProviders$: Observable<ContentProvider[]>;
 
   constructor(
@@ -74,5 +76,31 @@ export class AssembliesContentProviderFactory {
     selectedRootFolderName: DiscriminatorIndustry
   ): DiscriminatorIndustry {
     return selectedIndustries.some((industry) => industry === selectedRootFolderName) ? selectedRootFolderName : null;
+  }
+}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AssembliesContentProviderFactory {
+  contentProviders$: Observable<ContentProvider[]>;
+
+  constructor(
+    private licenseFacade: LicenseFacade,
+    private discoveryNAProvider: DiscoveryNAContentProvider,
+    private discoveryUKProvider: DiscoveryUKContentProvider,
+  ) {
+    this.contentProviders$ = this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
+      map((isUKLicense) => {
+        const contentProviders: ContentProvider[] = [];
+        if (isUKLicense) {
+          contentProviders.push(this.discoveryUKProvider);
+        } else {
+          contentProviders.push(this.discoveryNAProvider);
+        }
+        return contentProviders;
+      })
+    );
   }
 }

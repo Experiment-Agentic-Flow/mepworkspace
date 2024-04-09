@@ -58,6 +58,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/assemblyservices';
     //return "https://localhost:55272/assemblyservices";
   },
+  get assemblyURI() {
+    return 'https://dev-services.trimbleplatform.ninja/assemblyservices';
+    //return 'https://localhost:55272/assemblyservices' 
+  },
   get assetsURI() {
     return 'https://dev-services.trimbleplatform.ninja/asset';
     //return "https://localhost:19832/asset";
