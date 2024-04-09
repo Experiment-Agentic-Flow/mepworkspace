@@ -6,7 +6,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Subject, combineLatest } from 'rxjs';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { SentNotificationMessage } from './models/notification-message';
 
@@ -69,9 +69,9 @@ export class NotificationsSender implements OnDestroy {
     });
 
     this.annotationsFacade.selectedAnnotationGroup$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((selectedAnnotation) => {
-        if (selectedAnnotation?.estimateLineItemId) {
+      .pipe(withLatestFrom(this.annotationsFacade.selectionFromExternal$), takeUntil(this.unsubscribe))
+      .subscribe(([selectedAnnotation, isExternal]) => {
+        if (!isExternal && selectedAnnotation?.estimateLineItemId) {
           sendMessageCallback({
             action: NOTIFICATION_COMMANDS.selectTakeoff,
             actionParams: { takeoffId: [selectedAnnotation.estimateLineItemId] },

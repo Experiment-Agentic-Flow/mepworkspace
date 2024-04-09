@@ -265,11 +265,11 @@ export class ObjectEventsProcessor {
           runEnded: false,
         });
       }
-      this.styleAndNotifySelection(selectedObjects);
+      this.styleAndNotifySelection(selectedObjects, Boolean(e.e?.isExternal));
     }
   }
 
-  private styleAndNotifySelection(selectedObjects: FabricObject[]) {
+  private styleAndNotifySelection(selectedObjects: FabricObject[], isExternal: boolean = false) {
     const selectedAnnotationIds: string[] = [];
     const selectedGroupIds = new Set<string>();
 
@@ -290,6 +290,7 @@ export class ObjectEventsProcessor {
 
     CallbackInvoker.invokeObjectsSelectedCallback({
       selectedAnnotationIds,
+      isExternal,
     });
   }
 

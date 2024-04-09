@@ -112,6 +112,8 @@ const getSelectedAnnotationGroups = createSelector(
   }
 );
 
+const getSelectionFromExternal = createSelector(getAnnotationsState, (state) => state.selectionFromExternal);
+
 /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
 const getSelectedAnnotationGroup = createSelector(getSelectedAnnotationGroups, (selectedGroups) => {
   return selectedGroups.length === 1 ? selectedGroups[0] : undefined;
@@ -370,4 +372,5 @@ export const annotationsQuery = {
   getSelectedCountAnnotations,
   getSelectedGroupAdders,
   getShowAnnotationDetailsPanel,
+  getSelectionFromExternal,
 };

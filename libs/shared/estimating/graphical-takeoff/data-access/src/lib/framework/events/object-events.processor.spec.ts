@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CANVAS_CALLBACK_NAME,
+  CANVAS_CALLBACK_TYPE,
   CanvasTool,
   FabricLengthTakeoffCircleAnnotation,
   FabricManualCountTakeoffAnnotation,
@@ -475,6 +476,7 @@ describe('ObjectEventsProcessor', () => {
         ActiveTool.setTool({ name: '' } as CanvasTool);
 
         const object = {
+          id: 'test-id',
           groupType: testCase.groupType,
           type: testCase.type,
           groupId: 'testGroupId',
@@ -510,9 +512,11 @@ describe('ObjectEventsProcessor', () => {
         ) {
           expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
         } else {
-          expect(CallbackInvoker.invoke).toHaveBeenCalledWith(
-            jasmine.objectContaining({ name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack })
-          );
+          expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
+            type: CANVAS_CALLBACK_TYPE.notify,
+            name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
+            data: { selectedAnnotationIds: ['test-id'], isExternal: false },
+          });
         }
       });
     });

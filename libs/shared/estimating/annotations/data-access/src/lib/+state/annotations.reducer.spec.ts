@@ -2084,28 +2084,31 @@ describe('Annotations Reducer', () => {
   });
 
   describe('setSelectedAnnotation', () => {
-    it('should set selectedAnnotationIds', () => {
-      const action = annotationsActions.setSelectedAnnotations(['test-annotationId']);
+    it('should set selectedAnnotationIds and selectionFromExternal', () => {
+      const action = annotationsActions.setSelectedAnnotations(['test-annotationId'], true);
 
       const result = annotationsReducer(initialState, action);
 
       expect(result.selectedAnnotationIds).toEqual(['test-annotationId']);
+      expect(result.selectionFromExternal).toBe(true);
     });
   });
 
   describe('clearSelectedAnnotations', () => {
-    it('should clear selectedAnnotationIds', () => {
+    it('should clear selectedAnnotationIds and selectionFromExternal', () => {
       const action = annotationsActions.clearSelectedAnnotations();
 
       const result = annotationsReducer(
         {
           ...initialState,
           selectedAnnotationIds: ['test-annotationId'],
+          selectionFromExternal: true,
         },
         action
       );
 
       expect(result.selectedAnnotationIds).toEqual([]);
+      expect(result.selectionFromExternal).toBe(false);
     });
   });
 

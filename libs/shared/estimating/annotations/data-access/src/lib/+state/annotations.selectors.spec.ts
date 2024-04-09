@@ -20,17 +20,28 @@ describe('Annotations Selectors', () => {
     state = {
       [ANNOTATIONS_FEATURE_KEY]: {
         drawingId: 'test-drawingId',
+        annotationGroups: [],
         pendingAnnotationGroupsById: {},
+        currentAnnotation: null,
         isAnnotationGroupError: true,
         isAnnotationGroupUpdated: true,
         isAnnotationGroupDeleted: true,
+
         activeCommand: null,
         isAnnotationScaleUpdated: false,
+        selectedAnnotationIds: [],
+        selectionFromExternal: false,
         annotationsSaved: {
           annotationGroupIds: [],
+          drawingId: '',
           replacedAnnotationGroups: [],
           correlationId: '',
         },
+        annotationsDeleted: {
+          drawingId: '',
+          correlationId: '',
+        },
+        currentDrawingCompareMatrix: null,
         isCloneAndUnlinkAnnotationsComplete: true,
         isCloneAndUnlinkAnnotationsError: false,
         isDetailsPanelPinned: true,
@@ -40,7 +51,7 @@ describe('Annotations Selectors', () => {
         currentAdderOrElevationValue: 37.25,
         isAutoAlignComplete: false,
         isDrawingAlignError: false,
-      } as AnnotationsState,
+      },
     };
   });
 
@@ -1374,6 +1385,23 @@ describe('Annotations Selectors', () => {
     it('should return isDrawingAlignError value', () => {
       const result = annotationsQuery.getIsDrawingAlignError(state);
       expect(result).toBe(false);
+    });
+  });
+
+  describe('getSelectionFromExternal', () => {
+    it('should return selectionFromExternal value', () => {
+      let result = annotationsQuery.getSelectionFromExternal(state);
+      expect(result).toBe(false);
+
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          selectionFromExternal: true,
+        },
+      };
+
+      result = annotationsQuery.getSelectionFromExternal(state);
+      expect(result).toBe(true);
     });
   });
 });
