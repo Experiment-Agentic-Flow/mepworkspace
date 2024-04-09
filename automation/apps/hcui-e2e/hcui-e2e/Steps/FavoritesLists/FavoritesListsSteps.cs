@@ -55,7 +55,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [Given(@"the estimator add a count based Trade service item to favorite")]
     public void GivenTheEstimatorAddACountBasedTradeServiceItemToFavorite()
     {
-      _commonHelper.NavigateToFavoritesPageAndAddItem(contentData[30]);
+      _commonHelper.NavigateToFavoritesPageAndAddItem(contentData[5]);
     }
 
     [Given(@"the estimator add a length based Item Library item to favorite")]

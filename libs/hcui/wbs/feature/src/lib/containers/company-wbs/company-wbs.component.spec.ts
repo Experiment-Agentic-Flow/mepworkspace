@@ -2,16 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { CompanyWbsComponent } from './company-wbs.component';
 import { MockService } from 'ng-mocks';
 import { WbsCategoryGridConfig } from './configuration/wbs-category-grid-config';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { WbsStateService, WbsFacade, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { DiscriminatorIndustry, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { CommonModule } from '@angular/common';
 
 describe('CompanyWbsComponent', () => {
   @Component({
@@ -73,11 +74,29 @@ describe('CompanyWbsComponent', () => {
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: WbsStateService, useFactory: () => wbsStateService },
         { provide: Router, useFactory: () => routerStub },
+        {
+          provide: TranslocoService,
+          useValue: {
+            translate: () => {
+              return '';
+            },
+            selectTranslate: () => {
+              return new BehaviorSubject('abc');
+            },
+          },
+        },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: 'wbs',
+          },
+          multi: true,
+        },
       ],
     })
       .overrideComponent(CompanyWbsComponent, {
         set: {
-          imports: [WbsCategoryGridComponentStub],
+          imports: [WbsCategoryGridComponentStub, CommonModule],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
           providers: [
             { provide: WbsCategoryGridConfig, useValue: gridConfigStub },
@@ -98,6 +117,7 @@ describe('CompanyWbsComponent', () => {
   });
 
   it('should set the grid options', () => {
+    const region = 'US';
     const columns = [
       {
         dataField: 'name_test',
@@ -116,6 +136,26 @@ describe('CompanyWbsComponent', () => {
         allowFiltering: false,
       },
     ];
+    const companyCategories = [
+      <WbsTreeResponse>{
+        forestId: 'forestId',
+        id: 'treeId1',
+        name: 'WorkBreakdown1',
+        industry: DiscriminatorIndustry.Electrical,
+        region: region,
+      },
+      <WbsTreeResponse>{
+        forestId: 'forestId',
+        id: 'treeId2',
+        name: 'WorkBreakdown2',
+        industry: DiscriminatorIndustry.Electrical,
+        region: region,
+      },
+    ];
+    const companySettings: CompanySettings = <any>{
+      region: region,
+    };
+
     const wbsCategoryGridConfig: WbsCategoryGridConfig = TestBed.inject(WbsCategoryGridConfig);
     wbsCategoryGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
       columns: columns,
@@ -124,6 +164,14 @@ describe('CompanyWbsComponent', () => {
       },
       dataSource: <any>{},
     });
+
+    const wbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
+    spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
+
+    const wbsFacade = TestBed.inject(WbsFacade);
+    spyOn(wbsFacade, 'getCompanyCategories').and.returnValue(of(companyCategories));
+
 
     const fixture = TestBed.createComponent(CompanyWbsComponent);
     const component = fixture.componentInstance;

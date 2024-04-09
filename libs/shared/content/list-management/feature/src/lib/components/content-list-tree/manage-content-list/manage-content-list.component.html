@@ -64,7 +64,7 @@
             type="checkbox"
             (change)="onAddTopLevelListChange()"
           />
-          <label class="theme-checkbox-label">
+          <label class="theme-checkbox-label" data-test-label="addTopLevelList" (click)="onAddTopLevelListLabelClicked()">
             {{ t('addTopLevelListLabel') }}
           </label>
           <dx-tooltip
