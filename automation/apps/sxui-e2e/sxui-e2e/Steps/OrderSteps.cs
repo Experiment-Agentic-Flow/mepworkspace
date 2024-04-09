@@ -154,8 +154,8 @@ namespace sxui_e2e.Steps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"the new Quote and Order is displayed")]
-    public void ThenTheNewQuoteAndOrderIsDisplayed()
+    [Then(@"the new Quote and Order are displayed")]
+    public void ThenTheNewQuoteAndOrderAreDisplayed()
     {
       Assert.Equal(2, _myQuotesOrdersPage.ReturnOrderCount());
       Assert.Equal(expectedOrder, _myQuotesOrdersPage.ReturnQuoteOrderNum(0));
@@ -207,6 +207,7 @@ namespace sxui_e2e.Steps
       Assert.Equal("Ordered", _orderDetailPage.ReturnOrderStatus());
       Assert.Equal("ERP Sync Submitted", _orderDetailPage.ReturnErpSyncText());
     }
+
     [When(@"the item quantity is negative")]
     public void WhenTheItemQuantityIsNegative()
     {
@@ -295,6 +296,7 @@ namespace sxui_e2e.Steps
     {
       _projectHelper.NavigateToProjects();
       _projectHelper.OpenProject(_scenarioContext.ScenarioInfo.Title);
+      _spinners.WaitForBigBlueSpinnerToBeVisible();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _projectDetailsPage.ClickShowAllQuotesAndOrders();
@@ -331,6 +333,7 @@ namespace sxui_e2e.Steps
       CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
       _orderHelper.SendOrder();
     }
+
     private void CreateProjectBOMAndPrice(string type, BOMCreation bomCreation)
     {
       _setUpTearDownHelper.SetupProjectAndBOM(bomCreation, _projectFields);

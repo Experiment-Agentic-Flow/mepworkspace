@@ -13,7 +13,6 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    private By _byBackButton = By.Id("backToPreviousPage");
     private By _byBillingAddress1 = By.Id("billingAddress1");
     private By _byBillingAddress2 = By.Id("billingAddress2");
     private By _byBillingCity = By.Id("billingCity");
@@ -25,6 +24,7 @@ namespace sxui_e2e.Pages
     private By _byBillingStateDropDownArrow = By.Id("dropDownBillingState");
     private By _byBillingStateEntry = By.Id("inputBillingState");
     private By _byBreadcrumbBom = By.CssSelector("a#bomName");
+    private By _byButtonBack = By.Id("backToPreviousPage");
     private By _byButtonConfirmation = By.Id("modalSubmit");
     private By _byButtonDeleteItem = By.Id("deleteItem");
     private By _byButtonDeleteOrder = By.Id("deleteOrder");
@@ -66,7 +66,9 @@ namespace sxui_e2e.Pages
     #region Methods
 
     public void CheckSameAddressAsBilling() => ActionsHelper.Click(_bySameAddressAsBilling);
-    public void ClickBackButton() => ActionsHelper.Click(_byBackButton);
+
+    public void ClickBackButton() => ActionsHelper.Click(_byButtonBack);
+
     public void ClickBreadcrumbBom() => ActionsHelper.Click(_byBreadcrumbBom);
 
     public void ClickConfirmationButton() => ActionsHelper.Click(_byButtonConfirmation);
@@ -84,12 +86,16 @@ namespace sxui_e2e.Pages
     public void ClickItemRow() => ActionsHelper.Click(_byItemRowSelector);
 
     public void ClickOrderDetailsTab() => ActionsHelper.ClickShadowRoot(_byTabParent, _byTabInactive);
-    public void ClickOrderStatusDropdown() => ActionsHelper.Click(_byOrderStatusDropdownArrow);
+
     public void ClickOrderStatus(int index) => ActionsHelper.Click(_byOrderStatusDropdownList, index: index);
+
+    public void ClickOrderStatusDropdown() => ActionsHelper.Click(_byOrderStatusDropdownArrow);
     public void ClickOrderSyncToErpButton() => ActionsHelper.Click(_byButtonSyncToErp);
+
     public void ClickSaveButton() => ActionsHelper.Click(_byButtonSave);
 
     public void ClickSendOrderButton() => ActionsHelper.Click(_byButtonSend);
+
     public void EnterBillingAddress1(string address1)
     {
       ActionsHelper.Clear(_byBillingAddress1);
@@ -135,6 +141,7 @@ namespace sxui_e2e.Pages
     }
 
     public void EnterGlCode(string code) => ActionsHelper.SendKeys(_byGlCode, code);
+
     public void EnterInternalNote(string note) => ActionsHelper.SendKeys(_byInternalNote, note);
 
     public void EnterItemQuantity(string quantity) => ActionsHelper.SendKeys(_byItemInputQuantity, quantity + Keys.Enter, index: 0);
@@ -156,10 +163,13 @@ namespace sxui_e2e.Pages
     public string ReturnDeliveryMethod(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byDeliveryMethodEntry, attributeValue);
 
     public string ReturnDigitalOrderStatus() => ActionsHelper.ReturnText(_byDigitalOrderStatus);
+
     public string ReturnErpSyncText() => ActionsHelper.ReturnText(_byErpSyncChipText);
+
     public string ReturnInvalidQuantityMessage() => ActionsHelper.ReturnText(_byInvalidQuantityMessage);
 
     public int ReturnItemCount() => ActionsHelper.ReturnCount(_byItemRowSelector, Times.FIVE_SECONDS);
+
     public string ReturnOrderNumber() => ActionsHelper.ReturnText(_byOrderNumber);
 
     public string ReturnOrderStatus() => ActionsHelper.ReturnText(_byOrderStatus);
@@ -169,14 +179,20 @@ namespace sxui_e2e.Pages
     public string ReturnTotalCost() => ActionsHelper.ReturnText(_byTotalOrderCost);
 
     public string ReturnTotalQuantity() => ActionsHelper.ReturnText(_byTotalOrderQuantity);
+
     public void WaitUntilButtonDeleteItemVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonDeleteItem);
+
     public void WaitUntilConfirmationPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byConfirmationPopUp);
+
     public void WaitUntilEmailOrderToSupplierCheckboxReady() => WaitHelper.WaitUntilElementIsVisible(_byEmailOrderToSupplierCheckboxReady);
+
     public void WaitUntilErpSyncSubmittedVisible() => WaitHelper.WaitUntilElementIsVisible(_byErpSyncChipText);
+
     public void WaitUntilItemDeleteDisabledVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDeleteDisabled);
 
-    public void WaitUntilItemQuantityVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemQuantity);
     public void WaitUntilItemDescriptionIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemsGridDescription);
+
+    public void WaitUntilItemQuantityVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemQuantity);
     public void WaitUntilPurchaseOrderNumberVisible() => WaitHelper.WaitUntilElementIsVisible(_byOrderNumber);
 
     public void WaitUntilRowSelectedVisible() => WaitHelper.WaitUntilElementIsVisible(_byRowSelected);

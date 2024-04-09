@@ -81,7 +81,7 @@ Scenario: Navigate to Quotes and Orders List page from Project Detail page
 Given the <user> has logged in
 When the user creates a Quote then an Order
 And the user Navigates to Quotes and Orders List page from Project Detail page
-Then the new Quote and Order is displayed
+Then the new Quote and Order are displayed
 
 Examples:
       | user           |
