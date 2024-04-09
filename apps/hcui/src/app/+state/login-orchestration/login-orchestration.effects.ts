@@ -405,7 +405,7 @@ export class LoginOrchestrationEffects {
           // don't have sign up date
           // userFields.plan = license.productSku;
           userFields.subscriptionId = license.productSku;
-          userFields.estimationmepSku = userFields.subscriptionId;
+          userFields['estimationmepSku'] = userFields.subscriptionId;
 
           userFields.RegionNameCustom = companySettings.region;
           userFields.isElectricalUser = companySettings.selectedIndustries.some(
