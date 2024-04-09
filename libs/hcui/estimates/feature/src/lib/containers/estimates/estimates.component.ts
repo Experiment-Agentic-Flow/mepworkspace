@@ -22,7 +22,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   queryParamsEstimateId: string;
   autoCreateEstimateMode = false;
   userId: string;
-  featureDuplicateEstimate: boolean;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
@@ -63,7 +62,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           if (isEstimatesLandingPageEnabled) {
             const selectedProject = allUserProjects.find((x) => x.id === this.projectId);
 
-            if(!selectedProject) {
+            if (!selectedProject) {
               this.projectsApi.setProjectWithoutAccess(this.projectId);
             } else {
               this.estimateStateService.setProjectId(this.projectId);
@@ -101,18 +100,13 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       )
       .subscribe(([userId, ffData]) => {
         this.userId = userId;
-        this.featureDuplicateEstimate = ffData.TruEst_DEV_DuplicateEstimate;
 
-        if (this.featureDuplicateEstimate) {
-          this.estimatesFacade.duplicateEstimateHubConnection(userId);
-        }
+        this.estimatesFacade.duplicateEstimateHubConnection(userId);
       });
   }
 
   ngOnDestroy() {
-    if (this.featureDuplicateEstimate) {
-      this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
-    }
+    this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
     this.alive = false;
   }
 }

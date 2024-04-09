@@ -1,35 +1,63 @@
 <div class="orders-container">
-  <div class="orders-navigation-breadcrumbs">
+  <div class="orders-navigation-breadcrumbs" [ngClass]="{'submitted-orders-navigation-breadcrumbs': isSubmitted || changedSubmittedToOrdered}">
     <mep-breadcrumb (itemSelected)="onItemSelected($event)" [breadcrumbList]="breadCrumbs" maxItemsShown="5"></mep-breadcrumb>
   </div>
 
-  <div class="orders-toolbar">
-    <mep-toolbar id="ordersToolBar" class="mep-toolbar" [toolbarItems]="ordersToolbarItems" [toolbarHeight]="32">
-    </mep-toolbar>
-  </div>
+  <ng-container *ngIf="order">
+    <ng-container *ngIf="!isQuote && (isSubmitted || changedSubmittedToOrdered); else orderDetails">
+      <mep-sxui-order-details-card [order]="order"
+                                   [orderLines]="orderLines"
+                                   [relationships]="relationships"
+                                   [vendorCode]="vendorCode"
+                                   [erpJobCode]="erpJobCode"
+                                   (syncOrderValidationChanged)="onSyncOrderValidationChanged($event)"
+                                   (detailsChanged)="onOrderDetailsChanged($event)"
+                                   (validationChanged)="onOrderDetailsValidationChanged($event)"
+                                   (changedSubmittedToOrdered)="handleChangedSubmittedToOrdered($event)"
+      ></mep-sxui-order-details-card>
+      <mep-sxui-order-items-card [order]="order"
+                                 [orderLines]="orderLines"
+                                 [isSendToERPEnabled]="isSendToERPEnabled"
+                                 [syncToERPButtonEnabled]="isOrdered"
+                                 (synOrderButtonClicked)="onSynOrderButtonClicked()"
+      ></mep-sxui-order-items-card>
+    </ng-container>
+    <ng-template #orderDetails>
+      <div class="orders-toolbar">
+        <mep-toolbar id="ordersToolBar" class="mep-toolbar" [toolbarItems]="ordersToolbarItems" [toolbarHeight]="32">
+        </mep-toolbar>
+      </div>
 
-  <div class="main-body" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
-    <div class="details-container">
-      <mep-sxui-order-details class="order-detail"
-        (syncOrderValidationChnaged)="onSyncOrderValidationChanged($event)"
-        (detailsChanged)="onOrderDetailsChanged($event)"
-        (validationChanged)="onOrderDetailsValidationChanged($event)"
-        (deleteOrder)="deleteFromOrderDetailsPage()"
-      ></mep-sxui-order-details>
-    </div>
+      <div class="main-body" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
+        <div class="details-container">
+          <mep-sxui-order-details class="order-detail"
+                                  [relationships]="relationships"
+                                  [vendorCode]="vendorCode"
+                                  [erpJobCode]="erpJobCode"
+                                  (syncOrderValidationChnaged)="onSyncOrderValidationChanged($event)"
+                                  (detailsChanged)="onOrderDetailsChanged($event)"
+                                  (validationChanged)="onOrderDetailsValidationChanged($event)"
+                                  (deleteOrder)="deleteFromOrderDetailsPage()"
+          ></mep-sxui-order-details>
+        </div>
 
-    <div class="order-items-container">
-      <mep-sxui-order-items
-        [order]="order"
-        [syncToERPButtonEnabled]="isOrdered"
-        [isOrderSaved] = "isOrderSaved"
-        (synOrderButtonClicked)="onSynOrderButtonClicked()"
-        (editingChanged)="onOrderLineEditingChanged($event)"
-        (orderLineChanged)="onOrderLineChanged()"
-        (clearOrderChanges)="onClearOrderChanges()"
-      ></mep-sxui-order-items>
-    </div>
-  </div>
+        <div class="order-items-container">
+          <mep-sxui-order-items
+            [order]="order"
+            [orderLines]="orderLines"
+            [isSendToERPEnabled]="isSendToERPEnabled"
+            [syncToERPButtonEnabled]="isOrdered"
+            [isOrderSaved] = "isOrderSaved"
+            (synOrderButtonClicked)="onSynOrderButtonClicked()"
+            (editingChanged)="onOrderLineEditingChanged($event)"
+            (orderLineChanged)="onOrderLineChanged()"
+            (clearOrderChanges)="onClearOrderChanges()"
+          ></mep-sxui-order-items>
+        </div>
+      </div>
+    </ng-template>
+  </ng-container>
+
 </div>
 
 <ng-template #orderSelection>

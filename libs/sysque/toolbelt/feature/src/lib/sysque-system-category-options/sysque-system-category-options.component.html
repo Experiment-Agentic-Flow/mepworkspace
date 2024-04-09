@@ -4,7 +4,7 @@
   <div class="content-container" [style.height]="contentHeight">
 
     <div class="text-name-container">
-      <input type="text" [placeholder]="textboxPlaceHolder" [(ngModel)]="systemName" class="text-name-input"
+      <input type="text" [placeholder]="textboxPlaceHolder" [(ngModel)]="systemOrCategoryName" class="text-name-input"
         pattern="[a-zA-Z].*" (input)="onUserInputChanged()" />
 
     </div>
@@ -23,7 +23,7 @@
 
   <div class="bottom-container">
     <dx-button class="system-button" [ngClass]="{ 'disabled-system-button': isCreateButtonDisabled }"
-      [disabled]="isCreateButtonDisabled" (click)="createSystem()" text="{{data.buttonLabel}}">
+      [disabled]="isCreateButtonDisabled" (click)="create()" text="{{data.buttonLabel}}">
     </dx-button>
   </div>
 </sysque-popup>
