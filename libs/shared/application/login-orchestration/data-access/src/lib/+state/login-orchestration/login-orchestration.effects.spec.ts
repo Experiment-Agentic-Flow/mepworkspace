@@ -279,7 +279,7 @@ describe('LoginOrchestrationEffects', () => {
       });
     });
 
-    it(`should setup the Gainsight with customer details and set subscriptionIdSKU with productSku value when subscriptionIdSKU$ is set`, () => {
+    it(`should setup the Gainsight with customer details and set estimationmepSku with productSku value when subscriptionIdSKU$ is set with estimationmepSku`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as MepAuthenticateActions.SessionToken);
 
