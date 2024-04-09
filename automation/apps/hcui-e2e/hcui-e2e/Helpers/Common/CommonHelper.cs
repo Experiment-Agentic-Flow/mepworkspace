@@ -515,6 +515,8 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
+    //this method can be replaced with CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(),
+    //and pass itemType instead of _countBasedTradeServiceFavoriteItem
     public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical()
     {
       NavigateToFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItem);
@@ -689,6 +691,33 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
+    public void CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(EstimateLineItemData itemType, bool isNewFavorites = false, bool drawAnnotationForLinkInSplit = false)
+    {
+      NavigateToFavoritesPageAndAddItem(itemType);
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+
+      if (isNewFavorites)
+      {
+        _favoritesHelper.SearchForFavoritesInGraphical();
+      }
+      else
+      {
+        _favoritesHelper.SearchForFavoritesInGraphical();
+      }
+
+      TakeOffMyContentInGraphicalTakeOff();
+
+      if (drawAnnotationForLinkInSplit)
+      {
+        CommonStepsToEnterDataInTakeoffPanel(itemType, quantity, false);
+        CommonStepsAfterTakeoff();
+      }
+      else
+        CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemInFullscreen()
     {
       CommonStepsTillTakeOffWithoutDrawings();
@@ -716,6 +745,36 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToEnterDataInTakeoffPanel(_lengthBasedTradeService, quantity, true);
       CommonStepsAfterTakeoff();
       CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
+    }
+
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToEnterDataInTakeoffPanel(_countBasedTradeServiceContent, quantity, false);
+      CommonStepsAfterTakeoff();
+      CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedEstimateItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      TakeoffEstimateItemInGraphicalTakeoff(_lengthBasedCustomItem);
+      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
+    }
+
+    public void CommonStepsToTakeoffACountBasedEstimateItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      TakeoffEstimateItemInGraphicalTakeoff(_countBasedCustomItem);
+      CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
     }
 
     public void CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical()
@@ -939,6 +998,14 @@ namespace hcui_e2e.Helpers.Common
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
     }
 
+    public void TakeoffEstimateItemInGraphicalTakeoff(EstimateLineItemData itemType)
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, itemType);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
     public void TakeOffLibraryContentInGraphicalTakeOff()
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -957,7 +1024,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToNavigateToCloseout()
     {
-      _projectHelper.CreateProject("ProjectTest");
+      _projectHelper.CreateProject("ProjectTest", null, true);
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate();
       _navigationMenuPage.ClickCloseoutLink();
