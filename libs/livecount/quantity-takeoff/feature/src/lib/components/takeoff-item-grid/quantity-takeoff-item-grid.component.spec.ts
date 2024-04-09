@@ -438,7 +438,6 @@ describe('TakeoffItemGridComponent', () => {
     expect(component.gridOptions.columns.length).toEqual(3);
     expect(component.gridOptions.columns[1].visible).toBeTruthy();
     expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(12);
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(12);
   });
 
   it('should SET UP Takeoff manager columns when group row is expanded', () => {
