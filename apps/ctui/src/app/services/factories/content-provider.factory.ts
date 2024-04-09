@@ -92,16 +92,18 @@ export class ContentProviderFactory {
     private discoveryUKProvider: DiscoveryUKContentProvider,
     private itemLibraryProvider: ItemLibraryContentProvider
   ) {
-    this.contentProviders$ = this.licenseFacade.isUkLicenseFlag$.pipe(
+    this.contentProviders$ = combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.featureFlagData$]).pipe(
       take(1),
-      map((isUKLicense) => {
+      map(([isUKLicense, data]) => {
         const contentProviders: ContentProvider[] = [];
         if (isUKLicense) {
           contentProviders.push(this.discoveryUKProvider);
         } else {
           contentProviders.push(this.discoveryNAProvider);
         }
-        contentProviders.push(this.itemLibraryProvider);
+        if (data.CT_TrimbleCreatorReplacement) {
+          contentProviders.push(this.itemLibraryProvider);
+        }
         return contentProviders;
       })
     );
