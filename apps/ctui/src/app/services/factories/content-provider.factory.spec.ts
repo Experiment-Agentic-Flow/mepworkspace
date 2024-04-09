@@ -13,10 +13,7 @@ describe('ContentProviderFactory', () => {
   let licenseFacade;
 
   beforeEach(() => {
-    const discoveryNAContentProviderStub = {};
-    const discoveryUKContentProviderStub = {};
-    
-    const itemLibraryContentProviderStub = {};
+    const dummyProvider = {};
 
     licenseFacade = {
       isUkLicenseFlag$: EMPTY,
@@ -29,9 +26,9 @@ describe('ContentProviderFactory', () => {
       providers: [
         ContentProviderFactory,
         { provide: LicenseFacade, useValue: licenseFacade },
-        { provide: DiscoveryNAContentProvider, useValue: discoveryNAContentProviderStub },
-        { provide: DiscoveryUKContentProvider, useValue: discoveryUKContentProviderStub },
-        { provide: ItemLibraryContentProvider, useValue: itemLibraryContentProviderStub },
+        { provide: DiscoveryNAContentProvider, useValue: dummyProvider },
+        { provide: DiscoveryUKContentProvider, useValue: dummyProvider },
+        { provide: ItemLibraryContentProvider, useValue: dummyProvider },
       ],
     });
   });
