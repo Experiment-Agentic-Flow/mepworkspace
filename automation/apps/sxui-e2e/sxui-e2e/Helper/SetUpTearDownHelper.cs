@@ -43,7 +43,7 @@ public class SetUpTearDownHelper
   public void DeleteBomDeleteCopiedBomDeleteAllProjects()
   {
     _bomHelper.DeleteBomByDeleteAllBomItems();
-    // _waitHelper.PowerNap("xlarge");
+    _waitHelper.PowerNap("xlarge");
     _bomHelper.DeleteBomFromBomList();
     _projectHelper.DeleteAllProjects();
   }
