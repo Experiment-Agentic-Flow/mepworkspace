@@ -417,44 +417,6 @@ describe('ContentListTreeComponent', () => {
     });
   });
 
-  describe('onSelectionChanged', () => {
-    [
-      {
-        selectedList: { id: '1234' },
-        newList: [{ id: '123', description: 'test 1' } as ContentList],
-        shouldBeCalledTimes: 1,
-      },
-      {
-        selectedList: { id: '1234' },
-        newList: [{ id: '1234', description: 'test 1' } as ContentList],
-        shouldBeCalledTimes: 0,
-      },
-      {
-        selectedList: { id: '1234' },
-        newList: [{ description: 'test 1' } as ContentList, { description: 'list 2' } as ContentList],
-        shouldBeCalledTimes: 0,
-      },
-    ].forEach((testData) => {
-      it(`should ${
-        testData.shouldBeCalledTimes === 0 ? 'not ' : ''
-      }call contentListFacade listSelected, depending if is only one row selected and the content list is currently the selected one`, () => {
-        jest.spyOn(contentListFacade, 'listSelected');
-        initComponent();
-
-        component.selectedList = testData.selectedList as ContentList;
-
-        component.onSelectionChanged({
-          selectedRowsData: testData.newList,
-          selectedRowKeys: [],
-          component: { navigateToRow() {} },
-        } as any);
-        fixture.detectChanges();
-
-        expect(contentListFacade.listSelected).toHaveBeenCalledTimes(testData.shouldBeCalledTimes);
-      });
-    });
-  });
-
   describe('onRowExpanded', () => {
     it('should call contentListFacade listExpanded', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
@@ -992,47 +954,111 @@ describe('ContentListTreeComponent', () => {
     });
   });
 
-  describe('isRowSelected', () => {
-    [null, undefined].forEach((value) =>
-      it('should return false when tree component is ${value}', () => {
+  describe('List Selection', () => {
+    describe('isRowSelected', () => {
+      [null, undefined].forEach((value) =>
+        it('should return false when tree component is ${value}', () => {
+          initComponent();
+  
+          const result = component.isRowSelected('', value);
+  
+          expect(result).toBeFalsy();
+        })
+      );
+  
+      it('should return false when tree component has no selected row key', () => {
         initComponent();
-
-        const result = component.isRowSelected('', value);
-
+  
+        const treeMock = {
+          isRowSelected() {
+            return false;
+          },
+        };
+        const spyOnGetSelectedRowKeys = jest.spyOn(treeMock, 'isRowSelected').mockReturnValue(false);
+        const result = component.isRowSelected('123', treeMock);
+  
         expect(result).toBeFalsy();
+        expect(spyOnGetSelectedRowKeys).toHaveBeenCalledTimes(1);
+      });
+  
+      it('should return true when tree component has a selected row key', () => {
+        initComponent();
+  
+        const treeMock = {
+          isRowSelected(rowId: string) {
+            return false;
+          },
+        };
+        jest.spyOn(treeMock, 'isRowSelected').mockImplementation((rowId) => rowId === '123456789');
+        const result = component.isRowSelected('123456789', treeMock);
+  
+        expect(result).toBeTruthy();
+        expect(treeMock.isRowSelected).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('Selection Change', () => {
+      [
+        {
+          selectedList: { id: '1234' },
+          newList: [{ id: '123', description: 'test 1' } as ContentList],
+          shouldBeCalledTimes: 1,
+        },
+        {
+          selectedList: { id: '1234' },
+          newList: [{ id: '1234', description: 'test 1' } as ContentList],
+          shouldBeCalledTimes: 0,
+        },
+        {
+          selectedList: { id: '1234' },
+          newList: [{ description: 'test 1' } as ContentList, { description: 'list 2' } as ContentList],
+          shouldBeCalledTimes: 0,
+        },
+      ].forEach((testData) => {
+        it(`should ${
+          testData.shouldBeCalledTimes === 0 ? 'not ' : ''
+        }call contentListFacade listSelected, depending if is only one row selected and the content list is currently the selected one`, () => {
+          jest.spyOn(contentListFacade, 'listSelected');
+          initComponent();
+  
+          component.selectedList = testData.selectedList as ContentList;
+  
+          component.onSelectionChanged({
+            selectedRowsData: testData.newList,
+            selectedRowKeys: [],
+            component: { navigateToRow() {} },
+          } as any);
+          fixture.detectChanges();
+  
+          expect(contentListFacade.listSelected).toHaveBeenCalledTimes(testData.shouldBeCalledTimes);
+        });
+      });
+    });
+
+    describe('Selection change disabled', () => {
+      it('should maintain the current selection when ther flag is enabled and another list was selected', () => {
+        jest.spyOn(contentListFacade, 'listSelected');
+          initComponent();
+          component.isSelectionChangeDisabled = true;
+          component.selectedList = { id: '1' } as any;
+          fixture.detectChanges();
+
+          const args = {
+            selectedRowsData: [{ id: '2'}],
+            currentDeselectedRowKeys: ['1'],
+            component: { selectRows: () => {} },
+          }
+          jest.spyOn(args.component, 'selectRows');
+          
+          // Act
+          component.onSelectionChanged(args as any);
+          
+          // Assert
+          expect(contentListFacade.listSelected).not.toHaveBeenCalled();
+          expect(args.component.selectRows).toHaveBeenLastCalledWith(['1'], false);
       })
-    );
-
-    it('should return false when tree component has no selected row key', () => {
-      initComponent();
-
-      const treeMock = {
-        isRowSelected() {
-          return false;
-        },
-      };
-      const spyOnGetSelectedRowKeys = jest.spyOn(treeMock, 'isRowSelected').mockReturnValue(false);
-      const result = component.isRowSelected('123', treeMock);
-
-      expect(result).toBeFalsy();
-      expect(spyOnGetSelectedRowKeys).toHaveBeenCalledTimes(1);
     });
-
-    it('should return true when tree component has a selected row key', () => {
-      initComponent();
-
-      const treeMock = {
-        isRowSelected(rowId: string) {
-          return false;
-        },
-      };
-      jest.spyOn(treeMock, 'isRowSelected').mockImplementation((rowId) => rowId === '123456789');
-      const result = component.isRowSelected('123456789', treeMock);
-
-      expect(result).toBeTruthy();
-      expect(treeMock.isRowSelected).toHaveBeenCalledTimes(1);
-    });
-  });
+  })
 
   describe('deleteList', () => {
     it('should correctly configure the delete dialog', () => {

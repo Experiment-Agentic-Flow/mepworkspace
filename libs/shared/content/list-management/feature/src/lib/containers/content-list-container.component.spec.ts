@@ -112,7 +112,7 @@ describe('ContentListContainerComponent', () => {
 
       // Assert
       let contentListTreeComponent = listTreeQuery();
-      expect(contentListTreeComponent.isListSelectionDisabled).toEqual(true);
+      expect(contentListTreeComponent.isSelectionChangeDisabled).toEqual(true);
 
       // Act
       component.onItemEditingChanged(false);
@@ -120,7 +120,7 @@ describe('ContentListContainerComponent', () => {
 
       // Assert
       contentListTreeComponent = listTreeQuery();
-      expect(contentListTreeComponent.isListSelectionDisabled).toEqual(false);
+      expect(contentListTreeComponent.isSelectionChangeDisabled).toEqual(false);
     });
   });
 
