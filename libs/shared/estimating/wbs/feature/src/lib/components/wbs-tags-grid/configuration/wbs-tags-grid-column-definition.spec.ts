@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { WbsTagsGridColumnDefinition } from './wbs-tags-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
 
 describe('WbsTagsGridColumnDefinition', () => {
   const wbsFacadeStub: WbsFacade = <any>{
@@ -21,7 +22,17 @@ describe('WbsTagsGridColumnDefinition', () => {
             translate: () => {
               return '';
             },
+            selectTranslate: () => {
+              return new BehaviorSubject('');
+            },
           },
+        },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: 'wbs',
+          },
+          multi: true,
         },
       ],
     });

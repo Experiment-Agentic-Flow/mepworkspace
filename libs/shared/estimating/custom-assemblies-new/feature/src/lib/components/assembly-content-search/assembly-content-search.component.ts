@@ -3,12 +3,15 @@ import { ContentSearchOptions, SharedContentUnifiedSearchFeatureModule } from '@
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { AssemblyItemUi, CalculationBaseType, ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../../transloco.scope';
 import { Guid } from 'guid-typescript';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import {  combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-assembly-content-search',
@@ -35,7 +38,8 @@ export class AssemblyContentSearchComponent implements OnInit {
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private assembliesFacade: AssembliesFacade
+    private assembliesFacade: AssembliesFacade,
+    private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
   ) {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonText'
@@ -50,8 +54,22 @@ export class AssemblyContentSearchComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.stateService.contentProviders$.pipe(take(1)).subscribe((contentProviders) => {
-      this.contentSearchOptions.providers = contentProviders.map((p) => p.contentSearchConfig);
+    const searchConfigs = this.stateService.contentProviders$.pipe(
+      map((providers) =>
+        providers
+          .filter((provider) => provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies)
+          .map((provider) => provider.contentSearchConfig)
+      )
+    );
+    const itemLibrarySearchConfig = this.itemLibrarySearchConfigFactory
+      .getSearchConfig()
+      .pipe(map((searchConfig) => [searchConfig]));
+
+    return combineLatest([searchConfigs, itemLibrarySearchConfig]).pipe(
+      map(([config1, config2]) => [...config1, ...config2])
+    ).subscribe((providers) => {
+      this.contentSearchOptions.providers.push(...providers);
+
     });
   }
 
@@ -61,15 +79,15 @@ export class AssemblyContentSearchComponent implements OnInit {
 
       let priceUnit = 1;
       if (itemData0.priceQuantity) {
-          priceUnit = itemData0.priceQuantity;
+        priceUnit = itemData0.priceQuantity;
       } else if (itemData0.laborQuantity) {
-          priceUnit = itemData0.laborQuantity;
+        priceUnit = itemData0.laborQuantity;
       }
       let laborUnit = 1;
       if (itemData0.laborQuantity) {
-          laborUnit = itemData0.laborQuantity;
+        laborUnit = itemData0.laborQuantity;
       } else if (itemData0.priceQuantity) {
-          laborUnit = itemData0.priceQuantity;
+        laborUnit = itemData0.priceQuantity;
       }
 
       const assemblyItem: AssemblyItemUi = {

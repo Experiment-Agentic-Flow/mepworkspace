@@ -98,6 +98,7 @@ describe('ContentListItemsGridComponent', () => {
   });
 
   function initializeComponent(withDetectChanges = true, overrideItemOptions: Partial<ListItemOptions> = {}) {
+    const gridApi = { isNewRowActive: signal(false), isRowDirty: signal(false) };
     fixture = TestBed.createComponent(ContentListItemsGridComponent);
     component = fixture.componentInstance;
     component.listItemOptions = {
@@ -112,7 +113,9 @@ describe('ContentListItemsGridComponent', () => {
       ...overrideItemOptions,
     } as ListItemOptions;
     if (withDetectChanges) fixture.detectChanges();
-    component.onGridApiReady({ isNewRowActive: signal(false) });
+
+    component.onGridApiReady(gridApi);
+    return gridApi;
   }
 
   function getMockDxDataGrid() {
@@ -218,8 +221,9 @@ describe('ContentListItemsGridComponent', () => {
       });
       fixture.detectChanges();
 
-      expect(transloco.translate).toHaveBeenCalledWith('listManagement.contentListsGrid.noItemsDescription', 
-        { buttonName: 'listManagement.contentListsGrid.toolbar.addItem' });
+      expect(transloco.translate).toHaveBeenCalledWith('listManagement.contentListsGrid.noItemsDescription', {
+        buttonName: 'listManagement.contentListsGrid.toolbar.addItem',
+      });
     });
 
     it('should reference the create buton when creating items is enabled', () => {
@@ -232,8 +236,9 @@ describe('ContentListItemsGridComponent', () => {
       });
       fixture.detectChanges();
 
-      expect(transloco.translate).toHaveBeenCalledWith('listManagement.contentListsGrid.noItemsDescription', 
-        { buttonName: 'listManagement.contentListsGrid.toolbar.createItem' });
+      expect(transloco.translate).toHaveBeenCalledWith('listManagement.contentListsGrid.noItemsDescription', {
+        buttonName: 'listManagement.contentListsGrid.toolbar.createItem',
+      });
     });
   });
 
@@ -749,7 +754,7 @@ describe('ContentListItemsGridComponent', () => {
       it('should delete the new row when no changes done on new row', () => {
         initializeComponent();
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
-        component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(false) });
+        component.onGridApiReady({ isNewRowActive: signal(true), isRowDirty: signal(false) });
 
         // Act
         const deleteToolbarItem = queryDeleteToolbarItem();
@@ -761,7 +766,7 @@ describe('ContentListItemsGridComponent', () => {
       it('should delete the new row when discard button clicked from the discard changes modal', () => {
         initializeComponent();
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
-        component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(true) });
+        component.onGridApiReady({ isNewRowActive: signal(true), isRowDirty: signal(true) });
         const mepDialogService = TestBed.inject(MepDialogService);
         jest.spyOn(mepDialogService, 'discardChangesConfirmation').mockReturnValue({
           afterClosed$: of(true),
@@ -780,7 +785,7 @@ describe('ContentListItemsGridComponent', () => {
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
         const gridApi = {
           isNewRowActive: signal(true),
-          newRowHasChanges: signal(true),
+          isRowDirty: signal(true),
           focusLastEditedCell: jest.fn(),
         };
         component.onGridApiReady(gridApi);
@@ -800,7 +805,7 @@ describe('ContentListItemsGridComponent', () => {
       it('should not automatically save the new row when the delete button is pressed', () => {
         initializeComponent();
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
-        component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(true) });
+        component.onGridApiReady({ isNewRowActive: signal(true), isRowDirty: signal(true) });
         const mepDialogService = TestBed.inject(MepDialogService);
         const afterClosedSubject = new Subject<boolean>();
         jest.spyOn(mepDialogService, 'discardChangesConfirmation').mockReturnValue({
@@ -819,7 +824,7 @@ describe('ContentListItemsGridComponent', () => {
       it('should allow new row insert when new row delete is not in progress', () => {
         initializeComponent();
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
-        component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(true) });
+        component.onGridApiReady({ isNewRowActive: signal(true), isRowDirty: signal(true) });
         const mepDialogService = TestBed.inject(MepDialogService);
         const afterClosedSubject = new Subject<boolean>();
         jest.spyOn(mepDialogService, 'discardChangesConfirmation').mockReturnValue({
@@ -1014,7 +1019,7 @@ describe('ContentListItemsGridComponent', () => {
     it('should allow deactivation when list items grid new row has no changes', () => {
       initializeComponent();
       component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
-      component.onGridApiReady({ isNewRowActive: signal(true), newRowHasChanges: signal(false) });
+      component.onGridApiReady({ isNewRowActive: signal(true), isRowDirty: signal(false) });
 
       const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
 
@@ -1026,8 +1031,8 @@ describe('ContentListItemsGridComponent', () => {
       component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
       component.onGridApiReady({
         isNewRowActive: signal(true),
-        newRowHasChanges: signal(true),
-        isNewRowValid: signal(true),
+        isRowDirty: signal(true),
+        isRowValid: signal(true),
       });
 
       const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
@@ -1040,8 +1045,8 @@ describe('ContentListItemsGridComponent', () => {
       component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
       component.onGridApiReady({
         isNewRowActive: signal(true),
-        newRowHasChanges: signal(true),
-        isNewRowValid: signal(false),
+        isRowDirty: signal(true),
+        isRowValid: signal(false),
       });
       const mepDialogService = TestBed.inject(MepDialogService);
       const afterClosedSubject = new Subject<boolean>();
@@ -1064,8 +1069,8 @@ describe('ContentListItemsGridComponent', () => {
       component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
       const gridApi = {
         isNewRowActive: signal(true),
-        newRowHasChanges: signal(true),
-        isNewRowValid: signal(false),
+        isRowDirty: signal(true),
+        isRowValid: signal(false),
         focusLastEditedCell: jest.fn(),
       };
       component.onGridApiReady(gridApi);
@@ -1083,6 +1088,59 @@ describe('ContentListItemsGridComponent', () => {
 
       expect(mepDialogService.discardChangesConfirmation).toHaveBeenCalled();
       expect(gridApi.focusLastEditedCell).toHaveBeenCalled();
+    });
+  });
+
+  describe('itemEditingChanged', () => {
+    it('should emit true when a new row is active', () => {
+      const gridApi = initializeComponent();
+
+      const editingChanges = [];
+      component.itemEditingChanged.subscribe((value) => editingChanges.push(value));
+
+      gridApi.isNewRowActive.set(true);
+      fixture.detectChanges();
+
+      expect(editingChanges).toEqual([true]);
+    });
+
+    it('should emit false when a new row is no longer active', () => {
+      const gridApi = initializeComponent();
+      const editingChanges = [];
+      component.itemEditingChanged.subscribe((value) => editingChanges.push(value));
+
+      gridApi.isNewRowActive.set(true);
+      fixture.detectChanges();
+
+      gridApi.isNewRowActive.set(false);
+      fixture.detectChanges();
+
+      expect(editingChanges).toEqual([true, false]);
+    });
+
+    it('should emit true when an item is being changed', () => {
+      const gridApi = initializeComponent();
+      const editingChanges = [];
+      component.itemEditingChanged.subscribe((value) => editingChanges.push(value));
+
+      gridApi.isRowDirty.set(true);
+      fixture.detectChanges();
+
+      expect(editingChanges).toEqual([true]);
+    });
+
+    it('should emit false when an item is no longer being changed', () => {
+      const gridApi = initializeComponent();
+      const editingChanges = [];
+      component.itemEditingChanged.subscribe((value) => editingChanges.push(value));
+
+      gridApi.isRowDirty.set(true);
+      fixture.detectChanges();
+
+      gridApi.isRowDirty.set(false);
+      fixture.detectChanges();
+
+      expect(editingChanges).toEqual([true, false]);
     });
   });
 });
