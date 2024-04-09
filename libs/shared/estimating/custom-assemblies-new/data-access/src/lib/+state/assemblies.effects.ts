@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest, AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest,
+   AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -263,12 +264,13 @@ export class AssembliesEffects {
               return {
                 ...item,
                 itemDescription: matchingTopazItem.itemDescription,
+                calculationBase: CalculationBaseType.Count,
+                measureType: matchingTopazItem.measureType,
                 size: matchingTopazItem.size,
                 price: matchingTopazItem.price,
                 labor: matchingTopazItem.labor,
                 priceUnit: matchingTopazItem.priceUnit,
                 laborUnit: matchingTopazItem.laborUnit,
-                hasMateria3DImage: matchingTopazItem.hasMateria3DImage
               };
             });
             return AssembliesActions.addAssemblyItems({ assemblyItems: modifiedItems });

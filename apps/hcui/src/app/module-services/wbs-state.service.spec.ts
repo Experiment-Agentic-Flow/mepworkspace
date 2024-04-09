@@ -26,6 +26,9 @@ describe('WbsStateService', () => {
     get featureProFixedWBS$() {
       return of(false);
     },
+    get featureHvacIndustry$() {
+      return of(false);
+    },
   };
 
   beforeEach(() =>
@@ -107,6 +110,17 @@ describe('WbsStateService', () => {
 
     const emit = [];
     subject.featureProFixedWBS$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(false);
+  });
+
+  it('should return featureHvacIndustry$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureHvacIndustry$').and.returnValue(of(false));
+    const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
+
+    const emit = [];
+    subject.featureHvacIndustry$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(false);
   });

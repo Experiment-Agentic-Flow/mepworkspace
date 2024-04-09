@@ -15,7 +15,8 @@ describe('AddFamilyInformation', () => {
     beforeEach((() => {
       const addFamilyInformationFacadeMock = {
         showWindow: jest.fn(),
-        
+        convertCableTrayStringToSysqueSizeRangeVM: jest.fn(),
+        convertCableTraySysqueSizeRangeVMToString: jest.fn()
       };
   
       TestBed.configureTestingModule({
