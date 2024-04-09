@@ -89,8 +89,8 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$),
       map((rows: { id: string; name: string; forestId: string; treeId: string }[]) =>
         rows.length > 0
-          ? this.translocoService.translate('workBreakdownStructure.deleteTag')
-          : this.translocoService.translate('workBreakdownStructure.selectTagToDelete')
+          ? this.translocoService.translate('wbs.deleteTag')
+          : this.translocoService.translate('wbs.selectTagToDelete')
       )
     );
   }
