@@ -113,7 +113,7 @@ namespace sxui_e2e.Helper
     {
       CheckboxWaitThenClick(1);
       DeleteBomItem();
-      // _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
       _bomDetailPage.ClickCheckbox(0);
       _bomDetailPage.WaitUntilCheckboxChecked();
     }
