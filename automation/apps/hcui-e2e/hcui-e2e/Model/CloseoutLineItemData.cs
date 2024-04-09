@@ -27,6 +27,12 @@ namespace hcui_e2e.Model
     //Breakdown Factoring
     public string GlobalFactor { get; set; }
     public string GlobalAdjHours { get; set; }
+    public string Breakdown { get; set; }
+    public string Drawing { get; set; }
+    public string DrawingFactor { get; set; }
+    public string DrawingAdjHours { get; set; }
+    public string GlobalAdjHoursInDrawingBreakdown { get; set; }
+    public string TotalDrawingHours { get; set; }
     public string UnfactoredLaborHours { get; set; }
     public string TotalLaborFactor { get; set; }
     public string TotalLaborHoursFactoringFooter { get; set; }
