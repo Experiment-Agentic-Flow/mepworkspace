@@ -83,6 +83,18 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     #endregion Constructor
 
+    [When(@"the estimator draws an unlinked area annotation on default layer with default style")]
+    public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      DrawDefaultUnlinkedArea(); ;
+    }
+
+    [When(@"the estimator draws an unlinked area annotation on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationOnCustomLayerWithCustomStyle()
+    {
+      DrawCustomUnlinkedArea();
+    }
+
     [Then(@"the estimator validates the unlinked area annotation drawn")]
     public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawn()
     {

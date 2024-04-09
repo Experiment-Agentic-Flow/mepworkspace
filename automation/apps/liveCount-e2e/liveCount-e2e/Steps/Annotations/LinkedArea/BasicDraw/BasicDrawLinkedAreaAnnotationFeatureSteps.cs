@@ -93,6 +93,18 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
 
       #endregion Constructor
 
+      [When(@"the estimator draws a linked area annotation on default layer with default style")]
+      public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
+      {
+        DrawDefaultLinkedArea();
+      }
+
+      [When(@"the estimator draws a linked area annotation on custom layer with custom style")]
+      public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnCustomLayerWithCustomStyle()
+      {
+        DrawCustomLinkedArea();
+      }
+
       [Then(@"the estimator validates the linked area annotation drawn")]
       public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawn()
       {
