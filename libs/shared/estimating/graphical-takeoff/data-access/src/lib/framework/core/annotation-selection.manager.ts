@@ -36,10 +36,10 @@ export class AnnotationSelectionManager {
   }
 
   private selectAnnotationsOnCanvas(canvasAnnotations: FabricObject[], isExternal: boolean) {
-    const objectsToSelect = canvasAnnotations.filter((obj) => obj.selectable);
+    ActiveCanvas.canvas.discardActiveObject();
 
+    const objectsToSelect = canvasAnnotations.filter((obj) => obj.selectable);
     if (objectsToSelect.length < 1) {
-      ActiveCanvas.canvas.discardActiveObject();
       return;
     }
 

@@ -51,7 +51,7 @@ describe('AnnotationSelectionManager', () => {
       groupIds.forEach((groupId) => {
         expect(selectorGetObjectGroupSpy).toHaveBeenCalledWith(groupId);
       });
-
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
       expect(fabric.ActiveSelection).toHaveBeenCalledWith(
         [
           { id: '1', selectable: true },
@@ -95,7 +95,7 @@ describe('AnnotationSelectionManager', () => {
       groupIds.forEach((groupId) => {
         expect(selectorGetObjectGroupSpy).toHaveBeenCalledWith(groupId);
       });
-
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
       expect(fabric.ActiveSelection).toHaveBeenCalledWith(
         [
           { id: '1', selectable: true },
@@ -138,10 +138,9 @@ describe('AnnotationSelectionManager', () => {
       groupIds.forEach((groupId) => {
         expect(selectorGetObjectGroupSpy).toHaveBeenCalledWith(groupId);
       });
-
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
       expect(fabric.ActiveSelection).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
     });
 
     it('should not select annotations if there are no canvas objects', () => {
@@ -158,14 +157,12 @@ describe('AnnotationSelectionManager', () => {
 
       // Assert
       expect(selectorGetObjectGroupSpy).toHaveBeenCalledTimes(3);
-
       groupIds.forEach((groupId) => {
         expect(selectorGetObjectGroupSpy).toHaveBeenCalledWith(groupId);
       });
-
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
       expect(fabric.ActiveSelection).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
     });
 
     it('should not select annotations if there are no group ids', () => {
@@ -205,7 +202,7 @@ describe('AnnotationSelectionManager', () => {
       takeoffIds.forEach((takeoffId) => {
         expect(selectorGetObjectsByTakeoffIdSpy).toHaveBeenCalledWith(takeoffId);
       });
-
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
       expect(fabric.ActiveSelection).toHaveBeenCalledWith(
         [
           { id: '1', selectable: true },
@@ -244,11 +241,12 @@ describe('AnnotationSelectionManager', () => {
       service.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
 
       // Assert
-      expect(selectorGetObjectsByTakeoffIdSpy).toHaveBeenCalledTimes(3);
 
+      expect(selectorGetObjectsByTakeoffIdSpy).toHaveBeenCalledTimes(3);
       takeoffIds.forEach((takeoffId) => {
         expect(selectorGetObjectsByTakeoffIdSpy).toHaveBeenCalledWith(takeoffId);
       });
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
       expect(fabric.ActiveSelection).toHaveBeenCalledWith(
         [
           { id: '1', selectable: true },
@@ -287,14 +285,12 @@ describe('AnnotationSelectionManager', () => {
 
       // Assert
       expect(selectorGetObjectsByTakeoffIdSpy).toHaveBeenCalledTimes(3);
-
       takeoffIds.forEach((takeoffId) => {
         expect(selectorGetObjectsByTakeoffIdSpy).toHaveBeenCalledWith(takeoffId);
       });
-
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
       expect(fabric.ActiveSelection).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
     });
 
     it('should not select annotations if there are no canvas objects', () => {
@@ -311,14 +307,12 @@ describe('AnnotationSelectionManager', () => {
 
       // Assert
       expect(selectorGetObjectsByTakeoffIdSpy).toHaveBeenCalledTimes(3);
-
       takeoffIds.forEach((takeoffId) => {
         expect(selectorGetObjectsByTakeoffIdSpy).toHaveBeenCalledWith(takeoffId);
       });
-
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
       expect(fabric.ActiveSelection).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
     });
 
     it('should not select annotations if there are no takeoff ids', () => {
@@ -332,10 +326,10 @@ describe('AnnotationSelectionManager', () => {
       service.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
 
       // Assert
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
       expect(selectorGetObjectsByTakeoffIdSpy).not.toHaveBeenCalled();
       expect(fabric.ActiveSelection).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
     });
   });
 });
