@@ -25,7 +25,6 @@ import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-a
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -43,12 +42,6 @@ describe('Orchestration effects', () => {
     const router: Router = <any>{
       navigate() {},
       url: 'current url',
-    };
-
-    const licenseFacadeStub: LicenseFacade = <any>{
-      get featureDuplicateEstimate$() {
-        return EMPTY;
-      },
     };
 
     const hcuiEstimatesFacadeStub: HcuiEstimatesFacade = <any>{
@@ -91,7 +84,6 @@ describe('Orchestration effects', () => {
         OrchestrationEffects,
         { provide: Router, useFactory: () => router },
         { provide: MepAuthenticateFacade, useValue: <any>{} },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: BuildingDataSearchService, useFactory: () => buildingDataSearchServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
@@ -779,9 +771,6 @@ describe('Orchestration effects', () => {
         and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
         and ${ItemManagerActions.clearSelectedFavorite}
         actions on ${HcuiEstimateActions.duplicateEstimateSuccess}`, () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
-
     actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: <any>{} }) });
     const subject = TestBed.inject(OrchestrationEffects);
 
@@ -795,8 +784,6 @@ describe('Orchestration effects', () => {
   });
 
   it('should redirect to takeoff-options when the duplicateEstimateSuccess action is dispatched', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
 

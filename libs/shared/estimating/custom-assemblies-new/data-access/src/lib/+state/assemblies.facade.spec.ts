@@ -9,6 +9,7 @@ import {
   SplitterConfig,
   ListCategories,
   ReplaceAssemblyRequest,
+  ItemSourceType,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -33,8 +34,6 @@ describe('AssembliesFacade', () => {
     assemblies: [],
     assembliesLoaded: false,
     splitterConfigurations: [],
-    isEditingAssemblyItem: false,
-    isSavingAssembly: false,
     trackingAssemblyItems: []
   };
 
@@ -42,8 +41,53 @@ describe('AssembliesFacade', () => {
     rootIdentifier: 'dummyRootIdentifier',
   };
 
+  const assemblyItems: AssemblyItemUi[] = [
+    {
+      id: '1',
+      itemDescription: 'Item 1',
+      sourceId: 'sourceId1',
+      source: 'source1',
+      calculationBase: CalculationBaseType.Count,
+      quantity: 1,
+      frequency: 2,
+      size: 'small',
+      price: 10,
+      labor: 5,
+      priceUnit: 2,
+      laborUnit: 1,
+    },
+    {
+      id: '2',
+      itemDescription: 'Item 2',
+      sourceId: 'sourceId2',
+      source: 'source2',
+      calculationBase: CalculationBaseType.Length,
+      quantity: 3,
+      frequency: 4,
+      size: 'medium',
+      price: 20,
+      labor: 10,
+      priceUnit: 4,
+      laborUnit: 2
+    },
+    {
+      id: '3',
+      itemDescription: 'Item 3',
+      sourceId: 'sourceId3',
+      source: 'source3',
+      calculationBase: CalculationBaseType.Absolute,
+      quantity: 5,
+      frequency: 6,
+      size: 'large',
+      price: 30,
+      labor: 15,
+      priceUnit: 6,
+      laborUnit: 3,
+    },
+  ];
+
   const router: Router = {
-    navigate: () => {},
+    navigate: () => { },
   } as any;
   let store: MockStore<AssembliesPartialState>;
 
@@ -91,7 +135,7 @@ describe('AssembliesFacade', () => {
   describe('createList', () => {
     it(`should dispatch a createList action`, () => {
       const subject = TestBed.inject(AssembliesFacade);
-      const contentList = {id: 'dummyId'} as ContentList;
+      const contentList = { id: 'dummyId' } as ContentList;
 
       subject.createList(mockCategories, contentList);
 
@@ -104,7 +148,7 @@ describe('AssembliesFacade', () => {
   describe('setSelectedCategories', () => {
     it(`should dispatch a setSelectedCategories action`, () => {
       const subject = TestBed.inject(AssembliesFacade);
-      const categories : ListCategories = {rootIdentifier: 'dummyRootIdentifier'};
+      const categories: ListCategories = { rootIdentifier: 'dummyRootIdentifier' };
 
       subject.setSelectedCategories(categories);
 
@@ -228,60 +272,26 @@ describe('AssembliesFacade', () => {
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
-    const assemblyItems: AssemblyItemUi[] = [
-      { 
-        id: '1', 
-        itemDescription: 'Item 1',
-        sourceId: 'sourceId1',
-        source: 'source1',
-        calculationBase: CalculationBaseType.Count,
-        quantity: 1,
-        frequency: 2,
-        size: 'small',
-        price: 10,
-        labor: 5,
-        priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
-      },
-      { 
-        id: '2', 
-        itemDescription: 'Item 2',
-        sourceId: 'sourceId2',
-        source: 'source2',
-        calculationBase: CalculationBaseType.Length,
-        quantity: 3,
-        frequency: 4,
-        size: 'medium',
-        price: 20,
-        labor: 10,
-        priceUnit: 4,
-        laborUnit: 2,
-        hasMateria3DImage: false
-      },
-      { 
-        id: '3', 
-        itemDescription: 'Item 3',
-        sourceId: 'sourceId3',
-        source: 'source3',
-        calculationBase: CalculationBaseType.Absolute,
-        quantity: 5,
-        frequency: 6,
-        size: 'large',
-        price: 30,
-        labor: 15,
-        priceUnit: 6,
-        laborUnit: 3,
-        hasMateria3DImage: true
-      },
-    ];
-  
+
     subject.saveAssembly(description, assemblyItems);
-  
+
     expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems})
+      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems })
     );
   });
+
+  it('saveNewAssembly should dispatch saveNewAssembly action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const description = 'Test Assembly';
+
+
+    subject.saveNewAssembly(description, assemblyItems);
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems })
+    );
+  });
+
 
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
@@ -299,36 +309,35 @@ describe('AssembliesFacade', () => {
 
   it('addAssemblyItem should dispatch addAssemblyItem action', () => {
     const subject = TestBed.inject(AssembliesFacade);
-    const assemblyItem: AssemblyItemUi = 
-      { 
-        id: '1', 
-        itemDescription: 'Item 1',
-        sourceId: 'sourceId1',
-        source: 'source1',
-        calculationBase: CalculationBaseType.Count,
-        quantity: 1,
-        frequency: 2,
-        size: 'small',
-        price: 10,
-        labor: 5,
-        priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
-      };
+    const assemblyItem: AssemblyItemUi =
+    {
+      id: '1',
+      itemDescription: 'Item 1',
+      sourceId: 'sourceId1',
+      source: 'source1',
+      calculationBase: CalculationBaseType.Count,
+      quantity: 1,
+      frequency: 2,
+      size: 'small',
+      price: 10,
+      labor: 5,
+      priceUnit: 2,
+      laborUnit: 1
+    };
 
     subject.addAssemblyItem(assemblyItem);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({assemblyItem: assemblyItem}));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({ assemblyItem: assemblyItem }));
   });
 
   it('searchForItems should dispatch searchForItems action', () => {
     const subject = TestBed.inject(AssembliesFacade);
-    const assemblyItems: AssemblyItemUi[] =[ 
-      { 
-        id: '1', 
+    const assemblyItems: AssemblyItemUi[] = [
+      {
+        id: '1',
         itemDescription: 'Item 1',
         sourceId: 'sourceId1',
-        source: 'source1',
+        source: ItemSourceType.Topaz,
         calculationBase: CalculationBaseType.Count,
         quantity: 1,
         frequency: 2,
@@ -336,24 +345,23 @@ describe('AssembliesFacade', () => {
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
+        laborUnit: 1
       }
     ];
 
     subject.searchForItems(assemblyItems);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.searchForItems({assemblyItems: assemblyItems}));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.searchForItems({ assemblyItems: assemblyItems }));
   });
 
   it('updateAssemblyItems should dispatch updateAssemblyItems action', () => {
     const subject = TestBed.inject(AssembliesFacade);
-    const assemblyItems: AssemblyItemUi[] =[ 
-      { 
-        id: '1', 
+    const assemblyItems: AssemblyItemUi[] = [
+      {
+        id: '1',
         itemDescription: 'Item 1',
         sourceId: 'sourceId1',
-        source: 'source1',
+        source: ItemSourceType.Topaz,
         calculationBase: CalculationBaseType.Count,
         quantity: 1,
         frequency: 2,
@@ -361,14 +369,13 @@ describe('AssembliesFacade', () => {
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
+        laborUnit: 1
       }
     ];
 
     subject.updateAssemblyItems(assemblyItems);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItems({assemblyItems: assemblyItems}));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItems({ assemblyItems: assemblyItems }));
   });
 
   describe('deleteAssemblyItem', () => {
@@ -379,22 +386,6 @@ describe('AssembliesFacade', () => {
       subject.deleteAssemblyItem(assemblyId);
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId }));
-    });
-  });
-
-  describe('updateAssemblyItemIn3D', () => {
-    [MeasureType.Count, MeasureType.Length].forEach((value) => {
-      it(`should dispatch an action to update item quantity in 3D for measure type ${value}`, () => {
-        const subject = TestBed.inject(AssembliesFacade);
-
-        subject.updateAssemblyItemIn3D('1', value , 10);
-
-        expect(store.dispatch).toHaveBeenCalledWith(
-
-
-          AssembliesActions.updateAssemblyItemIn3D({ id: '1', measureType: value, quantity: 10 })
-        );
-      });
     });
   });
 
@@ -439,7 +430,7 @@ describe('AssembliesFacade', () => {
       );
     });
   });
-  
+
   it('assemblies$ should return assemblies', () => {
     const expectedAssemblies = [
       { id: '422875', path: 'List', description: 'New Assembly' },
@@ -490,7 +481,7 @@ describe('AssembliesFacade', () => {
       subject.addExpandedListKey(mockCategories, listKeyExpected);
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.addExpandedListKey({categories: mockCategories,  listKey: listKeyExpected })
+        AssembliesActions.addExpandedListKey({ categories: mockCategories, listKey: listKeyExpected })
       );
     });
   });
@@ -573,23 +564,5 @@ describe('AssembliesFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.saveSplitterConfiguration({ config }));
     });
-  });
-
-  it('setIsEditingAssemblyItem should dispatch setIsEditingAssemblyItem action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-
-    subject.setIsEditingAssemblyItem(true);
-
-    expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem: true })
-    );
-  });
-
-  it('setIsSavingAssembly should dispatch setIsSavingAssembly action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-
-    subject.setIsSavingAssembly(true);
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.setIsSavingAssembly({ isSavingAssembly: true }));
   });
 });

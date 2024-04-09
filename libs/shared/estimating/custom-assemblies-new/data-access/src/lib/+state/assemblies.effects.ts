@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest, AssemblyResponse, ItemRequest, ItemsRequest, ItemsResponse, OperationType, ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest, AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -16,28 +14,7 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-
-//TODO - Move the helper/mapping functions and improve UTs for them
-function getTopazData(item: DiscoveryItemResponse) {
-  const itemSources = discoveryItemMapper.determineModelSources(item);
-  const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
-
-  let labor = priceLaborDetail?.laborValues[LaborUnits.TrimbleLabor] || 0;
-
-  const topazData = {
-    sourceId: item.componentId,
-    itemDescription: item.product.name,
-    size: discoveryItemMapper.componentSize(item),
-    price: priceLaborDetail.unitPrice ?? 0,
-    labor: labor,
-    priceUnit: priceLaborDetail.priceQuantity ?? 1,
-    laborUnit: priceLaborDetail.laborQuantity ?? 1,
-    hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
-  };
-
-  return topazData;
-}
+import { AssembliesHelper } from './assemblies.helper';
 
 @Injectable()
 export class AssembliesEffects {
@@ -75,13 +52,13 @@ export class AssembliesEffects {
       ofType(AssembliesActions.tryCreateList),
       exhaustMap((action) => {
         const categories = [action.categories.rootIdentifier];
-        return this.contentListManagerService.checkListExists(action.contentList.description, categories, action.contentList.parentId).pipe( 
+        return this.contentListManagerService.checkListExists(action.contentList.description, categories, action.contentList.parentId).pipe(
           map((exists) => {
             if (exists) {
               this.toastService.error(this.translocoService.translate('assemblies.manageList.createNewListFailure'));
-              return AssembliesActions.createListFailure({ error: 'uniqueListNameRequired'});
+              return AssembliesActions.createListFailure({ error: 'uniqueListNameRequired' });
             } else {
-              return AssembliesActions.createList({ categories: action.categories, contentList : action.contentList });
+              return AssembliesActions.createList({ categories: action.categories, contentList: action.contentList });
             }
           }),
           catchError((error) => {
@@ -190,7 +167,7 @@ export class AssembliesEffects {
       map((action) => AssembliesActions.addExpandedListKey({ categories: action.categories, listKey: action.newParentId }))
     )
   );
-  
+
   deleteList$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.deleteList),
@@ -218,7 +195,7 @@ export class AssembliesEffects {
       switchMap((action) =>
         this.assembliesService.getAllItems(action.selectedAssemblyId).pipe(
           map((items: AssemblyItemUi[]) => {
-            return AssembliesActions.loadAssemblyItemsSuccess({assemblyId: action.selectedAssemblyId, items: items});
+            return AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: action.selectedAssemblyId, items: items });
           }),
           catchError((error) => {
             this.toastService.error(error.message);
@@ -248,13 +225,12 @@ export class AssembliesEffects {
       })
     )
   );
-  
+
   loadAssemblyItemsSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(AssembliesActions.loadAssemblyItemsSuccess),
-        switchMap((action) => 
-        {
+        switchMap((action) => {
           this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER_NEW]);
           return of(AssembliesActions.searchForItems({ assemblyItems: action.items }));
         })
@@ -266,8 +242,8 @@ export class AssembliesEffects {
       ofType(AssembliesActions.searchForItems),
       switchMap((action) => {
         //Prevent making a request if there are no items
-        if(action.assemblyItems.length === 0) {
-          return of(AssembliesActions.addAssemblyItems({assemblyItems: []}));
+        if (action.assemblyItems.length === 0) {
+          return of(AssembliesActions.addAssemblyItems({ assemblyItems: [] }));
         }
 
         const topazItemIds = action.assemblyItems
@@ -278,12 +254,12 @@ export class AssembliesEffects {
         // const contentListItemIds = action.assemblyItems
         // .filter((item) => item.source === ItemSourceType.ContentListManager)
         // .map((item) => item.sourceId);
-        
+
         return this.stateService.getItemsDetails(topazItemIds).pipe(
           map((items) => {
-            const topazResponses = items.map((item) => getTopazData(item));
+            const topazResponses = items.map((item) => AssembliesHelper.convertToTopazData(item));
             const modifiedItems = action.assemblyItems.map((item) => {
-              const matchingTopazItem = topazResponses.find((topazItem) => topazItem.sourceId === item.sourceId);
+              const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
               return {
                 ...item,
                 itemDescription: matchingTopazItem.itemDescription,
@@ -292,7 +268,6 @@ export class AssembliesEffects {
                 labor: matchingTopazItem.labor,
                 priceUnit: matchingTopazItem.priceUnit,
                 laborUnit: matchingTopazItem.laborUnit,
-                hasMateria3DImage: matchingTopazItem.hasMateria3DImage
               };
             });
             return AssembliesActions.addAssemblyItems({ assemblyItems: modifiedItems });
@@ -300,7 +275,7 @@ export class AssembliesEffects {
           catchError((error) => {
             this.toastService.error(error.message);
             return of(AssembliesActions.searchForItemsFailure({ error }));
-          }) 
+          })
         );
       })
     )
@@ -313,10 +288,10 @@ export class AssembliesEffects {
         this.assembliesService.getAllAssemblies(action.listId).pipe(
           map((assembliesResponse: AssemblyResponse[]) => {
             const assemblies = assembliesResponse.map((assemblyResponse) => {
-              const assembly : Assembly = {
+              const assembly: Assembly = {
                 id: assemblyResponse.id,
                 description: assemblyResponse.description,
-                created: new Date(assemblyResponse.created), //TODO verify parsing with different locales
+                created: new Date(assemblyResponse.created),
                 modified: new Date(assemblyResponse.modified)
               }
               return assembly;
@@ -350,118 +325,132 @@ export class AssembliesEffects {
         this.assembliesFacade.trackingAssemblyItems$
       ),
       switchMap(([action, selectedList, selectedAssembly, trackingAssemblyItems]) => {
-        if (selectedAssembly) { //TODO - check if this can be split into more effects
-          let itemRequests = computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-          let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: itemRequests }
 
-          const replaceAssemblyRequest: ReplaceAssemblyRequest = {
-            description: action.name,
-            listId: selectedList.id
-          };
+        let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
+        let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: itemRequests }
 
-          //No item changes -> edit only assembly
-          if(itemRequests.length === 0) {
-            return of(AssembliesActions.saveAssemblyEditAssembly({ replaceAssemblyRequest: replaceAssemblyRequest}));
-          }
+        const replaceAssemblyRequest: ReplaceAssemblyRequest = {
+          description: action.name,
+          listId: selectedList.id
+        };
 
-          return forkJoin([
-            // Add error handling in order to prevent unsubscribing from the forkJoin
-            this.assembliesService.saveAssemblyItems(itemsRequest).pipe(catchError((error) => {
-              return of(error);
-            })),
-            this.assembliesService.editAssembly(selectedAssembly.id, replaceAssemblyRequest).pipe(catchError((error) => {
-              return of(error);
-            })),
-          ]).pipe(
-            switchMap(([saveItemsResponse, editAssemblyResponse]) => {
-              if (saveItemsResponse instanceof HttpErrorResponse && editAssemblyResponse instanceof HttpErrorResponse) {
-                this.toastService.error(
-                  this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly')
-                );
-                // Directly return failure as both requests failed
-                const error = new Error(saveItemsResponse.toString() + editAssemblyResponse.toString());
-                return of(AssembliesActions.saveAssemblyFailure({ error }));
-              }
+        //No item changes -> edit only assembly
+        if (itemRequests.length === 0) {
+          return of(AssembliesActions.saveAssemblyEditAssembly({ replaceAssemblyRequest: replaceAssemblyRequest }));
+        }
 
-              if (editAssemblyResponse instanceof HttpErrorResponse) {
-                this.toastService.error(
-                  this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssemblyEditAssembly')
-                );
-                return of(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure(saveItemsResponse));
-              } else if (saveItemsResponse instanceof HttpErrorResponse) {
-                this.toastService.error(
-                  this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssemblyItems')
-                );
-                const assembly: Assembly = {
-                  id: selectedAssembly.id,
-                  description: replaceAssemblyRequest.description,
-                  created: new Date(editAssemblyResponse.created), //TODO handle parsing with correct format
-                  modified: new Date(editAssemblyResponse.modified)
-                };
-                return of(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({assembly: assembly}));
-              } 
-
-              this.toastService.success(
-                this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
-              );
-              
-              const assembly: Assembly = {
-                id: selectedAssembly.id,
-                description: replaceAssemblyRequest.description,
-                created: new Date(editAssemblyResponse.created), //TODO handle parsing with correct format
-                modified: new Date(editAssemblyResponse.modified)
-              };
-
-              return of(AssembliesActions.saveAssemblySuccess(
-                { assembly: assembly, itemsResponse: saveItemsResponse as ItemsResponse }));
-            })            
-          );
-        } else {
-          // New assembly created
-          const createAssemblyRequest: CreateAssemblyRequest = {
-            description: action.name,
-            listId: selectedList.id,
-            assemblyId: null,
-          };
-          return this.assembliesService.createAssembly(createAssemblyRequest).pipe(
-            switchMap((createAssemblyResponse) => {
-              const assembly: Assembly = {
-                id: createAssemblyResponse.assemblyId,
-                description: createAssemblyRequest.description,
-                created: new Date(createAssemblyResponse.created), //TODO handle parsing with correct format
-                modified: new Date(createAssemblyResponse.modified)
-              };
-
-              let itemRequests = computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-              let itemsRequest: ItemsRequest = { assemblyId: assembly.id, items: itemRequests };
-
-              return this.assembliesService.saveAssemblyItems(itemsRequest).pipe(
-                switchMap((saveItemsResponse) => {
-                  this.toastService.success(
-                    this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
-                  );
-                  return of(AssembliesActions.saveAssemblySuccess(
-                    { assembly: assembly, itemsResponse: saveItemsResponse }));
-                }),
-                catchError(() => {
-                  this.toastService.error(
-                    this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly')
-                  );
-                  return of(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({assembly}));
-                })
-              );
-            }),
-            catchError((error) => {
+        return forkJoin([
+          // Add error handling in order to prevent unsubscribing from the forkJoin
+          this.assembliesService.saveAssemblyItems(itemsRequest).pipe(catchError((error) => {
+            return of(error);
+          })),
+          this.assembliesService.editAssembly(selectedAssembly.id, replaceAssemblyRequest).pipe(catchError((error) => {
+            return of(error);
+          })),
+        ]).pipe(
+          switchMap(([saveItemsResponse, editAssemblyResponse]) => {
+            if (saveItemsResponse instanceof HttpErrorResponse && editAssemblyResponse instanceof HttpErrorResponse) {
               this.toastService.error(
                 this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly')
               );
+              // Directly return failure as both requests failed
+              const error = new Error(saveItemsResponse.toString() + editAssemblyResponse.toString());
               return of(AssembliesActions.saveAssemblyFailure({ error }));
-            })
-          );
-        }
+            }
+
+            if (editAssemblyResponse instanceof HttpErrorResponse) {
+              this.toastService.error(
+                this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssemblyEditAssembly')
+              );
+              return of(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure(saveItemsResponse));
+            } else if (saveItemsResponse instanceof HttpErrorResponse) {
+              this.toastService.error(
+                this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssemblyItems')
+              );
+              const assembly: Assembly = {
+                id: selectedAssembly.id,
+                description: replaceAssemblyRequest.description,
+                created: new Date(editAssemblyResponse.created),
+                modified: new Date(editAssemblyResponse.modified)
+              };
+              return of(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({ assembly: assembly }));
+            }
+
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
+            );
+
+            const assembly: Assembly = {
+              id: selectedAssembly.id,
+              description: replaceAssemblyRequest.description,
+              created: new Date(editAssemblyResponse.created),
+              modified: new Date(editAssemblyResponse.modified)
+            };
+
+            return of(AssembliesActions.saveAssemblySuccess(
+              { assembly: assembly, itemsResponse: saveItemsResponse as ItemsResponse }));
+          })
+        );
+
       })
     )
   );
+
+  saveNewAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.saveNewAssembly),
+      withLatestFrom(
+        this.assembliesFacade.selectedList$,
+        this.assembliesFacade.trackingAssemblyItems$
+      ),
+      switchMap(([action, selectedList, trackingAssemblyItems]) => {
+
+        // New assembly created
+        const createAssemblyRequest: CreateAssemblyRequest = {
+          description: action.name,
+          listId: selectedList.id,
+          assemblyId: null,
+        };
+        return this.assembliesService.createAssembly(createAssemblyRequest).pipe(
+          switchMap((createAssemblyResponse) => {
+            const assembly: Assembly = {
+              id: createAssemblyResponse.assemblyId,
+              description: createAssemblyRequest.description,
+              created: new Date(createAssemblyResponse.created),
+              modified: new Date(createAssemblyResponse.modified)
+            };
+
+            let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
+            let itemsRequest: ItemsRequest = { assemblyId: assembly.id, items: itemRequests };
+
+            return this.assembliesService.saveAssemblyItems(itemsRequest).pipe(
+              switchMap((saveItemsResponse) => {
+                this.toastService.success(
+                  this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
+                );
+                return of(AssembliesActions.saveAssemblySuccess(
+                  { assembly: assembly, itemsResponse: saveItemsResponse }));
+              }),
+              catchError(() => {
+                this.toastService.error(
+                  this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly')
+                );
+                return of(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({ assembly }));
+              })
+            );
+          }),
+          catchError((error) => {
+            this.toastService.error(
+              this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly')
+            );
+            return of(AssembliesActions.saveAssemblyFailure({ error }));
+          })
+        );
+      }
+      )
+    )
+  );
+
 
   saveAssemblyEditAssembly$ = createEffect(() =>
     this.actions$.pipe(
@@ -476,7 +465,7 @@ export class AssembliesEffects {
             const assembly: Assembly = {
               id: selectedAssembly.id,
               description: action.replaceAssemblyRequest.description,
-              created: new Date(editAssemblyResponse.created), //TODO handle parsing with correct format
+              created: new Date(editAssemblyResponse.created),
               modified: new Date(editAssemblyResponse.modified)
             };
             return of(AssembliesActions.saveAssemblyEditAssemblySucces({ assembly: assembly }));
@@ -517,79 +506,27 @@ export class AssembliesEffects {
       concatMap((action) => {
         if (!action.createAssemblyRequest.assemblyId) {
           // No source assembly id is specified
-          this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDuplicate')); //TODO - this was missing, add translation
-          return of(AssembliesActions.duplicateAssemblyFailure()); 
+          this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDuplicate'));
+          return of(AssembliesActions.duplicateAssemblyFailure());
         }
         return this.assembliesService.createAssembly(action.createAssemblyRequest).pipe(
           map((createAssemblyResponse) => {
-            // TODO - maybe pass over only the changes
-            const assembly : Assembly = {
+            const assembly: Assembly = {
               id: createAssemblyResponse.assemblyId,
               description: action.createAssemblyRequest.description,
-              created: new Date(createAssemblyResponse.created), //TODO verify parsing with different locales
+              created: new Date(createAssemblyResponse.created),
               modified: new Date(createAssemblyResponse.modified)
             };
-            return AssembliesActions.duplicateAssemblySuccess({ assembly }); 
+            return AssembliesActions.duplicateAssemblySuccess({ assembly });
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDuplicate')); //TODO - this was missing, add translation
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDuplicate'));
             return of(AssembliesActions.duplicateAssemblyFailure());
           })
         )
       })
     )
   );
-}
 
-function computeItemRequests(updatedAssemblyItems: AssemblyItemUi[], trackingAssemblyItems: AssemblyItemUi[]): ItemRequest[] {
-  let createdItems: AssemblyItemUi[] = []; // Newly created items
-  let updatedItems: AssemblyItemUi[] = []; // Updated items
-  let deletedItemIds: string[] = []; // Deleted items
 
-  deletedItemIds = trackingAssemblyItems
-    .filter(trackingItem => !updatedAssemblyItems.some(item => item.id === trackingItem.id))
-    .map(trackingItem => trackingItem.id);
-
-  const trackingItemIds = trackingAssemblyItems.map(item => item.id);
-
-  for (const updatedItem of updatedAssemblyItems) {
-    if (trackingItemIds.includes(updatedItem.id)) {
-      const originalItem = trackingAssemblyItems.find(item => item.id === updatedItem.id);
-      if (originalItem && JSON.stringify(updatedItem) !== JSON.stringify(originalItem)) {
-        updatedItems.push(updatedItem);
-        continue;
-      }
-    } else {
-      createdItems.push(updatedItem);
-      continue;
-    }
-  }
-
-  const itemCreateRequests = assemblyItemUiToItemRequest(OperationType.Create, createdItems);
-  const itemUpdateRequests = assemblyItemUiToItemRequest(OperationType.Update, updatedItems);
-  const itemDeleteRequests = deletedItemIds.map(id => ({
-    operation: OperationType.Delete,
-    itemId: id,
-    item: null
-  }));
-
-  return [...itemCreateRequests, ...itemUpdateRequests, ...itemDeleteRequests];
-}
-
-//Convert the processed assembly items list to ItemRequest
-function assemblyItemUiToItemRequest(operation: string, assemblyItems: AssemblyItemUi[]): ItemRequest[] {
-  return assemblyItems.map((item) => {
-    const itemRequest: ItemRequest = {
-      operation: operation,
-      itemId: operation === OperationType.Create ? null : item.id,
-      item: {
-        sourceId: item.sourceId,
-        source: item.source,
-        calculationBase: item.calculationBase,
-        quantity: item.quantity,
-        frequency: item.frequency
-      }
-    };
-    return itemRequest;
-  });
 }
