@@ -9,7 +9,7 @@ import { MEPToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/share
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
 import config from 'devextreme/core/config';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, ParamMap } from '@angular/router';
 
 @Component({
   selector: 'mep-quantity-takeoff-manager-overview',
@@ -17,8 +17,6 @@ import { Router } from '@angular/router';
   styleUrls: ['./quantity-takeoff-manager-overview.component.scss'],
 })
 export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
-  windowRef: Window = window;
-  popupPosition = { my: "top", at: "top" };
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
 
   filter: FilterOptions;
@@ -36,13 +34,14 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
     private router: Router,
+    private route: ActivatedRoute
   ) {
     config({
-      floatingActionButtonConfig : {
+      floatingActionButtonConfig: {
         position: {
           my: 'right top',
           at: 'right top',
-          offset: '-50 120'
+          offset: '-50 120',
         },
       },
     });
@@ -51,7 +50,15 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.getImageURL();
+    this.route.paramMap.subscribe((params: ParamMap) => {
+      const threeDView = !!params.get('modelId');
+      if (threeDView) {
+        this.twoDView = false;
+        this.changingView();
+      } else {
+        this.getImageURL();
+      }
+    });
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
   }
@@ -92,21 +99,24 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   selectedTakeoffIdFromGrid(id: string) {
     this.takeoffIdToSelect.emit(id);
   }
-  
+
   updateGroupingAndHiddenColumnInfo(event: { groupInfo?: string[]; hiddenColumnInfo?: string[] }) {
     this.groupInfo = event.groupInfo;
     this.hiddenColumnsInfo = event.hiddenColumnInfo;
   }
 
-  changingView(){
-    this.twoDView = ! this.twoDView;
-    this.getImageURL()
+  floatingButtonClicked() {
+    this.twoDView = !this.twoDView;
+    this.changingView();
+  }
+
+  changingView() {
+    this.getImageURL();
     this.on3DViewerToggleChange.emit(!this.twoDView);
     if (this.twoDView) this.router.navigate(['/quantity-takeoff']);
   }
 
-  getImageURL(){
-    this.imageURL = this.twoDView ? 'assets/images/SegmentedSwitch_2D.svg' : 'assets/images/SegmentedSwitch_3D.svg'
+  getImageURL() {
+    this.imageURL = this.twoDView ? 'assets/images/SegmentedSwitch_2D.svg' : 'assets/images/SegmentedSwitch_3D.svg';
   }
-
 }

@@ -295,15 +295,6 @@ describe('TakeoffItemGridComponent', () => {
         })
       );
     });
-    it('should not set show3DViewer when modelId is not set in the route', () => {
-      createComponent();
-      activatedRouteMock.paramMap = of({
-        get: () => {},
-      });
-      fixture.detectChanges();
-      component.ngOnInit();
-      expect(component.show3DViewer).toBeFalse();
-    });
   });
 
   describe('loadCellLookupData', () => {
@@ -801,19 +792,6 @@ describe('TakeoffItemGridComponent', () => {
     expect(errorSpy).toHaveBeenCalledWith(
       translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed')
     );
-  });
-
-  it('should set show3D on toggle', () => {
-    createComponent();
-    component.show3DViewer = false;
-    let spy = spyOn(component.on3DViewerToggleChange, 'emit');
-    component.on3DViewToggleClick({ value: true });
-    expect(component.show3DViewer).toBeTrue();
-    expect(spy).toHaveBeenCalled();
-
-    component.on3DViewToggleClick({ value: false });
-    expect(component.show3DViewer).toBeFalse();
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should assign selected view from state service and set current grid state', () => {
