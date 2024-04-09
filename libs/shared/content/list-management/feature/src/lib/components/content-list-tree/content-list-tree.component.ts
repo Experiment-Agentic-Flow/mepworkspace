@@ -93,7 +93,6 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   onSelectionChanged(e: SelectionChangedEvent) {
-    console.log(e.selectedRowKeys);
     if (e.selectedRowsData.length === 1 && e.selectedRowsData[0].id !== this.selectedList?.id) {
       if (this.isSelectionChangeDisabled) {
         e.component.selectRows(e.currentDeselectedRowKeys, false);
