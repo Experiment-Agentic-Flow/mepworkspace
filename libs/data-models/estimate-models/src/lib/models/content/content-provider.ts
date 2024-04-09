@@ -11,5 +11,5 @@ export interface ContentProvider<T = any> {
    */
   contentSearchConfig?: ContentSearchProviderConfig;
 
-  getContentDetails: (itemId: string, name?: string) => Observable<ContentItem<T>>;
+  getContentDetails: (itemId: string) => Observable<ContentItem<T>>;
 }

@@ -50,7 +50,7 @@ export class WorkbenchAssembliesMechanicalContentProvider implements ContentProv
     });
   }
 
-  getContentDetails(assemblyId: string, assemblyName: string) {
+  getContentDetails(assemblyId: string) {
     const searchAdapter = this.contentSearchConfig.searchAdapter as AssemblyLibrarySearchAdapter;
     return of(searchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId)).pipe(
       switchMap((assembly) => {
@@ -70,7 +70,7 @@ export class WorkbenchAssembliesMechanicalContentProvider implements ContentProv
         const item: ContentItem = {
           assemblyType: assembly.assemblyType,
           itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId,
-          itemDescription: assembly.name ? assembly.name : assemblyName,
+          itemDescription: assembly.name,
           catalogNumber: undefined,
           children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components ? assembly.components : assembly.items),
           laborHours: undefined,
