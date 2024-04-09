@@ -34,7 +34,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
-import { TakeoffContext } from '@hcworkspace/hcui/takeoff/core/model';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -129,7 +129,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
-      this.disableGraphicalTakeoff = takeoff.isLinked || takeoff.context === TakeoffContext.Edit;
+      this.disableGraphicalTakeoff = takeoff.isLinked || takeoff.mode === TakeoffMode.Edit;
     });
 
     // Takeoff / Annotations orchestration streams.
@@ -354,7 +354,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.closeAndDisableBottomPanel();
 
-      if (takeoff.context === TakeoffContext.Add && !takeoff.isLinked) {
+      if (takeoff.mode === TakeoffMode.Add && !takeoff.isLinked) {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
         this.takeoffAutomaticFittingService.initFittingsGeneration(takeoff.measureType, takeoff.isAssembly === true);
       }
@@ -373,7 +373,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private resetRunOnTakeoffMeasureChanged() {
     this.coreTakeoffFacade.measureTypeChanged$.pipe(
         withLatestFrom(this.coreTakeoffFacade.activeTakeoff$), 
-        filter(([_, takeoff]) => takeoff.context === TakeoffContext.Add), 
+        filter(([_, takeoff]) => takeoff.mode === TakeoffMode.Add), 
         takeUntil(this.unsubscribe$))
       .subscribe(([action, takeoff]) => {
         this.setTakeoffTool(takeoff.id, action.measureType, takeoff.description);
