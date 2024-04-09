@@ -9,7 +9,7 @@ using Xunit;
 namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
 {
   [Binding]
-  public class DeleteItemFromAuditTrailGrid
+  public class DeleteItemFromAuditTrailGridInPrimaryApplicationWindow
   {
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
@@ -19,7 +19,8 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private ProjectHelper _projectHelper;
     private int[] xyCoords = { 200, 200, 400, 400 };
 
-    public DeleteItemFromAuditTrailGrid(CanvasAnnotationHelper canvasAnnotationHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+    public DeleteItemFromAuditTrailGridInPrimaryApplicationWindow
+    (CanvasAnnotationHelper canvasAnnotationHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
     CommonHelper commonHelper, GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
     GraphicalTakeOffHelper graphicalTakeOffHelper, ProjectHelper projectHelper)
     {

@@ -59,6 +59,7 @@ import {
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
+  TOOLS,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -763,7 +764,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autocountFacade.activeContext$.pipe(takeUntil(this.unsubscribe)).subscribe((context) => {
       this.snackbarService.toggleAutoCountDraw(false);
       this.snackbarService.toggleAutoCountDrawSecondary(false);
-      this.canvasManager.cancelRun(false);
+      if (this.activeCanvasToolName === TOOLS.patternSearch) {
+        this.canvasManager.cancelRun(false);
+      }
 
       switch (context?.type) {
         case AutocountContextType.DrawingPrimarySearch: {

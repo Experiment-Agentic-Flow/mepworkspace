@@ -1,10 +1,11 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { combineLatest, Subject } from 'rxjs';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { SentNotificationMessage } from './models/notification-message';
@@ -20,7 +21,8 @@ export class NotificationsSender implements OnDestroy {
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsFacade: AnnotationsFacade,
     private drawingsFacade: DrawingsFacade,
-    private detachedWindowService: DetachedWindowService
+    private detachedWindowService: DetachedWindowService,
+    private graphicalTakeoffApi: SharedGraphicalTakeoffApi
   ) {}
 
   ngOnDestroy() {
@@ -97,11 +99,11 @@ export class NotificationsSender implements OnDestroy {
           return;
         }
 
-        const nextTakeoffId = this.activeCanvasService.nextTakeoff?.takeoffId;
+        const nextTakeoffId = this.graphicalTakeoffApi.nextTakeoff?.takeoffId;
         // only clear next takeoff if it is the one being saved because
         // other takeoffs may be modified during linking with estimating
         if (takeoffIds.includes(nextTakeoffId)) {
-          this.activeCanvasService.clearNextTakeoff();
+          this.graphicalTakeoffApi.clearNextTakeoff();
         }
 
         const uom = activeDrawingScale.drawingUoM.abbreviation;

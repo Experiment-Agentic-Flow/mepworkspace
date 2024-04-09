@@ -3,7 +3,6 @@ export * from './lib/components/manage-estimate/manage-estimate.component';
 export * from './lib/containers/estimates/estimates.component';
 export * from './lib/hcui-estimates-feature.module';
 export * from './lib/services/estimates-project.guard';
-export * from './lib/services/estimates-resolver.service';
 export * from './lib/services/project-estimates-resolver.service';
 export * from './lib/services/estimates-without-project-resolver.service';
 export * from './lib/services/estimates.guard';
