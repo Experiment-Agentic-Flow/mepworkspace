@@ -1354,7 +1354,7 @@
       "nameAlreadyExists": "Le nom de l'étiquette existe déjà dans cette subdivision"
     },
     "deleteTagDialogTitle": "Supprimer la étiquette",
-    "deleteTagDialogDescription": "Lorsque vous supprimez cette étiquette, elle ne sera plus disponible pour les estimations, mais elle restera attachée aux éléments précédemment attribués. <br/> Êtes-vous sûr de vouloir continuer?",
+    "deleteTagDialogDescription": "Lorsque vous supprimez cette étiquette, elle ne sera plus disponible pour les estimations, mais elle restera attachée aux éléments précédemment attribués. <br/><br/> Êtes-vous sûr de vouloir continuer?",
     "yesDeleteTag": "Oui, Supprimer l'étiquette",
     "noCancel": "Non, Annuler"
   }

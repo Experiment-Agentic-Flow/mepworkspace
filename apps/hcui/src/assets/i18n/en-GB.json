@@ -1354,7 +1354,7 @@
       "nameAlreadyExists": "Tag name already exists in this breakdown"
     },
     "deleteTagDialogTitle": "Delete Tag",
-    "deleteTagDialogDescription": "When deleting this tag it will no longer be available for estimates, but it will remain attached to previously assigned items. <br/> Are you sure you want to proceed?",
+    "deleteTagDialogDescription": "When deleting this tag it will no longer be available for estimates, but it will remain attached to previously assigned items. <br/><br/> Are you sure you want to proceed?",
     "yesDeleteTag": "Yes, Delete Tag",
     "noCancel": "No, Cancel"
   }
