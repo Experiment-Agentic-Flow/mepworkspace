@@ -18,6 +18,7 @@ import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper//tooltip-item-info";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { GlobalConstants } from "../../constants/global-constants";
+import { PastedItemsInfo } from "../../models/pasted-items-info";
 
 @Injectable({providedIn:'root'})
 export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
@@ -98,5 +99,25 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
 
     getTooltipItemInfo(item: Item, category: string): TooltipItem[]{
         return new TooltipItemInfo().getTooltipItemInfo(item, category);
+    }
+
+    getLocalStorageUpdateForCopiedItems(): Item[]{
+        return this.localStorageService.getStorage(GlobalConstants.SrcCopiedItems);
+    }
+
+    getReplaceItemsUpdate(): PastedItemsInfo[]{
+        return this.localStorageService.getStorage(GlobalConstants.ReplaceItemsUpdate);
+    }
+
+    executePasteItemsAction(replaceItems: PastedItemsInfo[]): void{
+        this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
+    }
+
+    checkIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean{
+        return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [srcSystem, destSystem]);
+    }
+
+    checkForDuplicateItems(items: PastedItemsInfo[]): PastedItemsInfo[]{
+        return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [items]);
     }
 }

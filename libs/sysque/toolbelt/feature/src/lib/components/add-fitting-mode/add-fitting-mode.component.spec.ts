@@ -7,11 +7,18 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { AddFittingModeComponent } from './add-fitting-mode.component';
 import { GlobalConstants } from '../../constants/global-constants';
 import { initialState } from '../../+state/tool-belt.reducer';
-import { ADD_FITTING_MODE_FACADE_TOKEN, IAddFittingModeFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-mode-facade-interface'; import { provideMockStore } from '@ngrx/store/testing';
+import {
+  ADD_FITTING_MODE_FACADE_TOKEN,
+  IAddFittingModeFacade,
+} from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-mode-facade-interface';
+import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
 import { FittingTreeViewComponent } from '../add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
+import { AddFittingPanelFrameComponent } from '../add-fitting-panel-frame/add-fitting-panel-frame.component';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { PastedItemsInfo } from '../../models/pasted-items-info';
 
 describe('AddFittingPopupComponent', () => {
   let component: AddFittingModeComponent;
@@ -22,26 +29,75 @@ describe('AddFittingPopupComponent', () => {
   let mockFacade: any;
   let mockTabPanel: any;
   let mockTreeView: any;
+  facade.updateLocalStorage = jest.fn();
+
+  const item1: Item = {
+    descriptionInstance: 'Test Description',
+    descriptionType: 'Test Description Type',
+    angle: '45',
+    connectors: '2',
+    displayPosition: 'Test Position',
+    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    tooltipVisible: true,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: '',
+  };
 
   beforeEach(async () => {
     mockFacade = {
       getFittingTreeViewInstance: () => of(mockTreeView),
-      };
+    };
 
     mockTabPanel = {
       addFittingtabPanel: {
         dxTabPanel: {
           instance: {
-            option: jest.fn()
-          }
-        }
-      }
+            option: jest.fn(),
+          },
+        },
+      },
     };
 
     mockTreeView = {
       instance: {
         option: jest.fn(),
-        selectItem: jest.fn()
+        selectItem: jest.fn(),
       },
       expandItem: jest.fn(),
       onItemClick: jest.fn(),
@@ -49,11 +105,10 @@ describe('AddFittingPopupComponent', () => {
       treeView: {
         instance: {
           option: jest.fn(),
-          selectItem: jest.fn()
-        }
-      }
+          selectItem: jest.fn(),
+        },
+      },
     } as unknown as FittingTreeViewComponent;
-
 
     await TestBed.configureTestingModule({
       declarations: [AddFittingModeComponent],
@@ -63,6 +118,7 @@ describe('AddFittingPopupComponent', () => {
           initialState,
         }),
         { provide: ADD_FITTING_MODE_FACADE_TOKEN, useValue: facade },
+        { provide: AddFittingPanelFrameComponent, useValue: { removeItem: jest.fn() } },
         { provide: FittingTreeViewComponent, useValue: mockTreeView },
       ],
     }).compileComponents();
@@ -148,8 +204,8 @@ describe('AddFittingPopupComponent', () => {
           scheduleID: 'scheduleID',
           fittingEntryID: 1,
           manufacturerName: 'manufacturerName',
-          fittingIDNumber: 'fittingIDNumber'
-        } as FittingTreeView
+          fittingIDNumber: 'fittingIDNumber',
+        } as FittingTreeView,
       ],
       expanded: false,
       isFolder: false,
@@ -157,16 +213,16 @@ describe('AddFittingPopupComponent', () => {
       scheduleID: 'scheduleID',
       fittingEntryID: 1,
       manufacturerName: 'manufacturerName',
-      fittingIDNumber: 'fittingIDNumber'
+      fittingIDNumber: 'fittingIDNumber',
     } as FittingTreeView;
 
     // Assign mock facade and tabPanel to the component
     mockFacade.getTreeViewItem = jest.fn().mockReturnValue(parentItem);
     (component as any).facade = mockFacade;
     component.tabPanel = mockTabPanel;
- 
+
     jest.spyOn(component.fittingTreeView.treeView.instance, 'option');
-   
+
     jest.spyOn(component.fittingTreeView, 'expandItem').mockReturnValue(parentItem);
 
     // Call the method
@@ -176,9 +232,397 @@ describe('AddFittingPopupComponent', () => {
     expect(component.tabPanel.addFittingtabPanel.dxTabPanel.instance.option).toHaveBeenCalledWith('selectedIndex', 1);
     expect(mockFacade.getTreeViewItem).toHaveBeenCalled();
     expect(component.fittingTreeView.expandItem).toHaveBeenCalledWith(parentItem);
-    expect(component.fittingTreeView.treeView.instance.option).toHaveBeenCalledWith('items', component.fittingTreeView.dataSource);
+    expect(component.fittingTreeView.treeView.instance.option).toHaveBeenCalledWith(
+      'items',
+      component.fittingTreeView.dataSource
+    );
     expect(component.fittingTreeView.onItemClick).toHaveBeenCalled();
     expect(component.fittingTreeView.treeView.instance.selectItem).toHaveBeenCalled();
     expect(component.fittingTreeView.showInEnclosingFolder).toHaveBeenCalled();
+  });
+
+  it('should handle storage event for execute paste logic', () => {
+    component.duplicateItemList = [];
+    component.duplicateListIndex = 0;
+    component.pasteItemInfoList = [
+      {
+        isReplace: true,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'someCategory',
+        copiedItem: item1,
+        isDuplicate: true,
+      }
+    ];
+    const warningMessage = 'Test warning message';
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.DuplicateItemsUpdate,
+      newValue: JSON.stringify(warningMessage),
+    });
+    jest.spyOn(component, 'onShowDuplicateError');
+    jest.spyOn(component, 'executePasteLogic');
+    const spy = jest.spyOn(facade, 'updateLocalStorage');
+
+    component.handleStorageEvent(event);
+
+    expect(spy).toBeCalledWith(GlobalConstants.ReplaceItemsUpdate, component.pasteItemInfoList);
+    expect(spy).toBeCalledWith(GlobalConstants.CanExecutePasteLogic, true);
+    expect(component.duplicateItemList).toBeNull();
+    expect(component.duplicateListIndex).toBe(0);
+    expect(component.replaceAll).toBeFalsy();
+  });
+
+  it('should handle storage event for duplicate items', () => {
+    component.duplicateListIndex = 0;
+    component.duplicateItemList = [
+      {
+        copiedItem: item1,
+        isReplace: true,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'someCategory',
+        isDuplicate: true,
+      }
+    ];
+    const warningMessage = 'Test warning message';
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.DuplicateItemsUpdate,
+      newValue: JSON.stringify(warningMessage),
+    });
+    jest.spyOn(component, 'onShowDuplicateError');
+    jest.spyOn(component, 'getAlertInfo');
+
+    component.handleStorageEvent(event);
+
+    expect(component.itemName).toBe(item1.name);
+    expect(component.currentItem).toBe(item1);
+    expect(component.srcSelectedSystem).toBe('srcSelectedSystem');
+    expect(component.destSelectedSystem).toBe('destSelectedSystem');
+    expect(component.dialogTitle).toBe(GlobalConstants.ReplaceItemTitle);
+    expect(component.dialogContent).toBe(GlobalConstants.ReplaceItemContent + item1.name + ' in destSelectedSystem?');
+    expect(component.showDialog).toBeTruthy();
+    expect(component.duplicateListIndex).toBe(1);
+  });
+
+  it('should set warningMessage, showAlert, and showDialog properties on onPasteError call', () => {
+    const event = 'Error message';
+
+    component.onPasteError(event);
+
+    expect(component.warningMessage).toBe(event);
+    expect(component.showDialog).toBe(false);
+  });
+
+  it('should execute paste logic when duplicateListIndex is greater than duplicateItemList length', () => {
+    // Arrange
+    component.duplicateItemList = [];
+    component.duplicateListIndex = 1;
+    const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');
+
+    // Act
+    component.onShowDuplicateError([]);
+
+    // Assert
+    expect(executePasteLogicSpy).toHaveBeenCalled();
+  });
+
+  it('should update local storage, set duplicateItemList, pasteItems, and replaceAll when duplicateItemList is null', () => {
+    // Arrange
+    const event: PastedItemsInfo[] = [
+      {
+        copiedItem: item1,
+        isReplace: true,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'someCategory',
+        isDuplicate: true,
+      },
+    ];
+    jest.spyOn(component, 'getAlertInfo');
+
+    // Act
+    component.onShowDuplicateError(event);
+
+    // Assert
+    expect(component.itemName).toBe(item1.name);
+    expect(component.currentItem).toBe(item1);
+    expect(component.srcSelectedSystem).toBe('srcSelectedSystem');
+    expect(component.destSelectedSystem).toBe('destSelectedSystem');
+    expect(component.dialogTitle).toBe(GlobalConstants.ReplaceItemTitle);
+    expect(component.dialogContent).toBe(GlobalConstants.ReplaceItemContent + item1.name + ' in destSelectedSystem?');
+    expect(component.showDialog).toBeTruthy();
+    expect(component.duplicateListIndex).toBe(1);
+  });
+
+  it('should set showAlert to false and call getAlertInfo when replaceAll is false', () => {
+    // Arrange
+    const event: PastedItemsInfo[] = [
+      {
+        isReplace: true,
+        isReplaceAll: true,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'category',
+        copiedItem: item1,
+        isDuplicate: true,
+      },
+    ];
+    jest.spyOn(component, 'getAlertInfo');
+    component.replaceAll = false;
+
+    // Act
+    component.onShowDuplicateError(event);
+
+    // Assert
+    expect(component.getAlertInfo).toHaveBeenCalled();
+  });
+
+  it('should set alert info and increment duplicateListIndex on getAlertInfo call', () => {
+    // Arrange
+    component.duplicateItemList = [
+      {
+        isReplace: true,
+        isReplaceAll: true,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'category',
+        copiedItem: item1,
+        isDuplicate: false,
+      },
+    ];
+    component.duplicateListIndex = 0;
+
+    // Act
+    component.getAlertInfo();
+
+    // Assert
+    expect(component.itemName).toBe('Test Name');
+    expect(component.currentItem).toBe(item1);
+    expect(component.srcSelectedSystem).toBe('srcSelectedSystem');
+    expect(component.destSelectedSystem).toBe('destSelectedSystem');
+    expect(component.showDialog).toBe(true);
+    expect(component.duplicateListIndex).toBe(1);
+  });
+
+  it('should execute paste logic', () => {
+    // Arrange
+
+    const mockItem1 = {
+      isCancel: false,
+      isReplace: false,
+      isReplaceAll: false,
+      copiedItem: item1,
+      srcSystemName: 'System1',
+      destSystemName: 'System2',
+      category: 'Ladder Cable Tray',
+      isDuplicate: false,
+    };
+    const mockItem2 = {
+      isCancel: true,
+      isReplace: false,
+      isReplaceAll: false,
+      copiedItem: item1,
+      srcSystemName: 'System1',
+      destSystemName: 'System2',
+      category: 'Ladder Cable Tray',
+      isDuplicate: false,
+    };
+    component.pasteItemInfoList = [mockItem1, mockItem2];
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+
+    // Act
+    component.executePasteLogic();
+
+    // Assert
+    expect(component.pasteItemInfoList).toEqual([mockItem1]);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, [mockItem1]);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.CanExecutePasteLogic, true);
+    expect(component.duplicateItemList).toBeNull();
+    expect(component.duplicateListIndex).toBe(0);
+    expect(component.replaceAll).toBe(false);
+  });
+
+  it('should set showDialog to false, update isCancel property, and call remove item method on onCancelClick call', () => {
+    // Arrange
+    const removeItemSpy = jest.spyOn(component, 'onCancelClick');
+    component.showDialog = true;
+    const viewChild = { removeItem: jest.fn() } as any;
+    component.child = viewChild;
+    component.itemName = 'Test Name';
+    component.pasteItemInfoList = [
+      {
+        isReplace: false,
+        copiedItem: item1,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: '',
+        destSystemName: '',
+        category: '',
+        isDuplicate: true,
+      },
+    ];
+    const indexToUpdate = 0;
+
+    // Act
+    component.onCancelClick();
+
+    // Assert
+    expect(component.showDialog).toBe(false);
+    expect(component.pasteItemInfoList[indexToUpdate].isCancel).toBe(true);
+    expect(removeItemSpy).toHaveBeenCalled();
+  });
+
+  it('should set replaceAll to true on onReplaceAll call', () => {
+    // Arrange
+    const event = { detail: true };
+    component.replaceAll = false;
+
+    // Act
+    component.onReplaceAll(event);
+
+    // Assert
+    expect(component.replaceAll).toBe(true);
+  });
+
+  it('should call updateItemsOnReplaceAllCheck method when replaceAll is true', () => {
+    // Arrange
+    component.replaceAll = true;
+    const updateItemsOnReplaceAllCheckSpy = jest.spyOn(component, 'updateItemsOnReplaceAllCheck');
+
+    // Act
+    component.onReplaceClick();
+
+    // Assert
+    expect(updateItemsOnReplaceAllCheckSpy).toHaveBeenCalled();
+  });
+
+  it('should call updateItemsOnReplaceClick method when replaceAll is false', () => {
+    // Arrange
+    component.replaceAll = false;
+    component.itemName = 'Test Name';
+    component.pasteItemInfoList = [
+      {
+        isReplace: true,
+        isReplaceAll: true,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'category',
+        copiedItem: item1,
+        isDuplicate: true,
+      },
+    ];
+    const updateItemsOnReplaceClickSpy = jest.spyOn(component, 'updateItemsOnReplaceClick');
+    jest.spyOn(component, 'onShowDuplicateError');
+    component.duplicateItemList = [
+      {
+        copiedItem: item1,
+        isReplace: true,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'someCategory',
+        isDuplicate: true,
+      },
+    ];
+
+    jest.spyOn(facade, 'updateLocalStorage');
+    jest.spyOn(component.duplicateItemList, 'filter');
+    jest.spyOn(component, 'getAlertInfo');
+
+    // Act
+    component.onReplaceClick();
+
+    // Assert
+    expect(updateItemsOnReplaceClickSpy).toHaveBeenCalled();
+  });
+
+  it('should update items on replace click', () => {
+    // Arrange
+    component.showDialog = true;
+    component.itemName = 'Test Name';
+    component.pasteItemInfoList = [
+      {
+        isReplace: false,
+        copiedItem: item1,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: '',
+        destSystemName: '',
+        category: '',
+        isDuplicate: true,
+      },
+    ];
+    component.duplicateItemList = [
+      {
+        copiedItem: item1,
+        isReplace: true,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'someCategory',
+        isDuplicate: true,
+      },
+    ];
+    const indexToUpdate = 0;
+    jest.spyOn(component.duplicateItemList, 'filter');
+    const onShowDuplicateErrorSpy = jest.spyOn(component, 'onShowDuplicateError');
+
+    // Act
+    component.updateItemsOnReplaceClick();
+
+    // Assert
+    expect(component.showDialog).toBe(true);
+    expect(component.pasteItemInfoList[indexToUpdate].isReplace).toBe(true);
+    expect(onShowDuplicateErrorSpy).toHaveBeenCalledWith(component.duplicateItemList);
+  });
+
+  it('should update items on replaceAll check', () => {
+    // Arrange
+    component.showDialog = true;
+    component.pasteItemInfoList = [
+      {
+        isReplace: false,
+        copiedItem: item1,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: '',
+        destSystemName: '',
+        category: '',
+        isDuplicate: true,
+      },
+      {
+        isReplace: false,
+        copiedItem: item1,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: '',
+        destSystemName: '',
+        category: '',
+        isDuplicate: false,
+      },
+    ];
+    const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');
+
+    // Act
+    component.updateItemsOnReplaceAllCheck();
+
+    // Assert
+    expect(component.showDialog).toBe(false);
+    expect(component.pasteItemInfoList[0].isReplaceAll).toBe(true);
+    expect(component.pasteItemInfoList[1].isReplaceAll).toBe(false);
+    expect(component.pasteItemInfoList[0].isCancel).toBe(false);
+    expect(component.pasteItemInfoList[1].isCancel).toBe(false);
+    expect(executePasteLogicSpy).toHaveBeenCalled();
   });
 });

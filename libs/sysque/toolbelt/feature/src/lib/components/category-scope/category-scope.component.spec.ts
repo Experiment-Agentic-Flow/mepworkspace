@@ -83,7 +83,7 @@ describe('CategoryScopeComponent', () => {
     defaultFor: '',
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: ''
+    itemPath: '',
   };
 
   const fittingItem2: Item = {
@@ -131,7 +131,7 @@ describe('CategoryScopeComponent', () => {
     defaultFor: '',
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: ''
+    itemPath: '',
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -177,7 +177,7 @@ describe('CategoryScopeComponent', () => {
     offSetType: '',
     bendType: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: ''
+    itemPath: '',
   };
 
   beforeEach(() => {
@@ -207,8 +207,8 @@ describe('CategoryScopeComponent', () => {
 
   it('should set firstCategory if categoryList$ is not null and contains items on ngOnInit', () => {
     const mockCategories: TabDescription[] = [
-      { tabName: 'Category 1', tabType: 'test', isCustomContent: 'test'},
-      { tabName: 'Category 2', tabType: 'test', isCustomContent: 'test'}
+      { tabName: 'Category 1', tabType: 'test', isCustomContent: 'test' },
+      { tabName: 'Category 2', tabType: 'test', isCustomContent: 'test' },
     ];
 
     component.categoryList$ = of(mockCategories);
@@ -273,7 +273,7 @@ describe('CategoryScopeComponent', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
-      itemPath: ''
+      itemPath: '',
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -327,7 +327,7 @@ describe('CategoryScopeComponent', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
-      itemPath: ''
+      itemPath: '',
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -381,7 +381,7 @@ describe('CategoryScopeComponent', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
-      itemPath: ''
+      itemPath: '',
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -435,7 +435,7 @@ describe('CategoryScopeComponent', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
-      itemPath: ''
+      itemPath: '',
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -593,7 +593,7 @@ describe('CategoryScopeComponent', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
     };
     component.updateMenuItems(item);
 
@@ -652,7 +652,7 @@ describe('CategoryScopeComponent', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
     };
     component.updateMenuItems(item);
 
@@ -706,7 +706,7 @@ describe('CategoryScopeComponent', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
     };
     component.updateMenuItems(item);
 
@@ -1162,6 +1162,7 @@ describe('CategoryScopeComponent', () => {
 
   it('should update the localStorage with the updated copiedFitting array', () => {
     // Arrange
+    component.key = 'src';
     const value = 'copy';
     const imgElement = document.createElement('img');
     imgElement.id = 's_testPosition-src';
@@ -1182,11 +1183,11 @@ describe('CategoryScopeComponent', () => {
     // Arrange
     const value = 'copy';
     component.copiedItemNameList = [];
-
+    component.key = 'adf';
     const imgElement = document.createElement('img');
-    imgElement.id = 's_testPosition-src';
+    imgElement.id = 's_testPosition-adf';
     const divElement = document.createElement('div');
-    divElement.id = 's_testPosition-src-d';
+    divElement.id = 's_testPosition-adf-d';
     document.body.appendChild(imgElement);
     document.body.appendChild(divElement);
     const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);

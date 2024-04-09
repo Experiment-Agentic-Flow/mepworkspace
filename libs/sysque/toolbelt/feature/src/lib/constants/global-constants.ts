@@ -213,7 +213,6 @@ export class GlobalConstants {
     public static System = 'System';
     public static Category = 'Category';
     public static CreateCategoryReuqestName = 'CreateCategory';
-    public static Scope = 'scope';
 
     //Keys for message handler
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
@@ -314,12 +313,16 @@ export class GlobalConstants {
     public static ShowInEnclosingFolderLabel: string = "Show in Enclosing Folder"
 
     //keys for copy fittings
-    public static CopiedItems : string="copiedItems";
-    public static DuplicateItemsUpdate: string = "duplicateItemsUpdate";
-    public static ReplaceItemsUpdate: string = "replaceItemsUpdate";
-    public static SrcCopiedItems: string ="srcCopiedItems";
-    public static IsCustomContent: string = "isCustomContent";
-    public static CanExecutePasteLogic: string = "canExecutePasteLogic";
+    public static CopiedItems = "copiedItems";
+    public static DuplicateItemsUpdate = "duplicateItemsUpdate";
+    public static ReplaceItemsUpdate = "replaceItemsUpdate";
+    public static SrcCopiedItems ="srcCopiedItems";
+    public static IsCustomContent = "isCustomContent";
+    public static CanExecutePasteLogic = "canExecutePasteLogic";
+    public static ReplaceItemTitle = 'Replace Item';
+    public static ReplaceItemContent = 'Do you wish to replace the ';
+    public static FittingsBelogsTo = "Fittings belong to '";
+    public static PleasePasteIn = "' tab. Please paste in '";
     
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';

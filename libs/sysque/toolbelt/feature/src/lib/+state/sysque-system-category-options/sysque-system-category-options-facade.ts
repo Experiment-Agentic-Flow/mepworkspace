@@ -69,7 +69,7 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   }
 
   getSystemState(): SysqueElectricalState {
-    const scope = this.localStorageService.getStorage(GlobalConstants.Scope);
+    const scope = this.localStorageService.getStorage(GlobalConstants.SCOPE);
     return this.localStorageService.getStorage(scope) as SysqueElectricalState;
   }
 
