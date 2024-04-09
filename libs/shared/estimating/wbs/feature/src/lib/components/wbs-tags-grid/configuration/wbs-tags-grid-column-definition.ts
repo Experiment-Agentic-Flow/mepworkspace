@@ -25,33 +25,41 @@ export class WbsTagsGridColumnDefinition {
   }
 
   createColumns() {
-    this.translocoService.selectTranslate('grid.name', {}, this.translationScopes.find(x => x.scope === featureScopeName)).pipe().subscribe((value) => {
-      this.name = createColumnOptions({
-        dataField: 'name',
-        caption: this.translocoService.translate('wbs.grid.name'),
-        cssClass: 'read-only-cell',
-        allowSorting: false,
-        allowSearch: false,
-        allowFiltering: false,
-        allowEditing: true,
+    this.translocoService
+      .selectTranslate(
+        'grid.name',
+        {},
+        this.translationScopes.find((x) => x.scope === featureScopeName)
+      )
+      .pipe()
+      .subscribe(() => {
+        this.name = createColumnOptions({
+          dataField: 'name',
+          caption: this.translocoService.translate('wbs.grid.name'),
+          cssClass: 'read-only-cell',
+          allowSorting: false,
+          allowSearch: false,
+          allowFiltering: false,
+          allowEditing: true,
 
-    validationRules: [
-      createRequiredRule({
-        message: this.translocoService.translate('wbs.validationMessage.nameRequired'),
-      }),
-      createCustomRule({
-        type: 'custom',
-        message: this.translocoService.translate('wbs.validationMessage.nameAlreadyExists'),
-        validationCallback: (event) => this.validateUserInputTagAlreadyExists(event),
-        ignoreEmptyValue: true,
-        reevaluate: false,
-      }),
-    ],
-  });
+          validationRules: [
+            createRequiredRule({
+              message: this.translocoService.translate('wbs.validationMessage.nameRequired'),
+            }),
+            createCustomRule({
+              type: 'custom',
+              message: this.translocoService.translate('wbs.validationMessage.nameAlreadyExists'),
+              validationCallback: (event) => this.validateUserInputTagAlreadyExists(event),
+              ignoreEmptyValue: true,
+              reevaluate: false,
+            }),
+          ],
+        });
+      });
+  }
 
   validateUserInputTagAlreadyExists(event) {
     const userInput = event.value;
-
     if (this.wbsTagsNames.includes(userInput.trim())) {
       return false;
     }
