@@ -3,6 +3,7 @@ using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
 using MEP.automation.core.Helpers;
+using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -20,8 +21,9 @@ namespace hcui_e2e.Steps.CloseoutSteps
     private BreakdownFactoringPage _breakdownFactoringPage;
     private FinalPricingPage _finalPricingPage;
     private WaitHelper _waitHelper;
+    private ProjectHelper _projectHelper;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
-    public BreakdownFactoringSteps(NavigationMenuPage navigationMenuPage, LaborPage laborPage, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringPage breakdownFactoringPage,FinalPricingPage finalPricingPage, WaitHelper waitHelper)
+    public BreakdownFactoringSteps(NavigationMenuPage navigationMenuPage, LaborPage laborPage, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringPage breakdownFactoringPage,FinalPricingPage finalPricingPage, WaitHelper waitHelper,ProjectHelper projectHelper)
     {
       _navigationMenuPage = navigationMenuPage;
       _laborPage = laborPage;
@@ -29,6 +31,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _breakdownFactoringPage = breakdownFactoringPage;
       _finalPricingPage = finalPricingPage;
       _waitHelper = waitHelper;
+      _projectHelper = projectHelper;
     }
 
     [When(@"the estimator navigates to labor breakdown factoring page")]
@@ -117,6 +120,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     public void ThenDrawingBreakdownShouldBeDeleted()
     {
       Assert.True(_breakdownFactoringPage.IsRemoveBreakdownTextDisplayed());
+      _projectHelper.DeleteAllProjects();
     }
   }
 }
