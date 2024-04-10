@@ -26,7 +26,7 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     public backendService: BackendService
   ) {}
 
-  requestSystemOptions(
+  public requestSystemOptions(
     nameOfRequest: string,
     systemName: string,
     selectedCategory: string,
@@ -39,7 +39,7 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     return of(result) as Observable<SystemOptionsReturnCodes>;
   }
 
-  requestCategoryOptions(
+  public requestCategoryOptions(
     requestName: string,
     newCategoryName: string,
     systemName: string,
@@ -50,15 +50,15 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
       : this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName, oldCategoryName]);
   }
 
-  closeWindow() {
+  public closeWindow() {
     this.backendService.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
   }
 
-  windowResize(height: number) {
+  public windowResize(height: number) {
     this.backendService.messageHandler.sendRequest(GlobalConstants.ChangeHeight, [height]);
   }
 
-  updateSystemInfo(sytemName: string) {
+  public updateSystemInfo(sytemName: string) {
     let systemInfo = [];
     this.store.select(selectSystemInfo).subscribe((data: SystemInfo[]) => {
       systemInfo = data;
@@ -68,12 +68,12 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     this.store.dispatch(UpdateSystemInfoSuccess({ systemInfo: systemInfo }));
   }
 
-  getSystemState(): SysqueElectricalState {
+  public getSystemState(): SysqueElectricalState {
     const scope = this.localStorageService.getStorage(GlobalConstants.SCOPE);
     return this.localStorageService.getStorage(scope) as SysqueElectricalState;
   }
 
-  showWindow() {
+  public showWindow() {
     this.backendService.onShowWindow();
   }
 }
