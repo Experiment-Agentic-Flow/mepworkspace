@@ -101,14 +101,13 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
   editEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.editEstimate),
-      withLatestFrom(this.estimatesFacade.allEstimatesInfo$, this.estimatesFacade.selectedEstimate$),
-      switchMap(([action, estimates, selectedEstimate]) => {
+      withLatestFrom(this.estimatesFacade.selectedEstimate$),
+      switchMap(([action, selectedEstimate]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
           mergeMap((data) => {
             const emits: Action[] = [
               EstimateActions.editEstimateSuccess({
                 estimate: data,
-                removeFromActiveEstimates: Boolean(action.removeFromActiveEstimates),
               }),
             ];
             if (

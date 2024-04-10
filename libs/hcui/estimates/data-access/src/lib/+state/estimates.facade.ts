@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Store } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
@@ -23,7 +23,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject);
   duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
   isOnManageEstimate$ = this.store.select(hcuiEstimatesQuery.getIsOnManageEstimate);
-  managedEstimatePageFrom$ = this.store.select(hcuiEstimatesQuery.getManagedEstimatePageFrom);
 
   constructor(
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub,
@@ -32,18 +31,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     super(store);
   }
 
-  manageEstimateWithNewProject(
-    pendingEstimate: HcuiEstimateViewModel,
-    pendingEstimateMode: PendingEstimateMode,
-    managedEstimatePageFrom: ManageEstimatePageFrom
-  ) {
-    this.store.dispatch(
-      HcuiEstimateActions.manageEstimateWithNewProject({
-        pendingEstimate,
-        pendingEstimateMode,
-        managedEstimatePageFrom,
-      })
-    );
+  manageEstimateWithNewProject(pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode) {
+    this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode }));
   }
 
   checkEstimatesWithoutProject() {
@@ -87,9 +76,5 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   setIsOnManageEstimate(isOnManageEstimate: boolean) {
     this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
-  }
-
-  editEstimateFromAllEstimatesPage(estimate: HcuiEstimateViewModel) {
-    this.store.dispatch(HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate }));
   }
 }

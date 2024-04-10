@@ -2,7 +2,7 @@ import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, 
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -413,8 +413,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
         this.estimateFacade.manageEstimateWithNewProject(
           this.estimateViewModel,
-          this.isNewEstimate ? PendingEstimateMode.Create : PendingEstimateMode.Edit,
-          this.isEstimateFromAllEstimatesPage ? ManageEstimatePageFrom.AllEstimates : null,
+          this.isNewEstimate ? PendingEstimateMode.Create : PendingEstimateMode.Edit
         );
         return;
       }
@@ -423,12 +422,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         this.storeSelectedIndustry();
         this.estimateStateService.setProjectId(this.selectedProjectId);
         this.estimateFacade.createEstimate(this.estimateViewModel);
-      } else if (this.isEstimateFromAllEstimatesPage) {
-        this.estimateFacade.editEstimateFromAllEstimatesPage(this.estimateViewModel);
       } else {
-        let removeFromActiveEstimates =
-          this.projectId != this.estimateViewModel.projectId && this.projectId != NO_PROJECT;
-        this.estimateFacade.editEstimate(this.estimateViewModel, removeFromActiveEstimates);
+        this.estimateFacade.editEstimate(this.estimateViewModel);
       }
     }
   }

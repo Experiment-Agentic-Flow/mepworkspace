@@ -72,8 +72,8 @@ export class EstimatesFacade {
     this.store.dispatch(EstimateActions.createEstimate({ estimate }));
   }
 
-  editEstimate(estimate: Estimate, removeFromActiveEstimates: boolean = false) {
-    this.store.dispatch(EstimateActions.editEstimate({ estimate, removeFromActiveEstimates }));
+  editEstimate(estimate: Estimate) {
+    this.store.dispatch(EstimateActions.editEstimate({ estimate }));
   }
 
   selectEstimate(id: string) {

@@ -200,6 +200,7 @@ const appRoutes: Routes = [
   {
     path: ':projectId/estimates',
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
+    canDeactivate: [CanDeactivateGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {

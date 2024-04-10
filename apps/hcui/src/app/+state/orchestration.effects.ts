@@ -18,7 +18,7 @@ import {
   UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimate, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import {
   EstimateLineItemPriceUpdate,
@@ -243,19 +243,14 @@ export class OrchestrationEffects {
       withLatestFrom(
         this.estimatesFacade.pendingEstimate$,
         this.estimatesFacade.pendingEstimateMode$,
-        this.estimatesFacade.managedEstimatePageFrom$
       ),
       filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Edit),
-      map(([action, pendingEstimate, pendingEstimateMode, managedEstimatePageFrom]) => {
+      map(([action, pendingEstimate, pendingEstimateMode]) => {
         pendingEstimate = { ...pendingEstimate, projectId: action.payload.id };
-        //TODO: this is a hack to edit estimate from the all estimates page to call editEstimateFromAllEstimatesPage. This estimatesFacade.managedEstimatePageFrom$ should be removed in this refactor HON-25732
 
-        return managedEstimatePageFrom === ManageEstimatePageFrom.AllEstimates
-          ? HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate: pendingEstimate })
-          : EstimateActions.editEstimate({
-              estimate: pendingEstimate,
-              removeFromActiveEstimates: true, // this is needed to ensure that the UI list of estimates is updated when an estimate is moved to a different project
-            });
+        return EstimateActions.editEstimate({
+          estimate: pendingEstimate,
+        });
       })
     )
   );

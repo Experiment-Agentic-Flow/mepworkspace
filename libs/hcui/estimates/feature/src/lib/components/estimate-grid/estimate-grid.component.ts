@@ -1,6 +1,7 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import cloneDeep from 'lodash/cloneDeep';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
@@ -16,13 +17,12 @@ import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
   templateUrl: './estimate-grid.component.html',
   styleUrls: ['./estimate-grid.component.scss'],
 })
-export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
+export class HcuiEstimateGridComponent implements OnInit {
   private readonly createEstimateUrlFragmentPath = 'create-estimate';
 
-  private readonly unsubscribe$ = new Subject<void>();
-
+  private readonly destroy: DestroyRef = inject(DestroyRef);
   gridOptions: MEPGridOptions;
-  allEstimates: EstimateInfo[] =[] //HcuiEstimateViewModel[] = []; TODO: check if need here HcuiEstimateViewModel
+  allEstimates: EstimateInfo[] = []; //HcuiEstimateViewModel[] = []; TODO: check if need here HcuiEstimateViewModel
 
   hideCreateEstimateButton = true;
   hideEditEstimateButton = true;
@@ -32,7 +32,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   isNewEstimate: boolean;
   projectId: string;
 
-  isCreateEstimatePopUpVisible: boolean;
+  isManageEstimatePopUpVisible: boolean;
   isDuplicateEstimatePopUpVisible: boolean;
   isDuplicateEstimateFeatureEnabled = false;
 
@@ -95,7 +95,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
           this.stateService.selectedProjectId$,
           this.stateService.featureFlagData$
         ),
-        filter(([, , selectedProjectId, ,]) => selectedProjectId !== undefined),
+        filter(([, , selectedProjectId, ,]) => !!selectedProjectId),
         takeUntilDestroyed()
       )
       .subscribe(([allEstimates, loaded, projectId, ffData]) => {
@@ -109,7 +109,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
 
         if (loaded) {
           this.hideCreateEstimateButton = this.projectId === NO_PROJECT;
-          allEstimates = allEstimates.filter(item=> item.projectId === this.projectId);
+          allEstimates = allEstimates.filter((item) => item.projectId === this.projectId);
           this.allEstimates = allEstimates;
         }
 
@@ -132,6 +132,18 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.estimatesFacade.clearSelectedEstimate();
+    this.estimatesFacade.selectedEstimate$
+      .pipe(
+        filter((selectedEstimate) => !!selectedEstimate),
+        takeUntilDestroyed(this.destroy)
+      )
+      .subscribe((estimate) => {
+        const selectedEstimate = cloneDeep(estimate);
+        this.estimateViewModel = selectedEstimate;
+        this.isManageEstimatePopUpVisible = true;
+      });
+
     this.user = this.route.snapshot.data['user'];
   }
 
@@ -174,13 +186,12 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.isCreateEstimatePopUpVisible = true;
+    this.isManageEstimatePopUpVisible = true;
   }
 
   onEditEstimate(estimate: HcuiEstimateViewModel) {
-    this.isNewEstimate = false;
-    this.estimateViewModel = estimate;
-    this.isCreateEstimatePopUpVisible = true;
+    this.estimatesFacade.selectEstimate(estimate.id);
+    this.estimatesFacade.setIsOnManageEstimate(true);
   }
 
   onClosePopup() {
@@ -189,10 +200,9 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
       this.autoCreateEstimateMode = false;
     }
 
-    this.isCreateEstimatePopUpVisible = false;
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
+    this.isManageEstimatePopUpVisible = false;
+    this.isNewEstimate = false;
+    this.estimatesFacade.clearSelectedEstimate();
+    this.estimatesFacade.setIsOnManageEstimate(false);
   }
 }

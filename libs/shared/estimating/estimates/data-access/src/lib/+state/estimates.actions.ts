@@ -65,10 +65,7 @@ export const deleteEstimateFailure = createAction('[Estimates] Delete Estimate F
 
 export const updateEstimate = createAction('[Estimates] Update Estimate', props<{ updatedEstimate: Estimate }>());
 
-export const editEstimate = createAction(
-  '[Estimates] Edit Estimate',
-  props<{ estimate: Estimate; removeFromActiveEstimates?: boolean }>()
-);
+export const editEstimate = createAction('[Estimates] Edit Estimate', props<{ estimate: Estimate }>());
 
 export const editEstimateSuccess = createAction(
   '[Estimates] Edit Estimate Success',
