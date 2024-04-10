@@ -88,7 +88,6 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
             )
             .subscribe(([order, _]) => {
                 this.mepGrid.dxGrid.instance.beginUpdate();
-                this.setGridColumnEditing(order);
                 this.mepGrid.dxGrid.instance.endUpdate();
                 if (order.erpSync.status) {
                     this.initializeERPStatus(order);
@@ -107,18 +106,6 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
             const columnPickerContainer = this.document.querySelector('.items-container') as any;
             columnPickerContainer.style.maxHeight = '250px';
         });
-    }
-
-    private setGridColumnEditing(order: OrderResponse) {
-        const disableEditing = order.isDigital || order.status.value === OrderStatusEnum.Ordered;
-        const gridOptions = this.gridConfig.getGridOptions();
-        gridOptions.columns
-            .filter((column) => column.allowEditing)
-            .forEach((column) => disableEditing && this.mepGrid.dxGrid.instance.columnOption(
-                column.dataField,
-                'allowEditing',
-                false
-            ));
     }
 
     syncOrderEvent() {
@@ -238,6 +225,7 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
 
                     this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((_) => {
                         this.setupInProgressChip();
+                        this.setGridColumnEditing();
                     });
 
                     this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((response) => {
@@ -253,6 +241,18 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
         }
     }
 
+    private setGridColumnEditing() {
+        const gridOptions = this.gridConfig.getGridOptions();
+        gridOptions.columns
+            .filter(column => column.allowEditing)
+            .forEach(column => {
+                this.mepGrid.dxGrid.instance.columnOption(
+                    column.dataField,
+                    'allowEditing',
+                    false
+                )
+            });
+    }
 
     private validateOrderItems(): boolean {
         let wrongPriceMessage: string;

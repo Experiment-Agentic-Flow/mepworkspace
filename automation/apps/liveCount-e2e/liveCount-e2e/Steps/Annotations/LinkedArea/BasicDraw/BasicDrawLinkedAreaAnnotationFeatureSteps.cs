@@ -111,6 +111,18 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _assertHelper.AreaAssertHelper(_expectedAreaData);
       }
 
+      [When(@"the estimator draws a linked area annotation on custom layer with custom style")]
+      public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnCustomLayerWithCustomStyle()
+      {
+        DrawCustomLinkedArea();
+      }
+
+      [When(@"the estimator draws a linked area annotation on default layer with default style")]
+      public void WhenTheEstimatorDrawsALinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
+      {
+        DrawDefaultLinkedArea();
+      }
+
       [When(@"the estimator locks the linked area annotation via the context menu")]
       public void WhenTheEstimatorLocksTheLinkedAreaAnnotationViaTheContextMenu()
       {
@@ -187,7 +199,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
           _expectedAreaData = _metricAreaData;
           _expectedStyleData = _defaultStyleData;
         }
-        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+        _canvasSetupHelper.LaunchCanvasSetActualSize();
         _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyCoords);
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       }

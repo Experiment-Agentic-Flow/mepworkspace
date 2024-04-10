@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from "@angular/core";
 import { OrderLineResponse, OrderResponse, OrderStatusEnum, ProgressStatusEnum } from "@hcworkspace/sxui/orders/model";
-import { filter, takeUntil } from "rxjs/operators";
+import { filter, take, takeUntil } from "rxjs/operators";
 import { RelationshipResponse } from "@hcworkspace/shared/content/distributor/management/model";
 import { Subject } from "rxjs";
 import { DatePipe } from "@angular/common";
@@ -8,6 +8,7 @@ import { TranslocoService } from "@ngneat/transloco";
 import { OrderStatusService } from "../../services/order-status.service";
 import { AbstractControl, FormBuilder, FormGroup } from "@angular/forms";
 import cloneDeep from 'lodash/cloneDeep';
+import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
 
 @Component({
   selector: 'mep-sxui-order-details-card',
@@ -15,7 +16,7 @@ import cloneDeep from 'lodash/cloneDeep';
   styleUrls: ['./order-details-card.component.scss'],
   providers: [DatePipe]
 })
-export class OrderDetailsCardComponent implements OnChanges {
+export class OrderDetailsCardComponent implements OnInit, OnChanges {
 
   @Input() order: OrderResponse = <OrderResponse>{};
   @Input() relationships: RelationshipResponse[] = [];
@@ -38,7 +39,6 @@ export class OrderDetailsCardComponent implements OnChanges {
   isSendSubmitted = false;
   isDraft = false;
   enableERPValidation = false;
-  isOrderReadonly = false;
 
   get statusControl() {
     return this.orderForm?.get('status');
@@ -51,8 +51,15 @@ export class OrderDetailsCardComponent implements OnChanges {
   constructor(private datePipe: DatePipe,
               private translocoService: TranslocoService,
               private orderStatusService: OrderStatusService,
+              private ordersFacade: OrdersFacade,
               private formBuilder: FormBuilder) {
     this.setupOrderForm();
+  }
+
+  ngOnInit() {
+    this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((_) => {
+      this.glCodeControl.disable({ emitEvent: false })
+    });
   }
 
   ngOnChanges() {
@@ -115,30 +122,14 @@ export class OrderDetailsCardComponent implements OnChanges {
         },
         { emitEvent: false }
     );
-    this.isOrderReadonly =
-        this.order.isDigital &&
-        (this.order.status.value === OrderStatusEnum.Submitted ||
-            this.order.status.value === OrderStatusEnum.Resubmitted ||
-            this.order.status.value === OrderStatusEnum.ChangesPending
-        );
-    this.disableOrderFields();
 
     if(this.order.erpSync.status && this.order.erpSync.status?.value !== ProgressStatusEnum.Failed) {
       this.orderWasSync = true;
     }
   }
 
-  private disableOrderFields() {
-    if (this.isOrderReadonly) {
-      this.statusControl.disable();
-      this.glCodeControl.disable();
-    }
-  }
-
   changeGlCodeVisible(value: boolean) {
-    if (!this.isOrderReadonly) {
-      this.glCodeVisible = value;
-    }
+    this.glCodeVisible = value;
   }
 
   submitSyncRequest() {
