@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { StylesPartialState } from './styles.reducer';
-import * as StylesActions from './styles.actions';
-import { stylesQuery } from './styles.selectors';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Store } from '@ngrx/store';
+import * as StylesActions from './styles.actions';
+import { StylesPartialState } from './styles.reducer';
+import { stylesQuery } from './styles.selectors';
 
 @Injectable()
 export class StylesFacade {
@@ -20,14 +20,13 @@ export class StylesFacade {
   layerIdForNewStyle$ = this.store.select(stylesQuery.getLayerIdForNewStyle);
   layerNameForNewStyle$ = this.store.select(stylesQuery.getLayerNameForNewStyle);
 
-  toggleCreateStyleDialog = () =>
-    this.store.dispatch(StylesActions.toggleCreateStyleDialog());
+  toggleCreateStyleDialog = () => this.store.dispatch(StylesActions.toggleCreateStyleDialog());
 
-  toggleAddCompanyStylesDialog = () =>
-    this.store.dispatch(StylesActions.toggleAddCompanyStylesDialog());
+  toggleAddCompanyStylesDialog = () => this.store.dispatch(StylesActions.toggleAddCompanyStylesDialog());
 
-  toggleCreateStyleForLayerDialog = (layerId: string, layerName: string) =>
+  toggleCreateStyleForLayerDialog(layerId: string, layerName: string) {
     this.store.dispatch(StylesActions.toggleCreateStyleForLayerDialog({ layerId, layerName }));
+  }
 
   forceClosePopupDialogs = () => this.store.dispatch(StylesActions.forceClosePopupDialogs());
 

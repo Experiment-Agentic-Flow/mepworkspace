@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 
 /**
@@ -18,7 +19,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     return this.activeCanvasService.nextTakeoff;
   }
 
-  constructor(private activeCanvasService: ActiveCanvasService) {}
+  constructor(
+    private activeCanvasService: ActiveCanvasService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+  ) {}
 
   setNextTakeoff(nextTakeoff: NextTakeoff): void {
     this.activeCanvasService.setNextTakeoff(nextTakeoff);
@@ -26,5 +30,13 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   clearNextTakeoff(): void {
     this.activeCanvasService.clearNextTakeoff();
+  }
+
+  selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false): void {
+    this.sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
+  }
+
+  selectAnnotationsByGroupIds(groupIds: string[], isExternal: boolean = false): void {
+    this.sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds(groupIds, isExternal);
   }
 }

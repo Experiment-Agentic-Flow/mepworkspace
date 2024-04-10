@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { CalculationBaseType, ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { CalculationBaseType, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
@@ -106,6 +106,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 20,
           frequency: 1,
           itemDescription: '',
@@ -120,6 +121,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 6,
           frequency: 1,
           itemDescription: '',
@@ -152,6 +154,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 5,
           frequency: 1,
           itemDescription: '',
@@ -166,6 +169,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 10,
           frequency: 1,
           itemDescription: '',
@@ -191,6 +195,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 5,
           frequency: 1,
           itemDescription: '',
@@ -205,6 +210,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 22,
           frequency: 1,
           itemDescription: '',
@@ -231,6 +237,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 5,
           frequency: 1,
           itemDescription: '',

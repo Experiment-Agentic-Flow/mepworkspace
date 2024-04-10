@@ -269,9 +269,9 @@
     "Drawing": "No drawing",
     "Labor": "0.584",
     "MeasureType": "Length Based",
-    "NetPrice": "128.45",
+    "NetPrice": "156.47",
     "Origin": "Manual",
-    "Price": "128.45",
+    "Price": "156.47",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -280,7 +280,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "5.840",
-    "TotalPrice": "1,284.49",
+    "TotalPrice": "1,564.69",
     "WorkBreakdown": "WBS"
   },
   // LnC assembly
@@ -292,9 +292,9 @@
     "Drawing": "No drawing",
     "Labor": "0.584",
     "MeasureType": "",
-    "NetPrice": "128.45",
+    "NetPrice": "156.47",
     "Origin": "Manual",
-    "Price": "128.45",
+    "Price": "156.47",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -304,7 +304,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "5.840",
-    "TotalPrice": "1,284.49",
+    "TotalPrice": "1,564.69",
     "WorkBreakdown": "WBS"
   },
   //Custom LnC Assembly
@@ -316,9 +316,9 @@
     "Drawing": "No drawing",
     "Labor": "0.955",
     "MeasureType": "",
-    "NetPrice": "19.63",
+    "NetPrice": "47.65",
     "Origin": "Manual",
-    "Price": "19.63",
+    "Price": "47.65",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -328,7 +328,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "9.547",
-    "TotalPrice": "196.33",
+    "TotalPrice": "476.53",
     "WorkBreakdown": "WBS"
   },
   // Custom Count only assembly
@@ -340,9 +340,9 @@
     "Drawing": "No drawing",
     "Labor": "2.040",
     "MeasureType": "Count Based",
-    "NetPrice": "776.89",
+    "NetPrice": "804.91",
     "Origin": "Manual",
-    "Price": "776.89",
+    "Price": "804.91",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -351,7 +351,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "20.400",
-    "TotalPrice": "7,768.92",
+    "TotalPrice": "8,049.12",
     "WorkBreakdown": "WBS"
   }
 ]

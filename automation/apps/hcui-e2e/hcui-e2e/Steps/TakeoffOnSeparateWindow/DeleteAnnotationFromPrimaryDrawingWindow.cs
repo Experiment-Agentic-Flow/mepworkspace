@@ -1,4 +1,3 @@
-using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using hcui_e2e.Pages.AuditTrail;
@@ -15,7 +14,7 @@ using Xunit;
 namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
 {
   [Binding]
-  public class DeleteAnnotationFromCanvas
+  public class DeleteAnnotationFromPrimaryDrawingWindow
   {
     private AuditTrailPage _auditTrailPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
@@ -25,8 +24,12 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private ProjectHelper _projectHelper;
     private EstimateLineItemData _cancelContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
     private int[] xyCoords = { 200, 200, 400, 400 };
-    
-    public DeleteAnnotationFromCanvas(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage, CommonHelper commonHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, ProjectHelper projectHelper)
+
+    public DeleteAnnotationFromPrimaryDrawingWindow
+    (AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
+    CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+    CommonHelper commonHelper, GraphicalTakeOffHelper graphicalTakeOffHelper,
+    ProjectHelper projectHelper)
     {
       _auditTrailPage = auditTrailPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -79,8 +82,6 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       Assert.Equal(1, _auditTrailPage.ReturnNoOfRowsInGrid());
       _graphicalTakeOffHelper.CombineWindows();
       _projectHelper.DeleteAllProjects();
-
     }
-
   }
 }

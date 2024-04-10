@@ -26,7 +26,7 @@ export class LoginOrchestrationEffects {
     private authenticateFacade: MepAuthenticateFacade,
     private stateService: StateService,
     private mepFeatureService: MepFeatureService
-  ) {}
+  ) { }
 
   setToken$ = createEffect(() =>
     this.actions$.pipe(
@@ -88,7 +88,7 @@ export class LoginOrchestrationEffects {
   clearToken$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActions.MepAuthenticateActionTypes.CLEAR_TOKEN),
-      withLatestFrom(this.stateService.clearLocalStorage$ ?? of(false)),
+      withLatestFrom(this.stateService.clearLocalStorage$),
       map(([_, clearLocalStorage]) => new MepAuthenticateActions.ClearTokenUnderFeatureFlag(clearLocalStorage))
     )
   );
@@ -109,9 +109,10 @@ export class LoginOrchestrationEffects {
           this.authenticateFacade.sessionToken$,
           this.stateService.customer$,
           this.stateService.applicationSettings$,
-          this.stateService.license$
+          this.stateService.license$,
+          this.stateService.subscriptionIdSKU$
         ),
-        map(([_, sessionToken, customer, companySettings, license]) => {
+        map(([_, sessionToken, customer, companySettings, license, subscriptionIdSKU]) => {
           const userFields = new GainsightUser();
           let userDetails;
           try {
@@ -140,6 +141,10 @@ export class LoginOrchestrationEffects {
             (x) => x === DiscriminatorIndustry.Mechanical
           );
           userFields.BrowserLanguage = getBrowserCultureLang();
+
+          if (subscriptionIdSKU) {
+            userFields[subscriptionIdSKU] = userFields.subscriptionId;
+          }
 
           const accountFields = new GainsightAccount();
           accountFields.id = customer.accountId;
