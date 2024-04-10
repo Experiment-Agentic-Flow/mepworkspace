@@ -8,13 +8,10 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
   AssemblyItemUi,
-  AssemblyItemView,
   CalculationBaseType,
-  MeasureType,
   ItemSourceType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { StateService } from '../../application-services/state.service';
-import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -24,7 +21,6 @@ describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
   let fixture: ComponentFixture<AssemblyDetailsGridComponent>;
   let assembliesFacade: AssembliesFacade;
-  let assemblyItemsUpdateMonitor: AssemblyItemsUpdateMonitor;
 
   const mockGridOptions = {
     columns: [{ dataField: 'itemDescription' }, { dataField: 'size' }],
@@ -39,28 +35,19 @@ describe('AssemblyDetailsGridComponent', () => {
     }),
   } as any;
 
-  const stateServiceStub = MockService(StateService, {
-    access3DViewer$: EMPTY,
-  });
-
   beforeEach(async () => {
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.selectedList$ = of({ id: '', description: '' } as ContentList);
     assembliesFacade.assemblyItems$ = new Subject<AssemblyItemUi[]>();
     assembliesFacade.lists$ = of([]);
 
-    assemblyItemsUpdateMonitor = MockService(AssemblyItemsUpdateMonitor);
-    assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
-
     await TestBed.configureTestingModule({
       imports: [AssemblyDetailsGridComponent],
       providers: [
         { provide: TranslocoService, useValue: { translate: () => { return '' } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
-        { provide: AssemblyItemsUpdateMonitor, useValue: assemblyItemsUpdateMonitor },
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyDetailsGridComponent, {
@@ -154,6 +141,7 @@ describe('AssemblyDetailsGridComponent', () => {
       }));
 
       it('should not show the no data text when grid have items', () => {
+        (assembliesFacade.assemblyItems$ as Subject<AssemblyItemUi[]>).next([] as AssemblyItemUi[]);
         const grid = document.createElement('div');
         const contentReadyEventArgs = {
           component: {
@@ -161,10 +149,9 @@ describe('AssemblyDetailsGridComponent', () => {
           },
         } as any;
 
-        const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-        fixture.detectChanges();
+        initComponent();
 
-        fixture.componentInstance.gridOptions.onContentReady(contentReadyEventArgs);
+        component.gridOptions.onContentReady(contentReadyEventArgs);
 
         expect(grid.innerHTML).toEqual('');
       });
@@ -174,23 +161,16 @@ describe('AssemblyDetailsGridComponent', () => {
       const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
       const expectedAssemblies = [
         {
-          id: '1',
-          topazId: '12345677',
-          base: CalculationBaseType.Count,
-          quantity: { value: 1, oldValue: 1 },
-          itemDescription: 'description',
-          labor: 1,
-          price: 3,
-          size: '1/2',
-          measureType: MeasureType.Count,
-          hasMateria3DImage: true,
-        },
-      ] as AssemblyItemView[];
+          id: '1', source: ItemSourceType.Topaz, sourceId: '12345677',
+          labor: 1, price: 3, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 1
+        } as AssemblyItemUi,
+      ] as AssemblyItemUi[];
 
       assembliesFacadeStub.assemblyItems$ = of([
         {
           id: '1', source: ItemSourceType.Topaz, sourceId: '12345677',
-          labor: 1, price: 3, hasMateria3DImage: true, size: '1/2',
+          labor: 1, price: 3, size: '1/2',
           itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 1
         } as AssemblyItemUi,
       ]);
@@ -204,80 +184,6 @@ describe('AssemblyDetailsGridComponent', () => {
 
       expect(gridSetupStub).toHaveBeenCalledTimes(1);
       expect(component.gridOptions.dataSource).toEqual(expectedAssemblies);
-    });
-
-    describe('Update status Assembly Items Grid', () => {
-      it('should stop editing and put status on updateCompleted if no data in the grid has changed', () => {
-        assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
-        initComponent();
-        jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
-        jest.spyOn(assembliesFacade, 'setIsEditingAssemblyItem');
-
-        component.mepGrid = {
-          dxGrid: {
-            instance: <any>{
-              saveEditData: () => {},
-              hasEditData: () => false,
-            }
-          }
-        } as any;
-
-        component.ngOnInit();
-
-        expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenNthCalledWith(1, false);
-        expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenNthCalledWith(1, UPDATE_STATUS.updateCompleted);
-      });
-
-      it('should stop editing and put status on updateFailure if the entered data is invalid', fakeAsync(() => {
-        initComponent();
-        jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
-        jest.spyOn(assembliesFacade, 'setIsEditingAssemblyItem');
-        assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
-        assembliesFacade.isEditingAssemblyItem$ = of(true);
-
-        component.mepGrid = <any>{
-          dxGrid: {
-            instance: <any>{
-              saveEditData: () => Promise.resolve({}),
-              hasEditData: () => {},
-            },
-          }
-        };
-
-        const hasEditDataSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'hasEditData').mockReturnValue(true);
-
-        component.ngOnInit();
-        tick(50);
-
-        expect(hasEditDataSpy).toHaveBeenCalled();
-        expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenNthCalledWith(1, false);
-        expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenNthCalledWith(1, UPDATE_STATUS.updateFailure);
-      }));
-
-      it('should put status on updateCompleted if the entered data is valid and the update of the grid is successful', fakeAsync(() => {
-        initComponent();
-        jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
-        assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
-        assembliesFacade.isEditingAssemblyItem$ = of(true);
-
-        component.mepGrid = <any>{
-          dxGrid: {
-            instance: <any>{
-              saveEditData: () => Promise.resolve({}),
-              hasEditData: () => {},
-            }
-          }
-        } as any;
-
-        const hasEditDataSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'hasEditData').mockReturnValue(true).mockReturnValue(false);
-
-        component.ngOnInit();
-        tick(50);
-
-        expect(hasEditDataSpy).toHaveBeenCalled();
-
-        expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenNthCalledWith(1, UPDATE_STATUS.updateCompleted);
-      }));
     });
 
     describe('window.onresize', () => {
@@ -307,31 +213,27 @@ describe('AssemblyDetailsGridComponent', () => {
 
         expect(noDataSpan.innerHTML).toEqual('<span id=\"noDataSpan\">noDataText</span>');
       }));
-    });
 
-    describe('gridDataSourceUpdateRequired', () => {
-      it('should NOT update data source if update is not required', () => {
+      it('should NOT prepare no data text on window resize', fakeAsync(() => {
+        const grid = document.createElement('div');
+
         initComponent();
-        const expectedAssembly = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
-        component.gridOptions.dataSource = expectedAssembly;
-        const event = {
-          isValid: true,
-          data: {
-            quantity: {
-              oldValue: 10,
-              value: 11,
-            },
-          },
+
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: <any>{
+              element: () => grid,
+            }
+          }
         };
 
-        component.onRowUpdated(event);
+        component['assemblyItems'] = [{ id: '1' } as AssemblyItemUi];
 
-        (assembliesFacade.assemblyItems$ as Subject<AssemblyItemUi[]>).next([
-          { id: '1', quantity: 1 } as AssemblyItemUi,
-        ] as AssemblyItemUi[]);
+        window.dispatchEvent(new Event('resize'));
+        tick(100);
 
-        expect(component.gridOptions.dataSource).toEqual(expectedAssembly);
-      });
+        expect(grid.innerHTML).toEqual('');
+      }));
     });
   });
 
@@ -396,7 +298,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
     it('should disabled delete button if NO row is selected', () => {
       initComponent();
-      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemUi[];
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => {
         expected = disabled;
@@ -408,7 +310,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
     it('should be enabled if one row is selected', () => {
       initComponent();
-      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemUi[];
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
@@ -421,7 +323,7 @@ describe('AssemblyDetailsGridComponent', () => {
       jest.spyOn(assembliesFacade, 'deleteAssemblyItem');
       
       initComponent();
-      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemUi[];
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
       component.gridOptions.toolbarOptions.items[0].itemClicked({} as any);
 
@@ -430,32 +332,25 @@ describe('AssemblyDetailsGridComponent', () => {
   });
 
   describe('onRowUpdated', () => {
-    it('should update quantity.oldValue with quantity.value on row updated event', () => {
-      initComponent();
+    it('should update the assembly item quantity', () => {
+      const updateAssemblyItem = {
+        id: '1',
+        quantity: 5,
+      } as AssemblyItemUi;
       const event = {
-        isValid: true,
-        data: {
-          quantity: {
-            oldValue: 10,
-            value: 11,
-          },
-        },
+        data: updateAssemblyItem,
       };
 
-      component.onRowUpdated(event);
-      expect(event.data.quantity.oldValue).toEqual(event.data.quantity.value);
-    });
-  });
+      const spyUpdateAssemblyItem = jest.spyOn(assembliesFacade, 'updateAssemblyItem');
 
-  describe('onEditingStart', () => {
-    it('should call setIsEditingAssemblyItem with true', () => {
-      jest.spyOn(assembliesFacade, 'setIsEditingAssemblyItem');
-      
       initComponent();
 
-      component.onEditingStart();
+      component.onRowUpdated(event);
 
-      expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenCalledWith(true);
+      expect(spyUpdateAssemblyItem).toHaveBeenCalledWith(
+        updateAssemblyItem.id,
+        updateAssemblyItem.quantity
+      );
     });
   });
 

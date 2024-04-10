@@ -18,8 +18,6 @@ const getIsSpinnerVisible = createSelector(getAssembliesState, (state) => state.
 const getExpandedListsKeys = createSelector(getAssembliesState, (state) => state.expandedListsKeys);
 const getAllAssemblies = createSelector(getAssembliesState, (state) => state.assemblies);
 const getAssembliesLoadedStatus = createSelector(getAssembliesState, (state) => state.assembliesLoaded);
-const getIsEditingAssemblyItem = createSelector(getAssembliesState, (state) => state.isEditingAssemblyItem);
-const getIsSavingAssembly = createSelector(getAssembliesState, (state) => state.isSavingAssembly);
 
 const getSplitterConfigurations = createSelector(getAssembliesState, (state) => state.splitterConfigurations);
 const getSplitterConfigurationForAssemblies = createSelector(getSplitterConfigurations, (state) =>
@@ -45,6 +43,4 @@ export const assembliesQuery = {
   getSplitterConfigurations,
   getSplitterConfigurationForAssemblies,
   getSplitterConfigurationForAssemblyBuilder,
-  getIsEditingAssemblyItem,
-  getIsSavingAssembly,
 };

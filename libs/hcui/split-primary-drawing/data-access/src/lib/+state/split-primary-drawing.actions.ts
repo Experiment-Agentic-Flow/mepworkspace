@@ -43,6 +43,8 @@ export const setCurrentAnnotationGroup = createAction(
   (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
 );
 
+export const commitTakeoff = createAction('[Split Primary Drawing] Commit Takeoff');
+
 export const cancelTakeoff = createAction('[Split Primary Drawing] Cancel Takeoff');
 
 export const updateLineItemByChangingAnnotationGroup = createAction(

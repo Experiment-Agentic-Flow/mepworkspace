@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map } from 'rxjs/operators';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { TranslocoService } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { map } from 'rxjs/operators';
 import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
+import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 
 @Injectable()
 export class SplitPrimaryDrawingBroadcastEffects {
@@ -94,6 +94,17 @@ export class SplitPrimaryDrawingBroadcastEffects {
               estimateId: action.payload.estimateId,
             })
           )
+        )
+      ),
+    { dispatch: false }
+  );
+
+  broadcastCommitTakeoff$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.commitTakeoff),
+        map(() =>
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing())
         )
       ),
     { dispatch: false }
@@ -190,6 +201,68 @@ export class SplitPrimaryDrawingBroadcastEffects {
             SplitPrimaryDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare({ toggleTakeoff: action.payload.toggleTakeoff })
           )
         )
+      ),
+    { dispatch: false }
+  );
+
+  broadcastTakeoffSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffSuccess),
+        map((action) => {
+          const itemDescription = action.description;
+          this.toastService.success(
+            this.translocoService.translate('splitPrimaryDrawingDataAccess.takeoff.takeoffSuccess', { itemDescription })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  broadcastTakeoffThroughSagaSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess),
+        map((action) => {
+          const itemDescription = action.itemDescription;
+          this.toastService.success(
+            this.translocoService.translate('splitPrimaryDrawingDataAccess.takeoff.takeoffSuccess', { itemDescription })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess),
+        map((action) => {
+          const itemDescription = action.itemDescription;
+          const numberOfFittings = action.numberOfFittings;
+          this.toastService.success(
+            this.translocoService.translate(
+              'splitPrimaryDrawingDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess',
+              {
+                itemDescription,
+                numberOfFittings,
+              }
+            )
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  broadcastTakeoffFailure$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffFailure),
+        map(() => {
+          this.toastService.error(
+            this.translocoService.translate('splitPrimaryDrawingDataAccess.takeoff.takeoffFailure')
+          );
+        })
       ),
     { dispatch: false }
   );

@@ -5,7 +5,6 @@ import {
   ListCategories,
   MeasureType,
   SplitterConfig,
-  TopazItem,
   ContentList,
   ReplaceAssemblyRequest,
   CreateAssemblyRequest
@@ -19,7 +18,7 @@ import { assembliesQuery } from './assemblies.selectors';
   providedIn: 'root',
 })
 export class AssembliesFacade {
-  constructor(protected store: Store<AssembliesPartialState>) {}
+  constructor(protected store: Store<AssembliesPartialState>) { }
 
   lists$ = this.store.select(assembliesQuery.getAllLists);
   selectedCategories$ = this.store.select(assembliesQuery.getSelectedCategories);
@@ -33,8 +32,6 @@ export class AssembliesFacade {
   expandedListsKeys$ = this.store.select(assembliesQuery.getExpandedListsKeys);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
-  isEditingAssemblyItem$ = this.store.select(assembliesQuery.getIsEditingAssemblyItem);
-  isSavingAssembly$ = this.store.select(assembliesQuery.getIsSavingAssembly);
 
   splitterConfigurationForAssemblies$ = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
@@ -53,7 +50,7 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.tryCreateList({ categories, contentList }));
   }
 
-  renameList(selectedList : ContentList, newListDescription: string) {
+  renameList(selectedList: ContentList, newListDescription: string) {
     this.store.dispatch(AssembliesActions.renameList({ selectedList, newListDescription }));
   }
 
@@ -86,7 +83,11 @@ export class AssembliesFacade {
   }
 
   saveAssembly(name: string, assemblyItems: AssemblyItemUi[]) {
-    this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems}));
+    this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems }));
+  }
+
+  saveNewAssembly(name: string, assemblyItems: AssemblyItemUi[]) {
+    this.store.dispatch(AssembliesActions.saveNewAssembly({ name, assemblyItems }));
   }
 
   selectAssembly(selectedAssembly: Assembly) {
@@ -103,10 +104,6 @@ export class AssembliesFacade {
 
   updateAssemblyItems(assemblyItems: AssemblyItemUi[]) {
     this.store.dispatch(AssembliesActions.updateAssemblyItems({ assemblyItems }));
-  }
-
-  updateAssemblyItemIn3D(id: string, measureType: MeasureType, quantity: number) {
-    this.store.dispatch(AssembliesActions.updateAssemblyItemIn3D({ id, measureType, quantity }));
   }
 
   updateAssemblyItem(id: string, quantity: number) {
@@ -139,13 +136,5 @@ export class AssembliesFacade {
 
   saveSplitterConfiguration(config: SplitterConfig) {
     this.store.dispatch(AssembliesActions.saveSplitterConfiguration({ config }));
-  }
-
-  setIsEditingAssemblyItem(isEditingAssemblyItem: boolean) {
-    this.store.dispatch(AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem }));
-  }
-
-  setIsSavingAssembly(isSavingAssembly: boolean) {
-    this.store.dispatch(AssembliesActions.setIsSavingAssembly({ isSavingAssembly }));
   }
 }

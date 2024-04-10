@@ -13,7 +13,7 @@
       <label class="file-name-label">{{validFileName}}</label>
     </div>
     <div class="schedule-name-container">
-      <input type="text" [(ngModel)]="scheduleName" placeholder="{{data?.scheduleName}}" class="schedule-name-input" pattern="[a-zA-Z].*" (input)="onUserInputChanged()"/>
+      <input type="text" [(ngModel)]="scheduleName" placeholder="{{data.scheduleName}}" class="schedule-name-input" pattern="[a-zA-Z].*" (input)="onUserInputChanged()"/>
     </div>
     <div class="sysque-alert">
       <sysque-alert [showAlertName]="true" [alertType]="alertType" [message]="warningMessage" [isDissmisible]="false" *ngIf="warningMessage"></sysque-alert>
@@ -23,7 +23,7 @@
     <dx-button
       id="import-button"
       class="import-button" [ngClass]="{'disabled-import-button': isImportButtonDisabled}"
-      text="{{data?.buttonName}}"
+      text="{{data.buttonName}}"
       (onClick)="importSchedule()"
       [disabled]="isImportButtonDisabled"
     >

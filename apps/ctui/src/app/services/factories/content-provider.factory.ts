@@ -5,8 +5,9 @@ import {
   DiscoveryNAMechanicalContentProvider,
   DiscoveryUKContentProvider,
   DiscoveryUKElectricalContentProvider,
-  DiscoveryUKMechanicalContentProvider,
+  DiscoveryUKMechanicalContentProvider
 } from '@hcworkspace/ctui/content-providers/feature';
+import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AssembliesFacade as AssembliesFacadeOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
@@ -89,15 +90,19 @@ export class ContentProviderFactory {
     private licenseFacade: LicenseFacade,
     private discoveryNAProvider: DiscoveryNAContentProvider,
     private discoveryUKProvider: DiscoveryUKContentProvider,
+    private itemLibraryProvider: ItemLibraryContentProvider
   ) {
-    this.contentProviders$ = this.licenseFacade.isUkLicenseFlag$.pipe(
+    this.contentProviders$ = combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.featureFlagData$]).pipe(
       take(1),
-      map((isUKLicense) => {
+      map(([isUKLicense, data]) => {
         const contentProviders: ContentProvider[] = [];
         if (isUKLicense) {
           contentProviders.push(this.discoveryUKProvider);
         } else {
           contentProviders.push(this.discoveryNAProvider);
+        }
+        if (data.CT_TrimbleCreatorReplacement) {
+          contentProviders.push(this.itemLibraryProvider);
         }
         return contentProviders;
       })

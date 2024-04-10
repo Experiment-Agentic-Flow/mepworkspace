@@ -87,12 +87,11 @@ export class SystemPanelFrameComponent implements OnInit {
   selectedCircuits: CircuitList[] = [];
   showApplyBtn = false;
 
-
   constructor(
     @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade,
     private zone: NgZone,
     private cd: ChangeDetectorRef
-  ) { }
+  ) {}
 
   ProjectList$: Observable<string[]>;
   projectSubscription: Subscription;
@@ -329,7 +328,6 @@ export class SystemPanelFrameComponent implements OnInit {
       this.isHangerNeed = data[1];
       this.dockedState.isHangerNeeded = this.isHangerNeed;
       this.dockedState.isCableTrayClearanceNeeded = data[0];
-
     });
     this.initializeSystemType();
   }
@@ -484,7 +482,6 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   storageEventListener(event: StorageEvent) {
-
     this.fittingsList = this.facade.getFittings(this.dockedState.selectedSystem, this.dockedState.selectedCategory);
 
     if (!event) return;
@@ -509,6 +506,11 @@ export class SystemPanelFrameComponent implements OnInit {
           this.fittingsList = [];
         }
         break;
+      case GlobalConstants.CATEGORY_CREATION_SUCCESS:
+      case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
+        this.retrieveCategories(this.dockedState.selectedSystem);
+        this.onCategoryChanged({ value: this.dockedState.selectedCategory});
+        break;
       case GlobalConstants.ELEMENT_SELECTION_STATUS:
         this.enableApplyBtn(JSON.parse(event.newValue));
         break;
@@ -524,8 +526,8 @@ export class SystemPanelFrameComponent implements OnInit {
 
   showAlertWindow(event: StorageEvent) {
     const response = JSON.parse(event.newValue);
-    let componentAlertTitle = "";
-    let msgContent = "";
+    let componentAlertTitle = '';
+    let msgContent = '';
     switch (response) {
       case PanelCircuitDataReturnCodes.InvalidSelection:
         componentAlertTitle = GlobalConstants.SelectDockableApplyPanelErrorTitle;
@@ -550,7 +552,12 @@ export class SystemPanelFrameComponent implements OnInit {
       case PanelCircuitDataReturnCodes.WireFillApplied:
         const fittingCount = this.facade.getLocalStorage(GlobalConstants.DOCKABLE_PANEL_DATA_FITTING_COUNT);
         componentAlertTitle = GlobalConstants.SelectDockableApplyWireFillApplied;
-        msgContent = GlobalConstants.SelectDockableApplyWireFillAppliedBody + " " + fittingCount + " " + GlobalConstants.SelectDockableApplyWireFillAppliedWithFittingCount;
+        msgContent =
+          GlobalConstants.SelectDockableApplyWireFillAppliedBody +
+          ' ' +
+          fittingCount +
+          ' ' +
+          GlobalConstants.SelectDockableApplyWireFillAppliedWithFittingCount;
         break;
       default:
         break;

@@ -43,7 +43,6 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   constructor(@Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade) {}
 
   ngOnInit(): void {
-    this.importScheduleFacade.showWindow();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 

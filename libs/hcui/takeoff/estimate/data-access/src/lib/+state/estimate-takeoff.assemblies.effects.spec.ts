@@ -69,7 +69,7 @@ describe('EstimateTakeoffAssembliesEffects', () => {
 
       const emits = [];
       effect.createAssembly$.subscribe((action) => emits.push(action));
-      expect(emits[0]).toEqual(EstimateTakeoffActions.createAssemblySuccess({ assembly }));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.createAssemblySuccess({ item: assembly }));
 
       expect(serviceSpy).toHaveBeenCalledWith(assembly);
       expect(serviceSpy).toHaveBeenCalledTimes(1);

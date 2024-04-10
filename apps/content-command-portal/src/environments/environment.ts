@@ -1,5 +1,5 @@
 /*
-* Copyright � 2021, Trimble Inc.
+* Copyright © 2021, Trimble Inc.
 * All rights reserved.
 *
 * The entire contents of this file is protected by U.S. and

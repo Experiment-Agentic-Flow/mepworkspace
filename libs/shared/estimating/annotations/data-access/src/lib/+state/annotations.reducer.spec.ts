@@ -21,6 +21,7 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
+import * as AnnotationBroadcastActions from './annotations-broadcast.actions';
 import * as annotationsBroadcastActions from './annotations-broadcast.actions';
 import * as annotationsActions from './annotations.actions';
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
@@ -96,7 +97,7 @@ describe('Annotations Reducer', () => {
       const state = {
         ...initialState,
         drawingId: 'different-drawingId',
-        annotationGroups: [{ id: 'test' } as AnnotationGroup]
+        annotationGroups: [{ id: 'test' } as AnnotationGroup],
       } as AnnotationsState;
 
       const payload = 'test-drawingId';
@@ -113,7 +114,7 @@ describe('Annotations Reducer', () => {
       const state = {
         ...initialState,
         drawingId: 'test-drawingId',
-        annotationGroups: [{ id: 'test' } as AnnotationGroup]
+        annotationGroups: [{ id: 'test' } as AnnotationGroup],
       } as AnnotationsState;
 
       const payload = 'test-drawingId';
@@ -125,7 +126,6 @@ describe('Annotations Reducer', () => {
       expect(result.drawingId).toEqual('test-drawingId');
       expect(result.annotationGroups).toEqual([{ id: 'test' } as AnnotationGroup]);
     });
-
   });
 
   describe('loadDrawingAnnotationsSuccess', () => {
@@ -442,11 +442,12 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('saveNonTakeoffAnnotationsSuccess, saveAnnotationGroupBySagaSuccess and commitPendingAnnotationGroupSuccess', () => {
+  describe('saveNonTakeoffAnnotationsSuccess, saveAnnotationGroupBySagaSuccess, commitPendingAnnotationGroupSuccess and AnnotationBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess', () => {
     [
       annotationsActions.commitPendingAnnotationGroupSuccess,
       annotationsActions.saveNonTakeoffAnnotationsSuccess,
       annotationsActions.saveAnnotationGroupBySagaSuccess,
+      AnnotationBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess,
     ].forEach((annotationAction) => {
       it('should add a new annotation group in annotationGroups', () => {
         const mockNewAnnotationGroup: AnnotationGroup = {
@@ -2083,28 +2084,31 @@ describe('Annotations Reducer', () => {
   });
 
   describe('setSelectedAnnotation', () => {
-    it('should set selectedAnnotationIds', () => {
-      const action = annotationsActions.setSelectedAnnotations(['test-annotationId']);
+    it('should set selectedAnnotationIds and selectionFromExternal', () => {
+      const action = annotationsActions.setSelectedAnnotations(['test-annotationId'], true);
 
       const result = annotationsReducer(initialState, action);
 
       expect(result.selectedAnnotationIds).toEqual(['test-annotationId']);
+      expect(result.selectionFromExternal).toBe(true);
     });
   });
 
   describe('clearSelectedAnnotations', () => {
-    it('should clear selectedAnnotationIds', () => {
+    it('should clear selectedAnnotationIds and selectionFromExternal', () => {
       const action = annotationsActions.clearSelectedAnnotations();
 
       const result = annotationsReducer(
         {
           ...initialState,
           selectedAnnotationIds: ['test-annotationId'],
+          selectionFromExternal: true,
         },
         action
       );
 
       expect(result.selectedAnnotationIds).toEqual([]);
+      expect(result.selectionFromExternal).toBe(false);
     });
   });
 

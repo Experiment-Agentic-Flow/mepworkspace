@@ -17,6 +17,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants, { MODES } from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
@@ -40,12 +41,13 @@ export class ObjectEventsProcessor {
 
   constructor(
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private annotationOutlineManager: AnnotationOutlineManager,
+    private calculate: Calculate,
     private dataSerializer: DataSerializer,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
     private pendingSelectionManager: PendingSelectionManager,
-    private annotationOutlineManager: AnnotationOutlineManager, 
-    private calculate: Calculate
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private utilities: Utilities,
+    private workspaceUtil: WorkspaceUtil
   ) {}
 
   onNewObjectAdded(object: any) {
@@ -263,11 +265,11 @@ export class ObjectEventsProcessor {
           runEnded: false,
         });
       }
-      this.styleAndNotifySelection(selectedObjects);
+      this.styleAndNotifySelection(selectedObjects, Boolean(e.e?.isExternal));
     }
   }
 
-  private styleAndNotifySelection(selectedObjects: FabricObject[]) {
+  private styleAndNotifySelection(selectedObjects: FabricObject[], isExternal: boolean = false) {
     const selectedAnnotationIds: string[] = [];
     const selectedGroupIds = new Set<string>();
 
@@ -288,6 +290,7 @@ export class ObjectEventsProcessor {
 
     CallbackInvoker.invokeObjectsSelectedCallback({
       selectedAnnotationIds,
+      isExternal,
     });
   }
 
@@ -438,7 +441,7 @@ export class ObjectEventsProcessor {
 
     const groupId = this.getTargetGroupId(e.target);
     if (groupId) {
-      this.multiSelectGroup(groupId, e);
+      this.sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds([groupId]);
     }
   }
 
@@ -551,18 +554,6 @@ export class ObjectEventsProcessor {
     }
 
     return null;
-  }
-
-  private multiSelectGroup(groupId: string, e) {
-    const group = Selector.getObjectGroup(groupId);
-    if (group.length < 2) {
-      return;
-    }
-
-    const activeSelection = new fabric.ActiveSelection(group, { canvas: ActiveCanvas.canvas });
-    ActiveCanvas.canvas.setActiveObject(activeSelection, e);
-
-    ActiveCanvas.canvas.requestRenderAll();
   }
 
   private checkForLegendScale(e) {

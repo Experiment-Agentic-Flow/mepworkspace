@@ -1,0 +1,23 @@
+[
+  // List name for creating the first list
+  {
+    "FavoriteListName": "FirstListName"
+  },
+  // Message after deleting the List
+  {
+    "NoDataMessage": "No data"
+  },
+  // List name for creating the second list
+  {
+    "FavoriteListName": "SecondListName"
+  },
+  // Message after deleting the list
+  {
+    "NoDataMessage": "Looks like you haven't added any content yet.\r\nClick the Add Item button to add a new item."
+  },
+  // List name after editing the list
+  {
+    "FavoriteListName": "EditTheListName"
+  }
+
+]

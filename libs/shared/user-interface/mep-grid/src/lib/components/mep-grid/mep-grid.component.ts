@@ -81,6 +81,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.mepGridRowEditingService.onSaved(e);
   }
 
+  onEditingStart(e) {
+    this.mepGridRowEditingService.onEditingStart(e);
+  }
+
   onEditCanceled(e) {
     this.mepGridRowEditingService.onEditCanceled(e);
   }
@@ -100,6 +104,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnInit() {
     this.gridApiReady.emit({
       isNewRowActive: this.mepGridRowEditingService.isNewRowActive,
+      isRowValid: this.mepGridRowEditingService.isRowValid,
+      isRowDirty: this.mepGridRowEditingService.isRowDirty,
+      isRowEditing: this.mepGridRowEditingService.isRowEditing,
+      focusLastEditedCell: this.focusLastEditedCell.bind(this),
     });
 
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
@@ -139,6 +147,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // this code is based an an support example from the DevExtreme forum
   onCellPrepared(event: CellPreparedEvent) {
+    this.mepGridRowEditingService.onCellPrepared(event);
     if (event.rowType === 'header') {
       if (this.gridOptions.showColumnHeaderTooltips && event.columnIndex < this.gridOptions?.columns?.length) {
         event.cellElement.addEventListener('mouseover', (mouseEvent: MouseEvent) =>
@@ -586,6 +595,14 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       event.newData[key] = value;
     }
   }
+
+  private focusLastEditedCell() {
+    const columnIndex = this.dxGrid.focusedColumnIndex;
+    const rowIndex = this.dxGrid.focusedRowIndex;
+    this.dxGrid.instance.editCell(rowIndex, columnIndex);
+    const lastFocusedCell = this.dxGrid.instance.getCellElement(rowIndex, columnIndex);
+    this.dxGrid.instance.focus(lastFocusedCell);
+  } 
 
   ngOnDestroy(): void {
     this.destroyed$.next();
