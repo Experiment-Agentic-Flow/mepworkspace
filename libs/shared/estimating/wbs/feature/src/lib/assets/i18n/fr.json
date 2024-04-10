@@ -13,7 +13,7 @@
     "nameRequired": "Le nom de l'étiquette est requis",
     "nameAlreadyExists": "Le nom de l'étiquette existe déjà dans cette subdivision"
   },
-  "tagName": "Nom de l'étiquette",
+  "deleteTag": "Supprimer une étiquette",
   "selectTagToDelete": "Pour supprimer une étiquette, sélectionnez une ligne",
   "treeNames": {
     "Work Breakdown": "Subdivision",

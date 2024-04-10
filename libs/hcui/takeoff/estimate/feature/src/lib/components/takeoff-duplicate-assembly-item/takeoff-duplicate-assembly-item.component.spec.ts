@@ -47,7 +47,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
   beforeEach(async () => {
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: of(undefined),
-      customerWbsNodes$: of([]),
+      wbsNodes$: of([]),
     });
     const estimateItemServiceStub = MockService(EstimateLineItemService, {
       calculateLengthCountAssemblyPriceLabor() {
@@ -970,7 +970,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       ] as any;
 
       const stateService = TestBed.inject(StateService);
-      stateService.customerWbsNodes$ = of(wbsMockData);
+      stateService.wbsNodes$ = of(wbsMockData);
 
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
@@ -1337,7 +1337,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const expectedSelectedKeys = ['12', '13'];
 
       const stateService = TestBed.inject(StateService);
-      stateService.customerWbsNodes$ = of(wbsMockData);
+      stateService.wbsNodes$ = of(wbsMockData);
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
 
       component = fixture.componentInstance;
@@ -1387,7 +1387,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       ];
 
       const stateService = TestBed.inject(StateService);
-      stateService.customerWbsNodes$ = of(wbsMockData);
+      stateService.wbsNodes$ = of(wbsMockData);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.duplicateAssembly = jasmine.createSpy('duplicateAssembly');
 
@@ -1453,7 +1453,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       };
 
       const stateService = TestBed.inject(StateService);
-      stateService.customerWbsNodes$ = of(customerNodes);
+      stateService.wbsNodes$ = of(customerNodes);
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.duplicateAssembly = jasmine.createSpy('duplicateAssembly');
@@ -1570,7 +1570,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       ];
 
       const stateService = TestBed.inject(StateService);
-      stateService.customerWbsNodes$ = of(wbsMockData);
+      stateService.wbsNodes$ = of(wbsMockData);
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.duplicateAssembly = jasmine.createSpy('duplicateAssembly');

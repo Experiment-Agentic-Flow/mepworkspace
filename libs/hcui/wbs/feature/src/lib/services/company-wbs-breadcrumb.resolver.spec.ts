@@ -4,6 +4,7 @@ import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngne
 import { of } from 'rxjs';
 import { CompanyWbsBreadcrumbResolver } from './company-wbs-breadcrumb.resolver';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('CompanyWbsBreadcrumbResolver', () => {
   const scope = [{ scope: 'wbs' }, { scope: 'test' }];
@@ -42,7 +43,7 @@ describe('CompanyWbsBreadcrumbResolver', () => {
 
   it('should return the breadcrumbs', () => {
     const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.selectedCategory$ = of({ id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1' });
+    wbsFacade.selectedCategory$ = of({ id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1', industry: DiscriminatorIndustry.Electrical });
 
     const transloco = TestBed.inject(TranslocoService);
     spyOn(transloco, 'translate').and.returnValues('Name','Company Breadcrumb', 'Area');
