@@ -1,5 +1,4 @@
 <div
-  id="right-click-target" (contextmenu)="onRightClick($event)"
   style="margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100%"
   [ngClass]="{
     's-panel-frame': true,
@@ -54,6 +53,7 @@
   <ng-container style="height: 350px">
 
     <sysque-category-scope 
+      id="right-click-target" (contextmenu)="onRightClick($event)"
       [key]="'adf'"
       [addFittingMode]="true"
       [selectedSystem]="addFittingState.selectedSystem"

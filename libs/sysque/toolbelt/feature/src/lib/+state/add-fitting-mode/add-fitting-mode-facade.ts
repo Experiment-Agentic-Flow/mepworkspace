@@ -16,15 +16,15 @@ export class AddFittingModeFacade implements IAddFittingModeFacade {
 
     constructor(public fittingTreeViewService: FittingTreeViewService, public localStorageService:LocalStorageService) { }
 
-    getFittingTreeViewInstance(): Observable<FittingTreeViewComponent> {
+    public getFittingTreeViewInstance(): Observable<FittingTreeViewComponent> {
         return this.fittingTreeViewService.fittingTreeView$;
     }
 
-    getTreeViewItem(treeViewDatasource: FittingTreeView[], itemFolderPath: string): FittingTreeView | null {
+    public getTreeViewItem(treeViewDatasource: FittingTreeView[], itemFolderPath: string): FittingTreeView | null {
         return getTreeViewItem(treeViewDatasource, itemFolderPath)
     }
 
-    updateLocalStorage(key: string, value: any): void {
+    public updateLocalStorage(key: string, value: any): void {
         this.localStorageService.updateStorage(key, value);
     }
 }
