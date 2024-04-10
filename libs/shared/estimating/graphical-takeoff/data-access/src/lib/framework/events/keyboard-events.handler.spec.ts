@@ -35,11 +35,36 @@ describe('KeyboardEventsHandler', () => {
   });
 
   describe('bindDocumentEvents', () => {
-    it('should call keyboardEventsProcessor.onPaste on paste event', () => {
-      service.bindDocumentEvents();
-      document.dispatchEvent(new ClipboardEvent('paste'));
+    describe('paste event', () => {
+      it('should call keyboardEventsProcessor.onPaste on paste event if toggleListeningToKeyboardEvents is true and active element is body', () => {
+        spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'BODY' });
+        service.toggleListeningToKeyboardEvents(true);
+        service.bindDocumentEvents();
 
-      expect(keyboardEventsProcessor.onPaste).toHaveBeenCalled();
+        document.dispatchEvent(new ClipboardEvent('paste'));
+
+        expect(keyboardEventsProcessor.onPaste).toHaveBeenCalled();
+      });
+
+      it('should not call keyboardEventsProcessor.onPaste on paste event if toggleListeningToKeyboardEvents is false', () => {
+        spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'BODY' });
+        service.toggleListeningToKeyboardEvents(false);
+
+        service.bindDocumentEvents();
+        document.dispatchEvent(new ClipboardEvent('paste'));
+
+        expect(keyboardEventsProcessor.onPaste).not.toHaveBeenCalled();
+      });
+
+      it('should not call keyboardEventsProcessor.onPaste on paste event if toggleListeningToKeyboardEvents is true but the active element is not Body', () => {
+        spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'INPUT' });
+        service.toggleListeningToKeyboardEvents(false);
+
+        service.bindDocumentEvents();
+        document.dispatchEvent(new ClipboardEvent('paste'));
+
+        expect(keyboardEventsProcessor.onPaste).not.toHaveBeenCalled();
+      });
     });
 
     describe('mouseDown event', () => {

@@ -12,6 +12,7 @@ export class DrawingsDataAccessStateService extends StateService {
   sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
   isNoDrawingRequired$ = of(true);
   validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;
+  featureDrawingVersioningEnabled$ = of(false);
   enableAutomateTakeoff$ = of(false);
 
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {

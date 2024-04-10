@@ -18,7 +18,7 @@ export const createAssembly = createAction(
 );
 export const createAssemblySuccess = createAction(
   '[EstimateTakeoff] Create Assembly Success',
-  props<{ assembly: EstimateLineItem }>()
+  props<{ item: EstimateLineItem }>()
 );
 
 export const editAssembly = createAction('[EstimateTakeoff] Edit Assembly', props<{ assembly: EstimateLineItem }>());

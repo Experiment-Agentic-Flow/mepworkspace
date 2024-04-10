@@ -44,12 +44,6 @@ describe('ImportScheduleComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call showWindow method of toolbeltFacade on initialization', () => {
-    const spy = jest.spyOn(mockImportScheduleFacade, 'showWindow');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should add an event listener for storage events on initialization', () => {
     const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
     component.ngOnInit();

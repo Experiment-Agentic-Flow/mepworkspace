@@ -21,7 +21,7 @@ describe('AllEstimatesComponent', () => {
   let stateServiceStub: Partial<StateService>;
 
   beforeEach(() => {
-    estimateFacadeStub = { 
+    estimateFacadeStub = {
       disconnectDuplicateEstimateHub() {},
       duplicateEstimateHubConnection: () => {},
     };
@@ -32,11 +32,6 @@ describe('AllEstimatesComponent', () => {
       },
       get userId$() {
         return of('userId');
-      },
-      get featureFlagData$() {
-        return of({
-          TruEst_DEV_DuplicateEstimate: false,
-        } as FeatureToggleData);
       },
     };
 
@@ -56,7 +51,7 @@ describe('AllEstimatesComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
-    
+
     spyOnAllFunctions(stateServiceStub);
     spyOnAllFunctions(estimateFacadeStub);
     fixture = TestBed.createComponent(AllEstimatesComponent);
@@ -86,56 +81,11 @@ describe('AllEstimatesComponent', () => {
 
     const testFixture = TestBed.createComponent(AllEstimatesComponent);
     testFixture.detectChanges();
-    
+
     const viewEstimateGridStub: HcuiAllEstimateGridStubComponent = testFixture.debugElement
       .queryAll(By.directive(HcuiAllEstimateGridStubComponent))
       .map((e) => e.injector.get(HcuiAllEstimateGridStubComponent))[0];
-    
+
     expect(viewEstimateGridStub).not.toBeDefined();
-  });
-  
-  describe('When TruEst_DEV_DuplicateEstimate is true', () => {
-    const userId = 'UserId';
-    
-    beforeEach(() => {
-      spyOnProperty(stateServiceStub, 'userId$').and.returnValue(of(userId));
-      spyOnProperty(stateServiceStub, 'featureFlagData$').and.returnValue(of({
-        TruEst_DEV_DuplicateEstimate: true,
-      } as FeatureToggleData));
-    });
-    
-    it('it should call duplicateEstimateHubConnection and set userId with stateService.userId$', () => {
-      component.ngOnInit();
-      
-      expect(estimateFacadeStub.duplicateEstimateHubConnection).toHaveBeenCalledOnceWith(userId);
-    });
-    
-    it('should call disconnectDuplicateEstimateHub with the userId when TruEst_DEV_DuplicateEstimate is true', () => {
-      component.ngOnInit();
-      component.ngOnDestroy();
-  
-      expect(estimateFacadeStub.duplicateEstimateHubConnection).toHaveBeenCalledOnceWith(userId);
-    });
-  });
-
-  describe('When TruEst_DEV_DuplicateEstimate is false', () => {
-    beforeEach(() => {
-      spyOnProperty(stateServiceStub, 'featureFlagData$').and.returnValue(of({
-        TruEst_DEV_DuplicateEstimate: false,
-      } as FeatureToggleData));
-    });
-
-    it('should not call duplicateEstimateHubConnection', () => {
-      component.ngOnInit();
-  
-      expect(estimateFacadeStub.duplicateEstimateHubConnection).not.toHaveBeenCalled();
-    });
-  
-    it('should not call disconnectDuplicateEstimateHub', () => {
-      component.ngOnInit();
-      component.ngOnDestroy();
-  
-      expect(estimateFacadeStub.duplicateEstimateHubConnection).not.toHaveBeenCalled();
-    });
   });
 });

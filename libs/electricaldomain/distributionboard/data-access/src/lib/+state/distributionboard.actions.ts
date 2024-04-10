@@ -37,5 +37,6 @@ export const setThirdHarmonicL2 = createAction('[Set Db Third Harmonic L2]', pro
 export const setThirdHarmonicL3 = createAction('[Set Db Third Harmonic L3]', props<{ thirdHarmonicL3: number }>());
 
 export const setLocalDemandThreshold = createAction('[Set Db Local Demand Threshold]', props<{ localDemandThreshold: number }>());
+export const setVoltageDropReserve = createAction('[Set Db Voltage Drop Reserve]', props<{ voltageDropReserve: number }>());
 
 export const setApplyEnabled = createAction('[Enable Db Apply button]', props<{isApplyEnabled: boolean}>());

@@ -1,0 +1,142 @@
+@import 'trimbleThemes/core/colors.scss';
+@import 'trimbleThemes/theme.scss';
+
+.order-details-card {
+  padding: 16px;
+
+  .order-details {
+    padding: 16px 16px 0;
+
+    #dropDownOrderStatusWrapper {
+      width: 132px;
+      margin-left: 16px;
+
+      .order-field-value {
+        font-size: $font-size-14;
+        font-weight: $font-weight-semi-bold;
+        font-family: 'system-ui';
+      }
+
+      ::ng-deep .order-status-select {
+        &-draft {
+          .option-value-container {
+            background-color: $col_neutral_gray_1;
+            color: $col_trimble_brand_neutral_gray !important;
+          }
+        }
+        &-submitted {
+          .option-value-container {
+            background-color: $col_trimble_brand_neutral_gray;
+          }
+        }
+        &-resubmitted {
+          .option-value-container {
+            background-color: $col_trimble_brand_neutral_gray;
+          }
+        }
+        &-changespending {
+          .option-value-container {
+            background-color: $col_yellow;
+            color: $col_trimble_brand_neutral_gray !important;
+          }
+        }
+        &-ordered {
+          .option-value-container {
+            background-color: $col_green_dark;
+          }
+        }
+        &-declined {
+          .option-value-container {
+            background-color: $col_red;
+          }
+        }
+      }
+
+      ::ng-deep .ng-select-container {
+        border-radius: 4px;
+      }
+
+      ::ng-deep .option-value-container {
+        color: $col_neutral_white;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: normal;
+        padding: 2px 8px;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        border-radius: 4px;
+      }
+    }
+
+    .pair-wrapper {
+      border-bottom: 1px solid $col_neutral_gray_1;
+      min-height: 70px;
+    }
+  }
+
+  .delivery-details {
+    padding: 16px;
+
+    .delivery-details-heading {
+      #deliveryDetailsTitle {
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 24px;
+        letter-spacing: 0.15px;
+        padding-bottom: 12px;
+      }
+
+      #deliveryDetailsArrow {
+        cursor: pointer;
+      }
+
+      .delivery-details-arrow-up {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  .order-details, .delivery-details {
+    background-color: $col_neutral_white;
+
+    .pair-wrapper {
+      padding-bottom: 16px;
+
+      .pair {
+        vertical-align: top;
+
+        &:not(:last-child) {
+          margin-right: 48px;
+        }
+
+        &-label {
+          color: $col_neutral_gray_6;
+          font-size: 12px;
+          font-weight: 700;
+          line-height: 18px;
+          letter-spacing: 0.15px;
+        }
+
+        &-value {
+          font-size: 14px;
+          font-weight: 700;
+          line-height: 24px;
+          letter-spacing: 0.15px;
+          .theme-input-error-message {
+            margin-top: 0 !important;
+          }
+        }
+      }
+
+      .fx-flex-15 {
+        @include fx-flex-width(15%);
+      }
+
+      .fx-flex-35 {
+        @include fx-flex-width(35%);
+      }
+    }
+  }
+}

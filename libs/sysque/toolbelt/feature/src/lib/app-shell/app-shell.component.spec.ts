@@ -23,16 +23,12 @@ import { of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
-import { IImportScheduleFacade, IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
   let fixture: ComponentFixture<AppShellComponent>;
   let facade: IToolbeltFacade;
   facade = {} as IToolbeltFacade;
-  let importFacade: IImportScheduleFacade;
-  importFacade = {} as IImportScheduleFacade;
-  importFacade.showWindow = jest.fn();
   facade.sendPopupRoutingAction = jest.fn();
   facade.sendRequest = jest.fn();
   facade.getProcessStatus = jest.fn();
@@ -75,9 +71,8 @@ describe('AppShellComponent', () => {
       providers: [
         provideMockStore({}),
         { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
-        { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade },
-        { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: importFacade }
-      ],
+        { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade }
+      ]
     }).compileComponents();
   });
 

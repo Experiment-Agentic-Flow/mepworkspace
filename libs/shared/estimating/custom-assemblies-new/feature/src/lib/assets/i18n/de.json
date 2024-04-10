@@ -13,7 +13,7 @@
     "deleteButtonDisabledTooltip": "Wählen Sie eine zu löschende Baugrupe aus",
     "successDelete": "Baugruppe wurde gelöscht",
     "failureDelete": "Baugruppe wurde nicht gelöscht",
-    "failureDuplicate": "Assembly was not duplicated",
+    "failureDuplicate": "[Assembly was not duplicated]",
     "successSaveAssembly": "Baugruppe wurde gespeichert",
     "failureSaveAssembly": "Baugruppe wurde nicht gespeichert",
     "failureSaveAssemblyEditAssembly": "[Assembly name was not saved]",

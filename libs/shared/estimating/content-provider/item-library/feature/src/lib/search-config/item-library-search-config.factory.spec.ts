@@ -61,7 +61,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
 
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      subject.getSearchConfig('US').subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerName).toEqual(expectedProviderName);
     });
@@ -69,7 +69,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
     it('should return configuration with the provider key', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-      subject.getSearchConfig('US').subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerKey).toEqual(ITEM_LIBRARY_PROVIDER_KEY);
     });
@@ -79,7 +79,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
     it(`should return configuration with the search adapter`, () => {
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      subject.getSearchConfig('US').subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.searchAdapter).toEqual(expectedAdapter);
     });
@@ -95,10 +95,10 @@ describe('ItemLibrarySearchConfigFactory', () => {
       );
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      subject.getSearchConfig('US').subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(listManagementSearchAdapterFactory.createAdapter).toHaveBeenCalledWith(
-        ['Estimating:ItemLibrary', 'US'],
+        ['Estimating:ItemLibrary', ],
         [],
         ['column-a']
       );
@@ -109,7 +109,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
     it('should return configuration with the supported columns', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-      subject.getSearchConfig('US').subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });
@@ -121,7 +121,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
     jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-    subject.getSearchConfig('US').subscribe();
+    subject.getSearchConfig().subscribe();
 
     expect(translateSubject.observed).toBeFalsy();
   });
@@ -135,7 +135,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
     const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
     const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-    subject.getSearchConfig('US').subscribe();
+    subject.getSearchConfig().subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
   });

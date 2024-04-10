@@ -29,7 +29,7 @@ describe('TakeoffDuplicateItemComponent', () => {
   beforeEach(async () => {
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: of(undefined),
-      customerWbsNodes$: of([]),
+      wbsNodes$: of([]),
     });
     const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
       setWbsPropertiesForLineItem: () => {},
@@ -498,7 +498,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       ];
 
       const stateService = TestBed.inject(StateService);
-      stateService.customerWbsNodes$ = of(wbsMockData);
+      stateService.wbsNodes$ = of(wbsMockData);
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
 
       component = fixture.componentInstance;
@@ -879,7 +879,7 @@ describe('TakeoffDuplicateItemComponent', () => {
 
       const expectedSelectedKeys = ['12', '13']
       const stateService = TestBed.inject(StateService);
-      stateService.customerWbsNodes$ = of(wbsMockData);
+      stateService.wbsNodes$ = of(wbsMockData);
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
 
       component = fixture.componentInstance;
@@ -929,7 +929,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       ];
 
       const stateService = TestBed.inject(StateService);
-      stateService.customerWbsNodes$ = of(wbsMockData);
+      stateService.wbsNodes$ = of(wbsMockData);
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
@@ -998,7 +998,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       };
 
       const stateService = TestBed.inject(StateService);
-      stateService.customerWbsNodes$ = of(customerNodes);
+      stateService.wbsNodes$ = of(customerNodes);
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
@@ -1108,7 +1108,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       ];
 
       const stateService = TestBed.inject(StateService);
-      stateService.customerWbsNodes$ = of(wbsMockData);
+      stateService.wbsNodes$ = of(wbsMockData);
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
 
       component = fixture.componentInstance;

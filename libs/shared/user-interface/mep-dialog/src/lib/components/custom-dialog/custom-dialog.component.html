@@ -4,7 +4,7 @@
       <h2 id="modalTitle">{{ ref?.data?.title }}</h2>
     </div>
     <div *ngIf="!ref?.data?.isCloseButtonDisabled" id="closePanelContainer">
-      <button #closePanelBtn [dialogClose]="" class="btn close-icon-holder" id="closePanelBtn">
+      <button #closePanelBtn [dialogClose]="false" class="btn close-icon-holder" id="closePanelBtn">
         <i class="ticons ticons-content_close"></i>
       </button>
       <dx-tooltip

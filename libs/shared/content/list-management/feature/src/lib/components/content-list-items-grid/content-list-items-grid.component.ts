@@ -1,4 +1,18 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, computed, signal } from '@angular/core';
+import {
+  Component,
+  EnvironmentInjector,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  computed,
+  effect,
+  inject,
+  runInInjectionContext,
+  signal
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ContentListFacade,
@@ -9,6 +23,7 @@ import {
 import { ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
+  MepGridApi,
   MEPGridComponent,
   MEPGridOptions,
   createEditingOptions,
@@ -21,7 +36,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
-import { MepGridApi } from 'libs/shared/user-interface/mep-grid/src/lib/models/mep-grid-api';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -30,10 +44,13 @@ import { MepGridApi } from 'libs/shared/user-interface/mep-grid/src/lib/models/m
   providers: [CustomStoreProviderService],
 })
 export class ContentListItemsGridComponent implements OnDestroy, OnInit {
+  private environmentInjector = inject(EnvironmentInjector);
+
   private readonly unsubscribe$ = new Subject<void>();
   private readonly selectedItemId = signal(null);
   private readonly isReadonlyContentList = signal(false);
   private mepGridApi: MepGridApi;
+  private isDeleteInProgress = false;
 
   hasNoLists = false;
   selectedListId: string;
@@ -46,6 +63,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
   @Input() listItemOptions: ListItemOptions;
   @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
+  @Output() itemEditingChanged: EventEmitter<boolean> = new EventEmitter();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
@@ -76,6 +94,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit(): void {
+    this.listItemOptions.canComponentDeactivate = () => this.canComponentDeactivate();
     this.configureGridOptions();
 
     this.contentListFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
@@ -88,6 +107,16 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   onGridApiReady(gridApi) {
     this.mepGridApi = gridApi;
+    
+    // The gridApi being used to drive this state is scoped to this component, meaning any related stage changes
+    // that need to propagate out of this component requires us to either:
+    // A. Declare an effect to monitor the signal and emit when changes occur
+    // B. Expose the signal directly is some fashion (perhaps the use of a component store would be a possibility)
+    runInInjectionContext(this.environmentInjector, () => {
+      effect(() => {
+        this.itemEditingChanged.emit(this.mepGridApi.isNewRowActive() || this.mepGridApi.isRowDirty());
+      });
+    });
   }
 
   private configureGridOptions() {
@@ -122,6 +151,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       });
     };
 
+    this.gridOptions.onRowInserting = (e) => {
+      e.cancel = this.isDeleteInProgress;
+    };
+
     this.gridOptions.sorting = { mode: 'multiple' };
     this.gridOptions.repaintChangesOnly = true;
 
@@ -129,7 +162,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.setupToolbarOptions();
   }
 
-  // HON-25726: Create delete item dialog service to handle this responsibility
+  // HON-25726: Create delete item dialog service to handle this responsibility / standardize and reuse mep-dialog
   private deleteListItem() {
     const deleteItemTitle = `${featureScopeName}.contentListsGrid.deleteItemDialogTitle`;
     const deleteItemDescription = `${featureScopeName}.contentListsGrid.deleteItemDialogDescription`;
@@ -149,6 +182,24 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         this.contentListItemFacade.itemDeleted(this.selectedListId, this.selectedItemId());
       }
     });
+  }
+
+  private deleteNewListItem() {
+    if (this.mepGridApi.isRowDirty()) {
+      this.isDeleteInProgress = true;
+      const discardChangesConfirmationDialog = this.dialogService.discardChangesConfirmation();
+      discardChangesConfirmationDialog.afterClosed$.subscribe((dialogResult) => {
+        if (dialogResult) {
+          this.mepGrid.dxGrid.instance.cancelEditData();
+        } else {
+          this.mepGridApi.focusLastEditedCell();
+        }
+
+        this.isDeleteInProgress = false;
+      });
+    } else {
+      this.mepGrid.dxGrid.instance.cancelEditData();
+    }
   }
 
   private refreshGrid() {
@@ -191,7 +242,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
           () => this.isReadonlyContentList() || (!this.selectedItemId() && !this.mepGridApi.isNewRowActive())
         ),
         tooltip: computed(() => this.getDeleteTooltip()),
-        itemClicked: (e) => this.onDeleteItemClicked(e),
+        itemClicked: () => this.onDeleteItemClicked(),
       }),
       getPrimaryToolbarItem({
         id: 'addContentListItem',
@@ -199,7 +250,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         isDisabled: this.isReadonlyContentList.asReadonly(),
         isVisible: this.listItemOptions.isAddItemEnabled,
         tooltip: computed(() => this.getAddTooltip()),
-        itemClicked: (e) => this.addItemClicked.emit(true),
+        itemClicked: () => this.addItemClicked.emit(true),
       }),
       getPrimaryToolbarItem({
         id: 'createContentListItem',
@@ -214,16 +265,20 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   private setupNoDataInfoGraphic() {
     this.gridOptions.noDataInfoGraphic = {
-      imageSrc: 'assets/estimation/images/sad-faces.svg',
+      imageSrc: 'assets/estimation/images/no-items.svg', //HON-26122 - Move asset to a wider scope
       title: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItems`),
-      message: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItemsDescription`),
+      message: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItemsDescription`, {
+        buttonName: this.listItemOptions.isAddItemEnabled()
+          ? this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`)
+          : this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
+      }),
       showOnlyOnInitialLoad: false,
     };
   }
 
-  private onDeleteItemClicked(e) {
+  private onDeleteItemClicked() {
     if (this.mepGridApi.isNewRowActive()) {
-      this.mepGrid.dxGrid.instance.cancelEditData();
+      this.deleteNewListItem();
     } else {
       this.deleteListItem();
     }
@@ -253,6 +308,29 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private getAddTooltip() {
     const key = this.isReadonlyContentList() ? 'itemReadonlyTooltip' : 'addItem';
     return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.${key}`);
+  }
+
+  private canComponentDeactivate(): boolean | Observable<boolean> {
+    if (!this.mepGridApi || !this.mepGrid?.dxGrid) {
+      return true;
+    }
+    this.mepGrid.dxGrid.instance.closeEditCell();
+
+    if (!this.mepGridApi.isNewRowActive() || !this.mepGridApi.isRowDirty() || this.mepGridApi.isRowValid()) {
+      return true;
+    }
+
+    const canDeactivate$: Subject<boolean> = new Subject<boolean>();
+    const discardChangesConfirmationDialog = this.dialogService.discardChangesConfirmation();
+    discardChangesConfirmationDialog.afterClosed$.subscribe((dialogResult) => {
+      canDeactivate$.next(dialogResult);
+
+      if (!dialogResult) {
+        this.mepGridApi.focusLastEditedCell();
+      }
+    });
+
+    return canDeactivate$;
   }
 
   ngOnDestroy(): void {

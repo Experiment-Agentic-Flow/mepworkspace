@@ -2,7 +2,6 @@ import {
   Assembly,
   AssemblyItemUi,
   ContentList,
-  MeasureType,
   SplitterConfig,
   ListCategories,
   ReplaceAssemblyRequest,
@@ -43,16 +42,6 @@ export const createListSuccess = createAction(
 );
 export const createListFailure = createAction('[Assemblies_new] Create List Failure', props<{ error: any }>());
 
-export const updateAssemblyItemIn3D = createAction(
-  '[Assemblies_new] Update Assembly Item In 3D',
-  props<{ id: string; measureType: MeasureType; quantity: number }>()
-);
-export const updateAssemblyItemIn3DSuccess = createAction('[Assemblies_new] Update Assembly Item In 3D Success');
-export const updateAssemblyItem3DFailure = createAction(
-  '[Assemblies_new] Update Assembly Item In 3D Failure',
-  props<{ error: any }>()
-);
-
 export const deleteAssemblyItem = createAction(
   '[Assemblies_new] Delete Assembly Item',
   props<{ id: string }>()
@@ -90,7 +79,7 @@ export const createAssemblySuccess = createAction('[Assemblies_new] Create Assem
 export const createAssemblyFailure = createAction('[Assemblies_new] Create Assembly Failure', props<{ error: any }>());
 
 export const saveAssembly = createAction('[Assemblies_new] Save Assembly', props<{ name: string, assemblyItems: AssemblyItemUi[] }>());
-
+export const saveNewAssembly = createAction('[Assemblies_new] Save New Assembly', props<{ name: string, assemblyItems: AssemblyItemUi[] }>());
 export const saveAssemblySuccess = createAction('[Assemblies_new] Save Assembly Success', props<{ assembly: Assembly, itemsResponse: ItemsResponse }>());
 export const saveAssemblyFailure = createAction('[Assemblies_new] Save Assembly Failure', props<{ error: any }>());
 export const saveAssemblyEditAssembly = createAction('[Assemblies_new] Save Assembly Edit Assembly', props<{ replaceAssemblyRequest: ReplaceAssemblyRequest }>());
@@ -181,14 +170,4 @@ export const duplicateAssemblyFailure = createAction('[Assemblies_new] Duplicate
 export const saveSplitterConfiguration = createAction(
   '[Assemblies_new] Save Splitter Configuration',
   props<{ config: SplitterConfig }>()
-);
-
-export const setIsEditingAssemblyItem = createAction(
-  '[Assemblies_new] Set IsEditingAssemblyItem',
-  props<{ isEditingAssemblyItem: boolean }>()
-);
-
-export const setIsSavingAssembly = createAction(
-  '[Assemblies_new] Set IsSavingAssembly',
-  props<{ isSavingAssembly: boolean }>()
 );

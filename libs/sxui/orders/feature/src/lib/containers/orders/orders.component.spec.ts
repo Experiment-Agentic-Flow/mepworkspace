@@ -8,13 +8,14 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { OrdersComponent } from './orders.component';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import {
+  DeliveryMethodEnum,
   ErpSync,
   OrderLineResponse,
   OrderResponse,
@@ -40,10 +41,15 @@ import { StateService } from '../../application-services/state.service';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { PROCUREMENT_ORDER_BASE_URI } from "@hcworkspace/sxui/orders/tokens";
+import { ProcurementProjectResponse } from "@hcworkspace/sxui/procurement-projects/model";
+import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
+import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
+import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
-  let fixture: ComponentFixture<OrdersComponent>;  
+  let fixture: ComponentFixture<OrdersComponent>;
   let mockOrderLineResponse: Paginated<OrderLineResponse>;
   let actions$: Subject<any>;
   let mockOrderLinesResponse: Paginated<OrderLineResponse>;
@@ -52,6 +58,8 @@ describe('OrdersComponent', () => {
   let mockOrder: OrderResponse;
   let mockAddress: CivicAddress;
   let mockErp: ErpSync;
+  let mockSelectedProject: ProcurementProjectResponse;
+  let mockRelationships: Paginated<RelationshipResponse>;
 
   beforeEach(waitForAsync(() => {
     actions$ = new Subject();
@@ -176,6 +184,49 @@ describe('OrdersComponent', () => {
       pageNumber: 1,
     } as Paginated<OrderLineResponse>;
 
+    mockSelectedProject = {
+      id: "id",
+      name: "name",
+      rootId: "rootId",
+      procurement: {
+        erpJobCode: "erpJobCode",
+        estimator: "estimator",
+        projectManager: "projectManager",
+        accountProjectId: "accountProjectId",
+        internalProjectId: "internalProjectId",
+        suppliers: []
+      }
+    } as ProcurementProjectResponse;
+
+    mockRelationships = {
+      items: [
+        {
+          id: '1',
+          distributor: {
+            id: 'distributor-id-1',
+            name: 'Distributor one',
+            url: 'url-test'
+          },
+          status: RelationshipStatus.Approved,
+          erpVendorCode: '1234'
+        },
+        {
+          id: '2',
+          distributor: {
+            id: 'distributor-id-2',
+            name: 'Distributor two',
+            url: 'url-test'
+          },
+          status: RelationshipStatus.Approved
+        }
+      ],
+      totalItems: 2,
+      totalPages: 1,
+      itemCount: 2,
+      pageNumber: 1,
+      pageSize: 25
+    } as Paginated<RelationshipResponse>;
+
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       selectedProject$: of(<any>{}),
       selectedBom$: of(<any>{}),
@@ -204,6 +255,7 @@ describe('OrdersComponent', () => {
       isSendOrderFailure$: EMPTY,
       isUpdatedBomLineSuccess$: EMPTY,
       isUpdatedBomLineFailure$: EMPTY,
+      isLoadOrderSuccess$: EMPTY,
       orderSelected: () => {},
       deleteOrder: () => {},
       deleteOrderLine: () => {},
@@ -220,6 +272,10 @@ describe('OrdersComponent', () => {
       selectedCustomer$: EMPTY,
       selectedProject$: EMPTY,
       deleteOrderCompleted$: EMPTY,
+      relationships$: EMPTY,
+      getProject: () => mockSelectedProject,
+      loadRelationships:() => {},
+      loadContacts: () => {},
       loadErpRegistrations: () => {},
       updateBomLine: () => {},
       createHubConnection: () => {},
@@ -241,6 +297,17 @@ describe('OrdersComponent', () => {
       error: () => {},
     });
 
+    const orderServiceStub = MockService(OrderService, {
+      createOrders: () => EMPTY,
+      getOrderById: () => EMPTY,
+      getOrderSummaries: () => EMPTY,
+      getOrderLinesByOrderId: () => EMPTY,
+      calculateOrderLineTotalPrice: () => EMPTY,
+      deleteOrder: () => EMPTY,
+      updateOrder: () => EMPTY,
+      sendOrder: () => EMPTY
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -260,6 +327,8 @@ describe('OrdersComponent', () => {
         MockComponent(MepToolbarComponent),
         MockDirective(SpinnerDirective),
         MockComponent(OrderSelectionComponent),
+        MockComponent(OrderItemsCardComponent),
+        MockComponent(OrderDetailsCardComponent),
       ],
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
@@ -270,7 +339,10 @@ describe('OrdersComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Location, useClass: SpyLocation },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
-        provideMockActions(() => actions$)
+        { provide: OrderService, useFactory: () => orderServiceStub },
+        { provide: PROCUREMENT_ORDER_BASE_URI, useFactory: () => 'http://procurementorder' },
+        provideMockActions(() => actions$),
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   }));
@@ -560,7 +632,7 @@ describe('OrdersComponent', () => {
 
           it('should stop the busy spinner when order/quote deletion failed', () => {
             initComponent();
-            
+
             component.isBusy = true;
             fixture.detectChanges();
 
@@ -603,12 +675,14 @@ describe('OrdersComponent', () => {
         let orderSubject: Subject<OrderResponse>;
         let deleteSuccessSubject: Subject<void>;
         let deleteOrderCompletedSubject: Subject<boolean>;
+        let isSendToERPEnabledSubject: Subject<boolean>;
 
         beforeEach(() => {
           orderIdsSubject = new Subject();
           orderSubject = new Subject();
           deleteSuccessSubject = new Subject();
           deleteOrderCompletedSubject = new Subject();
+          isSendToERPEnabledSubject = new Subject();
           const ordersFacade = TestBed.inject(OrdersFacade);
           const stateService = TestBed.inject(StateService);
 
@@ -616,6 +690,7 @@ describe('OrdersComponent', () => {
           ordersFacade.order$ = orderSubject.asObservable();
           ordersFacade.isDeleteOrderSuccess$ = deleteSuccessSubject as Observable<any>;
           stateService.deleteOrderCompleted$ = deleteOrderCompletedSubject.asObservable();
+          stateService.isSendToERPEnabled$ = isSendToERPEnabledSubject.asObservable();
 
           spyOn(stateService, 'createHubConnection');
           spyOn(stateService, 'stopExistingHubConnection');
@@ -632,7 +707,6 @@ describe('OrdersComponent', () => {
           it(`should select order with id: "${nextSelectionOrderId}" after successfully deleted order with id:"${orderId}"`, () => {
             const ordersFacade = TestBed.inject(OrdersFacade);
             spyOn(ordersFacade, 'orderSelected');
-
             initComponent();
             orderIdsSubject.next(['1', '2', '3']);
             orderSubject.next(<OrderResponse>{ id: orderId, status: { value: OrderStatusEnum.Draft } });
@@ -724,6 +798,11 @@ describe('OrdersComponent', () => {
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
       });
+    });
+
+    it('should handleChangedSubmittedToOrdered', () => {
+      component.handleChangedSubmittedToOrdered(true);
+      expect(component.changedSubmittedToOrdered).toBeTrue();
     });
 
     describe('Validation', () => {
@@ -936,7 +1015,7 @@ describe('OrdersComponent', () => {
 
         component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
-        component.hasUnsavedChanges$.next(false);
+        component.onClearOrderChanges();
         const dialogFacade = TestBed.inject(MepDialogService);
         spyOn(dialogFacade, 'customDialog').and.returnValue({ afterClosed$: of(true) });
         saveSuccessSubject.next(true);
@@ -2307,6 +2386,9 @@ describe('OrdersComponent', () => {
   describe('Busy Spinner', () => {
     it('should show busy spinner on navigating to orders page', () => {
       initComponent();
+      component.order = mockOrder;
+      component.isSubmitted = false;
+      fixture.detectChanges();
 
       const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
       expect(busySpinner.mepSpinner).toBeTruthy();
@@ -2405,6 +2487,9 @@ describe('OrdersComponent', () => {
         spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
         initComponent();
+        component.order = mockOrder;
+        component.isSubmitted = false;
+        fixture.detectChanges();
 
         const orderDetailsComponent = fixture.debugElement
           .query(By.directive(OrderDetailsComponent))
@@ -2432,6 +2517,10 @@ describe('OrdersComponent', () => {
         spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
         initComponent();
+        component.order = mockOrder;
+        component.isSubmitted = false;
+        fixture.detectChanges();
+
         component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
 
         const orderDetailsComponent = fixture.debugElement
@@ -2462,6 +2551,9 @@ describe('OrdersComponent', () => {
       spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
 
       initComponent();
+      component.order = mockOrder;
+      component.isSubmitted = false;
+      fixture.detectChanges();
 
       const orderDetailsComponent = fixture.debugElement
         .query(By.directive(OrderDetailsComponent))
@@ -2485,7 +2577,7 @@ describe('OrdersComponent', () => {
 
       expect(ordersFacade.ordersBreadcrumbsChanged).toHaveBeenCalled();
     });
-    
+
     it('should not change the breadcrumbs list when there are unsaved changes', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'ordersBreadcrumbsChanged');
@@ -2540,6 +2632,9 @@ describe('OrdersComponent', () => {
     it('should call the syncOrder function from OrderDetail component', () => {
       const fixture = TestBed.createComponent(OrdersComponent);
       component = fixture.componentInstance;
+      component.order = mockOrder;
+      component.isSubmitted = false;
+      fixture.detectChanges();
 
       const orderItemsComponent = fixture.debugElement
         .query(By.directive(OrderItemsComponent))
@@ -2549,6 +2644,63 @@ describe('OrdersComponent', () => {
 
       const result = spyOn(component.orderItemsComponent, 'syncOrder');
       component.onSyncOrderValidationChanged(true);
+
+      expect(result).toHaveBeenCalled();
+    });
+
+    it('should call the syncOrder function from OrderItemsCardComponent component when isSubmitted=true', () => {
+      const fixture = TestBed.createComponent(OrdersComponent);
+      const component = fixture.componentInstance;
+      component.order = mockOrder;
+      component.isSubmitted = true;
+      fixture.detectChanges();
+
+      const orderItemsCardComponent = fixture.debugElement
+          .query(By.directive(OrderItemsCardComponent))
+          .injector.get(OrderItemsCardComponent);
+
+      component.orderItemsCardComponent = orderItemsCardComponent;
+
+      const result = spyOn(component.orderItemsCardComponent, 'syncOrder');
+      component.onSyncOrderValidationChanged(true);
+
+      expect(result).toHaveBeenCalled();
+    });
+
+    it('should call submitSyncRequest on SynOrderButton clicked when isSubmitted=true', () => {
+      const fixture = TestBed.createComponent(OrdersComponent);
+      const component = fixture.componentInstance;
+      component.order = mockOrder;
+      component.isSubmitted = true;
+      fixture.detectChanges();
+
+      const orderDetailsCardComponent = fixture.debugElement
+          .query(By.directive(OrderDetailsCardComponent))
+          .injector.get(OrderDetailsCardComponent);
+
+      component.orderDetailsCardComponent = orderDetailsCardComponent;
+
+      const result = spyOn(component.orderDetailsCardComponent, 'submitSyncRequest');
+      component.onSynOrderButtonClicked();
+
+      expect(result).toHaveBeenCalled();
+    });
+
+    it('should call submitSyncRequest on SynOrderButton clicked when isSubmitted=false', () => {
+      const fixture = TestBed.createComponent(OrdersComponent);
+      const component = fixture.componentInstance;
+      component.order = mockOrder;
+      component.isSubmitted = false;
+      fixture.detectChanges();
+
+      const orderDetailsComponent = fixture.debugElement
+          .query(By.directive(OrderDetailsComponent))
+          .injector.get(OrderDetailsComponent);
+
+      component.orderDetailsComponent = orderDetailsComponent;
+
+      const result = spyOn(component.orderDetailsComponent, 'submitSyncRequest');
+      component.onSynOrderButtonClicked();
 
       expect(result).toHaveBeenCalled();
     });
@@ -2651,6 +2803,189 @@ describe('OrdersComponent', () => {
 
         expect(emits).toEqual([false]);
       });
+    });
+  });
+
+  describe('setupOrderLines', () => {
+    it('should setup Order Lines', () => {
+      const fixture = TestBed.createComponent(OrdersComponent);
+      component = fixture.componentInstance;
+      component.order = {...mockOrder, id: 'id-1'};
+      const orderService = TestBed.inject(OrderService);
+      mockOrderLinesResponse.totalPages = 5;
+      spyOn(orderService, 'getOrderLinesByOrderId').withArgs('id-1').and.returnValue(of(mockOrderLinesResponse));
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = of(mockOrderLinesResponse);
+      component.setupOrderLines();
+      let expected = [];
+      for (let i = 2; i <= mockOrderLinesResponse.totalPages; i++) {
+        expected.push(...mockOrderLinesResponse.items);
+      }
+      expect(component.orderLines).toEqual(expected);
+    });
+  });
+
+  describe('setVisibilityOfSyncButton', () => {
+    it('the erpSync button should be visible when isSendToERPEnabled$ is true and erpSync.status is undefined', () => {
+      let fixture = TestBed.createComponent(OrdersComponent);
+      let ordersFacade = TestBed.inject(OrdersFacade);
+      let stateService = TestBed.inject(StateService);
+
+      let component = fixture.componentInstance;
+      mockOrder.erpSync.status.value = undefined;
+
+      stateService.isSendToERPEnabled$ = of(true);
+      ordersFacade.order$ = of(mockOrder);
+
+      component['setVisibilityOfSyncButton']();
+
+      expect(component.isSendToERPEnabled).toEqual(true);
+    });
+
+    it('the erpSync button should not be visible when isSendToERPEnabled$ is true and erpSync.status has value', () => {
+      let fixture = TestBed.createComponent(OrdersComponent);
+      let ordersFacade = TestBed.inject(OrdersFacade);
+      let stateService = TestBed.inject(StateService);
+      let component = fixture.componentInstance;
+
+      stateService.isSendToERPEnabled$ = of(true);
+      mockOrder.erpSync.status.value = ProgressStatusEnum.Completed;
+      ordersFacade.order$ = of(mockOrder);
+
+      component['setVisibilityOfSyncButton']();
+
+      expect(component.isSendToERPEnabled).toEqual(false);
+    });
+  });
+
+
+  describe('setup vendorCode, erpJobCode', () => {
+    const currentDate = new Date();
+    const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
+
+    let mockBillingAddress: CivicAddress;
+    let mockDeliveryAddress: CivicAddress;
+
+    mockBillingAddress = {
+      address1: "billing-address-1",
+      address2: "billing-address-2",
+      stateProvince: "billing-state",
+      city: "billing-city",
+      postalCode: "billing-postalCode",
+      country: "billing-country"
+    } as CivicAddress;
+
+    mockDeliveryAddress = {
+      address1: "delivery-address-1",
+      address2: "delivery-address-2",
+      stateProvince: "delivery-state",
+      city: "delivery-city",
+      postalCode: "delivery-postalCode",
+      country: "delivery-country"
+    } as CivicAddress;
+
+    [
+      null,
+      '',
+      undefined
+    ].forEach((erpJobCode) =>
+        it('should update the erpJobCode value from form with the erpJobCod from project procurement', () => {
+          const mockOrder = {
+            accountNumber: 'account-no-1',
+            billing: mockBillingAddress,
+            bomName: 'bom-name-1',
+            contactEmails: ['contact-email-1'],
+            erpSync: mockErp,
+            id: 'id-1',
+            internalNotes: 'internal-notes-1',
+            isDigital: false,
+            isEmailToSupplier: false,
+            projectName: 'project-name-1',
+            projectId: 'project-id-1',
+            number: 'purchase-order-no-1',
+            requiredByDate: futureDate,
+            delivery: mockDeliveryAddress,
+            status: {value: OrderStatusEnum.Ordered},
+            supplierId: 'supplier-id',
+            supplierName: 'supplier-name-1',
+            totalCost: 1000,
+            totalQuantity: 10,
+            lastModified: new Date(),
+            phaseType: "Order",
+            deliveryMethod: DeliveryMethodEnum.Delivery
+          } as OrderResponse;
+          const fixture = TestBed.createComponent(OrdersComponent);
+          const component = fixture.componentInstance;
+          const stateService = TestBed.inject(StateService);
+          const ordersFacade = TestBed.inject(OrdersFacade);
+
+          mockOrder.erpSync = {
+            erpJobCode: erpJobCode
+          } as ErpSync;
+          ordersFacade.isLoadOrderSuccess$ = of({orderResponse: mockOrder} as any);
+          stateService.selectedProject$ = of({
+            id: "id",
+            name: "name",
+            rootId: "rootId",
+            procurement: {
+              erpJobCode: "erpJobCode",
+              estimator: "estimator",
+              projectManager: "projectManager",
+              accountProjectId: "accountProjectId",
+              internalProjectId: "internalProjectId",
+              suppliers: []
+            }
+          });
+          stateService.relationships$ = of({...mockRelationships, totalPages: 2});
+          spyOn(stateService, 'loadRelationships');
+          spyOn(stateService, 'loadContacts');
+
+          component.setupVendorCode();
+          fixture.detectChanges();
+
+          expect(component.erpJobCode).toEqual('erpJobCode');
+        })
+    );
+
+
+    it("should setup vendorCode when it's present in order response", fakeAsync(() => {
+      const fixture = TestBed.createComponent(OrdersComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      mockOrder = {
+        ...mockOrder,
+        phaseType: "Quote",
+        erpSync: {
+          vendorCode: 'vendorCode'
+        } as ErpSync
+      };
+      ordersFacade.isLoadOrderSuccess$ = of({orderResponse: mockOrder} as any);
+      stateService.relationships$ = of(mockRelationships);
+      spyOn(stateService, 'loadRelationships');
+      spyOn(stateService, 'loadContacts');
+
+      component.setupVendorCode();
+      tick(100);
+
+      expect(component.vendorCode).toEqual('vendorCode');
+    }));
+
+    it('should update the erpJobCode value from form with the erpJobCode from database', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const fixture = TestBed.createComponent(OrdersComponent);
+      const component = fixture.componentInstance;
+
+      mockOrder.erpSync = {
+        erpJobCode: '1234'
+      } as ErpSync;
+
+      ordersFacade.isLoadOrderSuccess$ = of({orderResponse: mockOrder} as any);
+
+      component.setupVendorCode();
+      fixture.detectChanges();
+
+      expect(component.erpJobCode).toEqual('1234');
     });
   });
 });
