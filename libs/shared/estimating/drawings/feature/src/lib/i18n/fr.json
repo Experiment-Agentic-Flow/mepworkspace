@@ -63,7 +63,7 @@
     "messageUploadDrawings": "Cliquez sur «Télécharger les dessins» pour ajouter votre premier dessin à cette liste."
   },
   "newDrawingList": {
-    "versionTextFormat": "V{{versionNumber}}",
+    "versionTextFormat": "v{{versionNumber}}",
     "download": "Télécharger",
     "name": "Nom",
     "versionText": "Version",    
