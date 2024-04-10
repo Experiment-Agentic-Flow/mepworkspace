@@ -92,10 +92,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
 
         if (openExistingEstimate) {
           this.estimatesFacade.selectEstimate(autoCreateEstimateId);
-        } else {
-          //const estimateIdList = allEstimates.map((a) => a.id);
-          //this.estimatesFacade.loadThumbNails(estimateIdList); //TODO: check if need
-        }
+        } 
       });
 
     combineLatest([this.estimateStateService.userId$, this.estimateStateService.featureFlagData$])
