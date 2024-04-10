@@ -66,9 +66,8 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged(e) {
-    debugger;
     const dxGridInstance = this.mepGrid.dxGrid.instance;
-    this.rowIndex = dxGridInstance.getRowIndexByKey(e.selectedRowsData[0].id);
+    this.rowIndex = dxGridInstance.getRowIndexByKey(e.selectedRowsData[0]?.id);
     this.disableDeleteTag$.next(this.isCellEditing || !e?.selectedRowsData || e.selectedRowsData.length === 0);
   }
 
