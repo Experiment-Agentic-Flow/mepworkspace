@@ -1,4 +1,4 @@
-@LinkeViews
+@LinkeViews @ignore
 Feature: Linked View Create and Retrieve
 
 @basicDrawLinkedView

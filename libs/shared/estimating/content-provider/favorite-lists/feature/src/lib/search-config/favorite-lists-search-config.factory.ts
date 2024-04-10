@@ -13,7 +13,7 @@ import { Region } from '@hcworkspace/data-models/estimate-models';
 @Injectable({ providedIn: 'root' })
 export class FavoriteListsSearchConfigFactory {
   private translationScope: ProviderScope | undefined;
-  private readonly FAVORITES_CATEGORY = 'Favorites';
+  private readonly FAVORITES_CATEGORY = 'Estimating:Favorites';
 
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],

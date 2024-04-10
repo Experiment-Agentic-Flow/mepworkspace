@@ -14,6 +14,7 @@ import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
+import { PricingStatusService } from '@hcworkspace/shared/content/distributor/pricing/feature';
 
 @Injectable({
   providedIn: 'root',
@@ -43,7 +44,8 @@ export class ProcurementProjectsStateService extends StateService {
     private distributorManagementFacade: DistributorManagementFacade,
     private distributorPricingFacade: DistributorPricingFacade,
     private projectsFacade: ProjectsFacade,
-    private ordersFacade: OrdersFacade
+    private ordersFacade: OrdersFacade,
+    private pricingService: PricingStatusService
   ) {
     super();
 
@@ -87,5 +89,13 @@ export class ProcurementProjectsStateService extends StateService {
 
   loadAddress(uuid: string) {
     this.projectsFacade.loadAddress(uuid);
+  }
+
+  createHubConnection(pricingRequestId: string, isDialogVisible: boolean) {
+    this.pricingService.createHubConnection(pricingRequestId, isDialogVisible);
+  }
+
+  stopExistingHubConnection() {
+    this.pricingService.stopExistingHubConnection();
   }
 }

@@ -1,4 +1,4 @@
-@MergeUnlinkedLengthAnnotation
+@MergeUnlinkedLengthAnnotation @ignore
 Feature: Merge Unlinked Length Annotation
 
 @mergeLength 

@@ -11,7 +11,7 @@ import {
   SearchFilterFacade,
   SearchProviderFacade,
 } from '@hcworkspace/shared/content/unified-search/data-access';
-import { BeginYourSearchComponent } from '@hcworkspace/shared/content/unified-search/ui';
+import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -84,7 +84,7 @@ describe('ContentSearchComponent', () => {
         MockComponent(ResultsPanelComponent),
         MockComponent(ActionPanelComponent),
         MockComponent(BreadcrumbPanelComponent),
-        MockComponent(BeginYourSearchComponent),
+        MockComponent(SearchInfographicComponent),
         MockComponent(AppliedResultFilterPanelComponent),
         MockDirective(SpinnerDirective),
       ],

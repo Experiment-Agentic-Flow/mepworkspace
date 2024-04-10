@@ -4,7 +4,7 @@ import { HcuiMcaaDataAccessModule } from './hcui-mcaa-data-access.module';
 describe('HcuiMcaaDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiMcaaDataAccessModule.forRoot(<any>{})]
+      imports: [HcuiMcaaDataAccessModule],
     }).compileComponents();
   }));
 

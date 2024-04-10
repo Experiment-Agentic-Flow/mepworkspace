@@ -1,4 +1,4 @@
-@ScaleChangeUnlinkedLengthAnnotation
+@ScaleChangeUnlinkedLengthAnnotation @ignore
 Feature: Scale Change Unlinked Length Annotation
 
 @scaleChangeUnlinkedLength

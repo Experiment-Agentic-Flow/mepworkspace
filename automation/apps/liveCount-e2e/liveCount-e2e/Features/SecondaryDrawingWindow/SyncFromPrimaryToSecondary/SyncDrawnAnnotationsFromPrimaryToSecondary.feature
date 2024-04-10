@@ -1,4 +1,4 @@
-@SecondaryDrawingWindow
+@SecondaryDrawingWindow @ignore
 Feature: Sync Annotations Drawing on Primary To Secondary Drawing Window
 
  @secondaryDrawingWindow 

@@ -3,12 +3,11 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { UserData } from '@hcworkspace/data-models/estimate-models';
-
+import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
 import { UserSettingsService } from './user-settings.service';
 import { UserSettingsConfig } from '../config/user-settings.config';
 
 const config: UserSettingsConfig = <UserSettingsConfig>{
-  applicationSettingsURI: 'https://applicationsettingsTest',
   symbolPointsURI: 'https://symbolpointsTest',
   applicationId: 'mock-app-id',
   hideSucessToast: false,
@@ -27,6 +26,7 @@ describe('UserSettingsService', () => {
         UserSettingsService,
         { provide: UserSettingsConfig, useFactory: () => config },
         { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: APPLICATION_SETTINGS_BASE_URI, useValue: 'https://applicationsettingsTest'}
       ],
     })
   );
@@ -41,6 +41,7 @@ describe('UserSettingsService', () => {
       it('should call userappandcustomerdata and httpClient GET with correct URL & application id', () => {
         const service: UserSettingsService = TestBed.inject(UserSettingsService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const applicationSettingsBaseURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
 
         const results = [];
 
@@ -52,7 +53,7 @@ describe('UserSettingsService', () => {
           value: 'mock user app  & customer data',
         };
 
-        const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/userappandcustomerdata');
+        const testRequest = httpTestingController.expectOne(applicationSettingsBaseURI + '/userappandcustomerdata');
         testRequest.flush(resultToReturn);
 
         expect(results.length).toEqual(1);
@@ -61,14 +62,15 @@ describe('UserSettingsService', () => {
         expect(testRequest.request.headers.get('X-Application')).toEqual('mock-app-id');
 
         expect(testRequest.request.method).toEqual('GET');
-        expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/userappandcustomerdata');
+        expect(testRequest.request.url).toEqual(applicationSettingsBaseURI + '/userappandcustomerdata');
       });
 
       it('should catchError when the httpClient GET throws an error', () => {
         const service: UserSettingsService = TestBed.inject(UserSettingsService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const applicationSettingsBaseURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
 
-        const applicationSettingsURI = config.applicationSettingsURI + '/userappandcustomerdata';
+        const applicationSettingsURI = applicationSettingsBaseURI + '/userappandcustomerdata';
         let errors = [];
 
         service.getUserAppAndCustomerData().subscribe({
@@ -93,6 +95,7 @@ describe('UserSettingsService', () => {
       it('should call saveUserAppAndCustomerData and httpClient POST with correct URL & application id', () => {
         const service: UserSettingsService = TestBed.inject(UserSettingsService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const applicationSettingsBaseURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
 
         const settings = <any>{
           value: 'mock user app & customer data',
@@ -104,7 +107,7 @@ describe('UserSettingsService', () => {
           results.push(result);
         });
 
-        const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/userappandcustomerdata');
+        const testRequest = httpTestingController.expectOne(applicationSettingsBaseURI + '/userappandcustomerdata');
         testRequest.flush(settings);
 
         expect(results).toBeDefined();
@@ -113,14 +116,15 @@ describe('UserSettingsService', () => {
         expect(testRequest.request.headers.get('X-Application')).toEqual('mock-app-id');
 
         expect(testRequest.request.method).toEqual('POST');
-        expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/userappandcustomerdata');
+        expect(testRequest.request.url).toEqual(applicationSettingsBaseURI + '/userappandcustomerdata');
       });
 
       it('should catchError when the httpClient POST throws an error', () => {
         const service: UserSettingsService = TestBed.inject(UserSettingsService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const applicationSettingsBaseURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
 
-        const applicationSettingsURI = config.applicationSettingsURI + '/userappandcustomerdata';
+        const applicationSettingsURI = applicationSettingsBaseURI + '/userappandcustomerdata';
 
         let errors = [];
 
@@ -146,6 +150,7 @@ describe('UserSettingsService', () => {
       it('should call updateUserAppAndCustomerData and httpClient POST with correct URL & application id', () => {
         const service: UserSettingsService = TestBed.inject(UserSettingsService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const applicationSettingsBaseURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
 
         const settings = <any>{
           value: 'mock user app & customer data',
@@ -157,7 +162,7 @@ describe('UserSettingsService', () => {
           results.push(result);
         });
 
-        const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/userappandcustomerdata/update');
+        const testRequest = httpTestingController.expectOne(applicationSettingsBaseURI + '/userappandcustomerdata/update');
         testRequest.flush(settings);
 
         expect(results).toBeDefined();
@@ -166,14 +171,15 @@ describe('UserSettingsService', () => {
         expect(testRequest.request.headers.get('X-Application')).toEqual('mock-app-id');
 
         expect(testRequest.request.method).toEqual('POST');
-        expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/userappandcustomerdata/update');
+        expect(testRequest.request.url).toEqual(applicationSettingsBaseURI + '/userappandcustomerdata/update');
       });
 
       it('should catchError when the httpClient POST throws an error', () => {
         const service: UserSettingsService = TestBed.inject(UserSettingsService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const applicationSettingsBaseURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
 
-        const applicationSettingsURI = config.applicationSettingsURI + '/userappandcustomerdata/update';
+        const applicationSettingsURI = applicationSettingsBaseURI + '/userappandcustomerdata/update';
 
         let errors = [];
 

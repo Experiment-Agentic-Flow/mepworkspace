@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DrawingGridColumnDefinition } from '@hcworkspace/shared/estimating/drawings/feature';
 import { ScalesWithoutDropdownCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
-import { createGridOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, createToolbarOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
@@ -15,6 +15,7 @@ export class CompareDrawingsListGridConfig {
       keyExpr: 'id',
       columns: this.getColumns(),
       width: '100%',
+      height: '100%',
       showBorders: true,
       showColumnLines: false,
       showRowLines: true,
@@ -22,7 +23,9 @@ export class CompareDrawingsListGridConfig {
       selection: { mode: 'single' },
       editing: { allowUpdating: false },
       noDataText: this.translocoService.translate('sharedAnnotations.drawingCompare.noDrawings'),
+      toolbarOptions: createToolbarOptions()
     });
+    
   }
 
   getGridOptions() {

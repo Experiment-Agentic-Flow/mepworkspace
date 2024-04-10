@@ -56,9 +56,9 @@
     "Drawing": "No drawing",
     "Labor": "0.955",
     "MeasureType": "",
-    "NetPrice": "56.76",
+    "NetPrice": "45.08",
     "Origin": "Manual",
-    "Price": "56.76",
+    "Price": "45.08",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -68,7 +68,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "9.547",
-    "TotalPrice": "567.55",
+    "TotalPrice": "450.75",
     "WorkBreakdown": "WBS"
   },
   //Count Assembly
@@ -174,9 +174,9 @@
     "Drawing": "No drawing",
     "Labor": "0.468",
     "MeasureType": "",
-    "NetPrice": "33.22",
+    "NetPrice": "21.54",
     "Origin": "Manual",
-    "Price": "33.22",
+    "Price": "21.54",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -186,7 +186,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "4.675",
-    "TotalPrice": "332.24",
+    "TotalPrice": "215.44",
     "WorkBreakdown": "WBS"
   },
   //Custom LnC assembly
@@ -245,9 +245,9 @@
     "Drawing": "No drawing",
     "Labor": "0.466",
     "MeasureType": "",
-    "NetPrice": "32.54",
+    "NetPrice": "20.86",
     "Origin": "Manual",
-    "Price": "32.54",
+    "Price": "20.86",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -257,7 +257,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "4.659",
-    "TotalPrice": "325.38",
+    "TotalPrice": "208.58",
     "WorkBreakdown": "WBS"
   },
   // Length Only assembly
@@ -316,9 +316,9 @@
     "Drawing": "No drawing",
     "Labor": "0.955",
     "MeasureType": "",
-    "NetPrice": "59.33",
+    "NetPrice": "47.65",
     "Origin": "Manual",
-    "Price": "59.33",
+    "Price": "47.65",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -328,7 +328,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "9.547",
-    "TotalPrice": "593.33",
+    "TotalPrice": "476.53",
     "WorkBreakdown": "WBS"
   },
   // Custom Count only assembly

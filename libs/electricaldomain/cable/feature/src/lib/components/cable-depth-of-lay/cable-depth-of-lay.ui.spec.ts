@@ -1,13 +1,78 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableDepthOfLayUi } from './cable-depth-of-lay.ui';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { of } from 'rxjs';
 
 describe('CableDepthOfLayUi', () => {
   let component: CableDepthOfLayUi;
   let fixture: ComponentFixture<CableDepthOfLayUi>;
+  let inGroudProperties : InGroundProperties = {
+    depthOfLay: 0.5,
+    shouldOverrideCd: false,
+    overrideCd: 0,
+    soilThermalResistivity: 0,
+    shouldOverrideCs: false,
+    overrideCs: 0
+  }
+  let inGroundPropertiesOpts : InGroundPropertiesOptions = {
+    depthOfLay: { additionalInfo: "", available: true, decimalPlaces: 4, maxValue: 2, maxValueInclusive:true, minValue: 0.1, minValueInclusive: true, notAvailableReason: "" },
+    shouldOverrideCd: { available: false,  notAvailableReason: '' },
+    overrideCd: {
+      minValue: 0,
+      minValueInclusive: false,
+      maxValue: 0,
+      maxValueInclusive: false,
+      available: false,
+      notAvailableReason: '',
+      decimalPlaces: 0,
+      additionalInfo: null
+    },
+    calculatedCd: 0,
+    soilThermalResistivity: {
+      minValue: 0,
+      minValueInclusive: false,
+      maxValue: 0,
+      maxValueInclusive: false,
+      available: false,
+      notAvailableReason: '',
+      decimalPlaces: 0,
+      additionalInfo: null
+    },
+    shouldOverrideCs: {
+      available: false,
+      notAvailableReason: ''
+    },
+    overrideCs: {
+      minValue: 0,
+      minValueInclusive: false,
+      maxValue: 0,
+      maxValueInclusive: false,
+      available: false,
+      notAvailableReason: '',
+      decimalPlaces: 0,
+      additionalInfo: null
+    },
+    soilThermalResistivitySelOptions: {
+      availableOptions: [],
+      available: false,
+      notAvailableReason: ''
+    },
+    calculatedCs: 0,
+    showSoilResistivityDropDown: false
+  }
+  let cableFacade : Partial<CableFacade> = {
+    inGroudProperties$ : of(inGroudProperties),
+    fetchedInGroundPropertiesOptions$ : of(inGroundPropertiesOpts),
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CableDepthOfLayUi],
+      imports: [CableDepthOfLayUi,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        })],
+        providers: [{provide: CableFacade, useValue: cableFacade}]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableDepthOfLayUi);

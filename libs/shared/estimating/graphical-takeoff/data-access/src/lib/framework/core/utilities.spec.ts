@@ -4,6 +4,7 @@ import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CANVAS_OBJECT_GROUP_TYPE,
   CANVAS_OBJECT_TYPE,
@@ -19,7 +20,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
-import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
+import { ActiveCanvasService } from '../+state/active.canvas.service';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { StateService } from '../../application-services/state.service';
@@ -413,8 +414,6 @@ describe('Utilities', () => {
 
     [
       AnnotationsConstants.GROUP_TYPE.connectedLine,
-      AnnotationsConstants.GROUP_TYPE.pointGroup,
-      AnnotationsConstants.GROUP_TYPE.searchResults,
       AnnotationsConstants.GROUP_TYPE.highlighterLine,
       AnnotationsConstants.GROUP_TYPE.arrow,
       MiscFabricGroupType.scaleCalibration,
@@ -441,10 +440,31 @@ describe('Utilities', () => {
       });
     });
 
+    [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults].forEach((groupType) => {
+      it(`should set behavior for unlocked circle from ${groupType}`, () => {
+        const object = {
+          type: 'circle',
+          groupType: groupType,
+          set: jasmine.createSpy('object.set'),
+          locked: false,
+        } as any;
+
+        utilities.setObjectSelectionBehavior(object);
+
+        expect(object.selectable).toBe(true);
+        expect(object.hasBorders).toBe(true);
+        expect(object.hasControls).toBe(true);
+        expect(object.hasRotatingPoint).toBe(true);
+        expect(object.lockMovementX).toBe(false);
+        expect(object.lockMovementX).toBe(false);
+        expect(object.lockRotation).toBe(false);
+        expect(object.lockScalingX).toBe(true);
+        expect(object.lockScalingY).toBe(true);
+      });
+    });
+
     [
       AnnotationsConstants.GROUP_TYPE.connectedLine,
-      AnnotationsConstants.GROUP_TYPE.pointGroup,
-      AnnotationsConstants.GROUP_TYPE.searchResults,
       AnnotationsConstants.GROUP_TYPE.highlighterLine,
       AnnotationsConstants.GROUP_TYPE.arrow,
     ].forEach((groupType) => {
@@ -470,9 +490,32 @@ describe('Utilities', () => {
       });
     });
 
+    [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults].forEach((groupType) => {
+      it(`should set behavior for locked circle from ${groupType}`, () => {
+        const object = {
+          type: 'circle',
+          groupType: groupType,
+          set: jasmine.createSpy('object.set'),
+          locked: true,
+        } as any;
+
+        utilities.setObjectSelectionBehavior(object);
+
+        expect(object.selectable).toBe(true);
+        expect(object.hasBorders).toBe(false);
+        expect(object.hasControls).toBe(false);
+        expect(object.hasRotatingPoint).toBe(false);
+        expect(object.lockMovementX).toBe(true);
+        expect(object.lockMovementX).toBe(true);
+        expect(object.lockRotation).toBe(true);
+        expect(object.lockScalingX).toBe(true);
+        expect(object.lockScalingY).toBe(true);
+      });
+    });
+
     it('should set behavior for unlocked linked view', () => {
       const object = {
-        type: '',
+        type: AnnotationType.linkedView,
         groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
         set: jasmine.createSpy('object.set'),
         locked: false,
@@ -493,7 +536,7 @@ describe('Utilities', () => {
 
     it('should set behavior for locked linked view', () => {
       const object = {
-        type: '',
+        type: AnnotationType.linkedView,
         groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
         set: jasmine.createSpy('object.set'),
         locked: true,
@@ -514,7 +557,7 @@ describe('Utilities', () => {
 
     it('should set behavior for locked linked view', () => {
       const object = {
-        type: '',
+        type: AnnotationType.linkedView,
         groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
         set: jasmine.createSpy('object.set'),
         locked: true,

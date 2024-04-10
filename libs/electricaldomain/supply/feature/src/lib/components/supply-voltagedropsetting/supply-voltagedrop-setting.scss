@@ -45,7 +45,7 @@ th {
 font-feature-settings: 'clig' off, 'liga' off;
 
 //Standard/H6
-font-family: Open Sans;
+font-family: 'Open Sans', sans-serif;
 font-size: 12px;
 font-style: normal;
 font-weight: 700 !important;
@@ -58,7 +58,7 @@ table th {
     font-feature-settings: 'clig' off, 'liga' off;
     
     // Standard/H6 
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     font-style: normal;
     font-weight: 700 !important;
@@ -125,7 +125,7 @@ table tr td {
     font-feature-settings: 'clig' off, 'liga' off;
 
     /* Standard/H6 */
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     font-style: normal;
     font-weight: 700;
@@ -149,7 +149,7 @@ table tr td {
     color: var(--neutral-gray-8, #464B52);
 
     /* Standard/Body */
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -185,7 +185,7 @@ table tr td {
     gap: 8px;
 
     color: var(--neutral-gray-8, #464B52);
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;

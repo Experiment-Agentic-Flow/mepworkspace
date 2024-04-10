@@ -515,29 +515,30 @@ describe('Closeout Reducer', () => {
       expect(result.finalTotalsUpdated).toEqual(false);
     });
 
-    it('should update the labor information with the specified values', () => {
-      const action = new CloseoutActions.LoadTotalLaborFromLineItemSuccess(1);
+    it('should update the labor and price information with the specified values', () => {
+
+      const action = CloseoutActions.loadTotalLaborAndTotalPriceFromLineItemSuccess({
+        totalPrice: 10, totalLabor: 12
+      });
       const updatedState: CloseoutState = closeoutReducer(initialCloseoutState, action);
-
-      expect(updatedState.lineItemTotalLabor).toEqual(1);
-    });
-
-    it('should update the price information with the specified values', () => {
-      const action = new CloseoutActions.LoadTotalPriceFromLineItemSuccess(1);
-      const updatedState: CloseoutState = closeoutReducer(initialCloseoutState, action);
-
-      expect(updatedState.lineItemTotalPrice).toEqual(1);
+      
+      expect(updatedState.lineItemTotalLaborAndPrice.totalLabor).toEqual(12);
+      expect(updatedState.lineItemTotalLaborAndPrice.totalPrice).toEqual(10);
     });
 
     it('should update the breakdowns information with the specified values', () => {
       const action = new CloseoutActions.LoadLaborDetailFromLineItemSuccess({
-        drawingBreakdowns: [],
-        wbsBreakdowns: [],
+        drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
+        wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }],
       });
       const updatedState: CloseoutState = closeoutReducer(initialCloseoutState, action);
 
-      expect(updatedState.lineItemDrawingBreakdowns).toEqual([]);
-      expect(updatedState.lineItemWbsBreakdowns).toEqual([]);
+      expect(updatedState.lineItemBreakdowns).toEqual({
+        drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
+        wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }]
+
+      });
+
     });
   });
 

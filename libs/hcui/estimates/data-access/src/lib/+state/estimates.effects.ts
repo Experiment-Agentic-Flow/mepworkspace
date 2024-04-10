@@ -25,6 +25,7 @@ import { HcuiEstimatesFacade } from './estimates.facade';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { Action } from '@ngrx/store';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -296,6 +297,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected actions$: Actions,
     protected aptrinsicService: AptrinsicService,
     protected actionsHub$: Actions<HubAction>,
+    protected projectsApi: ProjectsApi,
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub
   ) {
     super(
@@ -305,7 +307,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       toastService,
       translocoService,
       actions$,
-      aptrinsicService
+      aptrinsicService,
+      projectsApi
     );
   }
 }

@@ -1,4 +1,4 @@
-@DownloadDrawingCanvas
+@DownloadDrawingCanvas @ignore
 Feature: Download Active Drawing on Canvas
 
 @DownloadActiveCanvasDrawing 

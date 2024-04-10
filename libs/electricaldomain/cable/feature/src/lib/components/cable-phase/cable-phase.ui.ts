@@ -11,7 +11,7 @@ import { PhaseComponent } from '@hcworkspace/electricaldomain/common/components/
   imports: [CommonModule, PhaseComponent],
   templateUrl: './cable-phase.ui.html',
 })
-export class CablePhaseUi implements OnInit {
+export class CablePhaseUi {
   phase$: Observable<Phase | undefined>;
   phaseOptions$: Observable<SelectionOptions<Phase> | undefined>;
 
@@ -19,8 +19,6 @@ export class CablePhaseUi implements OnInit {
     this.phase$ = cableFacade.phase$
     this.phaseOptions$ = cableFacade.fetchedPhaseOptions$;
   }
-
-  ngOnInit(): void {  }
 
   onClickPhase(phase: Phase): void {
     this.cableFacade.updatePhase(phase);

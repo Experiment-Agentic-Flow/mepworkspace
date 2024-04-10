@@ -1,22 +1,21 @@
-import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of, EMPTY, throwError } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { ngrxSignalr, TakeoffOrchestratorEffects } from './takeoff-orchestrator.effects';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
-import { cold, getTestScheduler, hot } from 'jasmine-marbles';
-import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { provideMockStore } from '@ngrx/store/testing';
-import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import { cold, getTestScheduler, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
+import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import { TakeoffOrchestratorEffects, ngrxSignalr } from './takeoff-orchestrator.effects';
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
 
@@ -33,7 +32,7 @@ describe('TakeoffOrchestratorEffects', () => {
       },
     });
 
-    const takeoffOrchestratorHubConfigStub ={
+    const takeoffOrchestratorHubConfigStub = {
       hubName: 'TakeoffHub',
       url: 'http://takeoffOrchestrator.service',
     };
@@ -48,8 +47,8 @@ describe('TakeoffOrchestratorEffects', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -66,122 +65,50 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('hubUnstarted$', () => {
-    [
-      { id: '1', annotationGroupId: '11345', annotationId: '12', isAutomaticFitting: true } as EstimateLineItem,
-      { id: '1', annotationGroupId: null, annotationId: '13', isAutomaticFitting: null } as EstimateLineItem,
-      { id: '1', annotationGroupId: null, annotationId: '14', isAutomaticFitting: true } as EstimateLineItem,
-      { id: '1', annotationGroupId: '11345' } as EstimateLineItem,
-      { id: '1' } as EstimateLineItem,
-    ].forEach((lineItem) => {
-      it('should start hub, handle "CreateLineItemsAnnotationCompleted" event and show a success toast message for line items', () => {
-        const toastService: MepToastService = TestBed.inject(MepToastService);
-        toastService.success = jasmine.createSpy('success');
+    it('should start hub, handle "CreateLineItemsAnnotationCompleted" event and dispatch TakeoffOrchestratorActions.takeoffCreated action', () => {
+      const lineItems = [
+        { id: '1', annotationGroupId: '11345', annotationId: '12', isAutomaticFitting: true } as EstimateLineItem,
+        { id: '1', annotationGroupId: null, annotationId: '13', isAutomaticFitting: null } as EstimateLineItem,
+      ];
+      const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
+        estimateLineItems: lineItems,
+        annotationGroup: { id: '3' } as AnnotationGroup,
+      };
 
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
-          estimateLineItems: [lineItem],
-          annotationGroup: { id: '3' } as AnnotationGroup,
+      const hub = {
+        on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
+          if (eventName === 'CreateLineItemsAnnotationCompleted') {
+            return of(takeoffInformation);
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
         };
+      }) as any);
 
-        const hub = {
-          on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-            if (eventName === 'CreateLineItemsAnnotationCompleted') {
-              return of(takeoffInformation);
-            } else {
-              return EMPTY;
-            }
-          }),
-        };
-        spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
-          const result = callback({ hub });
-          return () => result;
-        }) as any);
-        spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
-          return {
-            type: 'fake-startSignalRHub',
-            hub: _hub,
-          };
-        }) as any);
-
-        actions$ = hot('a|', {
-          a: signalrHubUnstarted,
-        });
-
-        const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
-
-        expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
-          hot('(ab|)', {
-            a: TakeoffOrchestratorActions.takeoffCreated({
-              takeoffInformation: takeoffInformation,
-            }),
-            b: { type: 'fake-startSignalRHub', hub },
-          })
-        );
-        expect(toastService.success).toHaveBeenCalledTimes(1);
-        expect(toastService.success).toHaveBeenCalledWith('estimateTakeoffFeature.insertItem.successInsert');
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted,
       });
-    });
 
-    [
-      { id: '1', annotationGroupId: '11345', annotationId: null, isAutomaticFitting: false } as EstimateLineItem,
-      { id: '1', annotationGroupId: '11345', annotationId: undefined, isAutomaticFitting: null } as EstimateLineItem,
-      { id: '1', annotationGroupId: '11345', annotationId: null, isAutomaticFitting: undefined } as EstimateLineItem,
-      { id: '1', annotationGroupId: '11345' } as EstimateLineItem,
-    ].forEach((mainLineItem) => {
-      it('should start hub, handle "CreateLineItemsAnnotationCompleted" event and show a success toast message for automatic fittings', () => {
-        const toastService: MepToastService = TestBed.inject(MepToastService);
-        toastService.success = jasmine.createSpy('success');
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
-        const fittingSolution = { id: '2', annotationId: '112', isAutomaticFitting: true } as EstimateLineItem;
-
-        const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-        const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
-
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
-          estimateLineItems: [mainLineItem, fittingSolution],
-          annotationGroup: { id: '3' } as AnnotationGroup,
-        };
-
-        const hub = {
-          on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-            if (eventName === 'CreateLineItemsAnnotationCompleted') {
-              return of(takeoffInformation);
-            } else {
-              return EMPTY;
-            }
+      expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: TakeoffOrchestratorActions.takeoffCreated({
+            takeoffInformation: takeoffInformation,
           }),
-        };
-        spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
-          const result = callback({ hub });
-          return () => result;
-        }) as any);
-        spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
-          return {
-            type: 'fake-startSignalRHub',
-            hub: _hub,
-          };
-        }) as any);
-
-        actions$ = hot('a|', {
-          a: signalrHubUnstarted,
-        });
-
-        const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
-
-        expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
-          hot('(ab|)', {
-            a: TakeoffOrchestratorActions.takeoffCreated({
-              takeoffInformation: takeoffInformation,
-            }),
-            b: { type: 'fake-startSignalRHub', hub },
-          })
-        );
-        expect(toastService.success).toHaveBeenCalledTimes(1);
-        expect(toastService.success).toHaveBeenCalledWith(
-          'estimateTakeoffFeature.insertItem.automaticFittingsSuccess'
-        );
-
-        expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
-      });
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
     });
 
     it('should start hub and handle "CreateLineItemsAnnotationError" event', () => {
@@ -508,6 +435,217 @@ describe('TakeoffOrchestratorEffects', () => {
     });
   });
 
+  describe('broadcastTakeoffThroughSagaSuccess$', () => {
+    [
+      {
+        id: '1',
+        annotationGroupId: '11345',
+        annotationId: null,
+        isAutomaticFitting: false,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+      {
+        id: '1',
+        annotationGroupId: null,
+        annotationId: null,
+        isAutomaticFitting: false,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+
+      {
+        id: '1',
+        annotationGroupId: '12345',
+        annotationId: '12',
+        isAutomaticFitting: null,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+      {
+        id: '1',
+        annotationGroupId: '1234',
+        annotationId: null,
+        isAutomaticFitting: true,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+      {
+        id: '1',
+        annotationGroupId: null,
+        annotationId: '12',
+        isAutomaticFitting: true,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+      {
+        id: '1',
+        annotationGroupId: '123',
+        annotationId: '12',
+        isAutomaticFitting: true,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+      {
+        id: '1',
+        annotationGroupId: null,
+        annotationId: null,
+        isAutomaticFitting: true,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+      {
+        id: '1',
+        annotationGroupId: null,
+        annotationId: '12',
+        isAutomaticFitting: null,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+      { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
+    ].forEach((lineItem) => {
+      it('should show success toast message for line item on TakeoffOrchestratorActions.takeoffCreated action list with 1 item', () => {
+        const toastService: MepToastService = TestBed.inject(MepToastService);
+        toastService.success = jasmine.createSpy('success');
+        const message = 'Successfully added to Audit Trail';
+        const args = 'estimateTakeoffFeature.insertItem.successInsert';
+        const description = lineItem.itemDescription;
+        const translocoService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translocoService, 'translate').and.returnValue(message);
+        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
+          estimateLineItems: [lineItem],
+          annotationGroup: { id: '3' } as AnnotationGroup,
+        };
+
+        const effects = TestBed.inject(TakeoffOrchestratorEffects);
+        actions$ = hot('-a', {
+          a: TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation }),
+        });
+
+        effects.takeoffCreated$.subscribe();
+        getTestScheduler().flush();
+
+        expect(toastService.success).toHaveBeenCalledOnceWith(message);
+        expect(translateSpy).toHaveBeenCalledOnceWith(args, Object({ itemDescription: description }));
+      });
+    });
+
+    [
+      {
+        id: '1',
+        annotationGroupId: null,
+        annotationId: null,
+        isAutomaticFitting: false,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+
+      {
+        id: '1',
+        annotationGroupId: '12345',
+        annotationId: '12',
+        isAutomaticFitting: null,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+      {
+        id: '1',
+        annotationGroupId: '1234',
+        annotationId: null,
+        isAutomaticFitting: true,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+      {
+        id: '1',
+        annotationGroupId: null,
+        annotationId: '12',
+        isAutomaticFitting: true,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+      {
+        id: '1',
+        annotationGroupId: '123',
+        annotationId: '12',
+        isAutomaticFitting: true,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+      {
+        id: '1',
+        annotationGroupId: null,
+        annotationId: null,
+        isAutomaticFitting: true,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+      {
+        id: '1',
+        annotationGroupId: null,
+        annotationId: '12',
+        isAutomaticFitting: null,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+    ].forEach((lineItem) => {
+      it('should show success toast message for line item on TakeoffOrchestratorActions.takeoffCreated action list with 2 items', () => {
+        const toastService: MepToastService = TestBed.inject(MepToastService);
+        toastService.success = jasmine.createSpy('success');
+        const message = 'Successfully added to Audit Trail';
+        const args = 'estimateTakeoffFeature.insertItem.successInsert';
+        const description = lineItem.itemDescription;
+        const translocoService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translocoService, 'translate').and.returnValue(message);
+        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
+          estimateLineItems: [
+            lineItem,
+            { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
+          ],
+          annotationGroup: { id: '3' } as AnnotationGroup,
+        };
+
+        const effects = TestBed.inject(TakeoffOrchestratorEffects);
+        actions$ = hot('-a', {
+          a: TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation }),
+        });
+
+        effects.takeoffCreated$.subscribe();
+        getTestScheduler().flush();
+
+        expect(toastService.success).toHaveBeenCalledOnceWith(message);
+        expect(translateSpy).toHaveBeenCalledOnceWith(args, Object({ itemDescription: description }));
+      });
+    });
+
+    [
+      {
+        id: '1',
+        annotationGroupId: '11345',
+        annotationId: null,
+        isAutomaticFitting: false,
+        itemDescription: 'description',
+      } as EstimateLineItem,
+      { id: '1', annotationGroupId: '11345', annotationId: null, itemDescription: 'description' } as EstimateLineItem,
+    ].forEach((lineItem) => {
+      it('should show success toast message for items with fittings on TakeoffOrchestratorActions.takeoffCreated action', () => {
+        const toastService: MepToastService = TestBed.inject(MepToastService);
+        toastService.success = jasmine.createSpy('success');
+        const message = 'Successfully added to Audit Trail';
+        const args = 'estimateTakeoffFeature.insertItem.automaticFittingsSuccess';
+        const description = lineItem.itemDescription;
+        const translocoService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translocoService, 'translate').and.returnValue(message);
+        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
+          estimateLineItems: [
+            lineItem,
+            { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
+          ],
+          annotationGroup: { id: '3' } as AnnotationGroup,
+        };
+
+        const effects = TestBed.inject(TakeoffOrchestratorEffects);
+        actions$ = hot('-a', {
+          a: TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation }),
+        });
+
+        effects.takeoffCreated$.subscribe();
+        getTestScheduler().flush();
+
+        expect(toastService.success).toHaveBeenCalledOnceWith(message);
+        expect(translateSpy).toHaveBeenCalledOnceWith(
+          args,
+          Object({ itemDescription: description, numberOfFittings: 1 })
+        );
+      });
+    });
+  });
+
   it('should return takeoffOrchestratorDisconnected on SIGNALR_DISCONNECTED', () => {
     actions$ = hot('a|', {
       a: signalrDisconnected({ hubName: 'TakeoffHub', url: 'http://takeoffOrchestrator.service' }),
@@ -802,7 +940,7 @@ describe('TakeoffOrchestratorEffects', () => {
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
-        annotationSourceName: 'recepticle'
+        annotationSourceName: 'recepticle',
       };
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem: item }),
@@ -825,7 +963,7 @@ describe('TakeoffOrchestratorEffects', () => {
         estimateLineItemId: 'estimateLineItemId1',
         length: 0,
         itemDescription: 'itemDescription',
-        annotationSourceName: 'recepticle'
+        annotationSourceName: 'recepticle',
       };
 
       actions$ = hot('a', {

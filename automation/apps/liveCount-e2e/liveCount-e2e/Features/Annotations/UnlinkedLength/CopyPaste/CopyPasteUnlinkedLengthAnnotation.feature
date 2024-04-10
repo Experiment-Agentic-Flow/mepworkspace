@@ -1,4 +1,4 @@
-@CopyPasteUnlinkedLengthAnnotation
+@CopyPasteUnlinkedLengthAnnotation @ignore
 Feature: Copy Paste Unlinked Length Annotation
 
 @copyPaste

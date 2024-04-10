@@ -16,6 +16,7 @@ export const environment: IEnvironment = {
   licenseURIv4: '',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
+  region: 'NA',
   // eslint-disable-next-line @typescript-eslint/naming-convention
   showToasts: true,
   tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri=',

@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { createAction, props } from '@ngrx/store';
 import { ToolbeltActionsNames } from './toolbelt-actions-names';
 import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
@@ -115,8 +119,7 @@ export const InitializeRootPathSuccess = createAction(
 );
 
 export const initializeProjectList = createAction(
-  ToolbeltActionsNames.InitializeProjectList(),
-  props<{ systemName: string }>()
+  ToolbeltActionsNames.InitializeProjectList()
 );
 
 export const initializeProjectListSuccess = createAction(
@@ -126,7 +129,7 @@ export const initializeProjectListSuccess = createAction(
 
 export const initializeWireFillList = createAction(
   ToolbeltActionsNames.InitializeWireFill(),
-  props<{ projectName: string }>()
+  props<{ projectName: string, categoryName:string}>()
 );
 
 export const initializeWireFillListSuccess = createAction(
@@ -197,7 +200,7 @@ export const updateIsClearanceSuccess = createAction(
 
 export const updateOnlyFitting = createAction(
   ToolbeltActionsNames.updateOnlyFitting(),
-  props<{ systemName: string; isChecked: boolean }>()
+  props<{ categoryName: string; isChecked: boolean }>()
 );
 
 export const updateOnlyFittingSuccess = createAction(

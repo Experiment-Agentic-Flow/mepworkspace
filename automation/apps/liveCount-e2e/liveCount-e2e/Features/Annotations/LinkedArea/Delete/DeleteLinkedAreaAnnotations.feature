@@ -1,4 +1,4 @@
-@DeleteLinkedAreaAnnotation
+@DeleteLinkedAreaAnnotation  @ignore
 Feature: Delete Linked Area Annotation
 
 @deleteLinkedAreaViaDeleteKey

@@ -71,7 +71,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   selectedEstimateForCopy: EstimateInfo;
   projectDropdownPosition: string = 'top';
   doNotCopyFromEstimateOption: EstimateInfo;
-  featureDuplicateEstimate: boolean;
   trimbleConnectLicenseId: string;
   lastDuplicateEstimateId: string;
   userId: string;
@@ -100,7 +99,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.isFeatureNECALabor$ = this.estimateStateService.featureNECALabor$;
     this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.isAlive)).subscribe((featureFlagData) => {
       this.featureFlags = featureFlagData;
-      this.featureDuplicateEstimate = featureFlagData.TruEst_DEV_DuplicateEstimate;
     });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
@@ -254,17 +252,17 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedProject = this.createNewProjectOption;
     }
 
-    if (this.featureDuplicateEstimate) {
-      this.lastDuplicateEstimateId = localStorage.getItem('lastDuplicateEstimateId-' + this.userId);
 
-      if (this.lastDuplicateEstimateId) {
-        this.selectedEstimateForCopy = <any>{
-          id: this.lastDuplicateEstimateId,
-        };
-      } else {
-        this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
-      }
+    this.lastDuplicateEstimateId = localStorage.getItem('lastDuplicateEstimateId-' + this.userId);
+
+    if (this.lastDuplicateEstimateId) {
+      this.selectedEstimateForCopy = <any>{
+        id: this.lastDuplicateEstimateId,
+      };
+    } else {
+      this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
     }
+
   }
 
   onShowing() {
@@ -407,7 +405,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.mapFormFieldsToViewModel();
     let isTemplateEstimateSelected = this.selectedEstimateForCopy != null && this.selectedEstimateForCopy.id != null;
 
-    if (this.featureDuplicateEstimate && isTemplateEstimateSelected && this.isNewEstimate) {
+    if (isTemplateEstimateSelected && this.isNewEstimate) {
       this.handleCreateEstimateFromTemplate();
     } else {
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {

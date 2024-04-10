@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
-import { CircuitList, PanelList, ProjectList } from '../../models/paneldata-info';
+import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
+import { CircuitList } from '../../models/paneldata-info';
 import { InitializeProjectDataSuccess,InitializePanelDataSuccess,InitializeCircuitDataSuccess, ValidatePanelCircuitDataSuccess,
   ChangeApplyPanelDialogSize, ApplyPanelDataSuccess} from './panel-data-actions';
 import { createReducer, on } from '@ngrx/store';
@@ -11,8 +11,8 @@ import { createReducer, on } from '@ngrx/store';
 export const ApplyPanelDataKey = 'ApplyPanelData';
 
 export interface ApplyPanelDataState {
-  projectList: ProjectList[];
-  panelList: PanelList[];
+  projectList: string[];
+  panelList: string[];
   circuitList: CircuitList[];
   validSelection: PanelCircuitDataReturnCodes;
   height: number;

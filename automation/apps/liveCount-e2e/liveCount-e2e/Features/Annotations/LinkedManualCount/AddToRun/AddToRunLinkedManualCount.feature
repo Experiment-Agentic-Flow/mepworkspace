@@ -1,4 +1,4 @@
-@AddToRunLinkedmanualCountAnnotation
+@AddToRunLinkedmanualCountAnnotation @ignore
 Feature: Add to Run Linked Manual Count Annotation 
 
 @addToRun

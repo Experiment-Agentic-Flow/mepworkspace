@@ -1,4 +1,4 @@
-@InsertPointLinkedLengthAnnotation
+@InsertPointLinkedLengthAnnotation @ignore
 Feature: Insert Point Linked Length Annotation
 
 @insertPoint

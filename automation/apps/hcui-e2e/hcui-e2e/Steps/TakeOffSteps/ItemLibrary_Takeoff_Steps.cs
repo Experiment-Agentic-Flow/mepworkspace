@@ -108,18 +108,22 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheItemIsDisplayedInTheAuditTrail()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryData[2], 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryData[13], 0);
       _projectHelper.DeleteAllProjects();
-      _itemLibraryHelper.DeleteAllItemLists();
     }
 
     [Then(@"the Length Based item is displayed in the audit trail")]
     public void ThenTheLengthBasedItemIsDisplayedInTheAuditTrail()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryData[3], 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryData[12], 0);
       _projectHelper.DeleteAllProjects();
-      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+    [Then(@"the updated item is displayed in the audit trail")]
+    public void ThenTheUpdatedCountBasedItemIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemlibraryData[11], 0);
     }
 
     [When(@"the estimator take off a count item without drawing")]
@@ -143,13 +147,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator takeoff a Count based Item Library item from Favorites in Full screen Takeoff")]
     public void WhenTheEstimatorTakeoffACountBasedItemLibraryItemFromFavoritesInFullScreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInFullscreen(true);
+      _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInFullscreen();
     }
 
     [When(@"the estimator takeoff a Length based Item Library item from Favorites in Full screen Takeoff")]
     public void WhenTheEstimatorTakeoffALengthBasedItemLibraryItemFromFavoritesInFullScreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInFullscreen(true);
+      _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInFullscreen();
     }
   }
 }

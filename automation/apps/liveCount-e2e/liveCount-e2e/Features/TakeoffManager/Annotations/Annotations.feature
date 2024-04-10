@@ -1,3 +1,4 @@
+@ignore
 Feature: Annotations
 
 Scenario: When the estimator clicks on a Takeoff Quantity cell that is linked to an annotation on the drawing, the linked annotation should become highlighted

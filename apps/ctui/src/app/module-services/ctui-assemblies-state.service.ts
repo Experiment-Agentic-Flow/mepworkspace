@@ -47,7 +47,6 @@ export class CtuiAssembliesStateService extends StateService {
   access3DViewer$: Observable<boolean>;
   accessCraftTableEnabled$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
-  supportedRegionIndustries: RegionIndustries[];
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private customerFacade: CustomerFacade,
@@ -62,6 +61,5 @@ export class CtuiAssembliesStateService extends StateService {
     this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => false));
     this.accessCraftTableEnabled$ = of(true);
     this.isAssembliesTakeoffEnabled$ = of(false);
-    this.supportedRegionIndustries = environment.regionsIndustries
   }
 }

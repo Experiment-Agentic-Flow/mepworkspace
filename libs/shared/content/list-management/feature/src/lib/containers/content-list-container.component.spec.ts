@@ -24,9 +24,7 @@ describe('ContentListContainerComponent', () => {
         MockComponent(ContentListTreeComponent),
         MockComponent(ContentListItemsGridComponent),
       ],
-      providers: [
-        { provide: ScopeService, useFactory: () => scopeService }
-      ]
+      providers: [{ provide: ScopeService, useFactory: () => scopeService }],
     }).compileComponents();
   }));
 
@@ -71,10 +69,9 @@ describe('ContentListContainerComponent', () => {
 
   describe('Content list tree', () => {
     const listTreeQuery = () => {
-      return fixture.debugElement
-      .query(By.directive(ContentListTreeComponent))
-      .injector.get(ContentListTreeComponent);
-    }
+      return fixture.debugElement.query(By.directive(ContentListTreeComponent)).injector.get(ContentListTreeComponent);
+    };
+
     it('should configure categories to load appropriate content list tree', () => {
       setupFixture();
       component.options.categories = ['category1', 'category2'];
@@ -86,15 +83,54 @@ describe('ContentListContainerComponent', () => {
       const contentListTreeComponent = listTreeQuery();
       expect(contentListTreeComponent.categories).toEqual(['category1', 'category2']);
     });
+
+    it('should disable list management while items are being modified', () => {
+      setupFixture();
+
+      // Act
+      component.onItemEditingChanged(true);
+      fixture.detectChanges();
+
+      // Assert
+      let contentListTreeComponent = listTreeQuery();
+      expect(contentListTreeComponent.isListManagementDisabled).toEqual(true);
+
+      // Act
+      component.onItemEditingChanged(false);
+      fixture.detectChanges();
+
+      // Assert
+      expect(contentListTreeComponent.isListManagementDisabled).toEqual(false);
+    });
+
+    it('should disable list selection while items are being modified', () => {
+      setupFixture();
+
+      // Act
+      component.onItemEditingChanged(true);
+      fixture.detectChanges();
+
+      // Assert
+      let contentListTreeComponent = listTreeQuery();
+      expect(contentListTreeComponent.isSelectionChangeDisabled).toEqual(true);
+
+      // Act
+      component.onItemEditingChanged(false);
+      fixture.detectChanges();
+
+      // Assert
+      contentListTreeComponent = listTreeQuery();
+      expect(contentListTreeComponent.isSelectionChangeDisabled).toEqual(false);
+    });
   });
 
   describe('Content list items grid', () => {
     const listItemsGridQuery = () => {
       return fixture.debugElement
-      .query(By.directive(ContentListItemsGridComponent))
-      .injector.get(ContentListItemsGridComponent);
-    }
-    it('should configure column options to show appropriate columns', () => {
+        .query(By.directive(ContentListItemsGridComponent))
+        .injector.get(ContentListItemsGridComponent);
+    };
+    it('should be configured with the list item options', () => {
       setupFixture();
       component.options.listItemOptions.columnOptions = [{ caption: 'caption', dataField: 'dataField' }];
 
@@ -103,35 +139,7 @@ describe('ContentListContainerComponent', () => {
 
       // Assert
       const contentListItemsGridComponent = listItemsGridQuery();
-      expect(contentListItemsGridComponent.columnOptions).toEqual([{ caption: 'caption', dataField: 'dataField' }]);
-    });
-    
-    [true, false].forEach((isAddItemToListEnabled) => {
-      it('should configure the items grid to allow items to be added', () => {
-        setupFixture();
-        component.options.listItemOptions.isAddItemToListEnabled = isAddItemToListEnabled;
-
-        // Act
-        fixture.detectChanges();
-
-        // Assert
-        const contentListItemsGridComponent = listItemsGridQuery();
-        expect(contentListItemsGridComponent.isAddItemToListEnabled).toEqual(isAddItemToListEnabled);
-      });
-    });
-
-    [true, false].forEach((isCreateItemEnabled) => {
-      it('should configure the items grid to allow items to be created', () => {
-        setupFixture();
-        component.options.listItemOptions.isCreateItemEnabled = isCreateItemEnabled;
-
-        // Act
-        fixture.detectChanges();
-
-        // Assert
-        const contentListItemsGridComponent = listItemsGridQuery();
-        expect(contentListItemsGridComponent.isCreateItemEnabled).toEqual(isCreateItemEnabled);
-      });
+      expect(contentListItemsGridComponent.listItemOptions).toEqual(component.options.listItemOptions);
     });
 
     it('should open the add item to list dialog when the add item button is clicked', () => {
@@ -144,8 +152,10 @@ describe('ContentListContainerComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      const addListItemComponent = fixture.debugElement.query(By.directive(AddListItemComponent)).injector.get(AddListItemComponent);
-      
+      const addListItemComponent = fixture.debugElement
+        .query(By.directive(AddListItemComponent))
+        .injector.get(AddListItemComponent);
+
       contentListItemsGridComponent = listItemsGridQuery();
       expect(addListItemComponent.isOpen).toBeTruthy();
       expect(contentListItemsGridComponent.isAddListItemOpen).toBeTruthy();

@@ -5,13 +5,17 @@
 import { ISystemPanelFrameFacade } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
-import { selectCategories, selectFittings, selectSystemInfo, selectDockableCircuitList, selectDockablePanelList, selectDockableProjectList, selectDockableVariables,
-  selectHangerNeeded, selectIsClearance, selectSystemType, selectDockableWireSpecList } from '../tool-belt.selector';
+import {
+  selectCategories, selectFittings, selectSystemInfo, selectDockableCircuitList, selectDockablePanelList, selectDockableProjectList, selectDockableVariables,
+  selectHangerNeeded, selectIsClearance, selectSystemType, selectDockableWireSpecList
+} from '../tool-belt.selector';
 import { Observable } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { InitializePanelList, getCategoryListAction, getDockableCircuitList, getFittingsListAction, checkPanelSystem, initializeProjectList, initializeWireFillList,
-  sendPopupRoutingAction, updateIsClearance, updateIsHangerNeeded, InitializeSystemInfo, GetHangerAndClearanceValues, GetConfigurationLocation } from '../toolbelt.actions';
+import {
+  InitializePanelList, getCategoryListAction, getDockableCircuitList, getFittingsListAction, checkPanelSystem, initializeProjectList, initializeWireFillList,
+  sendPopupRoutingAction, updateIsClearance, updateIsHangerNeeded, InitializeSystemInfo, GetHangerAndClearanceValues, GetConfigurationLocation
+} from '../toolbelt.actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
@@ -23,7 +27,7 @@ import { BooleanObject } from '../../models/boolean-object';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
-import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 
 @Injectable({ providedIn: 'root' })
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
@@ -32,13 +36,13 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private localStorageService: LocalStorageService,
     private stateManager: SystemStateManager,
     private backendService: BackendService
-  ) {}  
+  ) {}
 
-  getWireFillList(projectName: string): void {
-    this.store.dispatch(initializeWireFillList({ projectName: projectName }));
+  getWireFillList(projectName: string, categoryName: string): void {
+    this.store.dispatch(initializeWireFillList({ projectName, categoryName }));
   }
 
-  getConfigurationLocation(): void{
+  getConfigurationLocation(): void {
     this.store.dispatch(GetConfigurationLocation());
   }
 
@@ -54,8 +58,8 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.localStorageService.getStorage(key);
   }
 
-  getProjectList(systemName: string) {
-    this.store.dispatch(initializeProjectList({ systemName: systemName }));
+  getProjectList() {
+    this.store.dispatch(initializeProjectList());
   }
 
   selectDockablePanelList(): Observable<PanelDetails[]> {
@@ -75,7 +79,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   getCircuitList(projectName: string, panelName: string): void {
-    this.store.dispatch(getDockableCircuitList({ projectName: projectName, panelName: panelName }));
+    this.store.dispatch(getDockableCircuitList({ projectName, panelName }));
   }
 
   selectCircuitList(): Observable<string[]> {
@@ -91,7 +95,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   updateHangerNeeded(systemName: string, isChecked: boolean): void {
-    this.store.dispatch(updateIsHangerNeeded({ systemName: systemName, isChecked: isChecked }));
+    this.store.dispatch(updateIsHangerNeeded({ systemName, isChecked }));
   }
 
   selectHangerNeeded(): Observable<BooleanObject> {
@@ -99,7 +103,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   updateClearance(systemName: string, isChecked: boolean): void {
-    this.store.dispatch(updateIsClearance({ systemName: systemName, isChecked: isChecked }));
+    this.store.dispatch(updateIsClearance({ systemName, isChecked }));
   }
 
   selectClearance(): Observable<BooleanObject> {
@@ -148,12 +152,15 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return systemList$;
   }
 
-  getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
-    return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
+  getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
+    return new TooltipItemInfo().getTooltipItemInfo(item, category);
   }
 
   getFittings(systemName: string, categoryName: string): Item[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+      systemName,
+      categoryName,
+    ]);
   }
 
   downloadUnreferencedFamilies(systemName: string): boolean {
@@ -168,7 +175,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     this.store.dispatch(InitializeSystemInfo());
   }
 
-  applyPanelData(panelData: SelectedPanelDataItem): void {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelData, [panelData]);
+  applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelDataLogic, [
+      panelData,
+      isWireFillSpec,
+    ]);
   }
 }

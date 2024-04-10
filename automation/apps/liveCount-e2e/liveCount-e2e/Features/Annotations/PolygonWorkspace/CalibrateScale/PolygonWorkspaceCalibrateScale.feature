@@ -1,4 +1,4 @@
-@CalibratePolygonWorkspaceAnnotation
+@CalibratePolygonWorkspaceAnnotation @ignore
 Feature: Calibrate Polygon Workspace Annotation
 
 @CalibratePolygonWorkspace

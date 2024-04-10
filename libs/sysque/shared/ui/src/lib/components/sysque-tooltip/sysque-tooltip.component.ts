@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, Inject } from '@angular/core';
+import { Component, Input, ViewChild, Inject, AfterViewInit } from '@angular/core';
 import { DxScrollViewComponent } from 'devextreme-angular';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { SYSQUE_TOOLTIP_FACADE_TOKEN, ISysqueTooltipFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/sysque-tooltip-facade-interface';
@@ -9,7 +9,7 @@ import { SYSQUE_TOOLTIP_FACADE_TOKEN, ISysqueTooltipFacade } from '../../../../.
   styleUrls: ['./sysque-tooltip.component.scss'],
 })
 
-export class SysqueTooltipComponent {
+export class SysqueTooltipComponent implements AfterViewInit {
   @ViewChild(DxScrollViewComponent, { static: false }) scrollView: DxScrollViewComponent;
   @Input() tooltipItems: TooltipItem[];
   @Input() fittingName: string;
@@ -18,26 +18,12 @@ export class SysqueTooltipComponent {
 
   constructor(@Inject(SYSQUE_TOOLTIP_FACADE_TOKEN) private tooltipFacade: ISysqueTooltipFacade) { }
 
-  ngOnInit(): void {
+  ngAfterViewInit(): void {
     this.tooltipFacade.getLocalStorageUpdate().subscribe((data) => {
-      if (data === 'tooltipenter') {
+      if (data === 'tooltipenter' && this.scrollView && this.scrollView.instance) {
         this.scrollView.instance.scrollTo(0);
       }
     });
-
-    const hasNonEmptyArray = this.tooltipItems !== null && this.tooltipItems !== undefined
-      && this.tooltipItems.length > 0;
-    if (hasNonEmptyArray) {
-      this.tooltipItems.forEach((item) => {
-        const isSizesHeader = item.header === 'Sizes';
-        const isLeadLengthHeader = item.header === 'Lead Length';
-        const isBendRadiusHeader = item.header === 'Bend Radius';
-        const isSizeRelatedHeader = isSizesHeader || isLeadLengthHeader || isBendRadiusHeader;
-        if (isSizeRelatedHeader && item.value) {
-          item.valueAsArray = (item.value).split(',');
-        }
-      });
-    }
   }
 
   hasColor(tooltipItem: TooltipItem) {
@@ -47,7 +33,7 @@ export class SysqueTooltipComponent {
   getHtmlContent(tooltipItem: TooltipItem): any {
     const isSizesHeader = tooltipItem.header === 'Sizes';
     const isLeadLengthHeader = tooltipItem.header === 'Lead Length';
-    const isBendRadiusHeader = tooltipItem.header === 'Bend Radius';
+    const isBendRadiusHeader = tooltipItem.header === 'Bend Radii';
     const hasNonEmptyValue = tooltipItem.value !== null && tooltipItem.value !== '';
     const isSizeRelatedHeader = isSizesHeader || isLeadLengthHeader || isBendRadiusHeader;
     if (isSizeRelatedHeader && hasNonEmptyValue) {

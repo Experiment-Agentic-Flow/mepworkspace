@@ -2,7 +2,7 @@
     margin-left: 18px;
     margin-top: 4px;
     height: 24px;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 13px;
     font-weight: 600;
     line-height: 18px;
@@ -19,4 +19,3 @@
 .cancel-button, .ok-button {
     cursor: pointer;
 }
-

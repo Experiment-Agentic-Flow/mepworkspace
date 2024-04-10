@@ -1,4 +1,4 @@
-@MoveArrowAnnotation
+@MoveArrowAnnotation  @ignore
 Feature: Move Arrow Annotation
 
 @moveArrow

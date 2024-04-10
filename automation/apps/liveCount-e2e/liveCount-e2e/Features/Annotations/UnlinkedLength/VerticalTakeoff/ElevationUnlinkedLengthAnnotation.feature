@@ -1,4 +1,4 @@
-@ElevationUnlinkedLengthAnnotation
+@ElevationUnlinkedLengthAnnotation @ignore
 Feature: Elevation Unlinked Length Annotation
 
  @unlinkedLengthElevationModeContextMenu

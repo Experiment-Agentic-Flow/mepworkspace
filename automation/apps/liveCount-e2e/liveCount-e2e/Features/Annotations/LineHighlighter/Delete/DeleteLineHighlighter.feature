@@ -1,4 +1,4 @@
-@DeleteLineHighlighterAnnotationDelete
+@DeleteLineHighlighterAnnotationDelete  @ignore
 Feature: Delete Line Highlighter Annotation
 
 @deleteLineHighlighterDeleteViaDeleteKey

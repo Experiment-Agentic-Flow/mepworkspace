@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ListItemActions } from './content-list-item.actions';
+import * as ListItemActions from './content-list-item.actions';
 import { ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ContentListItemFacade } from './content-list-item.facade';
@@ -33,7 +33,7 @@ describe('ContentListItemFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(ListItemActions.itemCreated({ item: newItem }));
     });
 
-    it('should expose a success stream that emits the item that was succesfully created', () => {
+    it('should expose a success stream that emits the item that was successfully created', () => {
       const subject = TestBed.inject(ContentListItemFacade);
       const emits = [];
       const createdItem = { id: 'id' } as any;
@@ -57,6 +57,110 @@ describe('ContentListItemFacade', () => {
 
       // Assert
       expect(emits[0]).toEqual({ item: failedItem });
+    });
+  });
+
+  describe('Item Updated', () => {
+    it('should dispatch an itemUpdated action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ContentListItemFacade);
+      const updates = { description: 'item', itemProps: { propA: 'propA' } } as any;
+      const itemId = 'item-id';
+
+      // Act
+      subject.itemUpdated(itemId, updates);
+
+      // Assert
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ListItemActions.itemUpdated({ itemId, updates }));
+    });
+
+    it('should expose a success stream that emits the id of the item that was successfully updated', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+      const updatedItemId = 'id';
+      subject.itemUpdatedSuccess$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.itemUpdatedSuccess({ itemId: updatedItemId }));
+
+      // Assert
+      expect(emits[0]).toEqual(updatedItemId);
+    });
+
+    it('should expose a failure stream that emits the id of the item that failed to be updated', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+      subject.itemUpdatedFailure$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.itemUpdatedFailure({ itemId: 'failed-item-id' }));
+
+      // Assert
+      expect(emits[0]).toEqual('failed-item-id');
+    });
+  });
+
+  describe('addItemSuccess$', () => {
+    it('should emit when an item was successfully added', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+
+      subject.addItemSuccess$.subscribe((emit) => emits.push(emit));
+
+      // Act
+      actions$.next(ListItemActions.itemAddedToListSuccess({ item: {} as any }));
+
+      // Assert
+      expect(emits.length).toEqual(1);
+    });
+  });
+
+  describe('addItemFailure$', () => {
+    it('should emit when an item failed to be added', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+
+      subject.addItemFailure$.subscribe((emit) => emits.push(emit));
+
+      // Act
+      actions$.next(ListItemActions.itemAddedToListFailure());
+
+      // Assert
+      expect(emits.length).toEqual(1);
+    });
+  });
+
+  describe('itemSelectedToAdd', () => {
+    it('should dispatch an action containing the item provider and item id ', () => {
+      const store = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      const subject = TestBed.inject(ContentListItemFacade);
+
+      subject.itemSelectedToAdd('provider', 'item-id');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ListItemActions.itemSelectedToAdd({ itemProvider: 'provider', itemId: 'item-id' })
+      );
+    });
+  });
+
+  describe('itemDeleted', () => {
+    it('should dispatch an action containing the list id and item id', () => {
+      const store = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      const subject = TestBed.inject(ContentListItemFacade);
+
+      subject.itemDeleted('list-id', 'item-id');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ListItemActions.itemDeleted({
+          listId: 'list-id',
+          itemId: 'item-id',
+        })
+      );
     });
   });
 });

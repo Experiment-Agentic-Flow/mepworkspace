@@ -8,7 +8,6 @@ import { ListManagementSearchAdapter } from './list-management-search.adapter';
 describe('ListManagementSearchAdapterFactory', () => {
   beforeEach(() => {
     const contentListManagementServiceStub = MockService(ContentListManagementService);
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -41,7 +40,21 @@ describe('ListManagementSearchAdapterFactory', () => {
     const adapter = subject.createAdapter(listCategories, sourceFilters);
 
     expect(adapter).toEqual(
-      new ListManagementSearchAdapter(contentListManagementService, listCategories, sourceFilters)
+      new ListManagementSearchAdapter(contentListManagementService, listCategories, sourceFilters, [])
+    );
+  });
+
+  it('should provide a search adapter with the search fields', () => {
+    const subject = TestBed.inject(ListManagementSearchAdapterFactory);
+    const contentListManagementService = TestBed.inject(ContentListManagementService);
+
+    const listCategories = ['listA', 'listB'];
+    const sourceFilters = ['source-1', 'source-2'];
+    const searchFields = ['fieldA', 'fieldB'];
+    const adapter = subject.createAdapter(listCategories, sourceFilters, searchFields);
+
+    expect(adapter).toEqual(
+      new ListManagementSearchAdapter(contentListManagementService, listCategories, sourceFilters, searchFields)
     );
   });
 });

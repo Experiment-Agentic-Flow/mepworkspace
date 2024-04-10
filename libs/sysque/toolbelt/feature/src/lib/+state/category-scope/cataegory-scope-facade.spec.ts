@@ -8,11 +8,13 @@ import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { MenuItemProperties } from "../../models/menu-item-properties";
 import { GlobalConstants } from '../../constants/global-constants';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
   let localStorageServiceMock: any;
   let backendServiceMock: any;
+  let storeMock: any;
 
   beforeEach(() => {
     localStorageServiceMock = {
@@ -21,6 +23,8 @@ describe('CategoryScopeFacade', () => {
       updateLocalStorage: jest.fn(),
       getStorage: jest.fn(),
       updateStorage: jest.fn(),
+      updateDispatchLocalStorage: jest.fn(),
+
     };
     backendServiceMock = {
       downloadFitting: jest.fn(),
@@ -30,8 +34,12 @@ describe('CategoryScopeFacade', () => {
       messageHandler: {
         sendRequest: jest.fn(),
       },
+    };
+
+    storeMock = {
+      dispatch: jest.fn()
     }
-    facade = new CategoryScopeFacade(localStorageServiceMock, backendServiceMock);
+    facade = new CategoryScopeFacade(localStorageServiceMock, backendServiceMock, storeMock);
   });
 
   it('should return the localStorageUpdate$ BehaviorSubject', () => {
@@ -41,7 +49,8 @@ describe('CategoryScopeFacade', () => {
 
   it('should update the menu items', () => {
     const item: Item = {
-      description: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
+      descriptionInstance: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
+      descriptionType: '',
       id: '2474706480158611',
       isDefault: false,
       displayPosition: '1',
@@ -81,7 +90,9 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -101,7 +112,8 @@ describe('CategoryScopeFacade', () => {
       isEditViewSettings: false,
       id: "123",
       shape: "Conduit",
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       isDefault: false,
       displayPosition: '',
       image: 'image',
@@ -136,7 +148,9 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -158,7 +172,8 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       offSetType: "Test Offset Type",
       fittingType: "MultiPort",
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: '',
@@ -192,7 +207,9 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -216,7 +233,8 @@ describe('CategoryScopeFacade', () => {
       fittingType: "MultiPort",
       bendType: '',
       isDefault: false,
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       displayPosition: '',
       image: 'image',
@@ -248,7 +266,9 @@ describe('CategoryScopeFacade', () => {
       offSetType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -262,9 +282,10 @@ describe('CategoryScopeFacade', () => {
     );
   });
 
-  it('should update the menu items with "Copy", "Delete" and "Download Latest Fitting"', () => {
+  it('should update the menu items with "Copy"', () => {
     const item: Item = {
-      description: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
+      descriptionInstance: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
+      descriptionType: '',
       id: '2474706480158611',
       isDefault: false,
       displayPosition: '1',
@@ -304,13 +325,13 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
-      expect.objectContaining({ text: 'Copy' }),
-      expect.objectContaining({ text: 'Delete' }),
-      expect.objectContaining({ text: 'Download Latest Fitting' })
+      expect.objectContaining({ text: 'Copy' })
     ]));
   });
 
@@ -324,7 +345,8 @@ describe('CategoryScopeFacade', () => {
 
   it('should get tooltip item info', () => {
     const item: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: 'Position',
@@ -364,10 +386,12 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
 
-    const result: TooltipItem[] = facade.getTooltipItemInfo(item);
+    const result: TooltipItem[] = facade.getTooltipItemInfo(item, "Conduit");
 
     expect(result.length).toBeGreaterThan(0);
   });
@@ -399,7 +423,8 @@ describe('CategoryScopeFacade', () => {
 
   it('should send request in backend service when getFittings is called', () => {
     const result: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       defaultFor: '',
@@ -439,7 +464,9 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '', 
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -475,7 +502,8 @@ describe('CategoryScopeFacade', () => {
   it('should return an array of copied items from local storage', () => {
     // Arrange
     const item1: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       defaultFor: '',
@@ -515,10 +543,13 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '', 
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const item2: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       defaultFor: '',
@@ -558,7 +589,9 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '', 
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const copiedItems = [{item1}, {item2}];
     jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue(copiedItems);
@@ -575,13 +608,30 @@ describe('CategoryScopeFacade', () => {
     // Arrange
     const key = 'testKey';
     const value = 'testValue';
-    const updateStorageSpy = jest.spyOn(localStorageServiceMock, 'updateStorage');
+    const updateStorageSpy = jest.spyOn(localStorageServiceMock, 'updateDispatchLocalStorage');
 
     // Act
     facade.updateLocalStorage(key, value);
 
     // Assert
     expect(updateStorageSpy).toHaveBeenCalledWith(key, value);
+  });
+
+  it('should create add family information based on item type', () => {
+    // Arrange
+    const sysquePopupConfig = {
+      width: 1080,
+      height: 915
+    };
+    jest.spyOn(storeMock, 'dispatch');
+    const sendPopupRoutingActionSpy = jest.fn().mockReturnValue({ route: GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height });
+    jest.spyOn(storeMock, 'dispatch').mockImplementation(sendPopupRoutingActionSpy);
+
+    // Act
+    facade.createAddFamilyInformationBasedOnItemType();
+
+    // Assert
+    expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
   });
 
 });

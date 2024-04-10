@@ -1,6 +1,18 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import { BehaviorSubject, Observable, Subject, map, takeUntil } from 'rxjs';
+import {
+  MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
+  MEPGridComponent,
+  MEPToolbarOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPToolbarItem,
+  defaultCreateToolbarItem,
+  defaultDeleteToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-wbs-tags-grid',
@@ -9,10 +21,105 @@ import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/s
   standalone: true,
   imports: [CommonModule, SharedUserInterfaceMepGridModule],
 })
-export class WbsTagsGridComponent implements OnInit {
+export class WbsTagsGridComponent implements OnInit, OnDestroy {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() gridOptions: MEPGridOptions;
 
-  constructor() {}
+  readonly createTagDisabled$ = new BehaviorSubject(false);
+  readonly disableDeleteTag$ = new BehaviorSubject(true);
+  private readonly unsubscribe$ = new Subject<void>();
+  isCellEditing = false;
 
-  ngOnInit() {}
+  constructor(private translocoService: TranslocoService) {}
+
+  ngOnInit() {
+    this.setGridOptions();
+    this.setupNoDataInfoGraphic();
+  }
+
+  private setupNoDataInfoGraphic() {
+    this.gridOptions.noDataInfoGraphic = {
+      imageSrc: 'assets/estimation/images/no-items.svg',
+      title: this.translocoService.translate('wbs.grid.noItems'),
+      message: this.translocoService.translate('wbs.grid.noItemsDescription'),
+      showOnlyOnInitialLoad: false,
+    };
+  }
+
+  onEditCanceled(e) {
+    this.createTagDisabled$.next(false);
+    this.isCellEditing = false;
+  }
+
+  onEditingStart(e) {
+    if (e.data?.id != null) {
+      return;
+    }
+    this.createTagDisabled$.next(true);
+    this.disableDeleteTag$.next(true);
+    this.isCellEditing = true;
+  }
+
+  onSelectionChanged(e) {
+    this.disableDeleteTag$.next(this.isCellEditing || !e?.selectedRowsData || e.selectedRowsData.length === 0);
+  }
+
+  onSaved() {
+    this.createTagDisabled$.next(false);
+    this.isCellEditing = false;
+  }
+
+  private deleteTooltip(): Observable<string> {
+    return this.disableDeleteTag$.pipe(
+      takeUntil(this.unsubscribe$),
+      map((deleteTagDisabled) =>
+        deleteTagDisabled
+          ? this.translocoService.translate('wbs.selectTagToDelete')
+          : this.translocoService.translate('wbs.deleteTag')
+      )
+    );
+  }
+
+  private getToolbarOptions() {
+    const toolBarOptions: MEPToolbarOptions = {
+      visible: true,
+      elementAttr: { id: 'wbsGridToolbar' },
+      items: [
+        {
+          ...defaultDeleteToolbarItem,
+          id: 'deleteEstimate',
+          disableItem$: this.disableDeleteTag$,
+          tooltipText$: this.deleteTooltip(),
+        },
+        {
+          ...defaultCreateToolbarItem,
+          id: 'createWbsTag',
+          text: this.translocoService.translate('wbs.grid.toolbar.createTag'),
+          disableItem$: this.createTagDisabled$,
+          itemClicked: (action: MEPToolbarItem) => {
+            this.mepGrid?.dxGrid?.instance.addRow();
+          },
+        },
+      ],
+      showColumnPicker: false,
+      showColumnGrouping: false,
+    };
+    return toolBarOptions;
+  }
+
+  private setGridOptions() {
+    this.gridOptions.toolbarOptions = this.getToolbarOptions();
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.repaintChangesOnly = true;
+
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onSaved = () => this.onSaved();
+    this.gridOptions.onEditCanceled = (event) => this.onEditCanceled(event);
+    this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
 }

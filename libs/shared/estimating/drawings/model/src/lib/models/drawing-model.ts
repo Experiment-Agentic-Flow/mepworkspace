@@ -7,9 +7,19 @@ export interface Drawing {
   userId: string;
   name: string;
   originalFileName: string;
-  /** svg image path */
+  /**
+   * SVG path is available for all drawings created BEFORE ~Mar 2023 (implementation of HON-19022).
+   */
   imagePath?: string;
+  /**
+   * PNG path is available for all drawings created AFTER ~Feb 2022 (implementation of HON-13218) regardless of the
+   * original upload format. It is also available for all drawings migrated from the old LiveCount Cloud.
+   */
   pngPath?: string;
+  /**
+   * PDF path is available for drawings created AFTER ~Mar 2023 (implementation of HON-19022) where the originally
+   * uploaded file was a PDF.
+   */
   pdfPath?: string;
   thumbnailPath: string;
   estimateId: string;
@@ -28,6 +38,9 @@ export interface Drawing {
   transformMatrix?: TransformMatrix;
   legend?: Legend;
   connectFileId?: string;
+  versionNumber?: number;
+  versionText?: string;
+  activeVersionId?: string;
 }
 
 /**

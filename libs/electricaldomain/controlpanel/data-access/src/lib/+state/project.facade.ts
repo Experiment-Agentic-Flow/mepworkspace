@@ -12,10 +12,12 @@ export class ProjectFacade {
    * and expose them as observables through the facade.
    */
   fetchedProjectId$ = this.store.pipe(select(ProjectSelectors.fetchedProjectId));
-  fetchedComponents$ = this.store.pipe(select(ProjectSelectors.fetchedComponents));
+  fetchedNetworkCalculations$ = this.store.pipe(select(ProjectSelectors.fetchedNetworkCalculations));
   fetchedProject$ = this.store.pipe(select(ProjectSelectors.fetchedProject));
   isLoaded$ = this.store.pipe(select(ProjectSelectors.isLoaded));
+  isCalcsLoaded$ = this.store.pipe(select(ProjectSelectors.isCalcsLoaded));
   isRefreshed$ = this.store.pipe(select(ProjectSelectors.isRefreshed));
+  createdProject$ = this.store.pipe(select(ProjectSelectors.createdProject));
 
   constructor(private readonly store: Store) {
     this.init();

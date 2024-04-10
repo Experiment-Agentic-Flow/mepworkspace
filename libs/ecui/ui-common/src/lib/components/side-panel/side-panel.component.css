@@ -45,7 +45,7 @@
 }
 
 .panel-title {
-    font-family: 'Open Sans';
+    font-family: 'Open Sans', sans-serif;
     font-size: 18px;
     line-height: 24px;
 }

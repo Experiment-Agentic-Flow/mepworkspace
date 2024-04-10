@@ -29,7 +29,7 @@
     flex-shrink: 0;
 
     color: var(--neutral-gray-8, #464B52);
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     font-style: normal;
     font-weight: 600;
@@ -51,7 +51,7 @@ input[type=number] {
     -moz-appearance: textfield;
 }
 
-.modus-text-input{
+.modus-text-input {
     padding: 0px 0px 0px 5px;
     width: 150px;
 }
@@ -61,4 +61,13 @@ input[type=number] {
     color: var(--modus-input-label-color, #464b52);
     font-size: 0.75rem;
     margin-bottom: 0.25rem;
+}
+
+.modus-text-input-custom {
+   
+}
+
+.modus-text-input-custom.readonly {
+    background-color: var(--modus-input-readonly-bg, #e0e1e9);
+    border-bottom-color: var(--modus-input-disabled-bottom-line-color, #a3a6b1);
 }

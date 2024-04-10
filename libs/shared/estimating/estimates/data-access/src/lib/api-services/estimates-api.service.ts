@@ -1,0 +1,23 @@
+import { Injectable } from '@angular/core';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
+import { estimatesQuery } from '../+state/estimates.selectors';
+
+/**
+ * `EstimatesApiService`
+ * Implements the EstimatesApi interface that provides access to estimates related state and operations
+ *
+ * IMPORTANT: This class is responsible for satisfying the EstimatesApi. It is not intended to be used directly.
+ * Consumers should instead inject the EstimatesApi abstract type
+ */
+@Injectable({
+  providedIn: 'root',
+})
+export class EstimatesApiService implements EstimatesApi {
+  selectedEstimateId$: Observable<string>;
+
+  constructor(store: Store) {
+    this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
+  }
+}

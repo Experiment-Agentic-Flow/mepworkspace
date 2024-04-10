@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ProjectSummaryComponent } from './projectsummary.component';
+import { StoreModule } from '@ngrx/store';
+import { RouterModule } from '@angular/router';
+import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 
 describe('ProjectSummaryComponent', () => {
   let component: ProjectSummaryComponent;
@@ -9,14 +12,16 @@ describe('ProjectSummaryComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ProjectSummaryComponent],
+      imports: [StoreModule.forRoot({}), RouterModule.forRoot([])],
+      providers: [ProjectFacade]
     }).compileComponents();
 
-    // fixture = TestBed.createComponent(ProjectSummaryComponent);
-    // component = fixture.componentInstance;
-    // fixture.detectChanges();
+    fixture = TestBed.createComponent(ProjectSummaryComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should create', () => {
-    expect(true).toBeTruthy();
+    expect(component).toBeTruthy();
   });
 });

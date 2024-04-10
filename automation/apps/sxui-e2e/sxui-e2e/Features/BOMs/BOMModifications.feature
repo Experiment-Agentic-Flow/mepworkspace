@@ -64,3 +64,14 @@ Starting from the BOM page, perform various tests on a BOM:  operation to add it
   Examples:
     | user         |
     | ProjectOwner |
+
+
+      @BOM
+  Scenario: Combine two BOMs
+    Given the <user> has logged in
+    When the user combines two BOMs
+    Then the BOMs are combined into one BOM
+
+  Examples:
+    | user         |
+    | ProjectOwner |

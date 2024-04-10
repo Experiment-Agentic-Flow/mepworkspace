@@ -9,7 +9,7 @@ import { TranslocoDirective, TranslocoService, TranslocoTestingModule } from '@n
 
 
 
-fdescribe('CableComponent', () => {
+describe('CableComponent', () => {
   let component: CableComponent;
   let fixture: ComponentFixture<CableComponent>;
 
@@ -27,7 +27,7 @@ fdescribe('CableComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableComponent);
-    component = fixture.componentInstance;
+    component = fixture.componentInstance; 
     fixture.detectChanges();
   });
 

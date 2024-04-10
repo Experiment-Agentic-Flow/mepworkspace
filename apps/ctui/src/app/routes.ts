@@ -14,14 +14,12 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import {
   AssembliesComponent,
-  AssembliesGuard,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { ROUTE_PATHS as ROUTE_PATHS_OLD } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { AccessDeniedComponent } from '@hcworkspace/shared/application/error/feature';
 import { AntiFeatureFlagGuard, FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
@@ -63,7 +61,7 @@ export const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES_NEW,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     component: AssembliesComponent,
     data: {
       topBarElements: {
@@ -96,7 +94,7 @@ export const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER_NEW,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, AssemblyBuilderGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard],
     canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {

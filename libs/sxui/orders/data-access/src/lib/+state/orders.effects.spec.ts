@@ -1,11 +1,12 @@
 import { SyncOrderService } from './../services/sync-order.service';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { BehaviorSubject, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { OrdersEffects } from './orders.effects';
 import * as OrdersActions from './orders.actions';
 import {
+  CalculateTotalPriceResponse,
   CreateOrdersRequest,
   CreateOrderResponse,
   OrderStatusEnum,
@@ -846,8 +847,14 @@ describe('OrdersEffects', () => {
       ] as OrderLineResponse[];
       ordersFacade.orderLines$ = of({ items: orderLines } as Paginated<OrderLineResponse>);
 
+      const response: Observable<CalculateTotalPriceResponse> = new Observable<CalculateTotalPriceResponse>((subscriber) => {
+        const totalPriceResponse = new CalculateTotalPriceResponse();
+        Object.assign(totalPriceResponse, { totalPrice: 20 });
+        subscriber.next(totalPriceResponse);
+        subscriber.complete();
+      });
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'calculateOrderLineTotalPrice').and.returnValue(of(20));
+      spyOn(orderService, 'calculateOrderLineTotalPrice').and.returnValue(response);
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.orderLineRecalculated$.subscribe((result) => emits.push(result));

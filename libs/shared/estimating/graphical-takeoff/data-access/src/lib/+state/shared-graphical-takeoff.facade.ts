@@ -21,5 +21,13 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
   }
 
+  selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds, isExternal }));
+  }
+
+  selectAnnotationsByGroupIds(groupIds: string[], isExternal: boolean = false) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.selectAnnotationsByGroupIds({ groupIds, isExternal }));
+  }
+
   constructor(private readonly store: Store) {}
 }

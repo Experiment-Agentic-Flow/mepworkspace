@@ -5,7 +5,7 @@
             <modus-chip class="system-network-type-chip" chip-style="outline" value="TN" [selected]="true" has-error="true"></modus-chip>
             <modus-chip class="system-network-type-chip" chip-style="outline" value="TT"></modus-chip>
         </div> -->
-        <div class="system-network-type">
+        <div class="system-network-type" *ngIf="showSystemNetworkType()">
             <!-- <mat-chip-list>
                 <mat-chip mat-raised-button [selected]="chipTn.selected" (click)="onClickTN()">TN</mat-chip>
                 <mat-chip class="system-network-type-chip" [selected]="chipTt.selected" (click)="onClickTT()">TT</mat-chip>
@@ -16,9 +16,9 @@
               </mat-chip-list> -->
 
             <mat-chip-listbox class="system-network-type" [selectable]="true">
-                <mat-chip id="tnSystemNetwork" class="common-chip" disableRipple [highlighted]="chipTn.selected"
+                <mat-chip id="tnSystemNetwork" class="common-chip" disableRipple [highlighted]="systemEarthing === SystemEarthing.Tn"
                     (click)="onClickTN()">TN</mat-chip>
-                <mat-chip id="ttSystemNetwork" class="common-chip" disableRipple [highlighted]="chipTt.selected"
+                <mat-chip id="ttSystemNetwork" class="common-chip" disableRipple [highlighted]="systemEarthing === SystemEarthing.Tt"
                     (click)="onClickTT()">TT</mat-chip>
                 <!-- <mat-chip-option>Two fish</mat-chip-option>
                 <mat-chip-option color="accent" selected>Accent fish</mat-chip-option>

@@ -53,7 +53,11 @@ describe('Wbs Actions', () => {
   });
 
   it('should return loadNodesSuccess action', () => {
-    expect(fromWbs.loadNodesSuccess({ payload: null }).type).toBe('[Wbs] Load Nodes Success');
+    expect(fromWbs.loadNodesSuccess({ tags: null }).type).toBe('[Wbs] Load Nodes Success');
+  });
+
+  it('should return loadNodesError action', () => {
+    expect(fromWbs.loadNodesError().type).toBe('[Wbs] Load Nodes Error');
   });
 
   it('should return createNode action', () => {
@@ -68,10 +72,6 @@ describe('Wbs Actions', () => {
     expect(fromWbs.setCustomerForest({ forestId: '', referenceTreeIdNameList: [] }).type).toBe(
       '[Wbs] Set Customer Forest'
     );
-  });
-
-  it('should return loadNodesError action', () => {
-    expect(fromWbs.loadNodesError().type).toBe('[Wbs] Load Nodes Error');
   });
 
   it('should return createAdditionalTreesForForest action', () => {

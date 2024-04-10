@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { QuantityTakeoffConfig } from '../config/quantity-takeoff.config';
+import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import DataSource from 'devextreme/data/data_source';
 import { tap, take } from 'rxjs/operators';
@@ -21,7 +21,7 @@ import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 })
 export class QuantityTakeoffService {
   constructor(
-    @Inject(QuantityTakeoffConfig) private quantityTakeoffConfig: QuantityTakeoffConfig,
+    @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
     private mepToastService: MepToastService,
     private stateService: StateService,
     private store: Store<QuantityTakeoffPartialState>,
@@ -40,8 +40,8 @@ export class QuantityTakeoffService {
         errorHandler = (error) => this.onErrorHandler(method, error);
         this.onBeforeSend(method, options, requestOptions);
       },
-      loadUrl: `${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`,
-      updateUrl: `${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`,
+      loadUrl: `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`,
+      updateUrl: `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`,
       errorHandler: (error) => errorHandler(error),
     };
 
@@ -62,7 +62,7 @@ export class QuantityTakeoffService {
 
   addTakeoffItem(takeoffItem: QuantityTakeoffItem): Observable<QuantityTakeoffItem> {
     return this.httpClient.post<QuantityTakeoffItem>(
-      `${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`,
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`,
       takeoffItem,
       { headers: this.getHeaders() }
     );
@@ -77,7 +77,7 @@ export class QuantityTakeoffService {
   }
 
   deleteTakeoffItems(takeoffItemIds: string[]) {
-    return this.httpClient.delete<boolean>(`${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`, {
+    return this.httpClient.delete<boolean>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, {
       body: takeoffItemIds,
     });
   }

@@ -83,7 +83,7 @@ describe('WbsEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, 
+      imports: [RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -551,7 +551,7 @@ describe('WbsEffects', () => {
       ];
 
       expect(effects.loadNodes$).toBeObservable(
-        hot('a', { a: WbsActions.loadNodesSuccess({ payload: expectedNodes }) })
+        hot('a', { a: WbsActions.loadNodesSuccess({ tags: expectedNodes }) })
       );
       expect(listNodesSpy).toHaveBeenCalledTimes(1);
     });
@@ -1297,7 +1297,7 @@ describe('WbsEffects', () => {
 
       effects = TestBed.inject(WbsEffects);
 
-      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.bulkUpdateNodesFailure({ nodes: wbsNodes }) }));
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
@@ -1337,7 +1337,7 @@ describe('WbsEffects', () => {
 
       effects = TestBed.inject(WbsEffects);
 
-      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.bulkUpdateNodesFailure({ nodes: wbsNodes }) }));
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
@@ -1374,7 +1374,7 @@ describe('WbsEffects', () => {
 
       effects = TestBed.inject(WbsEffects);
 
-      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.bulkUpdateNodesFailure({ nodes: wbsNodes }) }));
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
@@ -1411,7 +1411,7 @@ describe('WbsEffects', () => {
 
       effects = TestBed.inject(WbsEffects);
 
-      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.bulkUpdateNodesFailure({ nodes: wbsNodes }) }));
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
