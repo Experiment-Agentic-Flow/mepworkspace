@@ -13,15 +13,6 @@
           "libs/sxui/procurement-projects/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/sxui/procurement-projects/model/src/test.ts",
-        "tsConfig": "libs/sxui/procurement-projects/model/tsconfig.spec.json",
-        "karmaConfig": "libs/sxui/procurement-projects/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/sxui-procurement-projects-model"]
     }
   },
   "generators": {
