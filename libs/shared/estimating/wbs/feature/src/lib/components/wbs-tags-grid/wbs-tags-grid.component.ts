@@ -127,12 +127,9 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
   }
 
   private deleteTag() {
-    const deleteTagTitle = 'wbs.deleteTagDialogTitle';
-    const deleteTagDescription = 'wbs.deleteTagDialogDescription';
-
     const dialogOptions = createDialogOptions({
-      title: this.translocoService.translate(deleteTagTitle),
-      message: this.translocoService.translate(deleteTagDescription),
+      title: this.translocoService.translate('wbs.deleteTag'),
+      message: this.translocoService.translate('wbs.deleteTagDialogDescription'),
       primaryButtonText: this.translocoService.translate('wbs.yesDeleteTag'),
       secondaryButtonText: this.translocoService.translate('wbs.noCancel'),
       dialogWidth: '445px',
