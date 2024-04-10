@@ -28,7 +28,6 @@ import {
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
 import { GlobalConstants } from '../constants/global-constants';
-import { ProjectDataDialog } from './dialogs/project-data-dialog';
 
 export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: string): PopupDialog {
   switch (dialogName) {
