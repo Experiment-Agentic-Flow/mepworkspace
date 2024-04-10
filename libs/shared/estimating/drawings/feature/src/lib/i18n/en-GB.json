@@ -63,7 +63,7 @@
     "messageUploadDrawings": "Click Upload Drawings to add your first drawing to this list."
   },
   "newDrawingList": {
-    "versionTextFormat": "V{{versionNumber}}",    
+    "versionTextFormat": "v{{versionNumber}}",    
     "download": "Download",
     "name": "Name",
     "versionText": "Version",    
