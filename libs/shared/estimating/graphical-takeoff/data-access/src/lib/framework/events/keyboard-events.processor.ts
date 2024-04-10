@@ -110,6 +110,10 @@ export class KeyboardEventsProcessor {
       return;
     }
 
-    this.imageAnnotationProcessor.createImageAnnotation(clipboardItem.getAsFile());
+    const file = clipboardItem.getAsFile();
+
+    this.pasteManager.queuePasteExecution(() => {
+      this.imageAnnotationProcessor.createImageAnnotation(file);
+    }, 'image');
   }
 }
