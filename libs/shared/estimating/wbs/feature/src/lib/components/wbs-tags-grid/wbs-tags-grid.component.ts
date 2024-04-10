@@ -30,6 +30,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
   readonly disableDeleteTag$ = new BehaviorSubject(true);
   private readonly unsubscribe$ = new Subject<void>();
   isCellEditing = false;
+  rowIndex: number;
 
   constructor(
     private translocoService: TranslocoService,
@@ -65,6 +66,9 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged(e) {
+    debugger;
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    this.rowIndex = dxGridInstance.getRowIndexByKey(e.selectedRowsData[0].id);
     this.disableDeleteTag$.next(this.isCellEditing || !e?.selectedRowsData || e.selectedRowsData.length === 0);
   }
 
@@ -142,7 +146,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     const result = this.dialogService.customDialog(dialogOptions);
     result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        // delete tag implementation
+        this.mepGrid?.dxGrid?.instance.deleteRow(this.rowIndex);
       }
     });
   }
