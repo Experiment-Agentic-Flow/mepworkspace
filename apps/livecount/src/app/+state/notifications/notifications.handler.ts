@@ -149,7 +149,7 @@ export class NotificationsHandler {
         const takeoffIds: string[] = message.actionParams.takeoffId;
 
         if (this.activeCanvasService.isInitializedCanvasManager) {
-          this.canvasManager.selectAllObjectsByTakeoffIds(takeoffIds, true);
+          this.graphicalTakeoffApi.selectAnnotationsByTakeoffIds(takeoffIds, true);
         }
         break;
       }

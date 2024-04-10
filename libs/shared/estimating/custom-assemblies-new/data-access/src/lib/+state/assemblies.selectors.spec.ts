@@ -5,6 +5,7 @@ import {
   ItemSourceType,
   ListCategories,
   ListStatusMode,
+  MeasureType,
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { ASSEMBLIES_FEATURE_KEY, AssembliesPartialState, initialState } from './assemblies.reducer';
@@ -77,6 +78,7 @@ describe('Assemblies Selectors', () => {
         sourceId: '123456',
         source: ItemSourceType.Topaz,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         frequency: 1,
         size: '2x2',
         labor: 1,
@@ -100,6 +102,7 @@ describe('Assemblies Selectors', () => {
         sourceId: '123456',
         source: ItemSourceType.Topaz,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         frequency: 1,
         size: '2x2',
         labor: 1,
@@ -114,6 +117,7 @@ describe('Assemblies Selectors', () => {
         sourceId: '12345',
         source: 'contentlistmanager',
         calculationBase: CalculationBaseType.Length,
+        measureType: MeasureType.Length,
         frequency: 1,
         size: '4x4',
         labor: 1,

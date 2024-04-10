@@ -1,9 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
-using System;
-using System.Reflection;
 
 namespace hcui_e2e.Pages.SearchAndReplace
 {
@@ -60,7 +57,7 @@ namespace hcui_e2e.Pages.SearchAndReplace
       }
     }
 
-    public void ClickFirstItemListName(int index = 0)
+    public void ClickItemListName(int index = 0)
     {
       if (index == 0)
       {

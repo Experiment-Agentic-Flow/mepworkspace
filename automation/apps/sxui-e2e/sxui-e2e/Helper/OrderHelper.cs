@@ -192,7 +192,7 @@ namespace sxui_e2e.Helper
       _myQuotesOrdersPage.EnterOrderNumber(expectedOrder);
     }
 
-    public void GoToOrders()
+    public void GoToMyQuotesOrdersPage()
     {
       _navigationPanelPage.ClickMyQuotesOrdersLink();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -244,7 +244,7 @@ namespace sxui_e2e.Helper
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _toast.WaitForToastSuccessToBeVisible();
       _toast.WaitForToastSuccessToBeInvisible();
-      GoToOrders();
+      GoToMyQuotesOrdersPage();
     }
 
     public void SaveAndReopenOrder(string expectedOrder)
