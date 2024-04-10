@@ -74,7 +74,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   trimbleConnectLicenseId: string;
   lastDuplicateEstimateId: string;
   userId: string;
-  featureEstimateLevelWBS: boolean;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -253,7 +252,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedProject = this.createNewProjectOption;
     }
 
-
     this.lastDuplicateEstimateId = localStorage.getItem('lastDuplicateEstimateId-' + this.userId);
 
     if (this.lastDuplicateEstimateId) {
@@ -263,7 +261,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     } else {
       this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
     }
-
   }
 
   onShowing() {
@@ -424,7 +421,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         this.storeSelectedIndustry();
         this.estimateStateService.setProjectId(this.selectedProjectId);
         this.featureFlags.TruEst_DEV_EstimateLevelWBS ?
-          this.estimateFacade.createEstimateWithWbs(this.estimateViewModel);
+          this.estimateFacade.createEstimateWithWbs(this.estimateViewModel)
           : this.estimateFacade.createEstimate(this.estimateViewModel);
       } else if (this.isEstimateFromAllEstimatesPage) {
         this.estimateFacade.editEstimateFromAllEstimatesPage(this.estimateViewModel);

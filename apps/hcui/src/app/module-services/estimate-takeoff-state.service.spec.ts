@@ -74,6 +74,7 @@ describe('EstimateTakeoffStateService', () => {
       get isUkLicenseFlag$() {
         return of(false);
       },
+      featureEstimateLevelWBS$: EMPTY,
       featureFlagData$: EMPTY,
       featureDevFavouritesNewUX$: EMPTY,
       featureSplitPrimaryDrawing$: EMPTY,
@@ -1057,6 +1058,20 @@ describe('EstimateTakeoffStateService', () => {
       service.combinePrimaryDrawing();
 
       expect(splitPrimaryDrawingFacade.combinePrimaryDrawing).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureEstimateLevelWBS$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureEstimateLevelWBS$ = of(testcase);
+
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureEstimateLevelWBS$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
     });
   });
 });
