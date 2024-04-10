@@ -53,8 +53,7 @@ describe('Wbs Selectors', () => {
         additionalTreesToCreate: [],
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
-        selectedCategory: <any>{},
-        tagsForCategory: [],
+        selectedCategory: <any>{}
       },
     };
   });
@@ -317,7 +316,7 @@ describe('Wbs Selectors', () => {
   });
 
   it('getSelectedCategory should return the selectedCategory from state', () => {
-    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'forestId' };
+    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'forestId', industry: DiscriminatorIndustry.Electrical };
     const storeState = {
       workBreakdownStructures: { selectedCategory: expectedSelectedCategory },
     };
@@ -336,18 +335,5 @@ describe('Wbs Selectors', () => {
     const result = wbsQuery.getCustomerTrees(storeState);
 
     expect(result).toEqual(expectedCustomerTrees);
-  });
-
-  it('getTagsForCategory should return the tagsForCategory from state', () => {
-    const expectedTagsForCategory = [
-      { id: '1', treeId: 'id', forestId: 'forestId', nodeName: 'testNode', deleted: false, isDefaultNodeCopy: false },
-    ];
-    const storeState = {
-      workBreakdownStructures: { tagsForCategory: expectedTagsForCategory },
-    };
-
-    const result = wbsQuery.getTagsForCategory(storeState);
-
-    expect(result).toEqual(expectedTagsForCategory);
   });
 });

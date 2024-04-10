@@ -1,8 +1,8 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.GeneralDrawData;
-using liveCount_e2e.TestData.LinkedLength.BasicDraw;
+using liveCount_e2e.TestData.CommonAnnotationData;
+using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -14,15 +14,48 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using TechTalk.SpecFlow;
-using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
 {
   [Binding]
   internal class BasicDrawLinkedLengthAnnotationFeatureSteps
   {
+    #region Canvas Coordinates Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Canvas Coordinates Data
+
+    #region Common Annotation Data
+
+    private static CommonAnnotationData _customStyleData;
+    private static CommonAnnotationData _defaultStyleData;
+    private static CommonAnnotationData _expectedAnnotationType;
+    private static CommonAnnotationData _expectedLinkState;
+    private static CommonAnnotationData _expectedStyleData;
+    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
+
+    #endregion Common Annotation Data
+
+    #region Length Data
+
+    private static LengthData _expected1SegmentLengthData;
+    private static LengthData _expected3SegmentLengthData;
+    private static LengthData _oneSegmentImperial;
+    private static LengthData _oneSegmentMetric;
+    private static LengthData _threeSegmentImperial;
+    private static LengthData _threeSegmentMetric;
+    private static List<LengthData> data = JsonConvert.DeserializeObject<List<LengthData>>(File.ReadAllText(@"TestData/LengthData/LengthData.json"));
+
+    #endregion Length Data
+
     #region Private Variables
 
+    private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
@@ -32,22 +65,13 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private HeaderPage _headerPage;
+    private bool _isMetric;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private ScenarioContext _scenarioContext;
     private UserSettingsPage _userSettingsPage;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
-
-    #region Data
-
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
-    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
-    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-
-    #endregion Data
 
     #region Constructor
 
@@ -62,12 +86,14 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       HeaderPage headerpage,
+      LC_AssertHelper assertHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       UserSettingsPage userSettingsPage,
       WaitHelper waitHelper,
       ScenarioContext scenarioContext
     )
     {
+      _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasSetupHelper = canvasSetupHelper;
@@ -81,6 +107,15 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _userSettingsPage = userSettingsPage;
       _waitHelper = waitHelper;
       _scenarioContext = scenarioContext;
+      _isMetric = scenarioContext.IsMetric();
+      _defaultStyleData = common[15];
+      _customStyleData = common[16];
+      _expectedAnnotationType = common[17];
+      _expectedLinkState = common[13];
+      _threeSegmentImperial = data[3];
+      _threeSegmentMetric = data[5];
+      _oneSegmentImperial = data[2];
+      _oneSegmentMetric = data[4];
     }
 
     #endregion Constructor
@@ -89,162 +124,25 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [Then(@"the estimator validates the linked one segment on compare to drawing for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheLinkedOneSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
-      var expectedDefaultLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
-
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
-
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationImperialLinkedLength();
-          break;
-
-        case "Metric (centimeters, meters)":
-          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationMetriclLinkedLength();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
-
-      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedDefaultLinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-      Assert.Equal(expectedDefaultLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedDefaultLinkedLengthData.TotalSegmentsDrawOneSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal(expectedDefaultLinkedLengthData.TotalCountDrawOneSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(expectedBasicLinkedLengthData.TotalLengthDrawOneSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      LinkedLength1SegmentPropertiesValidation();
     }
 
     [Then(@"the estimator validates the linked one segment length drawn on custom layer and style on the Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesTheLinkedOneSegmentLengthDrawnOnCustomLayerAndStyleOnTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      var expectedDefaultLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesCustom();
-
-      BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
-
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationImperialLinkedLength();
-          break;
-
-        case "Metric (centimeters, meters)":
-          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationMetriclLinkedLength();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
-
-      Assert.Equal(expectedCustomData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedCustomData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedDefaultLinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedCustomData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedCustomData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(expectedCustomData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(expectedCustomData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(expectedCustomData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedCustomData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(expectedCustomData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-      Assert.Equal(expectedDefaultLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedDefaultLinkedLengthData.TotalSegmentsDrawOneSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal(expectedDefaultLinkedLengthData.TotalCountDrawOneSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(expectedBasicLinkedLengthData.TotalLengthDrawOneSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      LinkedLength1SegmentPropertiesValidation();
     }
 
     [Then(@"the estimator validates the linked three segment length Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesTheLinkedThreeSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      var expectedDefaultLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
-
-      BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
-
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationImperialLinkedLength();
-          break;
-
-        case "Metric (centimeters, meters)":
-          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationMetriclLinkedLength();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
-
-      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedDefaultLinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-      Assert.Equal(expectedDefaultLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedDefaultLinkedLengthData.TotalSegmentsDrawThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal(expectedDefaultLinkedLengthData.TotalCountDrawThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(expectedBasicLinkedLengthData.TotalLengthDrawThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      LinkedLength3SegmentPropertiesValidation();
     }
 
     [Then(@"the estimator validates the linked three segment length drawn on custom layer and style on the Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesTheLinkedThreeSegmentLengthDrawnOnCustomLayerAndStyleOnTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      var expectedDefaultLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesCustom();
-
-      BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationImperialLinkedLength();
-          break;
-
-        case "Metric (centimeters, meters)":
-          expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationMetriclLinkedLength();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
-
-      Assert.Equal(expectedCustomData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedCustomData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedDefaultLinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedCustomData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedCustomData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(expectedCustomData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(expectedCustomData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(expectedCustomData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedCustomData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(expectedCustomData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-      Assert.Equal(expectedDefaultLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedDefaultLinkedLengthData.TotalSegmentsDrawThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal(expectedDefaultLinkedLengthData.TotalCountDrawThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(expectedBasicLinkedLengthData.TotalLengthDrawThreeSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      LinkedLength3SegmentPropertiesValidation();
     }
 
     [When(@"the estimator activates polar mode then draws a one segment linked length annotation on default layer with default style")]
@@ -264,87 +162,32 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      DrawBasicLinkedLengthAnnotation(xyCoords);
     }
 
     [When(@"the estimator draws a one segment linked length annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsAOneSegmentLinkedLengthAnnotationOnCustomLayerWithCustomStyle()
     {
-      int[] xyCoords = {
-        //start xy
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        //end xy
-        xy200CanvasCoordinates.xCoord,
-        xy200CanvasCoordinates.yCoord
-      };
-      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      Draw1SegmentLinkedLengthCustomStylelayer();
     }
 
     [When(@"the estimator draws a three segment linked length annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsAThreeSegmentLinkedLengthAnnotationOnCustomLayerWithCustomStyle()
     {
-      int[] xyCoords = {
-        //start xy
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        //interior point 1 xy
-        xy100CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        //interior point 2 xy
-        xy200CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        //end xy
-        xy250CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      Draw3SegmentLinkedLengthCustomStylelayer();
     }
 
     [When(@"the estimator draws one segment linked length annotation on default layer with default style")]
     [Given(@"the estimator draws one segment linked length annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsOneSegmentLinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      int[] xyCoords = {
-        //start xy
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        //end xy
-        xy200CanvasCoordinates.xCoord,
-        xy200CanvasCoordinates.yCoord
-      };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      Draw1SegmentLinkedLengthDefaultStylelayer();
     }
 
     [When(@"the estimator draws three segment linked length annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsThreeSegmentLinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      int[] xyCoords = {
-        //start xy
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        //interior point 1 xy
-        xy100CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        //interior point 2 xy
-        xy200CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        //end xy
-        xy250CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      Draw3SegmentLinkedLengthDefaultStylelayer();
     }
 
     [When(@"the estimator locks the linked length annotation via the context menu")]
@@ -355,8 +198,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
         xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      DrawBasicLinkedLengthAnnotation(xyCoords);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
@@ -365,6 +207,113 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     {
       int[] xyCoords = { 245, 85 };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+    private void Draw1SegmentLinkedLengthCustomStylelayer()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+      };
+      _expected1SegmentLengthData = _oneSegmentImperial;
+      _expectedStyleData = _customStyleData;
+
+      if (_isMetric)
+      {
+        _expected1SegmentLengthData = _oneSegmentMetric;
+        _expectedStyleData = _customStyleData;
+      }
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      DrawBasicLinkedLengthAnnotation(xyCoords);
+    }
+
+    private void Draw1SegmentLinkedLengthDefaultStylelayer()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+      };
+      _expected1SegmentLengthData = _oneSegmentImperial;
+      _expectedStyleData = _defaultStyleData;
+
+      if (_isMetric)
+      {
+        _expected1SegmentLengthData = _oneSegmentMetric;
+        _expectedStyleData = _defaultStyleData;
+      }
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      DrawBasicLinkedLengthAnnotation(xyCoords);
+    }
+
+    private void Draw3SegmentLinkedLengthCustomStylelayer()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+      };
+
+      _expected3SegmentLengthData = _threeSegmentImperial;
+      _expectedStyleData = _customStyleData;
+
+      if (_isMetric)
+      {
+        _expected3SegmentLengthData = _threeSegmentMetric;
+        _expectedStyleData = _customStyleData;
+      }
+
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      DrawBasicLinkedLengthAnnotation(xyCoords); ;
+    }
+
+    private void Draw3SegmentLinkedLengthDefaultStylelayer()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+      };
+
+      _expected3SegmentLengthData = _threeSegmentImperial;
+      _expectedStyleData = _defaultStyleData;
+
+      if (_isMetric)
+      {
+        _expected3SegmentLengthData = _threeSegmentMetric;
+        _expectedStyleData = _defaultStyleData;
+      }
+
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      DrawBasicLinkedLengthAnnotation(xyCoords);
+    }
+
+    private void DrawBasicLinkedLengthAnnotation(int[] xyCoords)
+    {
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    private void LinkedLength1SegmentPropertiesValidation()
+    {
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.LengthAnnotationAssertHelper(_expected1SegmentLengthData);
+    }
+
+    private void LinkedLength3SegmentPropertiesValidation()
+    {
+      _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.LengthAnnotationAssertHelper(_expected3SegmentLengthData);
     }
   }
 }
