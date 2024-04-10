@@ -27,88 +27,88 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     public localStorageService: LocalStorageService,
     private backendService: BackendService,
     private stateManager: SystemStateManager
-  ) {}
+  ) { }
 
-  LogicToExecuteForCopyCategory(isReplace: boolean): void {
+  public LogicToExecuteForCopyCategory(isReplace: boolean): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
   }
 
-  CheckForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean {
+  public CheckForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItemsInDestForCopyCategory, [items]);
   }
 
-  getLocalStorageForDuplicateKeyStatus(): boolean {
+  public getLocalStorageForDuplicateKeyStatus(): boolean {
     return this.localStorageService.getStorage(GlobalConstants.CanExecutePasteLogic);
   }
 
-  getLocalStorageForHangerSetUpStatus(): boolean {
+  public getLocalStorageForHangerSetUpStatus(): boolean {
     return this.localStorageService.getStorage(GlobalConstants.CopyCategoryIsHangerSetUp);
   }
 
-  executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
+  public executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
-  CheckIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean {
+  public CheckIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [
       srcSystem,
       destSystem,
     ]);
   }
 
-  checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[] {
+  public checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [items]);
   }
 
-  getReplaceItemsUpdate(): PastedItemsInfo[] {
+  public getReplaceItemsUpdate(): PastedItemsInfo[] {
     return this.localStorageService.getStorage(GlobalConstants.ReplaceItemsUpdate);
   }
 
-  getLocalStorageUpdateForCopiedItems(): Item[] {
+  public getLocalStorageUpdateForCopiedItems(): Item[] {
     return this.localStorageService.getStorage(GlobalConstants.SrcCopiedItems);
   }
 
-  selectSystemsForDestination(): Observable<SystemInfo[]> {
+  public selectSystemsForDestination(): Observable<SystemInfo[]> {
     return this.stateManager.selectSystemsForDestination();
   }
 
-  selectSystemsForSource(): Observable<SystemInfo[]> {
+  public selectSystemsForSource(): Observable<SystemInfo[]> {
     return this.stateManager.selectSystemsForSource();
   }
 
-  selectFittingForDestination(): Observable<Item[]> {
+  public selectFittingForDestination(): Observable<Item[]> {
     return this.stateManager.selectFittingForDestination();
   }
 
-  selectFittingForSource(): Observable<Item[]> {
+  public selectFittingForSource(): Observable<Item[]> {
     return this.stateManager.selectFittingForSource();
   }
 
-  selectCategoriesForSourceSystem(): Observable<TabDescription[]> {
+  public selectCategoriesForSourceSystem(): Observable<TabDescription[]> {
     return this.stateManager.selectCategoriesForSource();
   }
 
-  selectCategoriesForDestinationSystem(): Observable<TabDescription[]> {
+  public selectCategoriesForDestinationSystem(): Observable<TabDescription[]> {
     return this.stateManager.selectCategoriesForDestination();
   }
 
-  getManageModeSourceState(): SysqueElectricalState {
+  public getManageModeSourceState(): SysqueElectricalState {
     return this.stateManager.getManageModeSourceState();
   }
 
-  getManageModeDestinationState(): SysqueElectricalState {
+  public getManageModeDestinationState(): SysqueElectricalState {
     return this.stateManager.getManageModeDestinationState();
   }
 
-  getDockedState(): SysqueElectricalState {
+  public getDockedState(): SysqueElectricalState {
     return this.stateManager.getDockedModeState();
   }
 
-  getAddFittingState(): SysqueElectricalState {
+  public getAddFittingState(): SysqueElectricalState {
     return this.stateManager.getAddFittingModeState();
   }
 
-  notifyGetFittingsListAction(systemName: string, categoryName: string): Item[] {
+  public notifyGetFittingsListAction(systemName: string, categoryName: string): Item[] {
     const result = this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       categoryName,
@@ -116,7 +116,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     return result as Item[];
   }
 
-  notifyGetCategoryListAction(systemName: string) {
+  public notifyGetCategoryListAction(systemName: string) {
     if (!systemName) {
       return;
     }
@@ -124,31 +124,31 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     return of(result as TabDescription[]);
   }
 
-  updateLocalStorage(key: string, value: any) {
+  public updateLocalStorage(key: string, value: any) {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  sendPopupRoutingAction(route: string, width: number, height: number) {
+  public sendPopupRoutingAction(route: string, width: number, height: number) {
     this.store.dispatch(sendPopupRoutingAction({ route, width: width, height: height }));
   }
 
-  saveChanges(actionName: string): void {
+  public saveChanges(actionName: string): void {
     this.stateManager.saveChanges(actionName);
   }
 
-  resetFittingModeState() {
+  public resetFittingModeState() {
     this.stateManager.resetFittingMode();
   }
 
-  resetManageState() {
+  public resetManageState() {
     this.stateManager.resetManageMode();
   }
 
-  resetDockedState() {
+  public resetDockedState() {
     this.stateManager.getDockedModeState();
   }
 
-  updateSystemList() {
+  public updateSystemList() {
     const manageModeSourceState = this.getManageModeSourceState();
     const manageModeDestinationState = this.getManageModeDestinationState();
     this.store.dispatch(InitializeSystemInfo());
@@ -161,23 +161,23 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     this.stateManager.setManageModeDestinationState(manageModeDestinationState);
   }
 
-  getFittings(systemName: string, categoryName: string): Item[] {
+  public getFittings(systemName: string, categoryName: string): Item[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       categoryName,
     ]);
   }
 
-  selectSystems(): Observable<SystemInfo[]> {
+  public selectSystems(): Observable<SystemInfo[]> {
     const state = this.stateManager.getAddFittingModeState();
     return of(state.systemList);
   }
 
-  getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
+  public getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
     return new TooltipItemInfo().getTooltipItemInfo(item, category);
   }
 
-  getLocalStorageUpdate(): Observable<string> {
+  public getLocalStorageUpdate(): Observable<string> {
     return this.localStorageService.localStorageUpdate$;
   }
 }
