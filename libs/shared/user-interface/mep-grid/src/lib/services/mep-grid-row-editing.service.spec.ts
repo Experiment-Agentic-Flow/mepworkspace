@@ -1,4 +1,4 @@
-import { TestBed, inject } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { MepGridRowEditingService } from './mep-grid-row-editing.service';
 import { EditCanceledEvent, FocusedCellChangingEvent, InitNewRowEvent } from 'devextreme/ui/data_grid';
 
@@ -13,6 +13,119 @@ describe('MepGridRowEditingService', () => {
     const subject = TestBed.inject(MepGridRowEditingService);
 
     expect(subject).toBeTruthy();
+  });
+
+  describe('Row validity state', () => {
+    [true, false].forEach((isValid) => {
+      it(`should be ${isValid} when a row is ${isValid ? 'valid' : 'not valid'}`, () => {
+        const subject = TestBed.inject(MepGridRowEditingService);
+
+        const args = {
+          isValid,
+        };
+        subject.onRowValidating(args);
+
+        expect(subject.isRowValid()).toEqual(isValid);
+      });
+    });
+  });
+
+  describe('Row editing state', () => {
+    const editingRowKey = 123;
+    const setupSubjectWithEditingRow = () => {
+      const subject = TestBed.inject(MepGridRowEditingService);
+      subject.onEditingStart({ key: editingRowKey } as any);
+      return subject;
+    }
+
+    it('should be true when a change is made', () => {
+      const subject = setupSubjectWithEditingRow();
+
+      expect(subject.isRowEditing()).toBeTrue();
+    });
+
+    it('should reset to false when editing finishes with cancellation', () => {
+      const subject = setupSubjectWithEditingRow();
+
+      subject.onEditCanceled({ changes: [] } as EditCanceledEvent)
+
+      expect(subject.isRowDirty()).toBeFalse();
+    });
+
+    it('should reset to false when editing finishes with changes', () => {
+      const subject = setupSubjectWithEditingRow();
+
+      subject.onSaved({ changes: [] } as EditCanceledEvent)
+
+      expect(subject.isRowDirty()).toBeFalse();
+    });
+
+    it('should reset to false when editing finishes with no changes', () => {
+      const subject = setupSubjectWithEditingRow();
+
+      subject.onCellPrepared({ key: editingRowKey, row: { isEditing: false } })
+
+      expect(subject.isRowDirty()).toBeFalse();
+    });
+  });
+
+  describe('Row dirty state', () => {
+    const editingRowKey = 123;
+    const setupSubjectWithDirtyRow = () => {
+      const subject = TestBed.inject(MepGridRowEditingService);
+      const args = {
+        key: editingRowKey,
+        editorOptions: { onValueChanged: () => {}, onKeyDown: () => {} },
+        parentType: 'dataRow',
+      } as any;
+      subject.onEditingStart({ key: editingRowKey } as any);
+      subject.onEditorPreparing(args);
+      return { subject, keyDownMock: args.editorOptions.onKeyDown };
+    }
+
+    it('should be true when a change is made', () => {
+      const { subject, keyDownMock } = setupSubjectWithDirtyRow();
+      
+      keyDownMock();
+
+      expect(subject.isRowDirty()).toBeTrue();
+    });
+
+    it('should reset to false when a new row is initialized', () => {
+      const { subject, keyDownMock } = setupSubjectWithDirtyRow();
+      keyDownMock();
+
+      subject.onNewRowInitialized({} as InitNewRowEvent);
+
+      expect(subject.isRowDirty()).toBeFalse();
+    });
+
+    it('should reset to false when editing finishes with cancellation', () => {
+      const { subject, keyDownMock } = setupSubjectWithDirtyRow();
+      keyDownMock();
+
+      subject.onEditCanceled({ changes: [] } as EditCanceledEvent)
+
+      expect(subject.isRowDirty()).toBeFalse();
+    });
+
+    it('should reset to false when editing finishes with changes', () => {
+      const { subject, keyDownMock } = setupSubjectWithDirtyRow();
+      keyDownMock();
+
+      subject.onSaved({ changes: [] } as EditCanceledEvent)
+
+      expect(subject.isRowDirty()).toBeFalse();
+    });
+
+    it('should reset to false when editing finishes with no changes', () => {
+      const { subject, keyDownMock } = setupSubjectWithDirtyRow();
+      keyDownMock();
+
+      subject.onCellPrepared({ key: editingRowKey, row: { isEditing: false } })
+
+      expect(subject.isRowDirty()).toBeFalse();
+    });
   });
 
   describe('New row', () => {
@@ -47,76 +160,6 @@ describe('MepGridRowEditingService', () => {
         subject.onSaved({ changes: [{ type: 'insert' }] } as EditCanceledEvent);
 
         expect(subject.isNewRowActive()).toBeFalse();
-      });
-    });
-
-    describe('newRowHasChanges state', () => {
-      it('should be false when a new row is initialized', () => {
-        const subject = TestBed.inject(MepGridRowEditingService);
-
-        subject.onNewRowInitialized({} as InitNewRowEvent);
-
-        expect(subject.newRowHasChanges()).toBeFalse();
-      });
-
-      it('should be true when a new row is initialized and a change is made', () => {
-        const subject = TestBed.inject(MepGridRowEditingService);
-        const args = {
-          editorOptions: { min: 1, onValueChanged: () => {} },
-          parentType: 'dataRow',
-        } as any;
-
-        subject.onNewRowInitialized({} as InitNewRowEvent);
-        subject.onEditorPreparing(args);
-        const valueChangedArgs = { value: null };
-        args.editorOptions.onValueChanged(valueChangedArgs);
-
-        expect(subject.newRowHasChanges()).toBeTrue();
-      });
-
-      it('should be false when a row is not new and a change is made', () => {
-        const subject = TestBed.inject(MepGridRowEditingService);
-        const args = {
-          editorOptions: { min: 1, onValueChanged: () => {} },
-          parentType: 'dataRow',
-        } as any;
-
-        subject.onEditorPreparing(args);
-        const valueChangedArgs = { value: null };
-        args.editorOptions.onValueChanged(valueChangedArgs);
-
-        expect(subject.newRowHasChanges()).toBeFalse();
-      });
-    });
-
-    describe('isNewRowValid state', () => {
-      [true, false].forEach((isValid) => {
-        it(`should be ${isValid} when a new row is ${isValid ? 'valid' : 'not valid'}`, () => {
-          const subject = TestBed.inject(MepGridRowEditingService);
-
-          subject.onNewRowInitialized({} as InitNewRowEvent);
-          const args = {
-            component: { deselectAll: (rowIndex, cellIndex) => {}, editCell: () => {} },
-            brokenRules: [{ index: 1, columnIndex: 2 }],
-            isValid
-          };
-          subject.onRowValidating(args);
-
-          expect(subject.isNewRowValid()).toEqual(isValid);
-        });
-      });
-
-      it('should be false when row is not new', () => {
-        const subject = TestBed.inject(MepGridRowEditingService);
-
-        const args = {
-          component: { deselectAll: (rowIndex, cellIndex) => {}, editCell: () => {} },
-          brokenRules: [{ index: 1, columnIndex: 2 }],
-          isValid: true
-        };
-        subject.onRowValidating(args);
-
-        expect(subject.isNewRowValid()).toBeFalse();
       });
     });
 
@@ -166,7 +209,7 @@ describe('MepGridRowEditingService', () => {
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
         const deselectSpy = spyOn(args.component, 'deselectAll');
-        subject.onNewRowInitialized({}as any);
+        subject.onNewRowInitialized({} as any);
 
         subject.onRowValidating(args);
 
@@ -183,8 +226,8 @@ describe('MepGridRowEditingService', () => {
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
         const editCellSpy = spyOn(args.component, 'editCell');
-        
-        subject.onNewRowInitialized({}as any);
+
+        subject.onNewRowInitialized({} as any);
         subject.onRowValidating(args);
 
         expect(editCellSpy).toHaveBeenCalledWith(1, 2);
@@ -198,10 +241,10 @@ describe('MepGridRowEditingService', () => {
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
         const editCellSpy = spyOn(args.component, 'editCell');
-        subject.onNewRowInitialized({}as any);
-        
+        subject.onNewRowInitialized({} as any);
+
         subject.onRowValidating(args);
-  
+
         expect(editCellSpy).not.toHaveBeenCalled();
       });
 
@@ -209,11 +252,11 @@ describe('MepGridRowEditingService', () => {
         const subject = TestBed.inject(MepGridRowEditingService);
         subject.setEditingOptions({ newRowHasExclusivity: true });
         const args = {
-          component: { editCell: (rowIndex, cellIndex) => {}, deselectAll: () =>{} },
+          component: { editCell: (rowIndex, cellIndex) => {}, deselectAll: () => {} },
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
         const editCellSpy = spyOn(args.component, 'editCell');
-        
+
         subject.onRowValidating(args);
 
         expect(editCellSpy).not.toHaveBeenCalled();

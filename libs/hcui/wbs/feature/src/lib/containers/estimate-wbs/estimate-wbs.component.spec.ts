@@ -5,6 +5,9 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockService } from 'ng-mocks';
 import { EstimateWbsCategoryGridConfig } from './configuration/estimate-wbs-category-grid-config';
 import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
+import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { BehaviorSubject } from 'rxjs';
+import { CommonModule } from '@angular/common';
 
 describe('EstimateWbsComponent', () => {
   @Component({
@@ -33,16 +36,34 @@ describe('EstimateWbsComponent', () => {
       ],
       providers: [
         { provide: EstimateWbsCategoryGridConfig, useValue: gridConfigStub },
-        { provide: WbsGridColumnDefinition, useValue: MockService(WbsGridColumnDefinition) }
+        { provide: WbsGridColumnDefinition, useValue: MockService(WbsGridColumnDefinition) },
+        {
+          provide: TranslocoService,
+          useValue: {
+            translate: () => {
+              return '';
+            },
+            selectTranslate: () => {
+              return new BehaviorSubject('abc');
+            },
+          },
+        },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: 'wbs',
+          },
+          multi: true,
+        },
       ],
     })
       .overrideComponent(EstimateWbsComponent, {
         set: {
-          imports: [WbsCategoryGridComponentStub],
+          imports: [WbsCategoryGridComponentStub, CommonModule],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
           providers: [
             { provide: EstimateWbsCategoryGridConfig, useValue: gridConfigStub },
-            { provide: WbsGridColumnDefinition, useValue: MockService(WbsGridColumnDefinition) }
+            { provide: WbsGridColumnDefinition, useValue: MockService(WbsGridColumnDefinition) },
           ],
         },
       })

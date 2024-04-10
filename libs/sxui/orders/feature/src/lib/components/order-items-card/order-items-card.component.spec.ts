@@ -757,6 +757,23 @@ describe('OrderItemsCardComponent', () => {
             component.orderLines = mockOrderLine.items;
             component.syncDateTime = undefined;
 
+            let mepGrid: MEPGridComponent;
+            mepGrid = (<any>{
+                dxGrid: {
+                    instance: {
+                        beginUpdate: () => {
+                        },
+                        endUpdate: () => {
+                        },
+                        columnOption: (id: string, optionName: string, optionValue: string) => {
+                        },
+                        getCellElement: jasmine.createSpy('getCellElement').and.returnValue(HTMLElement),
+                        focus: jasmine.createSpy('focus'),
+                    },
+                },
+            }) as MEPGridComponent;
+            component.setGridInitialization = mepGrid;
+
             component.syncOrder();
         });
 
@@ -859,7 +876,7 @@ describe('OrderItemsCardComponent', () => {
 
         const columnOptionSpy = spyOn(component['mepGrid'].dxGrid.instance as any, 'columnOption');
 
-        component.ngOnInit();
+        component['setGridColumnEditing']();
 
         expect(columnOptionSpy).toHaveBeenCalledWith('costCode', 'allowEditing', false);
     });
