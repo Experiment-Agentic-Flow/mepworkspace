@@ -60,10 +60,7 @@ export class DataInitializerService {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetRootPath);
     return of(result);
   }
-  getHangerAndClearanceValues(systemName: any) {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetHangerAndClearanceValues, [systemName]);
-    return of(result as boolean[]);
-  }
+  
 
   getCircuitList(projectName: string, panelName: string) {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetCircuitList, [projectName, panelName]);

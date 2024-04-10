@@ -164,8 +164,7 @@ describe('ManageModeComponent', () => {
         category: 'someCategory',
         isDuplicate: true,
         destCategory: 'DestCategory',
-        ifDestIsCustomContent: 'false',
-        needToSetUpHangerStatus: false,
+        isDestCustomContent: 'false',
       },
     ];
     const duplicateItemsUpdateSpy = jest.spyOn(facade, 'updateLocalStorage');
@@ -194,8 +193,7 @@ describe('ManageModeComponent', () => {
         copiedItem: item1,
         isDuplicate: true,
         destCategory: 'DestCategory',
-        ifDestIsCustomContent: 'false',
-        needToSetUpHangerStatus: false,
+        isDestCustomContent: 'false',
       },
     ];
     jest.spyOn(component, 'getAlertInfo');
@@ -222,8 +220,7 @@ describe('ManageModeComponent', () => {
         copiedItem: item1,
         isDuplicate: false,
         destCategory: 'DestCategory',
-        ifDestIsCustomContent: 'false',
-        needToSetUpHangerStatus: false,
+        isDestCustomContent: 'false',
       },
     ];
     component.duplicateListIndex = 0;
@@ -253,8 +250,7 @@ describe('ManageModeComponent', () => {
       category: 'Ladder Cable Tray',
       isDuplicate: false,
       destCategory: 'DestCategory',
-      ifDestIsCustomContent: 'false',
-      needToSetUpHangerStatus: false,
+      isDestCustomContent: 'false',
     };
     const mockItem2 = {
       isCancel: true,
@@ -266,8 +262,7 @@ describe('ManageModeComponent', () => {
       category: 'Ladder Cable Tray',
       isDuplicate: false,
       destCategory: 'DestCategory',
-      ifDestIsCustomContent: 'false',
-      needToSetUpHangerStatus: false,
+      isDestCustomContent: 'false',
     };
     component.pasteItemInfoList = [mockItem1, mockItem2];
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
@@ -302,8 +297,7 @@ describe('ManageModeComponent', () => {
         category: '',
         isDuplicate: true,
         destCategory: 'DestCategory',
-        ifDestIsCustomContent: 'false',
-        needToSetUpHangerStatus: false,
+        isDestCustomContent: 'false',
       },
     ];
     const indexToUpdate = 0;
@@ -373,8 +367,7 @@ describe('ManageModeComponent', () => {
         copiedItem: item1,
         isDuplicate: true,
         destCategory: 'DestCategory',
-        ifDestIsCustomContent: 'false',
-        needToSetUpHangerStatus: false,
+        isDestCustomContent: 'false',
       },
     ];
     const updateItemsOnReplaceClickSpy = jest.spyOn(component, 'updateItemsOnReplaceClick');
@@ -390,8 +383,7 @@ describe('ManageModeComponent', () => {
         category: 'someCategory',
         isDuplicate: true,
         destCategory: 'DestCategory',
-        ifDestIsCustomContent: 'false',
-        needToSetUpHangerStatus: false,
+        isDestCustomContent: 'false',
       },
     ];
 
@@ -420,8 +412,7 @@ describe('ManageModeComponent', () => {
         category: '',
         isDuplicate: true,
         destCategory: 'DestCategory',
-        ifDestIsCustomContent: 'false',
-        needToSetUpHangerStatus: false,
+        isDestCustomContent: 'false',
       },
     ];
     component.duplicateItemList = [
@@ -435,8 +426,7 @@ describe('ManageModeComponent', () => {
         category: 'someCategory',
         isDuplicate: true,
         destCategory: 'DestCategory',
-        ifDestIsCustomContent: 'false',
-        needToSetUpHangerStatus: false,
+        isDestCustomContent: 'false',
       },
     ];
     const indexToUpdate = 0;
@@ -466,8 +456,7 @@ describe('ManageModeComponent', () => {
         category: '',
         isDuplicate: true,
         destCategory: 'DestCategory',
-        ifDestIsCustomContent: 'false',
-        needToSetUpHangerStatus: false,
+        isDestCustomContent: 'false',
       },
       {
         isReplace: false,
@@ -478,10 +467,8 @@ describe('ManageModeComponent', () => {
         destSystemName: '',
         category: '',
         isDuplicate: false,
-
-        destCategory: 'DestCategory',
-        ifDestIsCustomContent: 'false',
-        needToSetUpHangerStatus: false,
+        isDestCustomContent: 'false',
+        destCategory: 'DestCategory'
       },
     ];
     const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');
@@ -515,8 +502,7 @@ describe('ManageModeComponent', () => {
         category: 'someCategory',
         isDuplicate: true,
         destCategory: 'DestCategory',
-        ifDestIsCustomContent: 'false',
-        needToSetUpHangerStatus: false,
+        isDestCustomContent: 'false',
       },
     ];
     jest.spyOn(component.duplicateItemList, 'filter');
@@ -621,7 +607,7 @@ describe('ManageModeComponent', () => {
       GlobalConstants.CopyCategoryAlreadyExistPart +
         ' ' +
         component.destSelectedSystem +
-        ' ' +
+        '.' +
         GlobalConstants.CopyCategoryDoReplaceExistingPart
     );
     expect(component.popUpMsgTitle).toBe(GlobalConstants.CopyCategoryDoReplaceExistingTitle);
@@ -681,7 +667,7 @@ describe('ManageModeComponent', () => {
       GlobalConstants.CopyCategoryAlreadyExistPart +
         ' ' +
         component.destSelectedSystem +
-        ' ' +
+        '.' +
         GlobalConstants.CopyCategoryDoReplaceExistingPart
     );
     expect(component.popUpMsgTitle).toBe(GlobalConstants.CopyCategoryDoReplaceExistingTitle);

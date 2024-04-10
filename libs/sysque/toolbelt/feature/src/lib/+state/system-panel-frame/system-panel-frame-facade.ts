@@ -6,7 +6,7 @@ import { ISystemPanelFrameFacade } from '../../../../../data-access/src/lib/doma
 import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
 import {
-  selectCategories, selectFittings, selectSystemInfo, selectDockableCircuitList, selectDockablePanelList, selectDockableProjectList, selectDockableVariables,
+  selectCategories, selectFittings, selectSystemInfo, selectDockableCircuitList, selectDockablePanelList, selectDockableProjectList,
   selectHangerNeeded, selectIsClearance, selectSystemType, selectDockableWireSpecList
 } from '../tool-belt.selector';
 import { Observable } from 'rxjs';
@@ -14,7 +14,7 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import {
   InitializePanelList, getCategoryListAction, getDockableCircuitList, getFittingsListAction, checkPanelSystem, initializeProjectList, initializeWireFillList,
-  sendPopupRoutingAction, updateIsClearance, updateIsHangerNeeded, InitializeSystemInfo, GetHangerAndClearanceValues, GetConfigurationLocation
+  sendPopupRoutingAction, updateIsClearance, updateIsHangerNeeded, InitializeSystemInfo, GetConfigurationLocation
 } from '../toolbelt.actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -84,14 +84,6 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
 
   selectCircuitList(): Observable<string[]> {
     return this.store.select(selectDockableCircuitList);
-  }
-
-  getHangerAndClearanceValues(systemName: string): void {
-    this.store.dispatch(GetHangerAndClearanceValues({ systemName: systemName }));
-  }
-
-  selectHangerAndClearanceValues(): Observable<boolean[]> {
-    return this.store.select(selectDockableVariables);
   }
 
   updateHangerNeeded(systemName: string, isChecked: boolean): void {

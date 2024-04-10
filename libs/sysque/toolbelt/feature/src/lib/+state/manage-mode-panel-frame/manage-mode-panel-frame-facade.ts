@@ -26,31 +26,38 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     private store: Store,
     public localStorageService: LocalStorageService,
     private backendService: BackendService,
-    private stateManager: SystemStateManager,
-  ) { } 
+    private stateManager: SystemStateManager
+  ) {}
 
-  checkIfHangerIsDisabled(systemName: string): boolean {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfHangerIsDisabled, [systemName]);
+  LogicToExecuteForCopyCategory(isReplace: boolean): void {
+    this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
   }
-  
+
+  CheckForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItemsInDestForCopyCategory, [items]);
+  }
+
   getLocalStorageForDuplicateKeyStatus(): boolean {
-   return this.localStorageService.getStorage(GlobalConstants.CanExecutePasteLogic);
+    return this.localStorageService.getStorage(GlobalConstants.CanExecutePasteLogic);
   }
 
   getLocalStorageForHangerSetUpStatus(): boolean {
     return this.localStorageService.getStorage(GlobalConstants.CopyCategoryIsHangerSetUp);
-   }
+  }
 
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
   CheckIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [srcSystem, destSystem]);
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [
+      srcSystem,
+      destSystem,
+    ]);
   }
 
-  checkForDuplicateItemsInDestination(items: PastedItemsInfo[], isCopyPasteLogic: boolean): PastedItemsInfo[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [items, isCopyPasteLogic]);
+  checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[] {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [items]);
   }
 
   getReplaceItemsUpdate(): PastedItemsInfo[] {
@@ -173,5 +180,4 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
   getLocalStorageUpdate(): Observable<string> {
     return this.localStorageService.localStorageUpdate$;
   }
-
 }

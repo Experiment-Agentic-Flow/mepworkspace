@@ -118,6 +118,7 @@ describe('ManageModePanelFrameFacade', () => {
             getReplaceItemsUpdate: jest.fn(),
             getLocalStorageUpdateForCopiedItems: jest.fn(),
             getLocalStorageForHangerSetUpStatus: jest.fn(),
+            CheckForDuplicateItemsInDestForCopyCategory: jest.fn(),
           },
         },
       ],
@@ -445,18 +446,16 @@ describe('ManageModePanelFrameFacade', () => {
         isReplaceAll: false,
         isCancel: false,
         destCategory: 'DestCategory',
-        ifDestIsCustomContent: 'false',
-        needToSetUpHangerStatus: false,
+        isDestCustomContent: 'false'
       },
     ];
     const fittingStatus: PastedItemsInfo[] = [];
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(fittingStatus);
 
-    const result = facade.checkForDuplicateItemsInDestination(pastedItemInfo, true);
+    const result = facade.checkForDuplicateItemsInDestination(pastedItemInfo);
 
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
-      pastedItemInfo,
-      true,
+      pastedItemInfo
     ]);
     expect(result).toEqual(fittingStatus);
   });
@@ -535,19 +534,6 @@ describe('ManageModePanelFrameFacade', () => {
     expect(result.length).toBeGreaterThan(0);
   });
 
-  it('should check if hanger is disabled', () => {
-    const systemName = 'Test System';
-    const expectedResult = true;
-    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(expectedResult);
-
-    const result = facade.checkIfHangerIsDisabled(systemName);
-
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckIfHangerIsDisabled, [
-      systemName,
-    ]);
-    expect(result).toEqual(expectedResult);
-  });
-
   it('should get local storage for hanger set up status', () => {
     const expectedValue = true;
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedValue);
@@ -556,5 +542,28 @@ describe('ManageModePanelFrameFacade', () => {
 
     expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CopyCategoryIsHangerSetUp);
     expect(result).toEqual(expectedValue);
+  });
+
+  it('should execute logic for copying category', () => {
+    const isReplace = true;
+    jest.spyOn(backendService.messageHandler, 'sendRequest');
+    
+    facade.LogicToExecuteForCopyCategory(isReplace);
+    
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
+  });
+
+  it('should check for duplicate items in destination for copy category', () => {
+    const items: PastedItemsInfo[] = [];
+    const expectedResult = true;
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(expectedResult);
+  
+    const result = facade.CheckForDuplicateItemsInDestForCopyCategory(items);
+  
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
+      GlobalConstants.CheckForDuplicateItemsInDestForCopyCategory,
+      [items]
+    );
+    expect(result).toEqual(expectedResult);
   });
 });
