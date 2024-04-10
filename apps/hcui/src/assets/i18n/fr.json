@@ -1338,11 +1338,5 @@
     "title": "[Uh-oh. No license was found.]",
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Se déconnecter"
-  },
-  "wbs": {
-    "deleteTagDialogTitle": "Supprimer la étiquette",
-    "deleteTagDialogDescription": "Lorsque vous supprimez cette étiquette, elle ne sera plus disponible pour les estimations, mais elle restera attachée aux éléments précédemment attribués. <br/><br/> Êtes-vous sûr de vouloir continuer?",
-    "yesDeleteTag": "Oui, Supprimer l'étiquette",
-    "noCancel": "Non, Annuler"
   }
 }
