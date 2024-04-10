@@ -17,7 +17,7 @@ const validRenderStroke = { width: validWidth, color: validColorStroke };
 const validLeftOffset = 100;
 const validTopOffset = 100;
 
-function buildCircle(propertiesExtension) {
+function buildCircle(propertiesExtension = null) {
   const properties = Object.assign(
     {
       circleStyle: 'circle',
@@ -118,21 +118,123 @@ describe('FabricExtensionsCircleStyled', () => {
     });
   });
 
-  describe('toSVG', () => {
-    it('should return the svg of the circle style', () => {
-      const pointStyleRenderer = TestBed.inject(PointStyleRenderer) as PointStyleRenderer;
-      spyOn(pointStyleRenderer, 'toSVG');
+  describe('_toSVG()', function () {
+    it('should return an array of strings', function () {
+      const fabricCircle = buildCircle();
 
-      const properties = { circleStyle: CircleStyle.symbolPoint, symbolPointId: 'test-symbolPointId' };
+      const svgArray = fabricCircle._toSVG() as any;
+
+      expect(Array.isArray(svgArray)).toBe(true);
+      expect(svgArray.every((x) => typeof x === 'string')).toBe(true);
+    });
+
+    it(`should include basic circle markup`, function () {
+      const fabricCircle = buildCircle({ radius: 14 });
+
+      const svg = (fabricCircle._toSVG() as any).join();
+
+      expect(svg.startsWith('<circle')).toBe(true);
+      expect(svg.includes('COMMON_PARTS')).toBe(true);
+      expect(svg.includes('r="14"')).toBe(true);
+      expect(svg.endsWith('/>\n')).toBe(true);
+    });
+
+    it(`should include circleStyle and symbolPointId`, function () {
+      const properties = { circleStyle: 'someStyle', symbolPointId: '12ran-d3om' };
       const fabricCircle = buildCircle(properties);
-      fabricCircle.toSVG();
-      expect(pointStyleRenderer.toSVG).toHaveBeenCalledWith({
-        ...properties,
-        size: validRadius * 2,
-        fill: validColorFill,
-        stroke: { width: validWidth, color: validColorStroke },
-        left: validLeftOffset,
-        top: validTopOffset,
+
+      const svg = (fabricCircle._toSVG() as any).join();
+
+      expect(svg.includes('circleStyle="someStyle"'));
+      expect(svg.includes('symbolPointId="12ran-d3om"'));
+    });
+  });
+
+  describe('fromElement()', function () {
+    it('should parse symbolPointId that begins with a digit as string', function (done) {
+      const element = document.createElement('circle');
+      element.setAttribute('r', '14');
+      element.setAttribute('circleStyle', CircleStyle.symbolPoint);
+      element.setAttribute('symbolPointId', '12ran-d3om');
+
+      (fabric.Circle.fromElement as any)(element, (result) => {
+        expect(result.symbolPointId).toBe('12ran-d3om');
+        done();
+      });
+    });
+  });
+
+  describe('convert to SVG and back', function () {
+    it('happy', function (done) {
+      const props = {
+        circleStyle: CircleStyle.symbolPoint,
+        symbolPointId: '12ran-d3om',
+        angle: -270,
+        flipX: true,
+        flipY: true,
+      };
+      const initialCircle = buildCircle(props);
+
+      const svg = initialCircle.toSVG();
+
+      fabric.loadSVGFromString(svg, (results) => {
+        const result = results[0] as any;
+        expect(result.type).toBe('circle');
+        expect(result.circleStyle).toBe(CircleStyle.symbolPoint);
+        expect(result.symbolPointId).toBe('12ran-d3om');
+        expect(result.angle).toBe(-270);
+        expect(result.flipX).toBe(true);
+        expect(result.flipY).toBe(true);
+        expect(result.radius).toBe(validRadius);
+        expect(result.fill).toBe(validColorFill);
+        expect(result.strokeWidth).toBe(validWidth);
+        expect(result.stroke).toBe(validColorStroke);
+        done();
+      });
+    });
+
+    describe('angle', function () {
+      [
+        { initial: null, expected: 0 },
+        { initial: undefined, expected: 0 },
+        { initial: 0, expected: 0 },
+        { initial: 90, expected: 90 },
+        { initial: -180, expected: -180 },
+      ].forEach((testCase) =>
+        it(`should convert angle="${testCase.initial}" to ${testCase.expected}`, function (done) {
+          const initialCircle = buildCircle({ angle: testCase.initial });
+
+          const svg = initialCircle.toSVG();
+
+          fabric.loadSVGFromString(svg, (results) => {
+            const result = results[0];
+            expect(result.angle).toBe(testCase.expected);
+            done();
+          });
+        })
+      );
+    });
+
+    ['flipX', 'flipY'].forEach((flipProp) => {
+      describe(flipProp, function () {
+        [
+          { initial: null, expected: false },
+          { initial: undefined, expected: false },
+          { initial: false, expected: false },
+          { initial: true, expected: true },
+        ].forEach((testCase) =>
+          it(`should convert ${flipProp}="${testCase.initial}" to ${testCase.expected}`, function (done) {
+            const initialCircle = buildCircle({ [flipProp]: testCase.initial });
+
+            const svg = initialCircle.toSVG();
+
+            fabric.loadSVGFromString(svg, (results) => {
+              const result = results[0];
+              expect(result[flipProp]).toBe(testCase.expected);
+              done();
+            });
+          })
+        );
       });
     });
   });

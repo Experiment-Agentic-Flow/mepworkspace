@@ -44,7 +44,6 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
-  applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   assembliesURI: 'https://euservices.trimbleplatform.com/assemblyservices',
   assetsURI: 'https://stg-services.trimbleplatform.ninja/asset',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
@@ -70,7 +69,6 @@ export const environment: IEnvironment = {
   lmpURI: 'https://meplicensing.trimble.com',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
-  mcaaWebLemURI: 'https://euservices.trimbleplatform.com/mcaaweblems',
   myTrimbleURI: 'https://my.trimble.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',

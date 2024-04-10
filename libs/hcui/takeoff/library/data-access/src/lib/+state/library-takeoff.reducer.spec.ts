@@ -90,6 +90,36 @@ describe('LibraryTakeoffReducer', () => {
 
       expect(result.installationType).toEqual(installationType);
     });
+
+    it('should set the material', () => {
+      const material = 'material';
+      const result = libraryTakeoffReducer(
+        state,
+        LibraryTakeoffAction.contentDetailsLoaded({ content: { material: material } } as any)
+      );
+
+      expect(result.material).toEqual(material);
+    });
+
+    it('should set the color', () => {
+      const color = 'color';
+      const result = libraryTakeoffReducer(
+        state,
+        LibraryTakeoffAction.contentDetailsLoaded({ content: { color: color } } as any)
+      );
+
+      expect(result.color).toEqual(color);
+    });
+
+    it('should set the finish', () => {
+      const finish = 'finish';
+      const result = libraryTakeoffReducer(
+        state,
+        LibraryTakeoffAction.contentDetailsLoaded({ content: { finish: finish } } as any)
+      );
+
+      expect(result.finish).toEqual(finish);
+    });
   });
 
   describe('sizeSelected', () => {

@@ -3,9 +3,8 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
-import { ApplicationSettingsConfig } from '../config/application-settings.config';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
 
 @Injectable({
   providedIn: 'root',
@@ -13,11 +12,11 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 export class ApplicationSettingsService {
   serviceURI: string;
   constructor(
-    @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig,
+    @Inject(APPLICATION_SETTINGS_BASE_URI) private applicationSettingsBaseURI,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade
   ) {
-    this.serviceURI = this.env.applicationSettingsURI + '/companydata';
+    this.serviceURI = this.applicationSettingsBaseURI + '/companydata';
   }
 
   getApplicationSettings(): Observable<ApplicationSettings> {

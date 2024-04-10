@@ -12,7 +12,7 @@ namespace hcui_e2e.Steps.ContactsSteps
   [Binding]
   public sealed class ContactsSteps
   {
-    private WebDriverManager _webDriverManager;    
+    private WebDriverManager _webDriverManager;
     private ContactHelper _contactHelper;
     private ContactsPage _contactsPage;
 

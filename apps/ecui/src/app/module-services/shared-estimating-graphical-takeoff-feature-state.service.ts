@@ -94,6 +94,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
+  featureDrawingVersioningEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingVersioning));
 
   canDeleteLinkedAnnotations = () => false;
   deleteDrawingOverlay = (drawingOverlayId: string) => {

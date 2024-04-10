@@ -33,7 +33,7 @@ describe('Symbol Point Renderer', () => {
     cacheByUrl() {},
     _cacheByUrl(svgUrl) {},
     renderSvgGroup(svgGroup, size, fill, strokeColor) {},
-    outputSVGGroup(url, options){}
+    outputSVGGroup(url, options) {},
   };
 
   const VALID_SYMBOL_POINT_ID = 'valid-symbol-point-id';
@@ -147,21 +147,11 @@ describe('Symbol Point Renderer', () => {
     });
   });
 
-
   describe('cacheSymbolPoints', () => {
     it('it should cache symbol points by url so they can be reused', async () => {
       const symbolPoints = [VALID_SYMBOL_POINT_ID, PNG_SYMBOL_POINT_ID];
       await symbolPointRenderer.cacheSymbolPoints(symbolPoints);
       expect(svgRenderer.cacheByUrl).toHaveBeenCalledTimes(2);
-    })
-  })
-
-  describe('toSVG', () => {
-    it('should return the svg representation of the svgGroup', () => {
-      const fakeSVGString = '<svg>fake</svg>';
-      spyOn(svgRenderer, 'outputSVGGroup').and.returnValue(fakeSVGString);
-      const result = symbolPointRenderer.toSVG(VALID_SYMBOL_POINT_ID, 10,'','');
-      expect(result).toEqual(fakeSVGString);
     });
   });
 });

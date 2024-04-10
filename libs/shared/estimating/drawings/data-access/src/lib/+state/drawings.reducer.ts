@@ -1,12 +1,5 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import {
-  ConversionResult,
-  Drawing,
-  DrawingOverlay,
-  Page,
-  UploadRequestResponse,
-} from '@hcworkspace/shared/estimating/drawings/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import isEqual from 'lodash/isEqual';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 

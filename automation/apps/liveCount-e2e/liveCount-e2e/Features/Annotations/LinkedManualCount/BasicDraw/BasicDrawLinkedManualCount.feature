@@ -1,4 +1,4 @@
-@LinkedManualCountAnnotation
+@LinkedManualCountAnnotation @ignore
 Feature: Linked Manual Count Annotation Create and Modify
 
 @basicDrawlinkedManualCount

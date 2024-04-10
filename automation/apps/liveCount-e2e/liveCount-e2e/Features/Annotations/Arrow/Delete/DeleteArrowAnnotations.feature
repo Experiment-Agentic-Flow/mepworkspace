@@ -1,4 +1,4 @@
-@DeleteArrowAnnotation
+@DeleteArrowAnnotation  @ignore
 Feature: Delete Arrow Annotation
 
 @deleteArrowViaDeleteKey

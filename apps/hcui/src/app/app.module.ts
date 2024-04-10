@@ -42,7 +42,6 @@ import {
   HcuiItemManagerFeatureModule,
   StateService as ItemManagerStateServiceInterface,
 } from '@hcworkspace/hcui/item-manager/feature';
-import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import {
   HcuiMcaaFeatureModule,
   StateService as McaaFeatureStateServiceInterface,
@@ -126,27 +125,31 @@ import {
   StateService as AttachmentsStateServiceInterface,
   SharedEstimatingAttachmentsFeatureModule,
 } from '@hcworkspace/shared/estimating/attachments/feature';
-import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   SharedEstimatingContentProviderFavoriteListsFeatureModule,
   StateService as SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
 } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
+import { SharedEstimatingContentProviderItemLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { SharedAssembliesDataAccessModule, StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
-  AssetManagerConfig,
-  SharedAssembliesDataAccessModule,
-  StateService as SharedAssembliesDataAccessStateServiceInterface,
+  AssembliesComponent, AssemblyBuilderComponent, AssemblyBuilderGuard,
+  StateService as SharedAssembliesStateServiceInterface,
+} from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
+import {
+  AssetManagerConfig as AssetManagerConfigOld,
+  SharedAssembliesDataAccessModule as SharedAssembliesDataAccessModuleOld,
+  StateService as SharedAssembliesDataAccessStateServiceInterfaceOld,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
-  AssembliesComponent,
-  AssembliesGuard,
-  AssemblyBuilderComponent,
-  StateService as SharedAssembliesStateServiceInterface,
+  AssembliesComponent as AssembliesComponentOld,
+  AssembliesGuard as AssembliesGuardOld,
+  AssemblyBuilderComponent as AssemblyBuilderComponentOld,
+  StateService as SharedAssembliesStateServiceInterfaceOld,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
@@ -174,7 +177,6 @@ import {
   StateService as ItemLibraryFeatureStateServiceInterface,
   SharedEstimatingItemLibraryFeatureModule,
 } from '@hcworkspace/shared/estimating/item-library/feature';
-import { SharedEstimatingContentProviderItemLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import {
   StateService as SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
   SharedSymbolPointsDataAccessModule,
@@ -236,10 +238,14 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
+import { SplitPrimaryDrawingLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-primary-drawing/split-primary-drawing-link-unlink.orchestrator.effects';
+import { SplitPrimaryDrawingTakeoffOrchestratorEffects } from './+state/split-window-orchestration/split-primary-drawing/split-primary-drawing-takeoff.orchestrator.effects';
+import { SplitPrimaryDrawingUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-primary-drawing/split-primary-drawing-update.orchestrator.effects';
+import { SplitWindowAuditTrailOrchestratorEffects } from './+state/split-window-orchestration/split-window-audit-trail.orchestrator.effects';
 import { SplitWindowDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-delete.orchestrator.effects';
-import { SplitWindowLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-link-unlink.orchestrator.effects';
 import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff-automatic-fittings.orchestrator.effects';
-import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff.orchestrator.effects';
+import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff-link-unlink.orchestrator.effects';
+import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff.orchestrator.effects';
 import { SplitWindowUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-update.orchestrator.effect';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
 import { ApierrorComponent } from './apierror/apierror.component';
@@ -251,7 +257,7 @@ import { MenuConfigFactory } from './menu/menu-config-factory';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { assembliesDataAccessConfig } from './module-configs/assemblies-data-access.config';
-import { assembliesConfig } from './module-configs/assemblies.config';
+import { assembliesConfig, assembliesConfigOld } from './module-configs/assemblies.config';
 import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
@@ -263,7 +269,6 @@ import { itemManagerConfig } from './module-configs/item-manager.config';
 import { layersConfig } from './module-configs/layers.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
-import { mcaaDataAccessConfig } from './module-configs/mcaa-data-access.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
@@ -277,12 +282,11 @@ import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
-import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
-import { AssembliesStateService } from './module-services/assemblies-state.service';
+import { AssembliesDataAccessStateService, AssembliesDataAccessStateServiceOld } from './module-services/assemblies-data-access-state.service';
+import { AssembliesStateService, AssembliesStateServiceOld } from './module-services/assemblies-state.service';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { TakeoffAssembliesFeatureStateService } from './module-services/assembly-takeoff-feature-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
-import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { AutomaticFittingsDataAccessStateService } from './module-services/automatic-fittings-data-access-state.service';
 import { CloseoutStateApiService } from './module-services/closeout-state.service';
 import { ContentProviderItemLibraryStateService } from './module-services/content-provider-item-library-feature-state.service';
@@ -483,10 +487,12 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: AutomaticFittingsDataAccessStateServiceInterface, useExisting: AutomaticFittingsDataAccessStateService },
     OrchestrationFacade,
     MenuConfigFactory,
+    { provide: SharedAssembliesStateServiceInterfaceOld, useExisting: AssembliesStateServiceOld },
     { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },
+    { provide: SharedAssembliesDataAccessStateServiceInterfaceOld, useExisting: AssembliesDataAccessStateServiceOld },
     { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
     {
-      provide: AssetManagerConfig,
+      provide: AssetManagerConfigOld,
       useFactory: () => new AssetManager(env.environment.assetsURI, env.environment.topazDiscoveryURI),
     },
     { provide: HcuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: HcuiDiscoveryNAStateService },
@@ -509,13 +515,13 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
-    { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
     { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
     {
       provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
       useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
     },
-    AssembliesGuard,
+    AssembliesGuardOld,
+    AssemblyBuilderGuard,
     {
       provide: SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsDataAccessStateService,
@@ -570,10 +576,14 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
       SplitWindowDeleteOrchestratorEffects,
-      SplitWindowLinkUnlinkOrchestratorEffects,
+      SplitWindowTakeoffLinkUnlinkOrchestratorEffects,
+      SplitPrimaryDrawingLinkUnlinkOrchestratorEffects,
       SplitWindowTakeOffOrchestratorEffects,
+      SplitPrimaryDrawingTakeoffOrchestratorEffects,
       SplitWindowUpdateOrchestratorEffects,
+      SplitPrimaryDrawingUpdateOrchestratorEffects,
       SplitWindowTakeoffAutomaticFittingsOrchestratorEffects,
+      SplitWindowAuditTrailOrchestratorEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
@@ -590,7 +600,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiTakeoffEstimateFeatureModule,
     SharedTermsOfServiceDataAccessModule,
     FeatureToggleModule,
-    HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
     HcuiMcaaFeatureModule,
     HcuiWbsDataAccessModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
@@ -623,14 +632,16 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     }),
     HcuiTakeoffOrchestratorDataAccessModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    AssembliesComponentOld,
     AssembliesComponent,
+    AssemblyBuilderComponentOld,
     AssemblyBuilderComponent,
+    SharedAssembliesDataAccessModuleOld.forRoot(assembliesConfigOld),
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     CtuiContentProvidersFeatureModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
     HcuiSharedUtilBreadcrumbsModule,
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
-    SharedEstimatingAutoRenameDataAccessModule,
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
     HcuiEstimatesDataAccessModule,
@@ -642,5 +653,5 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() {}
+  constructor() { }
 }

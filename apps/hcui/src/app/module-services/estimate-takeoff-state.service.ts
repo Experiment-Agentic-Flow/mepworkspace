@@ -15,9 +15,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  AnnotationGroup
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
@@ -37,6 +35,7 @@ import { filter, map, switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -50,13 +49,14 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   assembliesContentProviders$: Observable<ContentProvider[]>;
   libraryContentProviders$: Observable<ContentProvider[]>;
   contentProviders$: Observable<ContentProvider[]>;
+  contentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   currencySymbol$: Observable<string>;
   selectedEstimateId$: Observable<string>;
   contentViewType$: Observable<ContentViewType>;
   isEUContent$: Observable<boolean>;
   estimateIndustry$: Observable<DiscriminatorIndustry>;
   isItemAdded$: Observable<boolean>;
-  customerWbsNodes$: Observable<WbsNode[]>;
+  wbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
   estimateReferenceTrees$: Observable<WbsReferenceData[]>;
   customerForest$: Observable<string>;
@@ -112,9 +112,41 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private assembliesFacade: AssembliesFacade,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
+    private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
+    this.contentProviderConfigs$ = combineLatest([
+      this.licenseFacade.featureItemLibraryNew$,
+      this.estimatesFacade.selectedEstimate$,
+    ]).pipe(
+      switchMap(([isItemLibraryNew, selectedEstimate]) => {
+        if (isItemLibraryNew) {
+          const searchConfigs = this.contentProviderFactory.contentProviders$.pipe(
+            map((providers) =>
+              providers
+                .filter((provider) => provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies)
+                .map((provider) => provider.contentSearchConfig)
+            )
+          );
+          const itemLibrarySearchConfig = this.itemLibrarySearchConfigFactory
+            .getSearchConfig()
+            .pipe(map((searchConfig) => [searchConfig]));
+
+          return combineLatest([searchConfigs, itemLibrarySearchConfig]).pipe(
+            map(([config1, config2]) => [...config1, ...config2])
+          );
+        } else {
+          return this.contentProviderFactory.contentProviders$.pipe(
+            map((providers) =>
+              providers
+                .filter((provider) => provider.providerKey !== Catalog.Assemblies)
+                .map((provider) => provider.contentSearchConfig)
+            )
+          );
+        }
+      })
+    );
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
     this.assemblyFavoritesContentProviderConfigs$ = combineLatest([
       this.licenseFacade.featureDevFavouritesNewUX$,
@@ -154,7 +186,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
-    this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
+    this.wbsNodes$ = this.wbsFacade.wbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
 
     this.estimateReferenceTrees$ = combineLatest([

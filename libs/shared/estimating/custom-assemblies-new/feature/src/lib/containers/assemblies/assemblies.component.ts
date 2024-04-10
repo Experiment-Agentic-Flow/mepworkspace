@@ -1,20 +1,12 @@
 import { Component } from '@angular/core';
 import { AngularSplitModule } from 'angular-split';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
-import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
-
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { ListCategories, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
-
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { ListTreeComponent } from '../../components/list-tree/list-tree.component';
-import { StateService } from '../../application-services/state.service';
 import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
@@ -25,7 +17,6 @@ import { featureScopeFactory } from '../../transloco.scope';
   imports: [
     ListTreeComponent,
     AssembliesGridComponent,
-    SharedEstimatingUserInterfaceIndustryToolbarModule,
     AngularSplitModule,
     TranslocoDirective
   ],
@@ -41,39 +32,18 @@ export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
   config: SplitterConfig;
 
-  availableIndustries: DiscriminatorIndustry[] = [];
   selectedCategories: string[];
-  selectedIndustry: DiscriminatorIndustry;
-  selectedRegion: string;
   categories: ListCategories;
 
   constructor(
-    private stateService: StateService,
-    private regionsIndustriesHelper: RegionsIndustriesHelper,
     private assembliesFacade: AssembliesFacade
   ) {
 
-    combineLatest([this.stateService.applicationSettings$])
-      .pipe(takeUntilDestroyed())
-      .subscribe(([settings]) => {
-        const regionsIndustries = this.stateService.supportedRegionIndustries;
-        this.availableIndustries = this.regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
-          regionsIndustries,
-          settings.region,
-          settings.selectedIndustries
-        );
+    const categories : ListCategories = {
+      rootIdentifier: 'Assemblies'
+    };
 
-        this.selectedRegion = settings.region;
-        this.selectedIndustry = this.availableIndustries[0];
-
-        const categories : ListCategories = {
-          rootIdentifier: 'Assemblies',
-          region: settings.region
-        }; // TODO - to be removed when the industries are removed
-
-        this.categories = categories;
-        this.setSelectedCategories(categories);
-    });
+    this.setSelectedCategories(categories);
 
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
@@ -85,15 +55,7 @@ export class AssembliesComponent {
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 
-  onIndustryTabClicked(selectedIndustry: DiscriminatorIndustry){ //TODO - to be removed when the UI is updated to remove the industries
-    this.selectedIndustry = selectedIndustry;
 
-    const categories : ListCategories = {
-      rootIdentifier: 'Assemblies',
-      region: this.selectedRegion
-    };
-    this.setSelectedCategories(categories);
-  }
 
   private setSelectedCategories(categories: ListCategories) {
     this.assembliesFacade.setSelectedCategories(categories);

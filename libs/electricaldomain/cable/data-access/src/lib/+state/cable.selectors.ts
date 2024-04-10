@@ -41,6 +41,23 @@ export const size = createSelector(getCableState, (state: CableState) => state.c
 export const complianceRules = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.complianceRules);
 export const inGroundProperties = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.inGroundProperties);
 export const thermalInsulation = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.thermalInsulation);
+export const parallelCables = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.parallelCablesSettings);
 
 export const isApplyEnabled = createSelector(getCableState, (state: CableState) => state.isApplyEnabled);
 export const isApplying = createSelector(getCableState, (state: CableState) => state.isApplying);
+
+export const groupedNoInGroup = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.noInGroup);
+export const groupedNoInGroupOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.noInGroup);
+export const groupedIsSimultaneousLoad = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.isSimultaneousOverload);
+export const groupedIsSimultaneousLoadOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.isSimultaneousOverload);
+export const groupingArrangement = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.groupingArrangement);
+export const groupingArrangementOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.groupingArrangement);
+export const groupedNoOfSupports = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.noOfSupports);
+export const groupedNoOfSupportsOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.noOfSupports);
+export const calculatedCg = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.calculatedCg);
+export const shouldOverrideCg = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.shouldOverrideCg);
+export const shouldOverrideCgOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.shouldOverrideCg);
+export const overrideCg = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.overrideCg);
+export const overrideCgOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.overrideCg);
+export const spacing = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.spacing);
+export const spacingOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.spacing);

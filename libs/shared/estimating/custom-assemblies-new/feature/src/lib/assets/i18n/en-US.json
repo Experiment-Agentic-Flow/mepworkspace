@@ -16,6 +16,8 @@
     "failureDuplicate": "Assembly was not duplicated",
     "successSaveAssembly": "Assembly was saved",
     "failureSaveAssembly": "Assembly was not saved",
+    "failureSaveAssemblyEditAssembly": "Assembly name was not saved",
+    "failureSaveAssemblyItems": "Assembly items were not saved",
     "createAssemblyButton": "Create Assembly",
     "permanentlyDeleteAssembly": "Confirm you want to delete this assembly",
     "assemblyMovedSuccess": "Assembly was successfully moved",

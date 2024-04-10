@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ApplyPanelDataReducer, ApplyPanelDataState, InitialPanelDataState } from './panel-data-reducer';
 import {
   ApplyPanelDataSuccess,
@@ -7,8 +11,8 @@ import {
   InitializeProjectDataSuccess,
   ValidatePanelCircuitDataSuccess,
 } from './panel-data-actions';
-import { CircuitList, PanelList, ProjectList } from '../../models/paneldata-info';
-import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
+import { CircuitList } from '../../models/paneldata-info';
+import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 
 describe('ApplyPanelDataState', () => {
   let state: ApplyPanelDataState;
@@ -24,28 +28,18 @@ describe('ApplyPanelDataState', () => {
   });
 
   it('should handle InitializeProjectDataSuccess', () => {
-    const initialproject: ProjectList[] = [
-      {
-        projectName: '',
-        id: -1,
-      },
-    ];
-    const action = InitializeProjectDataSuccess({ projectList: initialproject });
+    const initialProject: string[] = [];     
+   
+    const action = InitializeProjectDataSuccess({ projectList: initialProject });
     const result = ApplyPanelDataReducer(state, action);
-    expect(result.projectList).toEqual(initialproject);
+    expect(result.projectList).toEqual(initialProject);
   });
 
   it('should handle InitializePanelDataSuccess', () => {
-    const initialpanel: PanelList[] = [
-      {
-       
-        id: -1,
-        panelName: '',
-      },
-    ];
-    const action = InitializePanelDataSuccess({ panelList: initialpanel });
+    const initialPanel: string[] = [];
+    const action = InitializePanelDataSuccess({ panelList: initialPanel });
     const result = ApplyPanelDataReducer(state, action);
-    expect(result.panelList).toEqual(initialpanel);
+    expect(result.panelList).toEqual(initialPanel);
   });
 
   it('should handle InitializeCircuitDataSuccess', () => {

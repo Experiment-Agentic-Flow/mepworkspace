@@ -42,9 +42,9 @@ export class RecommendedItemsSearchService implements OnDestroy {
       }));
   }
 
-  getRecommendedTakeoffItems(sourceName: string, annotationGroupId: string): Observable<RecommendedItemViewModel[]> {
+  getRecommendedTakeoffItems(estimateId: string, sourceName: string, annotationGroupId: string): Observable<RecommendedItemViewModel[]> {
     return this.httpClient.get<EstimateLineItem[]>(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/items-by-annotationsourcename/${sourceName}`
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/items-by-annotationsourcename?sourceName=${sourceName}&estimateId=${estimateId}`
     ).pipe(map((items) => {
       const mappedItems = items.map(item => {
         return {

@@ -7,17 +7,12 @@ import * as MepGridViewsActions from './mep-grid-views.actions';
 import { MepGridViewsEffects } from './mep-grid-views.effects';
 import {
   ApplicationSettingsGroup,
-  ApplicationSettingsGroupConfig,
   ApplicationSettingsGroupService,
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { HttpClientModule } from '@angular/common/http';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-
-const applicationSettingsGroupConfig: ApplicationSettingsGroupConfig = <any>{
-  applicationSettingsURI: 'https://dev-applicationSettingsTest',
-};
 
 describe('MepGridViewsEffects', () => {
   let actions$: Observable<any>;
@@ -32,7 +27,6 @@ describe('MepGridViewsEffects', () => {
         MepGridViewsEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
-        { provide: ApplicationSettingsGroupConfig, useFactory: () => applicationSettingsGroupConfig },
         { provide: ApplicationSettingsGroupService, useFactory: () => applicationSettingsGroupServiceStub },
       ],
     });
@@ -45,9 +39,7 @@ describe('MepGridViewsEffects', () => {
       const applicationSettingsGroupServiceStub = TestBed.inject(ApplicationSettingsGroupService);
       const groupKey = 'testGroupKey';
       const groupInfo = ['testGroupInfo'];
-      const data: ApplicationSettingsGroup[] = [
-        { id: '1', settingName: 'test', value: { gridConfig: {}, groupInfo } },
-      ];
+      const data: ApplicationSettingsGroup[] = [{ id: '1', settingName: 'test', value: { gridConfig: {}, groupInfo } }];
       const views: View[] = data.map((group) => effects.settingsGroupToView(group));
       const completion = MepGridViewsActions.getAllMepGridViewsSuccess({ views });
 
@@ -167,7 +159,7 @@ describe('MepGridViewsEffects', () => {
       const data: ApplicationSettingsGroup = {
         id: '1',
         settingName: 'test',
-        value: { gridConfig: {}, groupInfo, isDefaultView: false, hiddenColumnsInfo},
+        value: { gridConfig: {}, groupInfo, isDefaultView: false, hiddenColumnsInfo },
       };
       const view: View = { id: '1', name: 'test', gridConfig: {}, groupInfo, isDefaultView: false, hiddenColumnsInfo };
       const action = MepGridViewsActions.updateMepGridView({ groupKey, id, propertyPath, value });

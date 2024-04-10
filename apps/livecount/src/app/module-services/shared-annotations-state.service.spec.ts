@@ -61,8 +61,8 @@ describe('SharedAnnotationStateService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-            defaultLang: 'en',
-          },
+             defaultLang: 'en',
+          }
         }),
       ],
       providers: [
@@ -160,13 +160,13 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  describe('featureRecommendedProducts$', () => {
+  describe('featureShowSourceName$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_DEV_RecommendedProducts: value } });
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_DEV_ShowSourceName: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.featureRecommendedProducts$).toBeObservable(hot('a', { a: value }));
+        expect(subject.featureShowSourceName$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

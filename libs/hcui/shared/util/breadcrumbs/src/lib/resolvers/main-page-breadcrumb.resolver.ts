@@ -6,6 +6,7 @@ import { Observable, combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';
 import { BreadcrumbsStateService } from '../application-services/state.service';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +20,7 @@ export class MainPageBreadcrumbResolver {
     private translocoService: TranslocoService
   ) {
     this.projectsTranslated$ = this.translocoService.selectTranslate(
-      ['projectsText', 'noProjectText', 'allEstimatesText'],
+      ['projectsText', 'noProjectText', 'allEstimatesText', 'notInvitedToProjectText'],
       {},
       scopes.find((x) => x.scope === featureScopeName)
     );
@@ -36,22 +37,25 @@ export class MainPageBreadcrumbResolver {
         const projectsText = projectTranslated[0];
         const noProjectText = projectTranslated[1];
         const allEstimatesText = projectTranslated[2];
-
+        const notInvitedToProjectText = projectTranslated[3];
         let projectBreadCrumb: BreadcrumbData = {
           path: '/projects',
           name: projectsText,
         };
+        let selectedProjectId = selectedProject.id;
 
         const id = route.params.projectId;
         if (id) {
           selectedProject = allUserProjects.find((pr) => pr.id === id);
+          selectedProjectId = id;
         }
 
-        const isProjectSelected = selectedProject && selectedProject.id;
-        if (isProjectSelected) {
+        if (selectedProjectId && selectedProjectId != NO_PROJECT) {
+          const projectName = allUserProjects.some((pr) => pr.id === selectedProjectId) ? selectedProject.name : notInvitedToProjectText;
+          
           let projectNameBreadCrumb: BreadcrumbData = {
-            name: selectedProject.name,
-            path: `${selectedProject.id}/estimates`,
+            name: projectName,
+            path: `${selectedProjectId}/estimates`,
           };
 
           return [projectBreadCrumb, projectNameBreadCrumb];

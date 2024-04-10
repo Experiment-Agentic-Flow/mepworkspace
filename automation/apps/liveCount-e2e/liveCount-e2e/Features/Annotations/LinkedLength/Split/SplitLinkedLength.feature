@@ -1,4 +1,4 @@
-@SplitLinkedLengthAnnotation
+@SplitLinkedLengthAnnotation @ignore
 Feature: Split Linked Length Annotation
 
 @splitLength

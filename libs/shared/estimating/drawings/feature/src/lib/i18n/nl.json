@@ -16,7 +16,7 @@
     "continue": "Doorgaan",
     "selectSystems": "Volgende: Systemen",
     "nextTakeOff": "Volgende: Start hoeveelheden bepalen",
-    "noScaleSet": "Geen schaal ingesteld"
+    "noScaleSet": "Schaal vereist"
   },
   "takeoff": {
     "uploadNewDrawing": "Nieuwe tekening uploaden",
@@ -63,7 +63,7 @@
     "messageUploadDrawings": "Klik op Tekeningen uploaden om uw eerste tekening aan deze lijst toe te voegen."
   },
   "newDrawingList": {
-    "download": "Download",
+    "download": "Downloaden",
     "name": "Naam",
     "status": "Status",
     "scale": "Schaal",

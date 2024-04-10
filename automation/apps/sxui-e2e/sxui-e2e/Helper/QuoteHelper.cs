@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core.Pages;
-using MEP.automation.pricing.TestData;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
+using sxui_e2e.TestData.PricingData;
 using sxui_e2e.TestData.QuotesData;
 using Xunit;
 
@@ -34,7 +34,7 @@ public class QuoteHelper
   public QuoteHelper(BOMDetailPage bOMDetailPage, BomHelper bOMHelper, OrderHelper orderHelper, QuoteDetailsPage quoteDetailPage, Spinners spinner, Toast toast)
   {
     var orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
-    var pricingFieldsDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"));
+    var pricingFieldsDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData/PricingData.json"));
     var quotesFieldsDataAll = JsonConvert.DeserializeObject<List<QuotesFields>>(File.ReadAllText(@"TestData/QuotesData/QuotesData.json"));
     _bOMDetailPage = bOMDetailPage;
     _itemsInQuoteRow1 = quotesFieldsDataAll[1];
@@ -88,6 +88,7 @@ public class QuoteHelper
     _bOMDetailPage.ClickCheckbox();
     _bOMDetailPage.WaitUntilCreateQuoteButtonClickable();
     _bOMDetailPage.ClickCreateQuoteButton();
+    _spinner.WaitForBigBlueSpinnerToBeInvisible();
     _quoteDetailPage.WaitUntilSaveButtonClickable();
     QuoteNumber = _quoteDetailPage.ReturnQuoteNumber();
   }

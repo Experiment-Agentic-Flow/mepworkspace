@@ -376,11 +376,10 @@ describe('ProjectsComponent', () => {
     });
   });
 
-  it('should call duplicateEstimateHubConnection with the userId when featureDuplicateEstimate$ is true', () => {
+  it('should call duplicateEstimateHubConnection with the userId', () => {
     const stateService = TestBed.inject(StateService);
     const userId = 'UserId';
     stateService.userId$ = of(userId);
-    stateService.featureDuplicateEstimate$ = of(true);
     const duplicateHubConnectionSpy = spyOn(stateService, 'duplicateEstimateHubConnection');
 
     const fixture = TestBed.createComponent(ProjectsHcuiComponent);
@@ -391,23 +390,10 @@ describe('ProjectsComponent', () => {
     expect(duplicateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
   });
 
-  it('should not call duplicateEstimateHubConnection when featureDuplicateEstimate$ is false', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureDuplicateEstimate$ = of(false);
-    const duplicateHubConnectionSpy = spyOn(stateService, 'duplicateEstimateHubConnection');
-
-    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
-    fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(duplicateHubConnectionSpy).not.toHaveBeenCalled();
-  });
-
-  it('should call disconnectDuplicateEstimateHub with the userId when featureDuplicateEstimate$ is true', () => {
+  it('should call disconnectDuplicateEstimateHub with the userId', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const userId = 'userId1';
     stateService.userId$ = of(userId);
-    stateService.featureDuplicateEstimate$ = of(true);
     const disconnectDuplicateHubSpy = spyOn(stateService, 'disconnectDuplicateEstimateHub');
 
     const fixture = TestBed.createComponent(ProjectsHcuiComponent);
@@ -417,19 +403,5 @@ describe('ProjectsComponent', () => {
     subject.ngOnDestroy();
 
     expect(disconnectDuplicateHubSpy).toHaveBeenCalledOnceWith(userId);
-  });
-
-  it('should not call disconnectDuplicateEstimateHub when featureDuplicateEstimate$ is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureDuplicateEstimate$ = of(false);
-    const disconnectDuplicateHubSpy = spyOn(stateService, 'disconnectDuplicateEstimateHub');
-
-    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    subject.ngOnDestroy();
-
-    expect(disconnectDuplicateHubSpy).not.toHaveBeenCalled();
   });
 });

@@ -192,7 +192,6 @@ export class CanvasRenderer {
     this.ctx.rotate(rotationInRad);
 
     renderCallback();
-    this.renderPath(() => this.ctx.moveTo(0, 0)); // empty path, workaround for rotation not being correctly applied by canvas2svg (see MEPLE-4096)
 
     this.ctx.rotate(-rotationInRad);
 

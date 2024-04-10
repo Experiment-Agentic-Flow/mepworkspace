@@ -12,7 +12,10 @@
     "nameRequired": "Name is required",
     "duplicateDrawingName": "Please enter a unique drawing name",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "unmanagedDrawings": "Unmanaged Drawings",
+    "allDrawings": "All Drawings",
+    "search": "Search"
   },
   "projectsWithoutConnect": {
     "title": "Add Image",

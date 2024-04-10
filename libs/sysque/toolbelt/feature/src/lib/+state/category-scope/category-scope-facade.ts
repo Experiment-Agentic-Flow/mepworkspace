@@ -16,19 +16,23 @@ import { MenuItemProperties } from "../../models/menu-item-properties";
 import { FittingDefaultReturnCodes } from "../../models/fitting-default-return-codes";
 import { FittingEnableDisableReturnCodes } from "../../models/fitting-enable-disable-return-codes";
 import { DeleteItemReturnCodes } from "../../models/delete-item-return-codes";
+import { createDialog } from "../../popup-dialog-factory/popup-dialog.facade";
+import { SysquePopupConfig } from "../../models/sysque-popup-config";
+import { Store } from "@ngrx/store";
+import { sendPopupRoutingAction } from '../../+state/toolbelt.actions';
 
 @Injectable({
     providedIn: 'root'
 })
 export class CategoryScopeFacade implements ICategoryScopeFacade {
-    constructor(private localStorageService: LocalStorageService, private backendService: BackendService) { }
+    constructor(private localStorageService: LocalStorageService, private backendService: BackendService, private store: Store) { }
 
     getLocalStorageUpdate(): BehaviorSubject<string> {
         return this.localStorageService.localStorageUpdate$;
     }
     
     updateLocalStorage(key:string,value:any): void {
-         this.localStorageService.updateStorage(key, value);
+         this.localStorageService.updateDispatchLocalStorage(key, value);
     }
 
     menuItemsUpdate(item: Item, defaultCategory: string, windowName: string): any{
@@ -43,8 +47,8 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     }
 
-    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
-        return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
+    getTooltipItemInfo(item: Item, category: string): TooltipItem[]{
+        return new TooltipItemInfo().getTooltipItemInfo(item, category);
     }
 
     setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes{
@@ -65,5 +69,30 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
     deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes{
         return this.backendService.deleteItem(menuItemProperties);
+    }
+
+    createAddFamilyInformationBasedOnItemType(): void{
+        //TODO
+        //will be implemented in the next PRs
+        //call add family information service: GetAddFamilyInformation (item Item) : (updatedItem: Item, dialog: AddFamilyTypeDialog, message:  AddFamilyInformationReturnCodes)
+        //based on AddFamilyTypeDialog show the needed dialog
+        //for the moment we create only the cable tray family information dialog
+        let sysquePopupConfig = new SysquePopupConfig();
+        // switch (AddFamilyTypeDialog){
+        //     case AddFamilyTypeDialog.CableTrayDialog:
+                createDialog(sysquePopupConfig, GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG);
+                this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+        //         break;
+        //     case AddFamilyTypeDialog.ConduitDialog:
+        //         //create dialog for conduit
+        //         break;
+        //         case AddFamilyTypeDialog.FieldFab:
+        //         //create dialog for field fab
+        //         break;
+        //    // etc
+        //    default:
+        //         break;
+        // }
+       
     }
 }

@@ -1,18 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
-import { provideMockStore } from '@ngrx/store/testing';
-import { MockService } from 'ng-mocks';
-import { HcuiProjectsFacade } from './projects.facade';
-import { ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import { ReplaySubject } from 'rxjs';
+import { HcuiProjectsFacade } from './projects.facade';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
   let projectsService: ProjectsService;
+  let projectsFacade: HcuiProjectsFacade;
 
   beforeEach(() => {
-    projectsService = MockService(ProjectsService);
-
     TestBed.configureTestingModule({
       providers: [
         HcuiProjectsFacade,
@@ -21,10 +19,11 @@ describe('ProjectsFacade', () => {
         { provide: ProjectsService, useValue: projectsService },
       ],
     });
+
+    projectsFacade = TestBed.inject(HcuiProjectsFacade);
   });
 
   it('should be created', () => {
-    const projectsFacade = TestBed.inject(HcuiProjectsFacade);
     expect(projectsFacade).toBeTruthy();
   });
 });

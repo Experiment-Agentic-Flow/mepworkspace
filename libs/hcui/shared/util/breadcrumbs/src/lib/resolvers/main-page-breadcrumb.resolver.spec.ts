@@ -64,8 +64,8 @@ describe('MainPageBreadcrumbResolver', () => {
 
       const transloco = TestBed.inject(TranslocoService);
       spyOn(transloco, 'translate')
-        .withArgs(['projectsText', 'noProjectText', 'allEstimatesText'], Object({}), 'breadcrumbs/en')
-        .and.returnValue(['Projects', 'Estimates Without A Project', 'All Estimates']);
+        .withArgs(['projectsText', 'noProjectText', 'allEstimatesText','notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
+        .and.returnValue(['Projects', 'Estimates Without A Project', 'All Estimates', 'Not Invited to Project']);
 
       const expectedBreadcrumbsData: BreadcrumbData[] = [
         {
@@ -110,8 +110,8 @@ describe('MainPageBreadcrumbResolver', () => {
 
       const transloco = TestBed.inject(TranslocoService);
       spyOn(transloco, 'translate')
-        .withArgs(['projectsText', 'noProjectText', 'allEstimatesText'], Object({}), 'breadcrumbs/en')
-        .and.returnValue(['Projects', 'Estimates Without A Project', 'All Estimates']);
+        .withArgs(['projectsText', 'noProjectText', 'allEstimatesText','notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
+        .and.returnValue(['Projects', 'Estimates Without A Project', 'All Estimates', 'Not Invited to Project']);
 
       const expectedBreadcrumbsData: BreadcrumbData[] = [
         {
@@ -155,8 +155,8 @@ describe('MainPageBreadcrumbResolver', () => {
 
       const transloco = TestBed.inject(TranslocoService);
       spyOn(transloco, 'translate')
-        .withArgs(['projectsText', 'noProjectText', 'allEstimatesText'], Object({}), 'breadcrumbs/en')
-        .and.returnValue(['Projects', 'Estimates Without A Project', 'All Estimates']);
+        .withArgs(['projectsText', 'noProjectText', 'allEstimatesText', 'notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
+        .and.returnValue(['Projects', 'Estimates Without A Project', 'All Estimates', 'Not Invited to Project']);
 
       const expectedBreadcrumbsData: BreadcrumbData[] = [
         {
@@ -170,6 +170,60 @@ describe('MainPageBreadcrumbResolver', () => {
           projectId: null,
         },
       } as unknown as ActivatedRouteSnapshot;
+      let result: BreadcrumbData[];
+      subject.resolve(route).subscribe((r) => {
+        result = r;
+        expect(result).toEqual(expectedBreadcrumbsData);
+      });
+    });
+  });
+
+
+  [
+    { isEstimatesLandingPageEnabled: true },
+    { isEstimatesLandingPageEnabled: false },
+  ].forEach((testCase) => {
+    it('should load the list of breadcrumbs and set Not Invited to Project as projectName when the selectedProjectId is not in allUserProjects ', () => {
+      const project: ProjectResponse = {
+        name: 'My project',
+        id: 'id',
+      } as ProjectResponse;
+
+
+      const selectedProject: ProjectResponse = {
+        name: 'My selected project',
+        id: 'newId',
+      } as ProjectResponse;
+
+      const allUserProjects: ProjectResponse[] = [project];
+      const stateService = TestBed.inject(BreadcrumbsStateService);
+      stateService.selectedProject$ = of(selectedProject);
+      stateService.allUserProjects$ = of(allUserProjects);
+      stateService.isEstimatesLandingPageEnabled$ = of(testCase.isEstimatesLandingPageEnabled);
+
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'translate')
+        .withArgs(['projectsText', 'noProjectText', 'allEstimatesText','notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
+        .and.returnValue(['Projects', 'Estimates Without A Project', 'All Estimates', 'Not Invited to Project']);
+
+
+      const expectedBreadcrumbsData: BreadcrumbData[] = [
+        {
+          path: '/projects',
+          name: 'Projects',
+        },
+        {
+          name: 'Not Invited to Project',
+          path: `${selectedProject.id}/estimates`,
+        },
+      ];
+
+      const route: ActivatedRouteSnapshot = {
+        params: {
+          projectId: 'newId',
+        },
+      } as unknown as ActivatedRouteSnapshot;
+
       let result: BreadcrumbData[];
       subject.resolve(route).subscribe((r) => {
         result = r;

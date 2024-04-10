@@ -186,4 +186,16 @@ describe('Projects Actions', () => {
   it('should return assignProjectFailure action', () => {
     expect(fromProjects.assignProjectFailure({ errorMessage: 'failed' }).type).toBe('[Projects] Assign Project Error');
   });
+
+  it('should return refreshPrices action', () => {
+    expect(fromProjects.refreshPrices.type).toBe('[Content Pricing Manager] Refresh Prices');
+  });
+
+  it('should return refreshPricesSuccess action', () => {
+    expect(fromProjects.refreshPricesSuccess.type).toBe('[Content Pricing Manager] Refresh Prices Success');
+  });
+
+  it('should return refreshPricesFailure action', () => {
+    expect(fromProjects.refreshPricesFailure.type).toBe('[Content Pricing Manager] Refresh Prices Failure');
+  });
 });

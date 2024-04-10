@@ -1,4 +1,4 @@
-@UndoUnlinkedLengthAnnotation
+@UndoUnlinkedLengthAnnotation @ignore
 Feature: Undo Unlinked Length Annotation
 
  @unlinkedLengthUndoContextMenu

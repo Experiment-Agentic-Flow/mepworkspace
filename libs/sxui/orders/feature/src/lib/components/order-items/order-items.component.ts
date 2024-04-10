@@ -3,7 +3,6 @@ import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { Column, RowPreparedEvent } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
-import cloneDeep from 'lodash/cloneDeep';
 import {
   addOrRemoveReadOnlyCSS,
   createExtensionMethods,
@@ -16,19 +15,17 @@ import {
   defaultMEPCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import {
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
-  Paginated,
   PhaseTypeEnum,
   ProgressStatusEnum,
   ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { StateService } from '../../application-services/state.service';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
@@ -51,6 +48,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderResponse;
   @Input() isOrderSaved: boolean;
+  @Input() orderLines: OrderLineResponse[];
+  @Input() isSendToERPEnabled: boolean;
 
   @Output() synOrderButtonClicked = new EventEmitter<boolean>();
   @Output() editingChanged = new EventEmitter<boolean>();
@@ -60,7 +59,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private mepGrid: MEPGridComponent;
   private unsubscribe$ = new Subject<void>();
 
-  orderLines: OrderLineResponse[];
   syncDateTime: string;
   isDigitalAndChangesPending: boolean;
   erpStatusDisplay = '';
@@ -77,7 +75,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineResponse[]>([]);
-  isSendToERPEnabled$: Observable<boolean>;
   orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalPrice.name);
   orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.name);
   isGridInitialized$ = new BehaviorSubject(false);
@@ -91,11 +88,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private dialogService: MepDialogService,
     private toastService: MepToastService,
-    private stateService: StateService,
     private location: Location,
-    private orderSerice: OrderService
   ) {
-    this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
 
   ngOnInit(): void {
@@ -135,7 +129,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   ngOnChanges(): void {
     if (this.order) {
       this.setupDatasource();
-      this.setVisibilityOfSyncButton();
     }
   }
 
@@ -187,38 +180,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setupDatasource(): void {
-    let results: OrderLineResponse[] = [];
-
-    this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-      if (result) {
-        this.orderLines = cloneDeep(result.items?.filter((orderLine) => !orderLine.isDeleted));
-
-        for (let index = 2; index <= result?.totalPages; index++) {
-          this.orderSerice
-            .getOrderLinesByOrderId(this.order?.id)
-            .pipe(
-              map(
-                (pageResult) =>
-                  <Paginated<OrderLineResponse>>{
-                    ...pageResult,
-                    items: [...pageResult?.items].map((orderLines) => <OrderLineResponse>{ ...orderLines }),
-                  }
-              )
-            )
-            .subscribe((response) => {
-              response.items.forEach((item) => {
-                results.push(item);
-              });
-            });
-
-          this.orderLines = results;
-        }
-
-        if (this.gridOptions) {
-          this.gridOptions.dataSource = this.orderLines;
-        }
-      }
-    });
+    if (this.gridOptions) {
+      this.gridOptions.dataSource = this.orderLines;
+    }
   }
 
   onSelectionChanged = (event) => {
@@ -555,19 +519,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     return true;
-  }
-
-  private setVisibilityOfSyncButton() {
-    this.isSendToERPEnabled$ = combineLatest([
-      this.stateService.isSendToERPEnabled$,
-      this.ordersFacade.order$.pipe(
-        map((order) => {
-          if(order && order.erpSync){
-            return order.erpSync.status?.value === ProgressStatusEnum.Failed || !order.erpSync.status?.value;
-          }
-        })
-      ),
-    ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && orderHasSynced));
   }
 
   private setVisibilityOfAcceptAllChangesButton() {

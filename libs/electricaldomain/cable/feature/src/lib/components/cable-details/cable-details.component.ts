@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { CableConfigurationUi } from '../cable-configuration/cable-configuration.ui';
 import { CableEuroClassUi } from '../cable-euro-class/cable-euro-class.ui';
 import { CableInstallationMethodUi } from '../cable-installation-method/cable-installation-method.ui';
@@ -35,8 +35,4 @@ import { CableDistanceUi } from '../cable-distance/cable-distance.ui';
   templateUrl: './cable-details.component.html',
   styleUrls: ['./cable-details.component.scss'],
 })
-export class CableDetailsComponent implements OnInit{
-  constructor() {}
-
-  ngOnInit(): void { }
-}
+export class CableDetailsComponent {}

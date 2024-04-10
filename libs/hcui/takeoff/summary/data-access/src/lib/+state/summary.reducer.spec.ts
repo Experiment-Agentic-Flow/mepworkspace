@@ -14,74 +14,13 @@ import {
   ClearNotificationsFilter,
   GetReplacedItemDetailSuccess,
   AlternateItemSelected,
-  ManufacturerPricingUpdate,
-  CheckingPrices,
-  ApplyingPrices,
-  PricingUpdateCompleted,
-  PricingUpdateFailed,
-  SummaryLoaded,
 } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
-import { ManufacturerPriceUpdateStatus } from '../models/manufacturer-price-update-status.model';
 
 describe('Summary Reducer', () => {
-  describe('pricing update actions', () => {
-    [
-      {
-        action: new SummaryLoaded('1'),
-        currentPricingUpdateStatus: { progress: 20, progressText: 'test' },
-        newPricingUpdateStatus: { progress: 0, progressText: '' },
-      },
-      {
-        action: new ManufacturerPricingUpdate('1', '1', false),
-        currentPricingUpdateStatus: { progress: 20, progressText: 'test' },
-        newPricingUpdateStatus: { progress: 0, progressText: '' },
-      },
-      {
-        action: new CheckingPrices(),
-        currentPricingUpdateStatus: { progress: 0, progressText: '' },
-        newPricingUpdateStatus: {
-          progress: 30,
-          progressText: ManufacturerPriceUpdateStatus.CheckingPrices,
-        },
-      },
-      {
-        action: new ApplyingPrices(),
-        currentPricingUpdateStatus: { progress: 0, progressText: '' },
-        newPricingUpdateStatus: {
-          progress: 70,
-          progressText: ManufacturerPriceUpdateStatus.ApplyingPrices,
-        },
-      },
-      {
-        action: new PricingUpdateCompleted(),
-        currentPricingUpdateStatus: { progress: 0, progressText: '' },
-        newPricingUpdateStatus: {
-          progress: 100,
-          progressText: ManufacturerPriceUpdateStatus.PricingUpdateCompleted,
-        },
-      },
-      {
-        action: new PricingUpdateFailed(),
-        currentPricingUpdateStatus: { progress: 70, progressText: '' },
-        newPricingUpdateStatus: {
-          progress: 70,
-          progressText: ManufacturerPriceUpdateStatus.PricingUpdateFailed,
-        },
-      },
-    ].forEach((input) => {
-      it(`should set the pricingUpdateStatus to progress: ${input.newPricingUpdateStatus.progress} and progressText: ${input.newPricingUpdateStatus.progressText}`, () => {
-        const state = <any>{ pricingUpdateStatus: input.currentPricingUpdateStatus };
-        const result: SummaryState = summaryReducer(state, input.action);
-
-        expect(result.pricingUpdateStatus).toEqual(input.newPricingUpdateStatus);
-      });
-    });
-  });
-
   describe('valid summary notification actions', () => {
     describe('LoadSummaryNotification', () => {
       it('should set the summary notification state loaded to false', () => {

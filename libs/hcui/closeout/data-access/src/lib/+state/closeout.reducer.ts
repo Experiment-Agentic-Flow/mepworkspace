@@ -48,11 +48,15 @@ export interface CloseoutState {
   finalTotalsUpdated: boolean;
   error?: any; // last error (if any)
   isBusy: boolean; // used for mep spinner
-  lineItemDrawingBreakdowns: LaborHoursBreakdown[];
   lineItemSystemBreakdowns: LaborHoursBreakdown[];
-  lineItemTotalLabor: number;
-  lineItemTotalPrice: number;
-  lineItemWbsBreakdowns: LaborHoursBreakdown[];
+  lineItemTotalLaborAndPrice: {
+    totalPrice: number,
+    totalLabor: number,
+  };
+  lineItemBreakdowns: {
+    drawingBreakdowns: LaborHoursBreakdown[];
+    wbsBreakdowns: LaborHoursBreakdown[];
+  };
 }
 
 export enum LaborSection {
@@ -90,11 +94,15 @@ export const initialCloseoutState: CloseoutState = {
   finalLaborUpdated: false,
   finalTotalsUpdated: false,
   isBusy: false,
-  lineItemDrawingBreakdowns: [],
   lineItemSystemBreakdowns: [],
-  lineItemTotalLabor: 0,
-  lineItemTotalPrice: 0,
-  lineItemWbsBreakdowns: [],
+  lineItemBreakdowns: {
+    drawingBreakdowns: [],
+    wbsBreakdowns: []
+  },
+  lineItemTotalLaborAndPrice: {
+    totalPrice: 0,
+    totalLabor: 0,
+  }
 };
 
 export class PricedItemCopy {
@@ -201,7 +209,7 @@ const reducer = createReducer(
   on(CloseoutActions.updateMaterialPricingModelUsingLineItemSuccess, (state, action) => {
     const finalPricing = {
       ...state.finalPricing,
-      footerProjectTotal:action.data.projectTotal,
+      footerProjectTotal: action.data.projectTotal,
     };
 
     finalPricing.materialPricing = {
@@ -389,6 +397,16 @@ const reducer = createReducer(
     return {
       ...state,
       sub: newContractPayloadModel,
+    };
+  }),
+
+  on(CloseoutActions.loadTotalLaborAndTotalPriceFromLineItemSuccess, (state, action) => {
+    return {
+      ...state,
+      lineItemTotalLaborAndPrice: {
+        totalLabor: action.totalLabor,
+        totalPrice: action.totalPrice
+      }
     };
   }),
 );
@@ -816,25 +834,14 @@ export function closeoutReducer(
       };
       break;
     }
-    case CloseoutActions.CloseoutActionTypes.LoadTotalLaborFromLineItemSuccess: {
-      state = {
-        ...state,
-        lineItemTotalLabor: action.totalLabor,
-      };
-      break;
-    }
-    case CloseoutActions.CloseoutActionTypes.LoadTotalPriceFromLineItemSuccess: {
-      state = {
-        ...state,
-        lineItemTotalPrice: action.totalPrice,
-      };
-      break;
-    }
+
     case CloseoutActions.CloseoutActionTypes.LoadLaborDetailFromLineItemSuccess: {
       state = {
         ...state,
-        lineItemDrawingBreakdowns: action.breakdowns.drawingBreakdowns,
-        lineItemWbsBreakdowns: action.breakdowns.wbsBreakdowns,
+        lineItemBreakdowns: {
+          drawingBreakdowns: action.breakdowns.drawingBreakdowns,
+          wbsBreakdowns: action.breakdowns.wbsBreakdowns
+        }
       };
       break;
     }

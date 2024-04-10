@@ -22,6 +22,7 @@
         #systemContextMenu
         target="#system-button"
         (contextMenuItemSelected)="handleContextMenuItem($event)"
+        (contextMenuOpened)="closeOtherContextMenu(systemContextMenu)"
         [menuItems]="menuItems"
       ></sysque-context-menu>
     </div>
@@ -43,6 +44,7 @@
         #categoryContextMenu
         target="#category-button"
         (contextMenuItemSelected)="handleCategoryContextMenuItem($event)"
+        (contextMenuOpened)="closeOtherContextMenu(categoryContextMenu)"
         [menuItems]="categoryMenuItems"
       ></sysque-context-menu>
     </div>
@@ -51,6 +53,7 @@
   <ng-container style="height: 350px">
 
     <sysque-category-scope 
+      id="right-click-target" (contextmenu)="onRightClick($event)"
       [key]="'adf'"
       [addFittingMode]="true"
       [selectedSystem]="addFittingState.selectedSystem"
@@ -60,8 +63,19 @@
       [defaultCategory]="addFittingState.selectedCategory"
       [key]="'adf'"
       (categoryChanged)="onCategoryChanged($event)"
+      (showInEnclosingFolder)="showInEnclosingFolder($event)"
+      (copiedItemListChanged) ="updateCopiedItemList($event)"
     >
     </sysque-category-scope>
+
+    <dx-context-menu 
+        *ngIf="showRightClickMenu"
+        class="right-context-menu"
+        [dataSource]="rightClickMenuItems" 
+        target="#right-click-target" 
+        (onShowing)="onContextMenuShowing($event)"
+        (onItemClick)="onContextMenuItemClick($event)">
+      </dx-context-menu>
   </ng-container>
 
   <div

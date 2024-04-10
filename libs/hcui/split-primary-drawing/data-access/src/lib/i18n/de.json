@@ -12,6 +12,10 @@
     "updateLineItemByChangingAnnotationGroup": {
       "updateSuccess": "Takeoff successfully updated",
       "updateFailure": "Failed to update the Audit Trail"
+    },
+    "takeoff": {
+      "takeoffSuccess": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
+      "takeoffFailure": "Fehler beim Hinzufügen zur Stückliste",
+      "takeoffWithAutomaticFittingsSuccess": "{{itemDescription}} und {{numberOfFittings}} Formteil(e) erfolgreich zur Stückliste hinzugefügt"
     }
   }
-  

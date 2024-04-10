@@ -58,7 +58,7 @@ namespace MEP.automation.project.Pages
     private By _byStateProvince = By.CssSelector(".state-item");
     private By _byStateProvinceEntry = By.Id("inputProjectState");
     private By _byTabParentAddress = By.CssSelector("modus-tabs");
-    private By _byTabProjectAddress = By.CssSelector("[class='tab medium resizable']");
+    private By _byTabProjectAddress = By.Id("projectAddressTab");
 
     #endregion By Elements
 

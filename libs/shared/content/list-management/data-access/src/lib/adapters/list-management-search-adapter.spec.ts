@@ -6,7 +6,7 @@ import {
   SearchResults,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, throwError } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { ListManagementSearchAdapter } from './list-management-search.adapter';
 import { ContentListManagementService } from '../services/content-list-management.service';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
@@ -14,6 +14,7 @@ import { ContentListItem } from '@hcworkspace/shared/content/list-management/mod
 describe('ListManagementSearchAdapter', () => {
   let listCategories: string[];
   let sourceFilters: string[];
+  let searchFields: string[];
 
   const contentListManagementServiceStub = MockService(ContentListManagementService, {
     loadLists(categories, parentId) {
@@ -27,6 +28,7 @@ describe('ListManagementSearchAdapter', () => {
   beforeEach(() => {
     listCategories = [];
     sourceFilters = [];
+    searchFields = [];
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -34,7 +36,7 @@ describe('ListManagementSearchAdapter', () => {
         {
           provide: ListManagementSearchAdapter,
           useFactory: () =>
-            new ListManagementSearchAdapter(contentListManagementServiceStub, listCategories, sourceFilters),
+            new ListManagementSearchAdapter(contentListManagementServiceStub, listCategories, sourceFilters, searchFields),
         },
         { provide: ContentListManagementService, useFactory: () => contentListManagementServiceStub },
       ],
@@ -99,6 +101,36 @@ describe('ListManagementSearchAdapter', () => {
       subject.runSearchQuery(searchParams).subscribe((response) => (result = response));
 
       expect(contentListManagementService.loadListItems).toHaveBeenCalledWith(listId, sourceFilters);
+      expect(result).toEqual({ data: expected });
+    });
+
+    it('should return an search results based on keyword', () => {
+      listCategories = ['listA', 'listB'];
+      searchFields = ['description'];
+      const subject = TestBed.inject(ListManagementSearchAdapter);
+
+      const expected = [
+        {
+          id: 'list-item-id-1',
+          description: 'list-item-description-1',
+          itemProps: {
+            catalogNumber: 'list-item-catalog-number-1',
+          },
+          source: 'list-item-source-1',
+          sourceIdentifier: 'list-item-source-identifier-1',
+          listId: 'list-id-1',
+        } as ContentListItem,
+      ];
+      const contentListManagementService = TestBed.inject(ContentListManagementService);
+      jest.spyOn(contentListManagementService, 'searchListItems').mockReturnValue(of(expected));
+
+      let result: SearchResults;
+      const searchParams = {
+        searchTerm: 'description-1'
+      } as SearchParams;
+      subject.runSearchQuery(searchParams).subscribe((response) => (result = response));
+
+      expect(contentListManagementService.searchListItems).toHaveBeenCalledWith('description-1', listCategories, searchFields);
       expect(result).toEqual({ data: expected });
     });
   });

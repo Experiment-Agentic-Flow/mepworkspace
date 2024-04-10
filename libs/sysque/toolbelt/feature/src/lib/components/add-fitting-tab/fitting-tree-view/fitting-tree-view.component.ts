@@ -22,7 +22,7 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
   dataSource: FittingTreeView[] = [];
   subscription: Subscription;
 
-  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) {}
+  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) { }
 
   ngOnInit(): void {
     this.fittingTreeViewFacade.getTreeViewItems().subscribe((items) => {
@@ -34,13 +34,32 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
         this.treeView.instance.collapseAll();
       }
     });
+
+    this.fittingTreeViewFacade.setFittingTreeViewInstance(this);
   }
 
   onItemExpanded(e: any) {
     this.fittingTreeViewFacade.updateSelectorForResult();
-    if (e.itemData.scheduleID != null) {
-      this.subscription = this.fittingTreeViewFacade.updateTreeViewNodeOnExpansionChanged(e.itemData).subscribe((x) => {
-        var currentItem = e.itemData as FittingTreeView;
+    let item = e.itemData === undefined ? e : e.itemData;
+    item = this.expandItem(item);
+    e.component?.option('items', this.dataSource);
+
+    const validItems = (item as FittingTreeView).items.filter((x) => x.image !== null && !x.isFolder);
+    if (
+      item.scheduleID != null ||
+      item.id.includes('\\Custom\\') ||
+      item.id.includes('\\Assemblies\\')
+    ) {
+      this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder(validItems);
+    }
+    localStorage.setItem('selectorForResult', 'treeView');
+  }
+
+  expandItem(item: FittingTreeView): FittingTreeView {
+   
+    if (item.scheduleID != null) {
+      this.subscription = this.fittingTreeViewFacade.updateTreeViewNodeOnExpansionChanged(item).subscribe((x) => {
+        var currentItem = item as FittingTreeView;
         if (currentItem.id === x.id) {
           currentItem.items = new Array<FittingTreeView>();
           for (let index = 0; index < x.items.length; index++) {
@@ -48,28 +67,19 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
             currentItem.items.push(x.items[index]);
           }
         }
-        e.component?.option('items', this.dataSource);
       });
     }
-
-    const validItems = (e.itemData as FittingTreeView).items.filter((x) => x.image !== null && !x.isFolder);
-    if (
-      e.itemData.scheduleID != null ||
-      e.itemData.id.includes('\\Custom\\') ||
-      e.itemData.id.includes('\\Assemblies\\')
-    ) {
-      this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder(validItems);
-    }
-    localStorage.setItem('selectorForResult', 'treeView');
+    return item;
   }
 
   onItemClick(e: any) {
     //show each fitting information file
-    if (!e.itemData.isFolder) {
-      this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder(e.itemData);
+    const item = e.itemData === undefined ? e : e.itemData;
+    if (!item.isFolder) {
+      this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder([item]);
     } else {
       //show all fitting information files in the folder
-      const validItems = (e.itemData as FittingTreeView).items.filter((x) => x.image !== null && !x.isFolder);
+      const validItems = (item as FittingTreeView).items.filter((x) => x.image !== null && !x.isFolder);
       this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder(validItems);
     }
   }
@@ -84,6 +94,10 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
         this.treeView.instance.collapseItem(child.id);
       });
     }
+  }
+
+  showInEnclosingFolder(item: FittingTreeView): void {
+    this.treeView.instance.scrollToItem(item);
   }
 
   ngOnDestroy(): void {

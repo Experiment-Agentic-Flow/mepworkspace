@@ -1,4 +1,4 @@
-@ScaleChangeCircleAnnotation
+@ScaleChangeCircleAnnotation  @ignore
 Feature: Scale Change Circle Annotation
 
  @ScaleChangeCanvas

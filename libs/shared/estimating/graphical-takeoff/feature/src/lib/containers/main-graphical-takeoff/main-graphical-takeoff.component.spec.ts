@@ -36,7 +36,7 @@ import {
   AnnotationSerializer,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
@@ -69,6 +69,7 @@ import {
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
+  TOOLS,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -106,7 +107,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, ReplaySubject, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AddImageWithoutConnectComponent } from '../../components/add-image-without-connect/add-image-without-connect.component';
 import { AddImageComponent } from '../../components/add-image/add-image.component';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -136,7 +136,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let annotationSerializer: AnnotationSerializer;
   let annotationsFacade: AnnotationsFacade;
   let autocountFacade: AutocountFacade;
-  let autoRenameFacade: AutoRenameFacade;
   let canvasCallbackHandler: CanvasCallbackHandler;
   let canvasManager: CanvasManager;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
@@ -346,13 +345,15 @@ describe('MainGraphicalTakeoffComponent', () => {
       toggleCreateStyleDialog: () => {},
     });
 
-    autoRenameFacade = MockService(AutoRenameFacade, {
+    const autoRenameApi = MockService(AutoRenameApi, {
+      cancelAutoRename: () => {},
+      snapshotTaken: () => {},
+      startAutoRename: () => {},
       autoRenameCancelled$: EMPTY,
       autoRenameCompleted$: EMPTY,
-      snapshotAreaSelected$: EMPTY,
+      snapshotSelectionStarted$: EMPTY,
       snapshotSelectionCancelled$: EMPTY,
     });
-    spyOnAllFunctions(autoRenameFacade);
 
     annotationFiltersService = MockService(AnnotationFiltersService, {
       baseFilters$: NEVER,
@@ -435,7 +436,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: AutoRenameFacade, useValue: autoRenameFacade },
+        { provide: AutoRenameApi, useValue: autoRenameApi },
         { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
@@ -1233,6 +1234,10 @@ describe('MainGraphicalTakeoffComponent', () => {
             component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
 
             const area = { source: 'test' } as PatternSearchArea;
+            activeCanvasService.activeTool$.next({
+              source: toolsProvider.autoCountSearch.id,
+              name: TOOLS.patternSearch,
+            });
             activeContext$.next({ type: AutocountContextType.DefiningPrimarySearch, area });
 
             // close tool
@@ -1258,6 +1263,10 @@ describe('MainGraphicalTakeoffComponent', () => {
             component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
 
             const area = { source: 'test', secondarySearchArea: { searchId: 'test-search-id' } } as PatternSearchArea;
+            activeCanvasService.activeTool$.next({
+              source: toolsProvider.autoCountSearch.id,
+              name: TOOLS.patternSearch,
+            });
             activeContext$.next({ type: AutocountContextType.DefiningSecondarySearch, area });
 
             // close tool
@@ -1322,6 +1331,22 @@ describe('MainGraphicalTakeoffComponent', () => {
             );
           });
         });
+        describe('on NotifyingAutomatedFound', () => {
+          it('should not cancel the active tool', () => {
+            const activeContext$ = new BehaviorSubject<AutocountContext>({
+              type: AutocountContextType.None,
+            });
+            autocountFacade.activeContext$ = activeContext$;
+            createComponent();
+
+            activeContext$.next({ type: AutocountContextType.NotifyingAutomatedFound });
+            activeCanvasService.activeTool$.next({
+              name: AnnotationGroupType.lengthTakeoff,
+            });
+
+            expect(canvasManager.cancelRun).not.toHaveBeenCalled();
+          });
+        });
       });
 
       describe('onPrimaryAutoCountSnackbarCancelled', () => {
@@ -1335,7 +1360,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       describe('onSecondaryAutoCountSnackbarCancelled', () => {
-        it('should set context to review in grid if search is not automated', () => {
+        it('should set context to review in grid if search is not automated ', () => {
           autocountFacade.selectedSearch$ = of({ isAutomated: false } as SearchResult);
           createComponent();
 
@@ -1898,7 +1923,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it(`should cancel auto rename when the command is renameCurrentDrawing`, () => {
-        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        const autoRenameApi = TestBed.inject(AutoRenameApi);
+        spyOn(autoRenameApi, 'cancelAutoRename');
         const renameCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.renameCurrentDrawing,
@@ -1906,7 +1932,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onToolSelected(renameCanvasCommand);
 
-        expect(autoRenameFacade.autoRenameCancelled).toHaveBeenCalled();
+        expect(autoRenameApi.cancelAutoRename).toHaveBeenCalled();
       });
 
       describe('manualRenameCurrentDrawing Command', () => {
@@ -2270,7 +2296,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(drawingsFacade.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
       });
 
-      it('should open the popup and set the list of drawings for drawing compare after fetching drawings with annotations and close the drawing compare slider panel if open', () => {
+      it('should open the popup and close the drawing compare slider panel if open', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
         drawingsFacade.allDrawings$ = <any>of([
           { id: 'a1', isDigitalDrawing: true },
@@ -2282,32 +2308,16 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
         component.isDrawingComparePanelOpen = true;
-        component.drawingCompareList = [];
 
         component.showDrawingCompareDrawingListDialog();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(true);
         expect(component.isDrawingComparePanelOpen).toBe(false);
-        expect(component.drawingCompareList.length).toBe(2);
-        expect(component.drawingCompareList.find((d) => d.id === 'a1')).toBeFalsy();
         expect(component.isDrawingComparePanelOpen).toBe(false);
       });
 
-      it('should set the list of drawings for drawing compare to [] if allDrawings is falsy', () => {
-        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
-        drawingsFacade.allDrawings$ = of(null);
-        createComponent();
-        component.selectedEstimateId = 'est1';
-        component.drawingCompareList = <any>[{ id: 'a1', isDigitalDrawing: true }];
-
-        component.showDrawingCompareDrawingListDialog();
-        fixture.detectChanges();
-
-        expect(component.drawingCompareList.length).toBe(0);
-      });
-
-      it('should NOT open the popup nor set the list of drawings for drawing compare if fetching drawings with annotations fails', () => {
+      it('should NOT open the popup if fetching drawings with annotations fails', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
         drawingsFacade.allDrawings$ = <any>of([
           { id: 'a1', isDigitalDrawing: true },
@@ -2319,14 +2329,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
         component.isDrawingComparePanelOpen = false;
-        component.drawingCompareList = [];
 
         component.showDrawingCompareDrawingListDialog();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(false);
         expect(component.isDrawingComparePanelOpen).toBe(false);
-        expect(component.drawingCompareList.length).toBe(0);
       });
     });
 
@@ -2347,7 +2355,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should start comparison of drawings', fakeAsync(() => {
       createComponent();
       spyOn(component, 'compareDrawings');
-      component.drawingCompareList = <any>[{ id: '1', name: 'dummy' }];
       component.revisedDrawingForCompare = <any>{ id: '2', name: 'revised' };
       component.isDrawingCompareListDialogVisible = true;
       fixture.detectChanges();
@@ -2856,6 +2863,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should set selected annotations', () => {
         const data: ObjectsSelectedCallbackData = {
           selectedAnnotationIds: ['id-1', 'id-2'],
+          isExternal: false,
         };
         const callback = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
@@ -2864,7 +2872,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         createComponent().onNotifyUser(callback);
 
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith(['id-1', 'id-2']);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledOnceWith(['id-1', 'id-2'], data.isExternal);
       });
     });
 
@@ -5044,22 +5052,23 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
     });
 
-    it('should call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has value', () => {
+    it('should call sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds on init when takeoffIdToSelect has value', () => {
       fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.takeoffIdToSelect = new BehaviorSubject('3');
       fixture.detectChanges();
 
-      expect(canvasManager.selectObjectsByTakeoffId).toHaveBeenCalledWith('3', false);
+      expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['3']);
     });
 
     [undefined, null].forEach((takeoffId) => {
-      it('should not call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has no value', () => {
-        createComponent();
+      it('should not call sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds on init when takeoffIdToSelect has no value', () => {
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
         component.takeoffIdToSelect = new BehaviorSubject(takeoffId);
         fixture.detectChanges();
 
-        expect(canvasManager.selectObjectsByTakeoffId).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
       });
     });
 
@@ -5125,6 +5134,179 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('Custom Symbol Points', () => {
+    describe('patternSearchAreaCallBack', () => {
+      it('should define custom symbol point with pdf path if supported', () => {
+        createComponent();
+        component.activeDrawing.pngPath = 'test-png-path';
+        component.activeDrawing.pdfPath = 'test-pdf-path';
+        component.activeDrawing.rotation = 0; // supported
+        component.activeDrawing.transformMatrix = undefined; // supported
+
+        const area: PatternSearchArea = {
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+          source: toolsProvider.customSymbolPoint.id,
+        };
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+          data: area,
+        } as CanvasCallback);
+
+        expect(symbolPointsFacade.activeContext()).toEqual({
+          type: SymbolPointContextType.defining,
+          area,
+          sourcePngUrl: 'test-png-path',
+          sourcePdfUrl: 'test-pdf-path',
+        });
+      });
+
+      it('should define custom symbol point with pdf path if rotation is not supported', () => {
+        createComponent();
+        component.activeDrawing.pngPath = 'test-png-path';
+        component.activeDrawing.pdfPath = 'test-pdf-path';
+        component.activeDrawing.rotation = 90; // NOT supported
+        component.activeDrawing.transformMatrix = undefined; // supported
+
+        const area: PatternSearchArea = {
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+          source: toolsProvider.customSymbolPoint.id,
+        };
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+          data: area,
+        } as CanvasCallback);
+
+        expect(symbolPointsFacade.activeContext()).toEqual({
+          type: SymbolPointContextType.defining,
+          area,
+          sourcePngUrl: 'test-png-path',
+          sourcePdfUrl: undefined,
+        });
+      });
+
+      it('should define custom symbol point with pdf path if rotation is not supported', () => {
+        createComponent();
+        component.activeDrawing.pngPath = 'test-png-path';
+        component.activeDrawing.pdfPath = 'test-pdf-path';
+        component.activeDrawing.rotation = 0; // supported
+        component.activeDrawing.transformMatrix = { a: 123, b: 0, c: 0, d: 123, tx: 456, ty: 789 }; // NOT supported
+
+        const area: PatternSearchArea = {
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+          source: toolsProvider.customSymbolPoint.id,
+        };
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+          data: area,
+        } as CanvasCallback);
+
+        expect(symbolPointsFacade.activeContext()).toEqual({
+          type: SymbolPointContextType.defining,
+          area,
+          sourcePngUrl: 'test-png-path',
+          sourcePdfUrl: undefined,
+        });
+      });
+
+      it('should define custom symbol point with png path if pdf path is missing', () => {
+        createComponent();
+        component.activeDrawing.pngPath = 'test-png-path';
+        component.activeDrawing.pdfPath = undefined;
+        component.activeDrawing.rotation = 0; // supported
+        component.activeDrawing.transformMatrix = undefined; // supported
+
+        const area: PatternSearchArea = {
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+          source: toolsProvider.customSymbolPoint.id,
+        };
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+          data: area,
+        } as CanvasCallback);
+
+        expect(symbolPointsFacade.activeContext()).toEqual({
+          type: SymbolPointContextType.defining,
+          area,
+          sourcePngUrl: 'test-png-path',
+          sourcePdfUrl: undefined,
+        });
+      });
+
+      it('should NOT define custom symbol point with png path is missing', () => {
+        createComponent();
+        component.activeDrawing.imagePath = 'test-svg-path';
+        component.activeDrawing.pngPath = undefined;
+        component.activeDrawing.rotation = 0; // supported
+        component.activeDrawing.transformMatrix = undefined; // supported
+
+        const area: PatternSearchArea = {
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+          source: toolsProvider.customSymbolPoint.id,
+        };
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+          data: area,
+        } as CanvasCallback);
+
+        expect(symbolPointsFacade.activeContext().type).not.toEqual(SymbolPointContextType.defining);
+      });
+    });
+
+    describe('onManageSymbolPointsCancelled', () => {
+      it('should reset context', () => {
+        createComponent();
+        symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
+
+        component.onManageSymbolPointsCancelled();
+
+        expect(symbolPointsFacade.activeContext().type).toEqual(SymbolPointContextType.none);
+      });
+    });
+
+    describe('handleSymbolPointToolCancelled', () => {
+      it('should reset drawing context when custom symbol point tool cancelled', () => {
+        symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
+        activeCanvasService.activeTool$.next({ source: toolsProvider.customSymbolPoint.id });
+
+        createComponent();
+
+        activeCanvasService.activeTool$.next({ source: undefined });
+
+        expect(symbolPointsFacade.activeContext().type).toEqual(SymbolPointContextType.none);
+      });
+
+      it('should reset defining context even if symbol point tool tool cancelled', () => {
+        symbolPointsFacade.activeContext.set({
+          type: SymbolPointContextType.defining,
+          area: undefined,
+          sourcePngUrl: undefined,
+        });
+        activeCanvasService.activeTool$.next({ source: toolsProvider.customSymbolPoint.id });
+
+        createComponent();
+
+        activeCanvasService.activeTool$.next({ source: undefined });
+
+        expect(symbolPointsFacade.activeContext().type).toEqual(SymbolPointContextType.defining);
+      });
+    });
+  });
+
   describe('Auto Rename', () => {
     it('should show the auto rename panel when the auto-rename menu option is selected', () => {
       createComponent();
@@ -5136,9 +5318,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should start auto rename process when auto rename option is selected', () => {
+      const autoRenameApi = TestBed.inject(AutoRenameApi);
+      spyOn(autoRenameApi, 'startAutoRename');
       createComponent().onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
 
-      expect(autoRenameFacade.autoRenameStarted).toHaveBeenCalledWith({
+      expect(autoRenameApi.startAutoRename).toHaveBeenCalledWith({
         id: component.activeDrawing.id,
         name: component.activeDrawing.name,
         imageUrl: component.activeDrawing.pngPath,
@@ -5147,8 +5331,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should toggle the rename drawing form on panel cancelled', () => {
       const autoRenameCancelledSubject = new Subject<any>();
-      const autoRenameFacade = TestBed.inject(AutoRenameFacade);
-      autoRenameFacade.autoRenameCancelled$ = autoRenameCancelledSubject.asObservable();
+      const autoRenameApi = TestBed.inject(AutoRenameApi);
+      autoRenameApi.autoRenameCancelled$ = autoRenameCancelledSubject.asObservable();
       createComponent();
 
       (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
@@ -5162,8 +5346,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should toggle the rename drawing form when auto rename completed', () => {
         const sharedGraphicalTakeoffFacade = TestBed.inject(SharedGraphicalTakeoffFacade);
         const autoRenameCompletedSubject = new Subject<any>();
-        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
-        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        const autoRenameApi = TestBed.inject(AutoRenameApi);
+        autoRenameApi.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
         createComponent();
         (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
 
@@ -5177,8 +5361,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         const drawingsFacade = TestBed.inject(DrawingsFacade);
         spyOn(drawingsFacade, 'loadAll');
         const autoRenameCompletedSubject = new Subject<any>();
-        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
-        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        const autoRenameApi = TestBed.inject(AutoRenameApi);
+        autoRenameApi.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
         createComponent();
 
         autoRenameCompletedSubject.next({});
@@ -5190,8 +5374,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('Auto Rename snapshot', () => {
       it('should place the canvas into pattern search mode', () => {
         const snapshotAreaSelectedSubject = new Subject<any>();
-        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
-        autoRenameFacade.snapshotAreaSelected$ = snapshotAreaSelectedSubject.asObservable();
+        const autoRenameApi = TestBed.inject(AutoRenameApi);
+        autoRenameApi.snapshotSelectionStarted$ = snapshotAreaSelectedSubject.asObservable();
         createComponent();
         const canvasCommandSpy = spyOn(component.canvasComponent, 'processCommand');
 
@@ -5204,8 +5388,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should reset active tool when auto rename snapshot selection cancelled ', () => {
         const snapshotSelectionCancelledSubject = new Subject<any>();
-        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
-        autoRenameFacade.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
+        const autoRenameApi = TestBed.inject(AutoRenameApi);
+        autoRenameApi.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
 
         createComponent();
 
@@ -5215,6 +5399,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should emit action when pattern search for auto rename completes', () => {
+        const autoRenameApi = TestBed.inject(AutoRenameApi);
+        spyOn(autoRenameApi, 'snapshotTaken');
         const patternArgs = {
           patternWidth: 100,
           patternHeight: 200,
@@ -5228,7 +5414,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
           data: { ...patternArgs, source: toolsProvider.autoRenameDrawing.id },
         } as any);
-        expect(autoRenameFacade.snapshotTaken).toHaveBeenCalledWith(
+        expect(autoRenameApi.snapshotTaken).toHaveBeenCalledWith(
           jasmine.objectContaining({
             ...patternArgs,
           })

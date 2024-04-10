@@ -14,9 +14,7 @@ import {
   InitializeProjectDataSuccess,
   ValidatePanelCircuitData,
   ValidatePanelCircuitDataSuccess,
-  ApplyPanelDataSuccess,
-  ApplyPanelData
-} from './panel-data-actions';
+  ApplyPanelDataSuccess} from './panel-data-actions';
 
 @Injectable()
 export class ApplyPanelDataEffects {

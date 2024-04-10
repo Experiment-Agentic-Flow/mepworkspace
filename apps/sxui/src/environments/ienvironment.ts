@@ -6,7 +6,6 @@ export interface IEnvironment {
   readonly applicationHome: string;
   readonly applicationId: string;
   readonly applicationName: string;
-  readonly applicationSettingsURI: string;
   readonly aptrinsicKey: string;
   readonly authenticationURI: string;
   readonly authorizationURI: string;
@@ -48,7 +47,6 @@ export class IEnvironmentTest implements IEnvironment {
   applicationHome = null;
   applicationId = null;
   applicationName = null;
-  applicationSettingsURI = null;
   aptrinsicKey = null;
   authenticationURI = null;
   authorizationURI = null;

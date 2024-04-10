@@ -24,6 +24,7 @@ import { Navigation, NavigationExtras, NavigationStart, Router } from '@angular/
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { DxPopupModule } from 'devextreme-angular';
+import { CombineBomsDialogComponent } from '../combine-boms-dialog/combine-boms-dialog';
 
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
@@ -137,7 +138,8 @@ describe('BomListGridComponent', () => {
       loadBoms: () => {},
       deleteBom: () => {},
       loadBomLines: () => {},
-      startBomImport: () => {}
+      startBomImport: () => {},
+      selectedBoms: () => {}
     };
 
     const dialogServiceStub = <any>{
@@ -179,7 +181,7 @@ describe('BomListGridComponent', () => {
         }),
         DxPopupModule
       ],
-      declarations: [BomListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
+      declarations: [BomListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective), MockComponent(CombineBomsDialogComponent)],
       providers: [
         { provide: BomListGridConfig, useFactory: () => gridConfigStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacade },
@@ -486,6 +488,28 @@ describe('BomListGridComponent', () => {
       });
     });
 
+    [
+      { defaultConfiguration: true, isMyBomsPage: false, exepected: true },
+      { defaultConfiguration: false, isMyBomsPage: true, exepected: false }
+    ].forEach((testCase) => {
+      it('should show/not show moreActionsMenu', () => {
+        const fixture = TestBed.createComponent(BomListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = testCase.defaultConfiguration;
+        fixture.detectChanges();
+
+        const gridTitle = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'moreActionsMenu'
+        );
+
+        expect(gridTitle).toBeTruthy();
+        expect(gridTitle.id).toEqual('moreActionsMenu');
+        expect(gridTitle.template).toEqual('customHtmlAction');
+        expect(gridTitle.visible).toEqual(testCase.exepected);
+      });
+    });
+
     it('should set the previous route when the show all is clicked', () => {
       const showAllBtn = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
         (i) => i.id === "showAllBoms"
@@ -516,19 +540,13 @@ describe('BomListGridComponent', () => {
     expect(dialogSpy).toHaveBeenCalled();
   });
 
-  describe('onRowSelect', () => {
-    it('should set tooltip message and disabled state for the delete button, and select a BOM that needs to be deleted', () => {
-      const selectedBom = [{ id: '1', name: 'bom-a' } as BomModel];
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
+  describe('onSelectionChanged', () => {
+    it('should set selectedBom variable when a bom was selected from grid', () => {
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(
+        { selectedRowsData: [mockBom1]} as any
+      );
 
-      const toolBarDeleteButtonDisabledSpy = spyOn(component.toolbarDeleteItemDisabled$, 'next')
-      component.onRowSelect(selectedBom);
-      fixture.detectChanges();
-
-      expect(toolBarDeleteButtonDisabledSpy).toHaveBeenCalledWith(false);
-      expect(translocoService.translate).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBomTooltipText`);
-      expect(component.selectedBom).toEqual(selectedBom[0]);
+      expect(component.selectedBom).toEqual(mockBom1)
     });
   });
 
@@ -545,19 +563,18 @@ describe('BomListGridComponent', () => {
   });
 
   describe('isDeleteBomSuccess$ subscription', () => {
-    it('should show success toaster and set delete button to disabled state', fakeAsync(() => {
+    it('should show success message when bom was successfully deleted', fakeAsync(() => {
       let isDeleteBomSuccessSubject: Subject<any> = new Subject<any>;
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
 
       projectsFacade.isDeleteBomSuccess$ = isDeleteBomSuccessSubject.asObservable();
       const toastService = TestBed.inject(MepToastService);
           toastService.success = jasmine.createSpy('success');
-      const toolBarDeleteButtonDisabledSpy = spyOn(component.toolbarDeleteItemDisabled$, 'next')
+
       component.ngOnInit();
       isDeleteBomSuccessSubject.next(SxuiProjectsActions.deleteBomSuccess);
       tick()
       expect(toastService.success).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBOMSuccessMessage`);
-      expect(toolBarDeleteButtonDisabledSpy).toHaveBeenCalledWith(true);
     }));
   });
 
@@ -664,9 +681,66 @@ describe('BomListGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.checkBomAssociationWithOrders).toHaveBeenCalled();
-    })
-  });
+    });
 
+    it('should disable delete BOM button if no row selected from the grid', () => {
+      let emit: boolean;
+      deleteBomToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should disable delete BOM button if are 2 or more rows selected from the grid', () => {
+      let emit: boolean;
+      deleteBomToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(
+        { selectedRowsData: [{ id: 1, componentId: 'componentId-1' }, { id: 2, componentId: 'componentId-2' }] 
+      } as any);
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should not disable delete BOM button if there is a row selected in the grid', () => {
+      let emit: boolean;
+      deleteBomToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId' }] } as any);
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should show a tooltip when no one bom was selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+
+      deleteBomToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBomSelectRow`);
+    });
+
+    it('should show a tooltip when only one bom was selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+
+      deleteBomToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId-1' }] } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBomTooltipText`);
+    });
+
+    it('should show a tooltip when 2 or more boms was selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+
+      deleteBomToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(
+        { selectedRowsData: [{ id: 1, componentId: 'componentId-1' }, { id: 2, componentId: 'componentId-2' }] } as any
+      );
+
+      expect(translocoService.translate).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBomSelectOnlyOne`);
+    });
+  });
 
   describe('closePopup', () => {
 
@@ -866,5 +940,92 @@ describe('BomListGridComponent', () => {
 
       expect(loadBomLinesSpy).toHaveBeenCalled()
     }));
+  });
+
+  describe('Combine Boms button', () => {
+    it('should set displayCombineBomsDialog to true when button was clicked and are selected more then 2 items', () => {
+      const fixture = TestBed.createComponent(BomListGridComponent);
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      const selectBomsSpy = spyOn(projectsFacade, 'selectedBoms');
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [mockBom1, mockBom1]} as any);
+      component.combineBtnClick();
+
+      expect(component.displayCombineBomsDialog).toEqual(true);
+      expect(selectBomsSpy).toHaveBeenCalledWith([mockBom1, mockBom1]);
+    });
+
+    it('should display a warning toast message when only one bom was selected', () => {
+      const fixture = TestBed.createComponent(BomListGridComponent);
+      const component = fixture.componentInstance;
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(MepToastService);
+
+      spyOn(translocoService, 'translate').and.returnValue(<any>'Please select more then 2 BOMs');
+      spyOn(toastService, 'warning');
+
+      fixture.detectChanges();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [mockBom1]} as any);
+      component.combineBtnClick();
+
+      expect(component.displayCombineBomsDialog).toEqual(false);
+      expect(toastService.warning).toHaveBeenCalledWith('Please select more then 2 BOMs');
+    });
+
+    it('should display a warning toast message when were selected more then 25 BOMs', () => {
+      const fixture = TestBed.createComponent(BomListGridComponent);
+      const component = fixture.componentInstance;
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(MepToastService);
+      const boms: BomModel[] = [];
+
+      spyOn(translocoService, 'translate').and.returnValue(<any>'You can combine maximum 25 BOMs');
+      spyOn(toastService, 'warning');
+
+      fixture.detectChanges();
+      
+      for(let index = 0; index < 50; index++) {
+        boms.push(mockBom1);
+      }
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: boms} as any);
+      component.combineBtnClick();
+
+      expect(component.displayCombineBomsDialog).toEqual(false);
+      expect(toastService.warning).toHaveBeenCalledWith('You can combine maximum 25 BOMs');
+    });
+
+    it('should set displayCombineBomsDialog to false when dialog was closed', () => {
+      const fixture = TestBed.createComponent(BomListGridComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.onCloseCombineBomsDialogPopup();
+
+      expect(component.displayCombineBomsDialog).toEqual(false);
+    });
+  });
+
+  describe('onCombineCompleted', () => {
+    it('should redirect user to the combined bom and deselect all items', () => {
+      const fixture = TestBed.createComponent(BomListGridComponent);
+      const component = fixture.componentInstance;
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      fixture.detectChanges();
+      
+      component.mepGrid.dxGrid = {
+        instance: {
+          deselectAll: jasmine.createSpy('deselectAll'),
+        },
+      } as any;
+
+      component.onCombineCompleted('bomId');
+
+      expect(routerSpy).toHaveBeenCalledWith(['/bom/bomId']);
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+    }); 
   });
 });

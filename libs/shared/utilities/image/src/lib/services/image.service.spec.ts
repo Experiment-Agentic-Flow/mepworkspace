@@ -216,14 +216,13 @@ describe('ImageService', () => {
     it('should throw error if canvas context is missing', async () => {
       const area = { width: 100, height: 100, x: 0, y: 0 };
       const url = 'test-url';
-      const padding = 0;
 
       canvas.getContext = () => {
         return null;
       };
 
       try {
-        await imageService.getCroppedImageData(area, url, padding);
+        await imageService.getCroppedImageData(area, url);
       } catch (error) {
         expect(error).toEqual(new Error('Failed to create canvas context'));
       }

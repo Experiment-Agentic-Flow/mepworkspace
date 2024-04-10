@@ -4,6 +4,7 @@ import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/u
 import { BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -23,6 +24,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   let fixture: ComponentFixture<EcuiGraphicalTakeoffComponent>;
   let multiWindowService: MultiWindowService;
   let canvasManager: CanvasManager;
+  let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let titleBarService: TitleBarService;
 
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
@@ -48,6 +50,10 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
+
+    graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
+    });
 
     multiWindowService = MockService(MultiWindowService);
     const message = {
@@ -97,8 +103,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -116,6 +122,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
         { provide: TitleBarService, useValue: titleBarService },
       ],
     }).compileComponents();
@@ -248,7 +255,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['takeoff-id'], true);
+      expect(graphicalTakeoffApi.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['takeoff-id'], true);
     });
   });
 
