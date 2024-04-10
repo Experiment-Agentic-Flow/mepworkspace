@@ -27,6 +27,7 @@ import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-n
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { CircuitList } from '../../models/paneldata-info';
 import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
+import { SystemState } from '../../models/system-state';
 @Component({
   selector: 'sysque-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
@@ -321,15 +322,19 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   private InitializeSystemTypeInfo(selectedSystem: any) {
-    this.facade.getHangerAndClearanceValues(selectedSystem);
     this.facade.checkPanelType(selectedSystem);
-    this.dockVars$ = this.facade.selectHangerAndClearanceValues();
-    this.dockVars$.subscribe((data) => {
-      this.isHangerNeed = data[1];
-      this.dockedState.isHangerNeeded = this.isHangerNeed;
-      this.dockedState.isCableTrayClearanceNeeded = data[0];
-    });
+    this.getIsHangerAndClearanceValue(selectedSystem);
+
     this.initializeSystemType();
+  }
+
+  private getIsHangerAndClearanceValue(selectedSystem: any) {
+    this.dockedState.isHangerNeeded = this.dockedState.systemList.find(
+      (x) => x.name === selectedSystem
+    ).isHangerEnabled;
+    this.dockedState.isCableTrayClearanceNeeded = this.dockedState.systemList.find(
+      (x) => x.name === selectedSystem
+    ).isClearance;
   }
 
   initializeSystemType() {
@@ -509,7 +514,7 @@ export class SystemPanelFrameComponent implements OnInit {
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
         this.retrieveCategories(this.dockedState.selectedSystem);
-        this.onCategoryChanged({ value: this.dockedState.selectedCategory});
+        this.onCategoryChanged({ value: this.dockedState.selectedCategory });
         break;
       case GlobalConstants.ELEMENT_SELECTION_STATUS:
         this.enableApplyBtn(JSON.parse(event.newValue));

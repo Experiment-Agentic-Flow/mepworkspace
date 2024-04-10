@@ -235,7 +235,6 @@ export class GlobalConstants {
     public static OnFolderPickerClick: string = 'OnFolderPickerClick'
     public static GetFittingsBySystemNameAndCategory: string = 'GetFittingsBySystemNameAndCategory'
     public static GetRootPath: string = 'GetRootPath'
-    public static GetHangerAndClearanceValues: string = 'GetHangerAndClearanceValues'
     public static GetCircuitList: string = 'GetCircuitList'
     public static GetProjectList: string = 'GetProjectList'
     public static GetWireSpecList: string = 'GetWireSpecList'
@@ -274,6 +273,8 @@ export class GlobalConstants {
     public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
     public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
     public static LogicToExecuteForPasteItems: string = 'LogicToExecuteForPasteItems'
+    public static LogicToExecuteForCopyCategory: string = 'LogicToExecuteForCopyCategory'
+    public static CheckForDuplicateItemsInDestForCopyCategory: string = 'CheckForDuplicateItemsInDestForCopyCategory'
     public static CheckIfClearanceTypeMatchForBothSystems: string = 'CheckIfClearanceTypeMatchForBothSystems'
     public static CheckForDuplicateItems: string = 'CheckForDuplicateItems'
     public static GetProjectsList: string = 'GetProjectsList'
@@ -283,7 +284,6 @@ export class GlobalConstants {
     public static GetVisibleInvisibleSystems: string = 'GetVisibleInvisibleSystems'
     public static OnExportButtonClicked: string = 'OnExportButtonClicked'
     public static ConfigurationLocationDialogName: string = 'Change Configuration Location';
-    public static CheckIfHangerIsDisabled: string = 'CheckIfHangerIsDisabled'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -371,14 +371,19 @@ export class GlobalConstants {
     public static BothSelectedSystemSame: string = 'Fittings are copied from selected system. Please paste in another system.';
     public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
     public static DoReplaceExistingItem: string = "'already exists. Do you want to replace?";
+    public static CategoryMismatched: string = "Fittings belong to '" ;
+    public static CategoryMismatchedPart: string = "' tab.Please paste in '" ;
+    public static CategoryMismatchedPart2: string = "' tab.";
 
     //Keys for messages for copy category in manage mode
     public static CopyCategoryCustomContentFittingBody: string = 'Please drop in CustomContent category tab.';
     public static CopyCategoryClearanceSystemTypeMisMatchTitle: string ='Cannot paste in different type trays';
-    public static CopyCategorySameSystem: string = 'Tab cannot be drop in same system.';
-    public static CopyCategoryAlreadyExistPart: string = 'Some straight(s) or fitting(s) already exists in';
+    public static CopyCategorySameSystem: string = 'The selected category already exists in the destination system.';
+    public static CopyCategoryAlreadyExistPart: string = 'Some straight(s) or fitting(s) already exist in';
+    public static CopyCategoryMismatched: string =  'The selected items must be copied to the ';
+    public static CopyCategoryMismatchedPart: string = ' category.';
     public static CopyCategoryDoReplaceExistingPart: string = 'Do you want to replace?';
-    public static CopyCategoryDoReplaceExistingTitle : string='Some fitting(s) exists';
+    public static CopyCategoryDoReplaceExistingTitle : string='Some fitting(s) exist';
     public static CopyCategoryDoReplaceExistingBody: string = "'Do you wish to replace the' ";
     public static HangerSetUpAlertBody: string = 'To use the hangers in this system you will need to set them up, would you like to do this now?';
     public static HangerSetUpAlertTitle: string = 'Specification Details Missing';

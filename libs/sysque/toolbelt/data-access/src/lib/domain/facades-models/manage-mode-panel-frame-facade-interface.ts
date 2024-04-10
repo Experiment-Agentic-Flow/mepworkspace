@@ -66,11 +66,13 @@ export interface IManageModePanelFrameFacade {
 
   CheckIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean;
 
-  checkForDuplicateItemsInDestination(items: PastedItemsInfo[], isCopyPasteLogic: boolean): PastedItemsInfo[];
+  checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[];
+
+  CheckForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean;
+
+  LogicToExecuteForCopyCategory(isReplace : boolean): void;
 
   getLocalStorageForDuplicateKeyStatus(): boolean;
-
-  checkIfHangerIsDisabled(systemName: string): boolean;
 }
 
 export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>(

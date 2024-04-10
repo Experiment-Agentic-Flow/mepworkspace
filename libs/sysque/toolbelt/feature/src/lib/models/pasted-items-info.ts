@@ -14,6 +14,5 @@ export class PastedItemsInfo {
   isReplaceAll: boolean;
   isCancel: boolean;
   destCategory : string;
-  ifDestIsCustomContent: string;
-  needToSetUpHangerStatus :boolean;
+  isDestCustomContent: string;
 }
