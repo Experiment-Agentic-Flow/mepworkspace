@@ -3,8 +3,11 @@
  */
 
 import { Component, Inject, Input, OnInit } from '@angular/core';
-import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
-import { AlertType } from 'libs/sysque/shared/ui/src/lib/enums/alert-types';
+import {
+  IToolbeltFacade,
+  TOOLBELT_FACADE_TOKEN,
+} from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 
 @Component({
   selector: 'sysque-project-data',
