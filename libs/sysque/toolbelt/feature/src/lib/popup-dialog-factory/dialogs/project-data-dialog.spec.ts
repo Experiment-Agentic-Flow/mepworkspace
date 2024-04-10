@@ -1,3 +1,6 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { ProjectDataComponent } from '../../components/workspace/project-data/project-data-component';
