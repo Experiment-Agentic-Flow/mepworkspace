@@ -49,13 +49,22 @@ export class ManageContentListComponent implements OnInit {
   }
 
   onAddTopLevelListChange(): void {
-    this.manageListForm.controls.listDescription.setErrors(null);
+    this.clearListDescriptionError();
+  }
+
+  onAddTopLevelListLabelClicked() {
+    this.manageListForm.controls.addTopLevelList.setValue(!this.manageListForm.controls.addTopLevelList.value);
+    this.clearListDescriptionError();
   }
 
   onClosedPopup() {
     this.isSubmitted = false;
     this.manageListForm.reset();
     this.closePopup.emit();
+  }
+
+  private clearListDescriptionError() {
+    this.manageListForm.controls.listDescription.setErrors(null);
   }
 
   private emptyNameValidator(control: AbstractControl) {
