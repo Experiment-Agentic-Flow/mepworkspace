@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
-import { NEVER, of, Subject } from 'rxjs';
+import { NEVER, Subject, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsSender } from './notifications.sender';
-import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('NotificationsSender', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -30,9 +30,12 @@ describe('NotificationsSender', () => {
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
-    annotationsFacade = MockService(AnnotationsFacade);
-    annotationsFacade.annotationQtyOrLinkChanged$ = NEVER;
-    annotationsFacade.selectedAnnotationGroup$ = NEVER;
+    annotationsFacade = MockService(AnnotationsFacade, {
+      annotationGroups$: NEVER,
+      selectionFromExternal$: of(false),
+      selectedAnnotationGroup$: NEVER,
+      annotationQtyOrLinkChanged$: NEVER,
+    });
     spyOnAllFunctions(annotationsFacade);
 
     drawingsFacade = MockService(DrawingsFacade);
@@ -496,11 +499,12 @@ describe('NotificationsSender', () => {
     });
 
     describe('selectTakeoff', () => {
-      it('should be sent when a linked annotation is selected', () => {
+      it('should be sent when a linked annotation is selected and selection is not from external', () => {
         const takeoffId = 'takeoffId';
         const annotationGroup: AnnotationGroup = { estimateLineItemId: takeoffId } as AnnotationGroup;
         const selectedAnnotationGroupSubject = new Subject<AnnotationGroup>();
         annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroupSubject;
+        annotationsFacade.selectionFromExternal$ = of(false);
 
         notificationsSender.initialize(sendMessage);
         expect(sendMessage).not.toHaveBeenCalled();
@@ -510,6 +514,20 @@ describe('NotificationsSender', () => {
           action: NOTIFICATION_COMMANDS.selectTakeoff,
           actionParams: { takeoffId: [annotationGroup.estimateLineItemId] },
         });
+      });
+
+      it('should not be sent when a linked annotation is selected and selection is from external', () => {
+        const takeoffId = 'takeoffId';
+        const annotationGroup: AnnotationGroup = { estimateLineItemId: takeoffId } as AnnotationGroup;
+        const selectedAnnotationGroupSubject = new Subject<AnnotationGroup>();
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroupSubject;
+        annotationsFacade.selectionFromExternal$ = of(true);
+
+        notificationsSender.initialize(sendMessage);
+        expect(sendMessage).not.toHaveBeenCalled();
+
+        selectedAnnotationGroupSubject.next(annotationGroup);
+        expect(sendMessage).not.toHaveBeenCalled();
       });
 
       it('should not be sent when a un-linked annotation is selected', () => {
