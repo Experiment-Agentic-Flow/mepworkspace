@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { createAsyncRule, createColumnOptions, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createCustomRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -16,7 +16,7 @@ export class WbsTagsGridColumnDefinition {
     private wbsFacade: WbsFacade,
     @Inject(TRANSLOCO_SCOPE) translationScopes: ProviderScope[]
   ) {
-    this.wbsFacade.tagsForCategory$.pipe(takeUntilDestroyed()).subscribe((tags) => {
+    this.wbsFacade.wbsNodes$.pipe(takeUntilDestroyed()).subscribe((tags) => {
       this.wbsTagsNames = tags.map((tag) => tag.nodeName);
     });
 
@@ -25,35 +25,44 @@ export class WbsTagsGridColumnDefinition {
   }
 
   createColumns() {
-    this.translocoService.selectTranslate('grid.name', {}, this.translationScopes.find(x => x.scope === featureScopeName)).pipe().subscribe((value) => {
-      this.name = createColumnOptions({
-        dataField: 'name',
-        caption: this.translocoService.translate('wbs.grid.name'),
-        cssClass: 'read-only-cell',
-        allowSorting: false,
-        allowSearch: false,
-        allowFiltering: false,
-        allowEditing: true,
+    this.translocoService
+      .selectTranslate(
+        'grid.name',
+        {},
+        this.translationScopes.find((x) => x.scope === featureScopeName)
+      )
+      .pipe()
+      .subscribe(() => {
+        this.name = createColumnOptions({
+          dataField: 'name',
+          caption: this.translocoService.translate('wbs.grid.name'),
+          cssClass: 'read-only-cell',
+          allowSorting: false,
+          allowSearch: false,
+          allowFiltering: false,
+          allowEditing: true,
 
-        validationRules: [
-          createRequiredRule({
-            message: this.translocoService.translate('wbs.validationMessage.nameRequired'),
-          }),
-          createAsyncRule({
-            type: 'async',
-            message: this.translocoService.translate('wbs.validationMessage.nameAlreadyExists'),
-            validationCallback: this.validateUserInputTagAlreadyExists.bind(this),
-            reevaluate: true,
-          }),
-        ],
+          validationRules: [
+            createRequiredRule({
+              message: this.translocoService.translate('wbs.validationMessage.nameRequired'),
+            }),
+            createCustomRule({
+              type: 'custom',
+              message: this.translocoService.translate('wbs.validationMessage.nameAlreadyExists'),
+              validationCallback: (event) => this.validateUserInputTagAlreadyExists(event),
+              ignoreEmptyValue: true,
+              reevaluate: false,
+            }),
+          ],
+        });
       });
-    });
   }
 
   validateUserInputTagAlreadyExists(event) {
     const userInput = event.value;
-
-    if (!this.wbsTagsNames.includes(userInput.trim())) return Promise.resolve(true);
-    else return Promise.resolve(false);
+    if (this.wbsTagsNames.includes(userInput.trim())) {
+      return false;
+    }
+    return true;
   }
 }

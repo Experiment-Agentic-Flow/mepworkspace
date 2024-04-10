@@ -91,7 +91,7 @@ export class CompanyWbsComponent {
     });
   }
 
-  openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; forestId: string }) {
+  openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry }) {
     this.wbsFacade.setSelectedCategory(wbsCategory);
     this.router.navigate(['/mycontent/companywbs/', wbsCategory.name]);
   }
