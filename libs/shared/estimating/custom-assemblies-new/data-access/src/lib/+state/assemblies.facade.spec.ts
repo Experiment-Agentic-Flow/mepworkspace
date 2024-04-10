@@ -34,8 +34,6 @@ describe('AssembliesFacade', () => {
     assemblies: [],
     assembliesLoaded: false,
     splitterConfigurations: [],
-    isEditingAssemblyItem: false,
-    isSavingAssembly: false,
     trackingAssemblyItems: []
   };
 
@@ -50,6 +48,7 @@ describe('AssembliesFacade', () => {
       sourceId: 'sourceId1',
       source: 'source1',
       calculationBase: CalculationBaseType.Count,
+      measureType: MeasureType.Count,
       quantity: 1,
       frequency: 2,
       size: 'small',
@@ -57,7 +56,6 @@ describe('AssembliesFacade', () => {
       labor: 5,
       priceUnit: 2,
       laborUnit: 1,
-      hasMateria3DImage: true
     },
     {
       id: '2',
@@ -65,14 +63,14 @@ describe('AssembliesFacade', () => {
       sourceId: 'sourceId2',
       source: 'source2',
       calculationBase: CalculationBaseType.Length,
+      measureType: MeasureType.Length,
       quantity: 3,
       frequency: 4,
       size: 'medium',
       price: 20,
       labor: 10,
       priceUnit: 4,
-      laborUnit: 2,
-      hasMateria3DImage: false
+      laborUnit: 2
     },
     {
       id: '3',
@@ -80,6 +78,7 @@ describe('AssembliesFacade', () => {
       sourceId: 'sourceId3',
       source: 'source3',
       calculationBase: CalculationBaseType.Absolute,
+      measureType: MeasureType.Count,
       quantity: 5,
       frequency: 6,
       size: 'large',
@@ -87,7 +86,6 @@ describe('AssembliesFacade', () => {
       labor: 15,
       priceUnit: 6,
       laborUnit: 3,
-      hasMateria3DImage: true
     },
   ];
 
@@ -321,14 +319,14 @@ describe('AssembliesFacade', () => {
       sourceId: 'sourceId1',
       source: 'source1',
       calculationBase: CalculationBaseType.Count,
+      measureType: MeasureType.Count,
       quantity: 1,
       frequency: 2,
       size: 'small',
       price: 10,
       labor: 5,
       priceUnit: 2,
-      laborUnit: 1,
-      hasMateria3DImage: true
+      laborUnit: 1
     };
 
     subject.addAssemblyItem(assemblyItem);
@@ -345,14 +343,14 @@ describe('AssembliesFacade', () => {
         sourceId: 'sourceId1',
         source: ItemSourceType.Topaz,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         quantity: 1,
         frequency: 2,
         size: 'small',
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
+        laborUnit: 1
       }
     ];
 
@@ -370,14 +368,14 @@ describe('AssembliesFacade', () => {
         sourceId: 'sourceId1',
         source: ItemSourceType.Topaz,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         quantity: 1,
         frequency: 2,
         size: 'small',
         price: 10,
         labor: 5,
         priceUnit: 2,
-        laborUnit: 1,
-        hasMateria3DImage: true
+        laborUnit: 1
       }
     ];
 
@@ -394,22 +392,6 @@ describe('AssembliesFacade', () => {
       subject.deleteAssemblyItem(assemblyId);
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId }));
-    });
-  });
-
-  describe('updateAssemblyItemIn3D', () => {
-    [MeasureType.Count, MeasureType.Length].forEach((value) => {
-      it(`should dispatch an action to update item quantity in 3D for measure type ${value}`, () => {
-        const subject = TestBed.inject(AssembliesFacade);
-
-        subject.updateAssemblyItemIn3D('1', value, 10);
-
-        expect(store.dispatch).toHaveBeenCalledWith(
-
-
-          AssembliesActions.updateAssemblyItemIn3D({ id: '1', measureType: value, quantity: 10 })
-        );
-      });
     });
   });
 
@@ -588,23 +570,5 @@ describe('AssembliesFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.saveSplitterConfiguration({ config }));
     });
-  });
-
-  it('setIsEditingAssemblyItem should dispatch setIsEditingAssemblyItem action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-
-    subject.setIsEditingAssemblyItem(true);
-
-    expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem: true })
-    );
-  });
-
-  it('setIsSavingAssembly should dispatch setIsSavingAssembly action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-
-    subject.setIsSavingAssembly(true);
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.setIsSavingAssembly({ isSavingAssembly: true }));
   });
 });
