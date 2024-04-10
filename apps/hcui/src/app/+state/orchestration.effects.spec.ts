@@ -73,6 +73,7 @@ describe('Orchestration effects', () => {
 
     const licenseFacadeStub: LicenseFacade = <any>{
       featureProFixedWBS$: EMPTY,
+      featureEstimateLevelWBS$: EMPTY
     };
 
     TestBed.configureTestingModule({
@@ -173,10 +174,34 @@ describe('Orchestration effects', () => {
   });
 
   describe('createEstimateWhenNewProjectWasCreated$', () => {
-    it('should dispatch actions to selectProject and createEstimateWithWbs when createProjectFromEstimateCreationSuccess is dispatched', () => {
+    it('should dispatch actions to selectProject and createEstimate when createProjectFromEstimateCreationSuccess is dispatched and no featureEstimateLevelWBS', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
       estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureEstimateLevelWBS$ = of(false);
+
+      actions$ = hot('a', {
+        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.createEstimateWhenNewProjectWasCreated$).toBeObservable(
+        hot('(ab)', {
+          a: ProjectsActions.selectProject('test'),
+          b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
+        })
+      );
+    });
+    it('should dispatch actions to selectProject and createEstimateWithWbs when createProjectFromEstimateCreationSuccess is dispatched and featureEstimateLevelWBS', () => {
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
+      estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureEstimateLevelWBS$ = of(true);
 
       actions$ = hot('a', {
         a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
@@ -194,41 +219,47 @@ describe('Orchestration effects', () => {
   });
 
   describe('createWbsForEstimates$', () => {
-    it('should dispatch a saveWbsForEstimate action when createEstimateWithWbs is dispatched', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureProFixedWBS$ = of(true);
+    [
+     { featureProFixedWbs: true, tier: Tier.Pro },
+     { featureProFixedWbs: false, tier: Tier.Base }
+    ]
+    .forEach((testcase) => {
+      it('should dispatch a saveWbsForEstimate action when createEstimateWithWbs is dispatched', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureProFixedWBS$ = of(testcase.featureProFixedWbs);
 
-      const CUSTOMER_FOREST_ID = 'customerForestId';
-      const ESTIMATE_ID = 'estimateId';
-      const wbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.customerForestId$ = of(CUSTOMER_FOREST_ID);
+        const CUSTOMER_FOREST_ID = 'customerForestId';
+        const ESTIMATE_ID = 'estimateId';
+        const wbsFacade = TestBed.inject(WbsFacade);
+        wbsFacade.customerForestId$ = of(CUSTOMER_FOREST_ID);
 
-      actions$ = hot('a', {
-        a: HcuiEstimateActions.createEstimateWithWbs({
-          estimate:{ id: ESTIMATE_ID, region: 'US', industry: DiscriminatorIndustry.Electrical } as HcuiEstimateViewModel
-        }),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.createWbsForEstimates$).toBeObservable(
-        hot('a', {
-          a: WbsActions.saveWbsForEstimate({
-            wbsEstimateFilter: {
-              industry: DiscriminatorIndustry.Electrical,
-              tier: Tier.Pro,
-              region: 'US',
-              customerForestId: CUSTOMER_FOREST_ID,
-              estimateId: ESTIMATE_ID
-            },
-            estimate: <any>{
-              id: ESTIMATE_ID,
-              region: 'US',
-              industry: DiscriminatorIndustry.Electrical
-            }
+        actions$ = hot('a', {
+          a: HcuiEstimateActions.createEstimateWithWbs({
+            estimate:{ id: ESTIMATE_ID, region: 'US', industry: DiscriminatorIndustry.Electrical } as HcuiEstimateViewModel
           }),
-        })
-      );
+        });
+
+        const subject = TestBed.inject(OrchestrationEffects);
+
+        expect(subject.createWbsForEstimates$).toBeObservable(
+          hot('a', {
+            a: WbsActions.saveWbsForEstimate({
+              wbsEstimateFilter: {
+                industry: DiscriminatorIndustry.Electrical,
+                tier: testcase.tier,
+                region: 'US',
+                customerForestId: CUSTOMER_FOREST_ID,
+                estimateId: ESTIMATE_ID
+              },
+              estimate: <any>{
+                id: ESTIMATE_ID,
+                region: 'US',
+                industry: DiscriminatorIndustry.Electrical
+              }
+            }),
+          })
+        );
+      });
     });
 
     it('should dispatch a createEstimate action when saveWbsForEstimateSuccess is dispatched', () => {

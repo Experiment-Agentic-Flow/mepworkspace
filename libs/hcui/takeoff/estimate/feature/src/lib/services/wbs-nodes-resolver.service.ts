@@ -1,7 +1,7 @@
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
-import { filter, switchMap, take, switchMapTo } from 'rxjs/operators';
+import { filter, switchMap, take } from 'rxjs/operators';
 import { Observable, merge, throwError, combineLatest } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
@@ -15,11 +15,11 @@ export class WbsNodesResolverService  {
   constructor(private stateService: StateService, private actions$: Actions) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {
-    combineLatest([this.stateService.estimateReferenceTrees$, this.stateService.customerForest$])
+    combineLatest([this.stateService.estimateReferenceTrees$, this.stateService.customerForest$, this.stateService.featureEstimateLevelWBS$])
       .pipe(
         take(1),
         filter(
-          ([estimateReferenceTrees, customerForest]) => estimateReferenceTrees?.length > 0 && customerForest != null
+          ([estimateReferenceTrees, customerForest, featureEstimateLevelWBS]) => !featureEstimateLevelWBS && estimateReferenceTrees?.length > 0 && customerForest != null
         )
       )
       .subscribe(([estimateTrees, customerForest]) => {
