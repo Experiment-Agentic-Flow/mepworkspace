@@ -118,6 +118,9 @@ export class LibraryTakeoffEffects {
           sizes: state.availableSizes.map((s) => s.size),
           componentProperties: {
             installationType: state.installationType,
+            material: state.material,
+            color: state.color,
+            finish: state.finish
           }
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });

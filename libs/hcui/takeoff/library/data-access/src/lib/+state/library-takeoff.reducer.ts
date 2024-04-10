@@ -9,6 +9,9 @@ export interface LibraryTakeoffState {
   contentCatalog: string | undefined;
   itemSize: string | undefined;
   installationType: string | undefined;
+  material: string | undefined;
+  color: string | undefined;
+  finish: string | undefined;
   availableSizes: ContentItemSize[];
 }
 
@@ -16,6 +19,9 @@ export const initialState: LibraryTakeoffState = {
   contentCatalog: undefined,
   itemSize: undefined,
   installationType: undefined,
+  material: undefined,
+  color: undefined,
+  finish: undefined,
   availableSizes: [],
 };
 
@@ -49,6 +55,9 @@ export const libraryTakeoffReducer = createReducer(
       availableSizes: availableSizes,
       itemSize: availableSizes.length === 1 ? availableSizes[0].size : undefined,
       installationType: action.content.installationType,
+      material: action.content.material,
+      color: action.content.color,
+      finish: action.content.finish,
     };
   }),
   on(LibraryTakeoffAction.sizeSelected, (state, action) => ({

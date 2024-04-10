@@ -13,7 +13,7 @@
   },
   // Message after deleting the list
   {
-    "NoDataMessage": "Select another folder to see your items"
+    "NoDataMessage": "Looks like you haven't added any content yet.\r\nClick the Add Item button to add a new item."
   },
   // List name after editing the list
   {
