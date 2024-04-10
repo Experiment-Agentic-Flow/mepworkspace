@@ -4,6 +4,7 @@ import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/dat
 import { BaseModalData, BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -34,6 +35,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     public readonly unitRepository: UnitRepository,
     private multiWindowService: MultiWindowService,
     private canvasManager: CanvasManager,
+    private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private activeCanvasService: ActiveCanvasService,
     private translation: TranslocoService,
     private titleBarService: TitleBarService
@@ -64,7 +66,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.activeCanvasService.areAnyAnnotationsLoaded$.pipe(take(2)).subscribe((loaded) => {
       if (loaded && this.selectedEstimateItem) {
-        this.canvasManager.selectAllObjectsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
+        this.graphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
       }
     });
 
@@ -81,7 +83,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const estimateDto = value.data as { estimateId: string; childItems: { estimateId: string }[] };
       this.selectedEstimateItem = this.getEstimateItemFromDto(estimateDto);
       this.stateService.selectEstimateItem(this.selectedEstimateItem);
-      this.canvasManager.selectAllObjectsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
+      this.graphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
     } else if (value.event === 'estimateItemAddedNotVisible') {
       this.showNoAddedItemVisibleModal(this.noAddedItemVisible);
     }

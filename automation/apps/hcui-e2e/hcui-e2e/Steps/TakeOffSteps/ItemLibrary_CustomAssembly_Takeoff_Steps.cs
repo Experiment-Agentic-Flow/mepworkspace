@@ -70,8 +70,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly_3, 0);
 
       _projectHelper.DeleteAllProjects();
-
-      _itemLibraryHelper.DeleteAllItemLists();
     }
 
     [Then(@"the Custom count only Assembly by adding a Count based Favorites item is displayed in the audit trail")]
@@ -82,8 +80,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _customCountOnlyAssembly02, 0);
 
       _projectHelper.DeleteAllProjects();
-
-      _itemLibraryHelper.DeleteAllItemLists();
     }
 
     [Then(@"the Custom Count only assembly is displayed in the audit trail")]
@@ -94,8 +90,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _customCountOnlyAssembly, 0);
 
       _projectHelper.DeleteAllProjects();
-
-      _itemLibraryHelper.DeleteAllItemLists();
     }
 
     [Then(@"the custom length only Assembly is displayed in the audit trail")]
@@ -116,8 +110,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly, 0);
 
       _projectHelper.DeleteAllProjects();
-
-      _itemLibraryHelper.DeleteAllItemLists();
     }
 
     [Then(@"the Custom LnC assembly that includes a count based item is displayed in the audit trail")]
@@ -128,8 +120,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly_2, 0);
 
       _projectHelper.DeleteAllProjects();
-
-      _itemLibraryHelper.DeleteAllItemLists();
     }
 
     [When(@"the estimator choose to add and commit a count based item into the Assembly")]

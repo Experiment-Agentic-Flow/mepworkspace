@@ -1,7 +1,7 @@
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Estimates;
-using hcui_e2e.Pages.NewItemLibrary;
+using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
@@ -22,16 +22,16 @@ namespace hcui_e2e.Helpers.AssertHelper
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
-    private NewItemsPage _newItemsPage;
+    private ItemsPage _itemsPage;
     private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
 
-    public AssertHelper(AuditTrailPage auditTrailPage, ProjectHelper projectHelper, SummaryPage summaryPage, NewItemsPage newItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
+    public AssertHelper(AuditTrailPage auditTrailPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
       _projectHelper = projectHelper;
       _spinner = spinner;
-      _newItemsPage = newItemsPage;
+      _itemsPage = ItemsPage;
       _summaryPage = summaryPage;
       _estimatesPage = estimatesPage;
     }
@@ -166,29 +166,29 @@ namespace hcui_e2e.Helpers.AssertHelper
 
     public void AssertItemsGrid(EstimateLineItemData estimateLineItemData, int lineItemRowindex)
     {
-      Assert.Equal(estimateLineItemData.CatalogNumber, _newItemsPage.ReturnTextForCatalogNumber(lineItemRowindex));
+      Assert.Equal(estimateLineItemData.CatalogNumber, _itemsPage.ReturnTextForCatalogNumber(lineItemRowindex));
 
-      Assert.Equal(estimateLineItemData.ItemDescription, _newItemsPage.ReturnTextForItemDescription(lineItemRowindex));
+      Assert.Equal(estimateLineItemData.ItemDescription, _itemsPage.ReturnTextForItemDescription(lineItemRowindex));
 
-      Assert.Equal(estimateLineItemData.Size, _newItemsPage.ReturnTextForSize(lineItemRowindex));
+      Assert.Equal(estimateLineItemData.Size, _itemsPage.ReturnTextForSize(lineItemRowindex));
 
-      Assert.Equal(estimateLineItemData.Material, _newItemsPage.ReturnTextForMaterial(lineItemRowindex));
+      Assert.Equal(estimateLineItemData.Material, _itemsPage.ReturnTextForMaterial(lineItemRowindex));
 
-      Assert.Equal(estimateLineItemData.ItemType, _newItemsPage.ReturnTextForItemType(lineItemRowindex));
+      Assert.Equal(estimateLineItemData.ItemType, _itemsPage.ReturnTextForItemType(lineItemRowindex));
 
-      Assert.Equal(estimateLineItemData.Manufacturer, _newItemsPage.ReturnTextForManufacturer(lineItemRowindex));
+      Assert.Equal(estimateLineItemData.Manufacturer, _itemsPage.ReturnTextForManufacturer(lineItemRowindex));
 
-      Assert.Equal(estimateLineItemData.Price, _newItemsPage.ReturnTextForPrice(lineItemRowindex));
+      Assert.Equal(estimateLineItemData.Price, _itemsPage.ReturnTextForPrice(lineItemRowindex));
 
-      Assert.Equal(estimateLineItemData.PriceUnit, _newItemsPage.ReturnTextForPriceUnit(lineItemRowindex));
+      Assert.Equal(estimateLineItemData.PriceUnit, _itemsPage.ReturnTextForPriceUnit(lineItemRowindex));
 
-      Assert.Equal(estimateLineItemData.Labor, _newItemsPage.ReturnTextForLabor(lineItemRowindex));
+      Assert.Equal(estimateLineItemData.Labor, _itemsPage.ReturnTextForLabor(lineItemRowindex));
 
-      Assert.Equal(estimateLineItemData.LaborUnit, _newItemsPage.ReturnTextForLaborUnit(lineItemRowindex));
+      Assert.Equal(estimateLineItemData.LaborUnit, _itemsPage.ReturnTextForLaborUnit(lineItemRowindex));
 
-      Assert.Equal(estimateLineItemData.MeasureType, _newItemsPage.ReturnTextForTakeoffBase(lineItemRowindex));
+      Assert.Equal(estimateLineItemData.MeasureType, _itemsPage.ReturnTextForTakeoffBase(lineItemRowindex));
 
-      _newItemsPage.IsCreateItemButtonEnabled();
+      _itemsPage.IsCreateItemButtonEnabled();
     }
   }
 }

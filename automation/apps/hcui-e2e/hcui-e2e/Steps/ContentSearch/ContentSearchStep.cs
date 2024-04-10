@@ -769,6 +769,7 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchPage.ClickFirstDataRow();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       AssertHelperforDrilldown(naElecdrilldownitem);
       _contentSearchPage.ClickCancelButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();

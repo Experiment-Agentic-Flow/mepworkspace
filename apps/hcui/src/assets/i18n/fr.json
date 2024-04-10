@@ -1339,20 +1339,6 @@
     "logOut": "Se déconnecter"
   },
   "wbs": {
-    "companyCategoryBreadcrumb": "Subdivisions d'entreprise",
-    "grid": {
-      "name": "Nom",
-      "industry": "Secteur",
-      "noItems": "Aucune étiquette trouvée",
-      "noItemsDescription": "Ajoutez des étiquettes pour vous aider à organiser et à filtrer votre estimation en segments logiques. <br/> Cliquez sur le bouton <b>Créer une étiquette</b> pour ajouter une nouvelle étiquette.",
-      "toolbar": {
-        "createTag": "Créer une étiquette"
-      }
-    },
-    "validationMessage": {
-      "nameRequired": "Le nom de l'étiquette est requis",
-      "nameAlreadyExists": "Le nom de l'étiquette existe déjà dans cette subdivision"
-    },
     "deleteTagDialogTitle": "Supprimer la étiquette",
     "deleteTagDialogDescription": "Lorsque vous supprimez cette étiquette, elle ne sera plus disponible pour les estimations, mais elle restera attachée aux éléments précédemment attribués. <br/><br/> Êtes-vous sûr de vouloir continuer?",
     "yesDeleteTag": "Oui, Supprimer l'étiquette",
