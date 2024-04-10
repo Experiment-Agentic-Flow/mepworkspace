@@ -40,6 +40,7 @@ export class GlobalConstants {
     public static ADD_FITTING_INFO: string = "addToSystemResponse";
     public static MANAGE_MODE_SYSTEM_STATE: string = "manageModeSystemState";
     public static SYSTEM_CREATION_SUCCESS: string = "systemCreationSuccess";
+    public static CATEGORY_CREATION_SUCCESS: string = "categoryCreationSuccess";
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
     public static PANEL_DATA_RESPONSE: string = 'applyPanelDataResponse';
@@ -52,6 +53,7 @@ export class GlobalConstants {
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
     public static SYSTEM_DELETED_SUCCESS: string = "systemDeletedSuccess";
     public static SYSTEM_RENAMED_SUCCESS: string = "systemRenamedSuccess";
+    public static CATEGORY_RENAMED_SUCCESS: string = "categoryRenamedSuccess";
     public static PLACECOUPLING_RESPONSE: string = "PlaceCouplingResponse";
     public static CONVERTSYSTEM_RESPONSE: string = "ConvertSystemResponse";
     public static CONVERT_OPTION_TITLE: string = "convertOptionTitle";
@@ -211,6 +213,7 @@ export class GlobalConstants {
     public static SystemName = 'System Name';
     public static System = 'System';
     public static Category = 'Category';
+    public static CreateCategoryReuqestName = 'CreateCategory';
 
     //Keys for message handler
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
@@ -311,12 +314,16 @@ export class GlobalConstants {
     public static ShowInEnclosingFolderLabel: string = "Show in Enclosing Folder"
 
     //keys for copy fittings
-    public static CopiedItems : string="copiedItems";
-    public static DuplicateItemsUpdate: string = "duplicateItemsUpdate";
-    public static ReplaceItemsUpdate: string = "replaceItemsUpdate";
-    public static SrcCopiedItems: string ="srcCopiedItems";
-    public static IsCustomContent: string = "isCustomContent";
-    public static CanExecutePasteLogic: string = "canExecutePasteLogic";
+    public static CopiedItems = "copiedItems";
+    public static DuplicateItemsUpdate = "duplicateItemsUpdate";
+    public static ReplaceItemsUpdate = "replaceItemsUpdate";
+    public static SrcCopiedItems ="srcCopiedItems";
+    public static IsCustomContent = "isCustomContent";
+    public static CanExecutePasteLogic = "canExecutePasteLogic";
+    public static ReplaceItemTitle = 'Replace Item';
+    public static ReplaceItemContent = 'Do you wish to replace the ';
+    public static FittingsBelogsTo = "Fittings belong to '";
+    public static PleasePasteIn = "' tab. Please paste in '";
     
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
@@ -364,8 +371,11 @@ export class GlobalConstants {
     public static BodyForDeleteFitting: string = 'Do you want to delete?';
     public static BodyForUnableDelete: string = "Can't delete ";
     public static BodyForErrorDelete: string = 'Error encountered while deleting. Please try again.';
+    public static ErrorCategoryOptions = 'Some error occurred. Please try again.';
     public static SystemExportSuccess: string = "SysQue Systems exported successfully";
     public static NoSysQueSystem: string = 'Please select SysQue Systems';
+    public static NameAlreadyExists = ' name already exists';
+    public static GenericTab = 'Generic Tab name not allowed in CustomContent';
 
     // Keys for System Manager
     public static ContainmentKey: string = 'Containment';

@@ -1,3 +1,5 @@
+import { MeasureType } from "./measure-type";
+
 export interface TopazItem {
   id: string;
   itemDescription: string;
@@ -7,7 +9,5 @@ export interface TopazItem {
   priceUnit: number;
   laborUnit: number;
   measureType: MeasureType;
-  hasMateria3DImage: boolean;
 }
 
-export enum MeasureType { Count = 'Count', Length = 'Length' };

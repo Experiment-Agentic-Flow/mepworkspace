@@ -13,6 +13,8 @@ import { BackendService } from '../../../../../utils/src';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { CategoryOptionsReturnCodes } from '../../models/category-options-return-codes';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({
   providedIn: 'root',
@@ -24,7 +26,7 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     public backendService: BackendService
   ) {}
 
-  requestSystemOptions(
+  public requestSystemOptions(
     nameOfRequest: string,
     systemName: string,
     selectedCategory: string,
@@ -37,15 +39,26 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     return of(result) as Observable<SystemOptionsReturnCodes>;
   }
 
-  closeWindow() {
-    this.backendService.messageHandler.sendRequest('OnCloseWindow');
+  public requestCategoryOptions(
+    requestName: string,
+    newCategoryName: string,
+    systemName: string,
+    oldCategoryName?: string
+  ): CategoryOptionsReturnCodes {
+    return requestName === GlobalConstants.CreateCategoryReuqestName
+      ? this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName])
+      : this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName, oldCategoryName]);
   }
 
-  windowResize(height: number) {
-    this.backendService.messageHandler.sendRequest('ChangeHeight', [height]);
+  public closeWindow() {
+    this.backendService.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
   }
 
-  updateSystemInfo(sytemName: string) {
+  public windowResize(height: number) {
+    this.backendService.messageHandler.sendRequest(GlobalConstants.ChangeHeight, [height]);
+  }
+
+  public updateSystemInfo(sytemName: string) {
     let systemInfo = [];
     this.store.select(selectSystemInfo).subscribe((data: SystemInfo[]) => {
       systemInfo = data;
@@ -55,13 +68,12 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     this.store.dispatch(UpdateSystemInfoSuccess({ systemInfo: systemInfo }));
   }
 
-  getSystemState(): SysqueElectricalState {
-    const scope = this.localStorageService.getStorage('scope');
-    const state = this.localStorageService.getStorage(scope) as SysqueElectricalState;
-    return state;
+  public getSystemState(): SysqueElectricalState {
+    const scope = this.localStorageService.getStorage(GlobalConstants.SCOPE);
+    return this.localStorageService.getStorage(scope) as SysqueElectricalState;
   }
 
-  showWindow() {
+  public showWindow() {
     this.backendService.onShowWindow();
   }
 }

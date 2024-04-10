@@ -82,7 +82,7 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const wbsFacadeStub = <any>{
-      customerWbsNodes$: of(),
+      wbsNodes$: of(),
     };
 
     const mepAuthenticateFacade = <any>{
@@ -117,7 +117,7 @@ describe('GraphicalTakeoffStateService', () => {
       },
       updateScale() {},
     };
-    
+
     const notifyDetachedWindowService = <any>{
       notifyActiveAnnotationsUpdated() {},
     };

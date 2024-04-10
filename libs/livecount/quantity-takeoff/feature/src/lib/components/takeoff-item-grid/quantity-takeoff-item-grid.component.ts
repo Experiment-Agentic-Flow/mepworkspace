@@ -42,6 +42,7 @@ import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Guid } from 'guid-typescript';
 import { ItemTypesQuantitiesMapping } from '../../assets/default-data/item-types-quantities-mapping';
+import { QuantityNames } from '../../assets/default-data/quantity-names';
 
 @Component({
   selector: 'mep-quantity-takeoff-item-grid',
@@ -50,7 +51,6 @@ import { ItemTypesQuantitiesMapping } from '../../assets/default-data/item-types
 })
 export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
-  @ViewChild('showConnectViewer', { static: true }) showConnectViewer: TemplateRef<any>;
   @ViewChild('viewSelector', { static: true }) viewSelector: TemplateRef<any>;
   @ViewChild('viewMenus', { static: true }) viewMenus: TemplateRef<any>;
   @ViewChild('columnOptions', { static: true }) columnOptionsTemplate: TemplateRef<any>;
@@ -65,7 +65,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   filter: FilterOptions;
   takeoffItems: DataSource;
   isGroupingApplied = false;
-  show3DViewer = false;
   hasAnnotation: boolean;
   selectedView: View;
   defaultView: View = {
@@ -80,13 +79,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   groupKeys: string[];
   quantityTakeoffItemDetailColumns: string[];
   rowSelector: string = 'rowSelector';
-  visibleColumnsList: { name: string; caption: string }[] = [];
-  hiddenColumnsList: { name: string; caption: string }[] = [];
+  visibleColumnsList: { id: string; text: string }[] = [];
+  hiddenColumnsList: { id: string; text: string }[] = [];
 
   columnsToShow: string[];
   model3DProperties: string[];
   @Output() addTakeoff = new EventEmitter();
-  @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewGroupingAndHiddenColumnInfo: EventEmitter<{ groupInfo?: string[]; hiddenColumnInfo?: string[] }> =
     new EventEmitter();
@@ -106,21 +104,16 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
     this.quantityTakeoffItemDetailColumns = [
+      this.rowSelector,
       this.takeoffItemGridColumnDefinition.itemDescription.name,
       this.takeoffItemGridColumnDefinition.itemType.name,
       this.takeoffItemGridColumnDefinition.origin.name,
       this.takeoffItemGridColumnDefinition.documentName.name,
-      this.rowSelector,
     ];
   }
 
   ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
-
-    this.route.paramMap.subscribe((params: ParamMap) => {
-      this.show3DViewer = params.get('modelId') ? true : false;
-      if (this.show3DViewer) this.on3DViewToggleClick({ value: this.show3DViewer });
-    });
     this.stateService.model3DProperties$.pipe(takeUntil(this.unsubscribe$)).subscribe((properties) => {
       this.model3DProperties = properties;
     });
@@ -388,12 +381,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         htmlTemplateRef: this.columnOptionsButtonTemplate,
       },
       {
-        ...defaultCustomHtmlToolbarItem,
-        id: 'showConnectViewer',
-        location: 'before',
-        htmlTemplateRef: this.showConnectViewer,
-      },
-      {
         name: 'groupPanel',
       },
       {
@@ -444,6 +431,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
                 : true)
           );
         }
+      });
+      let currentVisibleColumns = [...this.quantityTakeoffItemDetailColumns, ...this.columnsToShow];
+      //set the visible index of the columns only for the visible columns in order
+      currentVisibleColumns.forEach((column) => {
+        this.mepGrid.dxGrid.instance.columnOption(column, 'visibleIndex', currentVisibleColumns.indexOf(column));
       });
     }
     //before grid initialization, update the grid option
@@ -500,8 +492,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   private removeDuplicateColumns(tempCol: any[]) {
     let result = [];
-    tempCol.forEach((col) => {
-      if (!result.includes(col)) {
+    Object.values(QuantityNames).forEach((col) => {
+      if (tempCol.includes(col) && !result.includes(col)) {
         result.push(col);
       }
     });
@@ -530,7 +522,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.isGroupingApplied = this.groupKeys.length > 0;
       this.viewGroupingAndHiddenColumnInfo.emit({
         groupInfo: this.isGroupingApplied ? this.groupKeys : undefined,
-        hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.name) : [],
+        hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
       });
     }
     this.validateIsGridEditEvent(event);
@@ -553,11 +545,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         case ValidEditOperations.resizing:
         case ValidEditOperations.orderChange: {
           this.isGridEdited = event.previousValue !== event.value;
+          break;
         }
         case ValidEditOperations.filtering:
         case ValidEditOperations.grouping:
         case ValidEditOperations.sorting: {
           this.isGridEdited = event.value !== null || (event.value === null && event.previousValue !== null);
+          break;
         }
       }
 
@@ -583,11 +577,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   deleteSelectedRow() {
     this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow.id);
   }
-  on3DViewToggleClick($event) {
-    this.show3DViewer = $event.value;
-    this.on3DViewerToggleChange.emit(this.show3DViewer);
-    if (!this.show3DViewer) this.router.navigate(['/quantity-takeoff']);
-  }
+  
   updateGridState() {
     const gridState = this.selectedView.gridConfig;
     this.isGroupingApplied = this.selectedView.groupInfo?.length > 0;
@@ -605,7 +595,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.stateService.updateMepGridView(this.selectedView.id, 'Value', {
       gridConfig: this.currentGridStateInfo,
       groupInfo: this.groupKeys,
-      hiddenColumnsInfo: this.hiddenColumnsList?.map((col) => col.name),
+      hiddenColumnsInfo: this.hiddenColumnsList?.map((col) => col.id),
     });
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
@@ -614,7 +604,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     let allVisibleColumns = this.getCurrentApplicableVisibleColumns();
     if (allVisibleColumns) {
       this.visibleColumnsList = allVisibleColumns.map((column) => {
-        return { caption: column.name.includes(',') ? column.name : column.caption, name: column.name };
+        return { text: column.name.includes(',') ? column.name : column.caption, id: column.name };
       });
     }
   }
@@ -626,53 +616,77 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
     if (allColumnNames) {
       let hiddenColumnsNameList = allColumnNames
-        .filter((column) => this.visibleColumnsList.findIndex((col) => col.name === column) == -1)
+        .filter((column) => this.visibleColumnsList.findIndex((col) => col.id === column) == -1)
         .filter((column) => groupedColumnNames?.findIndex((col) => col.name === column) == -1);
 
       hiddenColumnsNameList.forEach((column) => {
         let columnDetails = this.gridOptions.columns.find((col) => col?.name === column);
 
         if (columnDetails) {
-          this.hiddenColumnsList.push({ caption: columnDetails.caption, name: columnDetails.name });
+          this.hiddenColumnsList.push({ text: columnDetails.caption, id: columnDetails.name });
         } else {
-          this.hiddenColumnsList.push({ caption: column, name: column });
+          this.hiddenColumnsList.push({ text: column, id: column });
         }
       });
-      this.hiddenColumnsList.sort((a, b) => a.caption.localeCompare(b.caption));
-      
+      this.hiddenColumnsList.sort((a, b) => a.text.localeCompare(b.text));
     }
   }
 
-  onApplyChanges(changes: { visibleList: { name: string; caption: string }[] }) {
+  onApplyChanges(changes: { visibleList: { id: string; text: string }[] }) {
     let currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
       return col.name;
     });
-    let visibleListColumn = changes.visibleList.map((col) => col.name);
-    let propertiesToRemove = currentVisibleColumns.filter((columnName) => columnName.includes(','));
-    this.removeColumnConfiguration(propertiesToRemove);
-    let propertiesToAdd = visibleListColumn.filter((columnName) => columnName.includes(','));
-    this.addColumnConfiguration(propertiesToAdd);
+    let visibleListColumn = changes.visibleList.map((col) => col.id);
     if (
       !(
-        currentVisibleColumns.length == visibleListColumn.length &&
+        currentVisibleColumns.length === visibleListColumn.length &&
         currentVisibleColumns.every((column, index) => column === visibleListColumn[index])
       )
     ) {
-      this.getAllApplicableColumns()?.forEach((columnName) => {
-        this.mepGrid.dxGrid.instance.columnOption(
-          columnName,
-          'visible',
-          changes.visibleList.findIndex((col) => col.name === columnName) > -1
-        );
-      });
+      this.handlePropertiesColumnConfigurations(currentVisibleColumns, visibleListColumn);
+      this.handleColumnVisibilityAndOrder(visibleListColumn);
       this.mepGrid.dxGrid.instance.repaint();
       this.quantityTakeoffManagerFacade.setGridEdited(true);
       this.viewGroupingAndHiddenColumnInfo.emit({
         groupInfo: this.isGroupingApplied ? this.groupKeys : undefined,
-        hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.name) : [],
+        hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
       });
-      this.updateVisibleAndHiddenList();
     }
+    this.updateVisibleAndHiddenList();
+  }
+
+  handlePropertiesColumnConfigurations(currentVisibleColumns: string[], visibleListColumn: string[]) {
+    let propertiesToRemove = currentVisibleColumns.filter((columnName) => columnName.includes(','));
+    if (propertiesToRemove.length > 0) {
+      this.removeColumnConfiguration(propertiesToRemove);
+    }
+    let propertiesToAdd = visibleListColumn.filter((columnName) => columnName.includes(','));
+    if (propertiesToAdd.length > 0) {
+      this.addColumnConfiguration(propertiesToAdd);
+    }
+  }
+
+  handleColumnVisibilityAndOrder(visibleListColumn: string[]) {
+    //set Visibility
+    this.getAllApplicableColumns()?.forEach((columnName) => {
+      this.mepGrid.dxGrid.instance.columnOption(
+        columnName,
+        'visible',
+        visibleListColumn.findIndex((col) => col === columnName) > -1
+      );
+    });
+    //set the column order as per the visible list
+    let column = this.mepGrid.dxGrid?.instance
+      .getVisibleColumns()
+      .filter((column) => column.groupIndex === undefined)
+      .map((col) => col.name);
+    column.forEach((columnName) => {
+      this.mepGrid.dxGrid.instance.columnOption(
+        columnName,
+        'visibleIndex',
+        visibleListColumn.findIndex((col) => col === columnName) + 1
+      );
+    });
   }
 
   removeColumnConfiguration(columnNames: string[]) {
@@ -680,13 +694,14 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.mepGrid.dxGrid?.instance.deleteColumn(columnName);
     });
   }
+
   addColumnConfiguration(columnNames: string[]) {
     columnNames.forEach((columnName) => {
       let column = createColumnOptions({
         dataField: columnName,
         name: columnName,
         dataType: 'string',
-        visible: true,
+        visible: false,
         caption: columnName.split(',')[0], // to show only propertyName
         allowEditing: false,
         allowSorting: false,
@@ -714,6 +729,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   getAllApplicableColumns() {
+    this.model3DProperties = this.model3DProperties ?? [];
     //All Applicable Columns based on Item type other than Row selector
     return [
       ...this.quantityTakeoffItemDetailColumns.filter((column) => column !== this.rowSelector),

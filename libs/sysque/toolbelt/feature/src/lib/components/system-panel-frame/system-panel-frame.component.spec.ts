@@ -995,7 +995,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.disableApplyBtn).toBe(true);
   });
 
-
   it('should call updateLocalStorage when the event key is in ADD_FITTING_MODE_CLICKED', () => {
     const event = new StorageEvent('storage', {
       key: GlobalConstants.ADD_FITTING_MODE_CLICKED,
@@ -1003,5 +1002,21 @@ describe('SystemPanelFrameComponent', () => {
     const updateSystemListSpy = jest.spyOn(facade, 'updateLocalStorage');
     component.storageEventListener(event);
     expect(updateSystemListSpy).toHaveBeenCalled();
+  });
+
+  it('should update dockedState.categoryList when the event key is in CATEGORY_CREATION_SUCCESS', () => {
+    const mockCategories: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
+    ];
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
+    jest.spyOn(facade, 'selectCategories').mockReturnValue(of(mockCategories));
+
+    component.storageEventListener(mockEvent);
+
+    expect(component.dockedState.categoryList).toEqual(mockCategories);
   });
 });

@@ -7,3 +7,4 @@ export * from './lib/components/distributionboard-phase/distributionboard-phase.
 export * from './lib/components/distributionboard-noofways/distributionboard-noofways.component';
 export * from './lib/components/distributionboard-diversity/distributionboard-diversity.component';
 export * from './lib/components/distributionboard-demandthreshold/distributionboard-demandthreshold.component';
+export * from './lib/components/distributionboard-voltagedropreserve/distributionboard-voltagedropreserve.component';
