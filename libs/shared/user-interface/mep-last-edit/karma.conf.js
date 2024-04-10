@@ -11,7 +11,7 @@ module.exports = function (config) {
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: '../../../../testreports/shared-user-interface-mep-last-edit',
-      outputFile: 'shared-user-interface-mep-grid.xml',
+      outputFile: 'shared-user-interface-mep-last-edit.xml',
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
