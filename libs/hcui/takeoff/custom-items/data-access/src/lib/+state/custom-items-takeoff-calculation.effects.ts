@@ -41,7 +41,6 @@ export class CustomItemsTakeoffCalculationEffects {
         CoreTakeoffBroadcast.takeoffPriceQuantityChanged,
         CoreTakeoffBroadcast.takeoffPriceCleared,
         CoreTakeoffBroadcast.takeoffPriceQuantityCleared,
-        CoreTakeoffAction.pricingLoaded
       ),
       withLatestFrom(this.coreTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(([action, activeTakeoff, contentCatalog]) => contentCatalog === activeTakeoff.catalog),
@@ -68,7 +67,6 @@ export class CustomItemsTakeoffCalculationEffects {
         CoreTakeoffBroadcast.takeoffLaborUnitChanged,
         CoreTakeoffBroadcast.takeoffLaborCleared,
         CoreTakeoffBroadcast.takeoffLaborUnitCleared,
-        CoreTakeoffAction.laborLoaded
       ),
       withLatestFrom(this.coreTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(([action, activeTakeoff, contentCatalog]) => contentCatalog === activeTakeoff.catalog),

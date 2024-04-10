@@ -21,11 +21,14 @@ namespace sxui_e2e.Pages
     private By _buttonCopyItems = By.Id("copyText");
     private By _buttonCreateQuote = By.Id("bomOpenQuotePage");
     private By _buttonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
+    private By _buttonEditBomLine = By.Id("editBomLineButton");
     private By _buttonGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
     private By _buttonOrder = By.Id("bomOpenOrderPage");
+    private By _buttonSaveEditBomItems = By.Id("btnEditProject");
     private By _checkbox = By.CssSelector(".dx-checkbox-icon");
     private By _checkboxChecked = By.CssSelector(".dx-checkbox-checked");
     private By _columnGrouping = By.Id("columnGroupingContainer");
+    private By _editBomItemsCostCode = By.Id("costCode");
     private By _itemsSelected = By.Id("showItemsSelected");
     private By _kebabMenu = By.Id("moreActionsBtn");
     private By _modalButtonYesDelete = By.Id("modalSubmit");
@@ -87,7 +90,8 @@ namespace sxui_e2e.Pages
     public void ClickCreateNewTab() => ActionsHelper.ClickShadowRoot(_tabParent, _modalTabCreateNew);
 
     public void ClickCreateQuoteButton() => ActionsHelper.Click(_buttonCreateQuote);
-
+    public void ClickEditBomLineButton() => ActionsHelper.Click(_buttonEditBomLine);
+    public void ClickEditBomItemsSaveButton() => ActionsHelper.Click(_buttonSaveEditBomItems);
     public void ClickGetPricesButton() => ActionsHelper.Click(_buttonGetPricesButton);
 
     public void ClickKebabMenu() => ActionsHelper.Click(_kebabMenu);
@@ -105,7 +109,7 @@ namespace sxui_e2e.Pages
     public void EnterBomName(string name) => ActionsHelper.SendKeys(_modalBomName, name);
 
     public void EnterBOMNameSearch(string name) => ActionsHelper.SendKeys(_modalBOMNameSearch, name);
-
+    public void EnterCostCode(string costCode) => ActionsHelper.SendKeys(_editBomItemsCostCode, costCode);
     public void EnterDescription(string description) => ActionsHelper.SendKeys(_modalBomDescription, description);
 
     public void MoveScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_scrollbar, coords);
@@ -137,11 +141,9 @@ namespace sxui_e2e.Pages
     public string ReturnSupplierName() => ActionsHelper.ReturnText(_gridSupplierName);
 
     public string ReturnSupplierPrice() => ActionsHelper.ReturnText(_gridSupplierPrice);
-
     public void WaitUntilBOmDeleteItemButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_bomDeleteItem);
 
     public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_columnGrouping);
-
     public void WaitUntilButtonDisabledInvisible() => WaitHelper.WaitUntilElementIsInvisible(_buttonDisabled);
 
     public void WaitUntilCheckboxChecked() => WaitHelper.WaitUntilElementIsVisible(_checkboxChecked);

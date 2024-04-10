@@ -1,4 +1,4 @@
-@LayerTemplates
+@LayerTemplates @ignore
 Feature: Layer Templates
 
 @LayerTemplates

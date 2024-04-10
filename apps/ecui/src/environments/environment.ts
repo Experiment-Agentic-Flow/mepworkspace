@@ -33,7 +33,6 @@ export const environment = {
   wbsURI: 'https://dev-services.trimbleplatform.ninja/workbreakdowns',
   formulaEngineURI: 'https://dev-services.trimbleplatform.ninja/formulas',
   estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals',
-  applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   get drawingCompareSettings() {
@@ -81,7 +80,6 @@ export const environment = {
     layerTemplates: false,
     autoCountTool: false,
     automateTakeoffTool: false,
-    createJobs: false,
     areaTool: true,
     mergeSplit: false,
     multiPageRuns: true,

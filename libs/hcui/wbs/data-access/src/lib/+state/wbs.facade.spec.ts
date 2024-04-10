@@ -8,6 +8,10 @@ import * as WbsActions from './wbs.actions';
 import { WbsFacade } from './wbs.facade';
 import { WbsPartialState, WbsState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
+import { WbsReferenceData } from '../models/wbsReferenceData';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { hot } from 'jasmine-marbles';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -22,14 +26,15 @@ describe('WbsFacade', () => {
     additionalTreesToCreate: [],
     isWbsUpdateInProgress: false,
     defaultNodeCopies: [],
-    selectedCategory: undefined
+    selectedCategory: undefined,
   };
 
   let store: MockStore<WbsPartialState>;
+  let actions$;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [WbsFacade, provideMockStore({ initialState })],
+      providers: [WbsFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
 
     store = TestBed.inject(Store) as MockStore<WbsPartialState>;
@@ -124,7 +129,7 @@ describe('WbsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.loadNodes({ treesInformation: expectedPayload }));
   });
 
-  it('customerWbsNodes$ should return the nodes provided by selector from store', () => {
+  it('wbsNodes$ should return the nodes provided by selector from store', () => {
     const expectedNodes = [<any>{ treeName: 'treeName' }];
 
     spyOn(store, 'select').and.callFake((selector) => {
@@ -136,7 +141,7 @@ describe('WbsFacade', () => {
 
     const subject = TestBed.inject(WbsFacade);
     const emits = [];
-    subject.customerWbsNodes$.subscribe((data) => emits.push(data));
+    subject.wbsNodes$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expectedNodes);
   });
 
@@ -292,27 +297,6 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-  it('activeWbsNodes$ should return the active nodes from state', () => {
-    const expected: WbsNode[] = [
-      <any>{
-        id: '12',
-        nodeName: 'test',
-      },
-    ];
-
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getActiveNodes) {
-        return of(expected);
-      }
-      return EMPTY;
-    });
-
-    const subject = TestBed.inject(WbsFacade);
-    const emits = [];
-    subject.activeWbsNodes$.subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual(expected);
-  });
-
   it('setSelectedNodesExtended() should dispatch an setSelectedNodesExtended() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -320,7 +304,7 @@ describe('WbsFacade', () => {
 
     subject.setSelectedNodesExtended([]);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedNodesExtended( { wbsNodesExtended: [] } ));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: [] }));
   });
 
   it('getTreeIdColors should return a list with treeId and color by treeIds', () => {
@@ -354,10 +338,179 @@ describe('WbsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(WbsFacade);
 
-    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3'};
+    const expectedSelectedCategory = {
+      id: '1',
+      name: 'Area',
+      treeName: 'wbs3',
+      forestId: 'forest1',
+      industry: DiscriminatorIndustry.Electrical,
+    };
 
     subject.setSelectedCategory(expectedSelectedCategory);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.categorySelected( { category: expectedSelectedCategory } ));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      WbsActions.categorySelected({ category: expectedSelectedCategory })
+    );
+  });
+
+  describe('getCompanyCategories', () => {
+    it('should return the categories for a company with the industry and region info based on the companyIndustries', () => {
+      const wbs1Id = '1';
+      const wbs2Id = '2';
+      const wbs1Name = 'wbs1';
+      const wbs2Name = 'wbs2';
+      const expectedRegion = 'UK';
+      const expectedTier = Tier.Pro;
+      const expectedWbsReferenceTrees: WbsReferenceData[] = [
+        <any>{
+          treeId: wbs1Id,
+          treeName: wbs1Name,
+          region: expectedRegion,
+          industry: DiscriminatorIndustry.Mechanical,
+          tier: expectedTier,
+        },
+        <any>{
+          treeId: wbs2Id,
+          treeName: wbs2Name,
+          region: expectedRegion,
+          industry: DiscriminatorIndustry.Electrical,
+          tier: expectedTier,
+        },
+        <any>{
+          treeId: '3',
+          treeName: 'wbs1',
+          region: 'US',
+          industry: DiscriminatorIndustry.Mechanical,
+          tier: expectedTier,
+        },
+        <any>{
+          treeId: '4',
+          treeName: 'wbs1',
+          region: 'CA',
+          industry: DiscriminatorIndustry.Mechanical,
+          tier: expectedTier,
+        },
+      ];
+
+      const expectedCustomerTrees: WbsTreeResponse[] = [
+        <any>{ id: wbs1Id, name: wbs1Name },
+        <any>{ id: wbs2Id, name: wbs2Name },
+        <any>{ id: '112', name: 'n12' },
+      ];
+
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === wbsQuery.getAllWbsReferenceData) {
+          return of(expectedWbsReferenceTrees);
+        }
+        if (selector === wbsQuery.getCustomerTrees) {
+          return of(expectedCustomerTrees);
+        }
+        return EMPTY;
+      });
+
+      const expectedCompanyCategories: WbsTreeResponse[] = [
+        <any>{
+          id: wbs1Id,
+          name: wbs1Name,
+          region: expectedRegion,
+          industry: DiscriminatorIndustry.Mechanical,
+        },
+        <any>{
+          id: wbs2Id,
+          name: wbs2Name,
+          region: expectedRegion,
+          industry: DiscriminatorIndustry.Electrical,
+        },
+      ];
+      const subject = TestBed.inject(WbsFacade);
+      const emits = [];
+
+      subject.getCompanyCategories(expectedRegion, expectedTier, [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]).subscribe((data) => emits.push(data));
+
+      expect(emits[0]).toEqual(expectedCompanyCategories);
+    });
+
+    it('should return empty categories for a company with empty companyIndustries', () => {
+      const wbs1Id = '1';
+      const wbs2Id = '2';
+      const wbs1Name = 'wbs1';
+      const wbs2Name = 'wbs2';
+      const expectedRegion = 'UK';
+      const expectedTier = Tier.Pro;
+      const expectedWbsReferenceTrees: WbsReferenceData[] = [
+        <any>{
+          treeId: wbs1Id,
+          treeName: wbs1Name,
+          region: expectedRegion,
+          industry: DiscriminatorIndustry.Mechanical,
+          tier: expectedTier,
+        },
+        <any>{
+          treeId: wbs2Id,
+          treeName: wbs2Name,
+          region: expectedRegion,
+          industry: DiscriminatorIndustry.Electrical,
+          tier: expectedTier,
+        },
+      ];
+
+      const expectedCustomerTrees: WbsTreeResponse[] = [
+        <any>{ id: wbs1Id, name: wbs1Name },
+        <any>{ id: wbs2Id, name: wbs2Name },
+        <any>{ id: '112', name: 'n12' },
+      ];
+
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === wbsQuery.getAllWbsReferenceData) {
+          return of(expectedWbsReferenceTrees);
+        }
+        if (selector === wbsQuery.getCustomerTrees) {
+          return of(expectedCustomerTrees);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(WbsFacade);
+      const emits = [];
+
+      subject.getCompanyCategories(expectedRegion, expectedTier).subscribe((data) => emits.push(data));
+
+      expect(emits[0]).toEqual([]);
+    });
+  });
+
+  it('tagCreatedSuccess$ should be triggered by bulkUpdateNodesSuccess and return the node being updated and not deleted', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const node = <any>{ id: '112', nodeName: 'blabla', treeId: 'f1', deleted: false };
+    actions$ = hot('a', {
+      a: WbsActions.bulkUpdateNodesSuccess({
+        nodes: [node],
+        defaultDeletedNodes: [],
+        forestId: '1',
+        treeId: 'f1',
+      }),
+    });
+
+    expect(subject.tagCreatedSuccess$).toBeObservable(
+      hot('a', {
+        a: node,
+      })
+    );
+  });
+
+  it('tagCreatedFailure$ should be triggered by bulkUpdateNodesFailure and return the node being updated and not deleted', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const node = <any>{ id: '112', nodeName: 'blabla', treeId: 'f1', deleted: false };
+    actions$ = hot('a', {
+      a: WbsActions.bulkUpdateNodesFailure({
+        nodes: [node]
+      }),
+    });
+
+    expect(subject.tagCreatedFailure$).toBeObservable(
+      hot('a', {
+        a: node,
+      })
+    );
   });
 });

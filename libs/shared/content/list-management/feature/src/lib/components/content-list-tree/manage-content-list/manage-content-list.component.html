@@ -29,7 +29,7 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
-      <form [formGroup]="manageListForm" id="manageListForm" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+      <form [formGroup]="manageListForm" id="manageListForm" (ngSubmit)="onSubmit()">
         <div class="form-group">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('listDescriptionLabel') }}</label>
           <input
@@ -64,9 +64,21 @@
             type="checkbox"
             (change)="onAddTopLevelListChange()"
           />
-          <label class="theme-checkbox-label">
+          <label class="theme-checkbox-label" data-test-label="addTopLevelList" (click)="onAddTopLevelListLabelClicked()">
             {{ t('addTopLevelListLabel') }}
           </label>
+          <dx-tooltip
+           *ngIf="selectedList?.isSeeded"
+            [target]="addTopLevelList"
+            position="top"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data of 'content'">
+              <p>{{ t('seededListTooltip') }}</p>
+            </div>
+          </dx-tooltip>
         </div>
       </form>
     </div>

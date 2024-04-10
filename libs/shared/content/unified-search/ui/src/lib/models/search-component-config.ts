@@ -1,1 +1,3 @@
-export interface SearchComponentConfig {}
+export interface SearchComponentConfig {
+    searchTermMinLength: number;
+}

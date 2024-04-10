@@ -34,7 +34,7 @@
     height: 30px;
     padding: 5px;
     color: #363545;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 14px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -46,7 +46,7 @@
     height: 30px;
     padding: 5px;
     color: #363545;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -79,7 +79,7 @@
 .placeholder-style {
     height: 23px;
     color: #979797;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 14px;
     font-style: italic;
     font-weight: 300;
@@ -105,7 +105,7 @@
 .placeholder-error-style {
     height: 23px;
     color: #E72B2D;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 14px;
     font-style: italic;
     font-weight: 300;
@@ -121,7 +121,7 @@
 
 .magic-label {
     height: 16px;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 14px;
     line-height: 15px;
     color: #a8a8a3;
@@ -130,7 +130,7 @@
 
 .magic-label-medium {
     height: 16px;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     line-height: 13px;
     color: #a8a8a3;
@@ -233,7 +233,7 @@
     height: 40px;
     /* padding: 0px 16px 0px 16px; */
     color: #363545;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 14px;
     /* min-width: 150px; */
 }

@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.GraphicalTakeOff
@@ -42,7 +43,7 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
 
     public void IsLinkItemFromAnnotationIconEnabled() => ActionsHelper.IsElementEnabled(_byLinkItemFromAnnotationIcon);
 
-    public void IsUnlinkAnnotationEnabled() => ActionsHelper.IsElementEnabled(_byUnlinkItemFromAnnotationIcon);
+    public void IsUnlinkAnnotationEnabled() => ActionsHelper.IsElementEnabled(_byUnlinkItemFromAnnotationIcon, Times.THREE_SECONDS);
 
     public void VerifyGreenLinkedBadgIsPresent() => WaitHelper.WaitUntilElementIsVisible(_byGreenLinkedBadge);
 

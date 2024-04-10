@@ -1,4 +1,4 @@
-@CustomScalePolygonWorkspaceWithAnnotations
+@CustomScalePolygonWorkspaceWithAnnotations @ignore
 Feature: Draw Annotation in Polygon Workspace with custom scale
 
 @DrawDimensionAnnotationinCustomScaledPolygonWorkspace

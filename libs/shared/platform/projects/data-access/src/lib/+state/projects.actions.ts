@@ -65,6 +65,8 @@ export const deleteProjectError = createAction('[Projects] Delete Project Error'
 
 export const selectProject = createAction('[Projects] Select Project', (projectId: string) => ({ projectId }));
 
+export const setProjectWithoutAccess = createAction('[Projects] Set Project Without Access', (projectId: string) => ({ projectId }));
+
 export const resetSelectedProject = createAction('[Projects] Reset Selected Project');
 
 export const getFilesAndFolders = createAction('[Files And Folders] Get Files And Folders');
@@ -97,7 +99,7 @@ export const getProject = createAction('[Projects] Get Project', (projectId: str
 
 export const getProjectSuccess = createAction('[Projects] Get Project Success', props<{ project: ProjectResponse }>());
 
-export const getProjectFailure = createAction('[Projects] Get Project Failure', props<{ errorMessage: any }>());
+export const getProjectFailure = createAction('[Projects] Get Project Failure', props<{ errorMessage: any ; projectId: string}>());
 
 export const createAddress = createAction(
   '[Projects] Create Address',

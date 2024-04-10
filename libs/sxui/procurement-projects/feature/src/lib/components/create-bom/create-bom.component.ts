@@ -82,11 +82,13 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     this.bomFormatList = CreateBomConstants.bomFormatList;
     this.bomDisplayList = this.bomFormatList.map(x => x.displayName);
 
-    this.projectsFacade.allUserProjects$.pipe(take(1)).subscribe(
-      (projects) => {
-        this.projectList = projects;
-        this.projectDisplayList = projects.map(x => x.name);
-      });
+    this.projectsFacade.allUserProjects$.pipe(take(1)).subscribe((projects) => {
+      this.projectList = projects;
+      this.projectDisplayList = projects.map(({ name, id }) => ({
+        name,
+        id,
+      }));
+    });
 
       this.createBomForm.get('bomFormat').valueChanges.subscribe(val => {
         this.costCodeRequired = val === 'Accubid Classic';
@@ -105,7 +107,7 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     this.projectsFacade.selectedProject$
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe(project => {
-          project && this.assignToProjectControl.setValue(project.name)
+          project && this.assignToProjectControl.setValue(project?.id)
         });
   }
 
@@ -123,7 +125,7 @@ export class CreateBomComponent implements OnInit, OnDestroy {
   submit(){
   	this.showSpinner = true;
     const format = this.bomFormatList.find(x => x.displayName === this.bomFormatControl.value);
-    const projectId = this.projectList.find(x => x.name === this.assignToProjectControl.value).id;
+    const projectId = this.projectList.find(x => x.id === this.assignToProjectControl.value).id;
 
     this.projectsFacade.createBomDefinition({
       applicationName: format.applicationName,

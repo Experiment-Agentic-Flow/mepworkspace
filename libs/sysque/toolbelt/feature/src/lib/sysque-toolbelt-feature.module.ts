@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -27,8 +31,8 @@ import { SysQueSharedUiModule } from '../../../../shared/ui/src/lib/sysque-share
 import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
 import { AppShellComponent } from './app-shell/app-shell.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
-import { SysqueSystemOptionsComponent } from './sysque-system-options/sysque-system-options.component';
-import { RemoveSystemComponent } from './remove-system/remove-system.component';
+import { RemoveSystemCategoryComponent } from './remove-system-category/remove-system-category.component';
+import { SysqueSystemCategoryOptionsComponent } from './sysque-system-category-options/sysque-system-category-options.component';
 import { FormsModule } from '@angular/forms';
 import { AboutDialogComponent } from './components/workspace/about-dialog/about-dialog.component';
 import { ImportScheduleComponent } from './components/tools/import-schedule/import-schedule.component';
@@ -81,8 +85,8 @@ import { ConduitSettingsItemNumberTagComponent } from './components/workspace/an
 import { ConduitSettingsSizeTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/size-tag/conduit-settings-size-tag.component';
 import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/spool-tag/conduit-settings-spool-tag.component';
 import { ManageModeDestPanelFrameComponent } from './components/manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
-import { AddFamilyInformation } from './components/add-family-information/add-family-information.component';
-import { AddFamilyInformationWithDiagram } from './components/add-family-information-with-diagram/add-family-information-with-diagram.component';
+import { CableTrayFamilyInformation } from './components/add-family-information/cable-tray-family-information/cable-tray-family-information.component';
+import { FieldFabFamilyInformation } from './components/add-family-information/field-fab-family-information/field-fab-family-information.component';
 import { SystemManagerComponent } from './components/system-manager/system-manager.component';
 import { SystemManagerRowTemplateComponent } from './components/system-manager/system-manager-row-template/system-manager-row-template.component';
 import { AddNewSpecificationComponent } from './components/add-new-specification/add-new-specification.component';
@@ -132,8 +136,6 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     CategoryScopeComponent,
     RootPathSelectorComponent,
     ApplyPanelDataComponent,
-    SysqueSystemOptionsComponent,
-    RemoveSystemComponent,
     ConfigurationLocationComponent,
     AddFittingTabComponent,
     CurateSearchComponent,
@@ -172,11 +174,13 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     ConduitFilterComponent,
     ContainmentFilterComponent,
     PanelCircuitFilterComponent,
-    AddFamilyInformation,
-    AddFamilyInformationWithDiagram,
+    CableTrayFamilyInformation,
+    FieldFabFamilyInformation,
     SystemManagerComponent,
     SystemManagerRowTemplateComponent,
-    AddNewSpecificationComponent
+    AddNewSpecificationComponent,
+    RemoveSystemCategoryComponent,
+    SysqueSystemCategoryOptionsComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -191,8 +195,6 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     CategoryScopeComponent,
     PanelSystemComponent,
     CableTraySystemComponent,
-    SysqueSystemOptionsComponent,
-    RemoveSystemComponent,
     ConfigurationLocationComponent,
     AddFittingTabComponent,
     CurateSearchComponent,
@@ -229,11 +231,13 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     ConduitFilterComponent,
     ContainmentFilterComponent,
     PanelCircuitFilterComponent,
-    AddFamilyInformation,
-    AddFamilyInformationWithDiagram,
+    CableTrayFamilyInformation,
+    FieldFabFamilyInformation,
     SystemManagerComponent,
     SystemManagerRowTemplateComponent,
-    AddNewSpecificationComponent
+    AddNewSpecificationComponent,
+    RemoveSystemCategoryComponent,
+    SysqueSystemCategoryOptionsComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

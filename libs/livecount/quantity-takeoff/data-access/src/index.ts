@@ -7,5 +7,4 @@ export * from './lib/+state/quantity-takeoff-manager/quantity-takeoff-manager.fa
 export * from './lib/application-services/state.service';
 export * from './lib/services/quantity-takeoff.service';
 export * from './lib/models/request-options';
-export * from './lib/config/quantity-takeoff.config';
 export * from './lib/models/filter-options';

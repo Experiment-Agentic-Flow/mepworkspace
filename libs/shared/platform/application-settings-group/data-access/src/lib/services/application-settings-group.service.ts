@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
-import { ApplicationSettingsGroupConfig } from '../config/application-settings-group.config';
 import { HttpClient } from '@angular/common/http';
 import { ApplicationSettingsGroup } from '../models/application-settings-group.model';
+import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
 import { catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 
@@ -12,10 +12,10 @@ export class ApplicationSettingsGroupService {
   private applicationSettingsGroupURI: string;
 
   constructor(
-    @Inject(ApplicationSettingsGroupConfig) private applicationSettingsGroupConfig: ApplicationSettingsGroupConfig,
+    @Inject(APPLICATION_SETTINGS_BASE_URI) private applicationSettingsBaseURI,
     private httpClient: HttpClient
   ) {
-    this.applicationSettingsGroupURI = this.applicationSettingsGroupConfig.applicationSettingsURI + '/SettingsGroup';
+    this.applicationSettingsGroupURI = this.applicationSettingsBaseURI + '/SettingsGroup';
   }
 
   getAllApplicationSettingsGroups(groupKey: string) {
@@ -38,7 +38,10 @@ export class ApplicationSettingsGroupService {
 
   updateApplicationSettingById(groupKey: string, id: string, propertyPath: string, value: any) {
     return this.httpClient
-      .post<ApplicationSettingsGroup>(`${this.applicationSettingsGroupURI}/${groupKey}/${id}/update`, { propertyKey: propertyPath, propertyValue: value })
+      .post<ApplicationSettingsGroup>(`${this.applicationSettingsGroupURI}/${groupKey}/${id}/update`, {
+        propertyKey: propertyPath,
+        propertyValue: value,
+      })
       .pipe(catchError((error) => throwError(error)));
   }
 

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { PasteManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { distinctUntilChanged } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
@@ -24,6 +25,7 @@ export class KeyboardEventsProcessor {
   constructor(
     private estimatesFacade: EstimatesFacade,
     private imageAnnotationProcessor: ImageAnnotationProcessor,
+    private pasteManager: PasteManager,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService
   ) {
@@ -93,7 +95,7 @@ export class KeyboardEventsProcessor {
     }
   }
 
-  uploadFile(e: ClipboardEvent) {
+  onPaste(e: ClipboardEvent) {
     if (!this.enableTrimbleConnectProjects) {
       return;
     }
@@ -108,6 +110,10 @@ export class KeyboardEventsProcessor {
       return;
     }
 
-    this.imageAnnotationProcessor.createImageAnnotation(clipboardItem.getAsFile());
+    const file = clipboardItem.getAsFile();
+
+    this.pasteManager.queuePasteExecution(() => {
+      this.imageAnnotationProcessor.createImageAnnotation(file);
+    }, 'image');
   }
 }

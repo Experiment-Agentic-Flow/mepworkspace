@@ -1,11 +1,5 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import {
-  DocumentToConvert,
-  Drawing,
-  DrawingOverlay,
-  Legend,
-  Page,
-} from '@hcworkspace/shared/estimating/drawings/model';
+import { DocumentToConvert, Drawing, DrawingOverlay, Legend } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   BeginConversionError,
   CalibratedScaleSaved,

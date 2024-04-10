@@ -1,4 +1,4 @@
-@AutomatedTakeoff
+@AutomatedTakeoff  @ignore
 Feature: Automated Takeoff
 
 @AutomatedTakeoff

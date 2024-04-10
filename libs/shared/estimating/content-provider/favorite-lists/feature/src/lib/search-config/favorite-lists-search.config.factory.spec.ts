@@ -77,7 +77,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
       const searchAdapter = {} as ListManagementSearchAdapter;
       const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
       spyOn(listManagementSearchAdapterFactory, 'createAdapter')
-        .withArgs(['Favorites', 'NA' as Region], [])
+        .withArgs(['Estimating:Favorites', 'NA' as Region], [])
         .and.returnValue(searchAdapter);
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
@@ -91,7 +91,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
       const searchAdapter = {} as ListManagementSearchAdapter;
       const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
       spyOn(listManagementSearchAdapterFactory, 'createAdapter')
-        .withArgs(['Favorites', 'NA' as Region], sourceFilters)
+        .withArgs(['Estimating:Favorites', 'NA' as Region], sourceFilters)
         .and.returnValue(searchAdapter);
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;

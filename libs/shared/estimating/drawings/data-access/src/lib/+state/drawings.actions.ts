@@ -5,10 +5,7 @@ import {
   DrawingOverlay,
   DrawingsSelection,
   Legend,
-  Page,
   TransformMatrix,
-  UploadRequest,
-  UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action } from '@ngrx/store';
 
@@ -317,7 +314,7 @@ export class SwapDrawings implements Action {
     public originalDrawingId: string,
     public revisedDrawingId: string,
     public originalDrawingNewName,
-    public revisedDrawingMatrix: TransformMatrix
+    public revisedDrawingMatrix: TransformMatrix,
   ) {}
 }
 

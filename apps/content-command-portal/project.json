@@ -77,7 +77,10 @@
       "options": {
         "karmaConfig": "apps/content-command-portal/karma.conf.js",
         "tsConfig": "apps/content-command-portal/tsconfig.spec.json",
-        "polyfills": ["zone.js","zone.js/testing"]
+        "polyfills": ["zone.js","zone.js/testing"],
+        "codeCoverageExclude": [
+          "apps/content-command-portal/src/app/mocks/mock-identity.service.ts"
+        ]
       },
       "configurations": {
         "ci": {

@@ -8,19 +8,19 @@ import { AutoRenameDrawingsSelectionFacade } from '@hcworkspace/shared/estimatin
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
-import { StateService } from '../../application-services/state.service';
 import { AutoRenameDrawingsSelectionComponent } from './auto-rename-drawings-selection.component';
 import { DrawingsSelectionGridComponent } from './drawings-selection-grid/drawings-selection-grid.component';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('AutoRenameDrawingsSelectionComponent', () => {
   beforeEach(async () => {
     const autoRenameDrawingsSelectionFacadeStub = MockService(AutoRenameDrawingsSelectionFacade, {
-      activeDrawingImage$: EMPTY,
+      activeDrawingImage$: of({ id: ''} as any),
       selectedDrawingImages$: of([]),
     });
 
-    const stateServiceStub = MockService(StateService, {
-      drawingImages$: EMPTY,
+    const drawingsApi = MockService(DrawingsApi, {
+      allDrawings$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -44,8 +44,8 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
           useFactory: () => autoRenameDrawingsSelectionFacadeStub,
         },
         {
-          provide: StateService,
-          useFactory: () => stateServiceStub,
+          provide: DrawingsApi,
+          useFactory: () => drawingsApi,
         },
       ],
     })
@@ -78,19 +78,19 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
         name: 'name-1',
         imageUrl: 'image-url-1',
       }).asObservable();
-      const stateService = TestBed.inject(StateService);
-      stateService.drawingImages$ = new BehaviorSubject([
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.allDrawings$ = new BehaviorSubject([
         {
           id: 'id-1',
           name: 'name-1',
-          imageUrl: 'image-url-1',
+          pngPath: 'image-url-1',
         },
         {
           id: 'id-2',
           name: 'name-2',
-          imageUrl: 'image-url-2',
+          pngPath: 'image-url-2',
         },
-      ]).asObservable();
+      ] as any).asObservable();
 
       const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
       fixture.detectChanges();
@@ -140,28 +140,30 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
 
     it('should emit an event when drawings are selected for auto rename', () => {
       const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+      autoRenameDrawingsSelectionFacade.activeDrawingImage$ = of({ id: 'id-1'} as any)
       spyOn(autoRenameDrawingsSelectionFacade, 'drawingImagesSelected');
-      const stateService = TestBed.inject(StateService);
-      stateService.drawingImages$ = of([
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.allDrawings$ = of([
         {
           id: 'id-1',
           name: 'name-1',
-          imageUrl: 'image-url-1',
+          pngPath: 'image-url-1',
         },
         {
           id: 'id-2',
           name: 'name-2',
-          imageUrl: 'image-url-2',
+          pngPath: 'image-url-2',
         },
         {
           id: 'id-3',
           name: 'name-3',
-          imageUrl: 'image-url-3',
+          pngPath: 'image-url-3',
         },
-      ]);
+      ] as any);
 
       const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
       fixture.detectChanges();
+      
       const drawingsSelectionGridComponent = fixture.debugElement
         .query(By.directive(DrawingsSelectionGridComponent))
         .injector.get(DrawingsSelectionGridComponent);
@@ -172,11 +174,13 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
           id: 'id-1',
           name: 'name-1',
           imageUrl: 'image-url-1',
+          isActive: true,
         },
         {
           id: 'id-2',
           name: 'name-2',
           imageUrl: 'image-url-2',
+          isActive: false
         },
       ]);
     });

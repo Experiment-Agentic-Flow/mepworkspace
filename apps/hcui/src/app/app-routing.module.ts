@@ -2,15 +2,15 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
+  AllEstimatesComponent,
+  AllEstimatesResolverService,
+  DeletedProjectGuard,
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
-  EstimatesResolverService,
   EstimatesWithoutProjectResolverService,
   ProjectEstimatesResolverService,
   UserResolverService,
-  AllEstimatesComponent,
-  AllEstimatesResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
@@ -26,14 +26,15 @@ import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { AssembliesComponent, AssemblyBuilderComponent, AssemblyBuilderGuard } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
 import {
-  AssembliesComponent,
-  AssembliesGuard,
-  AssembliesResolver,
+  AssembliesComponent as AssembliesComponentOld,
+  AssembliesGuard as AssembliesGuardOld,
+  AssembliesResolver as AssembliesResolverOld,
   AssembliesTakeoffResolver,
-  AssemblyBuilderComponent,
-  AssemblyBuilderGuard,
+  AssemblyBuilderComponent as AssemblyBuilderComponentOld,
+  AssemblyBuilderGuard as AssemblyBuilderGuardOld,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import {
   DrawingsResolver,
@@ -42,7 +43,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
-import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
+import { AntiFeatureFlagGuard, FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import {
   CustomerResolverService,
   InvalidLicenseComponent,
@@ -245,7 +246,6 @@ const appRoutes: Routes = [
     resolve: {
       ProjectsResolverService,
       EstimatesWithoutProjectResolverService,
-      EstimatesResolverService,
       user: UserResolverService,
     },
     data: {
@@ -282,7 +282,9 @@ const appRoutes: Routes = [
   {
     path: 'mycontent/item-library-new',
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/item-library/feature').then((m) => m.SharedEstimatingItemLibraryFeatureModule),
+      import('@hcworkspace/shared/estimating/item-library/feature').then(
+        (m) => m.SharedEstimatingItemLibraryFeatureModule
+      ),
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },
@@ -316,25 +318,39 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES,
-    component: AssembliesComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureGuard],
+    component: AssembliesComponentOld,
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuardOld, FeatureGuard, AntiFeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
+      antiFeatureFlagGuard: { name: 'CT_TrimbleCreatorReplacement', redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW, useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
     },
-    resolve: { AssembliesResolver },
+    resolve: { AssembliesResolverOld },
+  },
+  {
+    path: ROUTE_PATHS.ASSEMBLIES_NEW,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, FeatureGuard],
+    component: AssembliesComponent,
+    data: {
+      breadcrumb: { skip: true },
+      menuType: menuType.home,
+      menuItemIds: ['menuAssemblies', 'menuMycontent'],
+      assembliesGuard: { redirectTo: '' },
+      featureFlagGuard: { name: 'CT_TrimbleCreatorReplacement', redirectTo: ROUTE_PATHS.ASSEMBLIES, useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
+    },
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, AssemblyBuilderGuard, FeatureGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuardOld, AssemblyBuilderGuardOld, FeatureGuard],
     canDeactivate: [CanDeactivateGuard],
-    component: AssemblyBuilderComponent,
+    component: AssemblyBuilderComponentOld,
     data: {
       breadcrumb: { skip: true },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
@@ -342,9 +358,23 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: ROUTE_PATHS.ASSEMBLY_BUILDER_NEW,
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard, FeatureGuard],
+    canDeactivate: [CanDeactivateGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      breadcrumb: { skip: true },
+      menuType: menuType.home,
+      menuItemIds: ['menuAssemblies', 'menuMycontent'],
+      assembliesGuard: { redirectTo: '' },
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
+    },
+  },
+  {
     path: 'estimate-takeoff',
     children: estimateTakeoffRoutes(menuType),
-    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -358,15 +388,20 @@ const appRoutes: Routes = [
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
+      deletedProjectGuard: { redirectTo: 'all-estimates' },
       menuType: menuType.estimates,
     },
-    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver, AssembliesTakeoffResolver },
+    resolve: {
+      WbsNodesResolverService,
+      breadcrumbData: BreadcrumbRoutingResolver,
+      AssembliesTakeoffResolver,
+    },
   },
   {
     path: 'graphical-takeoff',
     loadChildren: () =>
       import('@hcworkspace/takeoff/graphical/feature').then((m) => m.HcuiTakeoffGraphicalFeatureModule),
-    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -380,6 +415,7 @@ const appRoutes: Routes = [
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
+      deletedProjectGuard: { redirectTo: 'all-estimates' },
       menuType: menuType.estimates,
       menuItemIds: ['menuGraphicalTakeoff'],
     },
@@ -444,7 +480,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'summary',
-    loadChildren: () => import('@hcworkspace/hcui/takeoff/summary/feature').then((m) => m.HcuiTakeoffSummaryFeatureModule),
+    loadChildren: () =>
+      import('@hcworkspace/hcui/takeoff/summary/feature').then((m) => m.HcuiTakeoffSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
       //the breadcrumbs are added on the child routes
@@ -561,7 +598,7 @@ const appRoutes: Routes = [
     path: 'all-estimates',
     component: AllEstimatesComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-    resolve: {ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
+    resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_DEV_EstimatesLandingPage', redirectTo: 'projects', useDefaultRedirect: false },
@@ -572,6 +609,10 @@ const appRoutes: Routes = [
   {
     path: 'mycontent/companywbs',
     loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.wbsFeatureRoutes),
+  },
+  {
+    path: 'estimatewbs',
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.estimateWbsRoutes),
   }
 ];
 
@@ -581,4 +622,4 @@ const appRoutes: Routes = [
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

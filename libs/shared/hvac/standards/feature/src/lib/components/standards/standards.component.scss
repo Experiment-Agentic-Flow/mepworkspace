@@ -131,7 +131,7 @@ $dimension_offset: 64px;
 #noItemsTitle {
   width: 368px;
   height: 14px;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-style: normal;
   font-weight: 600;
   font-size: 18px;
@@ -151,7 +151,7 @@ $dimension_offset: 64px;
   justify-content: center;
 
   .import-body-text {
-    font-family: 'Open Sans';
+    font-family: $primary-font;
     font-style: normal;
     font-weight: 400;
     font-size: 14px;

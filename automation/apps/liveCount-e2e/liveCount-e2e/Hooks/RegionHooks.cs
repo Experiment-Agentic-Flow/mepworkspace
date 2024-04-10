@@ -20,10 +20,10 @@ namespace liveCount_e2e.Hooks
   [Binding]
   public class RegionHooks
   {
+    private readonly ProjectHelper _projectHelper;
     private readonly ScenarioContext _scenarioContext;
     private readonly ISpecFlowOutputHelper _specFlowOutputHelper;
     private readonly WebDriverManager _webDriverManager;
-    private readonly ProjectHelper _projectHelper;
 
     public RegionHooks
       (
@@ -52,11 +52,11 @@ namespace liveCount_e2e.Hooks
       LcSeleniumProject
     }
 
-    [AfterTestRun]
-    public static void AfterTestRun(WebDriverManager webDriverManager)
-    {
-      webDriverManager.ReleaseWebDrivers();
-    }
+    //[AfterScenario]
+    //public static void AfterScenarioRun(WebDriverManager webDriverManager)
+    //{
+    //    webDriverManager.ReleaseWebDrivers();
+    ////}
 
     [BeforeScenario()]
     public static void BeforeScenarioRun
@@ -101,6 +101,26 @@ namespace liveCount_e2e.Hooks
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
+    [AfterScenario]
+    public void AfterScenarioActions(WebDriverManager webDriverManager)
+    {
+      CloseOtherTabs();
+
+      if (_scenarioContext.TestError is Exception error)
+      {
+        CreateScreenshot();
+        _specFlowOutputHelper.WriteLine($"SCENARIO TEST ERROR:\n{error}");
+      }
+
+      DeleteAllProjects();
+      webDriverManager.ReleaseWebDrivers();
+    }
+
+    private static void GoToLandingPage(WebDriverManager webDriverManager)
+    {
+      webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+    }
+
     private static void Login(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper, string scenarioRegionIndustry, ProjectsPage _projectsPage, WaitHelper _waitHelper)
     {
       outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
@@ -114,39 +134,20 @@ namespace liveCount_e2e.Hooks
       webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
     }
 
-    private static void GoToLandingPage(WebDriverManager webDriverManager)
-    {
-      webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
-    }
-
     private static void WaitForLandingPage(ScenarioContext scenarioContext, ProjectsPage _projectsPage, WaitHelper _waitHelper)
     {
-      // landing page for next text execution set to Projects page 
+      // landing page for next text execution set to Projects page
       if (scenarioContext.ScenarioInfo.Tags.Contains("LcProjects"))
       {
         _projectsPage.WaitUntilCreateButtonVisible();
       }
-      // landing page for next text execution set to Projects page then Jobs page 
+      // landing page for next text execution set to Projects page then Jobs page
       else
       {
         _projectsPage.IsClickJobsWithoutProjectsVisible();
         _projectsPage.ClickJobsWithoutProjectsLink();
         _waitHelper.WaitUntilUrlContains("jobs");
       }
-    }
-
-    [AfterScenario]
-    public void AfterScenarioActions()
-    {
-      CloseOtherTabs();
-
-      if (_scenarioContext.TestError is Exception error)
-      {
-        CreateScreenshot();
-        _specFlowOutputHelper.WriteLine($"SCENARIO TEST ERROR:\n{error}");
-      }
-
-      DeleteAllProjects();
     }
 
     private void CloseOtherTabs()
@@ -162,18 +163,6 @@ namespace liveCount_e2e.Hooks
       catch (Exception e)
       {
         _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to close secondary drawing tabs:\n{e}");
-      }
-    }
-
-    private void DeleteAllProjects()
-    {
-      try
-      {
-        _projectHelper.DeleteAllProjects();
-      }
-      catch (Exception e)
-      {
-        _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all projects:\n{e}");
       }
     }
 
@@ -196,6 +185,18 @@ namespace liveCount_e2e.Hooks
       catch (Exception e)
       {
         _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to create screenshot:\n{e}");
+      }
+    }
+
+    private void DeleteAllProjects()
+    {
+      try
+      {
+        _projectHelper.DeleteAllProjects();
+      }
+      catch (Exception e)
+      {
+        _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all projects:\n{e}");
       }
     }
   }

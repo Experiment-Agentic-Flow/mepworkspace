@@ -1,7 +1,12 @@
 import { Injectable } from '@angular/core';
 import { WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { RepeatSearchTarget, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  PATTERN_IMAGE_DPI,
+  RepeatSearchTarget,
+  SecondarySearchArea,
+} from '@hcworkspace/shared/estimating/autocount/model';
+import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
@@ -32,7 +37,7 @@ export class PatternUtils {
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
     const width = is90DegreesRotation ? secondarySearchArea.height : secondarySearchArea.width;
     const height = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
-    const dpiRatio = Config.PNG_IMAGE_DPI / CanvasBackgroundManager.getDpi();
+    const dpiRatio = PATTERN_IMAGE_DPI / CanvasBackgroundManager.getDpi();
 
     const rectangle = ObjectFactory.buildRectangle(options, coords.y, coords.x, width / dpiRatio, height / dpiRatio);
 
@@ -109,7 +114,7 @@ export class PatternUtils {
 
   private async buildWorkspaceRepeatData(pngPath: string, svgPath: string, workspace: WorkspaceAnnotation) {
     const imgPath = svgPath ? svgPath : pngPath;
-    const imageDPI = svgPath ? Config.SVG_IMAGE_DPI : Config.PNG_IMAGE_DPI;
+    const imageDPI = svgPath ? Config.SVG_IMAGE_DPI : PNG_CONVERSION_DPI;
 
     const img = await this.imageService.loadImage(imgPath);
 

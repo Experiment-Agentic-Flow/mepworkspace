@@ -1,0 +1,58 @@
+import { TestBed } from '@angular/core/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { of, ReplaySubject } from 'rxjs';
+import { DrawingsApiService } from './drawings-api.service';
+import { MockService } from 'ng-mocks';
+import { DrawingsService } from '../services/drawings.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { DrawingsFacade } from '../+state/drawings.facade';
+
+describe('DrawingsApiService', () => {
+  let actions$: ReplaySubject<any>;
+  beforeEach(() => {
+    const drawingsService = MockService(DrawingsService);
+    const drawingsFacade = MockService(DrawingsFacade);
+    const estimatesApi = MockService(EstimatesApi, {
+      
+    });
+    actions$ = new ReplaySubject(1);
+    TestBed.configureTestingModule({
+      providers: [DrawingsApiService, 
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: DrawingsService, useValue: drawingsService }
+      ],
+    });
+  });
+
+  describe('allDrawings$', () => {
+    it('should provide all drawings for the current estimate', () => {
+      const allDrawings = [{ id: '1'}, { id: '2'}];
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of(allDrawings as any);
+      const subject = TestBed.inject(DrawingsApiService);
+      let drawings;
+      subject.allDrawings$.subscribe((allDrawings) => (drawings = allDrawings));
+
+      expect(drawings).toEqual(allDrawings);
+    });
+  });
+
+  describe('checkDrawingNameExists$', () => {
+    it('should return whether the specified drawing name exists in the selected estimate', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId$ = of('estimate-id');
+
+      const drawingService = TestBed.inject(DrawingsService);
+      spyOn(drawingService, 'drawingNameExists').and.returnValue(of(true));
+      
+      const subject = TestBed.inject(DrawingsApiService);
+      let drawingExists;
+      subject.checkDrawingNameExists('drawing-name').subscribe(result =>drawingExists = result);
+
+
+      expect(drawingExists).toBeTruthy();
+      expect(drawingService.drawingNameExists).toHaveBeenCalledWith('estimate-id', 'drawing-name');
+    });
+  });
+});

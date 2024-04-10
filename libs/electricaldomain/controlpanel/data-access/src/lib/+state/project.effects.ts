@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { catchError, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import * as ProjectActions from './project.actions';
-import { Project } from '../models/project.models';
+import { CreateProjectResponse, Project, ProjectCalculation } from '../models/project.models';
 import { ViewProjectService } from '../services/viewproject.services';
 import { CreateEventService } from '../services/createevents.services';
 
@@ -20,6 +20,20 @@ export class ProjectEffects {
             ProjectActions.initializeProjectSuccess({ projectId: action.projectId, project: response })
           ),
           catchError((error) => of(ProjectActions.initializeProjectFailure({ error })))
+        );
+      })
+    )
+  );
+
+  initializeProjectCalculation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.initializeProjectCalculation),
+      switchMap((action) => {
+        return this.viewProjectService.getProjectCalculations(action.projectId).pipe(
+          map((response: ProjectCalculation) =>
+            ProjectActions.initializeProjectCalculationSuccess({ projectId: action.projectId, projectCalculation: response })
+          ),
+          catchError((error) => of(ProjectActions.initializeProjectCalculationFailure({ error })))
         );
       })
     )
@@ -52,6 +66,66 @@ export class ProjectEffects {
             })
           ),
           catchError((error) => of(ProjectActions.deleteComponentFailure({ error })))
+        );
+      })
+    )
+  );
+
+  createConnection$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.createConnection),
+      switchMap((action) => {
+        return this.createEventService.createConnection(action.projectId, action.component1Id, action.component1ConnectorId, action.component2Id, action.component2ConnectorId).pipe(
+          map((response: string) =>
+            ProjectActions.createConnectionSuccess({ projectId: action.projectId })
+          ),
+          catchError((error) => of(ProjectActions.createConnectionFailure({ error })))
+        );
+      })
+    )
+  );
+
+  deleteConnection$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.deleteConnection),
+      switchMap((action) => {
+        return this.createEventService.deleteConnection(action.projectId, action.component1Id, action.component1ConnectorId, action.component2Id, action.component2ConnectorId).pipe(
+          map((response: string) =>
+            ProjectActions.deleteConnectionSuccess({ projectId: action.projectId })
+          ),
+          catchError((error) => of(ProjectActions.deleteConnectionFailure({ error })))
+        );
+      })
+    )
+  );
+
+  createProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.createProject),
+      switchMap((action) => {
+        return this.createEventService.createProject(action.name, action.regulation).pipe(
+          map((response: CreateProjectResponse) =>
+            ProjectActions.createProjectSuccess({
+              projectId: response.projectId
+            })
+          ),
+          catchError((error) => of(ProjectActions.createProjectFailure({ error })))
+        );
+      })
+    )
+  );
+
+  requestCalculate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.requestCalculate),
+      switchMap((action) => {
+        return this.createEventService.calculateProject(action.projectId, action.networkIds).pipe(
+          map((response: string) =>
+            ProjectActions.requestCalculateSuccess({
+              response: response
+            })
+          ),
+          catchError((error) => of(ProjectActions.requestCalculateFailure({ error })))
         );
       })
     )

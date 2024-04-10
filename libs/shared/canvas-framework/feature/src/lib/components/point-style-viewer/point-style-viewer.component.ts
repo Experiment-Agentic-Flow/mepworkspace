@@ -8,7 +8,11 @@ import {
   OnChanges,
   ViewChild,
 } from '@angular/core';
-import { PointStyleRenderer, PointStyleToRender } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  PointStyleRenderer,
+  PointStyleToRender,
+  SvgRenderer,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Component({
   selector: 'mep-point-style-viewer',
@@ -22,6 +26,8 @@ export class PointStyleViewerComponent implements OnChanges, AfterViewInit {
 
   @Input() circleStyle: string;
   @Input() symbolPointId: string;
+  @Input() svgContent: string;
+
   @Input() fill: string;
   @Input() strokeColor: string;
   @Input() strokeWidth: number;
@@ -33,7 +39,11 @@ export class PointStyleViewerComponent implements OnChanges, AfterViewInit {
   private ctx: CanvasRenderingContext2D;
   private animationFrame: number;
 
-  constructor(private ngZone: NgZone, private pointStyleRenderer: PointStyleRenderer) {}
+  constructor(
+    private ngZone: NgZone,
+    private pointStyleRenderer: PointStyleRenderer,
+    private svgRenderer: SvgRenderer
+  ) {}
 
   ngAfterViewInit(): void {
     this.ngZone.runOutsideAngular(() => {
@@ -64,32 +74,54 @@ export class PointStyleViewerComponent implements OnChanges, AfterViewInit {
       size /= fit;
       strokeWidth /= fit;
 
+      const fill = this.fill || this.DEFAULT_COLOR;
+      const strokeColor = this.strokeColor || this.DEFAULT_COLOR;
+
       const renderCanvas = { ctx: this.ctx };
 
-      const renderStyle: PointStyleToRender = {
-        size,
-        circleStyle: this.circleStyle,
-        symbolPointId: this.symbolPointId,
-        fill: this.fill || this.DEFAULT_COLOR,
-        stroke: {
-          color: this.strokeColor || this.DEFAULT_COLOR,
-          width: strokeWidth,
-        },
-        cacheMissCallback: () => {
-          cancelAnimationFrame(this.animationFrame);
-          this.animationFrame = requestAnimationFrame(() => {
-            this.render(renderCanvas, renderStyle);
-          });
-        },
-      };
-
-      this.render(renderCanvas, renderStyle);
+      if (this.svgContent) {
+        this.renderSvgContent(renderCanvas, this.svgContent, size, fill, strokeColor);
+      } else {
+        const renderStyle: PointStyleToRender = {
+          size,
+          circleStyle: this.circleStyle,
+          symbolPointId: this.symbolPointId,
+          fill,
+          stroke: {
+            color: strokeColor,
+            width: strokeWidth,
+          },
+          cacheMissCallback: () => {
+            cancelAnimationFrame(this.animationFrame);
+            this.animationFrame = requestAnimationFrame(() => {
+              this.renderCircleStyled(renderCanvas, renderStyle);
+            });
+          },
+        };
+        this.renderCircleStyled(renderCanvas, renderStyle);
+      }
     });
   }
 
-  private render(renderCanvas: { ctx: CanvasRenderingContext2D }, renderStyle: PointStyleToRender) {
-    renderCanvas.ctx.clearRect(-this.width / 2, -this.height / 2, this.width, this.height);
+  private renderCircleStyled(renderCanvas: { ctx: CanvasRenderingContext2D }, renderStyle: PointStyleToRender) {
+    this.clearCanvas(renderCanvas);
     this.pointStyleRenderer.render(renderCanvas, renderStyle);
+  }
+
+  private renderSvgContent(
+    renderCanvas: { ctx: CanvasRenderingContext2D },
+    svgContent: string,
+    size: number,
+    fill: string,
+    strokeColor: string
+  ) {
+    this.clearCanvas(renderCanvas);
+    this.svgRenderer.setCanvasContext(renderCanvas.ctx);
+    this.svgRenderer.renderFromString(svgContent, size, fill, strokeColor);
+  }
+
+  private clearCanvas(renderCanvas: { ctx: CanvasRenderingContext2D }) {
+    renderCanvas.ctx.clearRect(-this.width / 2, -this.height / 2, this.width, this.height);
   }
 
   /**

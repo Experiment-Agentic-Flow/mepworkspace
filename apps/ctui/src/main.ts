@@ -86,7 +86,6 @@ import {
   StateService as SharedAssembliesStateServiceInterfaceOld,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import {
-  AssembliesGuard,
   AssemblyItemsUpdateMonitor,
   StateService as SharedAssembliesStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
@@ -112,7 +111,6 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    AssembliesGuard,
     AssembliesGuardOld,
     RedirectGuard, 
     DatePipe,

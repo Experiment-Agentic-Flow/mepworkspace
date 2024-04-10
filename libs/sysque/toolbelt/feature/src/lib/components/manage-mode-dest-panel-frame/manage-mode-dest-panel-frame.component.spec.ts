@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
@@ -11,39 +11,154 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
-import { QueryList } from '@angular/core';
+import { ChangeDetectorRef, QueryList, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ManageModeDestPanelFrameComponent } from './manage-mode-dest-panel-frame.component';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeDestPanelFrameComponent;
   let facade: any;
+  let fixture: ComponentFixture<ManageModeDestPanelFrameComponent>;
   const item1: Item = {
-    description: 'Test Description', angle: '45', connectors: '2', displayPosition: 'Test Position', manufacturer: 'Test Manufacturer', sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color', shape: 'Test Shape', serviceType: 'Test Service Type', leadLength: '5', bendRadius: '2', id: '123', isDefault: false, image: '',
-    isDisabled: false, tooltipItems: [], lengthTooltip: '10', name: 'Test Name', fittingType: 'Elbow', category: 'Test Category', unit: '', spacing: '', distFromFittings: '',
-    distFromCouplings: '', distFromBeam: '', diameter: '', depth: '', width: '', errorRodLength: '', errorHangerColor: '', rodDiameter: '', noOverride: false,
-    tooltipVisible: true, itemType: '', isEditViewSettings: false, isHanger: '', isSysQueConnectOn: false, offSetType: '', bendType: '', specId: '', defaultFor: '', position: ''
+    descriptionInstance: 'Test Description',
+    descriptionType: '',
+    angle: '45',
+    connectors: '2',
+    displayPosition: 'Test Position',
+    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    tooltipVisible: true,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: '',
   };
 
   const item2: Item = {
-    description: 'Test Description', angle: '45', connectors: '2', displayPosition: 'Test Position', manufacturer: 'Test Manufacturer',
-    sizeRange: 'Test Size Range', serviceColor: 'Test Service Color', shape: 'Test Shape', serviceType: 'Test Service Type', leadLength: '5', bendRadius: '2',
-    id: '123', isDefault: false, image: '', isDisabled: false, tooltipItems: [], lengthTooltip: '10', name: 'Test Name', fittingType: 'Elbow', category: 'Test Category',
-    unit: '', spacing: '', distFromFittings: '', distFromCouplings: '', distFromBeam: '', diameter: '', depth: '', width: '', errorRodLength: '',
-    errorHangerColor: '', rodDiameter: '', noOverride: false, tooltipVisible: false, itemType: '', isEditViewSettings: false, isHanger: '', isSysQueConnectOn: false,
-    offSetType: '', bendType: '', specId: '', defaultFor: '', position: ''
+    descriptionInstance: 'Test Description',
+    descriptionType: '',
+    angle: '45',
+    connectors: '2',
+    displayPosition: 'Test Position',
+    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    tooltipVisible: false,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: '',
   };
   const destState: SysqueElectricalState = {
-    selectedSystem: 'System1', selectedCategory: 'Category1', systemList: [], categoryList: [], fittingList: [], checkBoxConfigs: [],
-    isHangerNeeded: false, isCableTrayClearanceNeeded: false, showCategoryList: false, showAddFittingBtn: false, isCableTrayClearance: false, onlyFittingProcess: false,
-    processingEnabled: undefined, showNonStandard: undefined, cableTrayNumberText: [], projectName: '', projectAndPanelName: [], wirefillSpec: ''
+    selectedSystem: 'System1',
+    selectedCategory: 'Category1',
+    systemList: [],
+    categoryList: [],
+    fittingList: [],
+    checkBoxConfigs: [],
+    isHangerNeeded: false,
+    isCableTrayClearanceNeeded: false,
+    showCategoryList: false,
+    showAddFittingBtn: false,
+    isCableTrayClearance: false,
+    onlyFittingProcess: false,
+    processingEnabled: undefined,
+    showNonStandard: undefined,
+    cableTrayNumberText: [],
+    projectName: '',
+    projectAndPanelName: [],
+    wirefillSpec: '',
   };
   const sourceState: SysqueElectricalState = {
-    selectedSystem: 'System2', selectedCategory: 'Category2', systemList: [], categoryList: [], fittingList: [],
-    checkBoxConfigs: [], isHangerNeeded: false, isCableTrayClearanceNeeded: false, showCategoryList: false, showAddFittingBtn: false, isCableTrayClearance: false,
-    onlyFittingProcess: false, processingEnabled: undefined, showNonStandard: undefined, cableTrayNumberText: [], projectName: '', projectAndPanelName: [], wirefillSpec: ''
+    selectedSystem: 'System2',
+    selectedCategory: 'Category2',
+    systemList: [],
+    categoryList: [],
+    fittingList: [],
+    checkBoxConfigs: [],
+    isHangerNeeded: false,
+    isCableTrayClearanceNeeded: false,
+    showCategoryList: false,
+    showAddFittingBtn: false,
+    isCableTrayClearance: false,
+    onlyFittingProcess: false,
+    processingEnabled: undefined,
+    showNonStandard: undefined,
+    cableTrayNumberText: [],
+    projectName: '',
+    projectAndPanelName: [],
+    wirefillSpec: '',
+  };
+  let cdr = {
+    detectChanges: jest.fn(),
   };
 
   beforeEach(() => {
@@ -66,13 +181,20 @@ describe('ManageModePanelFrameComponent', () => {
     };
 
     TestBed.configureTestingModule({
+      declarations: [ManageModeDestPanelFrameComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        ManageModeDestPanelFrameComponent,
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
-        { provide: CategoryScopeComponent, useValue: {} }
-      ]
+        { provide: CategoryScopeComponent, useValue: {} },
+        { provide: ChangeDetectorRef, useValue: cdr },
+      ],
     });
-    component = TestBed.inject(ManageModeDestPanelFrameComponent);
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ManageModeDestPanelFrameComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should initialize state on ngOnInit', () => {
@@ -101,6 +223,23 @@ describe('ManageModePanelFrameComponent', () => {
     expect(storageEventListenerSpy).toHaveBeenCalledWith(mockEvent);
   });
 
+  it('should update addFittingState.categoryList when storage event key is CATEGORY_RENAMED_SUCCESS', () => {
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
+    const mockCategories = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    component.categoryList$ = of(mockCategories);
+    jest.spyOn(component, 'storageEventListenerForCategories');
+
+    component.storageEventListener(mockEvent);
+
+    expect(component.storageEventListenerForCategories).toHaveBeenCalled();
+  });
+
   it('should close all other context menus on context menu showing', () => {
     const contextMenu1 = { visible: true };
     const contextMenu2 = { visible: true };
@@ -118,7 +257,7 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should call preventDefault when onRightClick is called', () => {
     const event = {
-      preventDefault: jest.fn()
+      preventDefault: jest.fn(),
     } as unknown as MouseEvent;
 
     component.onRightClick(event);
@@ -147,13 +286,17 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should handle context menu item', () => {
     component.handleContextMenuItem('Create System');
-    expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(GlobalConstants.CREATE_SYSTEM_NAME_DIALOG, expect.any(Number), expect.any(Number));
+    expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(
+      GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
+      expect.any(Number),
+      expect.any(Number)
+    );
   });
 
   it('should handle storage event', () => {
     const testEvent = new StorageEvent('storage', {
       key: GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE,
-      newValue: JSON.stringify(new SysqueElectricalState())
+      newValue: JSON.stringify(new SysqueElectricalState()),
     });
     component.storageEventListener(testEvent);
     expect(component.state).toEqual(new SysqueElectricalState());
@@ -164,7 +307,7 @@ describe('ManageModePanelFrameComponent', () => {
     jest.spyOn(facade, 'getFittings').mockReturnValue([]);
     component.state.systemList = testSystemList;
     component.ngAfterViewInit();
-    component.systemInfo$.subscribe(value => {
+    component.systemInfo$.subscribe((value) => {
       expect(value).toEqual(testSystemList);
     });
   });
@@ -174,7 +317,7 @@ describe('ManageModePanelFrameComponent', () => {
     jest.spyOn(facade, 'getFittings').mockReturnValue([]);
     component.state.categoryList = testCategoryList;
     component.ngAfterViewInit();
-    component.categoryList$.subscribe(value => {
+    component.categoryList$.subscribe((value) => {
       expect(value).toEqual(testCategoryList);
     });
   });
@@ -192,7 +335,7 @@ describe('ManageModePanelFrameComponent', () => {
     jest.spyOn(facade, 'getFittings').mockReturnValue([]);
     component.state.fittingList = testFittingList;
     component.ngAfterViewInit();
-    component.fittingsList$.subscribe(value => {
+    component.fittingsList$.subscribe((value) => {
       expect(value).toEqual(testFittingList);
     });
   });
@@ -235,12 +378,10 @@ describe('ManageModePanelFrameComponent', () => {
     expect(facade.sendPopupRoutingAction).not.toHaveBeenCalled();
   });
 
-  it('should filter out empty tooltip items', () => {
-
-  });
+  it('should filter out empty tooltip items', () => {});
 
   it('should set default category and fitting list', (done) => {
-    const mockCategories = [{ tabName: "test", tabType: "test", isCustomContent: "true" }];
+    const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'true' }];
     const mockFittings = [];
     jest.spyOn(facade, 'getFittings').mockReturnValue(mockFittings);
     component.categoryList$ = of(mockCategories);
@@ -254,8 +395,8 @@ describe('ManageModePanelFrameComponent', () => {
       expect(component.state.fittingList).toEqual(mockFittings);
       done();
     });
-
   });
+
   it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
@@ -274,6 +415,7 @@ describe('ManageModePanelFrameComponent', () => {
       expect(facade.selectSystems).toHaveBeenCalled();
     });
   });
+
   it('should handle context menu item click', () => {
     const mockFittings = [];
     const event = { itemData: { text: 'Paste' } };
@@ -308,12 +450,9 @@ describe('ManageModePanelFrameComponent', () => {
     expect(component.onPasteEventLogic).not.toHaveBeenCalled();
   });
 
-
-
-
   it('should remove item from srcCopied and update local storage', () => {
     const item: Item = item1;
-    const srcCopied: Item[] = [item1,item2];
+    const srcCopied: Item[] = [item1, item2];
 
     jest.spyOn(component, 'resetItemStyle').mockImplementation(() => null);
     facade.getLocalStorageUpdateForCopiedItems = jest.fn().mockReturnValue(srcCopied);
@@ -323,13 +462,16 @@ describe('ManageModePanelFrameComponent', () => {
 
     expect(component.resetItemStyle).toHaveBeenCalledWith(item, true);
     expect(facade.getLocalStorageUpdateForCopiedItems).toHaveBeenCalled();
-    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, expect.not.arrayContaining([item]));
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SrcCopiedItems,
+      expect.not.arrayContaining([item])
+    );
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DuplicateItemsUpdate, true);
   });
 
   it('should handle paste event logic', () => {
     const event: PastedItemsInfo[] = [
-            {
+      {
         isCancel: false,
         isReplace: false,
         isReplaceAll: false,
@@ -337,19 +479,18 @@ describe('ManageModePanelFrameComponent', () => {
         srcSystemName: 'System1',
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
-        isDuplicate: false
-      }
+        isDuplicate: false,
+      },
     ];
     const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
     jest.spyOn(component, 'updateStatus').mockImplementation();
-    jest.spyOn(component, 'resetItemStyle').mockImplementation(() => null);;
+    jest.spyOn(component, 'resetItemStyle').mockImplementation(() => null);
     component.onPasteEventLogic(event);
 
     expect(onPasteEventLogicSpy).toHaveBeenCalledWith(event);
   });
 
   it('should update status', () => {
-
     const updateStatusSpy = jest.spyOn(component, 'updateStatus').mockImplementation();
     component.updateStatus();
 
@@ -357,7 +498,6 @@ describe('ManageModePanelFrameComponent', () => {
   });
 
   it('should return true if selectedSystem is the same in destState and sourceState', () => {
-
     destState.selectedSystem = 'System1';
     sourceState.selectedSystem = 'System1';
     const result = component.validatePasteScenario(destState, sourceState);
@@ -366,7 +506,6 @@ describe('ManageModePanelFrameComponent', () => {
   });
 
   it('should return false and set warningMsg if selectedCategory is different in destState and sourceState', () => {
-
     destState.selectedSystem = 'System2';
     sourceState.selectedSystem = 'System1';
     destState.selectedCategory = 'Ladder Cable Tray';
@@ -374,7 +513,7 @@ describe('ManageModePanelFrameComponent', () => {
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
     jest.spyOn(facade, 'CheckIfClearanceTypeMatchForBothSystems');
-    jest.spyOn(component, "getSelectedItemsDetails").mockReturnValue();
+    jest.spyOn(component, 'getSelectedItemsDetails').mockReturnValue();
     const result = component.validatePasteScenario(destState, sourceState);
 
     expect(result).toBe(false);
@@ -389,8 +528,6 @@ describe('ManageModePanelFrameComponent', () => {
 
     expect(result).toBe(false);
   });
-
-
 
   it('should call facade.checkClearanceType if the selectedCategory in sourceState is included in the categories array', () => {
     sourceState.selectedCategory = 'Ladder Cable Tray';
@@ -409,8 +546,6 @@ describe('ManageModePanelFrameComponent', () => {
   });
 
   it('should return true if facade.checkClearanceType returns true', () => {
-
-
     destState.selectedSystem = 'System2';
     sourceState.selectedSystem = 'System1';
     destState.selectedCategory = 'Ladder Cable Tray';
@@ -434,14 +569,12 @@ describe('ManageModePanelFrameComponent', () => {
     component.copiedItemInfo.category = 'Ladder Cable Tray';
     jest.spyOn(facade, 'CheckIfClearanceTypeMatchForBothSystems');
 
-
     const result = component.validatePasteScenario(destState, sourceState);
 
     expect(result).toBe(false);
     expect(component.warningMsg).toBe('Clearance and non-Clearance type fittings/trays cannot be in the same system.');
   });
 
- 
   it('should populate copiedItemList correctly', () => {
     const mockItems = [item1, item2];
     facade.getLocalStorageUpdateForCopiedItems = jest.fn().mockReturnValue(mockItems);
@@ -457,8 +590,8 @@ describe('ManageModePanelFrameComponent', () => {
       expect(itemInfo.destSystemName).toBe(destState.selectedSystem);
       expect(itemInfo.category).toBe(destState.selectedCategory);
     });
-
   });
+
   it('should check if fitting already exists in destination', () => {
     const replaceResponse: PastedItemsInfo[] = [
       {
@@ -469,8 +602,8 @@ describe('ManageModePanelFrameComponent', () => {
         srcSystemName: 'System1',
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
-        isDuplicate: true
-      }
+        isDuplicate: true,
+      },
     ];
     component.sourceState = sourceState;
     component.sourceState.fittingList = [item1];
@@ -478,7 +611,7 @@ describe('ManageModePanelFrameComponent', () => {
     const viewChild = { resetStyle: jest.fn() } as any;
     component.categoryScope = viewChild;
     const emitSpy = jest.spyOn(component.showDuplicateError, 'emit');
-    
+
     jest.spyOn(facade, 'checkForDuplicateItemsInDestination').mockReturnValue(replaceResponse);
     component.sourceState = sourceState;
     component.copiedItemInfo = new PastedItemsInfo();
@@ -490,7 +623,7 @@ describe('ManageModePanelFrameComponent', () => {
   });
 
   it('should remove fitting', () => {
-   jest.spyOn(component, 'resetItemStyle');
+    jest.spyOn(component, 'resetItemStyle');
     const viewChild = { resetStyle: jest.fn() } as any;
     component.categoryScope = viewChild;
     const removeFittingSpy = jest.spyOn(component, 'removeItem');
@@ -500,19 +633,96 @@ describe('ManageModePanelFrameComponent', () => {
     expect(removeFittingSpy).toHaveBeenCalledWith(item1);
   });
 
-   it('should update observables and call facade.updateLocalStorage', () => {
+  it('should update observables and call facade.updateLocalStorage', () => {
     const spyUpdateLocalStorage = jest.spyOn(facade, 'updateLocalStorage');
     const mockFittingsList = [item1, item2];
 
     facade.getFittings = jest.fn().mockReturnValue(mockFittingsList);
 
     component.updateStatus();
-   
+
     expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, []);
     expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, []);
   });
 
+  it('should handle CATEGORY_CREATION_SUCCESS', () => {
+    const mockState: SysqueElectricalState = {
+      systemList: [],
+      categoryList: [],
+      fittingList: [],
+      selectedCategory: '',
+      selectedSystem: 'system test',
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      isCableTrayClearance: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: ''
+    };
+    jest.spyOn(component.facade, 'getManageModeSourceState').mockReturnValue(mockState);
+    const mockCategories: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    component.state.selectedCategory = 'test1';
+    component.state.categoryList = mockCategories;
+    component.state.selectedSystem = 'system test';
+    component.categoryList$ = of(component.state.categoryList);
+    component.onCategoryChanged = jest.fn();
+
+    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_CREATION_SUCCESS);
+
+    expect(component.state.selectedCategory).toBe('test1');
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'test1', event: 'event from storage event listener' });
+  });
+
+  it('should handle CATEGORY_RENAMED_SUCCESS', () => {
+    const mockState: SysqueElectricalState = {
+      systemList: [],
+      categoryList: [],
+      fittingList: [],
+      selectedCategory: '',
+      selectedSystem: 'system test',
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      isCableTrayClearance: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: ''
+    };
+    jest.spyOn(component.facade, 'getManageModeSourceState').mockReturnValue(mockState);
+    const mockCategories1: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    const mockCategories2: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test3', tabType: 'test2', isCustomContent: 'true' }
+    ];
+    component.state.categoryList = mockCategories1
+    component.state.selectedCategory = 'test2';
+    component.state.selectedSystem = 'system test';
+    component.categoryList$ = of(mockCategories1);
+    component.onCategoryChanged = jest.fn();
+    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories2));
+
+    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_RENAMED_SUCCESS);
+
+    expect(component.state.selectedCategory).toBe('test3');
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'test3', event: 'event from storage event listener' });
+  });
 });
-
-
-

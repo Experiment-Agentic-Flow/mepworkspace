@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
@@ -65,13 +69,14 @@ export class DataInitializerService {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetCircuitList, [projectName, panelName]);
     return of(result as string[]);
   }
-  InitializeProjectList(systemName: string): Observable<string[]> {
+  
+  InitializeProjectList(): Observable<string[]> {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectList);
     return of(result as string[]);
   }
 
-  InitializeWireList(projectName: string) {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetWireSpecList, [projectName]);
+  InitializeWireList(projectName: string, categoryName: string) {
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetWireSpecList, [projectName,categoryName]);
     return of(result as string[]);
   }
 
@@ -94,12 +99,14 @@ export class DataInitializerService {
     const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]);
     return of({ value: result });
   }
+  
   updateClearance(systemName: string, isChecked: boolean) {
     const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsClearance, [systemName, isChecked]);
     return of({ value: result });
   }
-  updateOnlyFitting(systemName: string, isChecked: boolean) {
-    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsOnlyFitting, [systemName, isChecked]);
+
+  updateOnlyFitting(categoryName: string, isChecked: boolean) {
+    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsOnlyFitting, [categoryName, isChecked]);
     return of({ value: result });
   }
 }

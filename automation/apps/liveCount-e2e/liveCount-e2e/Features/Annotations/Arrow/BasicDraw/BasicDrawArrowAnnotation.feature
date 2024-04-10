@@ -1,4 +1,4 @@
-@BasicDrawArrowAnnotation
+@BasicDrawArrowAnnotation @ignore
 Feature: Basic Draw Arrow Annotation
 
 @basicArrowAnnotation

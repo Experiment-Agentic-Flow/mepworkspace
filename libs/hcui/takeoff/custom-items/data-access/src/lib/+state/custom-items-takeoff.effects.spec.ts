@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -150,7 +150,7 @@ describe('CustomItemsTakeoffEffects', () => {
   });
 
   describe('loadRecommendedCustomItem$', () => {
-    it('should dispatch a CoreTakeoffAction.detailsLoaded action with mapped content details form action EstimateLineItem object with annotationGroup', () => {
+    it('should dispatch a CoreTakeoffAction.detailsLoaded action with mapped content details form action EstimateLineItem object with annotationGroup', fakeAsync(() => {
       const content = {
         catalog: Catalog.Custom,
         itemId: 'itemId',
@@ -175,6 +175,7 @@ describe('CustomItemsTakeoffEffects', () => {
 
       const emits = [];
       effect.loadRecommendedCustomItem$.subscribe((action) => emits.push(action));
+      tick(100);
 
       expect(emits[0]).toEqual(
         CoreTakeoffAction.detailsLoaded({
@@ -191,9 +192,9 @@ describe('CustomItemsTakeoffEffects', () => {
           },
         })
       );
-    });
+    }));
 
-    it('should dispatch a CoreTakeoffAction.detailsLoaded action with mapped content details form action EstimateLineItem object without annotationGroup', () => {
+    it('should dispatch a CoreTakeoffAction.detailsLoaded action with mapped content details form action EstimateLineItem object without annotationGroup', fakeAsync(() => {
       const content = {
         catalog: Catalog.Custom,
         itemId: 'itemId',
@@ -211,6 +212,7 @@ describe('CustomItemsTakeoffEffects', () => {
 
       const emits = [];
       effect.loadRecommendedCustomItem$.subscribe((action) => emits.push(action));
+      tick(100);
 
       expect(emits[0]).toEqual(
         CoreTakeoffAction.detailsLoaded({
@@ -227,11 +229,11 @@ describe('CustomItemsTakeoffEffects', () => {
           },
         })
       );
-    });
+    }));
   });
 
   describe('pricingDetails$', () => {
-    it('should map content details loaded action into takeoff price loaded action', () => {
+    it('should map content details loaded action into takeoff price loaded action', fakeAsync(() => {
       const content = {
         unitPrice: 1.12,
         priceQuantity: 100,
@@ -241,6 +243,7 @@ describe('CustomItemsTakeoffEffects', () => {
 
       const emits = [];
       effect.pricingDetails$.subscribe((action) => emits.push(action));
+      tick(100);
 
       expect(emits[0]).toEqual(
         CoreTakeoffAction.pricingLoaded({
@@ -248,9 +251,9 @@ describe('CustomItemsTakeoffEffects', () => {
           priceQuantity: 100,
         })
       );
-    });
+    }));
 
-    it('should map recommended content details loaded action into takeoff price loaded action', () => {
+    it('should map recommended content details loaded action into takeoff price loaded action', fakeAsync(() => {
       const content = {
         unitPrice: 1.12,
         priceQuantity: 100,
@@ -271,6 +274,7 @@ describe('CustomItemsTakeoffEffects', () => {
 
       const emits = [];
       effect.pricingDetails$.subscribe((action) => emits.push(action));
+      tick(100);
 
       expect(emits[0]).toEqual(
         CoreTakeoffAction.pricingLoaded({
@@ -278,11 +282,11 @@ describe('CustomItemsTakeoffEffects', () => {
           priceQuantity: 100,
         })
       );
-    });
+    }));
   });
 
   describe('laborDetails$', () => {
-    it('should map content details loaded action into takeoff labor loaded action', () => {
+    it('should map content details loaded action into takeoff labor loaded action', fakeAsync(() => {
       const content = {
         labor: 1.123,
         laborQuantity: 100,
@@ -292,6 +296,7 @@ describe('CustomItemsTakeoffEffects', () => {
 
       const emits = [];
       effect.laborDetails$.subscribe((action) => emits.push(action));
+      tick(100);
 
       expect(emits[0]).toEqual(
         CoreTakeoffAction.laborLoaded({
@@ -299,9 +304,9 @@ describe('CustomItemsTakeoffEffects', () => {
           laborQuantity: 100,
         })
       );
-    });
+    }));
 
-    it('should map recommended content details loaded action into takeoff labor loaded action', () => {
+    it('should map recommended content details loaded action into takeoff labor loaded action', fakeAsync(() => {
       const content = {
         labor: 1.123,
         laborQuantity: 100,
@@ -322,6 +327,7 @@ describe('CustomItemsTakeoffEffects', () => {
 
       const emits = [];
       effect.laborDetails$.subscribe((action) => emits.push(action));
+      tick(100);
 
       expect(emits[0]).toEqual(
         CoreTakeoffAction.laborLoaded({
@@ -329,7 +335,7 @@ describe('CustomItemsTakeoffEffects', () => {
           laborQuantity: 100,
         })
       );
-    });
+    }));
   });
 
   describe('generateLineItem$', () => {

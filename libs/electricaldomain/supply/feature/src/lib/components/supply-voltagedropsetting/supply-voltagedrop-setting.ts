@@ -36,8 +36,6 @@ export class SupplyVoltagedropsettingModusComponent implements OnInit {
     this.otherLimitPercent = 0;
     this.ligtingVoltage = 0;
     this.otherVoltage = 0;
-    this.minimumVoltage = 0;
-    this.limitVoltage = 0;
     this.voltageDropChips = null;
     
     this.initializePropertiesFromState();
@@ -60,8 +58,8 @@ export class SupplyVoltagedropsettingModusComponent implements OnInit {
   otherLimitPercent: number;
   ligtingVoltage: number;
   otherVoltage: number;
-  minimumVoltage: number;
-  limitVoltage: number;
+  minimumVoltage: number | undefined;
+  limitVoltage: number | undefined;
   VoltageDropMode = VoltageDropMode;
 
   supply$ : Observable<ViewSupply|null|undefined>;
@@ -77,10 +75,17 @@ export class SupplyVoltagedropsettingModusComponent implements OnInit {
   }
 
   initializePropertiesFromState(): void {
-    this.supplyFacade.fetchedSupply$.pipe().subscribe(supply => { this.voltageDropSettings = supply?.voltageDropSettings });
+    this.supplyFacade.fetchedSupply$.pipe().subscribe(supply => {
+      this.voltageDropSettings = supply?.voltageDropSettings
+      this.initializeCalculatedValues();
+    });
+
     this.supplyFacade.fetchedSupply$.pipe().subscribe(supply => { this.nominalSinglePhaseVoltage = supply?.nominalSinglePhaseVoltage });
 
-    this.supplyFacade.fetchedVoltageDropSettingOptions$.pipe().subscribe(opts => this.voltageDropSettingsOptions = opts);
+    this.supplyFacade.fetchedVoltageDropSettingOptions$.pipe().subscribe(opts => {
+      this.voltageDropSettingsOptions = opts;
+      this.initializeCalculatedValues();
+    });
 
     this.voltageDropChips = [{ key: VoltageDropSupplyTypeMode.Public, name: "Public Supply", selected: this.voltageDropSettings?.supplyType == VoltageDropSupplyType.Public && this.voltageDropSettings?.voltageDropMode == VoltageDropMode.Standard },
     { key: VoltageDropSupplyTypeMode.Private, name: "Private Supply", selected: this.voltageDropSettings?.supplyType == VoltageDropSupplyType.Private && this.voltageDropSettings?.voltageDropMode == VoltageDropMode.Standard },
@@ -94,6 +99,12 @@ export class SupplyVoltagedropsettingModusComponent implements OnInit {
     });
 
 
+  }
+
+  initializeCalculatedValues(): void {
+    if ((this.limitVoltage === undefined || this.minimumVoltage === undefined) && this.voltageDropSettings !== undefined && this.voltageDropSettingsOptions !== undefined) {
+      this.calculateUserDefinedVoltageDrops(this.voltageDropSettings, this.voltageDropSettingsOptions);
+    }
   }
 
   generateVoltageDropChips(voltageDropSettings: VoltageDropSettings) : VoltageDropLimitsChip[] {
@@ -182,7 +193,7 @@ export class SupplyVoltagedropsettingModusComponent implements OnInit {
   onUpdateLimitVoltage(isMinVolt: boolean): void {
     console.log("Entered the \"onUpdateLimitVoltage\" function");
 
-    var value = isMinVolt ? this.minimumVoltage : this.limitVoltage;
+    var value = isMinVolt ? this.minimumVoltage! : this.limitVoltage!;
     var numberOpt = isMinVolt ? this.voltageDropSettingsOptions?.minVoltageDropLimits! : this.voltageDropSettingsOptions?.voltageDropLimits!;
     if (isNumberValid(value, numberOpt)) {
       this.isValidLimitPercent = true;
@@ -190,12 +201,12 @@ export class SupplyVoltagedropsettingModusComponent implements OnInit {
       if (isMinVolt) {
         this.voltageDropSettings!.limitsPercent = decimalPlaceFormatter(calcVoltageDropLimitPercent(actualVoltage, value, isMinVolt), this.voltageDropSettingsOptions?.limitsPercent.decimalPlaces!);
         this.limitVoltage = decimalPlaceFormatter(calcVoltageDropVoltageLimit(actualVoltage, this.voltageDropSettings?.limitsPercent!), this.voltageDropSettingsOptions?.voltageDropLimits.decimalPlaces!);
-        this.minimumVoltage = decimalPlaceFormatter(this.minimumVoltage, this.voltageDropSettingsOptions?.minVoltageDropLimits.decimalPlaces!);
+        this.minimumVoltage = decimalPlaceFormatter(this.minimumVoltage!, this.voltageDropSettingsOptions?.minVoltageDropLimits.decimalPlaces!);
       }
       else {
         this.voltageDropSettings!.limitsPercent = decimalPlaceFormatter(calcVoltageDropLimitPercent(actualVoltage, value, isMinVolt), this.voltageDropSettingsOptions?.limitsPercent.decimalPlaces!);
         this.minimumVoltage = decimalPlaceFormatter(calcVoltageDropMinVoltageLimit(actualVoltage, this.voltageDropSettings?.limitsPercent!), this.voltageDropSettingsOptions?.minVoltageDropLimits.decimalPlaces!);
-        this.limitVoltage = decimalPlaceFormatter(this.limitVoltage, this.voltageDropSettingsOptions?.voltageDropLimits.decimalPlaces!);
+        this.limitVoltage = decimalPlaceFormatter(this.limitVoltage!, this.voltageDropSettingsOptions?.voltageDropLimits.decimalPlaces!);
       }
       this.triggerSetVoltageDropSettingInState();
     }
@@ -208,11 +219,11 @@ export class SupplyVoltagedropsettingModusComponent implements OnInit {
   showLimitVoltageValidationError(isMinVolt: boolean): boolean {
     if (isMinVolt) {
       return this.voltageDropSettingsOptions !== undefined && this.voltageDropSettingsOptions.minVoltageDropLimits.available &&
-        !isNumberValid(this.minimumVoltage, this.voltageDropSettingsOptions.minVoltageDropLimits!);
+        !isNumberValid(this.minimumVoltage!, this.voltageDropSettingsOptions.minVoltageDropLimits!);
     }
     else {
       return this.voltageDropSettingsOptions !== undefined && this.voltageDropSettingsOptions.voltageDropLimits.available &&
-        !isNumberValid(this.limitVoltage, this.voltageDropSettingsOptions.voltageDropLimits!);
+        !isNumberValid(this.limitVoltage!, this.voltageDropSettingsOptions.voltageDropLimits!);
     }
   }
 

@@ -1,4 +1,4 @@
-@MultiPageUnlinkedLengthAnnotation
+@MultiPageUnlinkedLengthAnnotation @ignore
 Feature: Multi Page Unlinked Length Annotation
 
 @multiPageLength

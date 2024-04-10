@@ -1,4 +1,5 @@
-using MEP.automation.core;
+using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
@@ -10,28 +11,54 @@ public class SetUpTearDownHelper
 {
   private BOMDetailPage _bomDetailPage;
   private BomHelper _bomHelper;
+  private MyQuotesOrdersPage _myQuotesOrdersPage;
+  private OrderHelper _orderHelper;
   private ProjectDetailsPage _projectDetailsPage;
   private ProjectHelper _projectHelper;
   private QuoteHelper _quoteHelper;
   private ScenarioContext _scenarioContext;
-  private WebDriverManager _webDriverManager;
+  private Spinners _spinners;
+  private Toast _toast;
+  private WaitHelper _waitHelper;
 
-  public SetUpTearDownHelper(ProjectHelper projectHelper, BomHelper bomHelper, QuoteHelper quoteHelper, ScenarioContext scenarioContext,
-          ProjectDetailsPage projectDetailPage, WebDriverManager webDriverManager, BOMDetailPage bomDetailPage)
+  public SetUpTearDownHelper(BOMDetailPage bomDetailPage, BomHelper bomHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderHelper orderHelper, QuoteHelper quoteHelper,
+          ProjectDetailsPage projectDetailPage, ProjectHelper projectHelper, ScenarioContext scenarioContext,
+          Spinners spinners, Toast toast, WaitHelper waitHelper)
   {
-    _projectHelper = projectHelper;
-    _bomHelper = bomHelper;
-    _quoteHelper = quoteHelper;
-    _scenarioContext = scenarioContext;
-    _projectDetailsPage = projectDetailPage;
-    _webDriverManager = webDriverManager;
     _bomDetailPage = bomDetailPage;
+    _bomHelper = bomHelper;
+    _myQuotesOrdersPage = myQuotesOrdersPage;
+    _orderHelper = orderHelper;
+    _quoteHelper = quoteHelper;
+    _projectDetailsPage = projectDetailPage;
+    _projectHelper = projectHelper;
+    _scenarioContext = scenarioContext;
+    _spinners = spinners;
+    _toast = toast;
+    _waitHelper = waitHelper;
   }
 
   public void DeleteBomDeleteAllProjects()
   {
     _bomHelper.DeleteBomByDeleteAllBomItems();
     _projectHelper.DeleteAllProjects();
+  }
+
+  public void DeleteBomDeleteCopiedBomDeleteAllProjects()
+  {
+    _bomHelper.DeleteBomByDeleteAllBomItems();
+    _waitHelper.PowerNap("xlarge");
+    _bomHelper.DeleteBomFromBomList();
+    _projectHelper.DeleteAllProjects();
+  }
+
+  public void DeleteOrderBOMAndProject()
+  {
+    _orderHelper.DeleteOrder();
+    _spinners.WaitForBigBlueSpinnerToBeInvisible();
+    _bomHelper.DeleteBOMFromProject(_scenarioContext.ScenarioInfo.Title);
+    _projectHelper.NavigateToProjects();
+    _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
   }
 
   public void DeleteQuoteBomProjects()
@@ -45,6 +72,26 @@ public class SetUpTearDownHelper
   {
     _projectDetailsPage.ClickQuoteId();
     _quoteHelper.DeleteQuote();
+    _projectDetailsPage.ClickBomName();
+    _bomHelper.SelectAllItemsInBOM();
+    DeleteBomDeleteAllProjects();
+  }
+
+  public void DeleteQuoteOrderBOMProjectFromQuoteOrderList()
+  {
+    _myQuotesOrdersPage.ClickOrderNumber();
+    _spinners.WaitForBigBlueSpinnerToBeInvisible();
+    _orderHelper.DeleteOrder();
+    _toast.WaitForToastSuccessToBeVisible();
+    _myQuotesOrdersPage.WaitUntilOrderNumberIsVisible();
+    _myQuotesOrdersPage.ClickOrderNumber();
+    _spinners.WaitForBigBlueSpinnerToBeInvisible();
+    _orderHelper.DeleteOrder();
+    _toast.WaitForToastSuccessToBeVisible();
+    _toast.WaitForToastSuccessToBeInvisible();
+    _bomDetailPage.ClickBreadcrumbProjectName();
+    _projectDetailsPage.WaitUntilCreateNewBomButtonIsVisible();
+    _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     _projectDetailsPage.ClickBomName();
     _bomHelper.SelectAllItemsInBOM();
     DeleteBomDeleteAllProjects();

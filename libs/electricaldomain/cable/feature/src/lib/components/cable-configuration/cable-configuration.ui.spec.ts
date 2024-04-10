@@ -1,13 +1,32 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableConfigurationUi } from './cable-configuration.ui';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CableConfig, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
+import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { of } from 'rxjs';
 
 describe('CableConfigurationUi', () => {
   let component: CableConfigurationUi;
   let fixture: ComponentFixture<CableConfigurationUi>;
+  let cableConfig: CableConfig = CableConfig.FlatTouching;
+  let cableConfigOpts: SelectionOptions<CableConfig> = {
+    available: true,
+    availableOptions: [{ available: true, displayValue: "Flat touching", notAvailableReason: "", value: CableConfig.FlatTouching }],
+    notAvailableReason: ""
+  }
+
+  let cableFacade: Partial<CableFacade> = {
+    cableConfig$: of(cableConfig),
+    fetchedConfigurationOptions$: of(cableConfigOpts),
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CableConfigurationUi],
+      imports: [CableConfigurationUi,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        })],
+        providers: [{provide: CableFacade, useValue: cableFacade}]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableConfigurationUi);

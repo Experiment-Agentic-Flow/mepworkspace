@@ -7,13 +7,14 @@ import { AbstractControl, ValidationErrors } from '@angular/forms';
 
 import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { StateService } from '../../../application-services/state.service';
 import { DrawingRename } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 import { DrawingsRenameReviewGridColumnDefinition } from './configuration/drawings-rename-review-grid-column-definition';
 import { DrawingsRenameReviewGridConfig } from './configuration/drawings-rename-review-grid.config';
 import { DrawingsRenameReviewGridExtensionMethods } from './configuration/drawing-rename-review-grid-extension-methods';
 import * as cloneDeep from 'lodash/cloneDeep';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+
 
 @Component({
   selector: 'mep-drawings-rename-review-grid',
@@ -28,14 +29,13 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   private checkBoxUpdating = false;
-  private estimateId: string;
   private currentEditedCell: DrawingRename;
   private unsubscribe$ = new Subject<void>();
 
   constructor(
     private gridConfig: DrawingsRenameReviewGridConfig,
     private drawingsRenameReviewPopupFacade: DrawingsRenameReviewPopupFacade,
-    private stateService: StateService
+    private drawingsApi: DrawingsApi,
   ) {}
 
   ngOnInit(): void {
@@ -55,10 +55,6 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
           (selectedRenameDrawing) => selectedRenameDrawing.id
         );
       });
-
-    this.stateService.estimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimateId) => {
-      this.estimateId = estimateId;
-    });
   }
 
   private onEditorStart(e: { data: DrawingRename }) {
@@ -191,7 +187,7 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
   }
 
   private checkIfNameExistsInEstimate(name: string): Observable<boolean> {
-    return this.stateService.checkDrawingNameExistence(this.estimateId, name);
+    return this.drawingsApi.checkDrawingNameExists(name);
   }
 
   ngOnDestroy(): void {

@@ -7,9 +7,9 @@ import { AboutDialog } from "./dialogs/about-dialog";
 import { ImportScheduleDialog } from "./dialogs/import-schedule-dialog";
 import { PanelDialog } from "./dialogs/paneldata-dialog";
 import { PopupDialog } from "./popup-dialog.interface";
-import { CreateSystemDialog } from "./dialogs/create-system-dialog";
-import { RenameSystemDialog } from "./dialogs/rename-system-dialog";
-import { RemoveSystemDialog } from "./dialogs/remove-system-dialog";
+import { CreateSystemCategoryDialog } from "./dialogs/create-system-category-dialog";
+import { RenameSystemCategoryDialog } from "./dialogs/rename-system-category-dialog";
+import { RemoveSystemCategoryDialog } from "./dialogs/remove-system-category-dialog";
 import { ConfigurationLocationDialog } from "./dialogs/configuration-location-dialog";
 import { PlaceCouplingDialog } from "./dialogs/place-coupling-dialog";
 import { CovertSystemDialog } from "./dialogs/convert-system-dialog";
@@ -19,14 +19,14 @@ import { AddFittingsDialog } from "./dialogs/add-fittings-dialog";
 import { ElectricalSettingsDialog } from "./dialogs/electrical-settings-dialog";
 import { AnnotationSettingsDialog } from "./dialogs/annotation-settings-dialog";
 import { SpecificationSettingsDialog } from "./dialogs/specification-settings-dailog";
-import { AddFamilyInformationDialog } from "./dialogs/add-family-information-dialog";
-import { AddFamilyInformationWithDiagramDialog } from "./dialogs/add-family-information-with-diagram-dialog";
+import { CableTrayFamilyInformationDialog } from "./dialogs/cable-tray-family-information-dialog";
+import { FieldFabFamilyInformationDialog } from "./dialogs/field-fab-family-information";
 import { SystemManagerDialog } from "./dialogs/system-manager-dialog";
 import { AddNewProjectDialog } from "./dialogs/add-new-project-dialog";
 
 export abstract class PopupDialogCreator {
-
-    public abstract createDialog(sysquePopupConfig: any): PopupDialog;
+    
+    public abstract createDialog(sysquePopupConfig: any, componentTitle?: string): PopupDialog;
 }
 
 //Create an instance for AboutDialog
@@ -43,24 +43,24 @@ export class ImportScheduleDialogCreator extends PopupDialogCreator {
     }
 }
 
-//Create an instance for CreateSystemDialog
-export class CreateSystemDialogCreator extends PopupDialogCreator {
-    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-        return new CreateSystemDialog().create(sysquePopupConfig);
+//Create an instance for CreateSystemCategoryDialog
+export class CreateSystemCategoryDialogCreator extends PopupDialogCreator {
+    public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
+        return new CreateSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
     }
 }
 
-//Create an instance for RenameSystemDialog
-export class RenameSystemDialogCreator extends PopupDialogCreator {
-    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-        return new RenameSystemDialog().create(sysquePopupConfig);
+//Create an instance for RenameSystemCategoryDialog
+export class RenameSystemCategoryDialogCreator extends PopupDialogCreator {
+    public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
+        return new RenameSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
     }
 }
 
-//Create an instance for RemoveSystemDialog
-export class RemoveSystemDialogCreator extends PopupDialogCreator {
-    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-        return new RemoveSystemDialog().create(sysquePopupConfig);
+//Create an instance for RemoveSystemCategoryDialog
+export class RemoveSystemCategoryDialogCreator extends PopupDialogCreator {
+    public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
+        return new RemoveSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
     }
 }
 
@@ -145,18 +145,18 @@ export class SpecificationSettingsDialogCreator extends PopupDialogCreator {
 }
 
 
-//Create an instance for Add Family Information Dialog
-export class AddFamilyInformationDialogCreator extends PopupDialogCreator {    
+//Create an instance for Cable Tray Family Information Dialog
+export class CableTrayFamilyInformationDialogCreator extends PopupDialogCreator {    
 
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-        return new AddFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
+        return new CableTrayFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
-//Create an instance for Add Family Information with diagram Dialog
-export class AddFamilyInformationWithDiagramDialogCreator extends PopupDialogCreator {    
+//Create an instance for Field Fab Family Information with diagram Dialog
+export class FieldFabFamilyInformationDialogCreator extends PopupDialogCreator {    
 
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-        return new AddFamilyInformationWithDiagramDialog().create(sysquePopupConfig as SysquePopupConfig);
+        return new FieldFabFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
     }    
 }
 

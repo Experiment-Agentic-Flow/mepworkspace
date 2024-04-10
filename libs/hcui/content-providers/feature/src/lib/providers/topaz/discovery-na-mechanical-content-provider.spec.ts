@@ -33,6 +33,7 @@ describe('Discovery NA Mechanical Content Provider', () => {
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
+      isTopazExtendedAttributesEnabled$: of(true),
     });
 
     TestBed.configureTestingModule({
@@ -73,7 +74,8 @@ describe('Discovery NA Mechanical Content Provider', () => {
 
     expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(
       TopazComponentProvider.MechanicalNA,
-      LaborUnits.TrimbleLabor
+      LaborUnits.TrimbleLabor,
+      true
     );
   });
 
@@ -99,6 +101,9 @@ describe('Discovery NA Mechanical Content Provider', () => {
             itemDescription: 'item-description-1',
             itemType: 'item-type-1',
             installationType: 'installation-type-1',
+            material: 'material-1',
+            color: 'color-1',
+            finish: 'finish-1',
             laborHours: 10,
             laborQuantity: 100,
             manufacturerName: 'manufacturer-name-1',
@@ -120,6 +125,9 @@ describe('Discovery NA Mechanical Content Provider', () => {
             itemId: 'id-1',
             itemType: 'item-type-1',
             installationType: 'installation-type-1',
+            material: 'material-1',
+            color: 'color-1',
+            finish: 'finish-1',
             laborHours: 10,
             manufacturerName: 'manufacturer-name-1',
             measureType: measureType.measureTypeEnum,
@@ -155,6 +163,9 @@ describe('Discovery NA Mechanical Content Provider', () => {
             itemDescription: 'item-description-1',
             itemType: 'item-type-1',
             installationType: 'installation-type-1',
+            material: 'material-1',
+            color: 'color-1',
+            finish: 'finish-1',
             measureType: 'Count',
             laborHours: 10,
             laborQuantity: 100,
@@ -168,22 +179,27 @@ describe('Discovery NA Mechanical Content Provider', () => {
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
-        expect(item).toEqual(jasmine.objectContaining({
-          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'item-description-1',
-          itemId: 'id-1',
-          itemType: 'item-type-1',
-          installationType: 'installation-type-1',
-          laborHours: 10,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: ItemMeasureType.Count,
-          priceQuantity: 100,
-          laborQuantity: 100,
-          size: 'size-1',
-          unitPrice: 1000,
-          itemProps: { componentProp: 'value' },
-        }));
+        expect(item).toEqual(
+          jasmine.objectContaining({
+            catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+            catalogNumber: 'catalog-number-1',
+            itemDescription: 'item-description-1',
+            itemId: 'id-1',
+            itemType: 'item-type-1',
+            installationType: 'installation-type-1',
+            material: 'material-1',
+            color: 'color-1',
+            finish: 'finish-1',
+            laborHours: 10,
+            manufacturerName: 'manufacturer-name-1',
+            measureType: ItemMeasureType.Count,
+            priceQuantity: 100,
+            laborQuantity: 100,
+            size: 'size-1',
+            unitPrice: 1000,
+            itemProps: { componentProp: 'value' },
+          })
+        );
       });
     });
   });

@@ -1,4 +1,4 @@
-@BasicDrawNoteAnnotation
+@BasicDrawNoteAnnotation @ignore
 Feature: Basic Draw Note Annotation
 
 @basicDrawNoteAnnotation

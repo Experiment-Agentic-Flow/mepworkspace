@@ -100,6 +100,9 @@ describe('DiscoverySearchRoundAdapter', () => {
               },
               attributes: {
                 measureType: 'measure-type-1',
+                material: 'material-1',
+                finish: 'finish-1',
+                color: 'color-1',
               },
               contributors: [
                 {
@@ -136,7 +139,10 @@ describe('DiscoverySearchRoundAdapter', () => {
           priceQuantity: 0,
           unitPrice: 1000,
           modelSources: [],
-          laborValues: {}
+          laborValues: {},
+          material: 'material-1',
+          finish: 'finish-1',
+          color: 'color-1',
         });
 
         const subject = TestBed.inject(DiscoverySearchRoundAdapter);
@@ -165,7 +171,10 @@ describe('DiscoverySearchRoundAdapter', () => {
             priceQuantity: 0,
             unitPrice: 1000,
             modelSources: [],
-            laborValues: {}
+            laborValues: {},
+            material: 'material-1',
+            finish: 'finish-1',
+            color: 'color-1',
           },
         ]);
       });

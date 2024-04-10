@@ -1,4 +1,8 @@
-import { convertFileForlderItemsToTreeViewItems, convertFileOrFolderItemToTreeView, convertTreeViewItemsToFileForlderItems, convertTreeViewItemToFileOrFolder } from './file-folder.utils';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { convertFileForlderItemsToTreeViewItems, convertFileOrFolderItemToTreeView, convertTreeViewItemsToFileForlderItems, convertTreeViewItemToFileOrFolder, getTreeViewItem } from './file-folder.utils';
 import { FileOrFolder } from '../../../feature/src/lib/models/fileOrFolder';
 import { FittingTreeView } from '../../../feature/src/lib/models/fitting-tree-view-vm';
 
@@ -120,4 +124,66 @@ describe('FileFolder Utils', () => {
     const item = convertTreeViewItemToFileOrFolder(treeViewItem);
     expect(item).toBeInstanceOf(FileOrFolder);
   });
+
+  it('should get tree view item based on path', () => {
+    const treeViewItems = [{
+        id: '1',
+        text: 'label1',
+        expanded: false,
+        isFolder: true,
+        scheduleID: '123',
+        image: 'image1',
+        fittingIDNumber: '123',
+        fittingEntryID: 1,
+        manufacturerName: 'manufacturer1',
+        items: [
+          {
+            id: '1_1',
+            text: 'label1_1',
+            expanded: false,
+            isFolder: false,
+            scheduleID: '123',
+            image: 'image1',
+            fittingIDNumber: '123',
+            fittingEntryID: 1,
+            manufacturerName: 'manufacturer1',
+            items: [],
+          },
+        ],
+      }] as FittingTreeView[];
+      const item = getTreeViewItem(treeViewItems, '1_1');
+      expect(item).toEqual(treeViewItems[0].items![0]);
+  }
+  );
+
+  it('should return null if tree view item is not found', () => { 
+    const treeViewItems = [{
+        id: '1',
+        text: 'label1',
+        expanded: false,
+        isFolder: true,
+        scheduleID: '123',
+        image: 'image1',
+        fittingIDNumber: '123',
+        fittingEntryID: 1,
+        manufacturerName: 'manufacturer1',
+        items: [
+          {
+            id: '1_1',
+            text: 'label1_1',
+            expanded: false,
+            isFolder: false,
+            scheduleID: '123',
+            image: 'image1',
+            fittingIDNumber: '123',
+            fittingEntryID: 1,
+            manufacturerName: 'manufacturer1',
+            items: [],
+          },
+        ],
+      }] as FittingTreeView[];
+      const item = getTreeViewItem(treeViewItems, '2');
+      expect(item).toBeNull();
+  }
+  );
 });

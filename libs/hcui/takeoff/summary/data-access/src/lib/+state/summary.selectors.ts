@@ -60,8 +60,6 @@ const getSelectedReplacedItemDetail = createSelector(
   (state: SummaryState) => state.selectedReplacedItemDetail
 );
 
-const getPricingUpdateStatus = createSelector(getSummaryState, (state: SummaryState) => state.pricingUpdateStatus);
-
 export const summaryQuery = {
   getSummaryNotificationLoaded,
   getSummaryNotifications,
@@ -75,5 +73,4 @@ export const summaryQuery = {
   getSummaryGridLoaded,
   getReplacedItemDetails,
   getSelectedReplacedItemDetail,
-  getPricingUpdateStatus,
 };

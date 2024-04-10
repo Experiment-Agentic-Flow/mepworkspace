@@ -4,14 +4,6 @@ import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 
 export enum SummaryActionTypes {
-  SummaryLoaded = '[Summary] Summary Loaded',
-  SummaryUnloaded = '[Summary] Summary Unloaded',
-  ManufacturerPricingUpdate = '[Summary] Manufacturer Pricing Update',
-  ManufacturerPricingUpdateDisconnected = '[Summary] Manufacturer Pricing Update Disconnected',
-  CheckingPrices = '[Summary] Checking Prices',
-  ApplyingPrices = '[Summary] Applying Prices',
-  PricingUpdateCompleted = '[Summary] Pricing Update Completed',
-  PricingUpdateFailed = '[Summary] Pricing Update Failed',
   LoadContacts = '[Summary] Load Contacts',
   LoadSummaryNotification = '[Summary] Load Summary Notifications(Missing Price Information)',
   SummaryNotificationLoaded = '[Summary] Load Summary Notifications(Missing Price Information) Loaded',
@@ -29,46 +21,6 @@ export enum SummaryActionTypes {
   AlternateItemSelected = '[Summary] Alternate Item Selected',
   GetReplacedItemDetailSuccess = '[Summary] Get Replaced Item Detail Success',
   GetReplacedItemDetailError = '[Summary] Get Replaced Item Detail Error',
-}
-
-export class SummaryLoaded implements Action {
-  readonly type = SummaryActionTypes.SummaryLoaded;
-  constructor(public manufacturerPriceUpdateId: string) {}
-}
-
-export class SummaryUnloaded implements Action {
-  readonly type = SummaryActionTypes.SummaryUnloaded;
-  constructor(public manufacturerPriceUpdateId: string) {}
-}
-
-export class ManufacturerPricingUpdate implements Action {
-  readonly type = SummaryActionTypes.ManufacturerPricingUpdate;
-  constructor(public groupId: string, public estimateId: string, public acceptMockPriceUpdates: boolean) {}
-}
-
-export class ManufacturerPricingUpdateDisconnected implements Action {
-  readonly type = SummaryActionTypes.ManufacturerPricingUpdateDisconnected;
-  constructor() {}
-}
-
-export class CheckingPrices implements Action {
-  readonly type = SummaryActionTypes.CheckingPrices;
-  constructor() {}
-}
-
-export class ApplyingPrices implements Action {
-  readonly type = SummaryActionTypes.ApplyingPrices;
-  constructor() {}
-}
-
-export class PricingUpdateCompleted implements Action {
-  readonly type = SummaryActionTypes.PricingUpdateCompleted;
-  constructor() {}
-}
-
-export class PricingUpdateFailed implements Action {
-  readonly type = SummaryActionTypes.PricingUpdateFailed;
-  constructor() {}
 }
 
 export class LoadContacts implements Action {
@@ -154,14 +106,6 @@ export class GetReplacedItemDetailError implements Action {
 }
 
 export type SummaryAction =
-  | SummaryLoaded
-  | SummaryUnloaded
-  | ManufacturerPricingUpdate
-  | ManufacturerPricingUpdateDisconnected
-  | CheckingPrices
-  | ApplyingPrices
-  | PricingUpdateCompleted
-  | PricingUpdateFailed
   | LoadContacts
   | LoadSummaryNotification
   | SummaryNotificationLoaded
@@ -181,14 +125,6 @@ export type SummaryAction =
   | GetReplacedItemDetailError;
 
 export const fromSummaryActions = {
-  SummaryLoaded,
-  SummaryUnloaded,
-  ManufacturerPricingUpdate,
-  ManufacturerPricingUpdateDisconnected,
-  CheckingPrices,
-  ApplyingPrices,
-  PricingUpdateCompleted,
-  PricingUpdateFailed,
   LoadContacts,
   LoadSummaryNotification,
   SummaryNotificationLoaded,

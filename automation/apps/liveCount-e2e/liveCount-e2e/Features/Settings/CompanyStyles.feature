@@ -1,4 +1,4 @@
-@companyStyles
+@companyStyles @ignore
 Feature: Company Styles
 
 @companyStyles

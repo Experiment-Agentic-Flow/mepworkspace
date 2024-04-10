@@ -1,0 +1,312 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { SystemOptions } from '../models/system-options';
+import { SystemCategories } from '../models/system-categories';
+import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
+import {
+  SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN,
+  ISystemCategoryOptionsFacade,
+} from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
+import { GlobalConstants } from '../constants/global-constants';
+import { Observable } from 'rxjs';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
+import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
+import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cable-tray-conduit-base';
+
+@Component({
+  selector: 'sysque-system-category-options',
+  templateUrl: './sysque-system-category-options.component.html',
+  styleUrls: ['./sysque-system-category-options.component.scss'],
+})
+export class SysqueSystemCategoryOptionsComponent implements OnInit {
+  @Input() visible: boolean;
+  @Input() button: string;
+  @Input() width: number;
+  @Input() height: number;
+  @Input() dragEnabled: boolean;
+  @Input() hideOnOutsideClick: boolean;
+  showCloseButton = false;
+  @Input() data: SystemOptions;
+  @Input() componentTitle: string;
+  @Output() close = new EventEmitter();
+  systemName = '';
+  systemOrCategoryName = '';
+  oldSystemName = '';
+  isCreateButtonDisabled = true;
+  alertMessage: string;
+  alertType: string;
+  alertName: string;
+  alertHeightSystem = 330;
+  alertHeightCategory = 283;
+  nonAlertHeightSystem = 277;
+  nonAlertHeightCategory = 223;
+  contentHeight: number;
+  showOrNotShow = false;
+  showClose = false;
+  selectedCategory: string;
+  result: Observable<SystemOptionsReturnCodes>;
+  systemState: SysqueElectricalState;
+  categoryIndex = -1;
+  disabled = false;
+  shown = false;
+  displayExpr = '';
+  categories = SystemCategories.getSystemCategories();
+  windowType = '';
+  textboxPlaceHolder = '';
+  newCategoryName = '';
+  selectedSystemName = '';
+  oldcategoryName = '';
+  cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
+
+  constructor(
+    @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade
+  ) {}
+
+  ngOnInit(): void {
+    this.windowType =
+      this.componentTitle && this.componentTitle.includes(GlobalConstants.System)
+        ? GlobalConstants.System
+        : GlobalConstants.Category;
+    if (this.windowType === GlobalConstants.Category) {
+      this.shown = true;
+      this.textboxPlaceHolder = GlobalConstants.CategoryName;
+      this.contentHeight = 83;
+    } else {
+      this.textboxPlaceHolder = GlobalConstants.SystemName;
+      this.contentHeight = 117;
+    }
+    this.systemCategoryOptionsFacade.showWindow();
+    this.validateApply();
+  }
+
+  validateApply(): void {
+    this.systemState = this.systemCategoryOptionsFacade.getSystemState();
+    this.systemName = this.oldSystemName = this.systemState?.selectedSystem;
+    if (this.data.buttonLabel === 'Apply') {
+      this.selectedCategory = this.systemState?.selectedCategory;
+      this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.selectedCategory.trim());
+      if (this.categoryIndex > -1) {
+        this.disabled = true;
+      } else {
+        this.disabled = false;
+      }
+      this.systemOrCategoryName = this.windowType === GlobalConstants.Category ? this.selectedCategory : this.systemName;
+    }
+  }
+
+  setStateAndSystemName(){
+  }
+
+  onUserInputChanged(): void {
+    this.validateCreateButton();
+  }
+
+  getSelectedVal(event: any): void {
+    this.selectedCategory = event.value.text;
+  }
+
+  validateCreateButton(): void {
+    if (!this.systemOrCategoryName) {
+      this.hideAlert();
+      this.isCreateButtonDisabled = true;
+      return;
+    }
+    this.isCreateButtonDisabled = !/^[a-zA-Z]/.test(this.systemOrCategoryName);
+    if (this.isCreateButtonDisabled || this.systemOrCategoryName.trim() === '') {
+      this.showAlert();
+    } else {
+      this.hideAlert();
+    }
+  }
+
+  onDismissClick(event: any): void {
+    if (event) {
+      if (this.windowType === 'Category') {
+        this.height = this.nonAlertHeightCategory;
+      } else {
+        this.height = this.nonAlertHeightSystem;
+      }
+    }
+  }
+
+  showAlert(): void {
+    if (this.windowType === 'Category') {
+      this.height = this.alertHeightCategory;
+      this.contentHeight = 153;
+    } else {
+      this.height = this.alertHeightSystem;
+      this.contentHeight = 197;
+    }
+    this.systemCategoryOptionsFacade.windowResize(this.height);
+    this.showOrNotShow = true;
+    this.showAlertInput();
+  }
+
+  showAlertInput(): void {
+    this.showClose = false;
+    this.alertType = AlertType.Info;
+    this.alertName = '';
+    this.alertMessage = 'Name must start with alphabetic character';
+  }
+
+  showAlertSelection(): void {
+    this.showAlert();
+    this.showClose = true;
+    this.alertType = AlertType.Warning;
+    this.alertName = 'Failure';
+    this.alertMessage = 'Please select ' + this.windowType + ' Type';
+  }
+
+  showAlertMessage(alertMessage: string): void {
+    this.showAlert();
+    this.showClose = false;
+    this.alertType = AlertType.Warning;
+    this.alertName = 'Failure';
+    this.alertMessage = alertMessage;
+    this.isCreateButtonDisabled = true;
+  }
+
+  hideAlert(): void {
+    if (this.windowType === 'Category') {
+      this.height = this.alertHeightCategory;
+      this.contentHeight = 83;
+    } else {
+      this.height = this.alertHeightSystem;
+      this.contentHeight = 117;
+    }
+    this.setNonAlertHeight();
+    this.showOrNotShow = false;
+    this.showClose = false;
+    this.alertType = '';
+    this.alertMessage = '';
+  }
+
+  setNonAlertHeight(): void {
+    if (this.windowType === GlobalConstants.Category) {
+      this.height = this.nonAlertHeightCategory;
+    } else {
+      this.height = this.nonAlertHeightSystem;
+    }
+    this.systemCategoryOptionsFacade.windowResize(this.height);
+  }
+
+  create(): void {
+    if (
+      this.windowType === GlobalConstants.System &&
+      typeof this.selectedCategory == 'undefined' &&
+      !this.selectedCategory
+    ) {
+      this.showAlertSelection();
+    } else {
+      this.hideAlert();
+      if (this.windowType === GlobalConstants.System) {
+        this.createSystem();
+      } else {
+        this.createCategory();
+      }
+    }
+  }
+
+  createSystem(): void {
+    this.requestSystemOptions().subscribe((result) => {
+      if (result === SystemOptionsReturnCodes.SystemExists) {
+        this.showAlertMessage(this.windowType + GlobalConstants.NameAlreadyExists);
+      } else {
+        this.systemCategoryOptionsFacade.updateSystemInfo(this.systemName);
+        this.notifyForUpdateSystemList();
+
+        this.closeWindow();
+      }
+    });
+  }
+
+  createCategory(): void {
+    switch (this.requestCategoryOptions()) {
+      case CategoryOptionsReturnCodes.Success: {
+        this.systemCategoryOptionsFacade.updateSystemInfo(this.systemName);
+        this.notifyForUpdateCategoryList();
+        this.closeWindow();
+        break;
+      }
+      case CategoryOptionsReturnCodes.CategoryExists: {
+        this.showAlertMessage(this.windowType + GlobalConstants.NameAlreadyExists);
+        break;
+      }
+      case CategoryOptionsReturnCodes.GenericTab: {
+        this.showAlertMessage(GlobalConstants.GenericTab);
+        break;
+      }
+      case CategoryOptionsReturnCodes.Error: {
+        this.showAlertMessage(GlobalConstants.ErrorCategoryOptions);
+        break;
+      }
+    }
+  }
+
+  notifyForUpdateSystemList(): void {
+    if (this.data.buttonLabel == 'Create') {
+      localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS);
+      localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true');
+    } else {
+      localStorage.removeItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS);
+      localStorage.setItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS, 'true');
+    }
+  }
+
+  notifyForUpdateCategoryList(): void {
+    if (this.data.buttonLabel == 'Create') {
+      localStorage.removeItem(GlobalConstants.CATEGORY_CREATION_SUCCESS);
+      localStorage.setItem(GlobalConstants.CATEGORY_CREATION_SUCCESS, 'true');
+    } else {
+      localStorage.removeItem(GlobalConstants.CATEGORY_RENAMED_SUCCESS);
+      localStorage.setItem(GlobalConstants.CATEGORY_RENAMED_SUCCESS, 'true');
+    }
+  }
+
+  requestSystemOptions(): Observable<SystemOptionsReturnCodes> {
+    return this.data.buttonLabel == 'Create'
+      ? this.systemCategoryOptionsFacade.requestSystemOptions(
+          'OnCreateSystemDialogClick',
+          this.systemOrCategoryName,
+          this.selectedCategory
+        )
+      : this.systemCategoryOptionsFacade.requestSystemOptions(
+          'OnRenameSystemDialogClick',
+          this.systemOrCategoryName,
+          this.selectedCategory,
+          this.oldSystemName
+        );
+  }
+
+  requestCategoryOptions(): CategoryOptionsReturnCodes {
+    return this.cableTrayConduitBase.includes(this.systemOrCategoryName.toLowerCase())
+      ? CategoryOptionsReturnCodes.GenericTab
+      : this.data.buttonLabel == 'Create'
+        ? this.systemCategoryOptionsFacade.requestCategoryOptions(
+            'CreateCategory',
+            this.systemOrCategoryName,
+            this.systemName
+          )
+        : this.systemCategoryOptionsFacade.requestCategoryOptions(
+            'RenameCategory',
+            this.systemOrCategoryName,
+            this.systemName,
+            this.selectedCategory
+          );
+  }
+
+  closeWindow(): void {
+    this.systemCategoryOptionsFacade.closeWindow();
+    this.visible = false;
+    this.close.emit();
+  }
+}
+
+export enum SystemOptionsReturnCodes {
+  SystemExists = 0,
+  Success = 1,
+  Failed = 2,
+}

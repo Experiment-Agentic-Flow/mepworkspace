@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -28,8 +28,8 @@ export class FavoriteListsContainerComponent {
               scope: FEATURE_SCOPE_IDENTIFIER,
               categories: [FEATURE_SCOPE_IDENTIFIER, applicationSettings.region],
               listItemOptions: {
-                isCreateItemEnabled: false,
-                isAddItemToListEnabled: true,
+                isCreateItemEnabled: signal(false),
+                isAddItemEnabled: signal(true),
                 columnOptions: this.favoriteItemsGridColumnDefinition.getColumns(),
                 searchConfigs: searchConfigs,
               },

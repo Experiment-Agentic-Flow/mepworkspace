@@ -9,7 +9,9 @@ import {
   CrossReference,
   GetBomLinesRequest,
   SourceEnum,
-  UpdateBomLineRequest
+  UpdateBomLineRequest,
+  RefreshItemPriceView,
+  RefreshItemPricesRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
@@ -37,7 +39,8 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { CreateOrderLineViewModel, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
-import { GENERAL_CONSTANTS } from '../../assets/constants/create-bom-constants';
+import { GENERAL_CONSTANTS, Url } from '../../assets/constants/create-bom-constants';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -66,7 +69,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.bomGridColumnDefinition.outstandingQuantity.dataField,
   ];
   private applicationName = this.stateService.applicationName;
-  private selectedProject: ProjectResponse;
+  selectedProject: ProjectResponse;
   private unsubscribe$ = new Subject<void>();
   isBusy = false;
   isGridLoadPanelDisabled = true;
@@ -91,7 +94,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private dialogService: MepDialogService,
     private bomOrderCalculationService: BomOrderCalculationService,
     private actions$: Actions,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private ordersFacade: OrdersFacade
   ) {
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
@@ -222,6 +226,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     if (e.isSuccess && !e.isFinal) return;
 
     this.isGridLoadPanelDisabled = false;
+    this.isBusy = false;
 
     if (e.isSuccess) {
       this.toastService.success(
@@ -235,6 +240,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       });
 
       this.reloadGridData();
+      this.stateService.stopExistingHubConnection();
     } else {
       this.toastService.error(
         `${this.translocoService.translate(
@@ -319,13 +325,14 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
     results.forEach((result) => {
 
-      let upcCrossRerence = this.findCrossReference(result.references, SourceEnum.UpcCode);
+      let upcCrossReference = this.findCrossReference(result.references, SourceEnum.UpcCode);
+      let luckinsReference = this.findCrossReference(result.references, SourceEnum.Luckins);
 
       let bomLine = {
         bomId: result.bomId,
         catalogNumber: this.findIdentifierBySource(result.references, SourceEnum.CatalogNumber),
-        componentId: upcCrossRerence ? upcCrossRerence.identifier : this.findIdentifierBySource(result.references, SourceEnum.ComponentId),
-        catalog: upcCrossRerence ? upcCrossRerence.source.toUpperCase() : result.catalog,
+        componentId: this.getComponentId(result.references, upcCrossReference, luckinsReference),
+        catalog: upcCrossReference ? upcCrossReference.source.toUpperCase() : result.catalog,
         description: result.product.description,
         id: result.id,
         lastUpdatedDate: result.lastUpdatedDate,
@@ -349,6 +356,19 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
 
     return bomLines;
+  }
+
+  private getComponentId(references: CrossReference[], upcCode: CrossReference, luckins: CrossReference) {
+    switch(true) {
+      case upcCode !== undefined:
+        return upcCode.identifier;
+
+      case luckins !=undefined:
+        return luckins.identifier;
+
+      default:
+        return this.findIdentifierBySource(references, SourceEnum.ComponentId)
+    }
   }
 
   private findIdentifierBySource(references, sourceEnum) {
@@ -459,13 +479,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultCustomHtmlToolbarItem,
-        id: 'bomOpenSearchPage',
-        htmlTemplateRef: this.addItemsButton
+        id:'divider',
+        htmlTemplateRef: this.divider
       },
       {
         ...defaultCustomHtmlToolbarItem,
-        id:'divider',
-        htmlTemplateRef: this.divider
+        id: 'bomOpenSearchPage',
+        htmlTemplateRef: this.addItemsButton
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -558,14 +578,22 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           ? `${this.bomGridTranslationKey}.orderButton.tooltipForNoItemSelected`
           : `${this.bomGridTranslationKey}.orderButton.tooltipForNoSupplier`
     );
-  }
+}
+
+  refreshButtonTooltip(): string {
+    return this.translocoService.translate(
+      this.selectedRows$.value.some((row) => !row.supplierName?.trim())
+          ? `${this.bomGridTranslationKey}.refreshPrices.tooltipForNoSupplier`
+          : `${this.bomGridTranslationKey}.refreshPrices.text`
+    );
+}
 
   getMoreActionsBtnTooltip(): string {
     switch(true) {
-      case this.selectedRows$.value.length === 0: 
+      case this.selectedRows$.value.length === 0:
         return this.translocoService.translate(`${this.bomGridTranslationKey}.moreActionsButton.noItemSelected`);
-      
-      case this.selectedRows$.value.length > GENERAL_CONSTANTS.LIMIT_ITEMS: 
+
+      case this.selectedRows$.value.length > GENERAL_CONSTANTS.LIMIT_ITEMS:
        return this.translocoService.translate(`${this.bomGridTranslationKey}.moreActionsButton.moreThenMax`);
     }
   }
@@ -573,6 +601,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   orderButtonDisabled(): boolean {
     return this.selectedRows$.value.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).length === 0;
   }
+
+  refreshButtonDisabled(): boolean {
+    return this.selectedRows$.value.some((row) => !row.supplierName?.trim() && !row.supplierId);
+}
 
   private onDeleteBomLineClicked(): void {
     let title: string;
@@ -705,6 +737,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       .pipe(take(1), takeUntil(this.unsubscribe$))
       .subscribe(() => {
         this.toastService.success(this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteEntireBomDialog.success`));
+        this.setBreadcrumbsAfterBomDelete();
         this.router.navigate(['/bomlist'])
       });
 
@@ -718,6 +751,56 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   copyBtnClick() {
     this.displayCopyDialog = true;
     this.projectsFacade.selectedBomLines(this.selectedRows$.value);
+  }
+
+  refreshBtnClick() {
+    this.isBusy = true;
+    let request: RefreshItemPricesRequest;
+    this.projectsFacade.selectedBomLines(this.selectedRows$.value);
+
+    this.projectsFacade.selectedBomLines$.pipe(take(1)).subscribe((selectedBomLines: any) => {
+      let items: RefreshItemPriceView[] = [];
+
+      selectedBomLines
+        .forEach((selectedBomLine) => {
+          {
+            const item = {
+              componentId: selectedBomLine.id,
+              source: selectedBomLine.catalog,
+              identifier: selectedBomLine.componentId,
+              itemDescription: selectedBomLine.description,
+              size: selectedBomLine.size,
+              quantity: selectedBomLine.requiredQuantity,
+              uom: selectedBomLine.priceQuantity,
+              distributorId: selectedBomLine.supplierId,
+              distributorName: selectedBomLine.supplierName,
+            } as RefreshItemPriceView;
+
+            items.push(item);
+          }
+        });
+
+      request = {
+        aggregateId: this.selectedBom.id,
+        applicationId: 'SupplierXchange',
+        items: items,
+      } as RefreshItemPricesRequest;
+    });
+
+    this.projectsFacade.refreshPrices(request);
+
+    this.projectsFacade.isRefreshPricesSuccess$.pipe(take(1)).subscribe((response) => {
+      this.stateService.createHubConnection(response.pricingRequestId, true);
+    });
+
+    this.projectsFacade.isRefreshPricesFailure$.pipe(take(1)).subscribe((_) => {
+      this.isBusy = false;
+      this.toastService.error(
+        this.translocoService.translateObject('procurementProjects.refreshPricesFailure'),
+        null,
+        1000
+      );
+    });
   }
 
   onCloseEditDialogPopup() {
@@ -997,5 +1080,26 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   private isEmpty(value: string) {
     return value === 'MISSING' || value === '' || value === null || value === undefined;
+  }
+
+
+  setBreadcrumbsAfterBomDelete(): void {
+    this.ordersFacade.setOrdersBreadcrumbs([
+      {
+        id: 'projects',
+        name: this.translocoService.translateObject('procurementProjects.projects'),
+        path: Url.projects,
+      },
+      {
+        id: 'projectName',
+        name: this.selectedProject?.name,
+        path: `${Url.projects}/${this.selectedProject?.id}`,
+      },
+      {
+        id: 'bomList',
+        name: this.translocoService.translateObject('procurementProjects.bomList'),
+        path: Url.bomList,
+      }
+    ]);
   }
 }

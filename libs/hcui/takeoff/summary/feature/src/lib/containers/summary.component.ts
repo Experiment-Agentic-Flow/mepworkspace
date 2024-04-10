@@ -4,6 +4,8 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
 import {
   EstimateLineItemSummaryService,
+  ManufacturerPriceUpdateFacade,
+  ManufacturerPriceUpdateService,
   ManufacturerPriceUpdateStatus,
   ProcurementService,
   StateService,
@@ -57,7 +59,8 @@ export class SummaryComponent implements CanComponentDeactivate {
     private dialog: DialogService,
     private procurementService: ProcurementService,
     private toastService: MepToastService,
-    private estimateLineItemSummaryService: EstimateLineItemSummaryService
+    private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
+    private manufacturerPriceUpdateService: ManufacturerPriceUpdateService
   ) {
     combineLatest([
       this.stateService.selectedEstimate$,
@@ -241,7 +244,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   onUpdatePricesButtonClicked() {
-    this.summaryFacade.manufacturerPricingUpdate(this.manufacturerPriceUpdateId, this.estimateId, this.featureTruEstDevTopazPriceUpdateMock);
+    this.manufacturerPriceUpdateFacade.manufacturerPricingUpdate(this.manufacturerPriceUpdateId, this.estimateId, this.featureTruEstDevTopazPriceUpdateMock);
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
       closeButton: false,
       enableClose: false,
@@ -256,8 +259,8 @@ export class SummaryComponent implements CanComponentDeactivate {
     this.manufacturerPriceUpdateId = Guid.create().toString();
     this.setupToolbarItems();
     this.summaryFacade.loadSummaryNotifications();
-    this.summaryFacade.summaryLoaded(this.manufacturerPriceUpdateId);
-    this.summaryFacade.pricingUpdateStatus$
+    this.manufacturerPriceUpdateFacade.createManufacturerPriceUpdateConnection(this.manufacturerPriceUpdateId);
+    this.manufacturerPriceUpdateFacade.pricingUpdateStatus$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((pricingUpdateStatus: { progress: number; progressText: string }) => {
         this.managePricingUpdateStatus(pricingUpdateStatus);
@@ -289,7 +292,7 @@ export class SummaryComponent implements CanComponentDeactivate {
     const text = await file.text();
     this.fileUploader.instance.reset();
 
-    this.estimateLineItemSummaryService.updateManufacturerPrices(JSON.parse(text)).subscribe({
+    this.manufacturerPriceUpdateService.updateManufacturerPrices(JSON.parse(text)).subscribe({
       next: () => {
         this.toastService.success('Manufacturer prices uploaded successfully');
       },
@@ -300,7 +303,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   ngOnDestroy(): void {
-    this.summaryFacade.summaryUnloaded(this.manufacturerPriceUpdateId);
+    this.manufacturerPriceUpdateFacade.disconnectManufacturerPriceUpdate(this.manufacturerPriceUpdateId);
     this.unsubscribe$.next();
   }
 }

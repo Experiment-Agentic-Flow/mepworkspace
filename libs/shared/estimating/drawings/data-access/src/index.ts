@@ -1,4 +1,3 @@
-export * from '../../model/src/lib/models/conversion-result';
 export * from './lib/+state/drawings.actions';
 export * from './lib/+state/drawings.facade';
 export * from './lib/+state/drawings.reducer';
