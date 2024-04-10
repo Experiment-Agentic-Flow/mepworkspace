@@ -12,7 +12,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FoldersTreeViewComponent } from '@hcworkspace/shared/platform/project-files/feature';
-
 import { DrawingFolderOptionsComponent } from './drawings-folder-options.component';
 
 describe('DrawingFolderOptionsComponent', () => {
