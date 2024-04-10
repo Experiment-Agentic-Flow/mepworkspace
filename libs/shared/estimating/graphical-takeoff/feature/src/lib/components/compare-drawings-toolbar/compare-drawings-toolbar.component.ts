@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-compare-drawings-toolbar',
@@ -15,7 +16,7 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   @Input() isInManualAlignMode: boolean;
   @Input() manualAlignStep: ManualAlignStep;
   @Input() isNextBtnDisabled: boolean;
-  @Input() copyAllAnnotationsEnabled: boolean;
+  @Input() canCopyAllAnnotations: boolean;
 
   @Output() cancelDrawingCompareMode = new EventEmitter<void>();
 
@@ -25,16 +26,32 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   @Output() copyAllAnnotations = new EventEmitter<void>();
   @Output() saveOverlay = new EventEmitter<void>();
 
-  constructor(private annotationsFacade: AnnotationsFacade) {}
+  constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private stateService: StateService
+  ) {}
 
   drawingNamesText: string;
   DrawingCompareMode: any = DrawingCompareMode;
   isAutoAlignComplete$ = this.annotationsFacade.isAutoAlignComplete$;
+  featureDrawingVersioningEnabled$ = this.stateService.featureDrawingVersioningEnabled$;
 
   ngOnInit() {
     if (this.originalDrawingName && this.revisedDrawingName) {
       this.drawingNamesText = `${this.originalDrawingName} vs. ${this.revisedDrawingName}`;
     }
+  }
+
+  get showCopyAllAnnotationsButton() {
+    return ! this.isInManualAlignMode && this.canCopyAllAnnotations
+  }
+
+  get showSaveOverlayButton() {
+    return ! this.isInManualAlignMode
+  }
+
+  get saveOverlayButtonIsPrimary() {
+    return this.showSaveOverlayButton && !this.showCopyAllAnnotationsButton;
   }
 
   onCancel(): void {

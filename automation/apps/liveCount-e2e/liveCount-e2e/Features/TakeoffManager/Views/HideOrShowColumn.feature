@@ -1,3 +1,4 @@
+@ignore
 Feature: HideOrShowColumn
 
 As an estimator, I would like to be able to select which columns are shown

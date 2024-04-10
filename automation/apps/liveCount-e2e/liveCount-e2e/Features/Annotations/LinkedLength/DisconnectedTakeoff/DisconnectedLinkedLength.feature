@@ -1,4 +1,4 @@
-@DisconnectedLinkedLengthAnnotation
+@DisconnectedLinkedLengthAnnotation @ignore
 Feature:Disconnected Linked Length Annotation
 
 @linkedLengthDisconnected

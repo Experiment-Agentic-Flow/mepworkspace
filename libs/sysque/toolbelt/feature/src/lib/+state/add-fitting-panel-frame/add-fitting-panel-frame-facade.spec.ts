@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { InitializeSystemInfo, sendPopupRoutingAction } from '../toolbelt.actions';
@@ -13,6 +17,7 @@ import { BackendService } from "../../../../../utils/src/lib/sysque-backend/back
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { GlobalConstants } from '../../constants/global-constants';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('AddFittingPanelFrameFacade', () => {
   let store: MockStore;
@@ -208,7 +213,8 @@ describe('AddFittingPanelFrameFacade', () => {
 
   it('should get tooltip item info', () => {
     const item: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       displayPosition: 'Position',
@@ -248,17 +254,20 @@ describe('AddFittingPanelFrameFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: ''
+      position: '', 
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
 
-    const result: TooltipItem[] = facade.getTooltipItemInfo(item);
+    const result: TooltipItem[] = facade.getTooltipItemInfo(item, "Conduit");
 
     expect(result.length).toBeGreaterThan(0);
   });
 
   it('should send request in backend service when getFittings is called', () => {
     const result: Item = {
-      description: '',
+      descriptionInstance: '',
+      descriptionType: '',
       id: '',
       isDefault: false,
       defaultFor: '',
@@ -298,7 +307,9 @@ describe('AddFittingPanelFrameFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '', 
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

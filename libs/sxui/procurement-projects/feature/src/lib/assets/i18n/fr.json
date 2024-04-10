@@ -67,7 +67,8 @@
       "showAll": "Show all",
       "projectName": "Project Name",
       "preparingBomTable": "Preparing BOM table...   {{count}}%",
-      "viewBom": "View BOM"
+      "viewBom": "View BOM",
+      "combineBoms": "Combine BOMs"
     },
     "allBomsGrid": {
       "bomName": "BOM Name",
@@ -246,6 +247,8 @@
   },
   "createBomFailure": "The BOM {{bomName}} was not successfully created",
   "createBomSuccess": "The BOM {{bomName}} was successfully created",
+  "combineBomsFailure": "Failed to combine BOMs",
+  "combineBomsSuccess": "BOMs Successfully Combined",
   "updateBomLinesSuccess": "The bom lines were successfully updated",
   "updateBomLinesFailure": "Failed to update the bom lines",
   "updateBomLineSuccess": "The bom line was successfully updated",
@@ -279,5 +282,18 @@
     "errorMessage": "Failed to copy items to bom",
     "successMessageBoms": "Items successfully copied to selected BOMs.",
     "successMessageBom": "Items successfully copied to BOM {{bomName}}."
-  }
+  },
+  "combineBomsDialog": {
+    "title": "Combine BOMs",
+    "infoMessage1": "This will combine all selected BOMs into a single BOM.",
+    "infoMessage2": "Ensure your selections are correct. This cannot be undone.",
+    "bomNameLabel": "Combined BOM Name",
+    "bomNamePlaceholder": "Enter BOM Name",
+    "bomDescriptionLabel": "BOM Description",
+    "bomDescriptionPlaceholder": "Enter BOM Description",
+    "cancel": "Cancel",
+    "combine": "Combine BOMs",
+    "insufficientSelection": "Select two or more BOMs to combine.",
+    "maximumSelection": "A maximum of 25 BOMs can be combined at the same time."
+ }
 }

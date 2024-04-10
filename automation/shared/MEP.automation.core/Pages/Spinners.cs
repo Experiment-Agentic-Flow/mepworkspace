@@ -12,6 +12,7 @@ namespace MEP.automation.core.Pages
     #region By Elements
 
     private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
+    private By _bySmallBlueSpinner = By.CssSelector("[style=\"height: 24px; width: 24px; top: 50%; left: 35%; transform: translate(-35%, -50%); display: block;\"]");
     private By _bySpinnerBackground = By.CssSelector(".mep-spinner-background[style='display: block;']");
     private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byWhiteBlueSpinner = By.ClassName("dx-loadpanel-content-wrapper");
@@ -39,6 +40,8 @@ namespace MEP.automation.core.Pages
       }
     }
 
+    public void WaitForSmallBlueSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_bySmallBlueSpinner, maxWaitMs);
+    public void WaitForSmallBlueSpinnerToBeVisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsVisible(_bySmallBlueSpinner, maxWaitMs);
     public void WaitForTinyBlueSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner, maxWaitMs);
 
     public void WaitForTinyBlueSpinnerToBeVisible(double maxWaitMs = Times.TEN_SECONDS)

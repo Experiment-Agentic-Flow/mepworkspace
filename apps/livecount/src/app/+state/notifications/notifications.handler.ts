@@ -12,6 +12,7 @@ import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/sha
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -32,6 +33,7 @@ export class NotificationsHandler {
     private customerFacade: CustomerFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
+    private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private layersFacade: LayersFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
@@ -139,7 +141,7 @@ export class NotificationsHandler {
         const takeoffId = message.actionParams.takeoffId,
           groupId = message.actionParams.measurementId;
 
-        this.canvasManager.cancelRun(!Boolean(this.activeCanvasService.nextTakeoff?.takeoffId));
+        this.canvasManager.cancelRun(!Boolean(this.graphicalTakeoffApi.nextTakeoff?.takeoffId));
         this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
         break;
       }
@@ -241,7 +243,7 @@ export class NotificationsHandler {
     this.canvasManager.cancelRun(takeoffId !== null);
 
     // this is needed for cancelling when user is linking existing takeoff and no tool is active
-    this.activeCanvasService.clearNextTakeoff();
+    this.graphicalTakeoffApi.clearNextTakeoff();
   }
 
   private setAnnotationsVisibilityForActiveDrawing(takeoffIds: string[], isVisible: boolean) {

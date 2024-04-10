@@ -50,11 +50,21 @@ describe('lastTimeEdited', () => {
 
   describe('ngOnDestroy', () => {
     it('should clear interval', () => {
-      const intervalId = setInterval(() => { }, 60000);
       spyOn(window, 'clearInterval');
-      component.intervalId = intervalId;
+
+      component.updateInterval = setInterval(() => { }, 1000);
+
       component.ngOnDestroy();
-      expect(window.clearInterval).toHaveBeenCalledWith(intervalId);
+
+      expect(clearInterval).toHaveBeenCalledWith(component.updateInterval);
+    });
+
+    it('should not clear interval on destroy if updateInterval is not set', () => {
+      spyOn(window, 'clearInterval');
+
+      component.ngOnDestroy();
+
+      expect(clearInterval).not.toHaveBeenCalled();
     });
   });
 

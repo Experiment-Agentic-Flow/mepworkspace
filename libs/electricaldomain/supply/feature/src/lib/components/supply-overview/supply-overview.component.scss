@@ -81,7 +81,7 @@ border-radius: 2px;
 color: var(--neutral-gray-8, #464B52);
 
 /* Standard/Small Body */
-font-family: Open Sans;
+font-family: 'Open Sans', sans-serif;
 font-size: 12px;
 font-style: normal;
 font-weight: 400;
@@ -100,11 +100,10 @@ background: var(--neutral-white, #FFF);
 color: var(--primary-palette-trimble-gray, #252A2E);
 
 /* Standard/Body */
-font-family: Open Sans;
+font-family: 'Open Sans', sans-serif;
 font-size: 14px;
 font-style: normal;
 font-weight: 400;
 line-height: 21px; /* 150% */
 letter-spacing: 0.021px;
 }
-

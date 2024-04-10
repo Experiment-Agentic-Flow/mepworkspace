@@ -632,20 +632,21 @@ describe('ContentProviderFactory ', () => {
       expect(providers).toEqual([discoveryNAMechanicalProvider, mockItemLibraryContentProvider]);
     });
 
-    it('should return New Item Library provider when the license is non-eu, the estimate industry is Mechanical, the NA Mech Discovery flag is disabled and Item Library New enabled', () => {
+    it('should return Discovery NA Mechanical provider and New Item Library provider when the license is non-eu, the estimate industry is Mechanical, the NA Mech Discovery flag is enabled and New Item Library flag is enabled', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
       licenseFacade.featureItemLibraryNew$ = of(true);
 
-      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
-      buildingDataContentProvider.providerKey = Catalog.BuildingData;
+      const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
+      discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
       mockItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProviderNew);
       const subject = TestBed.inject(ContentProviderFactory);
 
       let providers;
       subject.contentProviders$.subscribe((configs) => (providers = configs));
 
-      expect(providers).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
+      expect(providers).toEqual([discoveryNAMechanicalProvider, mockItemLibraryContentProvider]);
     });
   });
 
@@ -712,6 +713,22 @@ describe('ContentProviderFactory ', () => {
       subject.libraryContentProviders$.subscribe((configs) => (providers = configs));
 
       expect(providers).toEqual([discoveryNAMechanicalProvider, mockItemLibraryContentProvider]);
+    });
+
+    it('should return Building Data provider provider and New Item Library provider when the license is non-eu, the estimate industry is Mechanical, the NA Mech Discovery flag is disabled and Item Library New enabled', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.featureItemLibraryNew$ = of(true);
+
+      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
+      buildingDataContentProvider.providerKey = Catalog.BuildingData;
+      mockItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProviderNew);
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.libraryContentProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
     });
   });
 

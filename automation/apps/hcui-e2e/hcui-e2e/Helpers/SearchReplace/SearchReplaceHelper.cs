@@ -70,16 +70,11 @@ namespace hcui_e2e.Helpers.SearchReplace
       ClickOnReplaceItemButton();
     }
 
-    public void SearchReplaceWithTradeServiceItemInAuditTrail(string regionIndustry, int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
+    public void SearchReplaceWithTradeServiceItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
     {
-      string industry = GetIndustryOrDefault(regionIndustry);
       NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
       CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
       SearchAndSelectTradeServiceItem(item);
-      if (industry == "Mechanical")
-      {
-        SelectSize(item.Size);
-      }
       ClickOnReplaceItemButton();
     }
 
@@ -91,11 +86,11 @@ namespace hcui_e2e.Helpers.SearchReplace
       ClickOnReplaceItemButton();
     }
 
-    public void SearchReplaceWithFavoriteItemInAuditTrail(int itemToReplaceindex, bool shouldReplaceMultipleInstance = false)
+    public void SearchReplaceWithFavoriteItemInAuditTrail(int itemToReplaceindex, int index, bool shouldReplaceMultipleInstance = false)
     {
       NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
       CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
-      SearchAndSelectFavoriteItem();
+      SearchAndSelectFavoriteItem(index);
       ClickOnReplaceItemButton();
     }
 
@@ -131,11 +126,11 @@ namespace hcui_e2e.Helpers.SearchReplace
       _searchAndReplacePage.ClickFirstDataRow();
     }
 
-    public void SearchAndSelectFavoriteItem()
+    public void SearchAndSelectFavoriteItem(int index)
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _searchAndReplacePage.ClickFavoritesLink();
-      _searchAndReplacePage.ClickFirstItemListName();
+      _searchAndReplacePage.ClickFirstItemListName(index);
       _searchAndReplacePage.ClickFirstDataRow();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -178,7 +173,7 @@ namespace hcui_e2e.Helpers.SearchReplace
       _projectHelper.DeleteAllProjects();
     }
 
-    public void SelectSize(string size)
+    /*public void SelectSize(string size)
     {
       if (_searchAndReplacePage.IsSelectSizeDisplayed())
       {
@@ -186,7 +181,7 @@ namespace hcui_e2e.Helpers.SearchReplace
         _searchAndReplacePage.ClickSelectSize();
         _searchAndReplacePage.SelectSize(size);
       }
-    }
+    }*/
 
     private string GetIndustryOrDefault(string regionIndustry)
     {

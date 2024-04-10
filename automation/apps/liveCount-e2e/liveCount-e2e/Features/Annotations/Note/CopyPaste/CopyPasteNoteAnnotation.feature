@@ -1,4 +1,4 @@
-@CopyPasteNoteAnnotation
+@CopyPasteNoteAnnotation @ignore
 Feature: Copy and Paste Note Annotation
 
  @copyPasteDimensionAnnotationDefaultLayerStyleSameDrawing

@@ -21,7 +21,7 @@ import {
     ValidatePanelCircuitData,
     ValidatePanelCircuitDataSuccess,
 } from './panel-data-actions';
-import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
+import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 
 describe('ApplyPanelDataEffects', () => {
     let actions$: Observable<any>;

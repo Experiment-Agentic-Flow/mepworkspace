@@ -15,7 +15,7 @@
 
 .label {
     color: #6A6976;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     line-height: 16px;
     white-space: nowrap;
@@ -23,7 +23,7 @@
 
 .value {
     color: #363545;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     line-height: 16px;
     white-space: nowrap;

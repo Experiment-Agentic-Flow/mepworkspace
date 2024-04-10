@@ -1,7 +1,7 @@
 import { createExcelExportOptions } from './excel-export-options';
 import { MEPExtensionMethods } from '../extensions/extension-methods';
 import { MEPColumnOptions } from './column-options';
-import { createEditingOptions } from './editing-options';
+import { createEditingOptions, MEPEditingOptions } from './editing-options';
 import { createGroupingOptions, MEPGroupingOptions } from './grouping-options';
 import { createFilterOptions } from './filter-options';
 import { createPagingOptions } from './paging-options';
@@ -16,8 +16,9 @@ import { createToolbarOptions, MEPToolbarOptions } from './toolbar-options';
 import { createGroupPanelOptions } from './group-panel-options';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
-export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'summary' | 'selection' | 'grouping'> {
+export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'summary' | 'selection' | 'grouping' | 'editing'> {
   currencySymbol?: string;
+  editing?: MEPEditingOptions;
   extensionMethods?: MEPExtensionMethods;
   columns: MEPColumnOptions[];
   summary?: MEPSummaryOptions;

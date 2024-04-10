@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
-import { ContentListTreeFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -22,7 +22,6 @@ import { Observable } from 'rxjs';
   selector: 'mep-content-list-tree',
   templateUrl: './content-list-tree.component.html',
   styleUrls: ['./content-list-tree.component.scss'],
-  providers: [ContentListTreeFacade],
 })
 export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
@@ -41,13 +40,13 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private translocoService: TranslocoService,
-    private contentListTreeFacade: ContentListTreeFacade
+    private contentListFacade: ContentListFacade
   ) {
     this.onAdd = this.onAdd.bind(this);
 
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
 
-    this.contentListTreeFacade.lists$.pipe(takeUntilDestroyed()).subscribe((lists) => {
+    this.contentListFacade.lists$.pipe(takeUntilDestroyed()).subscribe((lists) => {
       this.contentListTreeDataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
@@ -56,41 +55,41 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       });
     });
 
-    this.contentListTreeFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
+    this.contentListFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
       this.selectedList = selectedList;
     });
 
-    this.contentListTreeFacade.expandedListIds$.pipe(takeUntilDestroyed()).subscribe((expandedListIds) => {
+    this.contentListFacade.expandedListIds$.pipe(takeUntilDestroyed()).subscribe((expandedListIds) => {
       this.expandedRowKeys = expandedListIds;
     });
 
-    this.isSpinnerVisible$ = this.contentListTreeFacade.isSpinnerVisible$;
+    this.isSpinnerVisible$ = this.contentListFacade.isSpinnerVisible$;
 
     this.setupToolbarItems();
   }
 
   ngOnInit(): void {
-    this.contentListTreeFacade.loadLists(this.categories);
+    this.contentListFacade.loadLists(this.categories);
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    this.contentListTreeFacade.loadLists(changes.categories.currentValue);
+    this.contentListFacade.loadLists(changes.categories.currentValue);
   }
 
   onSelectionChanged(e) {
     const selectedRowData: any[] = e.selectedRowsData;
     if (selectedRowData.length === 1 && selectedRowData[0].id !== this.selectedList?.id) {
-      this.contentListTreeFacade.listSelected(selectedRowData[0]);
+      this.contentListFacade.listSelected(selectedRowData[0]);
       e.component.navigateToRow(e.selectedRowKeys[0]);
     }
   }
 
   onRowExpanded(e) {
-    this.contentListTreeFacade.listExpanded(e.key);
+    this.contentListFacade.listExpanded(e.key);
   }
 
   onRowCollapsed(e) {
-    this.contentListTreeFacade.listCollapsed(e.key);
+    this.contentListFacade.listCollapsed(e.key);
   }
 
   isRowSelected(currentRowKey: string, tree: any) {
@@ -106,15 +105,15 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       description: e.description,
       parentId: e.isRootList ? null : this.selectedList?.id,
     } as ContentList;
-    this.contentListTreeFacade.listAdded(this.categories, contentList);
-    this.contentListTreeFacade.listAddedSuccess$.pipe(take(1)).subscribe(() => {
+    this.contentListFacade.listAdded(this.categories, contentList);
+    this.contentListFacade.listAddedSuccess$.pipe(take(1)).subscribe(() => {
       this.isManageListPopUpVisible = false;
       this.toastService.success(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listCreatedSuccess`)
       );
     });
 
-    this.contentListTreeFacade.listAddedFailure$.pipe(take(1)).subscribe(() => {
+    this.contentListFacade.listAddedFailure$.pipe(take(1)).subscribe(() => {
       this.toastService.error(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listCreatedFailure`)
       );
@@ -122,16 +121,16 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   onListEdited(e: listEditedEvent) {
-    this.contentListTreeFacade.listRenamed(this.selectedList.id, e.description);
+    this.contentListFacade.listRenamed(this.selectedList.id, e.description);
 
-    this.contentListTreeFacade.listRenamedSuccess$.pipe(take(1)).subscribe(() => {
+    this.contentListFacade.listRenamedSuccess$.pipe(take(1)).subscribe(() => {
       this.isManageListPopUpVisible = false;
       this.toastService.success(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listRenamedSuccess`)
       );
     });
 
-    this.contentListTreeFacade.listRenamedFailure$.pipe(take(1)).subscribe(() => {
+    this.contentListFacade.listRenamedFailure$.pipe(take(1)).subscribe(() => {
       this.toastService.error(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listRenamedFailure`)
       );
@@ -183,8 +182,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       createToolbarItem({
         ...defaultDeleteToolbarItem,
         id: 'deleteListButton',
-        disableItem$: this.contentListTreeFacade.selectedList$.pipe(map((list) => !Boolean(list) || list.isSeeded)),
-        tooltipText$: this.contentListTreeFacade.selectedList$.pipe(
+        disableItem$: this.contentListFacade.selectedList$.pipe(map((list) => !Boolean(list) || list.isSeeded)),
+        tooltipText$: this.contentListFacade.selectedList$.pipe(
           map((list) =>
             list
               ? this.translocoService.translate(
@@ -204,8 +203,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       {
         ...defaultEditToolbarItem,
         id: 'editListButton',
-        disableItem$: this.contentListTreeFacade.selectedList$.pipe(map((list) => !Boolean(list) || list.isSeeded)),
-        tooltipText$: this.contentListTreeFacade.selectedList$.pipe(
+        disableItem$: this.contentListFacade.selectedList$.pipe(map((list) => !Boolean(list) || list.isSeeded)),
+        tooltipText$: this.contentListFacade.selectedList$.pipe(
           map((list) =>
             list
               ? this.translocoService.translate(
@@ -224,16 +223,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       createToolbarItem({
         ...defaultAddToolbarItem,
         id: 'addListButton',
-        disableItem$: this.contentListTreeFacade.selectedList$.pipe(map((list) => list?.isSeeded)),
-        tooltipText$: this.contentListTreeFacade.selectedList$.pipe(
-          map((list) =>
-            this.translocoService.translate(
-              `${featureScopeName}.contentListsTree.toolbar.${
-                list?.isSeeded ? 'seededListTooltipDisabled' : 'addListTooltip'
-              }`
-            )
-          )
-        ),
+        tooltipText: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`),
         itemClicked: (action: MEPToolbarItem) => {
           this.isEditModeEnabled = false;
           this.isManageListPopUpVisible = true;
@@ -256,18 +246,18 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     const result = this.dialogService.customDialog(dialogOptions);
     result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.contentListTreeFacade.listDeleted(this.selectedList.id);
+        this.contentListFacade.listDeleted(this.selectedList.id);
       }
     });
 
-    this.contentListTreeFacade.listDeletedSuccess$.pipe(take(1)).subscribe(() => {
+    this.contentListFacade.listDeletedSuccess$.pipe(take(1)).subscribe(() => {
       this.expandedRowKeys = [];
       this.toastService.success(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listDeletedSuccess`)
       );
     });
 
-    this.contentListTreeFacade.listDeletedFailure$.pipe(take(1)).subscribe(() => {
+    this.contentListFacade.listDeletedFailure$.pipe(take(1)).subscribe(() => {
       this.toastService.error(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listDeletedFailure`)
       );
@@ -275,20 +265,20 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   private moveList(listId: string, destinationFolderId: string) {
-    this.contentListTreeFacade.listMoved(listId, destinationFolderId);
+    this.contentListFacade.listMoved(listId, destinationFolderId);
 
-    this.contentListTreeFacade.listMovedSuccess$.pipe(take(1)).subscribe(() => {
+    this.contentListFacade.listMovedSuccess$.pipe(take(1)).subscribe(() => {
       this.expandedRowKeys = [];
       this.toastService.success(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listMovedSuccess`)
       );
     });
 
-    this.contentListTreeFacade.listMovedFailure$.pipe(take(1)).subscribe(() => {
+    this.contentListFacade.listMovedFailure$.pipe(take(1)).subscribe(() => {
       this.toastService.error(this.translocoService.translate(`${featureScopeName}.contentListsTree.listMovedFailure`));
     });
 
-    this.contentListTreeFacade.listMovedDuplicateNameFailure$.pipe(take(1)).subscribe(() => {
+    this.contentListFacade.listMovedDuplicateNameFailure$.pipe(take(1)).subscribe(() => {
       this.toastService.error(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listMovedDuplicateNameFailure`)
       );

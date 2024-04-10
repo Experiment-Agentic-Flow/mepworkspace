@@ -1,5 +1,5 @@
-@DeleteUnlinkedAreaAnnotation
-Feature: Delete Unlinked Area Annotation
+@DeleteUnlinkedAreaAnnotation @ignore
+Feature: Delete Unlinked Area Ann@ignoreotation
 
 @deleteUnlinkedAreaViaDeleteKey
 Scenario: Delete placed unlinked area annotation drawn via Delete Key

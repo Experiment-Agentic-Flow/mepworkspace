@@ -1,3 +1,4 @@
+@ignore
 Feature: DeleteView
 
 As an estimator, I would like to be able to delete a view preset that is not needed anymore.

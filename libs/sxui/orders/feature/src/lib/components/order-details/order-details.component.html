@@ -271,6 +271,7 @@
                     displayFormat="{{ t('dateDisplayFormat') }}"
                     pickerType="calendar"
                     applyValueMode="useButtons"
+                    [min]="today"
                     cancelButtonText="{{ t('cancel') }}"
                     [showClearButton]="true"
                     class="height custom-border-theme"

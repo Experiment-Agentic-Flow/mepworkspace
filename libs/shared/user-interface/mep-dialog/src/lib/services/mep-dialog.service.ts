@@ -7,6 +7,7 @@ import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog
 import {
   defaultCancelWarningConfirmationDialog,
   defaultDeleteConfirmationDialog,
+  defaultDiscardChangesConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
   MEPDialogOptions,
@@ -43,6 +44,11 @@ export class MepDialogService {
     return this.showDialog(mepDialogOptions);
   }
 
+  discardChangesConfirmation() {
+    const mepDialogOptions = this.translateDialogOptions(defaultDiscardChangesConfirmationDialog);
+    return this.showDialog(mepDialogOptions);
+  }
+
   private showDialog(dialogOptions: MEPDialogOptions): {
     afterClosed$: Observable<boolean>;
   } {
@@ -59,6 +65,7 @@ export class MepDialogService {
         primaryButtonText: dialogOptions.primaryButtonText,
         secondaryButtonText: dialogOptions.secondaryButtonText,
         isCloseButtonDisabled: dialogOptions.isCloseDisabled,
+        useInnerHTML: dialogOptions.useInnerHTML,
       },
     });
 

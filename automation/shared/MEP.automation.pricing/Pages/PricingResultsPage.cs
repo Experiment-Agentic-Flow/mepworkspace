@@ -16,13 +16,15 @@ namespace MEP.automation.pricing.Pages
     private By _byAcceptedPriceColumnHeader = By.CssSelector("[data-test-header='acceptedPrice']");
     private By _byApplySelectionsButton = By.Id("btnApplySelections");
     private By _byBudgetColumnHeader = By.CssSelector("[data-test-header='budget']");
+    private By _byDistributorNotParticipating = By.CssSelector(".dx-datagrid-table > tbody > tr:nth-child(5) > td:nth-child(7) div img");
+    private By _byInStock = By.CssSelector(".dx-datagrid-table > tbody > tr:nth-child(6) > td:nth-child(7) div img");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byItemDescriptionColumnHeader = By.CssSelector("[data-test-header='itemDescription']");
     private By _byItemDescriptionSearch = By.CssSelector(".dx-texteditor-input");
     private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byLowestPriceDist1 = By.CssSelector("[data-test-field='SX - Test Distributor - Manual ($)']");
-    private By _byLowestPriceDist2 = By.CssSelector("[data-test-field='SX - Test Distributor - Digital/Boomi ($)']");
     private By _byLowestPriceIcon = By.CssSelector("img[src='assets/shared/images/lowest-price.svg']");
+    private By _byNotInStock = By.CssSelector(".dx-datagrid-table > tbody > tr:nth-child(7) > td:nth-child(7) div img");
     private By _byPageHeader = By.Id("priceResultsTitle");
     private By _byPriceUnitColumnHeader = By.CssSelector("[data-test-header='uom']");
     private By _byQuantityColumnHeader = By.CssSelector("[data-test-header='quantity']");
@@ -51,7 +53,15 @@ namespace MEP.automation.pricing.Pages
 
     public string ReturnDescriptionColumnHeader() => ActionsHelper.ReturnText(_byItemDescriptionColumnHeader);
 
+    public string ReturnDistributorNotParticipatingImage() => ActionsHelper.ReturnAttributeValue(_byDistributorNotParticipating, "src");
+
+    public string ReturnInStockImage() => ActionsHelper.ReturnAttributeValue(_byInStock, "src");
+
+    public string ReturnItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
+
     public string ReturnLowestPriceDist1() => ActionsHelper.ReturnText(_byLowestPriceDist1);
+
+    public string ReturnNotInStockImage() => ActionsHelper.ReturnAttributeValue(_byNotInStock, "src");
 
     public string ReturnPageHeader() => ActionsHelper.ReturnText(_byPageHeader);
 
@@ -73,9 +83,7 @@ namespace MEP.automation.pricing.Pages
 
     public void WaitUntilLowestPriceIconVisible() => WaitHelper.WaitUntilElementIsVisible(_byLowestPriceIcon);
 
-    public void WaitUntilLowestPriceVisibleDist1() => WaitHelper.WaitUntilElementIsVisible(_byLowestPriceDist1);
-
-    public void WaitUntilLowestPriceVisibleDist2() => WaitHelper.WaitUntilElementIsVisible(_byLowestPriceDist2);
+    public void WaitUntilLowestPriceVisible(string value) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-field='" + value + "']"));
 
     public void WaitUntilStatusContainerInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusContainer, 80000);
 

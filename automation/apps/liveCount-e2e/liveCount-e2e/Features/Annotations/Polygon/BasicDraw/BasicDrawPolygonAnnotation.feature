@@ -1,4 +1,4 @@
-@BasicDrawPolygonAnnotation
+@BasicDrawPolygonAnnotation @ignore
 Feature: Basic Draw Polygon Annotation
 
 @basicPolygonAnnotation

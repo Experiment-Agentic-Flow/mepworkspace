@@ -94,7 +94,7 @@ describe('ContentListContainerComponent', () => {
       .query(By.directive(ContentListItemsGridComponent))
       .injector.get(ContentListItemsGridComponent);
     }
-    it('should configure column options to show appropriate columns', () => {
+    it('should be configured with the list item options', () => {
       setupFixture();
       component.options.listItemOptions.columnOptions = [{ caption: 'caption', dataField: 'dataField' }];
 
@@ -103,35 +103,7 @@ describe('ContentListContainerComponent', () => {
 
       // Assert
       const contentListItemsGridComponent = listItemsGridQuery();
-      expect(contentListItemsGridComponent.columnOptions).toEqual([{ caption: 'caption', dataField: 'dataField' }]);
-    });
-    
-    [true, false].forEach((isAddItemToListEnabled) => {
-      it('should configure the items grid to allow items to be added', () => {
-        setupFixture();
-        component.options.listItemOptions.isAddItemToListEnabled = isAddItemToListEnabled;
-
-        // Act
-        fixture.detectChanges();
-
-        // Assert
-        const contentListItemsGridComponent = listItemsGridQuery();
-        expect(contentListItemsGridComponent.isAddItemToListEnabled).toEqual(isAddItemToListEnabled);
-      });
-    });
-
-    [true, false].forEach((isCreateItemEnabled) => {
-      it('should configure the items grid to allow items to be created', () => {
-        setupFixture();
-        component.options.listItemOptions.isCreateItemEnabled = isCreateItemEnabled;
-
-        // Act
-        fixture.detectChanges();
-
-        // Assert
-        const contentListItemsGridComponent = listItemsGridQuery();
-        expect(contentListItemsGridComponent.isCreateItemEnabled).toEqual(isCreateItemEnabled);
-      });
+      expect(contentListItemsGridComponent.listItemOptions).toEqual(component.options.listItemOptions);
     });
 
     it('should open the add item to list dialog when the add item button is clicked', () => {

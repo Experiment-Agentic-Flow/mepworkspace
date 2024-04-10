@@ -39,7 +39,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
       _addAssemblyPage.ClickClosePanel();
     }
 
-    public void AddItemLibraryToEstimateAssemblies(string contentSource, int index = 0)
+    public void AddItemLibraryToEstimateAssemblies(string contentSource)
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
@@ -47,7 +47,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
       _addAssemblyPage.ClickLibraryLink();
       _addAssemblyPage.ClickContentSourcesDropdownArrow();
       _addAssemblyPage.SelectContentSource(contentSource);
-      _addAssemblyPage.ClickFavoritesFirstItem(index);
+      _addAssemblyPage.ClickFavoritesFirstItem();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickFirstDataRow();
       _addAssemblyPage.ClickAddItem();
@@ -74,24 +74,15 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
       _addAssemblyPage.ClickClosePanel();
     }
 
-    public void AddFavoriteToEstimateAssemblies(int index = 0)
+    public void AddFavoriteToEstimateAssemblies()
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
       _addAssemblyPage.ClickFavoritesLink();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _addAssemblyPage.ClickFavoritesFirstItem(index);
+      _addAssemblyPage.ClickFavoritesFirstItem();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-
-      if (index == 0)
-      {
-        _addAssemblyPage.ClickFirstDataRow();
-      }
-      else
-      {
-        _addAssemblyPage.ClickNewFavFirstDataRow();
-      }
-
+      _addAssemblyPage.ClickFirstDataRow();
       _addAssemblyPage.ClickAddItem();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickClosePanel();

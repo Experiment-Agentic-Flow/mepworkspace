@@ -2,7 +2,19 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren} from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Inject,
+  Input,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -12,7 +24,10 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import { IManageModePanelFrameFacade, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import {
+  IManageModePanelFrameFacade,
+  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
+} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SystemCategories } from '../../models/system-categories';
@@ -23,7 +38,6 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
   templateUrl: './manage-mode-dest-panel-frame.component.html',
   styleUrls: ['./manage-mode-dest-panel-frame.component.scss'],
 })
-
 export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
@@ -56,7 +70,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   categories = SystemCategories.getSystemCategories().slice(2, 7);
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
-  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
+  constructor(
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade, private cd: ChangeDetectorRef) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
@@ -69,6 +84,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.state.selectedSystem = this.system;
     this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
     this.fittingsList$ = of(this.fittingsList);
+    this.cd.detectChanges();
   }
 
   ngOnInit(): void {
@@ -79,6 +95,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       { label: 'Remove System', disabled: this.system === '' },
     ];
     this.clearFittingsAndCategories();
+    this.categoryList$ = of([]);
     this.systemInfo$ = of(this.state.systemList);
     this.fittingsList$ = undefined;
     this.categoryList$ = undefined;
@@ -131,7 +148,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.executePasteItemsAction(copiedItems);
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
-    this.resetItemStyle(null,false);
+    this.resetItemStyle(null, false);
+    this.resetItemStyle(null, false);
   }
 
   updateStatus() {
@@ -143,7 +161,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
   }
 
-  resetItemStyle(item: Item,isCancel: boolean) {
+  resetItemStyle(item: Item, isCancel: boolean) {
     this.categoryScope.resetStyle(item, isCancel);
   }
 
@@ -202,7 +220,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   checkForDuplicateItems() {
-     const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItemsInDestination(this.copiedItemList);
+    const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItemsInDestination(this.copiedItemList);
     let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
     if (duplicateItemLists.length > 0 && filteredList.length > 0) {
       this.warningMsg = "'" + this.sourceState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
@@ -219,13 +237,14 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   onValueChanged(e: any) {
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
-
+    this.categoryList$ = of([]);
     this.state.selectedSystem = e.value;
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
 
     this.clearFittingsAndCategories();
+    this.categoryList$ = of([]);
     this.initializeSystem(e.value);
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
@@ -235,7 +254,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   clearFittingsAndCategories() {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
-    this.categoryList$ = of([]);
   }
 
   private initializeSystem(selectedSystem: any) {
@@ -269,7 +287,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.state.fittingList = [];
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item);
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
         this.state.fittingList.push(item);
       });
       this.fittingsList = this.state.fittingList;
@@ -288,6 +306,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.fittingsList = result;
     this.fittingsList$ = of(result);
     this.state.selectedCategory = e.value;
+    this.defaultCategory = e.value;
     this.updateState();
   }
 
@@ -337,16 +356,23 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
     ];
 
+    const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];
+
     const panelStates = [GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE];
 
     if (event && panelStates.includes(event.key) && event.newValue !== event.oldValue) {
       this.state.fittingList = [];
       this.state = event.newValue && JSON.parse(event.newValue);
+      this.cd.detectChanges();
     }
 
     if (event && systemActions.includes(event.key)) {
       this.facade.updateSystemList();
       this.systemInfo$ = this.facade.selectSystems();
+    }
+
+    if (event && categoryActions.includes(event.key)) {
+      this.storageEventListenerForCategories(event.key);
     }
 
     if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
@@ -358,6 +384,29 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       this.copiedItemList = this.facade.getReplaceItemsUpdate();
       this.onPasteEventLogic(this.copiedItemList);
     }
+  }
+
+  storageEventListenerForCategories(key: string): void {
+    this.sourceState = this.facade.getManageModeSourceState();
+    let categoryList: TabDescription[];
+    let currentCategory = this.state.selectedCategory;
+    this.categoryList$.subscribe((categories) => {
+      categoryList = categories;
+    });
+    this.retrieveCategories(this.state.selectedSystem);
+    if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
+      this.state.selectedCategory = currentCategory;
+    }
+    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS && this.state.selectedSystem === this.sourceState.selectedSystem) {
+      for (let i = 0; i < categoryList.length; i++) {
+        if (categoryList[i].tabName !== this.state.categoryList[i].tabName && categoryList[i].tabName === this.state.selectedCategory) {
+          this.state.selectedCategory = this.state.categoryList[i].tabName;
+          break;
+        }
+      }
+    }
+    this.onCategoryChanged({ value: this.state.selectedCategory, event: "event from storage event listener" });
+    this.cd.detectChanges();
   }
 
   updateState() {

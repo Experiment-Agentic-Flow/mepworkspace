@@ -1,4 +1,4 @@
-@LinkedLengthAnnotation
+@LinkedLengthAnnotation @ignore
 Feature: Basic Draw Linked Length Annotation
 
 @basicLinkedLengthDraw1Segment

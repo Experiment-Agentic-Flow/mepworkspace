@@ -1,27 +1,29 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { PNG_CONVERSION_DPI, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { PdfLoader, RenderViewport } from '@hcworkspace/shared/utilities/pdf';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
-import { PdfRenderer, RenderViewport } from '../pdf/pdf-renderer';
+import { FabricPdfRenderer } from '../pdf/fabric-pdf-renderer';
 import { RequestUtils } from '../utils/request-utils';
 import { CanvasBackgroundManager } from './canvas-background.manager';
-import { PdfLoader } from '../pdf/pdf-loader';
 
 describe('CanvasBackgroundManager', () => {
   let canvasBackgroundManager: CanvasBackgroundManager;
   let pdfLoader: PdfLoader;
-  let pdfRenderer: PdfRenderer;
+  let fabricPdfRenderer: FabricPdfRenderer;
 
   beforeEach(() => {
-    pdfLoader = MockService(PdfLoader);
+    pdfLoader = MockService(PdfLoader, {
+      isSupported: true,
+    });
     spyOnAllFunctions(pdfLoader);
 
-    pdfRenderer = MockService(PdfRenderer);
-    spyOnAllFunctions(pdfRenderer);
+    fabricPdfRenderer = MockService(FabricPdfRenderer);
+    spyOnAllFunctions(fabricPdfRenderer);
 
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
     spyOn(ActiveCanvas, 'applyBackgroundImageOptions');
@@ -41,7 +43,7 @@ describe('CanvasBackgroundManager', () => {
     canvasBackgroundManager = TestBed.configureTestingModule({
       providers: [
         { provide: PdfLoader, useValue: pdfLoader },
-        { provide: PdfRenderer, useValue: pdfRenderer },
+        { provide: FabricPdfRenderer, useValue: fabricPdfRenderer },
         // using actual implementation of RequestUtils
       ],
     }).inject(CanvasBackgroundManager);
@@ -54,9 +56,7 @@ describe('CanvasBackgroundManager', () => {
           let pdfImage: fabric.Image;
 
           beforeEach(() => {
-            (pdfLoader.canLoadPdfFileOnCanvas as jasmine.Spy).and.returnValue(true);
-
-            (pdfRenderer.renderPdfV1 as jasmine.Spy).and.callFake((path, dpi, pageNumber) => {
+            (fabricPdfRenderer.renderPdfV1 as jasmine.Spy).and.callFake((path, dpi, pageNumber) => {
               pdfImage = { name: `${path}_${dpi}_${pageNumber}`, setCoords: () => {} } as fabric.Image;
               return Promise.resolve(pdfImage);
             });
@@ -71,7 +71,7 @@ describe('CanvasBackgroundManager', () => {
               rotation: 1,
             });
 
-            expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
+            expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
             expect(loaded).toBe(true);
 
             // it should render png
@@ -98,7 +98,7 @@ describe('CanvasBackgroundManager', () => {
               rotation: 1,
             });
 
-            expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
+            expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
             expect(loaded).toBe(true);
 
             // it should render png
@@ -133,7 +133,7 @@ describe('CanvasBackgroundManager', () => {
             tick();
             (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).calls.reset();
             (ActiveCanvas.applyImageOptions as jasmine.Spy).calls.reset();
-            (pdfRenderer.renderPdfV1 as jasmine.Spy).calls.reset();
+            (fabricPdfRenderer.renderPdfV1 as jasmine.Spy).calls.reset();
 
             const loaded2 = await canvasBackgroundManager.loadBackground({
               pngPath: 'test-png-path',
@@ -146,7 +146,7 @@ describe('CanvasBackgroundManager', () => {
             tick();
             expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalled();
             expect(ActiveCanvas.applyImageOptions).not.toHaveBeenCalled();
-            expect(pdfRenderer.renderPdfV1).not.toHaveBeenCalled();
+            expect(fabricPdfRenderer.renderPdfV1).not.toHaveBeenCalled();
           }));
 
           it('should wait for render promises to complete with an identical background source', fakeAsync(async () => {
@@ -245,7 +245,7 @@ describe('CanvasBackgroundManager', () => {
               rotation: 10,
             });
 
-            expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
+            expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
             expect(loaded).toBe(true);
             tick(50);
 
@@ -358,19 +358,28 @@ describe('CanvasBackgroundManager', () => {
           let pdfImage: fabric.Image;
 
           beforeEach(() => {
-            (pdfLoader.canLoadPdfFileOnCanvas as jasmine.Spy).and.returnValue(true);
-
             let setCoordsSpy = jasmine.createSpy('setCoordsSpy');
-            (pdfRenderer.renderPdfV2 as jasmine.Spy).and.callFake((path, dpi, targetViewport, offset, pageNumber) => {
-              pdfImage = { name: `${path}_${dpi}_${pageNumber}`, setCoords: setCoordsSpy as any } as fabric.Image;
-              return Promise.resolve(pdfImage);
-            });
+            (fabricPdfRenderer.renderPdfV2 as jasmine.Spy).and.callFake(
+              (path, dpi, targetViewport, offset, pageNumber) => {
+                pdfImage = { name: `${path}_${dpi}_${pageNumber}`, setCoords: setCoordsSpy as any } as fabric.Image;
+                return Promise.resolve(pdfImage);
+              }
+            );
           });
 
           it('should render the PDF again based on viewport if the viewport changes', fakeAsync(async () => {
             canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
 
-            const viewport$ = new BehaviorSubject<RenderViewport>({ height: 300, scale: 4, width: 150, x: 9, y: -5 });
+            const viewport$ = new BehaviorSubject<RenderViewport>({
+              height: 300,
+              scale: 4,
+              width: 150,
+              left: 9,
+              top: -5,
+              origin: 'center',
+              xOrientation: 'right-to-left',
+              yOrientation: 'bottom-to-top',
+            });
             canvasBackgroundManager.viewport$ = viewport$;
 
             const loaded = await canvasBackgroundManager.loadBackground({
@@ -384,27 +393,34 @@ describe('CanvasBackgroundManager', () => {
             tick(50);
             (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).calls.reset();
             (ActiveCanvas.applyImageOptions as jasmine.Spy).calls.reset();
-            (pdfRenderer.renderPdfV2 as jasmine.Spy).calls.reset();
+            (fabricPdfRenderer.renderPdfV2 as jasmine.Spy).calls.reset();
 
-            viewport$.next({ height: 600, scale: 4, width: 300, x: 9, y: -5 });
+            viewport$.next({
+              height: 600,
+              scale: 4,
+              width: 300,
+              left: 9,
+              top: -5,
+              origin: 'center',
+              xOrientation: 'right-to-left',
+              yOrientation: 'bottom-to-top',
+            });
 
             tick(50);
             expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalled();
             expect(ActiveCanvas.applyImageOptions).not.toHaveBeenCalled();
             expect(pdfImage.setCoords).toHaveBeenCalled();
-            expect(pdfRenderer.renderPdfV1).not.toHaveBeenCalled();
-            expect(pdfRenderer.renderPdfV2).toHaveBeenCalledWith(
-              'test-pdf-path',
-              150,
-              {
-                height: 600,
-                scale: 4,
-                width: 300,
-                x: 9,
-                y: -5,
-              },
-              {x: Config.DEFAULT_CENTER_LEFT, y: Config.DEFAULT_CENTER_TOP}
-            );
+            expect(fabricPdfRenderer.renderPdfV1).not.toHaveBeenCalled();
+            expect(fabricPdfRenderer.renderPdfV2).toHaveBeenCalledWith('test-pdf-path', 150, {
+              height: 600,
+              scale: 4,
+              width: 300,
+              left: 9,
+              top: -5,
+              origin: 'center',
+              xOrientation: 'right-to-left',
+              yOrientation: 'bottom-to-top',
+            });
 
             expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
             expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(pdfImage);
@@ -412,35 +428,45 @@ describe('CanvasBackgroundManager', () => {
             expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
             expect(pdfImage.originX).toBe('left');
             expect(pdfImage.originY).toBe('top');
-            expect(pdfImage.left).toBe(-2.25);
-            expect(pdfImage.top).toBe(1.25);
+            expect(pdfImage.left).toBe(147.75);
+            expect(pdfImage.top).toBe(76.25);
             (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).calls.reset();
             (ActiveCanvas.applyImageOptions as jasmine.Spy).calls.reset();
-            (pdfRenderer.renderPdfV2 as jasmine.Spy).calls.reset();
+            (fabricPdfRenderer.renderPdfV2 as jasmine.Spy).calls.reset();
 
             // emitting the same viewport should not render the pdf again
-            viewport$.next({ height: 600, scale: 4, width: 300, x: 9, y: -5 });
+            viewport$.next({
+              height: 600,
+              scale: 4,
+              width: 300,
+              left: 9,
+              top: -5,
+              origin: 'center',
+              xOrientation: 'right-to-left',
+              yOrientation: 'bottom-to-top',
+            });
 
             tick(50);
             expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalled();
             expect(ActiveCanvas.applyImageOptions).not.toHaveBeenCalled();
-            expect(pdfRenderer.renderPdfV1).not.toHaveBeenCalled();
-            expect(pdfRenderer.renderPdfV2).not.toHaveBeenCalled();
+            expect(fabricPdfRenderer.renderPdfV1).not.toHaveBeenCalled();
+            expect(fabricPdfRenderer.renderPdfV2).not.toHaveBeenCalled();
             expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
             expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(pdfImage);
             expect(pdfImage.setCoords).toHaveBeenCalled();
             expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
             expect(pdfImage.originX).toBe('left');
             expect(pdfImage.originY).toBe('top');
-            expect(pdfImage.left).toBe(-2.25);
-            expect(pdfImage.top).toBe(1.25);
+            expect(pdfImage.left).toBe(147.75);
+            expect(pdfImage.top).toBe(76.25);
           }));
         });
       });
 
       describe('if client CANNOT load PDFs', () => {
         beforeEach(() => {
-          (pdfLoader.canLoadPdfFileOnCanvas as jasmine.Spy).and.returnValue(false);
+          // @ts-ignore
+          pdfLoader.isSupported = false;
         });
 
         it('should render PNG and NOT load PDF even if preferred', fakeAsync(async () => {
@@ -452,7 +478,7 @@ describe('CanvasBackgroundManager', () => {
             rotation: 0,
           });
 
-          expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
+          expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
           expect(loaded).toBe(true);
 
           // it should render png
@@ -469,8 +495,8 @@ describe('CanvasBackgroundManager', () => {
           tick();
 
           // it should NOT load pdf even if preferred
-          expect(pdfRenderer.renderPdfV1).not.toHaveBeenCalled();
-          expect(pdfRenderer.renderPdfV2).not.toHaveBeenCalled();
+          expect(fabricPdfRenderer.renderPdfV1).not.toHaveBeenCalled();
+          expect(fabricPdfRenderer.renderPdfV2).not.toHaveBeenCalled();
           expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledTimes(2); // only png + png with after load callback
         }));
 
@@ -523,8 +549,8 @@ describe('CanvasBackgroundManager', () => {
         tick();
 
         // it should NOT load pdf even if preferred
-        expect(pdfRenderer.renderPdfV1).not.toHaveBeenCalled();
-        expect(pdfRenderer.renderPdfV2).not.toHaveBeenCalled();
+        expect(fabricPdfRenderer.renderPdfV1).not.toHaveBeenCalled();
+        expect(fabricPdfRenderer.renderPdfV2).not.toHaveBeenCalled();
         expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledTimes(2); // only svg + svg with after load callback
       }));
 
@@ -549,7 +575,7 @@ describe('CanvasBackgroundManager', () => {
           rotation: 0,
         });
 
-        expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
+        expect(CanvasBackgroundManager.getDpi()).toBe(PNG_CONVERSION_DPI);
         expect(loaded).toBe(true);
 
         // it should render png
@@ -566,8 +592,8 @@ describe('CanvasBackgroundManager', () => {
         tick();
 
         // it should NOT load pdf even if preferred
-        expect(pdfRenderer.renderPdfV1).not.toHaveBeenCalled();
-        expect(pdfRenderer.renderPdfV2).not.toHaveBeenCalled();
+        expect(fabricPdfRenderer.renderPdfV1).not.toHaveBeenCalled();
+        expect(fabricPdfRenderer.renderPdfV2).not.toHaveBeenCalled();
         expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledTimes(2); // only png + png with after load callback
       }));
 

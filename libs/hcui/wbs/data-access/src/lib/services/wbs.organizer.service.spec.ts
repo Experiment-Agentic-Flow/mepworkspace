@@ -201,7 +201,7 @@ describe('WbsOrganizerService', () => {
 
     expect(results[0]).toEqual(expectedServiceResponse);
     expect(orgClientSpy).toHaveBeenCalledTimes(1);
-    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes, fields: 'metadata' });
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes, fields: 'metadata', top: 500 });
   }));
 
   using.cases([null], ['test-sdada']).it(
@@ -268,7 +268,7 @@ describe('WbsOrganizerService', () => {
 
     expect(results[0]).toEqual(expectedServiceResponse);
     expect(orgClientSpy).toHaveBeenCalledTimes(1);
-    expect(orgClientSpy).toHaveBeenCalledWith(forestId);
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, <any>{ top: 500 });
   }));
 
   it('createTree should create a new tree using forestId, treeId, treeName and accountPolicyClaim parameters', fakeAsync(() => {
@@ -483,7 +483,7 @@ describe('WbsOrganizerService', () => {
 
     expect(results[0]).toEqual(expectedServiceResponse);
     expect(orgClientSpy).toHaveBeenCalledTimes(1);
-    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes, fields: 'metadata' });
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes, fields: 'metadata', top: 500 });
   }));
 
   it('listNodesWithRetry should call refreshConnectActivations, refreshClaimsCache and throw retry boolean error set to true when the user does not have access to list the nodes for the specified tree', () => {

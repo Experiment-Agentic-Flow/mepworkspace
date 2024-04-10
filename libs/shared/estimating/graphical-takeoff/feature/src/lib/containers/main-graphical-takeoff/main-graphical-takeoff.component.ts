@@ -59,6 +59,7 @@ import {
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
+  TOOLS,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -71,6 +72,7 @@ import {
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
@@ -89,7 +91,6 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
-import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -149,7 +150,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   canRotate = true;
 
   isDrawingCompareListDialogVisible = false;
-  drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
 
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
@@ -764,7 +764,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autocountFacade.activeContext$.pipe(takeUntil(this.unsubscribe)).subscribe((context) => {
       this.snackbarService.toggleAutoCountDraw(false);
       this.snackbarService.toggleAutoCountDrawSecondary(false);
-      this.canvasManager.cancelRun(false);
+      if (this.activeCanvasToolName === TOOLS.patternSearch) {
+        this.canvasManager.cancelRun(false);
+      }
 
       switch (context?.type) {
         case AutocountContextType.DrawingPrimarySearch: {
@@ -986,13 +988,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
       .pipe(
         filter((isSuccess) => isSuccess),
-        withLatestFrom(this.drawingsFacade.allDrawings$),
         take(1)
       )
-      .subscribe(([_, allDrawings]) => {
-        this.drawingCompareList =
-          allDrawings?.filter((d) => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
-
+      .subscribe(() => {
         this.isDrawingComparePanelOpen = false;
         this.isDrawingCompareListDialogVisible = true;
       });
@@ -1281,11 +1279,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
             break;
           }
           case this.toolsProvider.customSymbolPoint.id: {
-            this.symbolPointsFacade.activeContext.set({
-              type: SymbolPointContextType.defining,
-              area: patternSearchArea,
-              sourcePngUrl: this.activeDrawing.pngPath,
-            });
+            this.setSymbolPointContextToDefining(patternSearchArea);
             break;
           }
         }
@@ -1969,6 +1963,21 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onAutocountSearchPopupShown() {
     this.autoCountSearchPopupComponent.selectNameInput();
+  }
+
+  private setSymbolPointContextToDefining(patternSearchArea: PatternSearchArea) {
+    const drawing = this.activeDrawing;
+    if (!drawing.pngPath) {
+      return;
+    }
+
+    const supportsPdf = drawing.pdfPath && !drawing.transformMatrix && !drawing.rotation;
+    this.symbolPointsFacade.activeContext.set({
+      type: SymbolPointContextType.defining,
+      area: patternSearchArea,
+      sourcePngUrl: drawing.pngPath,
+      sourcePdfUrl: supportsPdf ? drawing.pdfPath : undefined,
+    });
   }
 
   onManageSymbolPointsCancelled() {

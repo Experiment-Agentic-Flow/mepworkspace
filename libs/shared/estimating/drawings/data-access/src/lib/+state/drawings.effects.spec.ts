@@ -9,7 +9,6 @@ import {
   FILE_TYPE,
   FOLDER_TYPE,
   Legend,
-  Page,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -132,6 +131,7 @@ describe('DrawingsEffects', () => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isNoDrawingRequired$ = of(true);
+    stateService.featureDrawingVersioningEnabled$ = of(false);
 
     drawingsService = MockService(DrawingsService);
     const toastServiceStub = MockService(ToastService);
@@ -178,13 +178,16 @@ describe('DrawingsEffects', () => {
     );
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), 
+      imports: [
+        HttpClientTestingModule,
+        StoreModule.forRoot({}),
+        EffectsModule.forRoot([]),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -1149,7 +1152,7 @@ describe('DrawingsEffects', () => {
       });
 
       expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsSuccess() }));
-      expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', 'orig name_old', {
+      expect(serviceSpy).toHaveBeenCalledWith(false, 'orig_id', 'rev_id', 'orig name_old', {
         a: 1,
         b: 2,
         c: 3,
@@ -1171,7 +1174,7 @@ describe('DrawingsEffects', () => {
 
       expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsError() }));
 
-      expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', 'orig name_old', {
+      expect(serviceSpy).toHaveBeenCalledWith(false, 'orig_id', 'rev_id', 'orig name_old', {
         a: 1,
         b: 2,
         c: 3,

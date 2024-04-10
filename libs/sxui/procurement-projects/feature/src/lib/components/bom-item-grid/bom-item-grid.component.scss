@@ -48,7 +48,7 @@
 .items-count-cell{
   font-size: 14px;
   font-weight: 600;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
 }
 
 .divider {
@@ -115,7 +115,7 @@
 }
 
 .menu-item-text {
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 14px;
   font-weight: 400;
   text-align: left;

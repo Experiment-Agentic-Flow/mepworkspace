@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import {
   createToolbarItem,
   defaultAddToolbarItem,
@@ -10,9 +11,51 @@ import {
   defaultCustomHtmlToolbarItem,
   defaultLinkWithImageToolbarItem,
   defaultLabelToolbarItem,
+  getPrimaryToolbarItem,
+  getDeleteToolbarItem,
 } from './toolbar-item';
 
 describe('MEPToolbarItem', () => {
+  describe('getPrimaryToolbarItem', () => {
+    it('should return a create item (primary) item', () => {
+      const toolbarItem = getPrimaryToolbarItem({});
+
+      expect(toolbarItem.template).toEqual(defaultCreateToolbarItem.template);
+    });
+
+    it('should return the item configured with specified options', () => {
+      const options = {
+        id: 'id',
+        isDisabled: signal(true),
+        tooltip: signal('tooltip'),
+        isVisible: signal(false),
+      };
+      const toolbarItem = getPrimaryToolbarItem(options);
+
+      expect(toolbarItem).toEqual(jasmine.objectContaining({...options}));
+    });
+  })
+
+  describe('getDeleteToolbarItem', () => {
+    it('should return a delete toolbar item', () => {
+      const toolbarItem = getDeleteToolbarItem({});
+
+      expect(toolbarItem.template).toEqual(defaultDeleteToolbarItem.template);
+    });
+
+    it('should return the item configured with specified options', () => {
+      const options = {
+        id: 'id',
+        isDisabled: signal(true),
+        tooltip: signal('tooltip'),
+        isVisible: signal(false),
+      };
+      const toolbarItem = getDeleteToolbarItem(options);
+
+      expect(toolbarItem).toEqual(jasmine.objectContaining({...options}));
+    });
+  })
+
   it('should provide default configuration for toolbar item', () => {
     const item = createToolbarItem();
     let disabled: boolean;
@@ -87,3 +130,5 @@ describe('MEPToolbarItem', () => {
     expect(item.template).toEqual('labelToolbarItem');
   });
 });
+
+

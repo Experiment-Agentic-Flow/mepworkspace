@@ -7,9 +7,7 @@ describe('ItemLibraryListItemResolver', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
-      providers: [
-        ItemLibraryListItemResolver,
-      ],
+      providers: [ItemLibraryListItemResolver],
     });
   });
 
@@ -25,9 +23,20 @@ describe('ItemLibraryListItemResolver', () => {
 
   describe('resolveNewItem', () => {
     it('should return a new list item with default properties set', () => {
-      const expectedNewItem: ResolvedListItem = { 
+      const expectedNewItem: ResolvedListItem = {
         description: undefined,
-        itemProps: { price: 0.00, priceQuantity: 1, laborHours: 0.000, laborQuantity: 1, measureType: 'count' },
+        itemProps: {
+          catalogNumber: '',
+          material: '',
+          manufacturer: '',
+          itemType: '',
+          size: '',
+          unitPrice: 0.0,
+          priceQuantity: 1,
+          laborHours: 0.0,
+          laborQuantity: 1,
+          measureType: 'count',
+        },
       };
 
       const subject = TestBed.inject(ItemLibraryListItemResolver);

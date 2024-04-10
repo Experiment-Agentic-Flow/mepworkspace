@@ -29,9 +29,9 @@ export class ComponentSearchConfigFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getSearchConfig(provider: TopazComponentProvider, laborUnits: LaborUnits) {
+  getSearchConfig(provider: TopazComponentProvider, laborUnits: LaborUnits, acceptExtendedAttributes = false) {
     const config$ = forkJoin([
-      this.columnFactory.getColumns(),
+      this.columnFactory.getColumns(acceptExtendedAttributes),
       this.getProviderName(provider),
       this.resultFilterFactory.getFilterCategories(provider),
       of(this.sourceFilterFactory.getFilters(provider)),

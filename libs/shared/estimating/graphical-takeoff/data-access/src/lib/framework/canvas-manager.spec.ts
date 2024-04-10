@@ -24,6 +24,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CANVAS_CALLBACK_NAME,
   CanvasCommand,
@@ -51,7 +52,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -59,7 +60,7 @@ import ActiveCanvas from './+state/active-canvas';
 import ActiveMode from './+state/active-mode';
 import ActiveRun from './+state/active-run';
 import ActiveTool from './+state/active-tool';
-import { ActiveCanvasService, NextTakeoff } from './+state/active.canvas.service';
+import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants, { MODES, REVIEW_COLOR, TOOLS } from './config/constants';
@@ -469,10 +470,30 @@ describe('CanvasManager', () => {
       ]);
     });
 
-    it('should set canvasBackgroundManager viewport', () => {
+    it('should set canvasBackgroundManager viewport', async () => {
+      spyOnProperty(ActiveCanvas, 'position$', 'get').and.returnValue(
+        of({
+          scale: 2,
+          x: 10,
+          y: 20,
+          width: 600,
+          height: 400,
+        })
+      );
+
       canvasManager.init(initOptions);
 
-      expect(canvasBackgroundManager.viewport$).toBe(ActiveCanvas.position$);
+      const viewport = await firstValueFrom(canvasBackgroundManager.viewport$);
+      expect(viewport).toEqual({
+        scale: 2,
+        left: 310,
+        top: 170,
+        width: 600,
+        height: 400,
+        origin: 'center',
+        xOrientation: 'right-to-left',
+        yOrientation: 'bottom-to-top',
+      });
     });
 
     it('should set PolarUtils.polarCountEnabled', () => {

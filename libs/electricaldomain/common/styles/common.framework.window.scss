@@ -27,7 +27,7 @@
     color: var(--neutral-white, #FFF);
     font-feature-settings: 'clig' off, 'liga' off;
     /* Standard/H2 */
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 20px;
     font-style: normal;
     font-weight: 400;
@@ -108,7 +108,7 @@
 .common-nav-list-item-text {
     color: var(--primary-palette-trimble-gray, #252A2E);
     /* Standard/Body */
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -148,7 +148,7 @@
 .common-content-area-section-header-text { 
     //H4
     color: var(--neutral-gray-8, #464B52);
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 16px;
     font-style: normal;
     font-weight: 600;

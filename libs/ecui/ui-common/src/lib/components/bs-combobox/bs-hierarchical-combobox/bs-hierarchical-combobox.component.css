@@ -85,7 +85,7 @@
 .dropdown-Row {
   height: 37px;
   color: #363545;
-  font-family: 'Open Sans';
+  font-family: 'Open Sans', sans-serif;
   /* min-width: 150px; */
 }
 

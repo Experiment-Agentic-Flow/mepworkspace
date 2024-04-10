@@ -61,7 +61,6 @@ export const environment = {
     layerTemplates: false,
     autoCountTool: false,
     automateTakeoffTool: false,
-    createJobs: false,
     areaTool: true,
     mergeSplit: false,
     multiPageRuns: true,

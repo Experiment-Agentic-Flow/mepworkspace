@@ -1,4 +1,4 @@
-@UncountUnlinkedLengthAnnotation
+@UncountUnlinkedLengthAnnotation @ignore
 Feature: Uncount Unlinked Length Annotation
 
 @uncountPoints

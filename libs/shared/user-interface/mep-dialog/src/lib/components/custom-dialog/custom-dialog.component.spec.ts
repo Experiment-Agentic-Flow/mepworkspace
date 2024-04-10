@@ -20,6 +20,7 @@ describe('CustomDialogComponent', () => {
       message: 'test Message',
       secondaryButtonText: 'Secondary text',
       primaryButtonText: 'Primary text',
+      useInnerHTML : false
     },
   };
 
@@ -31,7 +32,7 @@ describe('CustomDialogComponent', () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           }
-        }), 
+        }),
         DxTooltipModule
       ],
       declarations: [CustomDialogComponent, DialogCloseStubDirective],
@@ -49,14 +50,19 @@ describe('CustomDialogComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set the title,message and button text from the values passed in the Dialog ref', () => {
+  it('should set the title, message as string when useInnerHTML is false and button text from the values passed in the Dialog ref', () => {
+    fixture = TestBed.createComponent(CustomDialogComponent);
+    component = fixture.componentInstance;
+    component.ref.data.useInnerHTML = false;
+    component.ref.data.message = 'test Message <b> bold text<b/>';
+    fixture.detectChanges();
     let title = fixture.nativeElement.querySelector('#modalTitle');
     let message = fixture.nativeElement.querySelector('#modalBody');
     let cancelButton = fixture.nativeElement.querySelector('#modalCancel');
     let submitButton = fixture.nativeElement.querySelector('#modalSubmit');
 
     expect(title.textContent).toEqual('Test Title');
-    expect(message.textContent).toEqual(' test Message ');
+    expect(message.textContent).toEqual(' test Message <b> bold text<b/> ');
     expect(cancelButton.textContent).toEqual(' Secondary text ');
     expect(submitButton.textContent).toEqual(' Primary text ');
   });
@@ -69,5 +75,23 @@ describe('CustomDialogComponent', () => {
 
       expect(focusSpy).toHaveBeenCalled();
     });
+  });
+
+  it('should set the message as html from the values passed in the Dialog ref when useInnerHTML is true', () => {
+
+    fixture = TestBed.createComponent(CustomDialogComponent);
+    fixture.componentInstance.ref.data.useInnerHTML = true;
+    fixture.componentInstance.ref.data.message ="Test message <b>bold color</b>"
+    fixture.detectChanges();
+
+    let title = fixture.nativeElement.querySelector('#modalTitle');
+    let message = fixture.nativeElement.querySelector('#modalBody');
+    let cancelButton = fixture.nativeElement.querySelector('#modalCancel');
+    let submitButton = fixture.nativeElement.querySelector('#modalSubmit');
+
+    expect(title.textContent).toEqual('Test Title');
+    expect(message.textContent).toEqual('Test message bold color');
+    expect(cancelButton.textContent).toEqual(' Secondary text ');
+    expect(submitButton.textContent).toEqual(' Primary text ');
   });
 });

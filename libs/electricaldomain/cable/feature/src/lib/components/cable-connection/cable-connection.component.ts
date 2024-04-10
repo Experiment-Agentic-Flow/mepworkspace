@@ -14,8 +14,4 @@ import { CablePhaseUi } from '../cable-phase/cable-phase.ui';
   templateUrl: './cable-connection.component.html',
   styleUrls: ['./cable-connection.component.scss', '../../../../../../common/styles/common.styles.scss'],
 })
-export class CableConnectionComponent implements OnInit {
-  constructor() {}
-
-  ngOnInit(): void { }
-}
+export class CableConnectionComponent {}

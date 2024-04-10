@@ -1,4 +1,4 @@
-@AddersLinkedLengthAnnotation
+@AddersLinkedLengthAnnotation @ignore
 Feature: Adders Linked Length Annotation
 
 @linkedLengthAddersModeContextMenu

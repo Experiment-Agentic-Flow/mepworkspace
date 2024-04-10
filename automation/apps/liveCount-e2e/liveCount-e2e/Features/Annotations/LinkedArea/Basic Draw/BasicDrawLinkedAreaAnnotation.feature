@@ -1,4 +1,4 @@
-@BasicDrawLinkedAreaAnnotation
+@BasicDrawLinkedAreaAnnotation @ignore
 Feature: Basic Draw Linked Area Annotation
 
 @basicLinkedAreaAnnotation

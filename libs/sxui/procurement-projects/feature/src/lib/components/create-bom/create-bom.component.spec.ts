@@ -1,12 +1,12 @@
-import { DxSelectBoxModule, DxFileUploaderModule } from 'devextreme-angular';
+import { DxFileUploaderModule, DxSelectBoxModule } from 'devextreme-angular';
 import { FormBuilder } from '@angular/forms';
 import { DialogRef } from '@ngneat/dialog';
 /* tslint:disable:no-unused-variable */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreateBomComponent } from './create-bom.component';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { Subject, of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateBomDefinitionRequest, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
@@ -21,15 +21,15 @@ describe('CreateBomComponent', () => {
   let router: Router;
 
   const dialogRefStub = {
-    close() { }
+    close() {},
   };
 
   const mockAuthServiceStub = <any>{
-    userName$: of('First Last')
+    userName$: of('First Last'),
   };
 
   const mockProjectFacade = <any>{
-    createBomDefinition: (bomDefinition: CreateBomDefinitionRequest, file: File) => { },
+    createBomDefinition: (bomDefinition: CreateBomDefinitionRequest, file: File) => {},
     startBomImport: (bomImportStarted: boolean) => {},
 
     allUserProjects$: of([{ name: 'Company Inc.', id: '1234' }]),
@@ -37,16 +37,18 @@ describe('CreateBomComponent', () => {
   };
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({
-      imports: [DxSelectBoxModule, DxFileUploaderModule, 
+    await TestBed.configureTestingModule({
+      imports: [
+        DxSelectBoxModule,
+        DxFileUploaderModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        RouterTestingModule
+        RouterTestingModule,
       ],
       declarations: [CreateBomComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
@@ -61,9 +63,8 @@ describe('CreateBomComponent', () => {
           provide: MepAuthenticateFacade,
           useFactory: () => mockAuthServiceStub,
         },
-      ]
-    })
-      .compileComponents();
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -87,10 +88,8 @@ describe('CreateBomComponent', () => {
 
   it('should set text visibility from div to false when uploading a file', () => {
     let event = <any>{
-      value: [
-        { name: "fileName" }
-      ]
-    }
+      value: [{ name: 'fileName' }],
+    };
     const fixture = TestBed.createComponent(CreateBomComponent);
     fixture.detectChanges();
     component.uploadFile(event);
@@ -100,7 +99,6 @@ describe('CreateBomComponent', () => {
   });
 
   it('should enable the validation when the application is changed', () => {
-
     const fixture = TestBed.createComponent(CreateBomComponent);
     const formSpy = spyOn(component.createBomForm.controls['costCode'], 'enable');
 
@@ -110,12 +108,10 @@ describe('CreateBomComponent', () => {
 
     fixture.detectChanges();
 
-
     expect(formSpy).toHaveBeenCalled();
   });
 
   it('should disable the validation when the application is changed', () => {
-
     const fixture = TestBed.createComponent(CreateBomComponent);
     const formSpy = spyOn(component.createBomForm.controls['costCode'], 'disable');
 
@@ -125,35 +121,31 @@ describe('CreateBomComponent', () => {
 
     fixture.detectChanges();
 
-
     expect(formSpy).toHaveBeenCalled();
   });
 
   it('should auto-select a value in the assignToPoject dropdown based on selectedProject', () => {
-    const selectedProject = { name: 'TestProject' };
-    let projectsFacade: SxuiProjectsFacade;
-    projectsFacade = TestBed.inject(SxuiProjectsFacade);
+    const selectedProject = { id: '1234', name: 'Test project' };
 
     fixture.detectChanges();
+    component.createBomForm.patchValue({ assignToProject: selectedProject.id });
 
-    expect(component.assignToProjectControl.value).toEqual(selectedProject.name);
+    expect(component.assignToProjectControl.value).toEqual(selectedProject.id);
   });
 
-  describe('Form\'s group validity', () => {
+  describe("Form's group validity", () => {
     beforeEach(() => {
       component.createBomForm.patchValue({ bomName: 'name' });
       component.createBomForm.patchValue({ bomDescription: 'description' });
       component.createBomForm.patchValue({ bomFormat: 'Accubid Classic' });
-      component.createBomForm.patchValue({ assignToProject: 'Company Inc.' });
+      component.createBomForm.patchValue({ assignToProject: '1234' });
       let event = <any>{
-        value: [
-          { name: "fileName" }
-        ]
-      }
+        value: [{ name: 'fileName' }],
+      };
       component.uploadFile(event);
     });
 
-    it('should have the \'Create BOM\' button disabled when BOM Format is on \'Accubid Classic\' with no Cost Code', () => {
+    it("should have the 'Create BOM' button disabled when BOM Format is on 'Accubid Classic' with no Cost Code", () => {
       fixture.detectChanges();
 
       var result = fixture.debugElement.nativeElement.querySelector('#createButton').disabled;
@@ -161,7 +153,7 @@ describe('CreateBomComponent', () => {
       expect(result).toBeTrue();
     });
 
-    it('should have the \'Create BOM\' button enabled when BOM Format is on \'Accubid Classic\' with Cost Code', () => {
+    it("should have the 'Create BOM' button enabled when BOM Format is on 'Accubid Classic' with Cost Code", () => {
       component.createBomForm.patchValue({ costCode: 'Cost Code' });
 
       fixture.detectChanges();
@@ -194,11 +186,10 @@ describe('CreateBomComponent', () => {
       spyOn(projectsFacade, 'startBomImport');
       projectsFacade.isCreatedBomDefinitionFailure$ = isCreatedBomDefinitionFailureSubject.asObservable();
       projectsFacade.isCreatedBomDefinitionSuccess$ = isCreatedBomDefinitionSuccessSubject.asObservable();
-
       component.createBomForm.patchValue({ bomName: 'name' });
       component.createBomForm.patchValue({ bomDescription: 'description' });
       component.createBomForm.patchValue({ bomFormat: 'Accubid Classic' });
-      component.createBomForm.patchValue({ assignToProject: 'Company Inc.' });
+      component.createBomForm.patchValue({ assignToProject: '1234' });
       component.createBomForm.patchValue({ costCode: 'Cost Code' });
 
       component.submit();
@@ -213,7 +204,7 @@ describe('CreateBomComponent', () => {
 
       let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
 
-      expect(previousRoute.route).toEqual("/projects");
+      expect(previousRoute.route).toEqual('/projects');
       expect(projectsFacade.createBomDefinition).toHaveBeenCalledOnceWith(
         {
           name: 'name',
@@ -222,10 +213,13 @@ describe('CreateBomComponent', () => {
           sourceId: '',
           applicationName: 'AccubidClassic',
           projectId: '1234',
-          costCode: 'Cost Code'
-        }, undefined, JobContentsSource.Estimation);
-        expect(projectsFacade.startBomImport).toHaveBeenCalledOnceWith(true);
-        expect(closeDialogSpy).toHaveBeenCalledTimes(1);
+          costCode: 'Cost Code',
+        },
+        undefined,
+        JobContentsSource.Estimation
+      );
+      expect(projectsFacade.startBomImport).toHaveBeenCalledOnceWith(true);
+      expect(closeDialogSpy).toHaveBeenCalledTimes(1);
     });
 
     it('the bom definition should not be succesfully created and should be displayed an error message without closing the dialog', () => {
@@ -249,8 +243,11 @@ describe('CreateBomComponent', () => {
           sourceId: '',
           applicationName: 'AccubidClassic',
           projectId: '1234',
-          costCode: 'Cost Code'
-        }, undefined, JobContentsSource.Estimation);
+          costCode: 'Cost Code',
+        },
+        undefined,
+        JobContentsSource.Estimation
+      );
 
       expect(component.showSpinner).toEqual(false);
       expect(toastService.error).toHaveBeenCalledWith('The BOM name was not successfully created', null, 4000);

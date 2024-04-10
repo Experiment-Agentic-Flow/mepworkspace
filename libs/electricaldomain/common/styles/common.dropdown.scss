@@ -2,7 +2,6 @@
     //height: 32px;
     flex-shrink: 0;
     align-self: stretch;
-
     border-radius: 2px;
 }
 
@@ -17,6 +16,7 @@
     border: 1px solid var(--neutral-gray-0, #E0E1E9);
     background: var(--neutral-white, #FFF);
     border-bottom-color: #6a6e79;
+
 }
 
 .dropdown-input-container:focus-within {
@@ -44,7 +44,7 @@
     //color: var(--neutral-gray-2, #B7B9C3); //Override for not
     color: var(--neutral-gray-8, #464B52);
     /* Standard/Small Body */
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -52,4 +52,8 @@
     /* 150% */
     letter-spacing: 0.018px;
     --mat-option-selected-state-label-text-color: #217CBB;
+}
+
+::ng-deep .mat-mdc-select-trigger {
+    height: 16px;
 }

@@ -24,9 +24,9 @@ import { RootPathSelectorComponent } from '../root-path-selector/root-path-selec
 import { PanelDetails } from '../../models/panel-detail';
 import { BooleanObject } from '../../models/boolean-object';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
-import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { CircuitList } from '../../models/paneldata-info';
-import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
+import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 @Component({
   selector: 'sysque-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
@@ -85,13 +85,13 @@ export class SystemPanelFrameComponent implements OnInit {
   disableApplyBtn = true;
   selectedItem: SelectedPanelDataItem;
   selectedCircuits: CircuitList[] = [];
- 
+  showApplyBtn = false;
 
   constructor(
     @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade,
     private zone: NgZone,
     private cd: ChangeDetectorRef
-  ) { }
+  ) {}
 
   ProjectList$: Observable<string[]>;
   projectSubscription: Subscription;
@@ -104,13 +104,14 @@ export class SystemPanelFrameComponent implements OnInit {
     window.addEventListener('storage', this.storageEventListener.bind(this));
     this.facade.getConfigurationLocation();
     this.system = '';
+    this.showApplyBtn = false;
     this.isPanelSystem = false;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.dockedState.selectedSystem = '';
     this.fittingsList$ = this.facade.selectFitting();
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item);
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
         this.fittingsList.push(item);
         this.dockedState.fittingList.push(item);
       });
@@ -140,8 +141,10 @@ export class SystemPanelFrameComponent implements OnInit {
 
   onValueChanged(e: any) {
     this.system = e.value;
+    this.showApplyBtn = true;
     this.checkedCircuit = [];
     this.checkIfMissingFamilies();
+    this.facade.updateLocalStorage(GlobalConstants.SELECTED_SYSTEM_NAME, this.system);
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.isPanelSystem = !this.isPanelSystem;
     if (e.value === undefined) {
@@ -155,6 +158,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
     this.setDefaultCategoryAndFittingList();
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
   }
 
   onHangertValueChanged(event: any) {
@@ -183,13 +187,14 @@ export class SystemPanelFrameComponent implements OnInit {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.ClearValueOnProjectChange();
     this.dockedState.projectName = event;
-    this.facade.getWireFillList(event);
+    this.facade.getWireFillList(event, this.dockedState.selectedCategory);
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
     this.WireSpecList$ = this.facade.selectWireFillList();
     this.wireSpecSubscription = this.WireSpecList$.subscribe((response) => {
       this.wireSpecList = response;
     });
   }
+
   private ClearValueOnProjectChange() {
     this.circuitList$ = of([]);
     this.circuitList = [];
@@ -323,13 +328,11 @@ export class SystemPanelFrameComponent implements OnInit {
       this.isHangerNeed = data[1];
       this.dockedState.isHangerNeeded = this.isHangerNeed;
       this.dockedState.isCableTrayClearanceNeeded = data[0];
-
-      this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
     });
-    this.initializeSystemType(selectedSystem);
+    this.initializeSystemType();
   }
 
-  initializeSystemType(selectedSystem: any) {
+  initializeSystemType() {
     this.panelType$ = this.facade.selectPanelType();
     this.panelType$.subscribe((data) => {
       this.isPanelSystem = data.value;
@@ -343,7 +346,7 @@ export class SystemPanelFrameComponent implements OnInit {
       });
       this.facade.updateLocalStorage(GlobalConstants.PANEL_LIST, this.panelsList);
     } else {
-      this.facade.getProjectList(selectedSystem);
+      this.facade.getProjectList();
       this.ProjectList$ = this.facade.selectProjectList();
       this.projectSubscription = this.ProjectList$.subscribe((response) => {
         this.projectList = response;
@@ -479,7 +482,6 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   storageEventListener(event: StorageEvent) {
-
     this.fittingsList = this.facade.getFittings(this.dockedState.selectedSystem, this.dockedState.selectedCategory);
 
     if (!event) return;
@@ -504,6 +506,11 @@ export class SystemPanelFrameComponent implements OnInit {
           this.fittingsList = [];
         }
         break;
+      case GlobalConstants.CATEGORY_CREATION_SUCCESS:
+      case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
+        this.retrieveCategories(this.dockedState.selectedSystem);
+        this.onCategoryChanged({ value: this.dockedState.selectedCategory});
+        break;
       case GlobalConstants.ELEMENT_SELECTION_STATUS:
         this.enableApplyBtn(JSON.parse(event.newValue));
         break;
@@ -511,7 +518,7 @@ export class SystemPanelFrameComponent implements OnInit {
         this.showAlertWindow(event);
         break;
       case GlobalConstants.ADD_FITTING_MODE_CLICKED:
-        this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.dockedState); 
+        this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.dockedState);
       default:
         console.log('Unhandled storage event key:', event.key);
     }
@@ -519,8 +526,8 @@ export class SystemPanelFrameComponent implements OnInit {
 
   showAlertWindow(event: StorageEvent) {
     const response = JSON.parse(event.newValue);
-    let componentAlertTitle = "";
-    let msgContent = "";
+    let componentAlertTitle = '';
+    let msgContent = '';
     switch (response) {
       case PanelCircuitDataReturnCodes.InvalidSelection:
         componentAlertTitle = GlobalConstants.SelectDockableApplyPanelErrorTitle;
@@ -528,15 +535,29 @@ export class SystemPanelFrameComponent implements OnInit {
         break;
       case PanelCircuitDataReturnCodes.Success:
         componentAlertTitle = GlobalConstants.SelectDockableApplyPanelApplied;
-       msgContent = GlobalConstants.SelectDockableApplyPanelAppliedBody;
+        msgContent = GlobalConstants.SelectDockableApplyPanelAppliedBody;
         break;
       case PanelCircuitDataReturnCodes.CableTrayMismatch:
-       componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
-       msgContent = GlobalConstants.SelectApplyPanelSelectConduit;
+        componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
+        msgContent = GlobalConstants.SelectDockableDataSelectConduitBody;
         break;
       case PanelCircuitDataReturnCodes.ConduitMismatch:
-       componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
-       msgContent = GlobalConstants.SelectDockableApplyPanelSelectCableBody;
+        componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
+        msgContent = GlobalConstants.SelectDockableDataSelectCableBody;
+        break;
+      case PanelCircuitDataReturnCodes.InvalidWireFillSelection:
+        componentAlertTitle = GlobalConstants.SelectDockableApplyWireFillErrorTitle;
+        msgContent = GlobalConstants.SelectDockableApplyWireFillErrorBody;
+        break;
+      case PanelCircuitDataReturnCodes.WireFillApplied:
+        const fittingCount = this.facade.getLocalStorage(GlobalConstants.DOCKABLE_PANEL_DATA_FITTING_COUNT);
+        componentAlertTitle = GlobalConstants.SelectDockableApplyWireFillApplied;
+        msgContent =
+          GlobalConstants.SelectDockableApplyWireFillAppliedBody +
+          ' ' +
+          fittingCount +
+          ' ' +
+          GlobalConstants.SelectDockableApplyWireFillAppliedWithFittingCount;
         break;
       default:
         break;
@@ -552,8 +573,10 @@ export class SystemPanelFrameComponent implements OnInit {
       selectedPanelName: this.dockedState.projectAndPanelName[1],
       selectedCircuitLists: this.selectedCircuits,
       selectedSystemName: this.dockedState.selectedSystem,
+      selectedCategory: this.dockedState.selectedCategory,
+      selectedWireFillSpec: '',
     };
-    this.facade.applyPanelData(this.selectedItem);
+    this.facade.applyPanelDataLogic(this.selectedItem, false);
   }
 
   populateSelectedCircuits() {

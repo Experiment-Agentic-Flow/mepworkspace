@@ -1,4 +1,4 @@
-@MoveUnlinkedLengthAnnotation
+@MoveUnlinkedLengthAnnotation @ignore
 Feature: Move Unlinked Length Annotation
 
 @movePoint

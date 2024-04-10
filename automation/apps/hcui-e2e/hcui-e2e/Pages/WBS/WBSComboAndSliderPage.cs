@@ -14,7 +14,7 @@ namespace hcui_e2e.Pages.WBS
     #region By locators
 
     private By _byAddWbsIcon = By.CssSelector(".add-tag-button > i");
-    private By _byCloseManageWbsPanel = By.Id("mep-slider-panel[id='manageExtendedWbsSlider'] i[class='ticons ticons-content_close']");
+    private By _byCloseManageWbsPanel = By.Id("closePanel");
     private By _byDeleteWbsIcon = By.Id("deleteButton");
     private By _byEmptyAddWbsTag = By.CssSelector("#manageWbsEmpty > i");
     private By _byManageWbsButton = By.Id("manageWbsButton");
@@ -59,11 +59,11 @@ namespace hcui_e2e.Pages.WBS
     {
       try
       {
-        ActionsHelper.Click(_byCloseManageWbsPanel);
+        ActionsHelper.Click(_byCloseManageWbsPanel, index: 1);
       }
       catch
       {
-        ActionsHelper.Click(_byCloseManageWbsPanel);
+        ActionsHelper.Click(_byCloseManageWbsPanel, index: 1);
       }
     }
 
