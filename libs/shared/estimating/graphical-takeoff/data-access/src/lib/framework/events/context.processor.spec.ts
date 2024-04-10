@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Annotation, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricAnnotation,
   ManualAlignStep,
@@ -10,7 +11,7 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
-import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
+import { ActiveCanvasService } from '../+state/active.canvas.service';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { MODES } from '../config/constants';
