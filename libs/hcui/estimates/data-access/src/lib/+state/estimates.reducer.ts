@@ -1,4 +1,4 @@
-import { HcuiEstimate, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus, HcuiProjectStatus } from '@hcworkspace/hcui/projects/model';
 import {
   EstimateActions,
@@ -6,9 +6,9 @@ import {
   initialState,
   reducer as sharedEstimatesReducer,
 } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
@@ -18,8 +18,6 @@ export interface HcuiEstimatesState extends EstimatesState {
   pendingEstimateMode?: PendingEstimateMode;
   hasEstimatesWithoutProject?: boolean;
   duplicateEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
-  //TODO: this is a hack to edit estimate from the all estimates page. This managedEstimatePageFrom should be removed in this refactor HON-25732.
-  managedEstimatePageFrom?: ManageEstimatePageFrom | null;
   isOnManageEstimate?: boolean;
 }
 
@@ -34,7 +32,6 @@ export const hcuiInitialState: HcuiEstimatesState = {
   pendingEstimateMode: PendingEstimateMode.None,
   hasEstimatesWithoutProject: false,
   duplicateEstimateInformation: null,
-  managedEstimatePageFrom: null,
   isOnManageEstimate: false
 };
 
@@ -58,39 +55,24 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: true,
     pendingEstimate: action.pendingEstimate,
     pendingEstimateMode: action.pendingEstimateMode,
-    managedEstimatePageFrom: action.managedEstimatePageFrom,
   })),
   on(HcuiEstimateActions.failedProjectCreationFromManageEstimate, (state, action) => ({
     ...state,
     isSpinnerVisible: false,
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
-    managedEstimatePageFrom: null,
   })),
-  on(EstimateActions.createEstimateSuccess, (state, action) => ({
-    ...state,
-    isSpinnerVisible: false,
-    pendingEstimate: null,
-    pendingEstimateMode: PendingEstimateMode.None,
-    managedEstimatePageFrom: null,
-    allEstimatesInfo: [
-      ...state.allEstimatesInfo,
-      { id: action.estimate.id, name: action.estimate.name, projectId: action.estimate.projectId },
-    ],
-  })),
-  on(EstimateActions.editEstimateSuccess, (state, action) => {
+  on(HcuiEstimateActions.addProjectNameOnEditEstimateSuccess, (state, action) => {
     const updatedAllEstimatesInfo = state.allEstimatesInfo.map((item) =>
       item.id === action.estimate.id ? { ...item, ...action.estimate } : item
     );
+
     return {
       ...state,
-      isSpinnerVisible: false,
-      pendingEstimate: null,
-      managedEstimatePageFrom: null,
-      pendingEstimateMode: PendingEstimateMode.None,
       allEstimatesInfo: updatedAllEstimatesInfo,
     };
   }),
+
   on(HcuiEstimateActions.setHasEstimatesWithoutProject, (state, action) => ({
     ...state,
     hasEstimatesWithoutProject: action.hasEstimatesWithoutProject,
@@ -129,32 +111,6 @@ const estimatesReducer = createReducer(
     ...state,
     isOnManageEstimate: action.isOnManageEstimate,
   })),
-  on(HcuiEstimateActions.editEstimateFromAllEstimatesPage, (state, action) => ({
-    ...state,
-    managedEstimatePageFrom: ManageEstimatePageFrom.AllEstimates,
-    isActionResultSuccessfull: false,
-  })),
-  on(HcuiEstimateActions.editEstimateFromAllEstimatesPageSuccess, (state, action) => {
-    const updatedAllEstimatesInfo = state.allEstimatesInfo.map((item) =>
-      item.id === action.estimate.id ? { ...item, ...action.estimate } : item
-    );
-
-    return {
-      ...state,
-      managedEstimatePageFrom: null,
-      allEstimatesInfo: updatedAllEstimatesInfo,
-      isActionResultSuccessfull: true,
-      isSpinnerVisible: false,
-    };
-  }),
-
-  on(HcuiEstimateActions.editEstimateFromAllEstimatesPageFailure, (state) => ({
-    ...state,
-    managedEstimatePageFrom: null,
-    estimateLaborChangeSaving: false,
-    isSpinnerVisible: false,
-    isActionResultSuccessfull: false,
-  }))
 );
 
 export function reducer(state: HcuiEstimatesState | undefined, action: Action) {

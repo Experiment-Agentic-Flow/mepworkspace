@@ -1,4 +1,4 @@
-import { Component, DestroyRef, EventEmitter, OnInit, Output, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -69,20 +69,19 @@ export class HcuiAllEstimateGridComponent implements OnInit {
 
     combineLatest([this.estimatesFacade.selectedEstimate$, this.estimatesFacade.isOnManageEstimate$])
       .pipe(
-        filter((selectedEstimate) => !!selectedEstimate),
+        filter(([selectedEstimate, isOnManageEstimate]) => !!selectedEstimate && isOnManageEstimate),
         takeUntilDestroyed(this.destroy)
       )
       .subscribe(([selectedEstimate, isOnManageEstimate]) => {
-        if (isOnManageEstimate) {
-          this.setManageEstimateFormFields(selectedEstimate);
-          this.isManageEstimatePopUpVisible = true;
-        }
+        this.setManageEstimateFormFields(selectedEstimate);
+        this.isManageEstimatePopUpVisible = true;
       });
     this.user = this.route.snapshot.data['user'];
 
     this.projectsApi.isProjectDeleted$
       .pipe(
-        filter((isProjectDeleted) => isProjectDeleted === true),
+        withLatestFrom(this.estimatesFacade.isOnManageEstimate$),
+        filter(([isProjectDeleted, isOnManageEstimate]) => isProjectDeleted && !isOnManageEstimate),
         takeUntilDestroyed(this.destroy)
       )
       .subscribe((_) => {
@@ -134,5 +133,6 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       useInnerHTML: true,
     });
     this.mepDialog.customDialog(dialogOptions);
+    this.estimatesFacade.clearSelectedEstimate();
   }
 }

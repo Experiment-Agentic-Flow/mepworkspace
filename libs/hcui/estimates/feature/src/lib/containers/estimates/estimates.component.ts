@@ -6,13 +6,14 @@ import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 
 @Component({
   selector: 'mep-estimates',
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.scss'],
 })
-export class EstimatesComponent implements OnInit, OnDestroy {
+export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   readonly createEstimateUrlFragmentPath = 'create-estimate';
   alive = true;
 
@@ -23,6 +24,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   autoCreateEstimateMode = false;
   userId: string;
   featureDuplicateEstimate: boolean;
+  isOnManageEstimate = false;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
@@ -56,14 +58,16 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         this.projectId = projectId;
       });
     } else {
-      this.licenseFacade.featureDevEstimatesLandingPage$.pipe(
-        takeWhile(() => this.alive),
-        withLatestFrom(this.estimateStateService.allUserProjects$))
+      this.licenseFacade.featureDevEstimatesLandingPage$
+        .pipe(
+          takeWhile(() => this.alive),
+          withLatestFrom(this.estimateStateService.allUserProjects$)
+        )
         .subscribe(([isEstimatesLandingPageEnabled, allUserProjects]) => {
           if (isEstimatesLandingPageEnabled) {
             const selectedProject = allUserProjects.find((x) => x.id === this.projectId);
 
-            if(!selectedProject) {
+            if (!selectedProject) {
               this.projectsApi.setProjectWithoutAccess(this.projectId);
             } else {
               this.estimateStateService.setProjectId(this.projectId);
@@ -71,7 +75,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           } else {
             this.estimateStateService.setProjectId(this.projectId);
           }
-
         });
     }
 
@@ -96,9 +99,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       });
 
     combineLatest([this.estimateStateService.userId$, this.estimateStateService.featureFlagData$])
-      .pipe(
-        takeWhile(() => this.alive),
-      )
+      .pipe(takeWhile(() => this.alive))
       .subscribe(([userId, ffData]) => {
         this.userId = userId;
         this.featureDuplicateEstimate = ffData.TruEst_DEV_DuplicateEstimate;
@@ -107,6 +108,14 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           this.estimatesFacade.duplicateEstimateHubConnection(userId);
         }
       });
+
+    this.estimatesFacade.isOnManageEstimate$.pipe(takeWhile(() => this.alive)).subscribe((isOnManageEstimate) => {
+      this.isOnManageEstimate = isOnManageEstimate;
+    });
+  }
+
+  canDeactivate(): boolean {
+    return !this.isOnManageEstimate;
   }
 
   ngOnDestroy() {
