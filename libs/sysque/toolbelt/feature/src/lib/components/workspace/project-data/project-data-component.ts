@@ -29,11 +29,11 @@ export class ProjectDataComponent implements OnInit {
   alertType = AlertType.Warning;
   constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade) {}
 
-  ngOnInit(): void {
+ public ngOnInit(): void {
     this.facade.showWindow();
   }
 
-  onAddRowClick() {
+ public onAddRowClick() : void {
     // Add row logic
   }
 }
