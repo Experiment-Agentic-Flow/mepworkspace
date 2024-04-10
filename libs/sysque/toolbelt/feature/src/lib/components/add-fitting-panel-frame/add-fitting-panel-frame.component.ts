@@ -43,11 +43,11 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
   styleUrls: ['./add-fitting-panel-frame.component.scss'],
 })
 export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
-  isPanelSystem = true;
-  system: string = '';
-  menuItems: any[];
-  categoryMenuItems: any[];
-  isContextMenuVisible: boolean = this.system != '';
+  public isPanelSystem = true;
+  public system: string = '';
+  public menuItems: any[];
+  public categoryMenuItems: any[];
+  public isContextMenuVisible: boolean = this.system != '';
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingsList$: Observable<Item[]>;
   @Input() showAddFittingBtn: boolean;
@@ -57,31 +57,31 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
   @Output() showDuplicateError: EventEmitter<PastedItemsInfo[]> = new EventEmitter<PastedItemsInfo[]>();
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
-  tooltipItems: TooltipItem[] = [];
-  defaultCategory: string;
-  addFittingState = new SysqueElectricalState();
-  systemInfo$: Observable<SystemInfo[]>;
-  fittingsList: Item[] = [];
-  electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
-  rightClickMenuItems = [{ text: 'Paste' }];
-  showRightClickMenu = false;
-  selectedItems: Item[] = [];
-  categories = SystemCategories.getSystemCategories().slice(2, 7);
-  warningMsg: string = '';
-  copiedItemInfo: PastedItemsInfo = new PastedItemsInfo();
-  copiedItemList: PastedItemsInfo[] = [];
-  duplicateItemList: PastedItemsInfo[];
-  srcSelectedSystem: string;
-  srcSelectedCategory: string;
-  destSelectedSystem: string;
-  destSelectedCategory: string;
+  public tooltipItems: TooltipItem[] = [];
+  public defaultCategory: string;
+  public addFittingState = new SysqueElectricalState();
+  public systemInfo$: Observable<SystemInfo[]>;
+  public fittingsList: Item[] = [];
+  public electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
+  public rightClickMenuItems = [{ text: 'Paste' }];
+  public showRightClickMenu = false;
+  public selectedItems: Item[] = [];
+  public categories = SystemCategories.getSystemCategories().slice(2, 7);
+  public warningMsg: string = '';
+  public copiedItemInfo: PastedItemsInfo = new PastedItemsInfo();
+  public copiedItemList: PastedItemsInfo[] = [];
+  public duplicateItemList: PastedItemsInfo[];
+  public srcSelectedSystem: string;
+  public srcSelectedCategory: string;
+  public destSelectedSystem: string;
+  public destSelectedCategory: string;
 
   constructor(
     @Inject(ADD_FITTING_PANEL_FRAME_FACADE_TOKEN) public facade: IAddFittingPanelFrameFacade,
     private cdr: ChangeDetectorRef
   ) {}
 
-  ngAfterViewInit(): void {
+  public ngAfterViewInit(): void {
     this.addFittingState = this.facade.getAddFittingState();
     this.system = this.addFittingState.selectedSystem;
     this.defaultCategory = this.addFittingState.selectedCategory;
@@ -106,7 +106,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     this.cdr.detectChanges();
   }
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
     this.addFittingState = this.facade.getAddFittingState();
 
@@ -120,7 +120,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     this.updateLocalStorageCopy();
   }
 
-  onValueChanged(e: any): void {
+  public onValueChanged(e: any): void {
     if (e.value === undefined || e.event === undefined) return;
 
     this.clearFittingsAndCategories();
@@ -159,14 +159,14 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     this.updateState();
   }
 
-  clearFittingsAndCategories(): void {
+  private clearFittingsAndCategories(): void {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     
     this.updateLocalStorageCopy();
   }
 
-  updateLocalStorageCopy(){
+  public updateLocalStorageCopy(){
     this.facade.updateLocalStorage(GlobalConstants.CopiedItems, []);
     this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
     this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
@@ -197,7 +197,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
   }
 
-  onCategoryChanged(e: any): void {
+  public onCategoryChanged(e: any): void {
     if (e.value === undefined || e.event === undefined) return;
     this.fittingsList$ = of([]);
     this.fittingsList = [];
@@ -214,7 +214,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
 
   //#region Copy-Paste logic
 
-  onRightClick(e: MouseEvent): void {
+  public onRightClick(e: MouseEvent): void {
     if (
       this.selectedItems.length > 0 &&
       this.srcSelectedSystem !== this.addFittingState.selectedSystem &&
@@ -228,7 +228,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
-  onContextMenuShowing(event): void {
+  public onContextMenuShowing(event): void {
     this.contextMenus.forEach((contextMenu) => {
       if (contextMenu !== event.component) {
         contextMenu.visible = false;
@@ -236,7 +236,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateCopiedItemList(e: Item): void {
+  public updateCopiedItemList(e: Item): void {
     this.selectedItems = this.facade.getLocalStorageUpdateForCopiedItems();
     this.selectedItems.push(e);
     this.srcSelectedSystem = this.addFittingState.selectedSystem;
@@ -244,7 +244,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, this.selectedItems);
   }
 
-  onContextMenuItemClick(event): void {
+  public onContextMenuItemClick(event): void {
     if (event.itemData.text === 'Paste') {
       this.warningMsg = '';
       this.copiedItemInfo = new PastedItemsInfo();
@@ -258,7 +258,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     }
   }
 
-  validatePasteScenario(): boolean {
+  public validatePasteScenario(): boolean {
     if (this.destSelectedSystem == this.srcSelectedSystem) {
       this.warningMsg = GlobalConstants.BothSelectedSystemSame;
       return false;
@@ -299,7 +299,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     return true;
   }
 
-  checkForDuplicateItems(): void {
+  public checkForDuplicateItems(): void {
     const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItems(this.copiedItemList);
     let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
     if (duplicateItemLists.length > 0 && filteredList.length > 0) {
@@ -310,14 +310,14 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     }
   }
 
-  onPasteEventLogic(copiedItems: PastedItemsInfo[]): void {
+  public onPasteEventLogic(copiedItems: PastedItemsInfo[]): void {
     this.facade.executePasteItemsAction(copiedItems);
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
     this.resetItemStyle(null, false);
   }
 
-  updateStatus(): void {
+  public updateStatus(): void {
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.categoryList$ = of(this.addFittingState.categoryList);
     this.fittingsList = this.facade.getFittings(
@@ -329,11 +329,11 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
   }
 
-  resetItemStyle(item: Item, isCancel: boolean): void {
+  public resetItemStyle(item: Item, isCancel: boolean): void {
     this.categoryScope.resetStyle(item, isCancel);
   }
 
-  getSelectedItemsDetails(): void {
+  public getSelectedItemsDetails(): void {
     this.copiedItemList = [];
     this.selectedItems.forEach((item) => {
       this.copiedItemInfo = new PastedItemsInfo();
@@ -345,7 +345,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     });
   }
 
-  removeItem(item: Item): void {
+  public removeItem(item: Item): void {
     this.resetItemStyle(item, true);
     const srcCopied = this.facade.getLocalStorageUpdateForCopiedItems();
     const srcCopiedIndex = srcCopied.findIndex((i) => i.name === item.name);
@@ -360,7 +360,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
 
   @ViewChild('systemContextMenu') systemContextMenu: SysQueContextMenuComponent;
   @ViewChild('categoryContextMenu') categoryContextMenu: SysQueContextMenuComponent;
-  closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent): void {
+  public closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent): void {
     // Close other context menu
     [this.systemContextMenu, this.categoryContextMenu].forEach((contextMenu) => {
       if (contextMenu !== currentContextMenu) {
@@ -369,7 +369,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     });
   }
 
-  handleContextMenuItem(item: string) {
+  public handleContextMenuItem(item: string) {
     this.facade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.ADD_FITTING_SYSTEM_STATE);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
@@ -405,7 +405,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     }
   }
 
-  handleCategoryContextMenuItem(item: string): void {
+  public handleCategoryContextMenuItem(item: string): void {
     this.facade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.ADD_FITTING_SYSTEM_STATE);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {

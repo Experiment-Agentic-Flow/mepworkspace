@@ -34,26 +34,26 @@ import { AddFittingPanelFrameComponent } from '../add-fitting-panel-frame/add-fi
   styleUrls: ['./add-fitting-mode.component.scss'],
 })
 export class AddFittingModeComponent implements OnInit, OnDestroy {
-  warningMessage: string = '';
-  alertType = AlertType.Warning;
-  fittingTreeView: FittingTreeViewComponent;
-  subscription: Subscription;
+  public warningMessage: string = '';
+  public alertType = AlertType.Warning;
+  public fittingTreeView: FittingTreeViewComponent;
+  public subscription: Subscription;
 
   @Input() isManageMode: boolean = false;
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();
   @ViewChild('tabPanel') tabPanel: AddFittingTabComponent;
 
-  dialogTitle = '';
-  dialogContent = '';
-  replaceAll = false;
-  showDialog = false;
-  pasteItemInfoList: PastedItemsInfo[] = [];
-  duplicateItemList: PastedItemsInfo[];
-  duplicateListIndex = 0;
-  itemName: string = '';
-  currentItem: Item;
-  srcSelectedSystem: string;
-  destSelectedSystem: string;
+  public dialogTitle = '';
+  public dialogContent = '';
+  public replaceAll = false;
+  public showDialog = false;
+  public pasteItemInfoList: PastedItemsInfo[] = [];
+  public duplicateItemList: PastedItemsInfo[];
+  public duplicateListIndex = 0;
+  public itemName: string = '';
+  public currentItem: Item;
+  public srcSelectedSystem: string;
+  public destSelectedSystem: string;
   @ViewChild(AddFittingPanelFrameComponent) child: AddFittingPanelFrameComponent;
 
   constructor(
@@ -61,18 +61,18 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     @Inject(ADD_FITTING_MODE_FACADE_TOKEN) public facade: IAddFittingModeFacade
   ) {}
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
-  ngOnDestroy(): void {
+  public ngOnDestroy(): void {
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
   }
 
-  handleStorageEvent(event: StorageEvent): void {
+  public handleStorageEvent(event: StorageEvent): void {
     if (event.newValue === '') {
       return;
     }
@@ -91,17 +91,17 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  onDismissClick(): void{
+  public onDismissClick(): void{
     this.warningMessage = '';
   }
 
-  onDoneClick(): void {
+  public onDoneClick(): void {
     this.notifyDoneClick.emit();
   }
 
   //#region Copy Paste logic
 
-  onPasteError(event: string): void {
+  public onPasteError(event: string): void {
     this.warningMessage = event;
     this.alertType = AlertType.Warning;
     this.showDialog = false;
@@ -111,7 +111,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     }, 5000);
   }
 
-  onShowDuplicateError(event: PastedItemsInfo[]): void {
+  public onShowDuplicateError(event: PastedItemsInfo[]): void {
     if (this.duplicateItemList && this.duplicateListIndex > this.duplicateItemList.length - 1) {
       this.executePasteLogic();
       return;
@@ -129,7 +129,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     }
   }
 
-  executePasteLogic(): void {
+  public executePasteLogic(): void {
     this.pasteItemInfoList = this.pasteItemInfoList.filter((item) => !item.isCancel);
     if (this.pasteItemInfoList.length > 0) {
       this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, this.pasteItemInfoList);
@@ -140,7 +140,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     this.replaceAll = false;
   }
 
-  getAlertInfo(): void {
+  public getAlertInfo(): void {
     this.itemName = this.duplicateItemList[this.duplicateListIndex].copiedItem.name;
     this.currentItem = this.duplicateItemList[this.duplicateListIndex].copiedItem;
     this.srcSelectedSystem = this.duplicateItemList[this.duplicateListIndex].srcSystemName;
@@ -151,7 +151,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     this.duplicateListIndex++;
   }
 
-  onReplaceClick(): void {
+  public onReplaceClick(): void {
     if (this.replaceAll) {
       this.updateItemsOnReplaceAllCheck();
     } else {
@@ -159,14 +159,14 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     }
   }
 
-  updateItemsOnReplaceClick(): void {
+  public updateItemsOnReplaceClick(): void {
     this.showDialog = false;
     let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
     this.pasteItemInfoList[indexToUpdate].isReplace = true;
     this.onShowDuplicateError(this.duplicateItemList);
   }
 
-  onCancelClick(): void {
+  public onCancelClick(): void {
     this.showDialog = false;
     let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
     this.pasteItemInfoList[indexToUpdate].isCancel = true;
@@ -176,11 +176,11 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     this.child.removeItem(this.currentItem);
   }
 
-  onReplaceAll(event: any): void {
+  public onReplaceAll(event: any): void {
     this.replaceAll = event.detail;
   }
 
-  updateItemsOnReplaceAllCheck(): void {
+  public updateItemsOnReplaceAllCheck(): void {
     this.showDialog = false;
     this.pasteItemInfoList = this.pasteItemInfoList.map((item) => {
       if (item.isDuplicate) {
