@@ -12,7 +12,8 @@ export interface ToolGroup {
 export interface ToolItem {
     itemName: string,
     itemIcon: string,
-    items: MenuItem[]
+    items: MenuItem[],
+    isSelected?: boolean
 }
 
 export interface MenuItem {

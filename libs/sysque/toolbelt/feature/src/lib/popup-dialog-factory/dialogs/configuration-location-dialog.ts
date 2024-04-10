@@ -12,9 +12,9 @@ export class ConfigurationLocationDialog implements PopupDialog {
   create(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = ConfigurationLocationComponent;
     sysquePopupConfig.data = new ConfigurationLocationInfo();
-    (sysquePopupConfig.data as ConfigurationLocationInfo).pathLabel = 'Current path';
-    (sysquePopupConfig.data as ConfigurationLocationInfo).applyName = 'Apply';
-    (sysquePopupConfig.data as ConfigurationLocationInfo).revertName = 'Revert to default';
+    (sysquePopupConfig.data as ConfigurationLocationInfo).pathLabel = GlobalConstants.PathLabel;
+    (sysquePopupConfig.data as ConfigurationLocationInfo).applyName = GlobalConstants.ApplyButton;
+    (sysquePopupConfig.data as ConfigurationLocationInfo).revertName = GlobalConstants.RevertButton;
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 493;

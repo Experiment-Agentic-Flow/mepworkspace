@@ -1,6 +1,7 @@
 [
   {
     "ManualSupplierName": "SX - Test Distributor - Manual",
-    "DigitalSupplierName": "SX - Test Distributor - Digital/Boomi"
+    "DigitalSupplierName": "SX - Test Distributor - Digital/Boomi",
+    "SysqueSupplierName": "AVERAGE MARKET PRICE - ELECTRICAL"
   }
 ]

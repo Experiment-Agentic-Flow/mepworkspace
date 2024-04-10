@@ -51,7 +51,7 @@
     "CostCode": "none",
     "Description": "This is a test BOM",
     "Folder": "TestData/BOMImportFiles",
-    "FileName": "Sysque_Fabrication_Nine_Items.csv"
+    "FileName": "Sysque_Fabrication_Nine_Items_BDID.csv"
   },
   {
     "ItemLesserQuantity": "78",

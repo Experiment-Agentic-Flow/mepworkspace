@@ -23,7 +23,6 @@ namespace MEP.automation.pricing.Pages
     private By _byItemDescriptionSearch = By.CssSelector(".dx-texteditor-input");
     private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byLowestPriceDist1 = By.CssSelector("[data-test-field='SX - Test Distributor - Manual ($)']");
-    private By _byLowestPriceDist2 = By.CssSelector("[data-test-field='SX - Test Distributor - Digital/Boomi ($)']");
     private By _byLowestPriceIcon = By.CssSelector("img[src='assets/shared/images/lowest-price.svg']");
     private By _byNotInStock = By.CssSelector(".dx-datagrid-table > tbody > tr:nth-child(7) > td:nth-child(7) div img");
     private By _byPageHeader = By.Id("priceResultsTitle");
@@ -84,9 +83,7 @@ namespace MEP.automation.pricing.Pages
 
     public void WaitUntilLowestPriceIconVisible() => WaitHelper.WaitUntilElementIsVisible(_byLowestPriceIcon);
 
-    public void WaitUntilLowestPriceVisibleDist1() => WaitHelper.WaitUntilElementIsVisible(_byLowestPriceDist1);
-
-    public void WaitUntilLowestPriceVisibleDist2() => WaitHelper.WaitUntilElementIsVisible(_byLowestPriceDist2);
+    public void WaitUntilLowestPriceVisible(string value) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-field='" + value + "']"));
 
     public void WaitUntilStatusContainerInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusContainer, 80000);
 

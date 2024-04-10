@@ -1011,7 +1011,8 @@
       "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
       "addTagFail": "Erreur lors de l'ajout d'une étiquette",
-      "deleteTagFail": "Erreur lors de la suppression d'une étiquette"
+      "deleteTagFail": "Erreur lors de la suppression d'une étiquette",
+      "addTagSuccess": "Etiquette ajoutée avec succès"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",
@@ -1322,7 +1323,8 @@
     "attachments": "Gestionnaire de documents",
     "projects": "Projets",
     "allEstimates": "Toutes les offres",
-    "companyWBS": "Subdivision"
+    "companyWBS": "Subdivision",
+    "estimateWBS": "Subdivisions"
   },
   "linkedView": {
     "nextStepToast": {
@@ -1335,19 +1337,5 @@
     "title": "[Uh-oh. No license was found.]",
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Se déconnecter"
-  },
-  "wbs": {
-    "companyCategoryBreadcrumb": "Subdivisions d'entreprise",
-    "grid": {
-      "name": "Nom",
-      "industry": "Secteur",
-      "toolbar": {
-        "createTag": "Créer une étiquette"
-      }
-    },
-    "validationMessage": {
-      "nameRequired": "Le nom de l'étiquette est requis",
-      "nameAlreadyExists": "Le nom de l'étiquette existe déjà dans cette subdivision"
-    }
   }
 }

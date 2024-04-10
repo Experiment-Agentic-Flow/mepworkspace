@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, take } from 'rxjs';
-import { ActiveCanvasService, NextTakeoff } from '../framework/+state/active.canvas.service';
+import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { MultipleSelectionService } from './multiple-selection.service';
+import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('MultipleSelectionService', () => {
   let activeCanvasService: ActiveCanvasService;

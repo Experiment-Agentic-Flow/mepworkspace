@@ -13,6 +13,8 @@ import { SystemManagerSystemsType } from '../../models/system-manager-systems';
 import { ContainmentTypes } from '../../../../../../shared/ui/src/lib/enums/containment-items';
 import { SystemManagerInfo } from '../../models/system-manager-model';
 import { GlobalConstants } from '../../constants/global-constants';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 
 // This component contains the implementation of the System Manager dialog
 @Component({
@@ -37,12 +39,15 @@ export class SystemManagerComponent implements OnInit {
   public title = GlobalConstants.AllSystemKey;
   public specificItems = false;
   public specificMenuSystems: SystemManagerRowVm[] = [];
-  public alertType = AlertType.Warning;
+  public alertType: string;
   public warningMessage = '';
   public visibleInvisibleSystems: SystemManagerRowVm[] = [];
   public menuItems: SystemManagerSystemsType[] = [];
+  public alertHeight = 800;
+  public nonAlertHeight = 750;
 
-  constructor(@Inject(SYSTEM_MANAGER_FACADE_TOKEN) private systemManagerFacade: ISystemManagerFacade) {}
+  constructor(
+    @Inject(SYSTEM_MANAGER_FACADE_TOKEN) private systemManagerFacade: ISystemManagerFacade) {}
 
   ngOnInit(): void {
     this.systemManagerFacade.showWindow();
@@ -72,20 +77,21 @@ export class SystemManagerComponent implements OnInit {
     // This will handle the event click of an item from the left panel
     let temporaryMenuSystems: SystemManagerRowVm[] = [];
 
-    // If the item clicked is 'All systems' I will change the title of the right panel container and will set the specificItems flag to false
+    // If the item clicked is 'All systems' the title of the right panel container will be changed and the specificItems flag will be set to false
     if (event.itemData.name === GlobalConstants.AllSystemKey) {
       this.title = GlobalConstants.AllSystemKey;
       this.specificItems = false;
       return;
     }
 
-    // For the rest of the items I created a temporary object that will contain all of the systems that have the system shape equal to item name clicked
+    // For the rest of the items a temporary object is created
+    // it will contain all of the systems that have the system shape equal to item name clicked
     this.title = event.itemData.name;
 
-    // Based on this flag, in the html, I will set the dataSource to 'visibleInvisibleSystems' or 'specificMenuSystems'
+    // Based on this flag, in the html, the dataSource will be set to 'visibleInvisibleSystems' or 'specificMenuSystems'
     this.specificItems = true;
     this.visibleInvisibleSystems.forEach((system) => {
-      // If the item clicked name is 'Containment' I will check if the system shape is in ContainmentTypes enum
+      // If the item clicked name is 'Containment' it will check if the system shape is in ContainmentTypes enum
       if (
         event.itemData.name === system.shape ||
         (event.itemData.name === GlobalConstants.ContainmentKey &&
@@ -107,7 +113,7 @@ export class SystemManagerComponent implements OnInit {
 
     this.title = item;
 
-    // Based on this flag, in the html, I will set the dataSource to 'visibleInvisibleSystems' or 'specificMenuSystems'
+    // Based on this flag, in the html, the dataSource will be set to 'visibleInvisibleSystems' or 'specificMenuSystems'
     this.specificItems = true;
     this.visibleInvisibleSystems.forEach((system) => {
       if (item === system.shape) {
@@ -118,17 +124,30 @@ export class SystemManagerComponent implements OnInit {
     this.specificMenuSystems = temporaryMenuSystems;
   }
 
-  public onRowCheckedChange(systemChecked: string): void {
-    this.systemsChecked.push(systemChecked);
+  public onRowCheckedChange({ label, detail }): void {
+    if (detail && !this.systemsChecked.includes(label)) {
+      this.systemsChecked.push(label);
+    }
+    if (!detail && this.systemsChecked.includes(label)) {
+      this.systemsChecked = this.systemsChecked.filter((system) => system !== label);
+    }
   }
 
   public onExportClick(): void {
     // Check if the export button is clicked for the first time
     if (!this.exportButtonClicked) {
       this.exportButtonClicked = true;
+      return;
     }
 
-    // TO-DO Add the logic to export button clicked in the next PR
+    // If the export button was not clicked for the firt time it will call the facade to apply the logic for export button clicked
+    this.systemManagerFacade.onExportClick(this.systemsChecked).subscribe((response) => {
+      if (response === SystemManagerExportReturnCodes.Success) {
+        this.showAlert(GlobalConstants.SystemExportSuccess, AlertType.Success);
+      } else if (response === SystemManagerExportReturnCodes.NotSysQueSystem) {
+        this.showAlert(GlobalConstants.NoSysQueSystem, AlertType.Warning);
+      }
+    });
   }
 
   public onCancelRequestClick(): void {
@@ -148,7 +167,7 @@ export class SystemManagerComponent implements OnInit {
     // This method is used to get the shapes for the left panel
     const itemMap = new Map<string, SystemManagerSystemsType>();
 
-    // I add the option 'All system' as we will always have this option that it's not based of the system shape
+    // The option 'All system' is added as it's not dependent of the system shape
     this.menuItems.push(new SystemManagerSystemsType(GlobalConstants.AllSystemKey));
     itemMap.set(GlobalConstants.AllSystemKey, this.menuItems[0]);
 
@@ -156,7 +175,7 @@ export class SystemManagerComponent implements OnInit {
     this.visibleInvisibleSystems.forEach((system) => {
       // First we check that the system shape is not already in the menuItems
       if (!itemMap.has(system.shape)) {
-        // If one of the Containment types is found, then we add the shape as a sub item in the Containment menu item
+        // If one of the Containment types is found, then the shape is added as a sub item in the Containment menu item
         if (Object.values(ContainmentTypes).includes(system.shape as ContainmentTypes)) {
           if (!itemMap.has(GlobalConstants.ContainmentKey)) {
             const newItem = new SystemManagerSystemsType(GlobalConstants.ContainmentKey, system.shape, true);
@@ -169,13 +188,26 @@ export class SystemManagerComponent implements OnInit {
             }
           }
         } else {
-          // Else we will add the system shape as an item in the menu item
+          // Else the system shape will be added as an item in the menu item
           const newItem = new SystemManagerSystemsType(system.shape);
           this.menuItems.push(newItem);
           itemMap.set(system.shape, newItem);
         }
       }
     });
+  }
+
+  public onDismissClick(): void {
+    this.systemManagerFacade.onWindowResize(this.nonAlertHeight);
+    this.height = this.nonAlertHeight;
+    this.warningMessage = '';
+  }
+
+  public showAlert(message: string, alertType: string): void {
+    this.systemManagerFacade.onWindowResize(this.alertHeight);
+    this.height = this.alertHeight;
+    this.warningMessage = message;
+    this.alertType = alertType;
   }
 
   private pushToTemporaryMenuSystems(temporaryMenuSystems: SystemManagerRowVm[], system: SystemManagerRowVm): void {

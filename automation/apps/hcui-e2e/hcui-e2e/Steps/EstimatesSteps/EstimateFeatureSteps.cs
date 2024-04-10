@@ -43,7 +43,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Given(@"the estimator created a project")]
     public void GivenTheEstimatorCreatedAProject()
     {
-      _projectHelper.CreateProject("ProjectTest");
+      _projectHelper.CreateProject("ProjectTest", null, true);
       _estimatesPage.IsEstimatesPageVisible();
     }
 
@@ -107,7 +107,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Given(@"the estimator has created an estimate in a project")]
     public void GivenTheEstimatorHasCreatedAnEstimateInAProject()
     {
-      _projectHelper.CreateProject("Project Name");
+      _projectHelper.CreateProject("Project Name", null, true);
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate();
     }

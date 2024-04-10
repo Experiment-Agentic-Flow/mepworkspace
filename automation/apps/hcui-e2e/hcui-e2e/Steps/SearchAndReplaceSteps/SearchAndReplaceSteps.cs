@@ -601,7 +601,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace multiple instance Custom item with count based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceCustomItemWithCountBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 1, naElecCountBasedTradeServiceItem1, true);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(1, naElecCountBasedTradeServiceItem1, true);
     }
 
     [When(@"the estimator choose to replace multiple instance Custom item with length based Item Library item")]
@@ -613,7 +613,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace multiple instance Custom item with length based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceCustomItemWithLengthBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 1, naElecLengthBasedTradeServiceItem1, true);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(1, naElecLengthBasedTradeServiceItem1, true);
     }
 
     //When steps to replace multiple instance item library items with another item library item
@@ -627,7 +627,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace multiple instance Item Library items with count based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceItemLibraryItemsWithCountBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, naElecCountBasedTradeServiceItem3, true);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecCountBasedTradeServiceItem3, true);
     }
 
     [When(@"the estimator choose to replace multiple instance Item Library items with length based Item Library item")]
@@ -639,7 +639,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace multiple instance Item Library items with length based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceItemLibraryItemsWithLengthBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, naElecLengthBasedTradeServiceItem2, true);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecLengthBasedTradeServiceItem2, true);
     }
 
     //When steps to replace multiple instance item library items with custom item
@@ -662,7 +662,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace multiple instance Trade service item with count based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceTradeServiceItemWithCountBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, naElecCountBasedTradeServiceItem2, true);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecCountBasedTradeServiceItem2, true);
     }
 
     //When steps to replace multiple instance trade service items with custom item
@@ -679,7 +679,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace with favorite list item")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceTradeServiceItemWithFavoriteListItem()
     {
-      _searchReplaceHelper.SearchReplaceWithFavoriteItemInAuditTrail(0, true);
+      _searchReplaceHelper.SearchReplaceWithFavoriteItemInAuditTrail(0, 1, true);
     }
 
     [When(@"the estimator choose to replace multiple instance count based Trade service item with length based Item Library item")]
@@ -692,7 +692,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace multiple instance Trade service item with length based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceTradeServiceItemWithLengthBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, naElecLengthBasedTradeServiceItem2, true);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecLengthBasedTradeServiceItem2, true);
     }
 
     //When steps to replace single instance trade service item with custom item
@@ -731,7 +731,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace the Custom item with count based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceTheCustomItemWithCountBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, naElecCountBasedTradeServiceItem1, false);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecCountBasedTradeServiceItem1, false);
     }
 
     [When(@"the estimator choose to replace the Custom item with length based Item Library item")]
@@ -743,7 +743,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace the Custom item with length based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceTheCustomItemWithLengthBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, naElecLengthBasedTradeServiceItem1, false);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecLengthBasedTradeServiceItem1, false);
     }
 
     //When steps to replace single instance item library item with custom item
@@ -765,7 +765,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace the Item Library item with count based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithCountBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, naElecCountBasedTradeServiceItem3);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecCountBasedTradeServiceItem3);
     }
 
     [When(@"the estimator choose to replace the Item Library item with length based Item Library item")]
@@ -777,7 +777,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace the Item Library item with length based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithLengthBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, naElecLengthBasedTradeServiceItem2);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecLengthBasedTradeServiceItem2);
     }
 
     [When(@"the estimator choose to replace the length based Trade service item with length based Item Library item")]
@@ -798,13 +798,13 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace the Trade service item with count based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceTheTradeServiceItemWithCountBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, naElecCountBasedTradeServiceItem2);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecCountBasedTradeServiceItem2);
     }
 
     [When(@"the estimator choose to replace the Trade service item with length based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceTheTradeServiceItemWithLengthBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, naElecLengthBasedTradeServiceItem2);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecLengthBasedTradeServiceItem2);
     }
 
     //When and Then steps to replace trade service with empty size item library item and custom item

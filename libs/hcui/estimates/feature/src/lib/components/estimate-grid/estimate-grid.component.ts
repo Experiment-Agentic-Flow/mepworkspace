@@ -34,7 +34,6 @@ export class HcuiEstimateGridComponent implements OnInit {
 
   isManageEstimatePopUpVisible: boolean;
   isDuplicateEstimatePopUpVisible: boolean;
-  isDuplicateEstimateFeatureEnabled = false;
 
   autoCreateEstimateQueryParams: {
     estimateId: string;
@@ -93,16 +92,14 @@ export class HcuiEstimateGridComponent implements OnInit {
         withLatestFrom(
           this.estimatesFacade.loaded$,
           this.stateService.selectedProjectId$,
-          this.stateService.featureFlagData$
         ),
         filter(([, , selectedProjectId, ,]) => !!selectedProjectId),
         takeUntilDestroyed()
       )
-      .subscribe(([allEstimates, loaded, projectId, ffData]) => {
+      .subscribe(([allEstimates, loaded, projectId]) => {
         this.projectId = projectId;
-        this.isDuplicateEstimateFeatureEnabled = ffData.TruEst_DEV_DuplicateEstimate;
-
-        //TODO: check if need to take in account this.estimatesFacade.loaded$ and if isn't better to move this after allEstimates is filter by projectId
+        
+         //TODO: check if need to take in account this.estimatesFacade.loaded$ and if isn't better to move this after allEstimates is filter by projectId
         if (this.autoCreateEstimateMode) {
           this.validateAutoCreateEstimate(this.autoCreateEstimateQueryParams.estimateId, allEstimates);
         }

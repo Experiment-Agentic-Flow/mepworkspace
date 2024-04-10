@@ -6,12 +6,14 @@ import { Injectable } from '@angular/core';
 import { IPanelDataFacade } from '../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { ApplyPanelDataState } from './panel-data-reducer';
 import { ChangeApplyPanelDialogSize, InitializeCircuitData, InitializePanelData, InitializeProjectData, ValidatePanelCircuitData } from './panel-data-actions';
 import { selectCircuitList, selectPanelList, selectProjectList, selectValidElementSelection } from './panel-data-selector';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { ApplyPanelDataReceiveController } from '../../receive-controllers/apply-paneldata-receive-controller';
 
 @Injectable({
   providedIn: 'root',
@@ -20,8 +22,11 @@ export class PanelDataFacade implements IPanelDataFacade {
   constructor(
     private panelStore: Store<ApplyPanelDataState>,
     private panelDataService: PanelDataService,
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
     private localStorageService: LocalStorageService,
-  ) { }
+  ) {
+    this.receiveMessageHandler.registerController(new ApplyPanelDataReceiveController(this.localStorageService));
+   }
 
   applyPanelData(item: SelectedPanelDataItem): Observable<any> {
     return this.panelDataService.ApplyPanelData(item);

@@ -5,11 +5,12 @@ import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/l
 import { Observable } from 'rxjs';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-cable-arrangement-ui',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatSelectModule],
+  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
   templateUrl: './cable-arrangement.ui.html',
   styleUrls: ['./cable-arrangement.ui.scss'],
 })

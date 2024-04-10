@@ -7,7 +7,6 @@ import { Observable, Observer } from 'rxjs';
 import { filter, map, raceWith, take } from 'rxjs/operators';
 import { ContentListItemFacade } from '../+state/list-item/content-list-item.facade';
 import { LoadQueryBuilder } from '../utils/load-query-builder';
-import { Content } from '@ngneat/transloco/lib/template-handler';
 
 @Injectable()
 export class CustomStoreProviderService {

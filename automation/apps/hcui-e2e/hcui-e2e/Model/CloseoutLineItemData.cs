@@ -2,6 +2,7 @@ namespace hcui_e2e.Model
 {
   public class CloseoutLineItemData
   {
+    //Rental Equipments
     public string Equipment { get; set; }
     public string Quantity { get; set; }
     public string RentalLength { get; set; }
@@ -12,9 +13,34 @@ namespace hcui_e2e.Model
     public string Markup { get; set; }
     public string EquipCostInFooter { get; set; }
     public string TotalCostInFooter { get; set; }
+
+    //Direct Labor - Average Crew Rate,General Expenses
+    public string Cost { get; set; }
+
+    //Direct Labor - Average Crew Rate
+    public string Burden { get; set; }
+    public string Fringe { get; set; }
+    public string AvgRatePerManHour { get; set; }
+    public string TotalHours { get; set; }
+    public string TotalLaborCost { get; set; }
+
+    //Breakdown Factoring
+    public string GlobalFactor { get; set; }
+    public string GlobalAdjHours { get; set; }
+    public string Breakdown { get; set; }
+    public string Drawing { get; set; }
+    public string DrawingFactor { get; set; }
+    public string DrawingAdjHours { get; set; }
+    public string GlobalAdjHoursInDrawingBreakdown { get; set; }
+    public string TotalDrawingHours { get; set; }
+    public string UnfactoredLaborHours { get; set; }
+    public string TotalLaborFactor { get; set; }
+    public string TotalLaborHoursFactoringFooter { get; set; }
+  
+    //Footer
+    public string TotalLaborHours { get; set; }
     public string ProjectTotal { get; set; }
     public string GeneralExpense { get; set; }
-    public string Cost { get; set; }
     public string InitialCostInFooter { get; set; }
   }
 }

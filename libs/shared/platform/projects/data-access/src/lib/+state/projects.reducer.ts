@@ -21,7 +21,7 @@ export interface ProjectsState {
   selectedProjectUsers: UserDetailsResponse[];
   filesAndFolders: FSObject[];
   address: AddressResponse;
-  isProjectDeleted: boolean;
+  deletedProjectsIds: string[];
 }
 
 export interface ProjectsPartialState {
@@ -38,7 +38,7 @@ export const initialState: ProjectsState = {
   selectedProjectUsers: undefined,
   filesAndFolders: [],
   address: undefined,
-  isProjectDeleted: false,
+  deletedProjectsIds: [],
 };
 
 export const reducer = createReducer(
@@ -137,7 +137,6 @@ export const reducer = createReducer(
     ...state,
     selectedProjectId: undefined,
     selectedProject: undefined,
-    isProjectDeleted: false,
   })),
   on(ProjectsActions.getFilesAndFoldersSuccess, (state, action) => ({
     ...state,
@@ -150,10 +149,6 @@ export const reducer = createReducer(
   on(ProjectsActions.clearSelectedProjectUsers, (state) => ({
     ...state,
     selectedProjectUsers: undefined,
-  })),
-  on(ProjectsActions.getProject, (state) => ({
-    ...state,
-    isProjectDeleted: false,
   })),
   on(ProjectsActions.getProjectSuccess, (state, action) => {
     const project = { ...state.projects.find((p) => p.id === action.project.id), ...action.project };
@@ -171,9 +166,17 @@ export const reducer = createReducer(
     };
   }),
   on(ProjectsActions.getProjectFailure, (state, action) => {
+    const isProjectDeleted = action.errorMessage?.error.errorcode === 'PROJECT_DELETED';
+
+    let deletedProjectsIds = state.deletedProjectsIds;
+    if (isProjectDeleted) {
+      if (!state.deletedProjectsIds.includes(action.projectId)) {
+        deletedProjectsIds = [...state.deletedProjectsIds, action.projectId];
+      }
+    }
     return {
       ...state,
-      isProjectDeleted: action.errorMessage?.error.errorcode === 'PROJECT_DELETED',
+      deletedProjectsIds: deletedProjectsIds,
     };
   }),
   on(ProjectsActions.loadAddressSuccess, (state, { addressResponse }) => ({

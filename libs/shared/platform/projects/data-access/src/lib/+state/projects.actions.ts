@@ -99,7 +99,7 @@ export const getProject = createAction('[Projects] Get Project', (projectId: str
 
 export const getProjectSuccess = createAction('[Projects] Get Project Success', props<{ project: ProjectResponse }>());
 
-export const getProjectFailure = createAction('[Projects] Get Project Failure', props<{ errorMessage: any }>());
+export const getProjectFailure = createAction('[Projects] Get Project Failure', props<{ errorMessage: any ; projectId: string}>());
 
 export const createAddress = createAction(
   '[Projects] Create Address',

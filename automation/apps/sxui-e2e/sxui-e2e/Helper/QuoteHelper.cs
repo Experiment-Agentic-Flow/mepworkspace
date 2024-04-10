@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core.Pages;
-using MEP.automation.pricing.Helpers;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
+using sxui_e2e.TestData.PricingData;
 using sxui_e2e.TestData.QuotesData;
 using Xunit;
 
@@ -88,6 +88,7 @@ public class QuoteHelper
     _bOMDetailPage.ClickCheckbox();
     _bOMDetailPage.WaitUntilCreateQuoteButtonClickable();
     _bOMDetailPage.ClickCreateQuoteButton();
+    _spinner.WaitForBigBlueSpinnerToBeInvisible();
     _quoteDetailPage.WaitUntilSaveButtonClickable();
     QuoteNumber = _quoteDetailPage.ReturnQuoteNumber();
   }

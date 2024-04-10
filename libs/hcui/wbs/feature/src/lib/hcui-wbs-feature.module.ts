@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { DxButtonModule, DxDropDownBoxModule, DxTooltipModule } from 'devextreme-angular';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -28,6 +28,8 @@ import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { CompanyWbsBreadcrumbResolver } from './services/company-wbs-breadcrumb.resolver';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';
+import { EstimateWbsComponent } from './containers/estimate-wbs/estimate-wbs.component';
+import { featureScopeFactory } from '@hcworkspace/shared/estimating/wbs/feature';
 
 export const wbsFeatureRoutes: Route[] = [
   {
@@ -72,6 +74,25 @@ export const wbsFeatureRoutes: Route[] = [
   },
 ];
 
+export const estimateWbsRoutes: Route[] = [
+  {
+    path: '',
+    component: EstimateWbsComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: {
+        name: 'TruEst_DEV_EstimateLevelWBS',
+        redirectTo: '/all-estimates',
+        useDefaultRedirect: false,
+      },
+      menuType: 'Estimates',
+      menuItemIds: ['menuEstimateWBS']
+    },
+  },
+];
+
 @NgModule({
   imports: [
     CommonModule,
@@ -107,5 +128,10 @@ export const wbsFeatureRoutes: Route[] = [
     WbsAuditTrailExtendedCellTemplateComponent,
     WbsExtendedEditCellTemplateComponent,
   ],
+  providers: [ {
+    provide: TRANSLOCO_SCOPE,
+    useFactory: featureScopeFactory,
+    multi: true,
+  }]
 })
 export class HcuiWbsFeatureModule {}

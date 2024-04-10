@@ -36,11 +36,17 @@ public navigate(url: string) {
 public exchangeAuthCode(authCode: string): Observable<AuthExchangeResponseModel> {
   // post the authCode gotten from the query params to the authentication url so we get the access token
   let postURL = `${environment.authenticationUrl}/authentications/v3/Authentication/${authCode}/${environment.productId}`;
-  console.log('postURL', postURL);
   return this.http.post<AuthExchangeResponseModel>(
     `${environment.authenticationUrl}/authentications/v3/Authentication/${authCode}/${environment.productId}`, {}
   ).pipe();
 }
+
+
+
+
+
+
+
 
 
 // function to set the user's value based on the auth exchange response

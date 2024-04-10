@@ -12,10 +12,9 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 })
 export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   isAuthenticated$: Observable<boolean>;
+  isOnManageEstimate = false;
 
   private userId: string;
-  private featureDuplicateEstimate: boolean;
-  isOnManageEstimate = false;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
@@ -30,11 +29,8 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(([userId, ffData]) => {
         this.userId = userId;
-        this.featureDuplicateEstimate = ffData.TruEst_DEV_DuplicateEstimate;
 
-        if (this.featureDuplicateEstimate) {
-          this.estimatesFacade.duplicateEstimateHubConnection(userId);
-        }
+        this.estimatesFacade.duplicateEstimateHubConnection(userId);
       });
 
     this.estimatesFacade.isOnManageEstimate$
@@ -49,8 +45,7 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
   }
 
   ngOnDestroy() {
-    if (this.featureDuplicateEstimate) {
-      this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
-    }
+
+    this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
   }
 }

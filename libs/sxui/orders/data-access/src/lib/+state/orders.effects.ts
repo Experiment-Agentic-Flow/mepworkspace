@@ -245,11 +245,11 @@ export class OrdersEffects {
         return this.orderService
           .calculateOrderLineTotalPrice(orderLineItem.requestPricing.unitPrice, orderLineItem.requestPricing.uomQuantity, action.newQuantity)
           .pipe(
-            map((totalPrice) =>
+            map((response) =>
               OrdersActions.orderLineRecalculateSuccess({
                 lineId: action.lineId,
                 newQuantity: action.newQuantity,
-                newTotalCost: totalPrice,
+                newTotalCost: response.totalPrice,
               })
             ),
             catchError(() => {

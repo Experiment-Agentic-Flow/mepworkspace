@@ -75,7 +75,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       contentViewType$: of(ContentViewType.NAMechanical),
       userId$: EMPTY,
       selectedEstimateId$: EMPTY,
-      customerWbsNodes$: of(),
+      wbsNodes$: of(),
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
       featureLineItemAttachments$: of(),
@@ -135,6 +135,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     spyOnAllFunctions(estimateTakeoffFacade);
     estimateTakeoffFacade.isAuditTrailLoaded$ = EMPTY;
     estimateTakeoffFacade.editAssemblySuccess$ = EMPTY;
+    estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$ = EMPTY;
 
     const columnDefinitionsStub = {
       laborUnit: {},
@@ -431,6 +432,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         expect(component.refreshGrid).toHaveBeenCalledTimes(1);
       });
+    });
+
+    it(`should refresh grid when broadcastRefreshAuditTrailGrid$ is emitted`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$ = new BehaviorSubject(undefined);
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
     });
 
     it(`should NOT refresh grid when scale was not updated successfully`, () => {
@@ -1531,7 +1545,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const component = fixture.componentInstance;
     const stateService = TestBed.inject(StateService);
 
-    stateService.customerWbsNodes$ = of(wbsNodes);
+    stateService.wbsNodes$ = of(wbsNodes);
 
     spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateReferenceTrees));
 

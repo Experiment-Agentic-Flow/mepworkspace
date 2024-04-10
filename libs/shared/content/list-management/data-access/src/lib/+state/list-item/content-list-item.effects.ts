@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { ContentListManagementService } from '../../services/content-list-management.service';
-import { ContentListQuery } from '../content-list-management.selectors';
-import { ListItemActions } from './content-list-item.actions';
+import * as ContentListSelectors from '../../+state/list/content-list.selectors';
+import * as ListItemActions from './content-list-item.actions';
+import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
 
 @Injectable()
 export class ContentListItemEffects {
@@ -14,13 +14,13 @@ export class ContentListItemEffects {
     private readonly actions$: Actions,
     private store: Store,
     private contentListManagementService: ContentListManagementService,
-    private toaster: MepToastService
+    private itemResolverProvider: ListItemResolverProvider
   ) {}
 
   itemCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ListItemActions.itemCreated),
-      withLatestFrom(this.store.select(ContentListQuery.getSelectedList)),
+      withLatestFrom(this.store.select(ContentListSelectors.getSelectedList)),
       switchMap(([action, selectedList]) =>
         this.contentListManagementService.addItemToList(selectedList.id, action.item).pipe(
           map((item) => {
@@ -37,7 +37,7 @@ export class ContentListItemEffects {
   itemUpdated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ListItemActions.itemUpdated),
-      withLatestFrom(this.store.select(ContentListQuery.getSelectedList)),
+      withLatestFrom(this.store.select(ContentListSelectors.getSelectedList)),
       switchMap(([action, selectedList]) =>
         this.contentListManagementService.updateItem(selectedList.id, action.itemId, action.updates).pipe(
           map(() => {
@@ -45,6 +45,54 @@ export class ContentListItemEffects {
           }),
           catchError(() => {
             return of(ListItemActions.itemUpdatedFailure({ itemId: action.itemId }));
+          })
+        )
+      )
+    )
+  );
+
+  addItemToList$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ListItemActions.itemResolveSuccess),
+      withLatestFrom(this.store.select(ContentListSelectors.getSelectedList)),
+      concatMap(([action, selectedList]) => {
+        return this.contentListManagementService.addItemToList(selectedList.id, action.item).pipe(
+          map((item) => {
+            return ListItemActions.itemAddedToListSuccess({ item });
+          }),
+          catchError(() => {
+            return of(ListItemActions.itemAddedToListFailure());
+          })
+        );
+      })
+    )
+  );
+
+  resolveListItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ListItemActions.itemSelectedToAdd),
+      switchMap((action) => {
+        return this.itemResolverProvider.getCurrentResolver().resolveSearchItem(action.itemProvider, action.itemId);
+      }),
+      map((item) => {
+        return !item ? ListItemActions.itemResolveFailure() : ListItemActions.itemResolveSuccess({ item });
+      }),
+      catchError((e) => {
+        return of(ListItemActions.itemResolveFailure());
+      })
+    )
+  );
+
+  itemDeleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ListItemActions.itemDeleted),
+      switchMap((action) =>
+        this.contentListManagementService.deleteItem(action.listId, action.itemId).pipe(
+          map(() => {
+            return ListItemActions.itemDeletedSuccess();
+          }),
+          catchError(() => {
+            return of(ListItemActions.itemDeletedFailure());
           })
         )
       )

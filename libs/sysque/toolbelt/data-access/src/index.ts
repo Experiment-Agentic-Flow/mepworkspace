@@ -20,3 +20,4 @@ export * from './lib/domain/facades-models/annotation-settings-facade-interface'
 export * from './lib/domain/facades-models/add-family-information-facade-interface';
 export * from './lib/domain/facades-models/system-manager-facade-interface';
 export * from './lib/domain/facades-models/add-fitting-mode-facade-interface';
+export * from './lib/domain/facades-models/cable-tray-system-facade-interface';
