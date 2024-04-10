@@ -37,7 +37,7 @@ export class EstimatesFacade {
   selectedEstimateRegion$ = this.store.select(estimatesQuery.getRegion);
   selectedEstimateIndustry$ = this.store.select(estimatesQuery.getIndustry);
   selectedEstimateLabor$ = this.store.select(estimatesQuery.getCurrentLaborUnits);
-  
+
   selectedPhysicalDrawing$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawing);
   selectedPhysicalDrawingId$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawingId);
 
@@ -62,10 +62,6 @@ export class EstimatesFacade {
   loadAllEstimatesInfo(userProjects) {
     this.store.dispatch(EstimateActions.loadAllEstimatesInfo({userProjects}));
   }
-
-  // loadThumbNails(estimateIds: string[]) {
-  //   this.store.dispatch(EstimateActions.loadThumbNails({ estimateIds }));
-  // }
 
   createEstimate(estimate: Estimate) {
     this.store.dispatch(EstimateActions.createEstimate({ estimate }));

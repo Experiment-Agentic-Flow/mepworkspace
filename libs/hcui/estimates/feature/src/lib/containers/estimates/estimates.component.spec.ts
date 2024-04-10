@@ -36,7 +36,6 @@ describe('EstimatesComponent', () => {
       get loaded$() {
         return of();
       },
-      loadThumbNails(a) { },
       clearSelectedEstimate() { },
       selectEstimate(id: string) { },
       disconnectDuplicateEstimateHub() { },

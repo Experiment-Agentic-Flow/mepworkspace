@@ -113,7 +113,7 @@ describe('EstimatesFacade', () => {
       expect(emits[0]).toBe('selected-project-id');
     });
   });
-  
+
   describe('isEstimateLinkedToProject$', () => {
     it('should provide the is estimate linked to project from state', () => {
       spyOn(store, 'select').and.callFake((selector) => {
@@ -363,16 +363,6 @@ describe('EstimatesFacade', () => {
     });
 
     expect(emits).toEqual([false]);
-  });
-
-  it('loadThumbNails should dispatch a LoadEstimateFinalPricing action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
-    facade.loadThumbNails(['estimateId']);
-
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(EstimateActions.loadThumbNails({ estimateIds: ['estimateId'] }));
   });
 
   it('createEstimate should dispatch CreateEstimate action', () => {
