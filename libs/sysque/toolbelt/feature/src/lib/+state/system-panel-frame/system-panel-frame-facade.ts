@@ -38,103 +38,103 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private backendService: BackendService
   ) {}
 
-  getWireFillList(projectName: string, categoryName: string): void {
+  public getWireFillList(projectName: string, categoryName: string): void {
     this.store.dispatch(initializeWireFillList({ projectName, categoryName }));
   }
 
-  getConfigurationLocation(): void {
+  public getConfigurationLocation(): void {
     this.store.dispatch(GetConfigurationLocation());
   }
 
-  selectWireFillList(): Observable<string[]> {
+  public selectWireFillList(): Observable<string[]> {
     return this.store.select(selectDockableWireSpecList);
   }
 
-  selectProjectList(): Observable<string[]> {
+  public selectProjectList(): Observable<string[]> {
     return this.store.select(selectDockableProjectList);
   }
 
-  getLocalStorage(key: string) {
+  public getLocalStorage(key: string) {
     return this.localStorageService.getStorage(key);
   }
 
-  getProjectList() {
+  public getProjectList() {
     this.store.dispatch(initializeProjectList());
   }
 
-  selectDockablePanelList(): Observable<PanelDetails[]> {
+  public selectDockablePanelList(): Observable<PanelDetails[]> {
     return this.store.select(selectDockablePanelList);
   }
 
-  notifyGetDockablePanelListAction(): void {
+  public notifyGetDockablePanelListAction(): void {
     this.store.dispatch(InitializePanelList());
   }
 
-  checkPanelType(systemName: string): void {
+  public checkPanelType(systemName: string): void {
     this.store.dispatch(checkPanelSystem({ systemName: systemName }));
   }
 
-  selectPanelType(): Observable<BooleanObject> {
+  public selectPanelType(): Observable<BooleanObject> {
     return this.store.select(selectSystemType);
   }
 
-  getCircuitList(projectName: string, panelName: string): void {
+  public getCircuitList(projectName: string, panelName: string): void {
     this.store.dispatch(getDockableCircuitList({ projectName, panelName }));
   }
 
-  selectCircuitList(): Observable<string[]> {
+  public selectCircuitList(): Observable<string[]> {
     return this.store.select(selectDockableCircuitList);
   }
 
-  updateHangerNeeded(systemName: string, isChecked: boolean): void {
+  public updateHangerNeeded(systemName: string, isChecked: boolean): void {
     this.store.dispatch(updateIsHangerNeeded({ systemName, isChecked }));
   }
 
-  selectHangerNeeded(): Observable<BooleanObject> {
+  public selectHangerNeeded(): Observable<BooleanObject> {
     return this.store.select(selectHangerNeeded);
   }
 
-  updateClearance(systemName: string, isChecked: boolean): void {
+  public updateClearance(systemName: string, isChecked: boolean): void {
     this.store.dispatch(updateIsClearance({ systemName, isChecked }));
   }
 
-  selectClearance(): Observable<BooleanObject> {
+  public selectClearance(): Observable<BooleanObject> {
     return this.store.select(selectIsClearance);
   }
 
-  getAddFittingState(): SysqueElectricalState {
+  public getAddFittingState(): SysqueElectricalState {
     return this.stateManager.getAddFittingModeState();
   }
 
-  getDockedState(): SysqueElectricalState {
+  public getDockedState(): SysqueElectricalState {
     return this.stateManager.getDockedModeState();
   }
 
-  notifyGetFittingsListAction(system: string, value: any) {
+  public notifyGetFittingsListAction(system: string, value: any) {
     this.store.dispatch(getFittingsListAction({ systemName: system, category: value }));
   }
 
-  notifyGetCategoryListAction(systemName: string) {
+  public notifyGetCategoryListAction(systemName: string) {
     this.store.dispatch(getCategoryListAction({ systemName: systemName }));
   }
 
-  selectCategories(): Observable<TabDescription[]> {
+  public selectCategories(): Observable<TabDescription[]> {
     return this.store.select(selectCategories);
   }
 
-  updateLocalStorage(key: string, value: any) {
+  public updateLocalStorage(key: string, value: any) {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  sendPopupRoutingAction(route: string, width: number, height: number) {
+  public sendPopupRoutingAction(route: string, width: number, height: number) {
     this.store.dispatch(sendPopupRoutingAction({ route, width: width, height: height }));
   }
 
-  selectFitting(): Observable<Item[]> {
+  public selectFitting(): Observable<Item[]> {
     return this.store.select(selectFittings);
   }
 
-  selectSystems(): Observable<SystemInfo[]> {
+  public selectSystems(): Observable<SystemInfo[]> {
     const systemList$ = this.store.select(selectSystemInfo);
     systemList$.subscribe((data) => {
       const state = this.stateManager.getDockedModeState();
@@ -144,30 +144,30 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return systemList$;
   }
 
-  getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
+  public getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
     return new TooltipItemInfo().getTooltipItemInfo(item, category);
   }
 
-  getFittings(systemName: string, categoryName: string): Item[] {
+  public getFittings(systemName: string, categoryName: string): Item[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       categoryName,
     ]);
   }
 
-  downloadUnreferencedFamilies(systemName: string): boolean {
+  public downloadUnreferencedFamilies(systemName: string): boolean {
     return this.backendService.downloadUnreferencedFamilies(systemName);
   }
 
-  checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes {
+  public checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes {
     return this.backendService.checkIfUnreferencedFamilies(systemName);
   }
 
-  updateSystemList() {
+  public updateSystemList() {
     this.store.dispatch(InitializeSystemInfo());
   }
 
-  applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void {
+  public applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelDataLogic, [
       panelData,
       isWireFillSpec,

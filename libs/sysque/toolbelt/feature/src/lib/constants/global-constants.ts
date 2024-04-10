@@ -388,8 +388,6 @@ export class GlobalConstants {
     public static HangerSetUpAlertBody: string = 'To use the hangers in this system you will need to set them up, would you like to do this now?';
     public static HangerSetUpAlertTitle: string = 'Specification Details Missing';
 
-
-
     public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
     public static TitleForDeleteFitting: string = 'Delete Process';
     public static TitleForUnableDelete: string = "At least one ";
