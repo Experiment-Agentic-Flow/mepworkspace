@@ -10,8 +10,11 @@ namespace sxui_e2e.TestData
     public string BillingState { get; set; }
     public string ContactEmail { get; set; }
     public string DeliveryMethod { get; set; }
+    public string GLCode { get; set; }
     public string NewTotalCost { get; set; }
     public string NewTotalQuantity { get; set; }
+    public string OrderType { get; set; }
     public string RequiredDate { get; set; }
+    public string SupplierName { get; set; }
   }
 }

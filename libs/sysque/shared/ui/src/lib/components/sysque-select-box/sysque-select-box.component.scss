@@ -8,3 +8,19 @@
     word-wrap: break-word;
     margin-top: 2px;
 }
+
+::ng-deep .dx-item.dx-list-item {
+    width: -webkit-fill-available;
+}
+
+::ng-deep .dx-item-content.dx-list-item-content{
+    width: -webkit-fill-available;
+}
+
+::ng-deep .dx-list-item.dx-list-item-selected {
+    width: -webkit-fill-available;
+}
+
+::ng-deep .dx-list-item.dx-state.hover {
+    width: -webkit-fill-available;
+}

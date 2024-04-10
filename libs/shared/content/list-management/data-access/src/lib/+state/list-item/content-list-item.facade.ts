@@ -1,12 +1,19 @@
 import { Injectable } from '@angular/core';
-import { ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { Store } from '@ngrx/store';
-import { ListItemActions} from './content-list-item.actions';
+import * as ListItemActions from './content-list-item.actions';
 import { Actions, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
+import { getIsAddItemSpinnerVisible } from './content-list-item.selectors';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ContentListItemFacade {
+  addItemSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListSuccess));
+  addItemFailure$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListFailure));
+  isAddItemSpinnerVisible$ = this.store.select(getIsAddItemSpinnerVisible);
+  itemDeletedSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemDeletedSuccess));
+  itemDeletedFailure$ = this.actions$.pipe(ofType(ListItemActions.itemDeletedFailure));
+
   itemCreatedSuccess$ = this.actions$.pipe(
     ofType(ListItemActions.itemCreatedSuccess),
     map((action) => action.item)
@@ -17,8 +24,35 @@ export class ContentListItemFacade {
     map((action) => ({ item: action.item }))
   );
 
+  itemUpdatedSuccess$ = this.actions$.pipe(
+    ofType(ListItemActions.itemUpdatedSuccess),
+    map((action) => action.itemId)
+  );
+
+  itemUpdatedFailure$ = this.actions$.pipe(
+    ofType(ListItemActions.itemUpdatedFailure),
+    map((action) => action.itemId)
+  );
+
   itemCreated(item: ResolvedListItem) {
     this.store.dispatch(ListItemActions.itemCreated({ item }));
+  }
+
+  itemUpdated(itemId: string, updates: Partial<ContentListItem>) {
+    this.store.dispatch(ListItemActions.itemUpdated({ itemId, updates }));
+  }
+
+  itemSelectedToAdd(itemProviderKey: string, itemId: string) {
+    this.store.dispatch(ListItemActions.itemSelectedToAdd({ itemProvider: itemProviderKey, itemId }));
+  }
+
+  itemDeleted(listId: string, itemId: string) {
+    this.store.dispatch(
+      ListItemActions.itemDeleted({
+        listId: listId,
+        itemId: itemId,
+      })
+    );
   }
 
   constructor(private actions$: Actions, private store: Store) {}

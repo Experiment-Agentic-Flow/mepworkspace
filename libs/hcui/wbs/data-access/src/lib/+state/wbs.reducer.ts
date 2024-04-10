@@ -4,6 +4,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as WbsActions from './wbs.actions';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 export const WBS_FEATURE_KEY = 'workBreakdownStructures';
 
@@ -15,13 +16,12 @@ export interface WbsState {
   deletedNodes: WbsNode[];
   nodesLoaded: boolean;
   selectedNodesExtended: WbsNodeExtended[];
-
   //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
   additionalTreesToCreate: { treeId: string; treeName: string }[];
   isWbsUpdateInProgress: boolean;
   defaultNodeCopies: WbsNode[]; //this list contains both deleted and active default node copies
-  selectedCategory: { id: string; name: string; treeName: string; };
+  selectedCategory: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry };
 }
 
 export interface WbsPartialState {
@@ -72,15 +72,15 @@ export const reducer = createReducer(
   })),
   on(WbsActions.loadNodesSuccess, (state, action) => {
     //activeNodes contains only customer nodes and default nodes that have not been copied and marked as deleted
-    const activeNodes = action.payload.filter(
+    const activeNodes = action.tags.filter(
       (node) => (node.deleted == null || node.deleted === false) && node.isDefaultNodeCopy === false
     );
 
     //deletedNodes contains only customer nodes and default nodes that have not been copied but marked as deleted
-    const deletedNodes = action.payload.filter((node) => node.deleted === true && node.isDefaultNodeCopy === false);
+    const deletedNodes = action.tags.filter((node) => node.deleted === true && node.isDefaultNodeCopy === false);
 
     //defaultNodeCopies contains only default nodes that have been copied (both deleted and active)
-    const defaultNodeCopies = action.payload.filter((node) => node.isDefaultNodeCopy === true);
+    const defaultNodeCopies = action.tags.filter((node) => node.isDefaultNodeCopy === true);
 
     return {
       ...state,
@@ -103,10 +103,10 @@ export const reducer = createReducer(
       ...state,
       activeNodes: [...state.activeNodes, action.node],
       deletedNodes: state.deletedNodes.filter((node) => node.id !== reactivatedNodeByCategory?.id),
-      lastCreatedNode: action.node,
+      lastCreatedNode: action.node
     };
   }),
-  on(WbsActions.wbsError, (state) => ({
+  on(WbsActions.wbsError, WbsActions.bulkUpdateNodesFailure, (state) => ({
     ...state,
     lastCreatedNode: null,
   })),

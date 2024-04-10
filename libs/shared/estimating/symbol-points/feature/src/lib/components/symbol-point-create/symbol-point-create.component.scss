@@ -5,19 +5,19 @@
   justify-content: space-between;
 
   #closePreview {
-    font-size: 20px;
+    font-size: $font-size-20;
   }
 }
 
 #symbolNameContainer {
-  margin-bottom: 30px;
+  margin-bottom: $spacing-05;
 }
 
 #symbolPreviewLabel,
 #symbolNameLabel {
   color: $col_neutral_gray_8;
-  font-family: 'Open Sans';
-  font-size: 14px;
+  font-family: $primary-font;
+  font-size: $font-size-14;
   font-style: normal;
   font-weight: $font-weight-regular;
   line-height: $spacing-03;
@@ -26,8 +26,8 @@
 }
 
 #createSymbolDescription {
-  font-family: 'Open Sans';
-  font-size: 16px;
+  font-family: $primary-font;
+  font-size: $font-size-16;
   font-style: normal;
   font-weight: $font-weight-semi-bold;
   line-height: $spacing-04;
@@ -38,19 +38,38 @@
 #createSymbolGraphicalElement {
   display: flex;
   align-items: center;
+  justify-content: center;
   background-color: $col_neutral_gray_light;
-  padding: calc((400px - 300px) / 2) calc((450px - 300px) / 2); /* enough padding to leave 300x300px for contained image */
-  width: 400px;
-  height: 450px;
+  width: 408px;
+  height: 408px;
 }
 
-.dialog-buttons {
+mep-point-style-viewer {
+  background-color: #fff;
+  border: 1px solid $col_neutral_gray_2;
+}
+
+.dialog-buttons-container {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   padding-top: $spacing-03;
-  align-items: center;
-  gap: $spacing-03;
-  align-self: stretch;
+
+  .buttons-footer-left-side {
+    display: flex;
+    align-items: center;
+
+    #editSelectionBtn {
+      border-width: 0;
+      background: transparent;
+      color: $col_trimble_brand_blue;
+    }
+  }
+
+  .buttons-footer-right-side {
+    display: flex;
+    align-items: center;
+    gap: $spacing-03;
+  }
 }
 
 ::ng-deep .create-symbolPoint {

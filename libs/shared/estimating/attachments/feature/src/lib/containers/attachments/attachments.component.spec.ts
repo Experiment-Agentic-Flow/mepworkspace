@@ -131,6 +131,33 @@ describe('AttachmentsComponent', () => {
       expect(component.retryRunner.reset).toHaveBeenCalled();
     }));
 
+    it('should not retry connection on failure if connectProject is a project with no access', fakeAsync(() => {
+      const connectProject = { id: 'idProject', name: undefined, rootId: undefined, access: 'NO_ACCESS' } as ProjectResponse;
+      stateService.connectProject$ = of(connectProject);
+      trimbleWorkspaceAPI.embed.initFileExplorer = jasmine.createSpy().and.rejectWith(false);
+      
+      createComponent();
+
+      tick();
+
+      expect(trimbleWorkspaceAPI.embed.initFileExplorer).toHaveBeenCalled();
+      expect(component.retryRunner.reset).toHaveBeenCalled();
+    }));
+
+    it('should retry connection on failure if connectProject is a project with access', fakeAsync(() => {
+      const connectProject = { id: 'idProject', name: '', rootId: '', access: 'FULL_ACCESS' } as ProjectResponse;
+      stateService.connectProject$ = of(connectProject);
+      trimbleWorkspaceAPI.embed.initFileExplorer = jasmine.createSpy().and.rejectWith(false);
+
+      createComponent();
+
+      tick();
+
+      expect(trimbleWorkspaceAPI.embed.initFileExplorer).toHaveBeenCalled();
+      expect(component.retryRunner.retry).toHaveBeenCalled();
+      expect(component.retryRunner.reset).toHaveBeenCalledTimes(0);
+    }));
+
     [null, undefined, {}, { data: undefined }, { data: { action: 'TEST_EVENT' } }].forEach((event) => {
       it('should not open a new tab if fms event is not file.selected', () => {
         const openSpy = spyOn(window, 'open');

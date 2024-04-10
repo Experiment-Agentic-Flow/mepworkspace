@@ -272,7 +272,7 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
       const moveRequest : ReplaceAssemblyRequest = {
-        description: e.itemData.description, // TODO verify this prop name
+        description: e.itemData.description, 
         listId: destinationList.id,
       };
       this.assembliesFacade.moveAssembly(e.itemData.id, moveRequest);

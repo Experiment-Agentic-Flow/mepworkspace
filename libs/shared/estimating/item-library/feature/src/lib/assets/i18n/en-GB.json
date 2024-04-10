@@ -1,6 +1,9 @@
 {
   "columns": {
-    "description": "Item Description",
+    "description": {
+      "caption": "Item Description",
+      "requiredError": "Description is required"
+    },
     "material": "Material",
     "itemType": "Item Type",
     "size": "Size",

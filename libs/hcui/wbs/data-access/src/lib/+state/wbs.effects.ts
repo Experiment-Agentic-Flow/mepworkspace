@@ -247,7 +247,7 @@ export class WbsEffects {
                 )
               );
             });
-            return WbsActions.loadNodesSuccess({ payload: nodes });
+            return WbsActions.loadNodesSuccess({ tags: nodes });
           }),
           catchError((error) => {
             if (error.retry === true) {
@@ -462,13 +462,13 @@ export class WbsEffects {
             } else {
               this.showToasterMessage(action.nodes);
               console.error(result);
-              return WbsActions.wbsError();
+              return WbsActions.bulkUpdateNodesFailure({ nodes: action.nodes });
             }
           }),
           catchError((error) => {
             this.showToasterMessage(action.nodes);
             console.error(error.message);
-            return of(WbsActions.wbsError());
+            return of(WbsActions.bulkUpdateNodesFailure({ nodes: action.nodes }));
           })
         );
       })

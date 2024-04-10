@@ -28,55 +28,17 @@ export class ConduitSettingsComponent implements OnInit {
     //retrieve data from xml file
     this.conduitSettingsItems = this.annotationSettingsFacade.getConduitSettingsDataFromXml();
 
-    const data: Annotation[] = [
-      this.getSizeDataToLoad(),
-      this.getElevationDataToLoad(),
-      this.getItemNumberDataToLoad(),
-      this.getSpoolDataToLoad(),
-    ];
-
     //load data for each tag
-    this.loadData(data);
+    this.loadData(this.GetAnnotationData());
   }
 
-  getSizeDataToLoad(): Annotation {
-    //retrieve data selections from local storage
-    const conduitSettingsSizeDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);
-    //get data to load for each tag based on the selection
-    const sizeDataToLoad = conduitSettingsSizeDataSelection === null ?
-      this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME) :
-      conduitSettingsSizeDataSelection;
-    return sizeDataToLoad;
-  }
-
-  getElevationDataToLoad(): Annotation {
-    //retrieve data selections from local storage
-    const conduitSettingsElevationDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME);
-    //get data to load for each tag based on the selection
-    const elevationDataToLoad = conduitSettingsElevationDataSelection === null ?
-      this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME) :
-      conduitSettingsElevationDataSelection;
-    return elevationDataToLoad;
-  }
-
-  getItemNumberDataToLoad(): Annotation {
-    //retrieve data selections from local storage
-    const conduitSettingsItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_ITEM_NUMBER_DATA_SELECTION_NAME);
-    //get data to load for each tag based on the selection
-    const itemNumberDataToLoad = conduitSettingsItemNumberDataSelection === null ?
-      this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME) :
-      conduitSettingsItemNumberDataSelection;
-    return itemNumberDataToLoad;
-  }
-
-  getSpoolDataToLoad(): Annotation {
-    //retrieve data selections from local storage
-    const conduitSettingsSpoolDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME);
-    //get data to load for each tag based on the selection
-    const spoolDataToLoad = conduitSettingsSpoolDataSelection === null ?
-      this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME) :
-      conduitSettingsSpoolDataSelection;
-    return spoolDataToLoad;
+  private GetAnnotationData(): Annotation[] {
+    return [
+      this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME),
+      this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME),
+      this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME),
+      this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME),
+    ];
   }
 
   loadData(data: Annotation[]) {
@@ -121,12 +83,7 @@ export class ConduitSettingsComponent implements OnInit {
   }
 
   onSwitchClicked(item: SysqueOptionLineVM) {
-    const data: Annotation[] = [
-      this.getSizeDataToLoad(),
-      this.getElevationDataToLoad(),
-      this.getItemNumberDataToLoad(),
-      this.getSpoolDataToLoad(),
-    ];
+    const data: Annotation[] = this.GetAnnotationData();
     switch (item.title) {
       case GlobalConstants.SIZE_TAG_NAME:
         this.tagsState.sizeTag = !item.enabled;

@@ -38,9 +38,9 @@ namespace MEP.automation.settings.Pages
     private By _byPickFillColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(4) > .colorPicker");
     private By _byPickHighlighterColorGreen = By.CssSelector(".custom-style-content > .row > div:nth-of-type(2) div:nth-of-type(15)");
     private By _byPickHighlighterColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(2) > .colorPicker");
-    private By _byPickLineColorRed = By.CssSelector(".custom-style-content > .row > div:nth-of-type(1) div:nth-of-type(12)");
+    private By _byPickLineColorRed = By.CssSelector(".cp-preset-colors-class > div:nth-of-type(12)");
     private By _byPickLineColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(1) > .colorPicker");
-    private By _byPickPointColorOrange = By.CssSelector(".custom-style-content div:nth-of-type(3) div:nth-of-type(13)");
+    private By _byPickPointColorOrange = By.XPath("//div[@class='color-picker open']//div[13]");
     private By _byPickPointColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(3) > .colorPicker");
     private By _byPointSizeField = By.CssSelector("[formcontrolname='pointSize']");
     private By _byPointSizeText = By.CssSelector("[data-test-field=\"pointSize\"]");
@@ -65,7 +65,6 @@ namespace MEP.automation.settings.Pages
     private IWebElement TransparencySlider => WebDriver.FindElement(_byTransparencySlider);
 
     #region Methods
-
     public void ClearStylesListSearchField() => ActionsHelper.Clear(_byStylesListSearchField);
 
     public void ClickAddStylesButton() => ActionsHelper.Click(_byAddStylesButton);

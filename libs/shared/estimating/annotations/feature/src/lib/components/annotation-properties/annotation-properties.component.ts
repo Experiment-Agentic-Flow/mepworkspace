@@ -35,10 +35,10 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
 
   showSourceName$ = combineLatest([
     this.annotationsFacade.selectedAnnotationGroup$,
-    this.stateService.featureRecommendedProducts$,
+    this.stateService.featureShowSourceName$,
   ]).pipe(
-    map(([annotationGroup, featureRecommendedProducts]) => {
-      return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]) && featureRecommendedProducts;
+    map(([annotationGroup, featureShowSourceName]) => {
+      return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]) && featureShowSourceName;
     })
   );
 

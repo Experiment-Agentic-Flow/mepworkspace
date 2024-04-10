@@ -4,7 +4,7 @@
 
 import { LocalStorageService } from "@hcworkspace/sysque/toolbelt/utils";
 import { GlobalConstants } from "../constants/global-constants";
-import { PanelCircuitDataReturnCodes } from "../models/panelcircuitdata-return-codes";
+import { PanelCircuitDataReturnCodes } from "../models/panel-circuit-data-return-codes";
 
 export class DockableReceiveController {
     constructor(private localStorageService: LocalStorageService) {}
@@ -13,7 +13,9 @@ export class DockableReceiveController {
         this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, JSON.stringify(response));
     }
 
-    ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes): void {
-        this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE, response);   
+    ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes , fittingCount: number): void {
+        this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOCKABLE_PANEL_DATA_FITTING_COUNT, fittingCount);   
+        this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE, response);  
+     
     }
 }

@@ -60,6 +60,9 @@ describe('TakeoffReplaceItemComponent', () => {
         },
         <ContentProvider>{ providerKey: Catalog.Assemblies, contentSearchConfig: { providerKey: Catalog.Assemblies } },
       ]),
+      contentProviderConfigs$: of([
+        { providerKey: 'ItemLibrary' } as ContentSearchProviderConfig,
+      ]),
       selectedEstimateId$: of('testSelectedEstimateId'),
       selectedDrawing$: of(<Drawing>{}),
       featureSaveEditedAssembly$: of(false),

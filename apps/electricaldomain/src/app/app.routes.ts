@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { ProjectSummaryComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
+import { ProjectSummaryComponent, CreateProjectComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
 import {
   DistributionBoardComponent,
   DistributionBoardDetailsComponent,
@@ -63,17 +63,10 @@ export const appRoutes: Route[] = [
     canActivate : [DesktopAccessTokenGuard]
   },
   {
-    path: 'projectsummary/:projectId',
+    path: 'project',
     loadChildren: () => import('@hcworkspace/electricaldomain/controlpanel/feature').then((m) => m.ElectricaldomainControlpanelFeatureModule),
-    //canActivate: [MepAuthenticateGuard, AccessGuard],
-    //resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
     data: {
-      routeTranslationKey: 'projectsummary',
-      component: ProjectSummaryComponent
-      //     breadcrumb: { skip: true },
-      //     featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-      //     menuType: menuType.home,
-      //     menuItemIds: ['menuProjects'],
+      routeTranslationKey: 'project',
     },
     canActivate : [DesktopAccessTokenGuard]
   },
@@ -125,5 +118,6 @@ export const appRoutes: Route[] = [
       //     menuType: menuType.home,
       //     menuItemIds: ['menuProjects'],
     },
+    canActivate : [DesktopAccessTokenGuard]
   },
 ];

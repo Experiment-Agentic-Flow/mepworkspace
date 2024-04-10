@@ -1,8 +1,8 @@
+import { PATTERN_IMAGE_DPI } from '@hcworkspace/shared/estimating/autocount/model';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
-import Config from '../config/config';
 import { FABRIC_MOUSE_EVENT_BUTTONS, TOOLS } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
@@ -139,7 +139,7 @@ export class PatternSearchTool extends AnnotationTool {
 
   private calculatePatternArea(object: fabric.Rect) {
     const { x, y } = Calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
-    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / CanvasBackgroundManager.getDpi();
+    const vectorRasterDpiRatio = PATTERN_IMAGE_DPI / CanvasBackgroundManager.getDpi();
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);

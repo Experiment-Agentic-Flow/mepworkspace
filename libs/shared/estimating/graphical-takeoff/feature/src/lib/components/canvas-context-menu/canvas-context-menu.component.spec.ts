@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   ActiveCanvasService,
   AnnotationAddPointProcessor,
@@ -9,9 +11,8 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
-  NextTakeoff,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
@@ -24,7 +25,6 @@ import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
-import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('CanvasContextMenuComponent', () => {
   let component: CanvasContextMenuComponent;
@@ -97,8 +97,8 @@ describe('CanvasContextMenuComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [

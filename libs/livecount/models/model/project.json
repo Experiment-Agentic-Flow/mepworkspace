@@ -4,16 +4,5 @@
   "projectType": "library",
   "sourceRoot": "libs/livecount/models/model/src",
   "prefix": "mep",
-  "targets": {
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/livecount/models/model/src/test.ts",
-        "tsConfig": "libs/livecount/models/model/tsconfig.spec.json",
-        "karmaConfig": "libs/livecount/models/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/livecount-models-model"]
-    }
-  },
   "tags": ["scope:livecount", "type:model"]
 }

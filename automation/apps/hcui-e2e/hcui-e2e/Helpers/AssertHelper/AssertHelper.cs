@@ -1,6 +1,7 @@
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Estimates;
+using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
@@ -10,7 +11,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Xunit;
-using static hcui_e2e.Hooks.RegionHooks;
 
 namespace hcui_e2e.Helpers.AssertHelper
 {
@@ -22,14 +22,16 @@ namespace hcui_e2e.Helpers.AssertHelper
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
+    private ItemsPage _itemsPage;
     private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
 
-    public AssertHelper(AuditTrailPage auditTrailPage, ProjectHelper projectHelper, SummaryPage summaryPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
+    public AssertHelper(AuditTrailPage auditTrailPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
       _projectHelper = projectHelper;
       _spinner = spinner;
+      _itemsPage = ItemsPage;
       _summaryPage = summaryPage;
       _estimatesPage = estimatesPage;
     }
@@ -38,7 +40,7 @@ namespace hcui_e2e.Helpers.AssertHelper
     {
       Assert.Equal(estimateLineItemData.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(lineItemRowindex));
       Assert.Equal(estimateLineItemData.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(lineItemRowindex));
-      if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
+      if (!(regionIndustry == Hooks.RegionHooks.RegionIndustry.CHElec.ToString() || regionIndustry == Hooks.RegionHooks.RegionIndustry.CHMech.ToString()))
       {
         Assert.Equal(estimateLineItemData.Size, _auditTrailPage.ReturnTextForSize(lineItemRowindex));
       }
@@ -160,6 +162,33 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
       Assert.Equal(estimateGridData.Industry, _estimatesPage.ReturnTextForEstimateIndustry(estimateIndex));
       Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(estimateIndex));
+    }
+
+    public void AssertItemsGrid(EstimateLineItemData estimateLineItemData, int lineItemRowindex)
+    {
+      Assert.Equal(estimateLineItemData.CatalogNumber, _itemsPage.ReturnTextForCatalogNumber(lineItemRowindex));
+
+      Assert.Equal(estimateLineItemData.ItemDescription, _itemsPage.ReturnTextForItemDescription(lineItemRowindex));
+
+      Assert.Equal(estimateLineItemData.Size, _itemsPage.ReturnTextForSize(lineItemRowindex));
+
+      Assert.Equal(estimateLineItemData.Material, _itemsPage.ReturnTextForMaterial(lineItemRowindex));
+
+      Assert.Equal(estimateLineItemData.ItemType, _itemsPage.ReturnTextForItemType(lineItemRowindex));
+
+      Assert.Equal(estimateLineItemData.Manufacturer, _itemsPage.ReturnTextForManufacturer(lineItemRowindex));
+
+      Assert.Equal(estimateLineItemData.Price, _itemsPage.ReturnTextForPrice(lineItemRowindex));
+
+      Assert.Equal(estimateLineItemData.PriceUnit, _itemsPage.ReturnTextForPriceUnit(lineItemRowindex));
+
+      Assert.Equal(estimateLineItemData.Labor, _itemsPage.ReturnTextForLabor(lineItemRowindex));
+
+      Assert.Equal(estimateLineItemData.LaborUnit, _itemsPage.ReturnTextForLaborUnit(lineItemRowindex));
+
+      Assert.Equal(estimateLineItemData.MeasureType, _itemsPage.ReturnTextForTakeoffBase(lineItemRowindex));
+
+      _itemsPage.IsCreateItemButtonEnabled();
     }
   }
 }

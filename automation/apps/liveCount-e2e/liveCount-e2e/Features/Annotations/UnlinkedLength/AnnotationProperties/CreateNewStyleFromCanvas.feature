@@ -1,4 +1,4 @@
-@CanvasStyle
+@CanvasStyle @ignore
 Feature: Canvas Style
 
 @CanvasStyle

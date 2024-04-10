@@ -30,7 +30,6 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', BE: 'nl-BE', NL: 'nl-NL' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
@@ -48,7 +47,6 @@ export const environment: IEnvironment = {
     automateTakeoffTool: false,
     areaTool: true,
     mergeSplit: true,
-    createJobs: false,
     multiPageRuns: true,
     debugTools: false,
     subJobs: true,
@@ -70,6 +68,4 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects/project',
   trimbleConnectEnvironment: 'stage',
   psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
-  quantityTakeoffURI: 'https://dev-services.trimbleplatform.ninja/quantitytakeoff',
-  modelsServiceURI:'https://model-api11.stage.connect.trimble.com/models/',
 };

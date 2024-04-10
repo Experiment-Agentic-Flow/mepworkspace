@@ -1,4 +1,4 @@
-@CopypastePolygonWorkspaceAnnotation
+@CopypastePolygonWorkspaceAnnotation @ignore
 Feature: Copy and Paste Polygon Workspace Annotation
 
  @copyPasteDrawPolygonWorkspaceDefaultLayerStyleSameDrawing

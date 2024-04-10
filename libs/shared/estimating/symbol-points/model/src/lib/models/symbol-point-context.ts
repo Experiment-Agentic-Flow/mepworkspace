@@ -14,6 +14,7 @@ export type SymbolPointContext =
       type: SymbolPointContextType.defining;
       area: PatternSearchArea;
       sourcePngUrl: string;
+      sourcePdfUrl?: string;
     }
   | {
       type: SymbolPointContextType.drawing;

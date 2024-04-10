@@ -513,7 +513,18 @@ export class CanvasManager {
       distinctUntilChanged<'pdf' | 'default'>()
     );
 
-    this.canvasBackgroundManager.viewport$ = ActiveCanvas.position$;
+    this.canvasBackgroundManager.viewport$ = ActiveCanvas.position$.pipe(
+      map((position) => ({
+        scale: position.scale,
+        left: position.x + Config.DEFAULT_CENTER_LEFT * position.scale,
+        top: position.y + Config.DEFAULT_CENTER_TOP * position.scale,
+        width: position.width,
+        height: position.height,
+        origin: 'center',
+        xOrientation: 'right-to-left',
+        yOrientation: 'bottom-to-top',
+      }))
+    );
     this.canvasBackgroundManager.afterDefaultImageLoadedCallback$ = this.backgroundFilterFunc$;
 
     this.activeCanvasService.setInitializedCanvasManager();
@@ -1891,49 +1902,6 @@ export class CanvasManager {
     }
   }
 
-  selectObjectsByGroupId(groupId: string, isExternal: boolean) {
-    const group = this.utilities.selectObjectsByGroup(groupId);
-
-    this.selectObjects(group, isExternal);
-  }
-
-  selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {
-    const group = Selector.getObjectsByTakeoffId(takeoffId);
-
-    this.selectObjects(group, isExternal);
-  }
-
-  selectAllObjectsByTakeoffIds(takeoffIds: string[], isExternal: boolean) {
-    let allTakeoffs = [];
-
-    takeoffIds.forEach((takeoffId) => {
-      const group = Selector.getObjectsByTakeoffId(takeoffId);
-
-      allTakeoffs = allTakeoffs.concat(group);
-    });
-
-    this.selectObjects(allTakeoffs, isExternal);
-  }
-
-  private selectObjects(getObjectsToSelect: any[], isExternal: boolean) {
-    const objects = getObjectsToSelect || [];
-
-    const objectsToSelect = objects.filter((obj) => obj.selectable);
-    if (objectsToSelect.length < 1) {
-      ActiveCanvas.canvas.discardActiveObject();
-      return;
-    }
-
-    const activeObjects = ActiveCanvas.canvas.getActiveObjects();
-    const objectsAlreadySelected = activeObjects.length > 0 && activeObjects.every((x) => objectsToSelect.includes(x));
-    if (!objectsAlreadySelected) {
-      ActiveCanvas.canvas.discardActiveObject();
-      ActiveCanvas.canvas.setActiveObject(objectsToSelect[objectsToSelect.length - 1], { isExternal } as any);
-    }
-
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
   async setOverlayImage(options: {
     overlayDrawingPath: string;
     overlayMatrix?: TransformMatrix;
@@ -2099,7 +2067,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  public getExistingCounts(countableAnnotations: CountTakeoffAnnotation[]): Count[] {
+  getExistingCounts(countableAnnotations: CountTakeoffAnnotation[]): Count[] {
     const counts: Count[] = [];
     countableAnnotations.forEach((counted) => {
       const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);
@@ -2107,8 +2075,8 @@ export class CanvasManager {
       const count: Count = {
         centerX: calculatedCoords.x + counted.width / 2,
         centerY: calculatedCoords.y + counted.height / 2,
-        height: counted.height,
-        width: counted.width,
+        height: Math.floor(counted.height), // validation for integer on the backend
+        width: Math.floor(counted.width), // validation for integer on the backend
       };
       counts.push(count);
     });

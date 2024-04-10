@@ -72,7 +72,7 @@
 .userCountNumber {
   color: #363545;
   font-size: 12px;
-  font-family: "Open Sans";
+  font-family: 'Open Sans', sans-serif;
   line-height: 15px;
   text-align: center;
   font-weight: 600;
@@ -131,7 +131,7 @@ div.rotate > div > span {
 
 .filter-by-label {
   font-size: 14px;
-  font-family: Open Sans;
+  font-family: 'Open Sans', sans-serif;
   line-height: 15px;
   font-weight: 600;
   padding-left: 10px;

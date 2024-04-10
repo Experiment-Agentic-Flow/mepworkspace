@@ -104,7 +104,9 @@ describe('AnnotationSettingsTabComponent', () => {
     setIgnoreStraightsValueToStorage: jest.fn(),
     setTagPathValueToStorage: jest.fn(),
     setFittingTagPathValueToStorage: jest.fn(),
-    loadImageByTabAndState: jest.fn()
+    loadImageByTabAndState: jest.fn(),
+    getTagsStateFromStorageByTabName: jest.fn(),
+    getDataToLoadByTabAndAnnonationName : jest.fn().mockReturnValue(itemsFromXml[0])
   };
 
   beforeEach(async () => {

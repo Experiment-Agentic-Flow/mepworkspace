@@ -24,9 +24,9 @@ describe('PricingStatusService', () => {
               resolve();
             });
           },
-          stop: () => { },
-          off: (methodName: string) => { },
-          on: (methodName: string, newMethod: (...args: any[]) => void) => { },
+          stop: () => {},
+          off: (methodName: string) => {},
+          on: (methodName: string, newMethod: (...args: any[]) => void) => {},
         },
     });
 
@@ -60,9 +60,9 @@ describe('PricingStatusService', () => {
             resolve();
           });
         },
-        stop: () => { },
-        off: (methodName: string) => { },
-        on: (methodName: string, newMethod: (...args: any[]) => void) => { },
+        stop: () => {},
+        off: (methodName: string) => {},
+        on: (methodName: string, newMethod: (...args: any[]) => void) => {},
       };
       hubConnectionOnSpy = spyOn(hubConnection, 'on');
       const distributorPricingSignalrBuilderService = TestBed.inject(DistributorPricingSignalrBuilderService);
@@ -86,7 +86,7 @@ describe('PricingStatusService', () => {
           const subject = TestBed.inject(PricingStatusService);
           let emit: PricingStatuses;
           let param: any;
-          console.log(subject.pricingStatuses$);
+
           subject.pricingStatuses$.subscribe(([pricingStatus, arg]) => {
             emit = pricingStatus;
             param = arg;
@@ -95,8 +95,8 @@ describe('PricingStatusService', () => {
           tick();
 
           hubConnectionOnSpy.calls
-          .allArgs()
-          .find((args) => args[0] === key)[1]();
+            .allArgs()
+            .find((args) => args[0] === key)[1]();
 
           expect(emit).toEqual(key);
           expect(param).toBeUndefined();
@@ -108,7 +108,7 @@ describe('PricingStatusService', () => {
         const subject = TestBed.inject(PricingStatusService);
         let emit: PricingStatuses;
         let param: any;
-        console.log(subject.pricingStatuses$);
+
         subject.pricingStatuses$.subscribe(([pricingStatus, arg]) => {
           emit = pricingStatus;
           param = arg;
@@ -117,9 +117,10 @@ describe('PricingStatusService', () => {
         pricingRequestIdSubject.next('1');
         tick();
 
-        hubConnectionOnSpy.calls.allArgs()
+        hubConnectionOnSpy.calls
+          .allArgs()
           .find((args) => {
-            return args[0] === PricingStatuses.DistributorPricesReceivedProgressUpdated
+            return args[0] === PricingStatuses.DistributorPricesReceivedProgressUpdated;
           })[1](testParam);
 
         expect(emit).toEqual(PricingStatuses.DistributorPricesReceivedProgressUpdated);
@@ -142,7 +143,9 @@ describe('PricingStatusService', () => {
       it(`should request the latest status after a connection has been established`, fakeAsync(() => {
         const pricingService = TestBed.inject(DistributorPricingService);
         const request = new Subject<any>();
-        pricingService.notifyDistributorPricingStatus = jasmine.createSpy('notifyDistributorPricingStatus').and.returnValue(request.asObservable());
+        pricingService.notifyDistributorPricingStatus = jasmine
+          .createSpy('notifyDistributorPricingStatus')
+          .and.returnValue(request.asObservable());
 
         TestBed.inject(PricingStatusService);
 
@@ -153,6 +156,63 @@ describe('PricingStatusService', () => {
         expect(request.observers.length).toBeGreaterThanOrEqual(1);
       }));
     });
+  });
+
+  describe('Refresh Prices Hub Connection', () => {
+    let pricingRequestIdSubject: BehaviorSubject<any>;
+    let hubConnectionOnSpy: jasmine.Spy<(methodName: string, newMethod: (...args: any[]) => void) => void>;
+    let distributorPricingFacade: DistributorPricingFacade;
+    let hubConnection: HubConnection;
+    let distributorPricingSignalrBuilderService: DistributorPricingSignalrBuilderService;
+    let subject: PricingStatusService;
+    let emit: PricingStatuses;
+    let param: any;
+
+    beforeEach(() => {
+      pricingRequestIdSubject = new BehaviorSubject(undefined);
+      distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.pricingRequestId$ = pricingRequestIdSubject.asObservable();
+      hubConnection = <HubConnection>{
+        start: () => Promise.resolve(),
+        stop: () => {},
+        on: (methodName: string, newMethod: (...args: any[]) => void) => {},
+      };
+      hubConnectionOnSpy = spyOn(hubConnection, 'on');
+      distributorPricingSignalrBuilderService = TestBed.inject(DistributorPricingSignalrBuilderService);
+      spyOn(distributorPricingSignalrBuilderService, 'createHubConnection')
+        .withArgs('1')
+        .and.returnValue(hubConnection)
+        .withArgs('2')
+        .and.returnValue(<HubConnection>{
+          ...hubConnection,
+          start: () => Promise.reject(),
+        });
+      subject = TestBed.inject(PricingStatusService);
+      subject.pricingStatuses$.subscribe(([pricingStatus, arg]) => {
+        emit = pricingStatus;
+        param = arg;
+      });
+    });
+
+    [PricingStatuses.ItemPriceUpdatesApplied, PricingStatuses.ItemPriceUpdatesFailed].forEach((status) =>
+      it(`should emit for refresh prices only when the status is '${status}'`, fakeAsync(() => {
+        const testParam = 123;
+
+        pricingRequestIdSubject.next(undefined);
+
+        subject.createHubConnection('1', true);
+        tick();
+
+        hubConnectionOnSpy.calls
+          .allArgs()
+          .find((args) => {
+            return args[0] === status;
+          })[1](testParam);
+
+        expect(emit).toEqual(status);
+        expect(param).toEqual(testParam);
+      }))
+    );
   });
 
   describe('Stop hub Connection', () => {
@@ -169,9 +229,9 @@ describe('PricingStatusService', () => {
             resolve();
           });
         },
-        stop: () => { },
-        off: (methodName: string) => { },
-        on: (methodName: string, newMethod: (...args: any[]) => void) => { },
+        stop: () => {},
+        off: (methodName: string) => {},
+        on: (methodName: string, newMethod: (...args: any[]) => void) => {},
       };
       const distributorPricingSignalrBuilderService = TestBed.inject(DistributorPricingSignalrBuilderService);
       spyOn(distributorPricingSignalrBuilderService, 'createHubConnection')

@@ -33,7 +33,7 @@ import {
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   AutoCountReviewInGridComponent,
@@ -59,6 +59,7 @@ import {
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
+  TOOLS,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -71,13 +72,14 @@ import {
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -89,7 +91,6 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
-import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -149,7 +150,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   canRotate = true;
 
   isDrawingCompareListDialogVisible = false;
-  drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
 
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
@@ -339,7 +339,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationSerializer: AnnotationSerializer,
     private autocountFacade: AutocountFacade,
-    private autoRenameFacade: AutoRenameFacade,
+    private autoRenameApi: AutoRenameApi,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
@@ -426,10 +426,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.takeoffIdToSelect
       ?.pipe(
         takeUntil(this.unsubscribe),
-        filter((takeoffId) => takeoffId != null)
+        filter((takeoffId) => Boolean(takeoffId))
       )
       .subscribe((takeoffId) => {
-        this.selectAnnotationsByTakeoffId(takeoffId);
+        this.sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds([takeoffId]);
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
@@ -698,10 +698,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  private selectAnnotationsByTakeoffId(takeoffId: string) {
-    this.canvasManager.selectObjectsByTakeoffId(takeoffId, false);
-  }
-
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
     oldAnnotations: Annotation[],
     newAnnotations: Annotation[]
@@ -764,7 +760,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autocountFacade.activeContext$.pipe(takeUntil(this.unsubscribe)).subscribe((context) => {
       this.snackbarService.toggleAutoCountDraw(false);
       this.snackbarService.toggleAutoCountDrawSecondary(false);
-      this.canvasManager.cancelRun(false);
+      if (this.activeCanvasToolName === TOOLS.patternSearch) {
+        this.canvasManager.cancelRun(false);
+      }
 
       switch (context?.type) {
         case AutocountContextType.DrawingPrimarySearch: {
@@ -986,13 +984,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
       .pipe(
         filter((isSuccess) => isSuccess),
-        withLatestFrom(this.drawingsFacade.allDrawings$),
         take(1)
       )
-      .subscribe(([_, allDrawings]) => {
-        this.drawingCompareList =
-          allDrawings?.filter((d) => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
-
+      .subscribe(() => {
         this.isDrawingComparePanelOpen = false;
         this.isDrawingCompareListDialogVisible = true;
       });
@@ -1017,7 +1011,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.showManualRenameDrawing = true;
         break;
       case RenameMenuOptions.AutoRename:
-        this.autoRenameFacade.autoRenameStarted({
+        this.autoRenameApi.startAutoRename({
           id: this.activeDrawing.id,
           name: this.activeDrawing.name,
           imageUrl: this.activeDrawing.pngPath,
@@ -1253,7 +1247,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
       case CANVAS_CALLBACK_NAME.objectsSelectedCallBack: {
         const data = event.data as ObjectsSelectedCallbackData;
-        this.annotationsFacade.setSelectedAnnotations(data.selectedAnnotationIds);
+        this.annotationsFacade.setSelectedAnnotations(data.selectedAnnotationIds, data.isExternal);
         break;
       }
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
@@ -1277,15 +1271,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
             break;
           }
           case this.toolsProvider.autoRenameDrawing.id: {
-            this.autoRenameFacade.snapshotTaken(patternSearchArea);
+            this.autoRenameApi.snapshotTaken(patternSearchArea);
             break;
           }
           case this.toolsProvider.customSymbolPoint.id: {
-            this.symbolPointsFacade.activeContext.set({
-              type: SymbolPointContextType.defining,
-              area: patternSearchArea,
-              sourcePngUrl: this.activeDrawing.pngPath,
-            });
+            this.setSymbolPointContextToDefining(patternSearchArea);
             break;
           }
         }
@@ -1555,34 +1545,34 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private prepareAutoRenameCancelled(): void {
-    this.autoRenameFacade.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    this.autoRenameApi.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.resetActiveTool();
       this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
     });
   }
 
   private prepareAutoRenameCompleted(): void {
-    this.autoRenameFacade.autoRenameCompleted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    this.autoRenameApi.autoRenameCompleted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
       this.drawingsFacade.loadAll(this.selectedEstimateId);
     });
   }
 
   private prepareAutoRenameSnapshotAreaSelected(): void {
-    this.autoRenameFacade.snapshotAreaSelected$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    this.autoRenameApi.snapshotSelectionStarted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.activateAutoRenameDrawingTool();
     });
   }
 
   private prepareAutoRenameSnapshotSelectionCancelled(): void {
-    this.autoRenameFacade.snapshotSelectionCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    this.autoRenameApi.snapshotSelectionCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.resetActiveTool();
     });
   }
 
   private cancelAutoRename(): void {
     this.resetActiveTool();
-    this.autoRenameFacade.autoRenameCancelled();
+    this.autoRenameApi.cancelAutoRename();
   }
 
   private toggleDebugToolsPanel() {
@@ -1969,6 +1959,21 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onAutocountSearchPopupShown() {
     this.autoCountSearchPopupComponent.selectNameInput();
+  }
+
+  private setSymbolPointContextToDefining(patternSearchArea: PatternSearchArea) {
+    const drawing = this.activeDrawing;
+    if (!drawing.pngPath) {
+      return;
+    }
+
+    const supportsPdf = drawing.pdfPath && !drawing.transformMatrix && !drawing.rotation;
+    this.symbolPointsFacade.activeContext.set({
+      type: SymbolPointContextType.defining,
+      area: patternSearchArea,
+      sourcePngUrl: drawing.pngPath,
+      sourcePdfUrl: supportsPdf ? drawing.pdfPath : undefined,
+    });
   }
 
   onManageSymbolPointsCancelled() {

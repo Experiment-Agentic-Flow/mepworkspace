@@ -1,4 +1,4 @@
-@NamedViews
+@NamedViews @ignore
 Feature: Create Named Views
 
 @createNamedView

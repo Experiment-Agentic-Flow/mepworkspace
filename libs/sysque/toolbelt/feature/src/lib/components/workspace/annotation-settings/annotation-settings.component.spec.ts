@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationSettingsComponent } from './annotation-settings.component';
-import { TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { Annotation, AnnotationSettingsInfo, AnnotationSettingsTabType} from '../../../models/annotation-settings';
 import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +9,6 @@ import { GlobalConstants } from "../../../constants/global-constants";
 import { of } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { QueryList } from '@angular/core';
-import { By } from '@angular/platform-browser';
 import { AnnotationSettingsTabComponent } from './annotation-settings-tab/annotation-settings-tab.component';
 import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settings-codes';
 
@@ -18,10 +16,6 @@ describe('AnnotationSettingsComponent', () => {
   let component: AnnotationSettingsComponent;
   let fixture: ComponentFixture<AnnotationSettingsComponent>;
   let child: AnnotationSettingsTabComponent;
-
-  const mockToolbeltFacade = {
-    showWindow: jest.fn()
-  }
 
   const itemsFromXml : Annotation[] = [
     {
@@ -91,6 +85,7 @@ describe('AnnotationSettingsComponent', () => {
   ];
 
   const mockAnnotationSettingsFacade = {
+    showWindow: jest.fn(),
     getAnnotationSettings: jest.fn().mockReturnValue(of(new AnnotationSettingsInfo())),
     getDisplayUnits: jest.fn(),
     updateStorage: jest.fn(),
@@ -119,7 +114,8 @@ describe('AnnotationSettingsComponent', () => {
     applyData: jest.fn(),
     getConduitSettingsDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
     getTagsStateFromStorageByTabName: jest.fn().mockReturnValue({}),
-    loadImageByTabAndState: jest.fn()
+    loadImageByTabAndState: jest.fn(),
+    getDataToLoadByTabAndAnnonationName: jest.fn().mockReturnValue(itemsFromXml),
   }
 
   const mockAnnotationSettings = {
@@ -132,7 +128,6 @@ describe('AnnotationSettingsComponent', () => {
       declarations: [AnnotationSettingsComponent],
       imports: [SysQueSharedUiModule, FormsModule],
       providers: [
-        { provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade },
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
         { provide: ANNOTATION_SETTINGS_TOKEN, useValue: mockAnnotationSettings }]
     }).compileComponents();
@@ -149,7 +144,7 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should call showWindow', () => {
     component.ngOnInit();
-    expect(mockToolbeltFacade.showWindow).toHaveBeenCalled();
+    expect(mockAnnotationSettingsFacade.showWindow).toHaveBeenCalled();
   });
 
   it('should buttonName be apply to selection', () => {

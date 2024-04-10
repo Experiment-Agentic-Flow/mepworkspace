@@ -9,13 +9,19 @@ import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { SymbolPointsService } from '../services/symbol-points.service';
 import * as SymbolPointsActions from './symbol-points.actions';
 import { SymbolPointsEffects } from './symbol-points.effects';
+import { SymbolPointsFacade } from './symbol-points.facade';
 
 describe('SymbolPointsEffects', () => {
   let actions$: Observable<any>;
   let effects: SymbolPointsEffects;
   let symbolPointsService: SymbolPointsService;
+  let symbolPointsFacade: SymbolPointsFacade;
 
   beforeEach(() => {
+    symbolPointsFacade = MockService(SymbolPointsFacade, {
+      selectedCompanySymbolPointIds$: of(['5']),
+    });
+
     symbolPointsService = MockService(SymbolPointsService);
 
     TestBed.configureTestingModule({
@@ -32,6 +38,7 @@ describe('SymbolPointsEffects', () => {
         SymbolPointsEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
+        { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: SymbolPointsService, useValue: symbolPointsService },
       ],
     });
@@ -281,6 +288,72 @@ describe('SymbolPointsEffects', () => {
 
       expect(effects.createCustomSymbolPoint$).toBeObservable(
         hot('a', { a: SymbolPointsActions.createCustomCompanySymbolPointFailure() })
+      );
+    });
+  });
+
+  describe('saveSelectedCustomCompanySymbolPointAfterCreating$', () => {
+    it('should dispatch SaveCompanySelectedSymbolPointIdsSuccess action when marking a custom symbol point as selected', () => {
+      actions$ = hot('a', {
+        a: SymbolPointsActions.createCustomCompanySymbolPointSuccess({
+          symbolPoint: {
+            isDefault: false,
+            id: 'custom-id-1',
+            name: 'Custom Test 1',
+            fileType: 'svg',
+            url: 'https://url.to.file',
+            tags: [],
+          },
+        }),
+      });
+
+      const symbolPointsService = TestBed.inject(SymbolPointsService);
+      const saveCompanySelectedSymbolPointIdsResponse: CompanySymbolPointsIds = {
+        message: null,
+        status: 'success',
+        data: { chosenSymbolPointIds: ['1', '2', 'custom-id-1'], chosenDefaultSymbolPointIds: ['3', '4'] },
+      };
+      const saveCompanySelectedSymbolPointIdsSpy = spyOn(
+        symbolPointsService,
+        'saveCompanySelectedSymbolPointIds'
+      ).and.returnValue(of(saveCompanySelectedSymbolPointIdsResponse));
+
+      effects = TestBed.inject(SymbolPointsEffects);
+
+      const newSelectedCompanySymbolPointIds = ['1', '2', 'custom-id-1'];
+
+      expect(effects.saveSelectedCustomCompanySymbolPointAfterCreating$).toBeObservable(
+        hot('a', {
+          a: SymbolPointsActions.saveCompanySelectedSymbolPointIdsSuccess({
+            chosenDefaultSymbolPointIds: saveCompanySelectedSymbolPointIdsResponse.data.chosenDefaultSymbolPointIds,
+            chosenSymbolPointIds: newSelectedCompanySymbolPointIds,
+          }),
+        })
+      );
+      expect(saveCompanySelectedSymbolPointIdsSpy).toHaveBeenCalledOnceWith(['5', 'custom-id-1'], false);
+    });
+
+    it('should dispatch SaveCompanySelectedSymbolPointIdsFailure action when marking a custom symbol point as selected fails', () => {
+      const symbolPointsService = TestBed.inject(SymbolPointsService);
+      actions$ = hot('a', {
+        a: SymbolPointsActions.createCustomCompanySymbolPointSuccess({
+          symbolPoint: {
+            isDefault: false,
+            id: 'custom-id-1',
+            name: 'Custom Test 1',
+            fileType: 'svg',
+            url: 'https://url.to.file',
+            tags: [],
+          },
+        }),
+      });
+
+      spyOn(symbolPointsService, 'saveCompanySelectedSymbolPointIds').and.returnValue(throwError(''));
+
+      effects = TestBed.inject(SymbolPointsEffects);
+
+      expect(effects.saveSelectedCustomCompanySymbolPointAfterCreating$).toBeObservable(
+        hot('a', { a: SymbolPointsActions.saveCompanySelectedSymbolPointIdsFailure() })
       );
     });
   });

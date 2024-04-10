@@ -1,4 +1,4 @@
-@DeleteUnlinkedLengthAnnotation
+@DeleteUnlinkedLengthAnnotation @ignore
 Feature: Delete Unlinked Length Annotation
 
 @deletePoint

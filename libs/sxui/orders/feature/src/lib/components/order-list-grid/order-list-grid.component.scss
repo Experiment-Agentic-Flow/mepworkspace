@@ -34,14 +34,14 @@
   size: 12px;
   font-weight: 400;
   margin-right: 4px;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
 }
 
 .count-value {
   size: 12px;
   font-weight: 700;
   margin-right: 15px;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
 }
 
 :host ::ng-deep #orderGridContainer mep-grid .dx-column-indicators {

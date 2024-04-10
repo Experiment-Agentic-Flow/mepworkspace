@@ -57,7 +57,6 @@ describe('TakeoffFavoritesStateService', () => {
     const expectedConfig = { providerKey: 'favorites' } as any;
     const searchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
     spyOn(searchConfigFactory, 'getSearchConfig')
-      .withArgs('NA' as Region)
       .and.returnValue(of(expectedConfig));
 
     let configs = [];

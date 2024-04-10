@@ -30,4 +30,6 @@ export abstract class StateService {
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
   abstract createOrders(createOrdersRequest: CreateOrdersRequest);
   abstract loadAddress(uuid: string);
+  abstract createHubConnection(pricingRequestId: string, isDialogVisible: boolean);
+  abstract stopExistingHubConnection();
 }

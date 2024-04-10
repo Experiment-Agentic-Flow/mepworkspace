@@ -24,6 +24,8 @@ const getSelectedProjectUsers = createSelector(getProjectsState, (state: Project
 
 const getAddress = createSelector(getProjectsState, (state: ProjectsState) => state.address);
 
+const getDeletedProjectsIds = createSelector(getProjectsState, (state) => state.deletedProjectsIds);
+
 export const projectsQuery = {
   getAllProjects,
   getLoaded,
@@ -33,5 +35,6 @@ export const projectsQuery = {
   getSelectedProject,
   getSelectedProjectUsers,
   getFilesAndFolders,
-  getAddress
+  getAddress,
+  getDeletedProjectsIds
 };

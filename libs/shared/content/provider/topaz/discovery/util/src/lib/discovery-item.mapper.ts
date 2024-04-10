@@ -13,11 +13,14 @@ import { LaborValues, LengthCountAssemblyComponent } from '@hcworkspace/shared/c
 const mapToDiscoveryItem = (response: DiscoveryItemResponse, laborUnits: LaborUnits): DiscoveryItem => {
   const discoveryItem = new DiscoveryItem();
   discoveryItem.catalogNumber = response.references.catalogNumber;
+  discoveryItem.color = response.attributes.color;
+  discoveryItem.finish = response.attributes.finish;
   discoveryItem.id = response.componentId;
   discoveryItem.itemType = response.product.type;
   discoveryItem.installationType = response.product.installationType;
   discoveryItem.itemDescription = response.product.name;
   discoveryItem.manufacturerName = response.product.manufacturerName;
+  discoveryItem.material = response.attributes.material;
   discoveryItem.measureType = response.attributes.measureType;
   discoveryItem.size = componentSize(response);
 

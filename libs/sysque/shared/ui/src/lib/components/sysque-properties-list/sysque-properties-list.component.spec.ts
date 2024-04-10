@@ -1,0 +1,44 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SysquePropertiesListComponent } from './sysque-properties-list.component';
+import { PropertiesListItemsVM } from '../../models/sysque-properties-list-vm';
+
+describe('SysquePropertiesListComponent', () => {
+  let component: SysquePropertiesListComponent;
+  let fixture: ComponentFixture<SysquePropertiesListComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [SysquePropertiesListComponent],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(SysquePropertiesListComponent);
+    component = fixture.componentInstance;
+  });
+
+  it('should create items for propertiesListItems in ngOnInit', () => {
+    component.propertiesListItems = [
+      {label: 'title1', value: '100', isEditable: false},
+      {label: 'title2', value: '200', isEditable: true}
+    ] as PropertiesListItemsVM[];
+    component.ngOnInit();
+    expect(component.items.length).toBe(2);
+    expect(component.items[0]).toEqual({label: 'title1', value: '100', isEditable: false});
+    expect(component.items[1]).toEqual({label: 'title2', value: '200', isEditable: true});
+  });
+
+  it('should update value and emit event when onValueChanged is called', () => {
+    component.propertiesListItems = [
+      {label: 'title1', value: '100', isEditable: false},
+      {label: 'title2', value: '200', isEditable: true}
+    ] as PropertiesListItemsVM[];
+    jest.spyOn(component.valueChanged, 'emit');
+    component.onValueChanged('1', 'title1');
+    expect(component.valueChanged.emit).toHaveBeenCalledWith({value: '1', label: 'title1'});
+  });
+});

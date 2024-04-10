@@ -2,7 +2,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { AssemblyItem, CalculationBaseType, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemUi, CalculationBaseType, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockService } from 'ng-mocks';
@@ -12,6 +12,9 @@ import { StateService } from '../../application-services/state.service';
 import { AssemblyContentSearchComponent } from './assembly-content-search.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Guid } from 'guid-typescript';
+import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyContentSearchComponent', () => {
   let component: AssemblyContentSearchComponent;
@@ -26,13 +29,12 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   const assembliesFacadeStub = {
-    addAssemblyItem() {},
-    addAssemblyItemIn3D() {},
-    addTopazItem() {},
+    addAssemblyItem() { },
+    addAssemblyItemIn3D() { },
   };
 
   beforeEach(async () => {
-    const translocoServiceStub: TranslocoService = <any> {
+    const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key) {
         return of(key);
       },
@@ -48,7 +50,7 @@ describe('AssemblyContentSearchComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [ 
+      imports: [
         AssemblyContentSearchComponent,
         AngularSvgIconModule.forRoot(),
         HttpClientTestingModule,
@@ -60,6 +62,7 @@ describe('AssemblyContentSearchComponent', () => {
         },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
+        { provide: ItemLibrarySearchConfigFactory, useValue: { getSearchConfig() { return EMPTY; } } },
       ],
     }).compileComponents();
 
@@ -83,18 +86,25 @@ describe('AssemblyContentSearchComponent', () => {
 
   it('should add the content search configuration for each content provider', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.contentProviders$ = of(<any>[
-      { id: '1', contentSearchConfig: { providerKey: 'first' } },
-      { id: '2', contentSearchConfig: { providerKey: 'second' } },
+    stateService.contentProviders$ = of(<ContentProvider[]>[
+      { providerKey: "first", contentSearchConfig: { providerName: 'first' } },
+      { providerKey: "ItemLibrary", contentSearchConfig: { providerName: 'ItemLibrary' } },
+
     ]);
+    const itemLibrarySearchConfigFactory = TestBed.inject(ItemLibrarySearchConfigFactory);
+    jest.spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
+      .mockReturnValue(
+        of({
+          providerName: 'ItemLibrary',
+        } as ContentSearchProviderConfig)
+      );
 
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.contentSearchOptions.providers).toEqual(<any>[
-      { providerKey: 'first' },
-      { providerKey: 'second' },
-    ]);
+    expect(fixture.componentInstance.contentSearchOptions.providers).toEqual(
+      [{ providerName: 'first' }, { providerName: 'ItemLibrary' }]
+    );
   });
 
   describe('onContentSearchReady', () => {
@@ -102,7 +112,6 @@ describe('AssemblyContentSearchComponent', () => {
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
       const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItem');
-      const addTopazItemSpy = jest.spyOn(assembliesFacade, 'addTopazItem');
       const addItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
@@ -112,26 +121,25 @@ describe('AssemblyContentSearchComponent', () => {
         },
       };
       fixture.componentInstance.onContentSearchReady(searchOptions);
-      const expectedTopazItem: TopazItem = {
-        id: 'assembly ID',
+
+      const expectedAssemblyItem: AssemblyItemUi = {
+        id: fakeGuid,
+        source: ItemSourceType.Topaz,
+        sourceId: 'component ID',
+        quantity: 1,
+        frequency: 1,
+        calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         itemDescription: 'description',
         size: '1/2',
         price: 0,
         labor: 0,
         priceUnit: 1,
-        laborUnit: 1,
-        measureType: MeasureType.Count,
-        hasMateria3DImage: false,
-      };
-      const expectedAssemblyItem: AssemblyItem = {
-        id: fakeGuid,
-        topazId: expectedTopazItem.id,
-        quantity: 0,
-        base: CalculationBaseType.Count,
+        laborUnit: 1
       };
 
       const item = {
-        id: 'assembly ID',
+        id: 'component ID',
         itemDescription: 'description',
         size: '1/2',
         unitPrice: undefined,
@@ -141,9 +149,9 @@ describe('AssemblyContentSearchComponent', () => {
         measureType: MeasureType.Count,
         modelSources: ['buildingData'],
       };
+
       addItemSubject.next({ data: [item] });
 
-      expect(addTopazItemSpy).toHaveBeenCalledWith([expectedTopazItem]);
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedAssemblyItem);
     });
 
@@ -151,7 +159,6 @@ describe('AssemblyContentSearchComponent', () => {
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
       const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItem');
-      const addTopazItemSpy = jest.spyOn(assembliesFacade, 'addTopazItem');
       const addItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
@@ -161,38 +168,36 @@ describe('AssemblyContentSearchComponent', () => {
         },
       };
       fixture.componentInstance.onContentSearchReady(searchOptions);
-      const expectedTopazItem: TopazItem = {
-        id: 'assembly ID',
+
+      const expectedAssemblyItem: AssemblyItemUi = {
+        id: fakeGuid,
+        source: ItemSourceType.Topaz,
+        sourceId: 'component ID',
+        quantity: 1,
+        frequency: 1,
+        calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Length,
         itemDescription: 'description',
         size: '1/2',
         price: 2,
         labor: 3,
         priceUnit: 3,
-        laborUnit: 5,
-        measureType: MeasureType.Count,
-        hasMateria3DImage: false,
-      };
-      const expectedAssemblyItem: AssemblyItem = {
-        id: fakeGuid,
-        topazId: expectedTopazItem.id,
-        quantity: 0,
-        base: CalculationBaseType.Count,
+        laborUnit: 5
       };
 
       const item = {
-        id: 'assembly ID',
+        id: 'component ID',
         itemDescription: 'description',
         size: '1/2',
         unitPrice: 2,
         laborHours: 3,
         priceQuantity: 3,
         laborQuantity: 5,
-        measureType:MeasureType.Count,
+        measureType: MeasureType.Length,
         modelSources: ['buildingData'],
       };
       addItemSubject.next({ data: [item] });
 
-      expect(addTopazItemSpy).toHaveBeenCalledWith([expectedTopazItem]);
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedAssemblyItem);
     });
 
@@ -200,7 +205,6 @@ describe('AssemblyContentSearchComponent', () => {
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
       const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItem');
-      const addTopazItemSpy = jest.spyOn(assembliesFacade, 'addTopazItem');
       const addItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
@@ -210,26 +214,25 @@ describe('AssemblyContentSearchComponent', () => {
         },
       };
       fixture.componentInstance.onContentSearchReady(searchOptions);
-      const expectedTopazItem: TopazItem = {
-        id: 'assembly ID',
+
+      const expectedAssemblyItem: AssemblyItemUi = {
+        id: fakeGuid,
+        source: ItemSourceType.Topaz,
+        sourceId: 'component ID',
+        quantity: 1,
+        frequency: 1,
+        calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         itemDescription: 'description',
         size: '1/2',
         price: 2,
         labor: 3,
         priceUnit: 5,
-        laborUnit: 5,
-        measureType: MeasureType.Count,
-        hasMateria3DImage: false,
-      };
-      const expectedAssemblyItem: AssemblyItem = {
-        id: fakeGuid,
-        topazId: expectedTopazItem.id,
-        quantity: 0,
-        base: CalculationBaseType.Count,
+        laborUnit: 5
       };
 
       const item = {
-        id: 'assembly ID',
+        id: 'component ID',
         itemDescription: 'description',
         size: '1/2',
         unitPrice: 2,
@@ -241,7 +244,6 @@ describe('AssemblyContentSearchComponent', () => {
       };
       addItemSubject.next({ data: [item] });
 
-      expect(addTopazItemSpy).toHaveBeenCalledWith([expectedTopazItem]);
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedAssemblyItem);
     });
 
@@ -249,7 +251,6 @@ describe('AssemblyContentSearchComponent', () => {
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
       const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItem');
-      const addTopazItemSpy = jest.spyOn(assembliesFacade, 'addTopazItem');
       const addItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
@@ -259,26 +260,25 @@ describe('AssemblyContentSearchComponent', () => {
         },
       };
       fixture.componentInstance.onContentSearchReady(searchOptions);
-      const expectedTopazItem: TopazItem = {
-        id: 'assembly ID',
+
+      const expectedAssemblyItem: AssemblyItemUi = {
+        id: fakeGuid,
+        source: ItemSourceType.Topaz,
+        sourceId: 'component ID',
+        quantity: 1,
+        frequency: 1,
+        calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         itemDescription: 'description',
         size: '1/2',
         price: 2,
         labor: 3,
         priceUnit: 7,
-        laborUnit: 7,
-        measureType: MeasureType.Count,
-        hasMateria3DImage: false,
-      };
-      const expectedAssemblyItem: AssemblyItem = {
-        id: fakeGuid,
-        topazId: expectedTopazItem.id,
-        quantity: 0,
-        base: CalculationBaseType.Count,
+        laborUnit: 7
       };
 
       const item = {
-        id: 'assembly ID',
+        id: 'component ID',
         itemDescription: 'description',
         size: '1/2',
         unitPrice: 2,
@@ -290,7 +290,6 @@ describe('AssemblyContentSearchComponent', () => {
       };
       addItemSubject.next({ data: [item] });
 
-      expect(addTopazItemSpy).toHaveBeenCalledWith([expectedTopazItem]);
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedAssemblyItem);
     });
   });

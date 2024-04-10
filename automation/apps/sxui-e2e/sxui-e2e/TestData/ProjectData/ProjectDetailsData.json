@@ -1,6 +1,7 @@
 [
   {
-    "NumberOfBomsAfterDelete": "0"
+    "NumberOfBomsAfterDelete": "0",
+    "NumberOfOrdersAfterDelete": "0"
   },
   {
     "Supplier": "SX - Test Distributor - Manual",

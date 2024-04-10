@@ -3,16 +3,17 @@ import { createAction, props, union } from '@ngrx/store';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 export const bulkUpdateNodes = createAction(
   '[Wbs] Bulk Update Nodes',
   props<{ nodes: WbsNode[]; forestId: string; treeId: string }>()
 );
-
 export const bulkUpdateNodesSuccess = createAction(
   '[Wbs] Bulk Update Nodes Success',
   props<{ nodes: WbsNode[]; defaultDeletedNodes: WbsNode[]; forestId: string; treeId: string }>()
 );
+export const bulkUpdateNodesFailure = createAction('[Wbs] Bulk Update Nodes Failure', props<{ nodes: WbsNode[]; }>());
 
 export const checkForCustomerWbsForest = createAction(
   '[Wbs] Check For Customer Wbs Forest',
@@ -53,7 +54,7 @@ export const loadNodes = createAction(
   props<{ treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[] }>()
 );
 
-export const loadNodesSuccess = createAction('[Wbs] Load Nodes Success', props<{ payload: WbsNode[] }>());
+export const loadNodesSuccess = createAction('[Wbs] Load Nodes Success', props<{ tags: WbsNode[] }>());
 export const loadNodesError = createAction('[Wbs] Load Nodes Error');
 
 export const createNode = createAction('[Wbs] Create Node', props<{ node: WbsNode }>());
@@ -115,12 +116,13 @@ export const setSelectedNodesExtended = createAction(
 
 export const categorySelected = createAction(
   '[Wbs] Category Selected',
-  props<{ category: { id: string; name: string; treeName: string; } }>()
+  props<{ category: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry } }>()
 );
 
 const wbsActions = union({
   bulkUpdateNodes,
   bulkUpdateNodesSuccess,
+  bulkUpdateNodesFailure,
   checkForCustomerWbsForest,
   createCustomerWbsForest,
   createCustomerForestWbsSuccess,

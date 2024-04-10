@@ -56,7 +56,8 @@
       "deleteBomPermanently": "Are you sure you want to delete <b>{{bomName}}</b>? This cannot be undone.",
       "deleteBom&LinkedMessage": "This will delete the <b>{{bomName}}</b> BOM. This BOM currently has linked <b>Quotes</b> or <b>Orders</b> in draft status, which will also be deleted. <br> \n Are you sure you want to proceed? This cannot be undone.",
       "cannotDeleteBom": "This <b>{{bomName}}</b> BOM has submitted <b>Orders</b> linked to it. <br> \n In order to delete this BOM, you first need to manually delete the submitted <b>Quotes</b> and <b>Orders</b>.",
-      "deleteBomSelectRow": "To delete a BOM, select a row first",
+      "deleteBomSelectRow": "To delete a BOM, first select one",
+      "deleteBomSelectOnlyOne" : "To delete a BOM, select only one",
       "deleteBOMSuccessMessage": "BOM was successfully deleted",
       "deleteBOMFailed": "Error deleting BOM",
       "goToBom": "Go to BOM",
@@ -66,7 +67,8 @@
       "showAll": "Show all",
       "projectName": "Project Name",
       "preparingBomTable": "Preparing BOM table...   {{count}}%",
-      "viewBom": "View BOM"
+      "viewBom": "View BOM",
+      "combineBoms": "Combine BOMs"
     },
     "allBomsGrid": {
       "bomName": "BOM Name",
@@ -180,7 +182,12 @@
       "footerTextBeginning": "Click on",
       "footerTextLink": "Get Prices",
       "footerTextEnding": "to update supplier and prices",
-      "copyItems": "Copy items to another BOM"
+      "copyItems": "Copy items to another BOM",
+      "refreshPrices": {
+        "text": "Refresh Prices",
+        "tooltipForNoSupplier": "To refresh prices, select item(s) with supplier price"
+       
+      }
     },
     "assignProjectPopup": {
       "title": "Assign to Project",
@@ -240,12 +247,15 @@
   },
   "createBomFailure": "The BOM {{bomName}} was not successfully created",
   "createBomSuccess": "The BOM {{bomName}} was successfully created",
+  "combineBomsFailure": "Failed to combine BOMs",
+  "combineBomsSuccess": "BOMs Successfully Combined",
   "updateBomLinesSuccess": "The bom lines were successfully updated",
   "updateBomLinesFailure": "Failed to update the bom lines",
   "updateBomLineSuccess": "The bom line was successfully updated",
   "updateBomLineFailure": "Failed to update the bom line",
   "loadBomLinesFailure": "Failed to load bom lines",
   "loadBomsFailure": "Failed to load boms",
+  "refreshPricesFailure": "Failed to refresh the prices",
   "notMatched": "Items not matched",
   "editBomLineDialog": {
     "title": "Edit BOM Item(s)",
@@ -272,5 +282,18 @@
     "errorMessage": "Failed to copy items to bom",
     "successMessageBoms": "Items successfully copied to selected BOMs.",
     "successMessageBom": "Items successfully copied to BOM {{bomName}}."
-  }
+  },
+  "combineBomsDialog": {
+    "title": "Combine BOMs",
+    "infoMessage1": "This will combine all selected BOMs into a single BOM.",
+    "infoMessage2": "Ensure your selections are correct. This cannot be undone.",
+    "bomNameLabel": "Combined BOM Name",
+    "bomNamePlaceholder": "Enter BOM Name",
+    "bomDescriptionLabel": "BOM Description",
+    "bomDescriptionPlaceholder": "Enter BOM Description",
+    "cancel": "Cancel",
+    "combine": "Combine BOMs",
+    "insufficientSelection": "Select two or more BOMs to combine.",
+    "maximumSelection": "A maximum of 25 BOMs can be combined at the same time."
+ }
 }

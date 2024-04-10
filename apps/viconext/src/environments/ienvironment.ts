@@ -15,10 +15,8 @@ export interface IEnvironment {
   readonly featureFlagURI: string;
   readonly VicoNext_Access: string;
   readonly applicationId : string;
-  readonly quantityTakeoffURI: string;
   readonly licenseURIv3: string;
   readonly licenseURIv4: string;
-  readonly applicationSettingsURI: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -39,8 +37,6 @@ export class IEnvironmentTest implements IEnvironment {
   featureFlagURI = null;
   VicoNext_Access = null;
   applicationId = null;
-  quantityTakeoffURI = null;
   licenseURIv3 = null;
   licenseURIv4 = null;
-  applicationSettingsURI = null;
 }

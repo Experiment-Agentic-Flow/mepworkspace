@@ -82,6 +82,7 @@
     "addCompanyStyles": "Import Styles",
     "addCompanyStylesDialogDescription": "Import company styles into this job.",
     "addStyles": "Add Styles",
+    "select": "Select...",
     "selectAll": "Select All"
   },
   "styleSelector": {
