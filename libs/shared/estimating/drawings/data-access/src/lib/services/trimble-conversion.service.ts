@@ -1,8 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
+import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
 import { CONVERSION_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { switchMap, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -50,7 +52,7 @@ export class TrimbleConversionService {
           incomingFormat,
           fileName,
           outputFormat: 'svg;png',
-          dpi: 150,
+          dpi: PNG_CONVERSION_DPI,
           userId,
         };
         return this.httpClient.post(`${this.conversionBaseUri}/convert/begin`, data);

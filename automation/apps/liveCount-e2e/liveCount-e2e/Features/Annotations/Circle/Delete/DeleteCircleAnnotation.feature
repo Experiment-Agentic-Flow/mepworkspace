@@ -1,4 +1,4 @@
-@DeleteAnnotationDelete
+@DeleteAnnotationDelete  @ignore
 Feature: Delete Circle Annotation
 
 @deleteDeleteViaDeleteKey

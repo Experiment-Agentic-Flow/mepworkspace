@@ -3,7 +3,7 @@ import { ApplyResponse, MaxDisconnectionTimeMode, Phase } from '../../../../../c
 import { CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, EuroClass, GroupingArrangement,
     InstallationMethod, ReducedNeutral, ViewCable} from './cable.models';
 
-export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string, lang: string}>());
+export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
 export const getCableOptionsSuccess = createAction('[Get Cable Options] Success', props<{projectId: string, cableId: string, cable: CableEntity}>());
 export const getCableOptionsFailure = createAction('[Get Cable Options] Failure', props<{error: any}>());
 
@@ -70,6 +70,10 @@ export const setNoGroupedCircuits = createAction('[Set No. of Grouped Circuits]'
 export const setLiableToSimOverload = createAction('[Set Liable to Simulated Overload]', props<{isLiableToSimOverload: boolean}>());
 export const setGroupingArrangement = createAction('[Set Grouping Arrangement]', props<{groupingArrangement: GroupingArrangement}>());
 export const setNoOfSupports = createAction('[Set No of Supports]', props<{noOfSupports: number}>());
+
+export const setOverrideCg = createAction('[Set Override Cg]', props<{overrideCg: number}>());
+export const setShouldOverrideCg = createAction('[Set Should Override Cg]', props<{shouldOverrideCg: boolean}>());
+export const setSpacing = createAction('[Set Spacing]', props<{spacing: number}>());
 
 export const setApplyEnabled = createAction('[Enable Apply button]', props<{isApplyEnabled: boolean}>());
 export const setApplyingStatus = createAction('[Enable Applying]', props<{isApplying: boolean}>());

@@ -2,7 +2,6 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { provideMockStore } from "@ngrx/store/testing";
 import { AboutDialogFacade } from "./about-dialog-facade";
 import { TestBed } from "@angular/core/testing";
 import { DotNetRequestMessageService } from "@mep/web-browser-bridge";
@@ -30,6 +29,12 @@ describe('AboutDialogFacade', () => {
 
     it('should be created', () => {
         expect(facade).toBeTruthy();
+    });
+
+    it('should request to show window', () => {
+        const selectSpy = jest.spyOn(messageHandler, "sendRequest")
+        facade.showWindow();
+        expect(selectSpy).toHaveBeenCalled();
     });
 
     it('should request to close window', () => {

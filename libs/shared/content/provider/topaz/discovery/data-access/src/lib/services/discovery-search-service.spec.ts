@@ -21,7 +21,13 @@ describe('DiscoverySearchService', () => {
       componentId: 'foo1',
       componentName: 'big hammer',
       references: { upcCode: '', catalogNumber: 'abc1', internalSources: ['BuildingData'] },
-      attributes: { material: 'spam spam bacon eggs', measureType: 'spam spam bacon eggs and spam', units: '' },
+      attributes: {
+        material: 'spam spam bacon eggs',
+        color: 'color-1',
+        finish: 'finish-1',
+        measureType: 'spam spam bacon eggs and spam',
+        units: '',
+      },
       componentGroup: 'spam spam sausage eggs spam bacon and spam',
       contributors: [
         {

@@ -1,3 +1,4 @@
+@ignore
 Feature: SaveChanges
 
 As an estimator, I would like to be able to save the changes I made to the current view

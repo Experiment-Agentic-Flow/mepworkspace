@@ -83,6 +83,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     ...this.canvasStyleMapper.mapToCanvasProperties(this.mockService.loadStyle()),
     layerId: 'default',
   });
+
+  featureDrawingVersioningEnabled$ = of(false);
+
   canDeleteLinkedAnnotations = () => false;
   deleteDrawingOverlay = () => {};
   downloadDrawingOverlay = (overlay: DrawingOverlay) => {};

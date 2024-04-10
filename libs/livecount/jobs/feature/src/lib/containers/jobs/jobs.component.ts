@@ -20,7 +20,6 @@ export class JobsComponent {
 
   gridOptions: MEPGridOptions;
   allEstimates: Estimate[] = [];
-  hideCreateEstimateButton = true;
   hideCopyEstimateButton = true;
 
   constructor(private jobsGridConfig: JobsGridConfig, private stateService: StateService) {
@@ -32,11 +31,10 @@ export class JobsComponent {
         withLatestFrom(
           stateService.selectedProjectId$,
           stateService.hasProjectsFeatureOnLC$,
-          stateService.featureFlagData$,
-          stateService.featureCreateJobs$
+          stateService.featureFlagData$
         )
       )
-      .subscribe(([estimates, selectedProjectId, hasProjectsFeatureOnLC, ffData, isCreateJobsFeatureEnabled]) => {
+      .subscribe(([estimates, selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
         this.projectId = selectedProjectId;
 
         this.allEstimates = estimates;
@@ -49,7 +47,6 @@ export class JobsComponent {
           }
         }
 
-        this.hideCreateEstimateButton = !isCreateJobsFeatureEnabled;
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
       });
   }

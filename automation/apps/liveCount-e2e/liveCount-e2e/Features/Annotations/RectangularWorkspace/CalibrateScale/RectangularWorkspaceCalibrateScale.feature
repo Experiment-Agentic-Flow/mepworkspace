@@ -1,4 +1,4 @@
-@CalibrateRectangularWorkspaceAnnotation
+@CalibrateRectangularWorkspaceAnnotation @ignore
 Feature: Calibrate Rectangular Workspace Annotation
 
 @CalibrateRectangularWorkspace

@@ -67,6 +67,18 @@
           <label class="theme-checkbox-label">
             {{ t('addTopLevelListLabel') }}
           </label>
+          <dx-tooltip
+           *ngIf="selectedList?.isSeeded"
+            [target]="addTopLevelList"
+            position="top"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data of 'content'">
+              <p>{{ t('seededListTooltip') }}</p>
+            </div>
+          </dx-tooltip>
         </div>
       </form>
     </div>

@@ -12,29 +12,35 @@ export class ColumnFactory {
     createColumnOptions({
       dataField: 'itemProps.catalogNumber',
       caption: 'catalogNumber',
+      allowSearch: true,
     }),
     createColumnOptions({
       dataField: 'description',
       caption: 'description',
+      allowSearch: true,
     }),
     createColumnOptions({
       dataField: 'itemProps.size',
       caption: 'size',
+      allowSearch: true,
     }),
     createColumnOptions({
       dataField: 'itemProps.material',
       caption: 'material',
       allowFiltering: true,
+      allowSearch: true,
     }),
     createColumnOptions({
       dataField: 'itemProps.itemType',
       caption: 'itemType',
       allowFiltering: true,
+      allowSearch: true,
     }),
     createColumnOptions({
       dataField: 'itemProps.manufacturer',
       caption: 'manufacturer',
       allowFiltering: true,
+      allowSearch: true,
     }),
     createColumnOptions({
       dataField: 'itemProps.unitPrice',
@@ -54,7 +60,7 @@ export class ColumnFactory {
     }),
     createColumnOptions({
       dataField: 'itemProps.laborQuantity',
-      caption: 'laborQuantity',
+      caption: 'laborQuantity'
     }),
   ];
 

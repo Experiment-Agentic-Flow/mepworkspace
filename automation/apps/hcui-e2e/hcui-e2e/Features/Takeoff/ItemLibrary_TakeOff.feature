@@ -45,3 +45,35 @@ Scenario: Create a Length Based item in a folder and take off
 Examples:
   | regionIndustry |
   | USElec         |
+
+########################################################################################################################################### 
+
+# Ignoring the below scenarios because the related feature is still in development
+
+############################################################################################################################################
+
+@ignore
+
+Scenario: Create an item and then take off
+
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a length based item
+  When the estimator take off an item without drawing
+  Then the Length Based item is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+@ignore
+
+ Scenario: Create an item, edit and then take off
+
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates and edit a length based item
+  When the estimator take off a count item without drawing
+  Then the updated item is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |

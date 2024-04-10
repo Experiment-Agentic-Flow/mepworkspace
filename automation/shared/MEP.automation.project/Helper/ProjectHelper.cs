@@ -24,10 +24,10 @@ namespace MEP.automation.project.Helper
       _waitHelper = waitHelper;
     }
 
-    public void CancelCreateProject(string projectName)
+    public void CancelCreateProject(string projectName, bool navigate = false)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      NavigateToProjects();
+      if(navigate) NavigateToProjects();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
       _projectsPage.EnterProjectName(projectName);
@@ -49,10 +49,10 @@ namespace MEP.automation.project.Helper
       _projectsPage.ClickCancelButton();
     }
 
-    public void CreateProject(string projectName, ProjectFields projectFields = null)
+    public void CreateProject(string projectName, ProjectFields projectFields = null, bool navigate = false)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      NavigateToProjects();
+      if(navigate) NavigateToProjects();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
       _projectsPage.EnterProjectName(projectName);
@@ -160,10 +160,10 @@ namespace MEP.automation.project.Helper
       if (projectFields?.Address1 != null) EnterAddress(projectFields, edit);
     }
 
-    public void ExtendedProjectPopUpPage(ProjectFields projectFields)
+    public void ExtendedProjectPopUpPage(ProjectFields projectFields, bool navigate = false)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      NavigateToProjects();
+      if(navigate) NavigateToProjects();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
       _projectsPage.EnterProjectName(projectFields.Name);

@@ -1,6 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
+  CalculateTotalPriceResponse,
   CreateOrdersRequest,
   ErpSync,
   OrderLineResponse,
@@ -13,6 +14,7 @@ import {
 import { OrderService } from './order.service';
 import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { PROCUREMENT_ORDER_BASE_URI } from '@hcworkspace/sxui/orders/tokens';
+import { Observable } from 'rxjs';
 
 describe('OrderService', () => {
   let mockAddress: CivicAddress;
@@ -394,14 +396,21 @@ describe('OrderService', () => {
 
       subject.calculateOrderLineTotalPrice(100, 1, 2).subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`${procurementOrderURI}/${defaultVersion}/orderline/calculatetotalprice`);
-      request.flush(123);
+      const response: Observable<CalculateTotalPriceResponse> = new Observable<CalculateTotalPriceResponse>((subscriber) => {
+        const totalPriceResponse = new CalculateTotalPriceResponse();
+        Object.assign(totalPriceResponse, { totalPrice: 123 });
+        subscriber.next(totalPriceResponse);
+        subscriber.complete();
+      });
 
-      expect(results[0]).toEqual(123);
+      const request = httpTestingController.expectOne(`${procurementOrderURI}/${secondVersion}/functions/calculatetotalprice`);
+      request.flush(response);
+
+      expect(results[0]).toEqual(response);
 
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual(`${procurementOrderURI}/${defaultVersion}/orderline/calculatetotalprice`);
-      expect(request.request.body).toEqual({ unitPrice: 100, uom: 1, quantity: 2 });
+      expect(request.request.url).toEqual(`${procurementOrderURI}/${secondVersion}/functions/calculatetotalprice`);
+      expect(request.request.body).toEqual({ unitPrice: 100, uomQuantity: 1, quantity: 2 });
     });
   });
 });

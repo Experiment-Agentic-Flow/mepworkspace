@@ -1,5 +1,5 @@
-export interface UpdateListResponse {
-  IsListSuccessfullyUpdated: boolean;
+export interface UpdateResponse {
+  IsContentSuccessfullyUpdated: boolean;
   error: string;
 }
 

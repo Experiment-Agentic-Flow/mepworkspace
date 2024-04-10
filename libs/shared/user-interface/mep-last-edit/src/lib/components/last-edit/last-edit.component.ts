@@ -12,7 +12,7 @@ export class MEPLastEditComponent implements OnChanges {
   @Input() modifiedBy: string;
   timeAgo = '';
   editedBy: string;
-  intervalId: any;
+  updateInterval: any;
 
   readonly translationBaseSelector = 'mepLastEdit';
 
@@ -20,14 +20,14 @@ export class MEPLastEditComponent implements OnChanges {
 
   ngOnChanges(): void {
     this.lastTimeEdited();
-    this.intervalId = setInterval(() => {
+    this.updateInterval = setInterval(() => {
       this.lastTimeEdited();
-    }, 60000);
+    }, 60000)
   }
 
   ngOnDestroy(): void {
-    if (this.intervalId) {
-      clearInterval(this.intervalId);
+    if (this.updateInterval) {
+      clearInterval(this.updateInterval);
     }
   }
 

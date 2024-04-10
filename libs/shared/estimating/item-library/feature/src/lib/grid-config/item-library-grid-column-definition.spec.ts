@@ -3,6 +3,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemLibraryGridColumnDefinition } from './item-library-grid-column-definition';
 
 describe('ItemLibraryGridColumnDefinition', () => {
+  let subject: ItemLibraryGridColumnDefinition;
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -16,15 +17,19 @@ describe('ItemLibraryGridColumnDefinition', () => {
       ],
       providers: [ItemLibraryGridColumnDefinition],
     });
+
+    subject = TestBed.inject(ItemLibraryGridColumnDefinition);
   }));
 
+  const getColumnForTest = (dataField: string) => {
+    return subject.getColumns().find((col) => col.dataField === dataField);
+  };
+
   it('should create', () => {
-    const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
     expect(subject).toBeTruthy();
   });
 
   it('should provide columns with correct data fields', () => {
-    const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
     const columns = subject.getColumns();
     const expectedDataFields = [
       'description',
@@ -47,55 +52,197 @@ describe('ItemLibraryGridColumnDefinition', () => {
   });
 
   it('should provide columns that are editable', () => {
-    const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
     const columns = subject.getColumns();
     expect(columns.every((c) => c.allowEditing)).toBeTruthy();
   });
 
-  describe('Description column', () => {
-    it('should be the primary sort column in descending order', () => {
-      const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
-      const column = subject.getColumns().find((col) => col.dataField === 'description');
+  describe('Description', () => {
+    const descriptionField = 'description';
+    it('should have a translated caption', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          caption: 'itemLibrary.columns.description.caption',
+        })
+      );
+    });
+
+    it('should be the primary sort column in an ascending order', () => {
+      const column = getColumnForTest(descriptionField);
       expect(column).toEqual(
         expect.objectContaining({
           sortIndex: 0,
-          sortOrder: 'desc'
+          sortOrder: 'asc',
+        })
+      );
+    });
+
+    it('should display a required validation message', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [{ type: 'required', message: 'itemLibrary.columns.description.requiredError' }],
         })
       );
     });
   });
 
-  describe('Price column', () => {
-    it('should have the correct number configuration', () => {
-      const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
-      const priceColumn = subject.getColumns().find((col) => col.dataField === 'itemProps.unitPrice');
-      expect(priceColumn).toEqual(
+  describe('Unit price', () => {
+    const unitPriceField = 'itemProps.unitPrice';
+    it('should have a translated caption', () => {
+      const column = getColumnForTest(unitPriceField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          caption: 'itemLibrary.columns.price',
+        })
+      );
+    });
+
+    it('should be configured as a number column and display right aligned', () => {
+      const column = getColumnForTest(unitPriceField);
+      expect(column).toEqual(
         expect.objectContaining({
           alignment: 'right',
+          dataType: 'number',
+        })
+      );
+    });
+
+    it('should only allow postive numbers to be entered, up to a maximum of 2dp', () => {
+      const column = getColumnForTest(unitPriceField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+    });
+
+    it('should display numbers in the cell as 2dp when not editing', () => {
+      const column = getColumnForTest(unitPriceField);
+      expect(column).toEqual(
+        expect.objectContaining({
           cellTemplate: 'precisionTwoCell',
-          dataType: 'number',
-          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
         })
       );
     });
   });
 
-  describe('Labor column', () => {
-    it('should have the correct number configuration', () => {
-      const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
-      const laborColumn = subject.getColumns().find((col) => col.dataField === 'itemProps.laborHours');
-      expect(laborColumn).toEqual(
+  describe('Price quantity', () => {
+    const priceQuantity = 'itemProps.priceQuantity';
+    
+    it('should have a translated caption', () => {
+      const column = getColumnForTest(priceQuantity);
+      expect(column).toEqual(
+        expect.objectContaining({
+          caption: 'itemLibrary.columns.priceQuantity',
+        })
+      );
+    });
+
+    it('should be configured as a number column and display right aligned', () => {
+      const column = getColumnForTest(priceQuantity);
+      expect(column).toEqual(
         expect.objectContaining({
           alignment: 'right',
-          cellTemplate: 'precisionThreeCell',
           dataType: 'number',
-          editorOptions: { format: '#0.000', step: 0, showClearButton: false },
+        })
+      );
+    });
+
+    it('should only allow non zero postive numbers to be entered', () => {
+      const column = getColumnForTest(priceQuantity);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: { step: 0, showClearButton: false, min: 1 },
         })
       );
     });
   });
 
-  describe('MeasureType column', () => {
+  describe('Labor hours', () => {
+    const laborHours = 'itemProps.laborHours';
+
+    it('should have a translated caption', () => {
+      const column = getColumnForTest(laborHours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          caption: 'itemLibrary.columns.laborHours',
+        })
+      );
+    });
+
+    it('should be configured as a number column and display right aligned', () => {
+      const column = getColumnForTest(laborHours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          alignment: 'right',
+          dataType: 'number',
+        })
+      );
+    });
+
+    it('should only allow postive numbers to be entered, up to a maximum of 3dp', () => {
+      const column = getColumnForTest(laborHours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+    });
+
+    it('should display numbers in the cell as 3dp when not editing', () => {
+      const column = getColumnForTest(laborHours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          cellTemplate: 'precisionThreeCell',
+        })
+      );
+    });
+  });
+
+  describe('Labor quantity', () => {
+    const laborQuantity = 'itemProps.laborQuantity';
+    
+    it('should have a translated caption', () => {
+      const column = getColumnForTest(laborQuantity);
+      expect(column).toEqual(
+        expect.objectContaining({
+          caption: 'itemLibrary.columns.laborQuantity',
+        })
+      );
+    });
+
+    it('should be configured as a number column and display right aligned', () => {
+      const column = getColumnForTest(laborQuantity);
+      expect(column).toEqual(
+        expect.objectContaining({
+          alignment: 'right',
+          dataType: 'number',
+        })
+      );
+    });
+
+    it('should only allow values greater than 0 to be entered', () => {
+      const column = getColumnForTest(laborQuantity);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: { step: 0, showClearButton: false, min: 1 },
+        })
+      );
+    });
+  });
+
+  describe('MeasureType', () => {
+    const measureType = 'itemProps.measureType';
+    
+    it('should have a translated caption', () => {
+      const column = getColumnForTest(measureType);
+      expect(column).toEqual(
+        expect.objectContaining({
+          caption: 'itemLibrary.columns.measureType',
+        })
+      );
+    });
     describe('Lookup', () => {
       it('should be configured with measure key values', () => {
         const subject = TestBed.inject(ItemLibraryGridColumnDefinition);

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ListItemOptions } from './list-item-options';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -28,8 +29,8 @@ export const defaultContentListOptions: ContentListOptions = {
   scope: '',
   categories: [],
   listItemOptions: {
-    isCreateItemEnabled: true,
-    isAddItemToListEnabled: false,
+    isCreateItemEnabled: signal(true),
+    isAddItemEnabled: signal(false),
     columnOptions: [],
     searchConfigs: [],
   },
@@ -37,6 +38,6 @@ export const defaultContentListOptions: ContentListOptions = {
 
 export const createContentListOptions = (options: PartialContentListOptions): ContentListOptions => {
   const contentListOptions = cloneDeep(defaultContentListOptions);
-  const defaultOptions = { ...contentListOptions, ...options };
+  const defaultOptions = { ...contentListOptions, ...options } as ContentListOptions;
   return defaultOptions;
 };

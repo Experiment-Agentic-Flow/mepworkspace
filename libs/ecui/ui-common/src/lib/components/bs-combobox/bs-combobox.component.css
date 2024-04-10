@@ -88,7 +88,7 @@
 .dropdown-Row {
     height: 37px;
     color: #363545;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 14px;
     /* min-width: 150px; */
 }
@@ -116,7 +116,7 @@
 
 .noMatchesFound {
     font-style: italic;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     color: #9D9DA6;
     font-size: 14px;
     padding: 0.25rem 1.5rem;

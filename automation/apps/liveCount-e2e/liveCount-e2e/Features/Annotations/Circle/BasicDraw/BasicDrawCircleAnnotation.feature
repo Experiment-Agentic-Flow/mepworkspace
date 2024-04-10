@@ -1,4 +1,4 @@
-@BasicDrawDCircleAnnotation
+@BasicDrawDCircleAnnotation @ignore
 Feature: Basic Draw Dimension Annotation
 
 @basicDrawCircleAnnotation

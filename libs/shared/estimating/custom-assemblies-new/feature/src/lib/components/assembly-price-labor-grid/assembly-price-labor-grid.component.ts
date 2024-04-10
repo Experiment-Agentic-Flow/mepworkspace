@@ -4,7 +4,7 @@ import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemUi, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { createScrollOptions, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 import { AssemblyPriceLaborGridColumnDefinition } from './configuration/assembly-price-labor-grid-column-definition';
@@ -52,23 +52,18 @@ export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
       rowRenderingMode: 'virtual',
     });
 
-    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$])
+    combineLatest([this.assembliesFacade.assemblyItems$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([assemblyItems, topazItems]) => {
-        this.gridOptions.dataSource = this.calculatePriceAndLabor(assemblyItems, topazItems);
+      .subscribe(([assemblyItems]) => {
+        this.gridOptions.dataSource = this.calculatePriceAndLabor(assemblyItems);
       });
   }
 
-  calculatePriceAndLabor(assemblyItems: AssemblyItem[], topazItems: TopazItem[]) {
+  calculatePriceAndLabor(assemblyItems: AssemblyItemUi[]) {
     let assemblyUnitPrice = 0;
     let assemblyUnitLabor = 0;
 
-    const items = assemblyItems.map((item) => ({
-      ...(topazItems.find((i) => i.id === item.topazId) ?? {}),
-      ...item,
-    }));
-
-    for (const item of items) {
+    for (const item of assemblyItems) {
       assemblyUnitPrice += (item.price / (item.priceUnit)) * item.quantity;
       assemblyUnitLabor += (item.labor / (item.laborUnit)) * item.quantity;
     }

@@ -32,13 +32,56 @@ export interface DistributionBoardOptions {
 
 export interface Diversity {
   diversityMode?: DiversityMode;
+  lockManualDiversity?: boolean;
+  lockDefinedLoads?: boolean;
+  boardDiversities?: DiversityDictionary;
+  demandThreshold?: DemandThreshold;
+  voltageDropReserveInPercent?: number;
 }
 
 export interface DiversityOptions {
   diversityMode?: SelectionOptions<DiversityMode>;
+  boardDiversities?: DiversityOptionsDictionary;
+  demandThreshold?: DemandThresholdOptions;
+  voltageDropReserveInPercent?: NumberOptions;
+  supplySecondaryV1Actual?: number;
 }
 
 export enum DiversityMode {
   Manual,
   DefineLoad
+}
+
+export interface BoardDiversity {
+  manualDiversity?: number;
+  loadCurrent?: number;
+  powerFactor?: number;
+  thirdHarmonic?: number;
+}
+
+export interface BoardDiversityOptions {
+  manualDiversity?: NumberOptions;
+  loadCurrent?: NumberOptions;
+  powerFactor?: NumberOptions;
+  thirdHarmonic?: NumberOptions;
+}
+
+export interface DemandThreshold{
+  localDemandThreshold?: number;
+  globalDemandThreshold?: number;
+  useGlobalWarningThreshold?: boolean;
+}
+
+export interface DemandThresholdOptions{
+  localDemandThreshold?: NumberOptions;
+  globalDemandThreshold?: NumberOptions;
+  useGlobalWarningThreshold?: BooleanOptions;
+}
+
+type DiversityDictionary = {
+  [key: string]: BoardDiversity;
+}
+
+type DiversityOptionsDictionary = {
+  [key: string]: BoardDiversityOptions;
 }

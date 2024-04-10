@@ -513,7 +513,18 @@ export class CanvasManager {
       distinctUntilChanged<'pdf' | 'default'>()
     );
 
-    this.canvasBackgroundManager.viewport$ = ActiveCanvas.position$;
+    this.canvasBackgroundManager.viewport$ = ActiveCanvas.position$.pipe(
+      map((position) => ({
+        scale: position.scale,
+        left: position.x + Config.DEFAULT_CENTER_LEFT * position.scale,
+        top: position.y + Config.DEFAULT_CENTER_TOP * position.scale,
+        width: position.width,
+        height: position.height,
+        origin: 'center',
+        xOrientation: 'right-to-left',
+        yOrientation: 'bottom-to-top',
+      }))
+    );
     this.canvasBackgroundManager.afterDefaultImageLoadedCallback$ = this.backgroundFilterFunc$;
 
     this.activeCanvasService.setInitializedCanvasManager();

@@ -10,7 +10,7 @@ import { ContentListOptions } from '@hcworkspace/shared/content/list-management/
 export class ContentListContainerComponent implements OnInit {
   @Input() options: ContentListOptions;
   isAddListItemOpened = false;
-
+  
   constructor(private scopeService: ScopeService) {}
 
   ngOnInit() {

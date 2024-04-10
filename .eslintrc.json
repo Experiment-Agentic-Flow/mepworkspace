@@ -22,7 +22,7 @@
               },
               {
                 "sourceTag": "scope:shared",
-                "onlyDependOnLibsWithTags": ["scope:shared", "scope:legacy"]
+                "onlyDependOnLibsWithTags": ["scope:shared", "scope:legacy", "type:api"]
               },
               {
                 "sourceTag": "type:ui",
@@ -30,7 +30,7 @@
               },
               {
                 "sourceTag": "type:data-access",
-                "onlyDependOnLibsWithTags": ["type:data-access", "type:util", "type:model"]
+                "onlyDependOnLibsWithTags": ["type:data-access", "type:util", "type:model", "type:api"]
               },
               {
                 "sourceTag": "type:util",

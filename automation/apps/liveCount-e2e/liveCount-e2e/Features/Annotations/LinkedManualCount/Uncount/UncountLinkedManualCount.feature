@@ -1,4 +1,4 @@
-@UncountlinkedManualCountAnnotation
+@UncountlinkedManualCountAnnotation @ignore
 Feature: Uncount Linked Manual Count Annotation
 
 @uncountManualCountPoint

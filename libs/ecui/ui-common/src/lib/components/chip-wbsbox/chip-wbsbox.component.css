@@ -1,7 +1,7 @@
 .chip-wbsbox-title {
     height: 16px;
     color: #6A6976;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     line-height: 24px;
     font-weight: 400;
@@ -98,7 +98,7 @@
 
 .add-new-cost-center-text {
     color: #363545;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     font-size: 14px;
 }
 
@@ -109,21 +109,21 @@
 
 ::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
     font-style: italic;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     color: #BFBFC6;
     font-size: 14px;
 }
 
 :-ms-input-placeholder { /* Internet Explorer 10-11 */
     font-style: italic;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     color: #BFBFC6;
     font-size: 14px;
 }
 
 ::-webkit-input-placeholder { /* Microsoft Edge */
     font-style: italic;
-    font-family: "Open Sans";
+    font-family: 'Open Sans', sans-serif;
     color: #BFBFC6;
     font-size: 14px;
 }

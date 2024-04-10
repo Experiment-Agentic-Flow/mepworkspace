@@ -73,6 +73,14 @@ export class LoadLoadingComponent implements OnInit {
     //return "True Power (W)";
   }
 
+  getStringNotApplicable(): string {
+    // en string
+    return "N/A";
+
+    // nl string
+    //return "N.v.t.";
+  }
+
   getStringCalculatedTruePowerError(): string {
     return numberValidationErrorShort(this.calculatedTruePower, this.truePowerOptions!);
   }
@@ -117,7 +125,7 @@ export class LoadLoadingComponent implements OnInit {
   get calculatedTruePower(): any {
     //console.log(this.truePowerOptions?.calculatedTruePower);
     return this.hasVoltage() ? decimalPlaceFormatter(Number(this.truePowerOptions?.calculatedTruePower!),
-      this.truePowerOptions?.decimalPlaces!) : "N\\A";
+      this.truePowerOptions?.decimalPlaces!) : this.getStringNotApplicable();
   }
   set calculatedTruePower(calculatedTruePower: number){
     this.truePowerOptions!.calculatedTruePower = calculatedTruePower;

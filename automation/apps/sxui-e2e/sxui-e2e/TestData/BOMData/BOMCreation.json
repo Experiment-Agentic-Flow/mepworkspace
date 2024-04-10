@@ -51,7 +51,7 @@
     "CostCode": "none",
     "Description": "This is a test BOM",
     "Folder": "TestData/BOMImportFiles",
-    "FileName": "Sysque_Fabrication_Nine_Items.csv"
+    "FileName": "Sysque_Fabrication_Nine_Items_BDID.csv"
   },
   {
     "ItemLesserQuantity": "78",
@@ -79,5 +79,15 @@
     "Description": "This is a test BOM",
     "Folder": "TestData/BOMImportFiles",
     "FileName": "Accubid_Classic_Four_Items.csv"
+  },
+  {
+    "ItemLesserQuantity": "9",
+    "ItemGreaterQuantity": "1234",
+    "Format": "Accubid Classic",
+    "CostCode": "Sort Code 3",
+    "ErpCostCode": "050100",
+    "Description": "7 Item test BOM for Order + ERP Sync",
+    "Folder": "TestData/BOMImportFiles",
+    "FileName": "Accubid_Classic_Seven_Items.csv"
   }
 ]

@@ -18,7 +18,7 @@
 .cable-type-label-text {
     color: var(--primary-palette-trimble-gray, #252A2E);
     /* Button/Button 2 */
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 14px;
     font-style: normal;
     font-weight: 600;
@@ -60,7 +60,7 @@
 
 .cable-type-text-input-content {
     color: var(--neutral-gray-8, #464B52);
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     font-style: normal;
     font-weight: 700;
@@ -71,7 +71,7 @@
 
 .mat-select-type {
     // Controls the label font of the mat-select element.
-    --mat-select-trigger-text-font: Open Sans;
+    --mat-select-trigger-text-font: 'Open Sans', sans-serif;
     // Controls the label font size of the mat-select element.
     --mat-select-trigger-text-size: 12px;
 
@@ -82,7 +82,7 @@
 
 .mat-option-type {
     // Controls the label font of the mat-option element.
-    --mat-option-label-text-font: Open Sans;
+    --mat-option-label-text-font: 'Open Sans', sans-serif;
     // Controls the label font size of the mat-option element.
     --mat-option-label-text-size: 12px;
 

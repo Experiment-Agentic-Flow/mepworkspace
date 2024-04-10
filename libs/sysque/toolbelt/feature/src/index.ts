@@ -24,7 +24,7 @@ export * from './lib/+state/tool-belt.selector';
 export * from './lib/+state/toolbelt.actions';
 export * from './lib/+state/toolbelt-effects';
 export * from './lib/+state/toolbelt.actions';
-export * from './lib/sysque-system-options/sysque-system-options.component';
+export * from './lib/sysque-system-category-options/sysque-system-category-options.component';
 export * from './lib/popup-routing/popup-routing.component';
 export * from './lib/components/detailing/apply-id/apply-id.component';
 export * from './lib/components/add-fitting-popup/add-fitting-popup.component';
@@ -72,7 +72,6 @@ export * from './lib/+state/add-fitting-popup/add-fitting-popup-facade';
 export * from './lib/+state/add-fitting-panel-frame/add-fitting-panel-frame-facade';
 export * from './lib/+state/manage-mode-panel-frame/manage-mode-panel-frame-facade';
 export * from './lib/+state/add-family-information/add-family-information-facade';
-export * from './lib/+state/add-family-information-with-diagram/add-family-information-with-diagram-facade';
 export * from './lib/+state/system-manager/system-manager-facade';
 
 export * from './lib/+state/annotation-settings/annotation-settings-reducer';

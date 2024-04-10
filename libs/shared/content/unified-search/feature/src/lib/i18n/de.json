@@ -11,7 +11,8 @@
       "search": "Suchen",
       "clear": "Löschen",
       "searchTermRequired": "Suchbegriff erforderlich",
-      "searchTheEntireLibrary": "Suchen Sie in der gesamten Bibliothek"
+      "searchTheEntireLibrary": "Suchen Sie in der gesamten Bibliothek",
+      "minSearchTermLength": "Search text must be at least {{length}} characters"
     },
     "searchResults": {
       "noResultsText": "Keine Ergebnisse gefunden",

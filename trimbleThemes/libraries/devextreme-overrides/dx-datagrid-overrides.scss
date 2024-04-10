@@ -158,3 +158,18 @@
 :host ::ng-deep .dx-datagrid .dx-datagrid-filter-row .dx-menu-item-content .dx-icon {
   color: $col_gray_8;
 }
+
+// The grid applys 'dx-cell-modified' for new row cells that have been modified (including those with default values provided)
+// https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/DataGrid/DataValidation/MaterialBlueLight/
+//
+// This removes the green border that is shown on pre-populated cells within a new row, as it conflicts with out existing themes.
+// Should we wish to start highlighting new row cells after modification then this will need updating.
+:host ::ng-deep .dx-row-inserted .dx-cell-modified.dx-cell-modified::after {
+  border-color: transparent;  
+}
+
+// The default border color for new row cells that are invalid is a pale red that is not easily identified when focus is not on the cell.
+// This changes the red border on invalid cells within the new new row to be a darker red that matches the focused color
+:host ::ng-deep .dx-row-inserted .dx-validator.dx-datagrid-invalid.dx-datagrid-invalid::after {
+  border: 1px solid $col_red;
+}

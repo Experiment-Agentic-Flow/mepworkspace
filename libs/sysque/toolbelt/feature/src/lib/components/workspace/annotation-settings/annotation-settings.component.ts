@@ -5,7 +5,6 @@
 import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { AnnotationSettings, AnnotationSettingsInfo, AnnotationSettingsTabType, CurrentSelectionResult, DisplayUnit } from '../../../models/annotation-settings';
-import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { IAnnotationSettingsFacade, ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { GlobalConstants } from '../../../constants/global-constants';
 import { Observable, Subscription } from 'rxjs';
@@ -39,8 +38,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   currentSelectionResult: CurrentSelectionResult = new CurrentSelectionResult();
   buttonName: string = '';
 
-  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade,
-    @Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
+  constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
 
   ngOnInit(): void {
     // get data from xml file
@@ -61,7 +59,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
 
     this.RemoveSelectionsFromStorage();
 
-    this.toolbeltFacade.showWindow();
+    this.annotationSettingsFacade.showWindow();
 
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }

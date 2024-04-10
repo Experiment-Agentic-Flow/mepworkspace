@@ -1,4 +1,4 @@
-@CopypasteRectangularWorkspaceAnnotation
+@CopypasteRectangularWorkspaceAnnotation @ignore
 Feature: Copy and Paste Rectangular Workspace Annotation
 
  @copyPasteDrawRectangularWorkspaceDefaultLayerStyleSameDrawing

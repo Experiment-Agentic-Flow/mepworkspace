@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import { WbsTagsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
-import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPGridOptions,
+  createGridOptions,
+  createEditingOptions,
+  createSelectionOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable()
 export class WbsTagsGridConfig {
@@ -9,9 +14,15 @@ export class WbsTagsGridConfig {
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
       columns: this.getWbsTagsGridColumns(),
-      editing: {
+      editing: createEditingOptions({
+        allowAdding: true,
         mode: 'cell',
-      },
+        allowUpdating: false,
+      }),
+      repaintChangesOnly: true,
+      paging: {
+        enabled: false,
+      }
     });
 
   private getWbsTagsGridColumns() {

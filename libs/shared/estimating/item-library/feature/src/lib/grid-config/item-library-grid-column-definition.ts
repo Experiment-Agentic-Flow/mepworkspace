@@ -1,5 +1,10 @@
 import { Injectable } from '@angular/core';
-import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPColumnOptions,
+  createColumnOptions,
+  createRequiredRule,
+  defaultRequiredRule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
 @Injectable()
@@ -24,10 +29,13 @@ export class ItemLibraryGridColumnDefinition {
 
       createColumnOptions({
         allowEditing: true,
-        caption: this.translocoService.translate(`${featureScopeName}.columns.description`),
+        caption: this.translocoService.translate(`${featureScopeName}.columns.description.caption`),
         dataField: 'description',
         sortIndex: 0,
-        sortOrder: 'desc',
+        sortOrder: 'asc',
+        validationRules: [
+          createRequiredRule({ message: this.translocoService.translate(`${featureScopeName}.columns.description.requiredError`) }),
+        ],
       }),
 
       createColumnOptions({
@@ -61,7 +69,7 @@ export class ItemLibraryGridColumnDefinition {
         dataField: 'itemProps.unitPrice',
         dataType: 'number',
         cellTemplate: 'precisionTwoCell',
-        editorOptions: { format: '#0.00', step: 0, showClearButton: false },
+        editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0},
       }),
 
       createColumnOptions({
@@ -70,6 +78,7 @@ export class ItemLibraryGridColumnDefinition {
         caption: this.translocoService.translate(`${featureScopeName}.columns.priceQuantity`),
         dataField: 'itemProps.priceQuantity',
         dataType: 'number',
+        editorOptions: { step: 0, showClearButton: false, min: 1 },
       }),
 
       createColumnOptions({
@@ -79,7 +88,7 @@ export class ItemLibraryGridColumnDefinition {
         cellTemplate: 'precisionThreeCell',
         dataField: 'itemProps.laborHours',
         dataType: 'number',
-        editorOptions: { format: '#0.000', step: 0, showClearButton: false },
+        editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
       }),
 
       createColumnOptions({
@@ -88,6 +97,7 @@ export class ItemLibraryGridColumnDefinition {
         caption: this.translocoService.translate(`${featureScopeName}.columns.laborQuantity`),
         dataField: 'itemProps.laborQuantity',
         dataType: 'number',
+        editorOptions: { step: 0, showClearButton: false, min: 1 },
       }),
 
       createColumnOptions({

@@ -13,10 +13,8 @@
         (addItemClicked)="onAddListItemClicked()"
         id="contentListGrid"
         class="content-list-grid"
-        [columnOptions]="options.listItemOptions.columnOptions"
         [isAddListItemOpen]="isAddListItemOpened"
-        [isAddItemToListEnabled]="options.listItemOptions.isAddItemToListEnabled"
-        [isCreateItemEnabled]="options.listItemOptions.isCreateItemEnabled"
+        [listItemOptions]="options.listItemOptions"
       ></mep-content-list-items-grid>
     </as-split-area>
   </as-split>

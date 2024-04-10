@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
-import { QuantityTakeoffConfig } from '../config/quantity-takeoff.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
@@ -16,6 +15,7 @@ import $ from 'jquery';
 import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Guid } from 'guid-typescript';
 import { takeoffManagerLoadedSuccess } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
+import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 
 describe('QuantityTakeoffService', () => {
   let service: QuantityTakeoffService;
@@ -40,7 +40,7 @@ describe('QuantityTakeoffService', () => {
       ],
       providers: [
         QuantityTakeoffService,
-        { provide: QuantityTakeoffConfig, useFactory: () => configStub },
+        { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
         provideMockStore(),
@@ -161,9 +161,8 @@ describe('QuantityTakeoffService', () => {
 
   it('should notify with a failed message for non-update request failures', () => {
     const toastService = TestBed.inject(MepToastService);
-    const config = TestBed.inject(QuantityTakeoffConfig);
-    config.quantityTakeoffURI = 'http://quantityTakeoff.service';
-
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+    
     spyOn(toastService, 'error');
 
     const getMockStore = (options: any) => {
@@ -206,30 +205,28 @@ describe('QuantityTakeoffService', () => {
       itemType: QuantityTakeoffItemType.other,
     } as QuantityTakeoffItem;
 
-    const config = TestBed.inject(QuantityTakeoffConfig);
-    config.quantityTakeoffURI = 'http://quantityTakeoff.service';
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     service.addTakeoffItem(newTakeoffItem).subscribe();
 
-    const request = httpTestingController.expectOne(`${config.quantityTakeoffURI}/QuantityTakeoffItem`);
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem`);
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(newTakeoffItem);
   });
   it('should make a service call to delete takeoff item', () => {
     const deleteTakeoffItems = ['ItemID'];
 
-    const config = TestBed.inject(QuantityTakeoffConfig);
-    config.quantityTakeoffURI = 'http://quantityTakeoff.service';
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);;
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     service.deleteTakeoffItems(deleteTakeoffItems).subscribe();
 
-    const request = httpTestingController.expectOne(`${config.quantityTakeoffURI}/QuantityTakeoffItem`);
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem`);
     expect(request.request.method).toEqual('DELETE');
     expect(request.request.body).toEqual(deleteTakeoffItems);
   });

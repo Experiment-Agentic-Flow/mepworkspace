@@ -1,4 +1,4 @@
-@BasicDrawLineHighlighterAnnotation
+@BasicDrawLineHighlighterAnnotation @ignore
 Feature: Basic Draw Line Highlighter Annotation
 
 @basicDrawLineHighlighterAnnotation

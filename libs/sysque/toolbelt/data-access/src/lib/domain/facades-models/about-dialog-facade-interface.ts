@@ -5,6 +5,7 @@
 import { InjectionToken } from '@angular/core';
 
 export interface IAboutDialogFacade {
+    showWindow(): void;
     closeWindow(): any;
     getUserData(nameOfRequest: string): any;
 }

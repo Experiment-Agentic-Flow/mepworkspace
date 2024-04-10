@@ -1,0 +1,33 @@
+<ng-container *ngIf="{ setting:parallelCables$ | async, opts:parallelCablesOptions$ | async } as parallelCables">
+    <ng-container *ngIf="parallelCables.setting !== undefined && parallelCables.opts !== undefined">
+        <div class="grouping-cable-container" *transloco="let t">
+            <label class="grouping-section-header">{{t('cable.grouping.parallelCables')}}</label>
+            <div class="grouping-content-section">
+                <label class="grouping-content-section-label">{{t('cable.grouping.noOfParallelCables')}}</label>
+                <div class="number-stepper-section-container"
+                    [ngClass]="{'error' : checkParallelCableValidStr(noParallelCables.value, parallelCables.opts.noInParallel) === false }">
+                    <modus-button id="remParaCable" class="remove-button" button-style="borderless" color="secondary"
+                        (buttonClick)="onRemoveParallelCable(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)">
+
+                    </modus-button>
+                    <input id="noParallelCables" class="grouping-cable-text" name="noParallelCables" inputmode="numeric"
+                        type="number" [(ngModel)]="parallelCables.setting.noInParallel" #noParallelCables
+                        [ngClass]="{'error' : checkParallelCableValidStr(noParallelCables.value, parallelCables.opts.noInParallel) === false }"
+                        (change)="onUpdateParallelCable(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)"
+                        value="numberInParallel" min="0" max="20" style="width: -webkit-fill-available" />
+
+                    <modus-button id="addParaCable" class="add-button" button-style="borderless"
+                        (buttonClick)="onAddParallelCable(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)">
+                    </modus-button>
+                </div>
+            </div>
+            <label *ngIf="!checkParallelCableValidStr(noParallelCables.value, parallelCables.opts.noInParallel)"
+                class="grp-subtext-error">{{t('cable.grouping.errors.parallelCables',
+                {min:parallelCables.opts.noInParallel.minValue, max:parallelCables.opts.noInParallel.maxValue})}}
+            </label>
+            <modus-checkbox class="grouping-checkbox" label="{{t('cable.grouping.spacedMoreThan')}}" #isSpacedMoreThanTwo
+                checked="parallelCables.setting.isSpacedMoreThanTwo" *ngIf="parallelCables.opts.isSpacedMoreThanTwo.available"
+                (checkboxClick)="onUpdateIsSpacedMoreThanTwo(isSpacedMoreThanTwo.checked)"></modus-checkbox>
+        </div>
+    </ng-container>
+</ng-container>

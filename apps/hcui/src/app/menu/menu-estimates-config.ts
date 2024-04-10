@@ -90,12 +90,23 @@ export class MenuEstimatesConfig {
 
     const projects = [this.menuDefinition.projects(), this.menuDefinition.separator()];
 
+    const estimateWbsLink$ = this.license.featureEstimateLevelWBS$.pipe(
+      map((featureEstimateLevelWBS) => {
+        const entry = [];
+        if (featureEstimateLevelWBS) {
+          entry.push(this.menuDefinition.estimateWBS());
+        }
+        return entry;
+      })
+    );
+
     this.menuOptions$ = combineLatest([
       estimatesLink$,
       drawingsLink$,
       takeOffLink$,
       closeoutLink$,
       attachmentsLink$,
+      estimateWbsLink$,
       this.allEstimatesService.allEstimatesManagement$,
       this.myDistributorsMenuService.distributorManagement$,
       this.myContentMenuService.myContentManagement$,
@@ -107,22 +118,24 @@ export class MenuEstimatesConfig {
           takeoff,
           closeout,
           attachments,
+          estimateWBS,
           allEstimates,
           distributorManagement,
-          myContentManagement,
+          myContentManagement
         ]) => {
           const menuTopItems: Menu[] = [].concat(
-            allEstimates,
-            projects,
-            estimates,
-            attachments,
-            this.menuDefinition.separator(),
-            drawings,
-            takeoff,
-            this.menuDefinition.summary(),
-            closeout
-          );
-
+              allEstimates,
+              projects,
+              estimates,
+              attachments,
+              this.menuDefinition.separator(),
+              estimateWBS,
+              drawings,
+              takeoff,
+              this.menuDefinition.summary(),
+              closeout
+            );
+        
           const menuBottomItems: Menu[] = [].concat(
             myContentManagement,
             distributorManagement,

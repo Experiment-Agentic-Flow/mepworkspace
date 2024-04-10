@@ -13,4 +13,11 @@
     align-items: center;
     height: 100%;
   }
+
+  .isUpWards {
+    ::ng-deep .menu-bottom .menu-children.menu-children-expanded {
+      display: flex !important;
+      flex-direction: column-reverse !important;
+    }
+  }
 }

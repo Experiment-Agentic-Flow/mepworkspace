@@ -39,6 +39,9 @@ describe('CompanyWbsComponent', () => {
       get companySettings$() {
         return of([]);
       },
+      get featureHvacIndustry$() {
+        return of([]);
+      }
     };
 
     const wbsFacadeStub: WbsFacade = <any>{
@@ -149,20 +152,29 @@ describe('CompanyWbsComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
         region: region,
       },
+      <WbsTreeResponse>{
+        forestId: 'forestId',
+        id: 'treeId3',
+        name: 'WorkBreakdown3',
+        industry: DiscriminatorIndustry.HVAC,
+        region: region,
+      },
     ];
     const companySettings: CompanySettings = <any>{
       region: region,
+      selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC, DiscriminatorIndustry.Mechanical]
     };
 
     const wbsStateService = TestBed.inject(WbsStateService);
     spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
     spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
+     spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(true));
 
     const wbsFacade = TestBed.inject(WbsFacade);
     spyOn(wbsFacade, 'getCompanyCategories').and.returnValue(of(companyCategories));
 
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'translate').and.returnValues('Phase', 'Area');
+    spyOn(transloco, 'translate').and.returnValues('Phase', 'Area', 'System');
 
     const fixture = TestBed.createComponent(CompanyWbsComponent);
     const component = fixture.componentInstance;
@@ -185,12 +197,19 @@ describe('CompanyWbsComponent', () => {
           treeName: companyCategories[0].name,
           industry: companyCategories[0].industry,
         },
+        {
+          id: companyCategories[2].id,
+          forestId: companyCategories[2].forestId,
+          name: 'System',
+          treeName: companyCategories[2].name,
+          industry: companyCategories[2].industry,
+        },
       ];
 
     expect(component.gridOptions).toBeDefined();
     expect(component.wbsList).toEqual(wbsList);
     expect(component.gridOptions.dataSource).toBeDefined();
-    expect(wbsFacade.getCompanyCategories).toHaveBeenCalledWith(region, Tier.Pro);
+    expect(wbsFacade.getCompanyCategories).toHaveBeenCalledWith(region, Tier.Pro, [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC, DiscriminatorIndustry.Mechanical]);
   });
 
   it('should filter the list by region and Base tier', () => {
@@ -211,6 +230,7 @@ describe('CompanyWbsComponent', () => {
     const wbsStateService = TestBed.inject(WbsStateService);
     spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
     spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(false));
+    spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(true));
 
     const wbsFacade = TestBed.inject(WbsFacade);
     spyOn(wbsFacade, 'getCompanyCategories').and.returnValue(of(companyCategories));
@@ -235,7 +255,7 @@ describe('CompanyWbsComponent', () => {
       ];
 
     expect(component.wbsList).toEqual(wbsList);
-    expect(wbsFacade.getCompanyCategories).toHaveBeenCalledWith(region, Tier.Base);
+    expect(wbsFacade.getCompanyCategories).toHaveBeenCalledWith(region, Tier.Base, []);
   });
 
   it('should sort wbs list by name and industry', () => {
@@ -260,6 +280,12 @@ describe('CompanyWbsComponent', () => {
         treeName: 'wbs2',
         industry: DiscriminatorIndustry.Electrical,
       },
+      {
+        id: '4',
+        name: 'WorkBreakdown1',
+        treeName: 'wbs4',
+        industry: DiscriminatorIndustry.HVAC,
+      },
     ];
 
     const sortedList: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[] = [
@@ -268,6 +294,12 @@ describe('CompanyWbsComponent', () => {
         name: 'WorkBreakdown1',
         treeName: 'wbs1',
         industry: DiscriminatorIndustry.Electrical,
+      },
+      {
+        id: '4',
+        name: 'WorkBreakdown1',
+        treeName: 'wbs4',
+        industry: DiscriminatorIndustry.HVAC,
       },
       {
         id: '1',
@@ -286,6 +318,83 @@ describe('CompanyWbsComponent', () => {
     component.sortWbsByNameAndIndustry(list);
 
     expect(list).toEqual(sortedList);
+  });
+
+  it('should remove hvac wbs from list when hvac is disabled', () => {
+    const region = 'UK';
+    const companyCategories = [
+      <WbsTreeResponse>{
+        forestId: 'forestId',
+        id: 'treeId1',
+        name: 'WorkBreakdown1',
+        industry: DiscriminatorIndustry.Electrical,
+        region: region,
+      },
+      <WbsTreeResponse>{
+        forestId: 'forestId',
+        id: 'treeId2',
+        name: 'WorkBreakdown2',
+        industry: DiscriminatorIndustry.Electrical,
+        region: region,
+      },
+      <WbsTreeResponse>{
+        forestId: 'forestId',
+        id: 'treeId3',
+        name: 'WorkBreakdown3',
+        industry: DiscriminatorIndustry.HVAC,
+        region: region,
+      },
+    ];
+    const companySettings: CompanySettings = <any>{
+      region: region,
+      selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC, DiscriminatorIndustry.Mechanical]
+    };
+
+    const wbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
+    spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
+    spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(false));
+
+    const wbsFacade = TestBed.inject(WbsFacade);
+    spyOn(wbsFacade, 'getCompanyCategories').and.returnValue(of(companyCategories));
+
+    const transloco = TestBed.inject(TranslocoService);
+    spyOn(transloco, 'translate').and.returnValues('Phase', 'Area', 'Area');
+
+    const fixture = TestBed.createComponent(CompanyWbsComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    const wbsList: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry }[] =
+      [
+        {
+          id: companyCategories[1].id,
+          forestId: companyCategories[1].forestId,
+          name: 'Area',
+          treeName: companyCategories[1].name,
+          industry: companyCategories[1].industry,
+        },
+        {
+          id: companyCategories[2].id,
+          forestId: companyCategories[2].forestId,
+          name: 'Area',
+          treeName: companyCategories[2].name,
+          industry: companyCategories[2].industry,
+        },
+        {
+          id: companyCategories[0].id,
+          forestId: companyCategories[0].forestId,
+          name: 'Phase',
+          treeName: companyCategories[0].name,
+          industry: companyCategories[0].industry,
+        },
+      ];
+
+    expect(component.gridOptions).toBeDefined();
+    expect(component.wbsList).toEqual(wbsList);
+    expect(component.gridOptions.dataSource).toBeDefined();
+    expect(wbsFacade.getCompanyCategories).toHaveBeenCalledWith(region, Tier.Pro, [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical]);
   });
 
   describe('openSelectedCategory', () => {

@@ -1,11 +1,12 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SearchBarComponent } from './search-bar.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('SearchBarComponent', () => {
   let component: SearchBarComponent;
@@ -61,6 +62,52 @@ describe('SearchBarComponent', () => {
       fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click();
 
       expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
+    });
+
+    it('should show search term required validation toast', () => {
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue('searchTermRequired');
+      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      searchInput.value = '   ';
+      searchInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click();
+
+      expect(toastService.error).toHaveBeenCalledWith('searchTermRequired');
+    });
+
+    it('should show minimum search term length validation toast', () => {
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue('minSearchTermLength');
+      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      searchInput.value = 'pi';
+      searchInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click();
+
+      expect(toastService.error).toHaveBeenCalledWith('minSearchTermLength');
+    });
+
+    it('should show minimum search term configuration length validation toast', () => {
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue('minSearchTermLength');
+      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      searchInput.value = 'pipe';
+      searchInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      component.config = { searchTermMinLength: 5 };
+      fixture.detectChanges();
+
+      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click();
+
+      expect(toastService.error).toHaveBeenCalledWith('minSearchTermLength');
     });
 
     it('should emit the entered search term when the user presses the enter key from the search input', () => {

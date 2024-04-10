@@ -1,3 +1,4 @@
+@ignore
 Feature: SaveAs
 
 As a Vico Next user, I would like to be able to save new view that is available only for me

@@ -10,7 +10,7 @@
       [panelWidth]="'100%'"
       [showCloseBtn]="true"
       [isHeaderHidden]="false"
-      [showMepBusy]="false"
+      [showMepBusy]="isAddItemSpinnerVisible$ | async"
       [mepBusySize]="'medium'"
     >
       <ng-template #headerTitleTemplate>

@@ -25,6 +25,7 @@ namespace MEP.automation.core.Helpers
       if (size == "small") Thread.Sleep(100);
       if (size == "medium") Thread.Sleep(300);
       if (size == "large") Thread.Sleep(1000);
+      if (size == "xlarge") Thread.Sleep(2000);
     }
 
     public IReadOnlyCollection<IWebElement> WaitUntilAllElementsArePresent(By locator, double maxWaitMs = Times.MINUTE)

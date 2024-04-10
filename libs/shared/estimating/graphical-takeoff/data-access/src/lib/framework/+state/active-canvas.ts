@@ -15,7 +15,9 @@ export default class ActiveCanvas {
   static foregroundCanvas: MepCanvas;
 
   private static _position$ = new BehaviorSubject({ scale: 1, x: 0, y: 0, width: 0, height: 0 });
-  static position$ = this._position$.asObservable();
+  static get position$() {
+    return this._position$.asObservable();
+  };
 
   static zoom$ = this.position$.pipe(map((position) => position.scale));
 
