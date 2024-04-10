@@ -69,6 +69,7 @@ import {
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
+  TOOLS,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -1233,6 +1234,10 @@ describe('MainGraphicalTakeoffComponent', () => {
             component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
 
             const area = { source: 'test' } as PatternSearchArea;
+            activeCanvasService.activeTool$.next({
+              source: toolsProvider.autoCountSearch.id,
+              name: TOOLS.patternSearch,
+            });
             activeContext$.next({ type: AutocountContextType.DefiningPrimarySearch, area });
 
             // close tool
@@ -1258,6 +1263,10 @@ describe('MainGraphicalTakeoffComponent', () => {
             component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
 
             const area = { source: 'test', secondarySearchArea: { searchId: 'test-search-id' } } as PatternSearchArea;
+            activeCanvasService.activeTool$.next({
+              source: toolsProvider.autoCountSearch.id,
+              name: TOOLS.patternSearch,
+            });
             activeContext$.next({ type: AutocountContextType.DefiningSecondarySearch, area });
 
             // close tool
@@ -1322,6 +1331,22 @@ describe('MainGraphicalTakeoffComponent', () => {
             );
           });
         });
+        describe('on NotifyingAutomatedFound', () => {
+          it('should not cancel the active tool', () => {
+            const activeContext$ = new BehaviorSubject<AutocountContext>({
+              type: AutocountContextType.None,
+            });
+            autocountFacade.activeContext$ = activeContext$;
+            createComponent();
+
+            activeContext$.next({ type: AutocountContextType.NotifyingAutomatedFound });
+            activeCanvasService.activeTool$.next({
+              name: AnnotationGroupType.lengthTakeoff,
+            });
+
+            expect(canvasManager.cancelRun).not.toHaveBeenCalled();
+          });
+        });
       });
 
       describe('onPrimaryAutoCountSnackbarCancelled', () => {
@@ -1335,7 +1360,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       describe('onSecondaryAutoCountSnackbarCancelled', () => {
-        it('should set context to review in grid if search is not automated', () => {
+        it('should set context to review in grid if search is not automated ', () => {
           autocountFacade.selectedSearch$ = of({ isAutomated: false } as SearchResult);
           createComponent();
 
@@ -2838,6 +2863,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should set selected annotations', () => {
         const data: ObjectsSelectedCallbackData = {
           selectedAnnotationIds: ['id-1', 'id-2'],
+          isExternal: false,
         };
         const callback = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
@@ -2846,7 +2872,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         createComponent().onNotifyUser(callback);
 
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith(['id-1', 'id-2']);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledOnceWith(['id-1', 'id-2'], data.isExternal);
       });
     });
 
@@ -5026,22 +5052,23 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
     });
 
-    it('should call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has value', () => {
+    it('should call sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds on init when takeoffIdToSelect has value', () => {
       fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.takeoffIdToSelect = new BehaviorSubject('3');
       fixture.detectChanges();
 
-      expect(canvasManager.selectObjectsByTakeoffId).toHaveBeenCalledWith('3', false);
+      expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['3']);
     });
 
     [undefined, null].forEach((takeoffId) => {
-      it('should not call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has no value', () => {
-        createComponent();
+      it('should not call sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds on init when takeoffIdToSelect has no value', () => {
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
         component.takeoffIdToSelect = new BehaviorSubject(takeoffId);
         fixture.detectChanges();
 
-        expect(canvasManager.selectObjectsByTakeoffId).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
       });
     });
 

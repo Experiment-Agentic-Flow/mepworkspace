@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { CalculationBaseType, ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { CalculationBaseType, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
@@ -106,6 +106,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 20,
           frequency: 1,
           itemDescription: '',
@@ -113,14 +114,14 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 2,
           labor: 6,
           priceUnit: 1,
-          laborUnit: 1,
-          hasMateria3DImage: false,
+          laborUnit: 1
         },
         {
           id: '2',
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 6,
           frequency: 1,
           itemDescription: '',
@@ -128,8 +129,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 3,
           labor: 4,
           priceUnit: 2,
-          laborUnit: 2,
-          hasMateria3DImage: false,
+          laborUnit: 2
         }
       ])
     );
@@ -154,6 +154,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 5,
           frequency: 1,
           itemDescription: '',
@@ -161,14 +162,14 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 250,
           labor: 12,
           priceUnit: 3,
-          laborUnit: 4,
-          hasMateria3DImage: false,
+          laborUnit: 4
         },
         {
           id: '2',
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 10,
           frequency: 1,
           itemDescription: '',
@@ -176,8 +177,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 1500,
           labor: 225,
           priceUnit: 3,
-          laborUnit: 4,
-          hasMateria3DImage: false,
+          laborUnit: 4
         }
       ];
 
@@ -195,6 +195,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 5,
           frequency: 1,
           itemDescription: '',
@@ -202,14 +203,14 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 250,
           labor: 12,
           priceUnit: 2,
-          laborUnit: 4,
-          hasMateria3DImage: false,
+          laborUnit: 4
         },
         {
           id: '2',
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 22,
           frequency: 1,
           itemDescription: '',
@@ -217,8 +218,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 1500,
           labor: 225,
           priceUnit: 3,
-          laborUnit: 5,
-          hasMateria3DImage: false,
+          laborUnit: 5
         }
       ];
 
@@ -237,6 +237,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           source: ItemSourceType.Topaz,
           sourceId: '11',
           calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
           quantity: 5,
           frequency: 1,
           itemDescription: '',
@@ -244,8 +245,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 250,
           labor: 12,
           priceUnit: 3,
-          laborUnit: 4,
-          hasMateria3DImage: false,
+          laborUnit: 4
         }
       ];
       

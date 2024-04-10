@@ -19,6 +19,7 @@ export class WbsStateApiService extends WbsStateService {
   estimateRegion$: Observable<Region>;
   estimateIndustry$: Observable<DiscriminatorIndustry>;
   featureProFixedWBS$: Observable<boolean>;
+  featureHvacIndustry$: Observable<boolean>;
   estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
 
   constructor(
@@ -33,6 +34,7 @@ export class WbsStateApiService extends WbsStateService {
     this.estimateIndustry$ = this.hcuiEstimatesFacade.selectedEstimateIndustry$;
     this.estimateRegion$ = this.hcuiEstimatesFacade.selectedEstimateRegion$;
     this.featureProFixedWBS$ = this.licenseFacade.featureProFixedWBS$;
+    this.featureHvacIndustry$ = this.licenseFacade.featureHvacIndustry$;
     this.estimateWbsTreeList$ = this.hcuiEstimatesFacade.wbsTreeList$;
   }
 }
