@@ -14,7 +14,6 @@ import { combineLatest } from 'rxjs/operators';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Router } from '@angular/router';
 import { AdditionalProjectFieldsComponent } from './additional-project-fields/additional-project-fields.component';
-import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
   selector: 'mep-csui-projects',
@@ -23,7 +22,6 @@ import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/
   standalone: true,
   imports: [
     SharedPlatformProjectsFeatureModule,
-    SharedPlatformProjectsModelModule,
     SharedUserInterfaceMepToolbarModule,
     SharedPlatformProjectsDataAccessModule,
     SharedUserInterfaceMepToolbarModule,
