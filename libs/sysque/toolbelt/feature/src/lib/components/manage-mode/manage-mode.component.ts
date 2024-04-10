@@ -10,7 +10,7 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 import { Observable } from 'rxjs';
 import {
   IManageModePanelFrameFacade,
-  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
+  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN
 } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
 import { GlobalConstants } from '../../constants/global-constants';
@@ -26,29 +26,30 @@ export class ManageModeComponent implements OnInit {
   @Output() replaceStatus = new EventEmitter<boolean[]>();
   @Output() CopyCategoryToDestSystem: EventEmitter<void> = new EventEmitter();
   @Input() isManageMode: boolean = false;
-  stateCategoryList$: Observable<TabDescription[]>;
-  stateFittingsList$: Observable<Item[]>;
-  sourceStateSystemInfo$: Observable<SystemInfo[]>;
-  sourceStateCategoryList$: Observable<TabDescription[]>;
-  destinationStateSystemInfo$: Observable<SystemInfo[]>;
-  destinationStateCategoryList$: Observable<TabDescription[]>;
-  addFittingMode = true;
-  warningMessage: string = '';
-  showAlert = false;
-  replaceAll = false;
-  showDialog = false;
-  alertType = AlertType.Warning;
-  pasteItemInfoList: PastedItemsInfo[] = [];
-  duplicateItemList: PastedItemsInfo[];
-  duplicateListIndex = 0;
-  itemName: string = '';
-  currentItem: Item;
-  srcSelectedSystem: string;
-  destSelectedSystem: string;
-  popUpMsgContent: string;
-  popUpMsgTitle: string;
-  IsCopyCategory = false;
-  showHangerAlert = false;
+  public stateCategoryList$: Observable<TabDescription[]>;
+  public stateFittingsList$: Observable<Item[]>;
+  public sourceStateSystemInfo$: Observable<SystemInfo[]>;
+  public sourceStateCategoryList$: Observable<TabDescription[]>;
+  public destinationStateSystemInfo$: Observable<SystemInfo[]>;
+  public destinationStateCategoryList$: Observable<TabDescription[]>;
+  public addFittingMode = true;
+  public warningMessage: string = '';
+  public showAlert = false;
+  public replaceAll = false;
+  public showDialog = false;
+  public alertType = AlertType.Warning;
+  public pasteItemInfoList: PastedItemsInfo[] = [];
+  public duplicateItemList: PastedItemsInfo[];
+  public duplicateListIndex = 0;
+  public itemName: string = '';
+  public currentItem: Item;
+  public srcSelectedSystem: string;
+  public destSelectedSystem: string;
+  public popUpMsgContent: string;
+  public popUpMsgTitle: string;
+  public IsCopyCategory = false;
+  public showHangerAlert = false;
+  
   @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
 
   constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}

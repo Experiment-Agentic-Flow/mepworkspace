@@ -33,31 +33,32 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   @Input() showRootPath: boolean;
   @Output() pasteError: EventEmitter<string> = new EventEmitter<string>();
   @Output() showDuplicateError: EventEmitter<PastedItemsInfo[]> = new EventEmitter<PastedItemsInfo[]>();
-  sourceState: SysqueElectricalState = new SysqueElectricalState();
-  categoryList$: Observable<TabDescription[]>;
-  fittingsList$: Observable<Item[]>;
-  systemInfo$: Observable<SystemInfo[]>;
-  state: SysqueElectricalState = new SysqueElectricalState();
-  system: string = '';
-  menuItems: any[] = [
+  public sourceState: SysqueElectricalState = new SysqueElectricalState();
+  public categoryList$: Observable<TabDescription[]>;
+  public fittingsList$: Observable<Item[]>;
+  public systemInfo$: Observable<SystemInfo[]>;
+  public state: SysqueElectricalState = new SysqueElectricalState();
+  public system: string = '';
+  public menuItems: any[] = [
     { label: 'Create System', disabled: false },
     { label: 'Rename System', disabled: this.system === '' },
     { label: 'Remove System', disabled: this.system === '' },
   ];
-  destinationMenuItems: any[] = [{ text: 'Paste' }];
-  isContextMenuVisible: boolean = this.system != '';
-  fittingsList: Item[];
-  tooltipItems: TooltipItem[] = [];
-  defaultCategory: string;
-  stateSystemInfo$: Observable<SystemInfo[]>;
-  stateCategoryList$: Observable<TabDescription[]>;
-  stateFittingsList$: Observable<Item[]>;
-  warningMsg: string = '';
-  copiedItemInfo: PastedItemsInfo = new PastedItemsInfo();
-  copiedItemList: PastedItemsInfo[] = [];
-  categories = SystemCategories.getSystemCategories().slice(2, 7);
-  IsCopyCategory = false;
-  isHangerSetUp = false;
+  public isContextMenuVisible: boolean = this.system != '';
+  public destinationMenuItems: any[] = [{ text: 'Paste' }];
+  public fittingsList: Item[];
+  public tooltipItems: TooltipItem[] = [];
+  public defaultCategory: string;
+  public stateSystemInfo$: Observable<SystemInfo[]>;
+  public stateCategoryList$: Observable<TabDescription[]>;
+  public stateFittingsList$: Observable<Item[]>;
+  public warningMsg: string = '';
+  public copiedItemInfo: PastedItemsInfo = new PastedItemsInfo();
+  public copiedItemList: PastedItemsInfo[] = [];
+  public categories = SystemCategories.getSystemCategories().slice(2, 7);
+  public IsCopyCategory = false;
+  public isHangerSetUp = false;
+
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
   constructor(
