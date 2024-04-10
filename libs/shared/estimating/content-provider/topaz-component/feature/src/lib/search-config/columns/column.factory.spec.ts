@@ -14,14 +14,11 @@ describe('ColumnFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        ColumnFactory,
-        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-      ],
+      providers: [ColumnFactory, { provide: TRANSLOCO_SCOPE, useFactory: () => scopes }],
     });
   });
 
@@ -40,31 +37,31 @@ describe('ColumnFactory', () => {
     },
     {
       dataField: 'itemType',
-      caption: 'd'
+      caption: 'd',
     },
     {
       dataField: 'manufacturerName',
-      caption: 'e'
+      caption: 'e',
     },
     {
       dataField: 'unitPrice',
       alignment: 'right',
       cellTemplate: 'precisionTwoCell',
-      caption: 'e'
+      caption: 'e',
     },
     {
       dataField: 'laborHours',
       cellTemplate: 'precisionThreeCell',
-      caption: 'f'
+      caption: 'f',
     },
     {
       dataField: 'priceQuantity',
-      caption: 'g'
+      caption: 'g',
     },
     {
       dataField: 'installationType',
-      caption: 'h'
-    }
+      caption: 'h',
+    },
   ].forEach((expectedColumn) => {
     it(`should provide the component column ${expectedColumn.dataField} definition including a translated caption`, () => {
       const validTranslationKey = `columns.${expectedColumn.dataField}`;
@@ -78,7 +75,30 @@ describe('ColumnFactory', () => {
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
-      subject.getColumns().subscribe((result) => (columns = result));
+      subject.getColumns(false).subscribe((result) => (columns = result));
+
+      expect(columns).toEqual(jasmine.arrayContaining([jasmine.objectContaining(expectedColumn)]));
+    });
+  });
+
+  [
+    { dataField: 'material', caption: 'material' },
+    { dataField: 'color', caption: 'color' },
+    { dataField: 'finish', caption: 'finish' },
+  ].forEach((expectedColumn) => {
+    it(`should provide the extended component column ${expectedColumn.dataField} definition including a translated caption`, () => {
+      const validTranslationKey = `columns.${expectedColumn.dataField}`;
+      const transloco = TestBed.inject(TranslocoService);
+
+      spyOn(transloco, 'selectTranslate')
+        .withArgs(jasmine.anything(), jasmine.anything(), undefined)
+        .and.returnValue(of(''))
+        .withArgs(validTranslationKey, jasmine.anything(), undefined)
+        .and.returnValue(of(expectedColumn.caption));
+
+      const subject = TestBed.inject(ColumnFactory);
+      let columns: MEPColumnOptions[];
+      subject.getColumns(true).subscribe((result) => (columns = result));
 
       expect(columns).toEqual(jasmine.arrayContaining([jasmine.objectContaining(expectedColumn)]));
     });
@@ -90,7 +110,7 @@ describe('ColumnFactory', () => {
     spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ColumnFactory);
-    subject.getColumns().subscribe();
+    subject.getColumns(false).subscribe();
 
     expect(translateSubject.observers.length).toBe(0);
   });
@@ -98,13 +118,13 @@ describe('ColumnFactory', () => {
   it(`should lazily load translations for the current feature scope`, () => {
     const expectedScope = { scope: featureScopeName };
     let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
-    translocoScopes.push({ scope: 'other-feature-scope'}, expectedScope);
+    translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
     const transloco = TestBed.inject(TranslocoService);
     const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
 
     const subject = TestBed.inject(ColumnFactory);
-    subject.getColumns().subscribe();
+    subject.getColumns(false).subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
   });

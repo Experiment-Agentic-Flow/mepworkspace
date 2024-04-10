@@ -1011,7 +1011,8 @@
       "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
       "addTagFail": "Failed to add tag",
-      "deleteTagFail": "Failed to delete tag"
+      "deleteTagFail": "Failed to delete tag",
+      "addTagSuccess": "Tag successfully added"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Tag name is required",
@@ -1322,7 +1323,8 @@
     "attachments": "Document Manager",
     "projects": "Projects",
     "allEstimates": "All Estimates",
-    "companyWBS": "Work Breakdown"
+    "companyWBS": "Work Breakdown",
+    "estimateWBS": "Work Breakdown"
   },
   "linkedView": {
     "nextStepToast": {
@@ -1335,19 +1337,5 @@
     "title": "Uh-oh. No license was found.",
     "message": "No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.",
     "logOut": "Log out"
-  },
-  "wbs": {
-    "companyCategoryBreadcrumb": "Company Breakdowns",
-    "grid": {
-      "name": "Name",
-      "industry": "Industry",
-      "toolbar": {
-        "createTag": "Create Tag"
-      }
-    },
-    "validationMessage": {
-      "nameRequired": "Tag name is required",
-      "nameAlreadyExists": "Tag name already exists in this breakdown"
-    }
   }
 }

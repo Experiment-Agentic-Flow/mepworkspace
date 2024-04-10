@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DataInitializerService } from './data-initializer.service';
@@ -88,18 +92,18 @@ describe('DataInitializerService', () => {
   });
 
   it('should send request and return project lsit', (done) => {
-    const systemName = 'selectedSystem';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.InitializeProjectList(systemName);
+    service.InitializeProjectList();
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetProjectList);
     done();
   });
 
   it('should send request and return wirefill spec lsit', (done) => {
     const projectName = 'selectedProject';
+    const category = 'selectedCategory';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.InitializeWireList(projectName);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetWireSpecList, [projectName]);
+    service.InitializeWireList(projectName,category);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetWireSpecList, [projectName,category]);
     done();
   });
 
@@ -144,11 +148,11 @@ describe('DataInitializerService', () => {
   });
 
   it('should send request and return OnlyFitting updated', (done) => {
-    const systemName = 'selectedSystem';
+    const elementShape = 'elementShape';
     const isChecked = true;
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.updateOnlyFitting(systemName, isChecked);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.UpdateIsOnlyFitting, [systemName, isChecked]);
+    service.updateOnlyFitting(elementShape, isChecked);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.UpdateIsOnlyFitting, [elementShape, isChecked]);
     done();
   });
 });

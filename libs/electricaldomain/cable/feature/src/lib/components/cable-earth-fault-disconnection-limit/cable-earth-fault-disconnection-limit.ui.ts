@@ -18,15 +18,13 @@ import { setDisconnectionTime, setMaxDisconnectionTimeMode } from '../../../../.
   templateUrl: './cable-earth-fault-disconnection-limit.ui.html',
   styleUrls: ['./cable-earth-fault-disconnection-limit.ui.scss', '../../../../../../common/styles/common.styles.scss'],
 })
-export class CableEarthFaultDisconnectionLimitUiComponent implements OnInit {
+export class CableEarthFaultDisconnectionLimitUiComponent {
   earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
   earthFaultDisconnectionTimeOptions: EarthFaultDisconnectionTimeOptions | undefined;
 
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
     this.initialize();
   }
-
-  ngOnInit(): void { }
 
   initialize(): void {
     //console.log('initialize in mep-cable-earth-fault-disconnection-limit-ui');

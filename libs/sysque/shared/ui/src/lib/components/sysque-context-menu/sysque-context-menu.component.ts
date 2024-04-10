@@ -12,6 +12,7 @@ import { Component, EventEmitter, Output, Input } from '@angular/core';
 export class SysQueContextMenuComponent {
   @Input() menuItems: any[];
   @Output() contextMenuItemSelected = new EventEmitter<string>();
+  @Output() contextMenuOpened = new EventEmitter<SysQueContextMenuComponent>();
   isContextMenuVisible = false;
 
   constructor() {}
@@ -22,6 +23,7 @@ export class SysQueContextMenuComponent {
     if (this.isContextMenuVisible) {
       this.hideContextMenu();
     } else {
+      this.contextMenuOpened.emit(this);
       this.isContextMenuVisible = true;
       document.addEventListener('click', this.hideContextMenu.bind(this));
     }

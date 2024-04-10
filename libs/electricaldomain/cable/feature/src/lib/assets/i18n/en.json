@@ -68,6 +68,7 @@
         "spacedMoreThan":"Spaced more than two cable diameter (grouping not applied)",
         "noInGroup": "Grouped Cables",
         "totalNoGrpCkts": "Total number of grouped circuits",
+        "arrangement": "Arrangement",
         "spacing": "Spacing",
         "supports": "No. of Supports",
         "supportsPerGroup": "Number of supports per group",

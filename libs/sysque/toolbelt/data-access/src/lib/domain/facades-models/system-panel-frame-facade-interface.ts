@@ -10,9 +10,8 @@ import { SystemInfo } from '../system-info';
 import { BooleanObject, SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
 import { TooltipItem } from '../tooltip-item';
 import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-detail';
-import { DownloadFamiliesReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes";
-import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-items';
-
+import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
+import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-item';
 
 export interface ISystemPanelFrameFacade {
   getAddFittingState(): SysqueElectricalState;
@@ -61,25 +60,25 @@ export interface ISystemPanelFrameFacade {
 
   selectClearance(): Observable<BooleanObject>;
 
-  getProjectList(systemName: string): void;
+  getProjectList(): void;
 
   selectProjectList(): Observable<string[]>;
 
-  getWireFillList(projectName: string): void;
+  getWireFillList(projectName: string, categoryName: string): void;
 
   selectWireFillList(): Observable<string[]>;
 
   updateSystemList(): void;
-  
+
   getFittings(systemName: string, categoryName: string): Item[];
 
   downloadUnreferencedFamilies(systemName: string): boolean;
 
   checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes;
 
-  getConfigurationLocation(): void;  
+  getConfigurationLocation(): void;
 
-  applyPanelData(panelData: SelectedPanelDataItem): void;
+  applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void;
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(

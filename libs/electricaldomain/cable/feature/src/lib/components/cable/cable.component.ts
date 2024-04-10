@@ -45,12 +45,11 @@ export class CableComponent implements OnInit {
   isLoaded$: Observable<boolean>;
   isApplying$: Observable<boolean>;
   isApplyEnabled$: Observable<boolean>;
-  lang: string;
 
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, route: ActivatedRoute, translocoService: TranslocoService) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.cableId = route.snapshot.paramMap.get('cableId') ?? '';
-    this.lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
+    let lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
     this.cable = {} as ViewCable;
     this.isLoaded$ = cableFacade.isLoaded$;
     this.isApplying$ = cableFacade.applying$;
@@ -58,22 +57,22 @@ export class CableComponent implements OnInit {
 
     translocoService.setFallbackLangForMissingTranslation({fallbackLang: 'en'});
     translocoService.setDefaultLang('en');
-    if(!translocoService.isLang(this.lang)){
-      console.log("Language does not exist:", this.lang);
-      this.lang = 'en';
+    if(!translocoService.isLang(lang)){
+      console.log("Language does not exist:", lang);
+      lang = 'en';
     }
-    translocoService.setActiveLang(this.lang);
-    
+    translocoService.setActiveLang(lang);
+    console.log("Language set to: ", lang);
   }
 
   ngOnInit(): void {
-    console.log('InitializeCable Params:' + 'ProjectId:', this.projectId + ' CableId:' + this.cableId + 'lang:' + this.lang);
+    console.log('InitializeCable Params:' + 'ProjectId:', this.projectId + ' CableId:' + this.cableId);
     this.initializeCable(this.projectId, this.cableId);
   }
 
 
   initializeCable(prjId: string, cableId: string): void {
-    this.store.dispatch(getCableOptions({ projectId: prjId, cableId: cableId, lang: this.lang}));
+    this.store.dispatch(getCableOptions({ projectId: prjId, cableId: cableId}));
     this.cableFacade.fetchedCable$.pipe().subscribe((cable => {
       if (cable !== null && cable !== undefined) {
         this.cable = cable;

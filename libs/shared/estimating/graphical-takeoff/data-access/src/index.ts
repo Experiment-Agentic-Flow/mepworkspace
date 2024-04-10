@@ -20,6 +20,7 @@ export * from './lib/framework/core/callback.data';
 export { default as Connection } from './lib/framework/core/connection';
 export * from './lib/framework/core/data-serializer';
 export { ObjectFactory } from './lib/framework/core/object-factory';
+export * from './lib/framework/core/paste-manager';
 export * from './lib/framework/core/utilities.object';
 export * from './lib/framework/core/utilities.pattern';
 export { default as WorkspaceUtil } from './lib/framework/core/utilities.workspace';
@@ -31,3 +32,4 @@ export * from './lib/framework/renderers/svg-renderer';
 export * from './lib/framework/renderers/symbol-point.renderer';
 export * from './lib/framework/utils/canvas-style-mapper';
 export * from './lib/shared-estimating-graphical-takeoff-data-access.module';
+

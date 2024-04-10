@@ -1,0 +1,117 @@
+using hcui_e2e.Helpers.Closeout;
+using hcui_e2e.Helpers.Common;
+using hcui_e2e.Model;
+using hcui_e2e.Pages.Closeout;
+using hcui_e2e.Pages.NavigationMenu;
+using MEP.automation.core.Helpers;
+using MEP.automation.project.Helper;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
+using TechTalk.SpecFlow;
+using Xunit;
+
+namespace hcui_e2e.Steps.CloseoutSteps
+{
+  [Binding]
+  public class DirectLaborSteps
+  {
+    private CommonHelper _commonHelper;
+    private NavigationMenuPage _navigationMenuPage;
+    private LaborPage _laborPage;
+    private DirectLaborHelper _directLaborHelper;
+    private DirectLaborPage _directLaborPage;
+    private NavigationHelper _navigationHelper;
+    private FinalPricingPage _finalPricingPage;
+    private ProjectHelper _projectHelper;
+    private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/DirectLabor.json"));
+    public DirectLaborSteps(CommonHelper commonHelper, NavigationMenuPage navigationMenuPage, LaborPage laborPage, DirectLaborHelper directLaborHelper, DirectLaborPage directLaborPage, NavigationHelper navigationHelper, ProjectHelper projectHelper, FinalPricingPage finalPricingPage)
+    {
+      _commonHelper = commonHelper;
+      _navigationMenuPage = navigationMenuPage;
+      _laborPage = laborPage;
+      _directLaborHelper = directLaborHelper;
+      _directLaborPage = directLaborPage;
+      _navigationHelper = navigationHelper;
+      _projectHelper = projectHelper;
+      _finalPricingPage = finalPricingPage;
+    }
+
+    [When(@"the estimator adds average crew rate for direct labor")]
+    public void WhenTheEstimatorAddsAverageCrewRateForDirectLabor()
+    {
+      _navigationMenuPage.ClickLabourLink();
+      _laborPage.ClickDirectLabor();
+      _directLaborHelper.AddAverageCrewRate(closeoutDataList[0]);
+    }
+
+    [Then(@"all totals should be calculated correctly based on added values")]
+    public void ThenAllTotalsShouldBeCalculatedCorrectlyBasedOnAddedValues()
+    {
+      _directLaborHelper.VerifyCalculatedTotalValues(closeoutDataList[0]);
+    }
+
+    [Given(@"the estimator adds average crew rate for direct labor")]
+    public void GivenTheEstimatorAddsAverageCrewRateForDirectLabor()
+    {
+      WhenTheEstimatorAddsAverageCrewRateForDirectLabor();
+    }
+
+    [When(@"the estimator edits average crew rate for direct labor")]
+    public void WhenTheEstimatorEditsAverageCrewRateForDirectLabor()
+    {
+      _directLaborHelper.AddAverageCrewRate(closeoutDataList[1]);
+    }
+
+    [Then(@"all totals should be calculated correctly based on edited values")]
+    public void ThenAllTotalsShouldBeCalculatedCorrectlyBasedOnEditedValues()
+    {
+      _directLaborHelper.VerifyCalculatedTotalValues(closeoutDataList[1]);
+    }
+
+    [When(@"the estimator deletes average crew rate for direct labor")]
+    public void WhenTheEstimatorDeletesAverageCrewRateForDirectLabor()
+    {
+      _directLaborHelper.AddAverageCrewRate(closeoutDataList[2]);
+    }
+
+    [Then(@"all totals should be calculated correctly")]
+    public void ThenAllTotalsShouldBeCalculatedCorrectly()
+    {
+      _directLaborHelper.VerifyCalculatedTotalValues(closeoutDataList[2]);
+    }
+
+    [Given(@"the estimator creates a project,estimate and navigates to closeout page")]
+    public void GivenTheEstimatorCreatesAProjectEstimateAndNavigatesToCloseoutPage()
+    {
+      _commonHelper.CommonStepsToNavigateToCloseout();
+    }
+
+    [Given(@"the estimator navigates to direct labor page")]
+    public void GivenTheEstimatorNavigatesToDirectLaborPage()
+    {
+      _navigationMenuPage.ClickLabourLink();
+      _laborPage.ClickDirectLabor();
+    }
+
+    [When(@"the estimator clicks on Back to Labor link")]
+    public void WhenTheEstimatorClicksOnBackToLaborLink()
+    {
+      _directLaborPage.ClickBackToLaborLink();
+    }
+
+    [Then(@"the estimator gets navigated to labor page")]
+    public void ThenTheEstimatorGetsNavigatedToLaborPage()
+    {
+      Assert.Equal(_navigationHelper.GetExpectedUrl("/estimate-closeout/labor"), _navigationHelper.GetCurrentUrl());
+      _laborPage.IsDirectLaborButtonVisible();
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [When(@"the estimator clicks on View link in Direct Labor section")]
+    public void WhenTheEstimatorClicksOnViewLinkInDirectLaborSection()
+    {
+      _finalPricingPage.ClickDirectLaborViewLink();
+    }
+  }
+}

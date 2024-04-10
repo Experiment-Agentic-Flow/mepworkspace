@@ -54,7 +54,13 @@ describe('DiscoverySearchAdapter', () => {
         {
           provide: DiscoverySearchAdapter,
           useFactory: () =>
-            new DiscoverySearchAdapter(discoverySearchServiceStub, toastServiceStub, contentFilters, [], LaborUnits.TrimbleLabor),
+            new DiscoverySearchAdapter(
+              discoverySearchServiceStub,
+              toastServiceStub,
+              contentFilters,
+              [],
+              LaborUnits.TrimbleLabor
+            ),
         },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
@@ -101,6 +107,9 @@ describe('DiscoverySearchAdapter', () => {
               },
               attributes: {
                 measureType: 'measure-type-1',
+                material: 'material-1',
+                color: 'color-1',
+                finish: 'finish-1',
               },
               contributors: [
                 {
@@ -124,22 +133,27 @@ describe('DiscoverySearchAdapter', () => {
         const discoverySearchService = TestBed.inject(DiscoverySearchService);
         searchOptions.search.text = 'steel';
         spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchResponse));
-        spyOn(discoveryItemMapper, 'mapToDiscoveryItem').withArgs(searchResponse.items[0], LaborUnits.TrimbleLabor).and.returnValue({
-          catalogNumber: 'catalog-number-1',
-          id: 'component-id-1',
-          itemDescription: 'description-1',
-          itemType: 'class-1',
-          installationType: 'installation-type-1',
-          laborHours: 1000,
-          laborQuantity: 0,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: 'measure-type-1',
-          size: 'component-name-1',
-          priceQuantity: 0,
-          unitPrice: 1000,
-          modelSources: [],
-          laborValues: {}
-        });
+        spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
+          .withArgs(searchResponse.items[0], LaborUnits.TrimbleLabor)
+          .and.returnValue({
+            catalogNumber: 'catalog-number-1',
+            id: 'component-id-1',
+            itemDescription: 'description-1',
+            itemType: 'class-1',
+            installationType: 'installation-type-1',
+            laborHours: 1000,
+            laborQuantity: 0,
+            manufacturerName: 'manufacturer-name-1',
+            measureType: 'measure-type-1',
+            size: 'component-name-1',
+            priceQuantity: 0,
+            unitPrice: 1000,
+            modelSources: [],
+            laborValues: {},
+            material: 'material-1',
+            color: 'color-1',
+            finish: 'finish-1',
+          });
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
         const emits = [];
@@ -167,7 +181,10 @@ describe('DiscoverySearchAdapter', () => {
             priceQuantity: 0,
             unitPrice: 1000,
             modelSources: [],
-            laborValues: {}
+            laborValues: {},
+            material: 'material-1',
+            color: 'color-1',
+            finish: 'finish-1',
           },
         ]);
       });
@@ -193,6 +210,9 @@ describe('DiscoverySearchAdapter', () => {
               },
               attributes: {
                 measureType: 'measure-type-1',
+                material: 'material-1',
+                finish: 'finish-1',
+                color: 'color-1',
               },
               contributors: [
                 {
@@ -224,6 +244,9 @@ describe('DiscoverySearchAdapter', () => {
               },
               attributes: {
                 measureType: 'measure-type-2',
+                material: 'material-2',
+                finish: 'finish-2',
+                color: 'color-2',
               },
               contributors: [
                 {
@@ -271,7 +294,10 @@ describe('DiscoverySearchAdapter', () => {
             priceQuantity: 100,
             unitPrice: 1000,
             modelSources: [],
-            laborValues: {}
+            laborValues: {},
+            material: 'material-1',
+            finish: 'finish-1',
+            color: 'color-1',
           })
           .withArgs(searchReponse.items[1], LaborUnits.TrimbleLabor)
           .and.returnValue({
@@ -288,7 +314,10 @@ describe('DiscoverySearchAdapter', () => {
             priceQuantity: 100,
             unitPrice: 1000,
             modelSources: [],
-            laborValues: {}
+            laborValues: {},
+            material: 'material-2',
+            finish: 'finish-2',
+            color: 'color-2',
           });
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
@@ -319,7 +348,10 @@ describe('DiscoverySearchAdapter', () => {
             priceQuantity: 100,
             unitPrice: 1000,
             modelSources: [],
-            laborValues: {}
+            laborValues: {},
+            material: 'material-1',
+            finish: 'finish-1',
+            color: 'color-1',
           },
           {
             catalogNumber: 'catalog-number-2',
@@ -335,7 +367,10 @@ describe('DiscoverySearchAdapter', () => {
             priceQuantity: 100,
             unitPrice: 1000,
             modelSources: [],
-            laborValues: {}
+            laborValues: {},
+            material: 'material-2',
+            finish: 'finish-2',
+            color: 'color-2',
           },
         ]);
       });

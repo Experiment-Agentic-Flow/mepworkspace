@@ -3,7 +3,7 @@ import { ApplyResponse, MaxDisconnectionTimeMode, Phase } from '../../../../../c
 import { CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, EuroClass, GroupingArrangement,
     InstallationMethod, ReducedNeutral, ViewCable} from './cable.models';
 
-export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string, lang: string}>());
+export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
 export const getCableOptionsSuccess = createAction('[Get Cable Options] Success', props<{projectId: string, cableId: string, cable: CableEntity}>());
 export const getCableOptionsFailure = createAction('[Get Cable Options] Failure', props<{error: any}>());
 

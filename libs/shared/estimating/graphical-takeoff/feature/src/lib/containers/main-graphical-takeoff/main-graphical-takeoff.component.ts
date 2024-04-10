@@ -59,6 +59,7 @@ import {
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
+  TOOLS,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -78,7 +79,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -149,7 +150,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   canRotate = true;
 
   isDrawingCompareListDialogVisible = false;
-  drawingCompareList: Drawing[];
   revisedDrawingForCompare: Drawing;
 
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
@@ -426,10 +426,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.takeoffIdToSelect
       ?.pipe(
         takeUntil(this.unsubscribe),
-        filter((takeoffId) => takeoffId != null)
+        filter((takeoffId) => Boolean(takeoffId))
       )
       .subscribe((takeoffId) => {
-        this.selectAnnotationsByTakeoffId(takeoffId);
+        this.sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds([takeoffId]);
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
@@ -698,10 +698,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  private selectAnnotationsByTakeoffId(takeoffId: string) {
-    this.canvasManager.selectObjectsByTakeoffId(takeoffId, false);
-  }
-
   private getDifferenceBetweenOldAndNewAnnotationsByPosition(
     oldAnnotations: Annotation[],
     newAnnotations: Annotation[]
@@ -764,7 +760,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autocountFacade.activeContext$.pipe(takeUntil(this.unsubscribe)).subscribe((context) => {
       this.snackbarService.toggleAutoCountDraw(false);
       this.snackbarService.toggleAutoCountDrawSecondary(false);
-      this.canvasManager.cancelRun(false);
+      if (this.activeCanvasToolName === TOOLS.patternSearch) {
+        this.canvasManager.cancelRun(false);
+      }
 
       switch (context?.type) {
         case AutocountContextType.DrawingPrimarySearch: {
@@ -986,13 +984,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
       .pipe(
         filter((isSuccess) => isSuccess),
-        withLatestFrom(this.drawingsFacade.allDrawings$),
         take(1)
       )
-      .subscribe(([_, allDrawings]) => {
-        this.drawingCompareList =
-          allDrawings?.filter((d) => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
-
+      .subscribe(() => {
         this.isDrawingComparePanelOpen = false;
         this.isDrawingCompareListDialogVisible = true;
       });
@@ -1253,7 +1247,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
       case CANVAS_CALLBACK_NAME.objectsSelectedCallBack: {
         const data = event.data as ObjectsSelectedCallbackData;
-        this.annotationsFacade.setSelectedAnnotations(data.selectedAnnotationIds);
+        this.annotationsFacade.setSelectedAnnotations(data.selectedAnnotationIds, data.isExternal);
         break;
       }
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:

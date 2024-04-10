@@ -20,7 +20,7 @@ import { DownloadFamiliesReturnCodes } from '../../models/download-families-retu
 
 import { PanelDetails } from '../../models/panel-detail';
 import { GlobalConstants } from '../../constants/global-constants';
-import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { CircuitList } from '../../models/paneldata-info';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
@@ -51,7 +51,7 @@ describe('SystemPanelFrameFacade', () => {
     facade = TestBed.inject(SystemPanelFrameFacade);
     localStorageService = TestBed.inject(LocalStorageService);
     jest.spyOn(facade, 'getTooltipItemInfo');
-    jest.spyOn(facade, 'applyPanelData');
+    jest.spyOn(facade, 'applyPanelDataLogic');
   });
 
   it('should dispatch getFittingsListAction when notifyGetFittingsListAction is called', () => {
@@ -198,11 +198,12 @@ describe('SystemPanelFrameFacade', () => {
 
   it('should dispatch initializeWireFillList action', () => {
     const projectName = 'test project';
+    const categoryName = 'test category';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.getWireFillList(projectName);
+    facade.getWireFillList(projectName, categoryName);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(initializeWireFillList({ projectName }));
+    expect(dispatchSpy).toHaveBeenCalledWith(initializeWireFillList({ projectName,categoryName }));
   });
 
   it('should dispatch getConfigurationLocation action', () => {
@@ -234,12 +235,11 @@ describe('SystemPanelFrameFacade', () => {
   });
 
   it('should dispatch initializeProjectList action when getProjectList is called', () => {
-    const systemName = 'testSystem';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.getProjectList(systemName);
+    facade.getProjectList();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(initializeProjectList({ systemName }));
+    expect(dispatchSpy).toHaveBeenCalledWith(initializeProjectList());
   });
 
   it('should select dockable panel list when selectDockablePanelList is called', (done) => {
@@ -443,17 +443,20 @@ describe('SystemPanelFrameFacade', () => {
   });
 
   it('should send request to apply panel data', () => {
-  
+    const applyPanelDataLogicSpy = jest.spyOn(facade, 'applyPanelDataLogic');
     const panelData: SelectedPanelDataItem = {
       selectedProjectName: 'project',
       selectedPanelName: 'panel',
       selectedCircuitLists: [new CircuitList()],
-      selectedSystemName: 'system'
+      selectedSystemName: 'system',
+      selectedCategory: '',
+      selectedWireFillSpec: ''
     };
     const sendRequestSpy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest');
   
-    facade.applyPanelData(panelData);
+    facade.applyPanelDataLogic(panelData, false);
   
-    expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.ApplyPanelData, [panelData]);
+    expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.ApplyPanelDataLogic, [panelData,false]);
+    expect(applyPanelDataLogicSpy).toHaveBeenCalledWith(panelData,false);
   });
 });

@@ -27,10 +27,12 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
   ) {
     this.stateService.laborUnits$
       .pipe(
-        switchMap((laborUnits) => {
+        withLatestFrom(this.stateService.isTopazExtendedAttributesEnabled$),
+        switchMap(([laborUnits, isTopazExtendedAttributesEnabled]) => {
           return this.topazComponentSearchConfigFactory.getSearchConfig(
             TopazComponentProvider.ElectricalUK,
-            laborUnits
+            laborUnits,
+            isTopazExtendedAttributesEnabled
           );
         })
       )
@@ -55,6 +57,9 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
           catalogNumber: discoveryItem.catalogNumber,
           itemType: discoveryItem.itemType,
           installationType: discoveryItem.installationType,
+          material: discoveryItem.material,
+          color: discoveryItem.color,
+          finish: discoveryItem.finish,
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,

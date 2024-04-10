@@ -48,9 +48,8 @@ export class OrchestrationEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private wbsFacade: WbsFacade,
-    private estimatesFacade: HcuiEstimatesFacade,
-    private licenseFacade: LicenseFacade
-  ) {}
+    private estimatesFacade: HcuiEstimatesFacade
+  ) { }
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
     () =>
@@ -271,8 +270,6 @@ export class OrchestrationEffects {
   duplicateEstimateSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.duplicateEstimateSuccess),
-      withLatestFrom(this.licenseFacade.featureDuplicateEstimate$),
-      filter(([_, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
       mergeMap(() => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         return [

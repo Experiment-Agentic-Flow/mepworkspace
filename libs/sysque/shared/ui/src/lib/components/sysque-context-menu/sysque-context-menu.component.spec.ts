@@ -27,7 +27,11 @@ describe('ContextMenuComponent', () => {
   });
 
   it('should show the context menu when showContextMenu is called', () => {
+    component.contextMenuOpened.emit = jest.fn();
+
     component.showContextMenu(new MouseEvent('click'));
+
+    expect(component.contextMenuOpened.emit).toHaveBeenCalled();
     expect(component.isContextMenuVisible).toBeTruthy();
   });
 

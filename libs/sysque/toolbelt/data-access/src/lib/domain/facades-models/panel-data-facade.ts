@@ -5,7 +5,7 @@
 import { InjectionToken } from "@angular/core";
 import { CircuitList } from "libs/sysque/toolbelt/feature/src/lib/models/paneldata-info";
 import { Observable } from "rxjs";
-import { SelectedPanelDataItem } from  "libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-items";
+import { SelectedPanelDataItem } from  "libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-item";
 
 
 export interface IPanelDataFacade{

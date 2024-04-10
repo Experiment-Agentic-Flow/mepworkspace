@@ -23,7 +23,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
   queryParamsEstimateId: string;
   autoCreateEstimateMode = false;
   userId: string;
-  featureDuplicateEstimate: boolean;
   isOnManageEstimate = false;
 
   constructor(
@@ -92,18 +91,15 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
 
         if (openExistingEstimate) {
           this.estimatesFacade.selectEstimate(autoCreateEstimateId);
-        } 
+        }
       });
 
     combineLatest([this.estimateStateService.userId$, this.estimateStateService.featureFlagData$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([userId, ffData]) => {
         this.userId = userId;
-        this.featureDuplicateEstimate = ffData.TruEst_DEV_DuplicateEstimate;
 
-        if (this.featureDuplicateEstimate) {
-          this.estimatesFacade.duplicateEstimateHubConnection(userId);
-        }
+        this.estimatesFacade.duplicateEstimateHubConnection(userId);
       });
 
     this.estimatesFacade.isOnManageEstimate$.pipe(takeWhile(() => this.alive)).subscribe((isOnManageEstimate) => {
@@ -116,9 +112,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
   }
 
   ngOnDestroy() {
-    if (this.featureDuplicateEstimate) {
-      this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
-    }
+    this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
     this.alive = false;
   }
 }

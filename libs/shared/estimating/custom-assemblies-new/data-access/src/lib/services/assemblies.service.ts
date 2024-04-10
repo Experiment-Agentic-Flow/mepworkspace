@@ -19,7 +19,7 @@ import {
   providedIn: 'root',
 })
 export class AssembliesService {
-  constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) { }
 
   private getAssemblies(listId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyResponse>> {
     return this.httpClient.get<PageResponse<AssemblyResponse>>(`${this.assembliesConfig.assemblyURI}/assemblies?listId=${listId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
@@ -40,14 +40,14 @@ export class AssembliesService {
           return of([firstAssembliesPage]);
         }
 
-        const assembliesRequests = [];
+        const assembliesRequests: Observable<PageResponse<AssemblyResponse>>[] = [];
 
         for (let page = 2; page <= firstAssembliesPage.totalPages; page++) {
           assembliesRequests.push(this.getAssemblies(listId, page));
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstAssembliesPage), ...assembliesRequests]);  //TODO - deprecated
+        return forkJoin([of(firstAssembliesPage), ...assembliesRequests]);
       }),
 
       // extractItemsFromPages method checks if are duplicates in responses
@@ -82,14 +82,14 @@ export class AssembliesService {
           return of([firstItemsPage]);
         }
 
-        const itemsRequests = [];
+        const itemsRequests: Observable<PageResponse<AssemblyItemUi>>[] = [];
 
         for (let page = 2; page <= firstItemsPage.totalPages; page++) {
           itemsRequests.push(this.getItems(assemblyId, page));
         }
-        
+
         //combine all requests together, including the first page result
-        return forkJoin([of(firstItemsPage), ...itemsRequests]) //TODO - deprecated
+        return forkJoin([of(firstItemsPage), ...itemsRequests])
       }),
 
       // extractItemsFromPages method checks if are duplicates in responses
@@ -123,11 +123,11 @@ export class AssembliesService {
     return itemsList;
   }
 
-  createAssembly(request: CreateAssemblyRequest) : Observable<CreateAssemblyResponse> {
+  createAssembly(request: CreateAssemblyRequest): Observable<CreateAssemblyResponse> {
     return this.httpClient.post<CreateAssemblyResponse>(`${this.assembliesConfig.assemblyURI}/assemblies`, request);
   }
 
-  editAssembly(assemblyId: string, request: ReplaceAssemblyRequest) : Observable<ReplaceAssemblyResponse> {
+  editAssembly(assemblyId: string, request: ReplaceAssemblyRequest): Observable<ReplaceAssemblyResponse> {
     return this.httpClient.put<ReplaceAssemblyResponse>(`${this.assembliesConfig.assemblyURI}/assemblies/${assemblyId}`, request);
   }
 
@@ -135,7 +135,7 @@ export class AssembliesService {
     return this.httpClient.delete<any>(`${this.assembliesConfig.assemblyURI}/assemblies/${assemblyId}`);
   }
 
-  saveAssemblyItems(request : ItemsRequest) : Observable<ItemsResponse> {
+  saveAssemblyItems(request: ItemsRequest): Observable<ItemsResponse> {
     return this.httpClient.post<ItemsResponse>(`${this.assembliesConfig.assemblyURI}/items/`, request);
   }
 }

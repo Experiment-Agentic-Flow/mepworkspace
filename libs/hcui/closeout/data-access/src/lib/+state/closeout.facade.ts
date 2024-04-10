@@ -59,15 +59,13 @@ export class CloseoutFacade {
   systemBreakdownList$ = this.store.pipe(select(closeoutQuery.getSystemBreakdownList));
   drawingBreakdownList$ = this.store.pipe(select(closeoutQuery.getDrawingBreakdownList));
 
-  lineItemTotalLabor$ = this.store.select(closeoutQuery.getLineItemTotalLabor);
-  lineItemTotalPrice$ = this.store.select(closeoutQuery.getLineItemTotalPrice);
-  lineItemDrawingBreakdowns$ = this.store.select(closeoutQuery.getLineItemDrawingBreakdowns);
-  lineItemWbsBreakdowns$ = this.store.select(closeoutQuery.getLineItemWbsBreakdowns);
+  lineItemBreakdowns$ = this.store.select(closeoutQuery.getLineItemBreakdowns);
+  lineItemTotalLaborAndTotalPrice$ = this.store.select(closeoutQuery.getLineItemTotalLaborAndPrice);
 
   closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
   isBusy$ = this.store.select(closeoutQuery.getStatus);
 
-  constructor(private store: Store<CloseoutPartialState>) {}
+  constructor(private store: Store<CloseoutPartialState>) { }
 
   private showLaborLanding: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowLaborLanding = this.showLaborLanding.asObservable();
@@ -237,16 +235,12 @@ export class CloseoutFacade {
   //END BREAKDOWN
 
   //BEGIN CLOSEOUT USING LINE ITEM
-  loadTotalLaborFromLineItem(selectedEstimateId: string) {
-    this.store.dispatch(new CloseoutActions.LoadTotalLaborFromLineItem(selectedEstimateId));
+  loadTotalLaborAndTotalPriceFromLineItem(selectedEstimateId: string) {
+    this.store.dispatch(CloseoutActions.loadTotalLaborAndTotalPriceFromLineItem({ selectedEstimateId }));
   }
 
   loadLaborDetailFromLineItem(selectedEstimateId: string) {
     this.store.dispatch(new CloseoutActions.LoadLaborDetailFromLineItem(selectedEstimateId));
-  }
-
-  loadTotalPriceFromLineItem(selectedEstimateId: string) {
-    this.store.dispatch(new CloseoutActions.LoadTotalPriceFromLineItem(selectedEstimateId));
   }
 
   loadBreakdownUsingLineItemData(breakdownsPayload: BreakdownsPayload, estimateId: string) {
@@ -337,7 +331,7 @@ export class CloseoutFacade {
     this.closeoutNavModel.next(closeoutNavModel);
   }
 
-  updateSubPayloadState(contractPayload: ContractPayloadModel, subContractorGroup: SubContractorGroup, estimateId: string ) {
+  updateSubPayloadState(contractPayload: ContractPayloadModel, subContractorGroup: SubContractorGroup, estimateId: string) {
     this.store.dispatch(CloseoutActions.updateSubPayloadState({ contractPayload, subContractorGroup, estimateId }));
   }
 

@@ -72,6 +72,8 @@ describe('HcuiAllEstimateGridComponent', () => {
     estimatesFacade.managedEstimate$ = of(null);
     estimatesFacade.selectedEstimateId$ = of(null);
     estimatesFacade.selectedEstimateLoaded$ = of(false);
+    estimatesFacade.selectedEstimateProjectId$ = of(null);
+    estimatesFacade.loaded$ = of(false);
 
     dialogServiceStub = MockService(MepDialogService, {
       customDialog: () => ({
@@ -80,7 +82,7 @@ describe('HcuiAllEstimateGridComponent', () => {
     });
 
     projectsApi = MockService(ProjectsApi);
-    projectsApi.isProjectDeleted$ = of(false);
+    projectsApi.deletedProjectsIds$ = of([]);
     projectsApi.resetSelectedProject = jasmine.createSpy('resetSelectedProject');
 
     TestBed.configureTestingModule({
@@ -383,10 +385,11 @@ describe('HcuiAllEstimateGridComponent', () => {
     );
   });
 
-  describe('isProjectDeleted$', () => {
+  describe('deletedProjectsIds$', () => {
     it('should show estimate unavailable dialog when the user tries to open an estimate whose project has been deleted in Connect', () => {
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsApi.isProjectDeleted$ = of(true);
+      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
+      estimatesFacade.selectedEstimateProjectId$ = of('id1');
 
       initComponent();
 
@@ -400,17 +403,26 @@ describe('HcuiAllEstimateGridComponent', () => {
         dialogWidth: '475px',
         useInnerHTML: true,
       } as MEPDialogOptions);
-      expect(component.isProjectDeleted).toBeTrue();
     });
 
     it('should not show estimate unavailable dialog when the user tries to open an estimate with valid project in Connect', () => {
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsApi.isProjectDeleted$ = of(false);
+      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
+      estimatesFacade.selectedEstimateProjectId$ = of('id3');
 
       initComponent();
 
       expect(dialogServiceStub.customDialog).not.toHaveBeenCalled();
-      expect(component.isProjectDeleted).toBeFalse();
+    });
+
+    it('should not check  if showEstimateUnavailableDialog has to be shown if no selectedEstimateProjectId', () => {
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
+      estimatesFacade.selectedEstimateProjectId$ = of(null);
+
+      initComponent();
+
+      expect(dialogServiceStub.customDialog).not.toHaveBeenCalled();
     });
   });
 
@@ -420,9 +432,12 @@ describe('HcuiAllEstimateGridComponent', () => {
         id: '123587',
       } as HcuiEstimateViewModel;
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsApi.isProjectDeleted$ = of(true);
+      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
+      estimatesFacade.selectedEstimateProjectId$ = of('id1');
+
       initComponent();
       component.selectedEstimateId = estimate.id;
+      fixture.detectChanges();
 
       component.onRowDblClick(estimate);
 
@@ -436,6 +451,7 @@ describe('HcuiAllEstimateGridComponent', () => {
         dialogWidth: '475px',
         useInnerHTML: true,
       } as MEPDialogOptions);
+      expect(dialogServiceStub.customDialog).toHaveBeenCalledTimes(2);
       expect(estimatesFacade.getEstimateData).not.toHaveBeenCalled();
     });
 

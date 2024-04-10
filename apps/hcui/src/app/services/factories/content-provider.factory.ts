@@ -173,11 +173,12 @@ export class ContentProviderFactory {
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
+      this.licenseFacade.featureItemLibraryNew$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate]: [boolean, boolean, Estimate]) => {
-        return this.getContentProviders(isUKLicense, isTopazDiscoveryNAMechEnabled, false, selectedEstimate.industry);
+      map(([isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate]: [boolean, boolean, boolean, Estimate]) => {
+        return this.getContentProviders(isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate.industry);
       })
     );
   }

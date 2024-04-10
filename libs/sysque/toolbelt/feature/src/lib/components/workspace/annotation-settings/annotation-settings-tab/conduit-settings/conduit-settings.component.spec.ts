@@ -98,7 +98,8 @@ describe('ConduitSettingsComponent', () => {
     getPropertiesPropertyByName : jest.fn().mockReturnValue(true),
     setDefaultSelectionToStorageByTabNameAndAnnotationName : jest.fn(),
     getTagsStateFromStorageByTabName : jest.fn().mockReturnValue({sizeTag: true, elevationTag: true, itemNumberTag: true, spoolTag: true}),
-    loadImageByTabAndState : jest.fn()
+    loadImageByTabAndState : jest.fn(),
+    getDataToLoadByTabAndAnnonationName : jest.fn().mockReturnValue(itemsFromXml[0])
   };
 
   beforeEach(async () => {

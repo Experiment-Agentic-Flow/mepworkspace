@@ -163,79 +163,72 @@
             margin-left: 240px;
         }
 
-        .instance-description-container{
+        .connectors-container {
+            padding-top: 20px;
+            padding-right: 3px;
+        }
+
+        .instance-description-container {
             width: 440px;
             height: 82px;
         }
 
-        .type-description-container{
+        .type-description-container {
             width: 440px;
             height: 82px;
             margin-top: 20px;
         }
 
-        .project-data-container{
+        .project-data-container {
             margin-top: 20px;
             margin-left: 330px;
         }
 
-        .wall-type-container{
-            margin-top: 20px;
+        .wall-type-container {
+            margin-top: 10px;
             margin-left: 360px;
-        
+
         }
+    }
+
+    .right-container {
+        height: 644px;
+        width: 492px;
+        padding: 24px;
     }
 }
 
 .action-container {
     display: flex;
+    justify-content: flex-end;
     width: 100%;
     padding: 20px;
     padding-top: 5px;
     gap: 8px;
 }
 
-.discard {
-    flex: 1 1 0;
-    padding-top: 5px;
-    padding-bottom: 7px;
-    padding-left: 12px;
-    padding-right: 12px;
-    color: rgba(0, 0, 0, 0.90);
-    font-size: 14px;
-    font-family: $primary-font;
-    font-weight: 400;
-    line-height: 20px;
-    word-wrap: break-word;
-    background: rgba(255, 255, 255, 0.70);
-    border-radius: 4px;
+.done {
+    height: 32px;
+    width: 240px;
+    margin-right: 8px;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    display: inline-flex;
-    height: 28px;
+    align-self: flex-end;
+    border-radius: 4px;
+    border: 1px solid $col_border_gray;
+    background: $col_button_primary;
 }
 
-.apply {
-    flex: 1 1 0;
-    padding-top: 5px;
-    padding-bottom: 7px;
-    padding-left: 12px;
-    padding-right: 12px;
-    color: white;
+.done ::content {
+    color: $col_white;
+    text-align: center;
+    font-feature-settings: 'rclt' off;
     font-size: 14px;
-    font-family: $primary-font;
+    font-style: normal;
     font-weight: 400;
     line-height: 20px;
-    word-wrap: break-word;
-    background: #005FB8;
-    border-radius: 4px;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    display: inline-flex;
-    height: 28px;
-}
+  }
 
 ::ng-deep .sysque-alert-text {
     font-family: $primary-font;

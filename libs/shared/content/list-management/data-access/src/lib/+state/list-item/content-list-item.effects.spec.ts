@@ -6,14 +6,20 @@ import { ReplaySubject, of, throwError } from 'rxjs';
 import { ContentListItemEffects } from './content-list-item.effects';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
-import { ContentListQuery } from '../content-list-management.selectors';
-import { ListItemActions } from './content-list-item.actions';
+import * as ContentListSelectors from '../../+state/list/content-list.selectors';
+import * as ListItemActions from './content-list-item.actions';
+import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
+import { cold, hot } from 'jasmine-marbles';
+import { HttpErrorResponse } from '@angular/common/http';
 
 describe('ContentListItemEffects', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
+    const resolverProviderMock = MockService(ListItemResolverProvider, {
+      getCurrentResolver: () => ({ scope: '', resolveSearchItem: () => of() }),
+    });
 
     TestBed.configureTestingModule({
       providers: [
@@ -21,6 +27,7 @@ describe('ContentListItemEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
+        { provide: ListItemResolverProvider, useFactory: () => resolverProviderMock },
       ],
     });
   });
@@ -39,13 +46,13 @@ describe('ContentListItemEffects', () => {
         itemProps: { propA: 'prop-a' },
       };
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListQuery.getSelectedList, { id: '' } as any);
+      store.overrideSelector(ContentListSelectors.getSelectedList, { id: '' } as any);
     });
 
     it('should make a request to save the created item into the currently selected list', () => {
       const selectedListId = 'selected-list-id';
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListQuery.getSelectedList, { id: selectedListId } as any);
+      store.overrideSelector(ContentListSelectors.getSelectedList, { id: selectedListId } as any);
 
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'addItemToList').mockReturnValue(of({} as any));
@@ -98,13 +105,13 @@ describe('ContentListItemEffects', () => {
         itemProps: { propA: 'prop-a-value' },
       };
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListQuery.getSelectedList, { id: '' } as any);
+      store.overrideSelector(ContentListSelectors.getSelectedList, { id: '' } as any);
     });
 
     it('should make a request to save the updated item', () => {
       const selectedListId = 'selected-list-id';
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListQuery.getSelectedList, { id: selectedListId } as any);
+      store.overrideSelector(ContentListSelectors.getSelectedList, { id: selectedListId } as any);
 
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'updateItem').mockReturnValue(of({} as any));
@@ -144,6 +151,181 @@ describe('ContentListItemEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual(ListItemActions.itemUpdatedSuccess({ itemId: 'item-id' }));
+    });
+  });
+
+  describe('resolveListItem', () => {
+    it('should dispatch a success action with the resolved list item when resolved successfully', () => {
+      const resolvedItem = { description: 'description' } as any;
+      const resolverProvider = TestBed.inject(ListItemResolverProvider);
+      const resolverMock = { scope: '', resolveSearchItem: jest.fn(() => of(resolvedItem)) };
+      jest.spyOn(resolverProvider, 'getCurrentResolver').mockReturnValue(resolverMock);
+      const subject = TestBed.inject(ContentListItemEffects);
+
+      // Act
+      actions$ = hot('-a', {
+        a: ListItemActions.itemSelectedToAdd({
+          itemProvider: 'provider',
+          itemId: 'item-id',
+        }),
+      }) as any;
+
+      // Assert
+      expect(subject.resolveListItem$).toBeObservable(
+        hot('-a', {
+          a: ListItemActions.itemResolveSuccess({
+            item: resolvedItem,
+          }),
+        })
+      );
+      expect(resolverMock.resolveSearchItem).toHaveBeenCalledWith('provider', 'item-id');
+    });
+
+    it('should dispatch a failure action when an error occurred while resolving the item', () => {
+      const resolverProvider = TestBed.inject(ListItemResolverProvider);
+      const resolverMock = {
+        scope: '',
+        resolveSearchItem: jest.fn(() => throwError(() => new Error('error resolving'))),
+      };
+      jest.spyOn(resolverProvider, 'getCurrentResolver').mockReturnValue(resolverMock);
+
+      const subject = TestBed.inject(ContentListItemEffects);
+
+      // Act
+      actions$ = hot('-a', {
+        a: ListItemActions.itemSelectedToAdd({
+          itemProvider: 'provider',
+          itemId: 'item-id',
+        }),
+      }) as any;
+
+      // Assert
+      expect(subject.resolveListItem$).toBeObservable(
+        hot('-(a|)', {
+          a: ListItemActions.itemResolveFailure(),
+        })
+      );
+    });
+
+    it('should dispatch a failure action when no item was resolved', () => {
+      const resolverProvider = TestBed.inject(ListItemResolverProvider);
+      const resolverMock = { scope: '', resolveSearchItem: jest.fn(() => of(null)) };
+      jest.spyOn(resolverProvider, 'getCurrentResolver').mockReturnValue(resolverMock);
+
+      const subject = TestBed.inject(ContentListItemEffects);
+
+      // Act
+      actions$ = hot('-a', {
+        a: ListItemActions.itemSelectedToAdd({
+          itemProvider: 'provider',
+          itemId: 'item-id',
+        }),
+      }) as any;
+
+      // Assert
+      expect(subject.resolveListItem$).toBeObservable(
+        hot('-a', {
+          a: ListItemActions.itemResolveFailure(),
+        })
+      );
+    });
+  });
+
+  describe('addItemToList', () => {
+    it('should dispatch a success action when the resolved item was successfully added to the selected list', () => {
+      const resolvedItem: ResolvedListItem = {
+        description: 'description',
+        source: 'source',
+        sourceIdentifier: 'identifier',
+        itemProps: { propA: 'prop-a' },
+      };
+      const addedItem: ContentListItem = {
+        id: 'id',
+        listId: 'list-id',
+        ...resolvedItem,
+      };
+
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListSelectors.getSelectedList, { id: 'list-id' } as any);
+
+      const listManagementService = TestBed.inject(ContentListManagementService);
+      jest.spyOn(listManagementService, 'addItemToList').mockReturnValue(of(addedItem));
+      const subject = TestBed.inject(ContentListItemEffects);
+
+      // Act
+      actions$ = hot('-a', {
+        a: ListItemActions.itemResolveSuccess({ item: resolvedItem }),
+      }) as any;
+
+      // Assert
+      expect(subject.addItemToList$).toBeObservable(
+        hot('-a', { a: ListItemActions.itemAddedToListSuccess({ item: addedItem }) })
+      );
+      expect(listManagementService.addItemToList).toHaveBeenCalledWith('list-id', resolvedItem);
+    });
+
+    it('should dispatch a failure action when the resolved item failed to be added to the list', () => {
+      const listManagementService = TestBed.inject(ContentListManagementService);
+      jest
+        .spyOn(listManagementService, 'addItemToList')
+        .mockImplementation(() => throwError(() => new Error('error adding')));
+
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListSelectors.getSelectedList, { id: 'list-id' } as any);
+
+      const subject = TestBed.inject(ContentListItemEffects);
+
+      // Act
+      actions$ = hot('-a', {
+        a: ListItemActions.itemResolveSuccess({ item: {} as any }),
+      }) as any;
+
+      // Assert
+      expect(subject.addItemToList$).toBeObservable(hot('-(a)', { a: ListItemActions.itemAddedToListFailure() }));
+    });
+  });
+
+  describe('itemDeleted$', () => {
+    it('should dispatch an action to itemDeletedSuccess after success deleting item', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListItemEffects);
+
+      const contentListManagementServiceResponse = cold('a', { a: true });
+      const serviceSpy = jest.spyOn(serviceStub, 'deleteItem').mockReturnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: ListItemActions.itemDeleted({
+          listId: '1234',
+          itemId: '2345',
+        }),
+      }) as any;
+
+      expect(subject.itemDeleted$).toBeObservable(
+        hot('-a', {
+          a: ListItemActions.itemDeletedSuccess(),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to itemDeletedFailure when there has been error deleting item', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListItemEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const listResponse = cold('#', {}, errorResponse);
+      jest.spyOn(serviceStub, 'deleteItem').mockReturnValue(listResponse);
+      actions$ = hot('-a', {
+        a: ListItemActions.itemDeleted({
+          listId: '1234',
+          itemId: '2345',
+        }),
+      }) as any;
+
+      expect(subject.itemDeleted$).toBeObservable(hot('-a', { a: ListItemActions.itemDeletedFailure() }));
     });
   });
 });

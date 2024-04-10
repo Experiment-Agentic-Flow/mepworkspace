@@ -13,6 +13,8 @@
     "duplicateDrawingName": "Voer een unieke tekeningnaam in",
     "cancel": "Annuleren",
     "save": "Opslaan",
+    "unmanagedDrawings": "Onbeheerde tekeningen",
+    "allDrawings": "Alle tekeningen",
     "search": "Zoeken"
   },
   "projectsWithoutConnect": {

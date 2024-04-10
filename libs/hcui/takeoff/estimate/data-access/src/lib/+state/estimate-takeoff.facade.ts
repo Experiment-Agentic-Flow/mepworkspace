@@ -3,6 +3,7 @@ import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.actions';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 import { Actions, ofType } from '@ngrx/effects';
@@ -29,10 +30,16 @@ export class EstimateTakeoffFacade {
     itemDescription: string;
     lineItemType: AnnotationGroupType;
   }>;
+  broadcastRefreshAuditTrailGrid$: Observable<void>;
+
+  toggleTakeoff$: Observable<{ toggleTakeoff: boolean }> = this.actions$.pipe(ofType(EstimateTakeoffActions.toggleTakeoff));
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>, private actions$: Actions) {
     this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));
     this.linkAnnotation$ = this.actions$.pipe(ofType(EstimateTakeoffActions.linkAnnotation));
+    this.broadcastRefreshAuditTrailGrid$ = this.actions$.pipe(
+      ofType(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid)
+    );
   }
 
   clearSelectedLineItem() {
@@ -112,5 +119,4 @@ export class EstimateTakeoffFacade {
       })
     );
   }
-  
 }

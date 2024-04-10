@@ -6,6 +6,7 @@ import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog
 import {
   defaultCancelWarningConfirmationDialog,
   defaultDeleteConfirmationDialog,
+  defaultDiscardChangesConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
   MEPDialogOptions,
@@ -187,6 +188,32 @@ describe('MepDialogService', () => {
           secondaryButtonText: translationKey + defaultCancelWarningConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultCancelWarningConfirmationDialog.isCloseDisabled,
           useInnerHTML : defaultCancelWarningConfirmationDialog.useInnerHTML
+        },
+      });
+    });
+  });
+
+  describe('discardChangesConfirmation', () => {
+    it('should call open on the dialog service with specific defaults', () => {
+      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+
+      mepDialogService.discardChangesConfirmation();
+
+      const translationKey = `${featureScopeName}.`;
+      expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
+        enableClose: false,
+        width: defaultDiscardChangesConfirmationDialog.dialogWidth,
+        height: defaultDiscardChangesConfirmationDialog.dialogHeight,
+        minHeight: defaultDiscardChangesConfirmationDialog.dialogMinHeight,
+        data: {
+          title: translationKey + defaultDiscardChangesConfirmationDialog.title,
+          message: translationKey + defaultDiscardChangesConfirmationDialog.message,
+          icon: undefined,
+          primaryButtonText: translationKey + defaultDiscardChangesConfirmationDialog.primaryButtonText,
+          secondaryButtonText: translationKey + defaultDiscardChangesConfirmationDialog.secondaryButtonText,
+          isCloseButtonDisabled: defaultDiscardChangesConfirmationDialog.isCloseDisabled,
+          useInnerHTML : defaultDiscardChangesConfirmationDialog.useInnerHTML
         },
       });
     });

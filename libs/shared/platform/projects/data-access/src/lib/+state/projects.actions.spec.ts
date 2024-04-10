@@ -124,7 +124,7 @@ describe('Projects Actions', () => {
   });
 
   it('should return getProjectFailure action', () => {
-    expect(fromProjects.getProjectFailure({ errorMessage: 'failed' }).type).toBe('[Projects] Get Project Failure');
+    expect(fromProjects.getProjectFailure({ errorMessage: 'failed', projectId: 'id' }).type).toBe('[Projects] Get Project Failure');
   });
 
   it('should return getFilesAndFolders action', () => {

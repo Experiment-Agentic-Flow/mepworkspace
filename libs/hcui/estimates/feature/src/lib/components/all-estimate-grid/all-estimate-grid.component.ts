@@ -9,7 +9,7 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
-import { combineLatest, filter, take, withLatestFrom } from 'rxjs';
+import { combineLatest, distinctUntilChanged, filter, take, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
@@ -32,7 +32,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   user: string;
   projectId: string;
   selectedEstimateId: string;
-  isProjectDeleted = false;
+  isSelectedEstimateProjectDeleted = false;
 
   constructor(
     private gridConfig: AllEstimateGridConfig,
@@ -78,15 +78,24 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       });
     this.user = this.route.snapshot.data['user'];
 
-    this.projectsApi.isProjectDeleted$
+    combineLatest([this.projectsApi.deletedProjectsIds$, this.estimatesFacade.selectedEstimateProjectId$, this.estimatesFacade.isOnManageEstimate$])
       .pipe(
-        withLatestFrom(this.estimatesFacade.isOnManageEstimate$),
-        filter(([isProjectDeleted, isOnManageEstimate]) => isProjectDeleted && !isOnManageEstimate),
+        distinctUntilChanged(([prevDeletedProjectsIds, prevSelectedEstimateProjectId], [currDeletedProjectsIds, currSelectedEstimateProjectId]) => {
+          // Check if selectedEstimateProjectId is different, the length or content of the deletedProjectsIds array are different
+          return !(
+            prevSelectedEstimateProjectId !== currSelectedEstimateProjectId ||
+            prevDeletedProjectsIds.length !== currDeletedProjectsIds.length ||
+            prevDeletedProjectsIds.some((item, index) => item !== currDeletedProjectsIds[index])
+          );
+        }),
+        filter(([_, selectedEstimateProjectId, isOnManageEstimate]) => !!selectedEstimateProjectId && !isOnManageEstimate),
         takeUntilDestroyed(this.destroy)
       )
-      .subscribe((_) => {
-        this.isProjectDeleted = true;
-        this.showEstimateUnavailableDialog();
+      .subscribe(([deletedProjectsIds, selectedEstimateProjectId]) => {
+        if (deletedProjectsIds.includes(selectedEstimateProjectId)) {
+          this.isSelectedEstimateProjectDeleted = true;
+          this.showEstimateUnavailableDialog();
+        }
       });
   }
 
@@ -115,7 +124,8 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   }
 
   onRowDblClick(estimate: HcuiEstimateViewModel) {
-    const isEstimateUnavailableReopened = this.selectedEstimateId === estimate.id && this.isProjectDeleted;
+    const isEstimateUnavailableReopened =
+      this.selectedEstimateId === estimate.id && this.isSelectedEstimateProjectDeleted;
     if (isEstimateUnavailableReopened) {
       this.showEstimateUnavailableDialog();
     } else {
