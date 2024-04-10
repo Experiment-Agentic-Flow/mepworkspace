@@ -84,7 +84,8 @@ Examples:
 
 Scenario: Replace Count based Custom item with Count based Item Library item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a count based Item Library item
+  And the estimator creates a count based item
+  And the estimator creates a project, estimate and clicks the takeoff without drawings button
   And the estimator creates and commits a count based Custom item
   When the estimator choose to replace the Custom item with count based Item Library item
   Then the count based custom item should be replaced with count based Item Library item in the Audit Trail
@@ -95,7 +96,8 @@ Examples:
 
 Scenario: Replace Count based Custom item with Length based Item Library item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a length based Item Library item
+  And the estimator creates a length based item
+    And the estimator creates a project, estimate and clicks the takeoff without drawings button
   And the estimator creates and commits a count based Custom item
   When the estimator choose to replace the Custom item with length based Item Library item
   Then the count based custom item should be replaced with length based Item Library item in the Audit Trail
@@ -106,7 +108,8 @@ Examples:
 
 Scenario: Replace Length based Custom item with Count based Item Library item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a count based Item Library item
+  And the estimator creates a count based item
+  And the estimator creates a project, estimate and clicks the takeoff without drawings button
   And the estimator creates and commits a length based Custom item
   When the estimator choose to replace the Custom item with count based Item Library item
   Then the length based custom item should be replaced with count based Item Library item in the Audit Trail
@@ -117,7 +120,8 @@ Examples:
 
 Scenario: Replace Length based Custom item with Length based Item Library item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a length based Item Library item
+  And the estimator creates a length based item
+  And the estimator creates a project, estimate and clicks the takeoff without drawings button
   And the estimator creates and commits a length based Custom item
   When the estimator choose to replace the Custom item with length based Item Library item
   Then the length based custom item should be replaced with length based Item Library item in the Audit Trail

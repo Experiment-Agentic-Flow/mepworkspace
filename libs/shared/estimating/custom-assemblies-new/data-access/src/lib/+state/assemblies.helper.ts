@@ -5,7 +5,6 @@ import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
 
 export class AssembliesHelper {
   static convertToTopazData(item: DiscoveryItemResponse): TopazItem {
-    const itemSources = discoveryItemMapper.determineModelSources(item);
     const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
 
     let labor = priceLaborDetail?.laborValues[LaborUnits.TrimbleLabor] || 0;
@@ -14,7 +13,7 @@ export class AssembliesHelper {
       id: item.componentId,
       itemDescription: item.product.name,
       size: discoveryItemMapper.componentSize(item),
-      measureType: item.product.measureType as MeasureType,
+      measureType: item.attributes.measureType as MeasureType,
       price: priceLaborDetail.unitPrice ?? 0,
       labor: labor,
       priceUnit: priceLaborDetail.priceQuantity ?? 1,

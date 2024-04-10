@@ -15,10 +15,12 @@ export class WbsTagsGridConfig {
     createGridOptions({
       columns: this.getWbsTagsGridColumns(),
       editing: createEditingOptions({
-        allowAdding: true,
         mode: 'cell',
+        allowAdding: true,
         allowUpdating: false,
+        newRowHasExclusivity: false
       }),
+      errorRowEnabled: false,
       repaintChangesOnly: true,
       paging: {
         enabled: false,

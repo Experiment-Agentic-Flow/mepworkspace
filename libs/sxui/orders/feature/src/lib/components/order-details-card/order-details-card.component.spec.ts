@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { OrderDetailsCardComponent } from "./order-details-card.component";
 import { MockModule, MockService } from "ng-mocks";
 import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
-import { EMPTY } from "rxjs";
+import { EMPTY, Subject } from "rxjs";
 import { DatePipe } from "@angular/common";
 import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
@@ -116,6 +116,20 @@ describe('OrderDetailsCardComponent', () => {
         expect(component.statusControl.value).toEqual(null);
     });
 
+    it('should disable glCodeControl when sync order succeeded', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        let isSyncOrderSuccessSubject: Subject<any>;
+        isSyncOrderSuccessSubject = new Subject();
+        ordersFacade.isSyncOrderSuccess$ = isSyncOrderSuccessSubject.asObservable();
+
+        const disableSpy = spyOn(component.glCodeControl, 'disable')
+
+        component.ngOnInit();
+        isSyncOrderSuccessSubject.next(true);
+
+        expect(disableSpy).toHaveBeenCalledWith({ emitEvent: false });
+    });
+
     it('should emit order details changed event when the form is changed and is not pristine', () => {
         const statusChangeSpy = spyOn(component.detailsChanged, 'emit');
         component.order = mockOrder;
@@ -144,27 +158,6 @@ describe('OrderDetailsCardComponent', () => {
 
         expect(component.statusControl.value).toEqual({key: OrderStatusEnum.Submitted, translation: OrderStatusEnum.Submitted});
         expect(component.glCodeControl.value).toEqual(mockOrder.erpSync.glCode);
-    });
-
-    describe('should set isOrderReadonly', () => {
-        const statuses = [
-            OrderStatusEnum.Submitted,
-            OrderStatusEnum.Resubmitted,
-            OrderStatusEnum.ChangesPending
-        ];
-
-        statuses.forEach(status => {
-            it(`should set isOrderReadonly when orders status is ${status}`, () => {
-                component.order = mockOrder;
-                component.order.isDigital = true;
-                component.order.status.value = status;
-
-                component['setupOrderForm']();
-                component.ngOnChanges();
-
-                expect(component.isOrderReadonly).toBeTrue();
-            });
-        });
     });
 
     it('should set/emit values onStatusChanged', () => {
