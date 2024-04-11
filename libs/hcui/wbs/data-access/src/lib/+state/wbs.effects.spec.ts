@@ -965,7 +965,6 @@ describe('WbsEffects', () => {
       const expectedPayload = {
         wbsEstimateFilter: <WbsEstimateFilter>{
           industry: DiscriminatorIndustry.Electrical,
-          tier: Tier.Pro,
           region: <Region>'US',
           customerForestId: 'testForest',
           estimateId: 'estimate1'
@@ -1004,7 +1003,6 @@ describe('WbsEffects', () => {
       const expectedPayload = {
         wbsEstimateFilter: <WbsEstimateFilter>{
           industry: DiscriminatorIndustry.Electrical,
-          tier: Tier.Pro,
           region: <Region>'US',
           customerForestId: 'testForest',
           estimateId: 'estimate1'

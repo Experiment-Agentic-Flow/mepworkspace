@@ -158,7 +158,6 @@ describe('Wbs Actions', () => {
       fromWbs.saveWbsForEstimate({
         wbsEstimateFilter: <WbsEstimateFilter>{
           industry: DiscriminatorIndustry.Electrical,
-          tier: Tier.Pro,
           region: 'US',
           customerForestId: 'customer_test',
           estimateId: 'test1'
