@@ -22,8 +22,7 @@ describe('WbsNodesResolverService', () => {
       },
       get nodesLoaded$() {
         return;
-      },
-      featureEstimateLevelWBS$: of(false)
+      }
     };
 
     TestBed.configureTestingModule({
@@ -244,30 +243,6 @@ describe('WbsNodesResolverService', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'customerForest$').and.returnValue(of(null));
     spyOnProperty(stateService, 'estimateReferenceTrees$').and.returnValue(of(null));
-    const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
-
-    const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
-
-    subject.resolve(<any>{}, <any>{});
-
-    expect(spyOnLoadNodes).not.toHaveBeenCalled();
-  });
-
-  it('should not load the nodes if the featureEstimateLevelWBS is true', () => {
-    const estimateReferenceTrees = <any>[
-      {
-        treeId: 'treeId',
-        forestId: 'forestId',
-        region: 'CA',
-        industry: 'Mechanical',
-        tier: Tier.Pro,
-        treeName: 'WorkBreakdown2',
-      },
-    ];
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'customerForest$').and.returnValue(of('customerForest'));
-    spyOnProperty(stateService, 'estimateReferenceTrees$').and.returnValue(of(estimateReferenceTrees));
-    stateService.featureEstimateLevelWBS$ = of(true);
     const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
 
     const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
