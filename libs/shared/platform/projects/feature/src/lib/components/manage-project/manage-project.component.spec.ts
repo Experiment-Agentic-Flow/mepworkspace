@@ -1056,58 +1056,33 @@ describe('ManageProjectComponent', () => {
       expect(civicAddressFormValue.postalCode).toEqual('postalCode');
     });
 
-    it('should get empty string from address form when form values are null', () => {
-      createComponent();
-      component.isProjectAddressVisible = true;
-      component.civicAddressComponent = {
-        civicAddressForm: <any>{
-          valid: true,
-          value: {
-            address1: null,
-            address2: null,
-            city: null,
-            country: null,
-            stateProvince: null,
-            postalCode: null,
+    [null, undefined].forEach(value => {
+      it('should get empty string from address form when form values are null', () => {
+        createComponent();
+        component.isProjectAddressVisible = true;
+        component.civicAddressComponent = {
+          civicAddressForm: <any>{
+            valid: true,
+            value: {
+              address1: value,
+              address2: value,
+              city: value,
+              country: value,
+              stateProvince: value,
+              postalCode: value,
+            },
           },
-        },
-      } as any;
+        } as any;
 
-      const civicAddressFormValue = component['getAddressFromForm'](component.civicAddressComponent.civicAddressForm);
+        const civicAddressFormValue = component['getAddressFromForm'](component.civicAddressComponent.civicAddressForm);
 
-      expect(civicAddressFormValue.address).toEqual('');
-      expect(civicAddressFormValue.addressLine2).toEqual('');
-      expect(civicAddressFormValue.city).toEqual('');
-      expect(civicAddressFormValue.state).toEqual('');
-      expect(civicAddressFormValue.country).toEqual('');
-      expect(civicAddressFormValue.postalCode).toEqual('');
-    });
-
-    it('should get empty string from address form when form values are undefined', () => {
-      createComponent();
-      component.isProjectAddressVisible = true;
-      component.civicAddressComponent = {
-        civicAddressForm: <any>{
-          valid: true,
-          value: {
-            address1: undefined,
-            address2: undefined,
-            city: undefined,
-            country: undefined,
-            stateProvince: undefined,
-            postalCode: undefined,
-          },
-        },
-      } as any;
-
-      const civicAddressFormValue = component['getAddressFromForm'](component.civicAddressComponent.civicAddressForm);
-
-      expect(civicAddressFormValue.address).toEqual('');
-      expect(civicAddressFormValue.addressLine2).toEqual('');
-      expect(civicAddressFormValue.city).toEqual('');
-      expect(civicAddressFormValue.state).toEqual('');
-      expect(civicAddressFormValue.country).toEqual('');
-      expect(civicAddressFormValue.postalCode).toEqual('');
+        expect(civicAddressFormValue.address).toEqual('');
+        expect(civicAddressFormValue.addressLine2).toEqual('');
+        expect(civicAddressFormValue.city).toEqual('');
+        expect(civicAddressFormValue.state).toEqual('');
+        expect(civicAddressFormValue.country).toEqual('');
+        expect(civicAddressFormValue.postalCode).toEqual('');
+      });
     });
   });
 
