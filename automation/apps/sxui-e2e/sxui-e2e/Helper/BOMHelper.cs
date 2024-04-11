@@ -96,7 +96,6 @@ namespace sxui_e2e.Helper
       _projectDetailPage.ClickShowAllBomsButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _bomListPage.WaitUntilBreadcrumbBOMListIsVisible();
-      _webDriverManager.WebDriver.Navigate().Refresh();
       DeleteBomFromBomList();
     }
 
