@@ -254,6 +254,8 @@ describe('AddFittingPopupComponent', () => {
         category: 'someCategory',
         copiedItem: item1,
         isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       }
     ];
     const warningMessage = 'Test warning message';
@@ -286,6 +288,8 @@ describe('AddFittingPopupComponent', () => {
         destSystemName: 'destSelectedSystem',
         category: 'someCategory',
         isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       }
     ];
     const warningMessage = 'Test warning message';
@@ -342,6 +346,8 @@ describe('AddFittingPopupComponent', () => {
         destSystemName: 'destSelectedSystem',
         category: 'someCategory',
         isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
     ];
     jest.spyOn(component, 'getAlertInfo');
@@ -372,6 +378,8 @@ describe('AddFittingPopupComponent', () => {
         category: 'category',
         copiedItem: item1,
         isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
     ];
     jest.spyOn(component, 'getAlertInfo');
@@ -396,6 +404,8 @@ describe('AddFittingPopupComponent', () => {
         category: 'category',
         copiedItem: item1,
         isDuplicate: false,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
     ];
     component.duplicateListIndex = 0;
@@ -424,6 +434,8 @@ describe('AddFittingPopupComponent', () => {
       destSystemName: 'System2',
       category: 'Ladder Cable Tray',
       isDuplicate: false,
+      destCategory: 'destCategory',
+      isDestCustomContent: "false"
     };
     const mockItem2 = {
       isCancel: true,
@@ -434,6 +446,8 @@ describe('AddFittingPopupComponent', () => {
       destSystemName: 'System2',
       category: 'Ladder Cable Tray',
       isDuplicate: false,
+      destCategory: 'destCategory',
+      isDestCustomContent: "false"
     };
     component.pasteItemInfoList = [mockItem1, mockItem2];
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
@@ -467,6 +481,8 @@ describe('AddFittingPopupComponent', () => {
         destSystemName: '',
         category: '',
         isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
     ];
     const indexToUpdate = 0;
@@ -518,6 +534,8 @@ describe('AddFittingPopupComponent', () => {
         category: 'category',
         copiedItem: item1,
         isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
     ];
     const updateItemsOnReplaceClickSpy = jest.spyOn(component, 'updateItemsOnReplaceClick');
@@ -532,6 +550,8 @@ describe('AddFittingPopupComponent', () => {
         destSystemName: 'destSelectedSystem',
         category: 'someCategory',
         isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
     ];
 
@@ -560,6 +580,8 @@ describe('AddFittingPopupComponent', () => {
         destSystemName: '',
         category: '',
         isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
     ];
     component.duplicateItemList = [
@@ -572,6 +594,8 @@ describe('AddFittingPopupComponent', () => {
         destSystemName: 'destSelectedSystem',
         category: 'someCategory',
         isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
     ];
     const indexToUpdate = 0;
@@ -600,6 +624,8 @@ describe('AddFittingPopupComponent', () => {
         destSystemName: '',
         category: '',
         isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
       {
         isReplace: false,
@@ -610,6 +636,8 @@ describe('AddFittingPopupComponent', () => {
         destSystemName: '',
         category: '',
         isDuplicate: false,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
     ];
     const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');

@@ -379,6 +379,7 @@ describe('OrderDetailsComponent', () => {
         address1: 'address-1'
       } as CivicAddress,
       lastModified: new Date(),
+      modifiedBy: 'modifiedBy',
       phaseType: "Order",
       deliveryMethod: DeliveryMethodEnum.Delivery
     });
@@ -456,6 +457,7 @@ describe('OrderDetailsComponent', () => {
       totalQuantity: 10,
       isDigital: true,
       lastModified: new Date(),
+      modifiedBy: 'modifiedBy',
       phaseType: "Order",
       deliveryMethod: DeliveryMethodEnum.Delivery
     });
@@ -522,6 +524,7 @@ describe('OrderDetailsComponent', () => {
       totalQuantity: 10,
       isDigital: false,
       lastModified: new Date(),
+      modifiedBy: 'modifiedBy',
       phaseType: "Order",
       deliveryMethod: DeliveryMethodEnum.Pickup
     });
