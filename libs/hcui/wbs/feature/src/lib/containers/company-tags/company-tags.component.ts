@@ -36,7 +36,6 @@ export class CompanyTagsComponent {
   categoryDetails: { id: string; name: string; treeName: string; forestId: string };
   defaultTagsCopies: WbsNode[];
   deletedWbsNodes: WbsNode[] = [];
-  wbsTagsList: { id: string; name: string; forestId: string; treeId: string }[];
   translationScope: ProviderScope;
   isTranslationLoaded$: Observable<boolean> = of(false);
 

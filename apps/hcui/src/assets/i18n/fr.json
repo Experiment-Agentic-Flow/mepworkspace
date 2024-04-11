@@ -1013,7 +1013,7 @@
       "addTagFail": "Erreur lors de l'ajout d'une étiquette",
       "deleteTagFail": "Erreur lors de la suppression d'une étiquette",
       "addTagSuccess": "Etiquette ajoutée avec succès",
-      "deleteTagSuccess": "Échec de la suppression de l'étiquette"
+      "deleteTagSuccess": "Étiquette supprimée avec succès"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",
