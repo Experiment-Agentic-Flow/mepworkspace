@@ -533,8 +533,6 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   public storageEventListener(event: StorageEvent) : void {
-    this.fittingsList = this.facade.getFittings(this.dockedState.selectedSystem, this.dockedState.selectedCategory);
-
     if (!event) return;
 
     switch (event.key) {
