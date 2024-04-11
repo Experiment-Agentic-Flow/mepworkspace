@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { InjectionToken } from "@angular/core";
 import { Observable } from "rxjs";
 import { SystemInfo } from "../system-info";
@@ -20,6 +24,7 @@ export interface IAppShellFacade{
   checkIfMissingFamilies(): DownloadFamiliesReturnCodes;
   checkInvalidShortcuts(): Observable<ElectricalSettingsReturnCodes>;
   sendPopupRoutingAction(itemName: any, width: number, height: number): void; 
+  updateLocalStorage(key: string, value: any): void
 }
 
 export const APP_SHELL_FACADE_TOKEN = new InjectionToken<IAppShellFacade>('APP_SHELL_FACADE_TOKEN');

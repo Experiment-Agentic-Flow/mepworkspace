@@ -65,7 +65,7 @@ export class CategoryScopeComponent implements OnInit {
   public downloadProgress = 10;
   public dialogTitle = '';
   public dialogBody = '';
-  public buttonOkOrYes = '';
+  public buttonName = '';
   public isButtonNoDisabled = true;
   public rightClickOption = '';
   public itemName = '';
@@ -158,16 +158,16 @@ export class CategoryScopeComponent implements OnInit {
       return;
     }
     switch (this.key) {
-      case 'src': {
-        this.windowName = 'ManageMode';
+      case GlobalConstants.ManageSrcKey: {
+        this.windowName = GlobalConstants.ManageMode;
         break;
       }
-      case 'adf': {
-        this.windowName = 'AddFittings';
+      case GlobalConstants.AddFittingsKey: {
+        this.windowName = GlobalConstants.AddFittingsMode;
         break;
       }
-      case 'sp': {
-        this.windowName = 'Dockable';
+      case GlobalConstants.DockableKey: {
+        this.windowName = GlobalConstants.DockedMode;
         break;
       }
     }
@@ -203,7 +203,7 @@ export class CategoryScopeComponent implements OnInit {
         break;
       }
       case GlobalConstants.Copy: {
-        this.setStyle(GlobalConstants.Copy, item);
+        this.setStyle(item);
         this.copiedItemListChanged.emit(item);
         break;
       }
@@ -223,7 +223,7 @@ export class CategoryScopeComponent implements OnInit {
   }
 
   public updateManageDest(): void {
-    if (this.key === 'src') {
+    if (this.key === GlobalConstants.ManageSrcKey) {
       this.categoryFacade.getLocalStorageUpdateForManageDest();
     }
   }
@@ -275,7 +275,7 @@ export class CategoryScopeComponent implements OnInit {
   public setErrorDialogMessages(): void {
     this.dialogTitle = GlobalConstants.TitleForUnableToDownloadLatestFitting;
     this.dialogBody = GlobalConstants.BodyForUnableToDownloadLatestFitting;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -338,7 +338,7 @@ export class CategoryScopeComponent implements OnInit {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = itemName + GlobalConstants.BodyForUnavailableDefaultPosition;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -346,7 +346,7 @@ export class CategoryScopeComponent implements OnInit {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = GlobalConstants.BodyForNoSystemDef;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -354,7 +354,7 @@ export class CategoryScopeComponent implements OnInit {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = GlobalConstants.BodyForErrorDefaultPosition;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -398,7 +398,7 @@ export class CategoryScopeComponent implements OnInit {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
     this.dialogBody = GlobalConstants.BodyForNoSystemDef;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -406,7 +406,7 @@ export class CategoryScopeComponent implements OnInit {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
     this.dialogBody = GlobalConstants.BodyForErrorDisableEnablePosition;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -414,32 +414,13 @@ export class CategoryScopeComponent implements OnInit {
 
   //#region Copy logic
 
-  public setStyle(value: string, item: Item): void {
+  public setStyle(item: Item): void {
     this.copiedItemNameList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
-    let img;
-    let divElement;
-    switch (this.key) {
-      case 'src': {
-        img = document.getElementById('s_' + item.displayPosition + '-src');
-        divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
-        break;
-      }
-      case 'adf': {
-        img = document.getElementById('s_' + item.displayPosition + '-adf');
-        divElement = document.getElementById('s_' + item.displayPosition + '-adf-d');
-        break;
-      }
-      case 'sp': {
-        img = document.getElementById('s_' + item.displayPosition + '-sp');
-        divElement = document.getElementById('s_' + item.displayPosition + '-sp-d');
-        break;
-      }
-    }
-    if (value == GlobalConstants.Copy) {
-      this.copiedItemNameList.push('s_' + item.displayPosition);
-      img.style.opacity = '0.5';
-      img.style.border = '2px solid rgba(0, 0, 0, 0.22)';
-      divElement.style.backgroundColor = '#f3f3f3';
+    item.isCopyState = true;
+    
+    const itemPosition = 's_' + item.displayPosition;
+    if(!this.copiedItemNameList.includes(itemPosition)) {
+      this.copiedItemNameList.push(itemPosition);
     }
     this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, this.copiedItemNameList);
   }
@@ -485,7 +466,7 @@ export class CategoryScopeComponent implements OnInit {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
     this.dialogBody = GlobalConstants.BodyForDeleteFitting;
-    this.buttonOkOrYes = 'YES';
+    this.buttonName = GlobalConstants.Yes;
     this.isButtonNoDisabled = false;
     this.rightClickOption = GlobalConstants.Delete;
     this.itemName = itemName;
@@ -513,7 +494,7 @@ export class CategoryScopeComponent implements OnInit {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForUnableDelete + this.defaultCategory + ' is required.';
     this.dialogBody = GlobalConstants.BodyForUnableDelete + this.defaultCategory;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -521,7 +502,7 @@ export class CategoryScopeComponent implements OnInit {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
     this.dialogBody = GlobalConstants.BodyForErrorDelete;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -547,7 +528,7 @@ export class CategoryScopeComponent implements OnInit {
   }
 
   public onOkClick(): void {
-    if (this.buttonOkOrYes === 'OK') {
+    if (this.buttonName === GlobalConstants.Dismiss) {
       this.isError = false;
       return;
     }

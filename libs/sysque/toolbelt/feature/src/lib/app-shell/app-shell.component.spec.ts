@@ -16,7 +16,7 @@ import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { SysqueAlertComponent } from '../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN
+  TOOLBELT_FACADE_TOKEN,
 } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { APP_SHELL_FACADE_TOKEN } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
 import { of } from 'rxjs';
@@ -51,7 +51,7 @@ describe('AppShellComponent', () => {
     checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
-    sendPopupRoutingAction: jest.fn()
+    sendPopupRoutingAction: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -65,14 +65,14 @@ describe('AppShellComponent', () => {
         DxAccordionComponent,
         DxTemplateDirective,
         SysquePopupAdDirective,
-        SysqueAlertComponent
+        SysqueAlertComponent,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({}),
         { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
-        { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade }
-      ]
+        { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade },
+      ],
     }).compileComponents();
   });
 
@@ -161,7 +161,7 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     expect(spy).toHaveBeenCalled();
-    expect(component.dialogBody).toBe('Unable to download missing families... Please contact administrator');
+    expect(component.dialogBody).toBe('Unable to download missing families. Please contact administrator');
     expect(component.dialogTitle).toBe('Unable to download missing families');
   });
 
@@ -171,7 +171,7 @@ describe('AppShellComponent', () => {
       .mockReturnValue(DownloadFamiliesReturnCodes.Download);
 
     component.checkIfMissingFamilies();
-    component.onYesClick();
+    component.onConfirmationClick();
 
     tick(1501);
     discardPeriodicTasks();
@@ -187,7 +187,7 @@ describe('AppShellComponent', () => {
     const spy = jest
       .spyOn(appShellFacade, 'checkInvalidShortcuts')
       .mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
-    component.onNoClick();
+    component.onDisapprovalClick();
 
     fixture.detectChanges();
 

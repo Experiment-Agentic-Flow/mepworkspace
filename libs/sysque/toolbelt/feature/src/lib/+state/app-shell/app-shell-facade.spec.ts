@@ -206,4 +206,14 @@ it('should get storage value on getStorage call', () => {
     expect(result).toBe(DownloadFamiliesReturnCodes.Download);
   });
 
+  it('should update storage on updateStorage call', () => {
+    const key = 'testKey';
+    const value = 'testValue';
+    const updateStorageSpy = jest.spyOn(facade.localStorageService, 'updateStorage');
+
+    facade.updateLocalStorage(key, value);
+
+    expect(updateStorageSpy).toHaveBeenCalledWith('testKey', value);
+    expect(updateStorageSpy).toHaveBeenCalledWith('testKey', value);
+  });
 });

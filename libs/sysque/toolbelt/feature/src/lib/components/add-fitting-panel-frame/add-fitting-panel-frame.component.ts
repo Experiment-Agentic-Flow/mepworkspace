@@ -63,7 +63,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
   public systemInfo$: Observable<SystemInfo[]>;
   public fittingsList: Item[] = [];
   public electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
-  public rightClickMenuItems = [{ text: 'Paste' }];
+  public rightClickMenuItems = [{ text: GlobalConstants.Paste }];
   public showRightClickMenu = false;
   public selectedItems: Item[] = [];
   public categories = SystemCategories.getSystemCategories().slice(2, 7);
@@ -166,13 +166,13 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     this.updateLocalStorageCopy();
   }
 
-  public updateLocalStorageCopy(){
+  public updateLocalStorageCopy(): void {
     this.facade.updateLocalStorage(GlobalConstants.CopiedItems, []);
     this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
     this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
   }
 
-  setDefaultCategoryAndFittingList(): void {
+  public setDefaultCategoryAndFittingList(): void {
     this.categoryList$.subscribe((categories) => {
       if (categories && categories.length > 0) {
         this.defaultCategory = categories[0].tabName;
@@ -193,7 +193,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     this.updateState();
   }
 
-  updateState(): void {
+  public updateState(): void {
     this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
   }
 
@@ -238,14 +238,16 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
 
   public updateCopiedItemList(e: Item): void {
     this.selectedItems = this.facade.getLocalStorageUpdateForCopiedItems();
-    this.selectedItems.push(e);
+    if(!this.selectedItems.includes(e)) {
+      this.selectedItems.push(e);
+    }
     this.srcSelectedSystem = this.addFittingState.selectedSystem;
     this.srcSelectedCategory = this.addFittingState.selectedCategory;
     this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, this.selectedItems);
   }
 
   public onContextMenuItemClick(event): void {
-    if (event.itemData.text === 'Paste') {
+    if (event.itemData.text === GlobalConstants.Paste) {
       this.warningMsg = '';
       this.copiedItemInfo = new PastedItemsInfo();
       this.destSelectedSystem = this.addFittingState.selectedSystem;
@@ -487,7 +489,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
       this.fittingsList = [];
     }
 
-    if (event && event.key == GlobalConstants.CanExecutePasteLogic && event.newValue === 'true') {
+    if (event && event.key == GlobalConstants.CanExecutePasteLogic && event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
       this.copiedItemList = this.facade.getReplaceItemsUpdate();
       this.onPasteEventLogic(this.copiedItemList);
     }

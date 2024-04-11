@@ -1,7 +1,17 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { AfterViewInit, ChangeDetectorRef, Component, Inject, Input, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  Inject,
+  Input,
+  OnInit,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -30,29 +40,31 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() isSystemSource: boolean;
   @Input() key: string;
   @Input() showRootPath: boolean;
-  categoryList$: Observable<TabDescription[]>;
-  fittingsList$: Observable<Item[]>;
-  systemInfo$: Observable<SystemInfo[]>;
-  state: SysqueElectricalState = new SysqueElectricalState();
-  system: string = '';
-  defaultCategory: string;
-  menuItems: any[];
-  categoryMenuItems: any[];
-  destinationMenuItems: any[] = [{ text: 'Paste' }];
-  isContextMenuVisible: boolean = this.system != '';
-  fittingsList: Item[];
-  tooltipItems: TooltipItem[] = [];
-  stateSystemInfo$: Observable<SystemInfo[]>;
-  stateCategoryList$: Observable<TabDescription[]>;
-  stateFittingsList$: Observable<Item[]>;
-  selectedItems: Item[] = [];
-  categories = SystemCategories.getSystemCategories().slice(2, 7);
-  electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
+  public categoryList$: Observable<TabDescription[]>;
+  public fittingsList$: Observable<Item[]>;
+  public systemInfo$: Observable<SystemInfo[]>;
+  public state: SysqueElectricalState = new SysqueElectricalState();
+  public system: string = '';
+  public defaultCategory: string;
+  public menuItems: any[];
+  public categoryMenuItems: any[];
+  public destinationMenuItems: any[] = [{ text: 'Paste' }];
+  public isContextMenuVisible: boolean = this.system != '';
+  public fittingsList: Item[];
+  public tooltipItems: TooltipItem[] = [];
+  public stateSystemInfo$: Observable<SystemInfo[]>;
+  public stateCategoryList$: Observable<TabDescription[]>;
+  public stateFittingsList$: Observable<Item[]>;
+  public selectedItems: Item[] = [];
+  public categories = SystemCategories.getSystemCategories().slice(2, 7);
+  public electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
 
   constructor(
-    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade, private cd: ChangeDetectorRef) {}
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
+    private cd: ChangeDetectorRef
+  ) {}
 
-  ngAfterViewInit(): void {
+  public ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
     this.system = this.state.selectedSystem;
     this.systemInfo$ = of(this.state.systemList);
@@ -67,7 +79,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     ];
     this.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
-      { label: GlobalConstants.RenameCategory, disabled: this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase()) },
+      {
+        label: GlobalConstants.RenameCategory,
+        disabled: this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase()),
+      },
       { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' },
       { divider: true, disabled: true },
       { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' },
@@ -75,8 +90,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.cd.detectChanges();
   }
 
-  ngOnInit(): void {
-    window.addEventListener('storage', this.storageEventListener.bind(this));
+  public ngOnInit(): void {
+    window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.state = this.facade.getManageModeSourceState();
     this.clearFittingsAndCategories();
     this.categoryList$ = of([]);
@@ -92,7 +107,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
-  onContextMenuShowing(event) {
+  public onContextMenuShowing(event): void {
     this.contextMenus.forEach((contextMenu) => {
       if (contextMenu !== event.component) {
         contextMenu.visible = false;
@@ -102,7 +117,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
 
   @ViewChild('systemContextMenu') systemContextMenu: SysQueContextMenuComponent;
   @ViewChild('categoryContextMenu') categoryContextMenu: SysQueContextMenuComponent;
-  closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent): void {
+  public closeOtherContextMenu(currentContextMenu: SysQueContextMenuComponent): void {
     // Close other context menu
     [this.systemContextMenu, this.categoryContextMenu].forEach((contextMenu) => {
       if (contextMenu !== currentContextMenu) {
@@ -111,17 +126,17 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateCopiedItemList(e: Item) {
+  public updateCopiedItemList(e: Item): void {
     this.selectedItems = this.facade.getLocalStorageUpdateForCopiedItems();
     this.selectedItems.push(e);
     this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, this.selectedItems);
   }
 
-  onRightClick(e: MouseEvent) {
+  public onRightClick(e: MouseEvent): void {
     e.preventDefault();
   }
 
-  onValueChanged(e: any) {
+  public onValueChanged(e: any): void {
     if (e.value === undefined || e.event === undefined) return;
 
     this.state.selectedSystem = e.value;
@@ -136,10 +151,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
     this.setDefaultCategoryAndFittingList();
-    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase());
+    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
+      this.state.selectedCategory.toLocaleLowerCase()
+    );
   }
 
-  clearFittingsAndCategories() {
+  public clearFittingsAndCategories(): void {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.facade.updateLocalStorage(GlobalConstants.CopiedItems, []);
@@ -147,19 +164,19 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
   }
 
-  private initializeSystem(selectedSystem: any) {
+  private initializeSystem(selectedSystem: any): void {
     this.showAddFittingBtn = true;
     this.system = selectedSystem;
     this.state.selectedSystem = selectedSystem;
     this.updateState();
   }
 
-  private updateMenuItems() {
+  private updateMenuItems(): void {
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
   }
 
-  private retrieveCategories(selectedSystem: string) {
+  private retrieveCategories(selectedSystem: string): void {
     this.categoryList$ = this.facade.notifyGetCategoryListAction(selectedSystem);
     this.categoryList$.subscribe((categories) => {
       this.state.categoryList = categories;
@@ -167,7 +184,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.updateState();
   }
 
-  setDefaultCategoryAndFittingList() {
+  public setDefaultCategoryAndFittingList(): void {
     this.categoryList$.subscribe((categories) => {
       if (categories && categories.length > 0) {
         this.defaultCategory = categories[0].tabName;
@@ -186,7 +203,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.updateState();
   }
 
-  onCategoryChanged(e: any) {
+  public onCategoryChanged(e: any): void {
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
 
@@ -198,15 +215,17 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.fittingsList$ = of(result);
     this.state.selectedCategory = e.value;
     this.defaultCategory = e.value;
-    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase());
+    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
+      this.state.selectedCategory.toLocaleLowerCase()
+    );
     this.updateState();
   }
 
-  handleContextMenuItem(item: string) {
+  public handleContextMenuItem(item: string): void {
     const scope = this.isSystemSource
       ? GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE
       : GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE;
-    this.facade.updateLocalStorage('scope', scope);
+    this.facade.updateLocalStorage(GlobalConstants.SCOPE, scope);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case GlobalConstants.CreateSystem:
@@ -241,11 +260,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     }
   }
 
-  handleCategoryContextMenuItem(item: string) {
+  public handleCategoryContextMenuItem(item: string): void {
     const scope = this.isSystemSource
       ? GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE
       : GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE;
-    this.facade.updateLocalStorage('scope', scope);
+    this.facade.updateLocalStorage(GlobalConstants.SCOPE, scope);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case GlobalConstants.CreateCategory:
@@ -275,7 +294,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     }
   }
 
-  storageEventListener(event: StorageEvent) {
+  public storageEventListener(event: StorageEvent): void {
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
@@ -307,7 +326,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     }
   }
 
-  storageEventListenerForCategories(key: string): void {
+  public storageEventListenerForCategories(key: string): void {
     let categoryList: TabDescription[];
     const currentCategory = this.state.selectedCategory;
     this.categoryList$.subscribe((categories) => {
@@ -325,11 +344,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
         }
       }
     }
-    this.onCategoryChanged({ value: this.state.selectedCategory, event: "event from storage event listener" });
+    this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
     this.cd.detectChanges();
   }
 
-  updateState() {
+  public updateState(): void {
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
   }
 }

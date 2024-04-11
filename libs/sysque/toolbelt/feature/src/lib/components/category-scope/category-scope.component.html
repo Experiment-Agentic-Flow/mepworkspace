@@ -41,6 +41,7 @@
       <div
         class="position-relative cursor-pointer"
         [ngClass]="{
+          'copy-state-div': item.isCopyState,
           'mds-btn': imageLabel.hasDescription,
           'mds-btn-none': !imageLabel.hasDescription,
           'disabled': item.isDisabled
@@ -51,6 +52,9 @@
       >
         <img
           id="s_{{ item.displayPosition }}-{{ key }}"
+          [ngClass]="{
+            'copy-state-img': item.isCopyState
+          }"
           [src]="item.image ? 'data:image/png;base64,' + item.image : 'assets/img/unavailable-content.png'"
           class="img-borderless"
           alt="logo"
@@ -102,8 +106,8 @@
             <p class="dialog-body">{{ dialogBody }}</p>
           </div>
           <div class="button-grid">
-            <button class="button-yes-no" (click)="onOkClick()">{{ buttonOkOrYes }}</button>
-            <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">NO</button>
+            <button class="button-yes-no" (click)="onOkClick()">{{ buttonName }}</button>
+            <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">No</button>
           </div>
         </dx-dialog>
       </div>
