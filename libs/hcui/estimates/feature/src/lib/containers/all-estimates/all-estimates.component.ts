@@ -1,5 +1,5 @@
 import { Component, DestroyRef, OnDestroy, OnInit } from '@angular/core';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -25,13 +25,11 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
   }
 
   ngOnInit(): void {
-    combineLatest([this.estimateStateService.userId$, this.estimateStateService.featureFlagData$])
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(([userId, ffData]) => {
-        this.userId = userId;
+    this.estimateStateService.userId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((userId) => {
+      this.userId = userId;
 
-        this.estimatesFacade.duplicateEstimateHubConnection(userId);
-      });
+      this.estimatesFacade.duplicateEstimateHubConnection(userId);
+    });
 
     this.estimatesFacade.isOnManageEstimate$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -45,7 +43,6 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
   }
 
   ngOnDestroy() {
-
     this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
   }
 }

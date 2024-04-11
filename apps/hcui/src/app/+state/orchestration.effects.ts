@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { catchError, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -35,7 +34,6 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable()
 export class OrchestrationEffects {

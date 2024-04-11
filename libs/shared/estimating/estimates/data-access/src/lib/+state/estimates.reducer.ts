@@ -91,18 +91,6 @@ const estimatesReducer = createReducer(
     };
   }),
   on(EstimateActions.updateEstimate, (state, action) => ({ ...state, selectedEstimate: action.updatedEstimate })),
-  // on(EstimateActions.loadThumbNailsSuccess, (state, action) => {
-  //   const loadedEstimates = cloneDeep(state.loadedEstimates);
-  //   action.drawingViews.forEach((a) => {
-  //     const target = loadedEstimates.find((p) => p.id === a.estimateId);
-  //     if (target) {
-  //       target.firstDrawingThumbUri = a.thumbnailPath;
-  //       target.firstDrawingRotation = a.rotation;
-  //     }
-  //   });
-
-  //   return { ...state, loadedEstimates };
-  // }),
   on(EstimateActions.createEstimate, (state) => ({
     ...state,
     isSpinnerVisible: true,
@@ -111,7 +99,6 @@ const estimatesReducer = createReducer(
   on(EstimateActions.createEstimateSuccess, (state, action) => ({
     ...state,
     allEstimatesInfo: [...state.allEstimatesInfo, action.estimate],
-    //TODO: map
     selectedEstimate: action.estimate,
     selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
