@@ -427,5 +427,5 @@ export const dialogMap = new Map<string, string>([
     ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG],
     ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG],
     ["configuration-export", GlobalConstants.CONFIGURATION_EXPORT],
-    ["Check for Exceeding Max Angle", GlobalConstants.PROJECT_DATA_DIALOG]
+    ["exceeding-max-angle", GlobalConstants.PROJECT_DATA_DIALOG]
 ])
