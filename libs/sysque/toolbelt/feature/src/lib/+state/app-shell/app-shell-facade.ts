@@ -32,7 +32,7 @@ export class AppShellFacade implements IAppShellFacade {
     this.store.dispatch(ShowSysquePopupAction(action));
   }
 
-  public selectSysquePopup() {
+  public selectSysquePopup(): any {
     return this.store.select(selectSysquePopup);
   }
 

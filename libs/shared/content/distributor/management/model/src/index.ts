@@ -1,4 +1,3 @@
-export * from './lib/shared-content-distributor-management-model.module';
 export * from './lib/relationship-status.model';
 export * from './lib/distributor-distance.model';
 export * from './lib/distributor.model';

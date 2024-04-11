@@ -1,4 +1,3 @@
-export * from './lib/shared-content-provider-model.module';
 export * from './lib/models/accubid-data.model';
 export * from './lib/models/assembly-component.model';
 export * from './lib/models/assembly-detail.model';

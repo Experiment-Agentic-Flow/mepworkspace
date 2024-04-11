@@ -334,7 +334,9 @@ describe('AddFittingPanelFrameComponent', () => {
         srcSystemName: 'System1',
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
-        isDuplicate: false,
+        isDuplicate: false,        
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
       {
         isCancel: false,
@@ -344,7 +346,9 @@ describe('AddFittingPanelFrameComponent', () => {
         srcSystemName: 'System1',
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
-        isDuplicate: false,
+        isDuplicate: false,        
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
     ];
     const testEvent = new StorageEvent('storage', {
@@ -653,6 +657,8 @@ describe('AddFittingPanelFrameComponent', () => {
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
         isDuplicate: false,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
     ];
     const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
@@ -777,6 +783,8 @@ describe('AddFittingPanelFrameComponent', () => {
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
         isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
     ];
     component.srcSelectedSystem = 'System1';

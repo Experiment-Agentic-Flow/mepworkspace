@@ -21,6 +21,7 @@ import { PanelDetails } from '../../models/panel-detail';
 import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 import { CircuitList } from '../../models/paneldata-info';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 
@@ -48,9 +49,6 @@ describe('SystemPanelFrameComponent', () => {
   facade.selectWireFillList = jest.fn().mockReturnValue(of([]));
   facade.getCircuitList = jest.fn().mockReturnValue(of([]));
   facade.selectCircuitList = jest.fn().mockReturnValue(of([]));
-  facade.getHangerAndClearanceValues = jest.fn().mockReturnValue(of({}));
-  facade.selectHangerAndClearanceValues = jest.fn().mockReturnValue(of({}));
-  facade.checkPanelType = jest.fn().mockReturnValue(of(''));
   facade.selectPanelType = jest.fn().mockReturnValue(of(''));
   facade.getProjectList = jest.fn().mockReturnValue(of([]));
   facade.selectProjectList = jest.fn().mockReturnValue(of([]));
@@ -66,6 +64,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.getFittings = jest.fn().mockReturnValue(of([]));
   facade.getConfigurationLocation = jest.fn();
   facade.applyPanelDataLogic = jest.fn();
+  facade.checkPanelType = jest.fn().mockReturnValue(true);
   facade.executePasteItemsAction = jest.fn();
   facade.getLocalStorageUpdateForCopiedItems = jest.fn().mockReturnValue(of([]));
   facade.checkIfClearanceTypeMatchForBothSystems = jest.fn().mockReturnValue(false);
@@ -199,7 +198,18 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should handle value changes', () => {
-    const event = { value: 'test' };
+    const event = { value: 'test' };  
+    const systemList : SystemInfo[] = [{
+      name: 'test',
+      unitType: '',
+      id: '',
+      inVisibility: '',
+      systemShape: '',
+      isHangerEnabled: false,
+      isClearance: false
+    }]
+     
+    component.dockedState.systemList = systemList;
     component.onValueChanged(event);
     expect(component.system).toBe('test');
     expect(component.menuItems[1].disabled).toBe(false);
@@ -1142,6 +1152,8 @@ describe('SystemPanelFrameComponent', () => {
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
         isDuplicate: false,
+        destCategory: '',
+        isDestCustomContent: ''
       },
       {
         isCancel: false,
@@ -1152,6 +1164,8 @@ describe('SystemPanelFrameComponent', () => {
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
         isDuplicate: false,
+        destCategory: '',
+        isDestCustomContent: ''
       },
     ];
     const testEvent = new StorageEvent('storage', {
@@ -1253,6 +1267,8 @@ describe('SystemPanelFrameComponent', () => {
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
         isDuplicate: false,
+        destCategory: '',
+        isDestCustomContent: ''
       },
     ];
     const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
@@ -1377,6 +1393,8 @@ describe('SystemPanelFrameComponent', () => {
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
         isDuplicate: true,
+        destCategory: '',
+        isDestCustomContent: ''
       },
     ];
     component.srcSelectedSystem = 'System1';

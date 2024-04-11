@@ -6,4 +6,3 @@ export * from './lib/models/assembly-item-view';
 export * from './lib/models/folder-status-mode';
 export * from './lib/models/splitter-config';
 export * from './lib/models/topaz-item';
-export * from './lib/shared-assemblies-model.module';

@@ -1,16 +1,19 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
+
 import {
   AfterViewInit,
   ChangeDetectorRef,
   Component,
+  EventEmitter,
   Inject,
   Input,
   OnInit,
+  Output,
   QueryList,
   ViewChild,
-  ViewChildren,
+  ViewChildren
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
@@ -40,6 +43,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() isSystemSource: boolean;
   @Input() key: string;
   @Input() showRootPath: boolean;
+  @Output() onCopyCategoryToSystem: EventEmitter<string> = new EventEmitter<string>();
   public categoryList$: Observable<TabDescription[]>;
   public fittingsList$: Observable<Item[]>;
   public systemInfo$: Observable<SystemInfo[]>;
@@ -79,6 +83,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     ];
     this.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
+      {
+        label: GlobalConstants.RenameCategory,
+        disabled: this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase()),
+      },
       {
         label: GlobalConstants.RenameCategory,
         disabled: this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase()),
@@ -154,6 +162,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
       this.state.selectedCategory.toLocaleLowerCase()
     );
+    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
+      this.state.selectedCategory.toLocaleLowerCase()
+    );
   }
 
   public clearFittingsAndCategories(): void {
@@ -215,6 +226,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.fittingsList$ = of(result);
     this.state.selectedCategory = e.value;
     this.defaultCategory = e.value;
+    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
+      this.state.selectedCategory.toLocaleLowerCase()
+    );
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
       this.state.selectedCategory.toLocaleLowerCase()
     );
@@ -291,6 +305,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
           sysquePopupConfig.height
         );
         break;
+      case GlobalConstants.CopyCategoryToSystem:
+        this.onCopyCategoryToSystem.emit(this.defaultCategory);
+        break;
     }
   }
 
@@ -344,6 +361,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
         }
       }
     }
+    this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
     this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
     this.cd.detectChanges();
   }
