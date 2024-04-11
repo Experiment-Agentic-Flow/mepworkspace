@@ -432,6 +432,9 @@ describe('CompanyTagsComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
       });
 
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -453,6 +456,7 @@ describe('CompanyTagsComponent', () => {
 
       // Tag created, promise should resolve
       expect(expected).toEqual(expectedNewTag);
+      expect(toastService.success).toHaveBeenCalled();
     }));
 
     it('should provide a failure response when the creation of the tag is failing', fakeAsync(() => {
@@ -524,7 +528,7 @@ describe('CompanyTagsComponent', () => {
       expect(spyOnDeleteTag).toHaveBeenCalledOnceWith(tagId);
     });
 
-    it('should provide a success response when a tag has been deleted when forestId is same as companyForestId', fakeAsync(() => {
+    it('should provide a success response when a company tag has been deleted', fakeAsync(() => {
       const deletedTag: WbsNode = {
         id: '1',
         nodeName: 'rewbs1',
@@ -534,6 +538,8 @@ describe('CompanyTagsComponent', () => {
       };
 
       const wbsFacade = TestBed.inject(WbsFacade);
+      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+
       wbsFacade.wbsNodes$ = of([
         <any>{
           id: '1',
@@ -546,7 +552,7 @@ describe('CompanyTagsComponent', () => {
           id: '2',
           nodeName: 'rewbs2',
           treeId: 'tr2',
-          forestId: 'fr2',
+          forestId: 'fr1',
           deleted: false,
         }]);
 
@@ -562,6 +568,17 @@ describe('CompanyTagsComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
       });
 
+      const expectedDeletedTag: WbsNode = {
+        id: deletedTag.id,
+        nodeName: deletedTag.nodeName,
+        treeId: deletedTag.treeId,
+        forestId: deletedTag.forestId,
+        deleted: true,
+      };
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
 
@@ -574,32 +591,39 @@ describe('CompanyTagsComponent', () => {
       tagDeletedSuccessSubject.next(deletedTag);
       tick();
 
-      expect(wbsFacade.wbsNodes$.subscribe((p) => (p[0].deleted == true)));
+      expect(bulkUpdateNodespy).toHaveBeenCalledWith(
+        [expectedDeletedTag],
+        expectedDeletedTag.forestId,
+        expectedDeletedTag.treeId
+      );
+      expect(toastService.success).toHaveBeenCalled();
     }));
 
-    it('should create a new tag and provide a success response when a tag that does not exist has been deleted', fakeAsync(() => {
+    it('should delete the tag and provide a success response when a tag has been deleted', fakeAsync(() => {
       const deletedTag: WbsNode = {
         id: '1234',
         nodeName: 'rewbs1',
         treeId: 'tr1',
-        forestId: 'fr3',
+        forestId: 'forestId1',
         deleted: false,
       };
 
       const wbsFacade = TestBed.inject(WbsFacade);
+      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+
       wbsFacade.wbsNodes$ = of([
         <any>{
           id: '1',
           nodeName: 'rewbs1',
           treeId: 'tr1',
-          forestId: 'fr1',
+          forestId: 'forestId3',
           deleted: false,
         },
         <any>{
           id: '1234',
         nodeName: 'rewbs1',
         treeId: 'tr1',
-        forestId: 'fr3',
+        forestId: 'forestId1',
         deleted: false,
         }]);
 
@@ -614,13 +638,26 @@ describe('CompanyTagsComponent', () => {
       wbsFacade.tagDeletedSuccess$ = tagDeletedSuccessSubject.asObservable();
       const tagDeletedFailureSubject = new BehaviorSubject(null);
       wbsFacade.tagDeletedFailure$ = tagDeletedFailureSubject.asObservable();
-      wbsFacade.selectedCategory$ = of({
+      const categoryDetails = {
         id: '1',
         name: 'categor1',
         treeName: 'wbsCategory1',
-        forestId: 'fr1',
+        forestId: 'forestId3',
         industry: DiscriminatorIndustry.Electrical,
-      });
+      };
+      wbsFacade.selectedCategory$ = of(categoryDetails);
+     
+      const expectedDeletedTag: WbsNode = {
+        id: deletedTag.id,
+        nodeName: deletedTag.nodeName,
+        treeId: deletedTag.treeId,
+        forestId: categoryDetails.forestId,
+        deleted: false,
+        isDefaultNodeCopy: true
+      };
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
 
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
@@ -634,7 +671,12 @@ describe('CompanyTagsComponent', () => {
       tagDeletedSuccessSubject.next(deletedTag);
       tick();
 
-      expect(wbsFacade.wbsNodes$.subscribe((p) => (p[0].deleted == true)));
+      expect(bulkUpdateNodespy).toHaveBeenCalledWith(
+        [expectedDeletedTag],
+        expectedDeletedTag.forestId,
+        expectedDeletedTag.treeId
+      );
+      expect(toastService.success).toHaveBeenCalled();
     }));
 
     it('should provide a success response when a default tag has been deleted', fakeAsync(() => {
@@ -642,24 +684,25 @@ describe('CompanyTagsComponent', () => {
         id: '123',
         nodeName: 'node1',
         treeId: 'tr1',
-        forestId: 'forestId3',
+        forestId: 'forestId4',
         deleted: false,
       };
 
       const wbsFacade = TestBed.inject(WbsFacade);
+      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
       wbsFacade.wbsNodes$ = of([
         <any>{
           id: '1',
           nodeName: 'rewbs1',
           treeId: 'tr1',
-          forestId: 'fr1',
+          forestId: 'forestId3',
           deleted: false,
         },
         <any>{
           id: '123',
           nodeName: 'node1',
           treeId: 'tr1',
-          forestId: 'forestId3',
+          forestId: 'forestId4',
           deleted: false,
         },
       ]);
@@ -679,9 +722,20 @@ describe('CompanyTagsComponent', () => {
         id: '1',
         name: 'categor1',
         treeName: 'wbsCategory1',
-        forestId: 'fr1',
+        forestId: 'forestId3',
         industry: DiscriminatorIndustry.Electrical,
       });
+
+      const expectedDeletedTag: WbsNode = {
+        id: expectedDefaultNodeCopies[0].id,
+        nodeName: expectedDefaultNodeCopies[0].nodeName,
+        treeId: expectedDefaultNodeCopies[0].treeId,
+        forestId: expectedDefaultNodeCopies[0].forestId,
+        deleted: true
+      };
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
 
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
@@ -695,7 +749,12 @@ describe('CompanyTagsComponent', () => {
       tagDeletedSuccessSubject.next(deletedTag);
       tick();
 
-      expect(wbsFacade.wbsNodes$.subscribe((p) => (p[0].deleted == true)));
+      expect(bulkUpdateNodespy).toHaveBeenCalledWith(
+        [expectedDeletedTag],
+        expectedDeletedTag.forestId,
+        expectedDeletedTag.treeId
+      );
+      expect(toastService.success).toHaveBeenCalled();
     }));
 
     it('should provide a failure response when the delete of the tag failed', fakeAsync(() => {

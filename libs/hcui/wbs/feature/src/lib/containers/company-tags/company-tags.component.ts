@@ -40,7 +40,6 @@ export class CompanyTagsComponent {
   isTranslationLoaded$: Observable<boolean> = of(false);
 
   wbsNodes: WbsNode[];
-  nodeToBeDeleted: WbsNode;
 
   constructor(
     private wbsTagsGridConfig: WbsTagsGridConfig,
@@ -103,11 +102,12 @@ export class CompanyTagsComponent {
   }
 
   onDeleteTag(tagId: string) {
+    let nodeToBeDeleted: WbsNode;
     const selectedNode: WbsNode = this.wbsNodes.find((tag) => tag.id === tagId);
 
     if (selectedNode.forestId === this.categoryDetails.forestId) {
       selectedNode.deleted = true;
-      this.nodeToBeDeleted = selectedNode;
+      nodeToBeDeleted = selectedNode;
     } else {
       //if the forest of the selected node is different from the customer forest, the node deleted is the default one
       let defaultNode: WbsNode;
@@ -128,9 +128,9 @@ export class CompanyTagsComponent {
         };
       }
 
-      this.nodeToBeDeleted = defaultNode;
+      nodeToBeDeleted = defaultNode;
     }
-    this.wbsFacade.bulkUpdateNodes([this.nodeToBeDeleted], this.categoryDetails.forestId, this.nodeToBeDeleted.treeId);
+    this.wbsFacade.bulkUpdateNodes([nodeToBeDeleted], this.categoryDetails.forestId, nodeToBeDeleted.treeId);
   }
 
   private configureDataSource() {
