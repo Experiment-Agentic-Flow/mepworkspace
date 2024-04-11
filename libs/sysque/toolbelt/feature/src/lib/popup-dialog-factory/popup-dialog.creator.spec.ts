@@ -18,7 +18,8 @@ import { ElectricalSettingsComponent } from '../components/tools/electrical-sett
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
 import { CircuitParameterContainerComponent } from '../components/circuit-parameter-container/circuit-parameter-container.component';
 import { AddNewSpecificationComponent } from '../components/add-new-specification/add-new-specification.component';
-import { ProjectDataComponent } from '../components/workspace/project-data/project-data-component';
+import { ProjectDataComponent } from '../components/add-family-information/project-data/project-data-component';
+
 
 
 describe('PopupDialogCreator', () => {
