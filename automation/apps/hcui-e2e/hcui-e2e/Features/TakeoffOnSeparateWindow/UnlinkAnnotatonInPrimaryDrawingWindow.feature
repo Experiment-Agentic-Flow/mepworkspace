@@ -1,8 +1,6 @@
 Feature: UnlinkAnnotatonInPrimaryDrawingWindow
 
-Link an item from Primary Application Window
-to an annotation from Primary Drawing Window
-
+Unlink an annotation from Primary Drawing Window
 
 Scenario: Unlink a count only Assembly Item from Primary Application Window
 	Given the estimator for <regionIndustry> has logged in
@@ -106,7 +104,7 @@ Scenario: Unlink a Count based Estimate Item from Primary Application Window
   When the estimator clicks on Separate Windows button
   And the estimator clicks on the tab with the Primary Application Window
   And the estimator unlink the annotation
-  Then the length based item is unlinked from the annotation in the Primary Drawing Window and Primary Application Window
+  Then the count based item is unlinked from the annotation in the Primary Drawing Window and Primary Application Window
 
   Examples:
   | regionIndustry |

@@ -1,7 +1,6 @@
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using hcui_e2e.TestData;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
@@ -39,6 +38,5 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     {
       _linkUnlinkHelper.CommonStepsToVerifyAnUnlinkedItem(_lengthAndCountBasedAssembly.MeasureType, true, true, true);
     }
-
   }
 }
