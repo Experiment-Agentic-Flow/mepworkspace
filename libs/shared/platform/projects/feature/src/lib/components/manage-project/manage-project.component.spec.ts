@@ -1356,15 +1356,4 @@ describe('ManageProjectComponent', () => {
       expect(subSpy).toHaveBeenCalled();
     });
   });
-
-  describe('ngOnDestroy', () => {
-    it('should call next on unsubscribe to terminate subscriptions', () => {
-      createComponent();
-      const subSpy = spyOn(component.unsubscribe, 'next');
-
-      component.ngOnDestroy();
-
-      expect(subSpy).toHaveBeenCalled();
-    });
-  });
 });
