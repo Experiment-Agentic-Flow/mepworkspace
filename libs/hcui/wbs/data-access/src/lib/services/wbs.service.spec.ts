@@ -55,7 +55,6 @@ describe('WbsService', () => {
 
     const wbsEstimateFilter = <WbsEstimateFilter>{
       industry: DiscriminatorIndustry.Electrical,
-      tier: Tier.Pro,
       region: 'US',
       customerForestId: 'customertest',
       estimateId: 'estimate1' };

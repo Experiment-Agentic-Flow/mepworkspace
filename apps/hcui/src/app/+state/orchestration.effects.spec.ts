@@ -246,7 +246,6 @@ describe('Orchestration effects', () => {
             a: WbsActions.saveWbsForEstimate({
               wbsEstimateFilter: {
                 industry: DiscriminatorIndustry.Electrical,
-                tier: testcase.tier,
                 region: 'US',
                 customerForestId: CUSTOMER_FOREST_ID,
                 estimateId: ESTIMATE_ID

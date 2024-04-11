@@ -188,13 +188,12 @@ export class OrchestrationEffects {
   createWbsForEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.createEstimateWithWbs),
-      withLatestFrom(this.licenseFacade.featureProFixedWBS$, this.wbsFacade.customerForestId$),
-      map(([action, isFeatureProFixed, customerForestId ]) => {
+      withLatestFrom(this.wbsFacade.customerForestId$),
+      map(([action, customerForestId ]) => {
         const estimate = action.estimate;
         estimate.id = action.estimate.id ?? Guid.create().toString();
         var wbsEstimateFilter: WbsEstimateFilter = {
           industry: action.estimate.industry,
-          tier: isFeatureProFixed ? Tier.Pro : Tier.Base,
           region: action.estimate.region,
           customerForestId: customerForestId,
           estimateId: estimate.id
