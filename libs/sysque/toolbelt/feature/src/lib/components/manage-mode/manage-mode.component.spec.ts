@@ -594,14 +594,14 @@ describe('ManageModeComponent', () => {
 
   it('should execute copy category logic', () => {
     // Arrange
-    component.IsCopyCategory = false;
+    component.isCopyCategory = false;
     component.showDialog = false;
 
     // Act
     component.executeCopyCategoryLogic();
 
     // Assert
-    expect(component.IsCopyCategory).toBe(true);
+    expect(component.isCopyCategory).toBe(true);
     expect(component.showDialog).toBe(true);
     expect(component.popUpMsgContent).toBe(
       GlobalConstants.CopyCategoryAlreadyExistPart +
@@ -652,7 +652,7 @@ describe('ManageModeComponent', () => {
 
   it('should execute copy category logic', () => {
     // Arrange
-    component.IsCopyCategory = false;
+    component.isCopyCategory = false;
     component.showDialog = false;
     component.popUpMsgContent = '';
     component.popUpMsgTitle = '';
@@ -661,7 +661,7 @@ describe('ManageModeComponent', () => {
     component.executeCopyCategoryLogic();
 
     // Assert
-    expect(component.IsCopyCategory).toBe(true);
+    expect(component.isCopyCategory).toBe(true);
     expect(component.showDialog).toBe(true);
     expect(component.popUpMsgContent).toBe(
       GlobalConstants.CopyCategoryAlreadyExistPart +
