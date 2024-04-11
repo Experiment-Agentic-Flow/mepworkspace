@@ -64,13 +64,13 @@ export interface IManageModePanelFrameFacade {
 
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
 
-  CheckIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean;
+  checkIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean;
 
   checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[];
 
-  CheckForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean;
+  checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean;
 
-  LogicToExecuteForCopyCategory(isReplace : boolean): void;
+  logicToExecuteForCopyCategory(isReplace : boolean): void;
 
   getLocalStorageForDuplicateKeyStatus(): boolean;
 }

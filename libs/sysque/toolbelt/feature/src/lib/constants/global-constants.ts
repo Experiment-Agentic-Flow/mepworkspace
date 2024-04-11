@@ -378,7 +378,6 @@ export class GlobalConstants {
     public static CategoryMismatchedPart2: string = "' tab.";
 
     //Keys for messages for copy category in manage mode
-    public static CopyCategoryCustomContentFittingBody: string = 'Please drop in CustomContent category tab.';
     public static CopyCategoryClearanceSystemTypeMisMatchTitle: string ='Cannot paste in different type trays';
     public static CopyCategorySameSystem: string = 'The selected category already exists in the destination system.';
     public static CopyCategoryAlreadyExistPart: string = 'Some straight(s) or fitting(s) already exist in';
@@ -388,7 +387,7 @@ export class GlobalConstants {
     public static CopyCategoryDoReplaceExistingTitle : string='Some fitting(s) exist';
     public static CopyCategoryDoReplaceExistingBody: string = "'Do you wish to replace the' ";
     public static HangerSetUpAlertBody: string = 'To use the hangers in this system you will need to set them up, would you like to do this now?';
-    public static HangerSetUpAlertTitle: string = 'Specification Details Missing';
+    public static HangerSetUpAlertTitle: string = 'Specification details missing';
 
     public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
     public static TitleForDeleteFitting: string = 'Delete Process';

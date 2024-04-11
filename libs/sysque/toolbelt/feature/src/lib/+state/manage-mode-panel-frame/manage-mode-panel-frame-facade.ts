@@ -29,11 +29,11 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     private stateManager: SystemStateManager
   ) { }
 
-  public LogicToExecuteForCopyCategory(isReplace: boolean): void {
+  public logicToExecuteForCopyCategory(isReplace: boolean): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
   }
 
-  public CheckForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean {
+  public checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItemsInDestForCopyCategory, [items]);
   }
 
@@ -49,7 +49,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
-  public CheckIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean {
+  public checkIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [
       srcSystem,
       destSystem,

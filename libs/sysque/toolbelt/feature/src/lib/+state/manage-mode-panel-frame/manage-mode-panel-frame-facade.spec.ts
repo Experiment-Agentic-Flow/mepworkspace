@@ -113,12 +113,13 @@ describe('ManageModePanelFrameFacade', () => {
             resetFittingMode: jest.fn(),
             resetManageMode: jest.fn(),
             executePasteItemsAction: jest.fn(),
-            CheckIfClearanceTypeMatchForBothSystems: jest.fn(),
+            checkIfClearanceTypeMatchForBothSystems: jest.fn(),
             checkIfAlreadyExistsInDestination: jest.fn(),
             getReplaceItemsUpdate: jest.fn(),
             getLocalStorageUpdateForCopiedItems: jest.fn(),
             getLocalStorageForHangerSetUpStatus: jest.fn(),
-            CheckForDuplicateItemsInDestForCopyCategory: jest.fn(),
+            checkForDuplicateItemsInDestForCopyCategory: jest.fn(),
+            logicToExecuteForCopyCategory: jest.fn(),
           },
         },
       ],
@@ -426,7 +427,7 @@ describe('ManageModePanelFrameFacade', () => {
   it('should check clearance type', () => {
     const srcSystem = 'sourceSystem';
     const destSystem = 'destinationSystem';
-    const result = facade.CheckIfClearanceTypeMatchForBothSystems(srcSystem, destSystem);
+    const result = facade.checkIfClearanceTypeMatchForBothSystems(srcSystem, destSystem);
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
       GlobalConstants.CheckIfClearanceTypeMatchForBothSystems,
       [srcSystem, destSystem]
@@ -548,7 +549,7 @@ describe('ManageModePanelFrameFacade', () => {
     const isReplace = true;
     jest.spyOn(backendService.messageHandler, 'sendRequest');
     
-    facade.LogicToExecuteForCopyCategory(isReplace);
+    facade.logicToExecuteForCopyCategory(isReplace);
     
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
   });
@@ -558,7 +559,7 @@ describe('ManageModePanelFrameFacade', () => {
     const expectedResult = true;
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(expectedResult);
   
-    const result = facade.CheckForDuplicateItemsInDestForCopyCategory(items);
+    const result = facade.checkForDuplicateItemsInDestForCopyCategory(items);
   
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
       GlobalConstants.CheckForDuplicateItemsInDestForCopyCategory,

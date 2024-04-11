@@ -182,10 +182,10 @@ describe('ManageModePanelFrameComponent', () => {
       getReplaceFittingUpdate: jest.fn().mockReturnValue([]),
       executePasteItemsAction: jest.fn(),
       getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
-      CheckIfClearanceTypeMatchForBothSystems: jest.fn().mockReturnValue(false),
+      checkIfClearanceTypeMatchForBothSystems: jest.fn().mockReturnValue(false),
       checkForDuplicateItemsInDestination: jest.fn().mockReturnValue([]),
-      LogicToExecuteForCopyCategory: jest.fn().mockReturnValue([]),
-      CheckForDuplicateItemsInDestForCopyCategory: jest.fn().mockReturnValue([]),
+      logicToExecuteForCopyCategory: jest.fn().mockReturnValue([]),
+      checkForDuplicateItemsInDestForCopyCategory: jest.fn().mockReturnValue([]),
     };
 
     TestBed.configureTestingModule({
@@ -548,7 +548,7 @@ describe('ManageModePanelFrameComponent', () => {
 
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(facade, 'CheckIfClearanceTypeMatchForBothSystems');
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems');
     jest.spyOn(component, 'getSelectedItemsDetails').mockReturnValue();
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('true');
     const result = component.validatePasteScenario(destState, sourceState);
@@ -575,11 +575,11 @@ describe('ManageModePanelFrameComponent', () => {
     sourceState.selectedCategory = 'Ladder Cable Tray';
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(facade, 'CheckIfClearanceTypeMatchForBothSystems').mockReturnValue([]);
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems').mockReturnValue([]);
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('true');
     component.validatePasteScenario(destState, sourceState);
 
-    expect(facade.CheckIfClearanceTypeMatchForBothSystems).toHaveBeenCalled();
+    expect(facade.checkIfClearanceTypeMatchForBothSystems).toHaveBeenCalled();
   });
 
   it('should return true if facade.checkClearanceType returns true', () => {
@@ -589,7 +589,7 @@ describe('ManageModePanelFrameComponent', () => {
     sourceState.selectedCategory = 'Ladder Cable Tray';
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(facade, 'CheckIfClearanceTypeMatchForBothSystems').mockReturnValue([]);
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems').mockReturnValue([]);
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('true');
     const result = component.validatePasteScenario(destState, sourceState);
 
@@ -604,7 +604,7 @@ describe('ManageModePanelFrameComponent', () => {
 
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(facade, 'CheckIfClearanceTypeMatchForBothSystems');
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems');
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
     const result = component.validatePasteScenario(destState, sourceState);
 
@@ -621,7 +621,7 @@ describe('ManageModePanelFrameComponent', () => {
 
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(facade, 'CheckIfClearanceTypeMatchForBothSystems');
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems');
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
     const result = component.validatePasteScenario(destState, sourceState);
 
@@ -637,7 +637,7 @@ describe('ManageModePanelFrameComponent', () => {
     component.IsCopyCategory = true;
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(facade, 'CheckIfClearanceTypeMatchForBothSystems');
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems');
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
     const result = component.validatePasteScenario(destState, sourceState);
 
@@ -656,7 +656,7 @@ describe('ManageModePanelFrameComponent', () => {
     component.IsCopyCategory = false;
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(facade, 'CheckIfClearanceTypeMatchForBothSystems');
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems');
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
     const result = component.validatePasteScenario(destState, sourceState);
 
@@ -678,7 +678,7 @@ describe('ManageModePanelFrameComponent', () => {
     component.IsCopyCategory = true;
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(facade, 'CheckIfClearanceTypeMatchForBothSystems').mockReturnValue([]);
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems').mockReturnValue([]);
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
     const result = component.validatePasteScenario(destState, sourceState);
 
@@ -1064,7 +1064,7 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should execute copy category logic', () => {
     const isReplaceAll = true;
-    const spy = jest.spyOn(facade, 'LogicToExecuteForCopyCategory');
+    const spy = jest.spyOn(facade, 'logicToExecuteForCopyCategory');
     const updateStatusSpy = jest.spyOn(component, 'updateStatus').mockImplementation();
     component.executeCopyCategoryLogic(isReplaceAll);
     expect(spy).toHaveBeenCalledWith(isReplaceAll);
@@ -1078,14 +1078,14 @@ describe('ManageModePanelFrameComponent', () => {
       status: 'true',
       destSystem: component.state.selectedSystem,
     };
-    jest.spyOn(component.facade, 'CheckForDuplicateItemsInDestForCopyCategory').mockReturnValue(result);
+    jest.spyOn(component.facade, 'checkForDuplicateItemsInDestForCopyCategory').mockReturnValue(result);
     jest.spyOn(component.facade, 'updateLocalStorage');
 
     // Act
     component.checkForDuplicateItemsForCopyCategory();
 
     // Assert
-    expect(component.facade.CheckForDuplicateItemsInDestForCopyCategory).toHaveBeenCalledWith(component.copiedItemList);
+    expect(component.facade.checkForDuplicateItemsInDestForCopyCategory).toHaveBeenCalledWith(component.copiedItemList);
     expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.CopyCategory,
       expectedLocalStorageUpdate
@@ -1095,20 +1095,20 @@ describe('ManageModePanelFrameComponent', () => {
   it('should execute copy category logic if there are no duplicate items in destination', () => {
     // Arrange
     const result = false;
-    jest.spyOn(component.facade, 'CheckForDuplicateItemsInDestForCopyCategory').mockReturnValue(result);
+    jest.spyOn(component.facade, 'checkForDuplicateItemsInDestForCopyCategory').mockReturnValue(result);
     jest.spyOn(component, 'executeCopyCategoryLogic');
 
     // Act
     component.checkForDuplicateItemsForCopyCategory();
 
     // Assert
-    expect(component.facade.CheckForDuplicateItemsInDestForCopyCategory).toHaveBeenCalledWith(component.copiedItemList);
+    expect(component.facade.checkForDuplicateItemsInDestForCopyCategory).toHaveBeenCalledWith(component.copiedItemList);
     expect(component.executeCopyCategoryLogic).toHaveBeenCalledWith(result);
   });
 
   it('should execute copy category logic', () => {
     const isReplaceAll = true;
-    const spy1 = jest.spyOn(component.facade, 'LogicToExecuteForCopyCategory');
+    const spy1 = jest.spyOn(component.facade, 'logicToExecuteForCopyCategory');
     const spy2 = jest.spyOn(component, 'updateStatus');
 
     component.executeCopyCategoryLogic(isReplaceAll);

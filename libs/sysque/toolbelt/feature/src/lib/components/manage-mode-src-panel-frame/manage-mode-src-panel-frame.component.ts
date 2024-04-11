@@ -32,24 +32,24 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() key: string;
   @Input() showRootPath: boolean;
   @Output() onCopyCategoryToSystem: EventEmitter<string> = new EventEmitter<string>();
-  categoryList$: Observable<TabDescription[]>;
-  fittingsList$: Observable<Item[]>;
-  systemInfo$: Observable<SystemInfo[]>;
-  state: SysqueElectricalState = new SysqueElectricalState();
-  system: string = '';
-  defaultCategory: string;
-  menuItems: any[];
-  categoryMenuItems: any[];
-  destinationMenuItems: any[] = [{ text: 'Paste' }];
-  isContextMenuVisible: boolean = this.system != '';
-  fittingsList: Item[];
-  tooltipItems: TooltipItem[] = [];
-  stateSystemInfo$: Observable<SystemInfo[]>;
-  stateCategoryList$: Observable<TabDescription[]>;
-  stateFittingsList$: Observable<Item[]>;
-  selectedItems: Item[] = [];
-  categories = SystemCategories.getSystemCategories().slice(2, 7);
-  electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
+  public categoryList$: Observable<TabDescription[]>;
+  public fittingsList$: Observable<Item[]>;
+  public systemInfo$: Observable<SystemInfo[]>;
+  public state: SysqueElectricalState = new SysqueElectricalState();
+  public system: string = '';
+  public defaultCategory: string;
+  public menuItems: any[];
+  public categoryMenuItems: any[];
+  public destinationMenuItems: any[] = [{ text: 'Paste' }];
+  public isContextMenuVisible: boolean = this.system != '';
+  public fittingsList: Item[];
+  public tooltipItems: TooltipItem[] = [];
+  public stateSystemInfo$: Observable<SystemInfo[]>;
+  public stateCategoryList$: Observable<TabDescription[]>;
+  public stateFittingsList$: Observable<Item[]>;
+  public selectedItems: Item[] = [];
+  public categories = SystemCategories.getSystemCategories().slice(2, 7);
+  public electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
 
   constructor(
     @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
