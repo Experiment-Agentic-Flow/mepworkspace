@@ -10,21 +10,6 @@
       "options": {
         "lintFilePatterns": ["libs/spdui/projects/model/**/*.ts", "libs/spdui/projects/model/**/*.html"]
       }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "jestConfig": "libs/spdui/projects/model/jest.config.ts"
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      },
-      "outputs": [
-        "{workspaceRoot}/testreports/spdui-projects-model"
-      ]
     }
   },
   "generators": {
