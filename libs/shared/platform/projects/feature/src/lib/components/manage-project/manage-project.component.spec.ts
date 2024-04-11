@@ -1029,7 +1029,7 @@ describe('ManageProjectComponent', () => {
   });
 
   describe('getAddressFromForm()', () => {
-    it('should get address from form when from values present', () => {
+    it('should get address from form when form values present', () => {
       createComponent();
       component.isProjectAddressVisible = true;
       component.civicAddressComponent = {
@@ -1056,7 +1056,7 @@ describe('ManageProjectComponent', () => {
       expect(civicAddressFormValue.postalCode).toEqual('postalCode');
     });
 
-    it('should get empty string from address form when from values are null', () => {
+    it('should get empty string from address form when form values are null', () => {
       createComponent();
       component.isProjectAddressVisible = true;
       component.civicAddressComponent = {
@@ -1083,7 +1083,7 @@ describe('ManageProjectComponent', () => {
       expect(civicAddressFormValue.postalCode).toEqual('');
     });
 
-    it('should get empty string from address form when from values are undefined', () => {
+    it('should get empty string from address form when form values are undefined', () => {
       createComponent();
       component.isProjectAddressVisible = true;
       component.civicAddressComponent = {
