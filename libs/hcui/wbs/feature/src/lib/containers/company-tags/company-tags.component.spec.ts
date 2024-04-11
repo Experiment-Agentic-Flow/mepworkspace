@@ -20,7 +20,7 @@ describe('CompanyTagsComponent', () => {
     selector: 'mep-wbs-tags-grid',
     standalone: true,
   })
-  class WbsTagsGridComponentStub {}
+  class WbsTagsGridComponentStub { }
 
   beforeEach(() => {
     const gridConfigStub = MockService(WbsTagsGridConfig, {
@@ -41,11 +41,13 @@ describe('CompanyTagsComponent', () => {
       selectedCategory$: EMPTY,
       tagCreatedSuccess$: of(false),
       tagCreatedFailure$: of(false),
-      bulkUpdateNodes() {},
+      tagDeletedSuccess$: of(false),
+      tagDeletedFailure$: of(false),
+      bulkUpdateNodes() { },
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() {},
+      translate() { },
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -55,7 +57,7 @@ describe('CompanyTagsComponent', () => {
     };
 
     const toastService: MepToastService = <any>{
-      success() {},
+      success() { },
     };
 
     TestBed.configureTestingModule({
@@ -494,6 +496,124 @@ describe('CompanyTagsComponent', () => {
       result.catch((res) => (expected = res));
 
       // Tag created, promise should resolve
+      expect(expected).toEqual(new Error('Failure'));
+    }));
+  });
+
+  describe('custom store remove', () => {
+    it('should call onDeleteTag', () => {
+      const wbsFacade = TestBed.inject(WbsFacade);
+      wbsFacade.selectedCategory$ = new BehaviorSubject({
+        id: '1',
+        name: 'category1',
+        treeName: 'wbsCategory1',
+        forestId: 'companyForest1',
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      const spyOnDeleteTag = spyOn(component, 'onDeleteTag');
+
+      const tagId = 'id';
+      (component.gridOptions.dataSource as CustomStore).remove(tagId);
+
+      expect(spyOnDeleteTag).toHaveBeenCalledOnceWith(tagId);
+    });
+
+    it('should provide a success response when a tag has been deleted', fakeAsync(() => {
+      const deletedTag: WbsNode = {
+        id: '12',
+        nodeName: 'rewbs1',
+        treeId: 'tr1',
+        forestId: 'fr1',
+        deleted: false,
+      };
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      wbsFacade.wbsNodes$ = of([
+        <any>{
+          id: '1',
+          nodeName: 'rewbs1',
+          treeId: 'tr1',
+          forestId: 'fr1',
+          deleted: false,
+        },
+        <any>{
+          id: '2',
+          nodeName: 'rewbs2',
+          treeId: 'tr2',
+          forestId: 'fr2',
+          deleted: false,
+        }]);
+      const tagDeletedSuccessSubject = new BehaviorSubject(null);
+      wbsFacade.tagDeletedSuccess$ = tagDeletedSuccessSubject.asObservable();
+      const tagDeletedFailureSubject = new BehaviorSubject(null);
+      wbsFacade.tagDeletedFailure$ = tagDeletedFailureSubject.asObservable();
+      wbsFacade.selectedCategory$ = of({
+        id: '1',
+        name: 'categor1',
+        treeName: 'wbsCategory1',
+        forestId: 'companyForest1',
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      const result = (component.gridOptions.dataSource as CustomStore).remove(deletedTag.id);
+
+      tick(100);
+
+      tagDeletedSuccessSubject.next(deletedTag);
+      tick();
+
+      let expected;
+      result.then((res) => (expected = res));
+
+      expect(deletedTag.deleted).toBeTrue();
+    }));
+
+    it('should provide a failure response when the delete of the tag failed', fakeAsync(() => {
+      const deletedTag: WbsNode = {
+        id: '12',
+        nodeName: 'rewbs1',
+        treeId: 'tr1',
+        forestId: 'fr1',
+        deleted: true,
+      };
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const tagCreatedSuccessSubject = new BehaviorSubject(null);
+      wbsFacade.tagCreatedSuccess$ = tagCreatedSuccessSubject.asObservable();
+      const tagCreatedFailureSubject = new BehaviorSubject(null);
+      wbsFacade.tagCreatedFailure$ = tagCreatedFailureSubject.asObservable();
+      wbsFacade.selectedCategory$ = of({
+        id: '1',
+        name: 'categor1',
+        treeName: 'wbsCategory1',
+        forestId: 'companyForest1',
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const result = (component.gridOptions.dataSource as CustomStore).remove(deletedTag.id);
+      tick(100);
+
+      tagCreatedFailureSubject.next(deletedTag);
+      tick();
+
+      let expected;
+      result.catch((res) => (expected = res));
+
       expect(expected).toEqual(new Error('Failure'));
     }));
   });

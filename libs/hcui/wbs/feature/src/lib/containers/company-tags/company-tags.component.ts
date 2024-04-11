@@ -168,7 +168,6 @@ export class CompanyTagsComponent {
         );
       },
       remove: (tagId: string) => {
-        console.log("call facade" + tagId);
         this.onDeleteTag(tagId);
 
         const success$ = this.wbsFacade.tagDeletedSuccess$.pipe(filter((tagId) => !!tagId));
