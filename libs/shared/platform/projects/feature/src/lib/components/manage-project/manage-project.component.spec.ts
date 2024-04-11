@@ -1057,7 +1057,7 @@ describe('ManageProjectComponent', () => {
     });
 
     [null, undefined].forEach(value => {
-      it('should get empty string from address form when form values are null', () => {
+      it('should get empty string from address form when form values are null or undefined', () => {
         createComponent();
         component.isProjectAddressVisible = true;
         component.civicAddressComponent = {
