@@ -90,7 +90,7 @@ import { FieldFabFamilyInformation } from './components/add-family-information/f
 import { SystemManagerComponent } from './components/system-manager/system-manager.component';
 import { SystemManagerRowTemplateComponent } from './components/system-manager/system-manager-row-template/system-manager-row-template.component';
 import { AddNewSpecificationComponent } from './components/add-new-specification/add-new-specification.component';
-import {ProjectDataComponent} from './components/workspace/project-data/project-data-component';
+import {ProjectDataComponent} from './components/add-family-information/project-data/project-data-component';
 
 @NgModule({
   imports: [

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ProjectDataComponent } from '../../components/workspace/project-data/project-data-component';
+import { ProjectDataComponent } from '../../components/add-family-information/project-data/project-data-component';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { PopupDialog } from '../popup-dialog.interface';
 

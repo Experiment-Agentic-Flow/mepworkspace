@@ -23,10 +23,10 @@ export class ProjectDataComponent implements OnInit {
   @Input() height: number;
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
-  showCloseButton = true;
-  warningMessage = 'This is a warning message';
-  showOrNotShow = true;
-  alertType = AlertType.Warning;
+  public showCloseButton = true;
+  public warningMessage = 'This is a warning message';
+  public shouldShowAlert = true;
+  public alertType = AlertType.Warning;
   constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade) {}
 
  public ngOnInit(): void {
