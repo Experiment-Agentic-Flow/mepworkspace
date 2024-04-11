@@ -14,10 +14,9 @@ import {
   InitializePanelList,
   checkPanelSystem,
   getDockableCircuitList,
-  GetHangerAndClearanceValues,
   updateIsHangerNeeded,
   updateIsClearance,
-  GetConfigurationLocation,
+  GetConfigurationLocation
 } from '../toolbelt.actions';
 import { of } from 'rxjs';
 import {
@@ -28,9 +27,8 @@ import {
   selectDockableWireSpecList,
   selectFittings,
   selectSystemType,
-  selectDockableVariables,
   selectHangerNeeded,
-  selectIsClearance,
+  selectIsClearance
 } from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
@@ -380,26 +378,6 @@ describe('SystemPanelFrameFacade', () => {
     });
   });
 
-  it('should dispatch GetHangerAndClearanceValues action when getDockableVars is called', () => {
-    const systemName = 'testSystem';
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-    facade.getHangerAndClearanceValues(systemName);
-
-    expect(dispatchSpy).toHaveBeenCalledWith(GetHangerAndClearanceValues({ systemName }));
-  });
-
-  it('should select dockable variables when selectDockableVars is called', (done) => {
-    const dockableVars = [true, false];
-    store.select = jest.fn().mockReturnValue(of(dockableVars));
-
-    facade.selectHangerAndClearanceValues().subscribe((result) => {
-      expect(store.select).toHaveBeenCalledWith(selectDockableVariables);
-      expect(result).toEqual(dockableVars);
-      done();
-    });
-  });
-
   it('should dispatch updateIsHangerNeeded action when updateHangerNeeded is called', () => {
     const systemName = 'testSystem';
     const isChecked = true;
@@ -574,6 +552,8 @@ describe('SystemPanelFrameFacade', () => {
         isReplace: false,
         isReplaceAll: false,
         isCancel: false,
+        destCategory: '',
+        isDestCustomContent: ''
       },
     ];
     const fittingStatus: PastedItemsInfo[] = [];

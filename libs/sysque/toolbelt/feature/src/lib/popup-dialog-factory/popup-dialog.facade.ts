@@ -24,6 +24,7 @@ import {
   FieldFabFamilyInformationDialogCreator,
   SystemManagerDialogCreator,
   AddNewProjectDialogCreator,
+  ProjectDataDialogCreator,
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
 import { GlobalConstants } from '../constants/global-constants';
@@ -74,6 +75,8 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new SystemManagerDialogCreator(), sysquePopupConfig);
     case GlobalConstants.ADD_NEW_PROJECT_DIALOG:
       return create(new AddNewProjectDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.PROJECT_DATA_DIALOG:
+      return create(new ProjectDataDialogCreator(), sysquePopupConfig);
 
     default:
       return null;

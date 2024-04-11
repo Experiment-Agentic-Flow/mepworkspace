@@ -12,11 +12,10 @@ import {
   selectDockableCircuitList,
   selectDockablePanelList,
   selectDockableProjectList,
-  selectDockableVariables,
   selectHangerNeeded,
   selectIsClearance,
   selectSystemType,
-  selectDockableWireSpecList,
+  selectDockableWireSpecList
 } from '../tool-belt.selector';
 import { Observable } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -33,8 +32,7 @@ import {
   updateIsClearance,
   updateIsHangerNeeded,
   InitializeSystemInfo,
-  GetHangerAndClearanceValues,
-  GetConfigurationLocation,
+  GetConfigurationLocation
 } from '../toolbelt.actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -75,11 +73,11 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.store.select(selectDockableProjectList);
   }
 
-  public getLocalStorage(key: string) {
+  public getLocalStorage(key: string): any {
     return this.localStorageService.getStorage(key);
   }
 
-  public getProjectList() {
+  public getProjectList(): void {
     this.store.dispatch(initializeProjectList());
   }
 
@@ -105,14 +103,6 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
 
   public selectCircuitList(): Observable<string[]> {
     return this.store.select(selectDockableCircuitList);
-  }
-
-  public getHangerAndClearanceValues(systemName: string): void {
-    this.store.dispatch(GetHangerAndClearanceValues({ systemName: systemName }));
-  }
-
-  public selectHangerAndClearanceValues(): Observable<boolean[]> {
-    return this.store.select(selectDockableVariables);
   }
 
   public updateHangerNeeded(systemName: string, isChecked: boolean): void {

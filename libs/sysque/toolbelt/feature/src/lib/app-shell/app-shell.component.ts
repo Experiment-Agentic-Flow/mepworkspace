@@ -94,12 +94,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
   }
 
-  public ngAfterViewInit() {
+  public ngAfterViewInit(): void {
     this.checkIfMissingFamilies();
     this.cd.detectChanges();
   }
 
-  public checkInvalidShortcuts() {
+  public checkInvalidShortcuts(): void {
     const result: Observable<ElectricalSettingsReturnCodes> = this.facade.checkInvalidShortcuts();
     result.subscribe((response) => {
       if (response === ElectricalSettingsReturnCodes.InvalidShortcutsOpening) {
@@ -110,7 +110,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     });
   }
 
-  public openElectricalSettings() {
+  public openElectricalSettings(): void {
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.ELECTRICAL_SETTINGS_DIALOG);
     this.facade.sendPopupRoutingAction(
@@ -121,7 +121,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.isInvalidShortcut = false;
   }
 
-  public checkIfMissingFamilies() {
+  public checkIfMissingFamilies(): void {
     const result: DownloadFamiliesReturnCodes = this.facade.checkIfMissingFamilies();
     switch (result) {
       case DownloadFamiliesReturnCodes.Download:
@@ -149,7 +149,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
   }
 
-  public onConfirmationClick() {
+  public onConfirmationClick(): void {
     this.areMissing = false;
     if (this.confirmationButton === GlobalConstants.Yes) {
       this.isLoading = true;
@@ -185,13 +185,13 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
   }
 
-  public onDisapprovalClick() {
+  public onDisapprovalClick(): void {
     this.areMissing = false;
     this.isLoading = false;
     this.checkInvalidShortcuts();
   }
 
-  public resolvePopupVisibility(config: SysquePopupConfig) {
+  public resolvePopupVisibility(config: SysquePopupConfig): void {
     if (config) {
       this.config = config;
 
@@ -214,11 +214,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
   }
 
-  public onDoneClick() {
+  public onDoneClick(): void {
     this.facade.onDoneAction();
   }
 
-  public okClick() {
+  public okClick(): void {
     this.msgPopupVisible = false;
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
@@ -226,7 +226,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.dialogBody = '';
   }
 
-  public onCloseButtonAlertClicked() {
+  public onCloseButtonAlertClicked(): void {
     this.warningMessage = '';
   }
 
