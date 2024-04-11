@@ -108,7 +108,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
 
     setTimeout(() => {
       this.warningMessage = '';
-    }, 5000);
+    }, 3000);
   }
 
   public onShowDuplicateError(event: PastedItemsInfo[]): void {

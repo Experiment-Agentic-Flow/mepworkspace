@@ -10,7 +10,7 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 import { Observable } from 'rxjs';
 import {
   IManageModePanelFrameFacade,
-  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN
+  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
 } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
 import { GlobalConstants } from '../../constants/global-constants';
@@ -67,20 +67,24 @@ export class ManageModeComponent implements OnInit {
     }
   }
 
-  public onPasteError(event: string) {
+  public onPasteError(event: string): void {
     this.warningMessage = event;
     this.alertType = AlertType.Warning;
     this.showAlert = true;
     this.showDialog = false;
+
+    setTimeout(() => {
+      this.warningMessage = '';
+    }, 3000);
   }
 
-  public onDismissClick() {
+  public onDismissClick(): void {
     this.warningMessage = '';
     this.alertType = AlertType.Warning;
     this.showAlert = false;
   }
 
-  public onShowDuplicateError(event: PastedItemsInfo[]) {
+  public onShowDuplicateError(event: PastedItemsInfo[]): void {
     if (this.duplicateItemList && this.duplicateListIndex > this.duplicateItemList.length - 1) {
       this.executePasteLogic();
       return;
@@ -99,7 +103,7 @@ export class ManageModeComponent implements OnInit {
     }
   }
 
-  public executePasteLogic() {
+  public executePasteLogic(): void {
     this.pasteItemInfoList = this.pasteItemInfoList.filter((item) => !item.isCancel);
     if (this.pasteItemInfoList.length > 0) {
       this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, this.pasteItemInfoList);
@@ -110,7 +114,7 @@ export class ManageModeComponent implements OnInit {
     this.replaceAll = false;
   }
 
-  public getAlertInfo() {
+  public getAlertInfo(): void {
     this.itemName = this.duplicateItemList[this.duplicateListIndex].copiedItem.name;
     this.currentItem = this.duplicateItemList[this.duplicateListIndex].copiedItem;
     this.srcSelectedSystem = this.duplicateItemList[this.duplicateListIndex].srcSystemName;
@@ -119,7 +123,7 @@ export class ManageModeComponent implements OnInit {
     this.duplicateListIndex++;
   }
 
-  public onReplaceClick() {
+  public onReplaceClick(): void {
     if (this.replaceAll) {
       this.updateItemsOnReplaceAllCheck();
     } else {
@@ -127,14 +131,14 @@ export class ManageModeComponent implements OnInit {
     }
   }
 
-  public updateItemsOnReplaceClick() {
+  public updateItemsOnReplaceClick(): void {
     this.showDialog = false;
     let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
     this.pasteItemInfoList[indexToUpdate].isReplace = true;
     this.onShowDuplicateError(this.duplicateItemList);
   }
 
-  public onCancelClick() {
+  public onCancelClick(): void {
     this.showDialog = false;
     let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
     this.pasteItemInfoList[indexToUpdate].isCancel = true;
@@ -144,13 +148,11 @@ export class ManageModeComponent implements OnInit {
     this.child.removeItem(this.currentItem);
   }
 
-  public onReplaceAll(event: any) {
-    {
-      this.replaceAll = event.detail;
-    }
+  public onReplaceAll(event: any): void {
+    this.replaceAll = event.detail;
   }
 
-  public updateItemsOnReplaceAllCheck() {
+  public updateItemsOnReplaceAllCheck(): void {
     this.showDialog = false;
     this.pasteItemInfoList = this.pasteItemInfoList.map((item) => {
       if (item.isDuplicate) {

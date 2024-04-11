@@ -57,7 +57,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     { label: 'Remove System', disabled: this.system === '' },
   ];
   public isContextMenuVisible: boolean = this.system != '';
-  public destinationMenuItems: any[] = [{ text: 'Paste' }];
+  public destinationMenuItems: any[] = [{ text: GlobalConstants.Paste }];
   public fittingsList: Item[];
   public tooltipItems: TooltipItem[] = [];
   public defaultCategory: string;
@@ -90,11 +90,11 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public ngOnInit(): void {
-    window.addEventListener('storage', this.storageEventListener.bind(this));
+    window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.menuItems = [
-      { label: 'Create System', disabled: false },
-      { label: 'Rename System', disabled: this.system === '' },
-      { label: 'Remove System', disabled: this.system === '' },
+      { label: GlobalConstants.CreateSystem, disabled: false },
+      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
+      { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
     ];
     this.clearFittingsAndCategories();
     this.categoryList$ = of([]);
@@ -112,9 +112,10 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       }
     });
   }
+  //#region Paste logic
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
-  public onContextMenuShowing(event) {
+  public onContextMenuShowing(event): void {
     this.contextMenus.forEach((contextMenu) => {
       if (contextMenu !== event.component) {
         contextMenu.visible = false;
@@ -122,8 +123,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     });
   }
 
-  public onContextMenuItemClick(event) {
-    if (event.itemData.text === 'Paste') {
+  public onContextMenuItemClick(event): void {
+    if (event.itemData.text === GlobalConstants.Paste) {
       this.warningMsg = '';
       this.copiedItemInfo = new PastedItemsInfo();
       this.sourceState = this.facade.getManageModeSourceState();
@@ -135,7 +136,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     }
   }
 
-  public removeItem(item: Item) {
+  public removeItem(item: Item): void {
     this.resetItemStyle(item, true);
     const srcCopied = this.facade.getLocalStorageUpdateForCopiedItems();
     const srcCopiedIndex = srcCopied.findIndex((i) => i.name === item.name);
@@ -146,7 +147,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.updateLocalStorage(GlobalConstants.DuplicateItemsUpdate, true);
   }
 
-  public onPasteEventLogic(copiedItems: PastedItemsInfo[]) {
+  public onPasteEventLogic(copiedItems: PastedItemsInfo[]): void {
     this.facade.executePasteItemsAction(copiedItems);
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
@@ -154,7 +155,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.resetItemStyle(null, false);
   }
 
-  public updateStatus() {
+  public updateStatus(): void {
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
     this.fittingsList = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
@@ -163,7 +164,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
   }
 
-  public resetItemStyle(item: Item, isCancel: boolean) {
+  public resetItemStyle(item: Item, isCancel: boolean): void {
     this.categoryScope.resetStyle(item, isCancel);
   }
 
@@ -175,9 +176,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     if (sourceState.selectedCategory != GlobalConstants.IsCustomContent) {
       if (sourceState.selectedCategory != destState.selectedCategory) {
         this.warningMsg =
-          "Fittings belong to '" +
+          GlobalConstants.FittingsBelogsTo +
           sourceState.selectedCategory +
-          "' tab.Please paste in '" +
+          GlobalConstants.PleasePasteIn +
           sourceState.selectedCategory +
           "' tab.";
         return false;
@@ -208,7 +209,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     return true;
   }
 
-  public getSelectedItemsDetails() {
+  public getSelectedItemsDetails(): void {
     const list = this.facade.getLocalStorageUpdateForCopiedItems();
     this.copiedItemList = [];
     list.forEach((item) => {
@@ -221,7 +222,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     });
   }
 
-  public checkForDuplicateItems() {
+  public checkForDuplicateItems(): void {
     const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItemsInDestination(this.copiedItemList);
     let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
     if (duplicateItemLists.length > 0 && filteredList.length > 0) {
@@ -232,11 +233,13 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     }
   }
 
-  public onRightClick(e: MouseEvent) {
+  public onRightClick(e: MouseEvent): void {
     e.preventDefault();
   }
 
-  public onValueChanged(e: any) {
+  //#endregion
+
+  public onValueChanged(e: any): void {
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
     this.categoryList$ = of([]);
@@ -253,24 +256,24 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.setDefaultCategoryAndFittingList();
   }
 
-  public clearFittingsAndCategories() {
+  public clearFittingsAndCategories(): void {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
   }
 
-  private initializeSystem(selectedSystem: any) {
+  private initializeSystem(selectedSystem: any): void {
     this.showAddFittingBtn = true;
     this.system = selectedSystem;
     this.state.selectedSystem = selectedSystem;
     this.updateState();
   }
 
-  private updateMenuItems() {
+  private updateMenuItems(): void {
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
   }
 
-  private retrieveCategories(selectedSystem: string) {
+  private retrieveCategories(selectedSystem: string): void {
     this.categoryList$ = this.facade.notifyGetCategoryListAction(selectedSystem);
     this.categoryList$.subscribe((categories) => {
       this.state.categoryList = categories;
@@ -278,7 +281,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.updateState();
   }
 
-  public setDefaultCategoryAndFittingList() {
+  public setDefaultCategoryAndFittingList(): void {
     this.categoryList$.subscribe((categories) => {
       if (categories && categories.length > 0) {
         this.defaultCategory = categories[0].tabName;
@@ -297,7 +300,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.updateState();
   }
 
-  public onCategoryChanged(e: any) {
+  public onCategoryChanged(e: any): void {
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
 
@@ -312,14 +315,14 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.updateState();
   }
 
-  public handleContextMenuItem(item: string) {
+  public handleContextMenuItem(item: string): void {
     const scope = this.isSystemSource
       ? GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE
       : GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE;
-    this.facade.updateLocalStorage('scope', scope);
+    this.facade.updateLocalStorage(GlobalConstants.SCOPE, scope);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
-      case 'Create System':
+      case GlobalConstants.CreateSystem:
         createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
           GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
@@ -328,7 +331,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
         );
         break;
 
-      case 'Rename System':
+      case GlobalConstants.RenameSystem:
         createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
           GlobalConstants.RENAME_SYSTEM_NAME_DIALOG,
@@ -337,7 +340,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
         );
         break;
 
-      case 'Remove System':
+      case GlobalConstants.RemoveSystem:
         createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
           GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
@@ -351,7 +354,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     }
   }
 
-  public storageEventListener(event: StorageEvent) {
+  public storageEventListener(event: StorageEvent): void {
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
@@ -417,7 +420,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.cd.detectChanges();
   }
 
-  updateState() {
+  updateState(): void {
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
   }
 }

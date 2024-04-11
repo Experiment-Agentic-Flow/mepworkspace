@@ -28,48 +28,48 @@ export class AppShellFacade implements IAppShellFacade {
     this.receiveMessageHandler.registerController(new ApplyIdReceiveController(localStorageService));
   }
 
-  dispatchShowSysquePopupAction(action: any) {
+  public dispatchShowSysquePopupAction(action: any): void {
     this.store.dispatch(ShowSysquePopupAction(action));
   }
 
-  selectSysquePopup() {
+  public selectSysquePopup() {
     return this.store.select(selectSysquePopup);
   }
 
-  sendPopupRoutingAction(itemName: any, width: number, height: number) {
+  public sendPopupRoutingAction(itemName: any, width: number, height: number): void {
     this.store.dispatch(sendPopupRoutingAction({ route: itemName, width: width, height: height }));
   }
 
-  selectShowAddFittingResultPanel(): Observable<boolean> {
+  public selectShowAddFittingResultPanel(): Observable<boolean> {
     return this.store.select(selectShowAddFittingResultPanel);
   }
 
-  selectAddFittingMode(): Observable<boolean> {
+  public selectAddFittingMode(): Observable<boolean> {
     return this.store.select(selectAddFittingMode);
   }
 
-  selectSystemInfo(): Observable<SystemInfo[]> {
+  public selectSystemInfo(): Observable<SystemInfo[]> {
     return this.store.select(selectSystemInfo);
   }
 
-  selectToolBeltItems(): Observable<ToolGroup[]> {
+  public selectToolBeltItems(): Observable<ToolGroup[]> {
     return this.store.select(selectToolBeltItems);
   }
 
-  getStorage(key: string): string {
+  public getStorage(key: string): string {
     return this.localStorageService.getStorage(key);
   }
 
-  onDoneAction(): void {
+  public onDoneAction(): void {
     this.store.dispatch(setAddFittingModeAction({ mode: false }));
     this.store.dispatch(showAddFittingResultPanelAction({ mode: false }));
   }
 
-  updateStorage(key: string, value: string): void {
+  public updateStorage(key: string, value: string): void {
     this.localStorageService.updateStorage(key, value);
   }
 
-  initializeData(): void {
+  public initializeData(): void {
     const data = [
       of(this.InitializeToolbeltAccordionGroups()),
       of(this.InitializeSystemInfo()),
@@ -79,32 +79,36 @@ export class AppShellFacade implements IAppShellFacade {
     forkJoin(data);
   }
 
-  InitializeToolbeltAccordionGroups() {
+  public InitializeToolbeltAccordionGroups(): void {
     this.store.dispatch(InitializeToolbeltAccordionGroups());
   }
 
-  InitializeSystemInfo() {
+  public InitializeSystemInfo(): void {
     this.store.dispatch(InitializeSystemInfo());
   }
 
-  InitializeHangerSpecifications() {
+  public InitializeHangerSpecifications(): void {
     this.store.dispatch(InitializeHangerSpecifications());
   }
   
-  InitializeRootPath() {
+  public InitializeRootPath(): void {
     this.store.dispatch(InitializeRootPath());
   }
 
-  downloadMissingFamilies(): boolean{
+  public downloadMissingFamilies(): boolean{
     return this.backendService.downloadMissingFamilies();
   }
 
-  checkIfMissingFamilies(): DownloadFamiliesReturnCodes{
+  public checkIfMissingFamilies(): DownloadFamiliesReturnCodes{
     return this.backendService.checkIfMissingFamilies();
   }
 
-  checkInvalidShortcuts(): Observable<ElectricalSettingsReturnCodes>{
+  public checkInvalidShortcuts(): Observable<ElectricalSettingsReturnCodes>{
     this.store.dispatch(CheckInvalidShortcuts());
     return this.store.select(selectInvalidShortcut);
+  }
+
+  public updateLocalStorage(key: string, value: any): void {
+    this.localStorageService.updateStorage(key, value);
   }
 }

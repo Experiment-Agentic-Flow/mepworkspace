@@ -17,7 +17,7 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 
-describe('ManageModePanelFrameComponent', () => {
+describe('ManageModeSrcPanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
   let facade: any;
   let fixture: ComponentFixture<ManageModeSrcPanelFrameComponent>;
@@ -67,11 +67,11 @@ describe('ManageModePanelFrameComponent', () => {
 
     component.ngOnInit();
 
-    expect(addEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
+    expect(addEventListenerSpy).toHaveBeenCalledWith(GlobalConstants.STORAGE, expect.any(Function));
   });
 
   it('should call storageEventListener when storage event is triggered', () => {
-    const mockEvent = new StorageEvent('storage');
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE);
     const storageEventListenerSpy = jest.spyOn(component, 'storageEventListener');
 
     component.ngOnInit();
