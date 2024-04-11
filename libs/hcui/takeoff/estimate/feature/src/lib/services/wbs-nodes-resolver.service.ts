@@ -15,11 +15,11 @@ export class WbsNodesResolverService  {
   constructor(private stateService: StateService, private actions$: Actions) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {
-    combineLatest([this.stateService.estimateReferenceTrees$, this.stateService.customerForest$, this.stateService.featureEstimateLevelWBS$])
+    combineLatest([this.stateService.estimateReferenceTrees$, this.stateService.customerForest$])
       .pipe(
         take(1),
         filter(
-          ([estimateReferenceTrees, customerForest, featureEstimateLevelWBS]) => !featureEstimateLevelWBS && estimateReferenceTrees?.length > 0 && customerForest != null
+          ([estimateReferenceTrees, customerForest]) => estimateReferenceTrees?.length > 0 && customerForest != null
         )
       )
       .subscribe(([estimateTrees, customerForest]) => {
