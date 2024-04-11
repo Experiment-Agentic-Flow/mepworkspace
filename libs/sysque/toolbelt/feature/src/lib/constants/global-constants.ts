@@ -233,7 +233,6 @@ export class GlobalConstants {
     public static OnFolderPickerClick: string = 'OnFolderPickerClick'
     public static GetFittingsBySystemNameAndCategory: string = 'GetFittingsBySystemNameAndCategory'
     public static GetRootPath: string = 'GetRootPath'
-    public static GetHangerAndClearanceValues: string = 'GetHangerAndClearanceValues'
     public static GetCircuitList: string = 'GetCircuitList'
     public static GetProjectList: string = 'GetProjectList'
     public static GetWireSpecList: string = 'GetWireSpecList'
@@ -272,6 +271,8 @@ export class GlobalConstants {
     public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
     public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
     public static LogicToExecuteForPasteItems: string = 'LogicToExecuteForPasteItems'
+    public static LogicToExecuteForCopyCategory: string = 'LogicToExecuteForCopyCategory'
+    public static CheckForDuplicateItemsInDestForCopyCategory: string = 'CheckForDuplicateItemsInDestForCopyCategory'
     public static CheckIfClearanceTypeMatchForBothSystems: string = 'CheckIfClearanceTypeMatchForBothSystems'
     public static CheckForDuplicateItems: string = 'CheckForDuplicateItems'
     public static GetProjectsList: string = 'GetProjectsList'
@@ -321,7 +322,15 @@ export class GlobalConstants {
     public static ReplaceItemTitle = 'Replace Item';
     public static ReplaceItemContent = 'Do you wish to replace the ';
     public static FittingsBelogsTo = "Fittings belong to '";
-    public static PleasePasteIn = "' tab. Please paste in '";
+    public static PleasePasteIn = "' tab. Please paste in '";   
+
+    //Keys for copy category
+     public static CopyCategoryReplaceDuplicate: string = "copyCategoryReplaceDuplicate";
+    public static  CopyCategoryIsHangerSetUp: string = "copyCategoryIsHangerSetUp";
+    public static  ShowHangerSetUp: string = "showHangerSetUp";
+    public static  BuildingLayout: string = "buildinglayout";
+    public static  CopyCategory: string = "copyCategory";
+
     
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
@@ -358,10 +367,26 @@ export class GlobalConstants {
     public static SelectDockableDataSelectConduitBody: string = 'Selection has cable trays, please select conduits only and try again.';
     public static SelectDockableDataSelectCableBody: string = 'Selection has conduits, please select cable trays only and try again.';
 
+    //Keys for messages for copy fitting in manage mode
     public static CustomContentFitting = 'Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
     public static BothSelectedSystemSame: string = 'Fittings are copied from selected system. Please paste in another system.';
     public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
     public static DoReplaceExistingItem: string = "'already exists. Do you want to replace?";
+    public static CategoryMismatched: string = "Fittings belong to '" ;
+    public static CategoryMismatchedPart: string = "' tab.Please paste in '" ;
+    public static CategoryMismatchedPart2: string = "' tab.";
+
+    //Keys for messages for copy category in manage mode
+    public static CopyCategoryClearanceSystemTypeMisMatchTitle: string ='Cannot paste in different type trays';
+    public static CopyCategorySameSystem: string = 'The selected category already exists in the destination system.';
+    public static CopyCategoryAlreadyExistPart: string = 'Some straight(s) or fitting(s) already exist in';
+    public static CopyCategoryMismatched: string =  'The selected items must be copied to the ';
+    public static CopyCategoryMismatchedPart: string = ' category.';
+    public static CopyCategoryDoReplaceExistingPart: string = 'Do you want to replace?';
+    public static CopyCategoryDoReplaceExistingTitle : string='Some fitting(s) exist';
+    public static CopyCategoryDoReplaceExistingBody: string = "'Do you wish to replace the' ";
+    public static HangerSetUpAlertBody: string = 'To use the hangers in this system you will need to set them up, would you like to do this now?';
+    public static HangerSetUpAlertTitle: string = 'Specification details missing';
 
     public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
     public static TitleForDeleteFitting: string = 'Delete Process';
