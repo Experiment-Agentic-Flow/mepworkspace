@@ -31,41 +31,38 @@
     <div
       *ngFor="let item of fittingsList; let i = index"
       id="target-button-{{ key }}-{{ i }}"
-      [ngClass]="{ 
-        'mds-btn-img': getImageLabel(item).hasDescription, 
+      [ngClass]="{
+        'mds-btn-img': getImageLabel(item).hasDescription,
         'mds-btn-img-none': !imageLabel.hasDescription,
         'disabled-mode': item.isDisabled
       }"
-      [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'" 
+      [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'"
     >
-    
-      <modus-button 
-        [ngClass]="{ 
-          'mds-btn': imageLabel.hasDescription, 
-          'mds-btn-none': !imageLabel.hasDescription
+      <div
+        class="position-relative cursor-pointer"
+        [ngClass]="{
+          'mds-btn': imageLabel.hasDescription,
+          'mds-btn-none': !imageLabel.hasDescription,
+          'disabled': item.isDisabled
         }"
-        button-style="borderless" id="modus-button-{{ key }}-{{ i }}" [disabled]="item.isDisabled"> 
-        <div style="background-color: transparent" id="s_{{ item.displayPosition }}-{{ key }}-d">
-          <img
-            id="s_{{ item.displayPosition }}-{{ key }}"
-            [src]="item.image ? 'data:image/png;base64,' + item.image : 'assets/img/unavailable-content.png'"
-            class="img-borderless"
-            alt="logo"
-            (mouseenter)="tooltipMouseEnter(i)"
-            (mouseleave)="tooltipMouseLeave($event, i)"
-          />
-        </div>
-      </modus-button>
-    
-      <div *ngIf="imageLabel.hasDescription" class="image-label"> {{ imageLabel.label }} </div>
-      <sysque-tooltip
-        *ngIf="showTooltip"
-        target="#s_{{ item.displayPosition }}-{{ key }}"
-        [tooltipItems]="categoryFacade.getTooltipItemInfo(item, firstCategory)"
-        [fittingName]="item.name"
-        [hide]="item.tooltipVisible"
+        id="modus-button-{{ key }}-{{ i }}"
+        (mouseenter)="tooltipMouseEnter(i)"
+        (mouseleave)="tooltipMouseLeave($event, i)"
       >
-      </sysque-tooltip>
+        <img
+          id="s_{{ item.displayPosition }}-{{ key }}"
+          [src]="item.image ? 'data:image/png;base64,' + item.image : 'assets/img/unavailable-content.png'"
+          class="img-borderless"
+          alt="logo"
+        />
+        <sysque-tooltip
+          class="position-absolute"
+          *ngIf="showTooltip"
+          [tooltipData]="getTooltipInputData(item, key)">
+        </sysque-tooltip>
+      </div>
+
+      <div *ngIf="imageLabel.hasDescription" class="image-label">{{ imageLabel.label }}</div>
 
       <dx-context-menu
         class="context-menu"
@@ -105,7 +102,7 @@
             <p class="dialog-body">{{ dialogBody }}</p>
           </div>
           <div class="button-grid">
-            <button class="button-yes-no" (click)="onOkClick()">{{buttonOkOrYes}}</button>
+            <button class="button-yes-no" (click)="onOkClick()">{{ buttonOkOrYes }}</button>
             <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">NO</button>
           </div>
         </dx-dialog>
@@ -114,7 +111,7 @@
   </div>
 
   <sysque-add-fitting-btn
-  *ngIf="!addFittingMode && !manageMode"
-  (notify)="addFittingClickedNotification()"
-></sysque-add-fitting-btn>
+    *ngIf="!addFittingMode && !manageMode"
+    (notify)="addFittingClickedNotification()"
+  ></sysque-add-fitting-btn>
 </div>

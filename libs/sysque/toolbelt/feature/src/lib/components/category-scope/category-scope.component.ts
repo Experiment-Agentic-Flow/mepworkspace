@@ -33,6 +33,7 @@ import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-dis
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { IImageLabel } from '../../models/image-label-interface';
+import { ITooltip } from '../../../../../../shared/ui/src/lib/components/sysque-tooltip/sysque-tooltip-types';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -579,7 +580,7 @@ export class CategoryScopeComponent implements OnInit {
         }
         this.tooltipTimeout = setTimeout(() => {
           this.fittingsList[i].tooltipVisible = true;
-        }, 1000);
+        }, 3000);
       }
     }
   }
@@ -587,15 +588,25 @@ export class CategoryScopeComponent implements OnInit {
   public tooltipMouseLeave(e: any, i: number): void {
     for (let index = 0; index < this.fittingsList.length; index++) {
       if (
-        (e?.relatedTarget?.classList?.contains('img-borderless') ||
+        (e?.relatedTarget?.classList?.contains('dx-overlay-content') ||
           e?.relatedTarget?.classList?.contains('dx-popover-arrow')) &&
         index === i
       ) {
-        this.fittingsList[i].tooltipVisible = true;
+        return;
       } else {
+        clearTimeout(this.tooltipTimeout);
         this.fittingsList[index].tooltipVisible = false;
       }
     }
+  }
+
+  public getTooltipInputData(item: Item, key: string): ITooltip {
+    return {
+      tooltipItems: this.categoryFacade.getTooltipItemInfo(item, this.firstCategory),
+      fittingName: item.name,
+      target: '#s_' + item.displayPosition + '-' + key,
+      isHidden: item.tooltipVisible,
+    };
   }
 
   public addFittingClickedNotification(): void {
