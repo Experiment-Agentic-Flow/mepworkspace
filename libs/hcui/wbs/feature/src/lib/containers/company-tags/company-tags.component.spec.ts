@@ -567,7 +567,7 @@ describe('CompanyTagsComponent', () => {
 
       fixture.detectChanges();
 
-      const result = (component.gridOptions.dataSource as CustomStore).remove(deletedTag.id);
+      (component.gridOptions.dataSource as CustomStore).remove(deletedTag.id);
 
       tick(100);
 
@@ -577,9 +577,9 @@ describe('CompanyTagsComponent', () => {
       expect(wbsFacade.wbsNodes$.subscribe((p) => (p[0].deleted == true)));
     }));
 
-    it('should provide a success response when a tag has been deleted when forestId is different from companyForestId', fakeAsync(() => {
+    it('should create a new tag and provide a success response when a tag that does not exist has been deleted', fakeAsync(() => {
       const deletedTag: WbsNode = {
-        id: '1',
+        id: '1234',
         nodeName: 'rewbs1',
         treeId: 'tr1',
         forestId: 'fr3',
@@ -596,12 +596,19 @@ describe('CompanyTagsComponent', () => {
           deleted: false,
         },
         <any>{
-          id: '2',
-          nodeName: 'rewbs2',
-          treeId: 'tr2',
-          forestId: 'fr2',
-          deleted: false,
+          id: '1234',
+        nodeName: 'rewbs1',
+        treeId: 'tr1',
+        forestId: 'fr3',
+        deleted: false,
         }]);
+
+      const expectedDefaultNodeCopies = [
+          <WbsNode>{ id: '123', nodeName: 'node1', treeId: 'tr1', forestId: 'forestId3' },
+          <WbsNode>{ id: '2', nodeName: 'a2', treeId: 't2', forestId: 'forestId3' },
+          <WbsNode>{ id: '3', nodeName: 'a3', treeId: 't3', forestId: 'forestId3' },
+        ];
+      wbsFacade.defaultNodeCopies$ = of(expectedDefaultNodeCopies);
 
       const tagDeletedSuccessSubject = new BehaviorSubject(null);
       wbsFacade.tagDeletedSuccess$ = tagDeletedSuccessSubject.asObservable();
@@ -620,7 +627,68 @@ describe('CompanyTagsComponent', () => {
 
       fixture.detectChanges();
 
-      const result = (component.gridOptions.dataSource as CustomStore).remove(deletedTag.id);
+      (component.gridOptions.dataSource as CustomStore).remove(deletedTag.id);
+
+      tick(100);
+
+      tagDeletedSuccessSubject.next(deletedTag);
+      tick();
+
+      expect(wbsFacade.wbsNodes$.subscribe((p) => (p[0].deleted == true)));
+    }));
+
+    it('should provide a success response when a default tag has been deleted', fakeAsync(() => {
+      const deletedTag: WbsNode = {
+        id: '123',
+        nodeName: 'node1',
+        treeId: 'tr1',
+        forestId: 'forestId3',
+        deleted: false,
+      };
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      wbsFacade.wbsNodes$ = of([
+        <any>{
+          id: '1',
+          nodeName: 'rewbs1',
+          treeId: 'tr1',
+          forestId: 'fr1',
+          deleted: false,
+        },
+        <any>{
+          id: '123',
+          nodeName: 'node1',
+          treeId: 'tr1',
+          forestId: 'forestId3',
+          deleted: false,
+        },
+      ]);
+
+      const expectedDefaultNodeCopies = [
+          <WbsNode>{ id: '123', nodeName: 'node1', treeId: 'tr1', forestId: 'forestId3' },
+          <WbsNode>{ id: '2', nodeName: 'a2', treeId: 't2', forestId: 'forestId3' },
+          <WbsNode>{ id: '3', nodeName: 'a3', treeId: 't3', forestId: 'forestId3' },
+        ];
+      wbsFacade.defaultNodeCopies$ = of(expectedDefaultNodeCopies);
+
+      const tagDeletedSuccessSubject = new BehaviorSubject(null);
+      wbsFacade.tagDeletedSuccess$ = tagDeletedSuccessSubject.asObservable();
+      const tagDeletedFailureSubject = new BehaviorSubject(null);
+      wbsFacade.tagDeletedFailure$ = tagDeletedFailureSubject.asObservable();
+      wbsFacade.selectedCategory$ = of({
+        id: '1',
+        name: 'categor1',
+        treeName: 'wbsCategory1',
+        forestId: 'fr1',
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      (component.gridOptions.dataSource as CustomStore).remove(deletedTag.id);
 
       tick(100);
 
