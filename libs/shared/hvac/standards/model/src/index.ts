@@ -26,4 +26,3 @@ export * from './lib/models/update-dimension-request.model';
 export * from './lib/models/update-gauge-request.model';
 export * from './lib/models/update-pressure-class-request.model';
 export * from './lib/models/update-standard.model';
-export * from './lib/shared-hvac-standards-model.module';
