@@ -39,7 +39,7 @@ export class JobsResolverService {
             mapTo(true)
           );
         } else {
-          this.estimatesFacade.loadAllEstimatesInfo(null); //TODO: check if need the projects
+          this.estimatesFacade.loadAllEstimatesInfo(null); 
           return this.actions$.pipe(
             ofType(EstimateActions.loadAllEstimatesInfoSuccess),
             switchMapTo(this.estimatesFacade.loaded$),

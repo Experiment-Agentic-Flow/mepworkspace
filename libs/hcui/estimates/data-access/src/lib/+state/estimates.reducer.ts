@@ -87,7 +87,6 @@ const estimatesReducer = createReducer(
     duplicateEstimateInformation: action.duplicateEstimateInformation,
     allEstimatesInfo: [
       ...state.allEstimatesInfo,
-      //TODO: have to check if not need to add all the information about the estimate
       {
         id: action.duplicateEstimateInformation.estimate.id,
         name: action.duplicateEstimateInformation.estimate.name,
@@ -95,6 +94,7 @@ const estimatesReducer = createReducer(
       },
     ],
     selectedId: action.duplicateEstimateInformation.estimate.id,
+    selectedEstimate: action.duplicateEstimateInformation.estimate,
     selectedProjectId: action.duplicateEstimateInformation.estimate.projectId,
     selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,

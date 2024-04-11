@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable } from 'rxjs';
 import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -94,13 +94,11 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
         }
       });
 
-    combineLatest([this.estimateStateService.userId$, this.estimateStateService.featureFlagData$])
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(([userId, ffData]) => {
-        this.userId = userId;
+    this.estimateStateService.userId$.pipe(takeWhile(() => this.alive)).subscribe((userId) => {
+      this.userId = userId;
 
-        this.estimatesFacade.duplicateEstimateHubConnection(userId);
-      });
+      this.estimatesFacade.duplicateEstimateHubConnection(userId);
+    });
 
     this.estimatesFacade.isOnManageEstimate$.pipe(takeWhile(() => this.alive)).subscribe((isOnManageEstimate) => {
       this.isOnManageEstimate = isOnManageEstimate;

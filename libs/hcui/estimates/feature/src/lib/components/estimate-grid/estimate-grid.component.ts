@@ -6,7 +6,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { filter, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
@@ -98,7 +98,7 @@ export class HcuiEstimateGridComponent implements OnInit {
       )
       .subscribe(([allEstimates, loaded, projectId]) => {
         this.projectId = projectId;
-        
+
          //TODO: check if need to take in account this.estimatesFacade.loaded$ and if isn't better to move this after allEstimates is filter by projectId
         if (this.autoCreateEstimateMode) {
           this.validateAutoCreateEstimate(this.autoCreateEstimateQueryParams.estimateId, allEstimates);
@@ -130,12 +130,13 @@ export class HcuiEstimateGridComponent implements OnInit {
 
   ngOnInit(): void {
     this.estimatesFacade.clearSelectedEstimate();
-    this.estimatesFacade.selectedEstimate$
+    combineLatest([this.estimatesFacade.selectedEstimate$, this.estimatesFacade.isOnManageEstimate$])
+
       .pipe(
-        filter((selectedEstimate) => !!selectedEstimate),
+        filter(([selectedEstimate, isOnManageEstimate]) => !!selectedEstimate && isOnManageEstimate),
         takeUntilDestroyed(this.destroy)
       )
-      .subscribe((estimate) => {
+      .subscribe(([estimate, isOnManageEstimate]) => {
         const selectedEstimate = cloneDeep(estimate);
         this.estimateViewModel = selectedEstimate;
         this.isManageEstimatePopUpVisible = true;
