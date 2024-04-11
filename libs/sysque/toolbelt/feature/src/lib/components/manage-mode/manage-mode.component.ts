@@ -45,7 +45,7 @@ export class ManageModeComponent implements OnInit {
   public destSelectedSystem: string;
   public popUpMsgContent: string;
   public popUpMsgTitle: string;
-  public IsCopyCategory = false;
+  public isCopyCategory = false;
   public showHangerAlert = false;
   
   @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
@@ -100,7 +100,7 @@ export class ManageModeComponent implements OnInit {
   }
 
   public executeCopyCategoryLogic(): void {
-    this.IsCopyCategory = true;
+    this.isCopyCategory = true;
     this.showDialog = true;
     this.popUpMsgContent =
       GlobalConstants.CopyCategoryAlreadyExistPart +
@@ -176,7 +176,7 @@ export class ManageModeComponent implements OnInit {
   }
 
   private replaceLogic(): void {
-    if (this.IsCopyCategory) {
+    if (this.isCopyCategory) {
       this.showDialog = false;
       this.facade.updateLocalStorage(GlobalConstants.CopyCategoryReplaceDuplicate, true);
     } else {
@@ -193,7 +193,7 @@ export class ManageModeComponent implements OnInit {
 
   public onCancelClick(): void {
     this.showDialog = false;
-    if (this.IsCopyCategory) {
+    if (this.isCopyCategory) {
       this.facade.updateLocalStorage(GlobalConstants.CopyCategoryReplaceDuplicate, false);
       return;
     }
