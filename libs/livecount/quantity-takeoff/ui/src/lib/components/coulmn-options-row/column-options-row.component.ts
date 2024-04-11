@@ -1,4 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
+
+type DxoItemDraggingProperties = DxSortableTypes.Properties;
 
 @Component({
   selector: 'mep-column-options-row',
@@ -7,11 +10,12 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 })
 export class ColumnOptionsRowComponent implements OnInit {
   @Input() id: string;
-  @Input() column: string;
+  @Input() columnDetails: { id: string; text: string }[];
   @Input() imageSrc: string;
+  @Input() fixedVisibleColumnsList: { id: string; text: string }[];
 
   @Output() onItemButtonClick = new EventEmitter<string>();
-
+  @Output() reorderedColumns = new EventEmitter<{ List: { id: string; text: string }[] }>();
   constructor() {}
 
   ngOnInit() {}
@@ -19,4 +23,28 @@ export class ColumnOptionsRowComponent implements OnInit {
   onRowButtonClick(columnName) {
     this.onItemButtonClick.emit(columnName);
   }
+
+  onDragStart: DxoItemDraggingProperties['onDragStart'] = (e) => {
+    e.itemData = e.fromData[e.fromIndex];
+  };
+
+  onAdd: DxoItemDraggingProperties['onAdd'] = (e) => {
+    e.toData.splice(e.toIndex, 0, e.itemData);
+  };
+
+  onRemove: DxoItemDraggingProperties['onRemove'] = (e) => {
+    e.fromData.splice(e.fromIndex, 1);
+  };
+
+  onReorder: DxoItemDraggingProperties['onReorder'] = (e) => {
+    this.onRemove(e as DxSortableTypes.RemoveEvent);
+    this.onAdd(e as DxSortableTypes.AddEvent);
+    if (this.id === 'visibleColumnSection') {
+      this.reorderedColumns.emit({
+        List: this.fixedVisibleColumnsList
+          ? [...this.fixedVisibleColumnsList, ...this.columnDetails]
+          : this.columnDetails,
+      });
+    }
+  };
 }
