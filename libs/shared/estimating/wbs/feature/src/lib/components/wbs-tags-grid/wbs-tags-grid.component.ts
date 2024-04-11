@@ -67,7 +67,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
 
   onSelectionChanged(e) {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
-    this.rowIndex = dxGridInstance.getRowIndexByKey(e.selectedRowsData[0]?.id);
+    this.rowIndex = dxGridInstance.getRowIndexByKey(e?.selectedRowsData[0]?.id);
     this.disableDeleteTag$.next(this.isCellEditing || !e?.selectedRowsData || e.selectedRowsData.length === 0);
   }
 
@@ -94,7 +94,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
       items: [
         {
           ...defaultDeleteToolbarItem,
-          id: 'deleteEstimate',
+          id: 'deleteWbsTag',
           disableItem$: this.disableDeleteTag$,
           tooltipText$: this.deleteTooltip(),
           itemClicked: (action: MEPToolbarItem) => {
