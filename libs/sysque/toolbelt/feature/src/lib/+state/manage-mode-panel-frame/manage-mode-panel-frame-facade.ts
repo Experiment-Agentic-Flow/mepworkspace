@@ -26,19 +26,34 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     private store: Store,
     public localStorageService: LocalStorageService,
     private backendService: BackendService,
-    private stateManager: SystemStateManager,
-  ) { }  
-  
+    private stateManager: SystemStateManager
+  ) { }
+
+  public logicToExecuteForCopyCategory(isReplace: boolean): void {
+    this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
+  }
+
+  public checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItemsInDestForCopyCategory, [items]);
+  }
+
   public getLocalStorageForDuplicateKeyStatus(): boolean {
-   return this.localStorageService.getStorage(GlobalConstants.CanExecutePasteLogic);
+    return this.localStorageService.getStorage(GlobalConstants.CanExecutePasteLogic);
+  }
+
+  public getLocalStorageForHangerSetUpStatus(): boolean {
+    return this.localStorageService.getStorage(GlobalConstants.CopyCategoryIsHangerSetUp);
   }
 
   public executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
-  public CheckIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [srcSystem, destSystem]);
+  public checkIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [
+      srcSystem,
+      destSystem,
+    ]);
   }
 
   public checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[] {
@@ -165,5 +180,4 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
   public getLocalStorageUpdate(): Observable<string> {
     return this.localStorageService.localStorageUpdate$;
   }
-
 }

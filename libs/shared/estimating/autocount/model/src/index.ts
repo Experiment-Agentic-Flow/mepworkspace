@@ -12,5 +12,4 @@ export * from './lib/search-patch-option.model';
 export * from './lib/search-result.model';
 export * from './lib/search-template.model';
 export * from './lib/secondary-search-area.model';
-export * from './lib/shared-autocount-model.module';
 export * from './lib/update-subsearch-request.model';

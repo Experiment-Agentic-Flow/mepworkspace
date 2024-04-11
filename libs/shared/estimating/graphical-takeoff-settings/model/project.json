@@ -13,15 +13,6 @@
           "libs/shared/estimating/graphical-takeoff-settings/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/shared/estimating/graphical-takeoff-settings/model/src/test.ts",
-        "tsConfig": "libs/shared/estimating/graphical-takeoff-settings/model/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/graphical-takeoff-settings/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-graphical-takeoff-settings-model"]
     }
   },
   "generators": {
