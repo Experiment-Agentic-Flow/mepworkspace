@@ -15,6 +15,7 @@ import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
 
 @Component({
@@ -28,7 +29,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @ViewChild(FormGroupDirective) formGroupRef!: FormGroupDirective;
   @Input() panelWidth: string = '382';
   @Input() title: string = '';
-  @Input() inEditMode: boolean = false;
 
   @Output() committed = new EventEmitter<void>();
 
@@ -37,11 +37,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   get detailsTemplate() {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'details');
   }
-
   isPanelBusy$: Observable<boolean>;
   isOpen = false;
   takeoffPanelForm: FormGroup;
   isFormInvalid = signal(false);
+  isEditMode = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -59,7 +59,8 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       .pipe(
         filter((status) => status !== 'PENDING'),
         map((status) => status === 'INVALID'),
-        distinctUntilChanged()
+        distinctUntilChanged(),
+        takeUntil(this.unsubscribe$)
       )
       .subscribe((isFormInvalid) => {
         this.isFormInvalid.set(isFormInvalid);
@@ -76,8 +77,9 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     });
 
     this.takeoffPanelFacade.activeTakeoff$
-      .pipe(distinctUntilChanged((prev, curr) => prev?.id === curr?.id))
-      .subscribe(() => {
+      .pipe(distinctUntilChanged((prev, curr) => prev?.id === curr?.id), takeUntil(this.unsubscribe$))
+      .subscribe((takeoff) => {
+        this.isEditMode = takeoff.mode === TakeoffMode.Edit;
         this.takeoffPanelForm.markAsPristine();
         this.takeoffPanelForm.markAsUntouched();
       });

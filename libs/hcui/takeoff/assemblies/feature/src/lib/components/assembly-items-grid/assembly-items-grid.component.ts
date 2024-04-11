@@ -18,6 +18,8 @@ import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-assembly-items',
@@ -61,9 +63,14 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService,
     private dialogService: MepDialogService) {
+
+      this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe(takeoff => {
+        this.isInLinkingMode = takeoff.isLinked;
+      });
   }
 
   ngOnInit() {
+    
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
 
     this.gridOptions = createGridOptions({
@@ -88,19 +95,19 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       this.licenseFacade.featureFlagData$,
       this.assemblyItemsFacade.assemblyItems$, 
       this.assemblyFacade.assemblyType$, 
-      this.coreTakeoffFacade.isMeasureLinked$,
+      this.coreTakeoffFacade.activeTakeoff$,
     ]).pipe(      
       takeUntil(this.unsubscribe$))
       .subscribe(([
         featureFlagData,
         items, 
         assemblyType, 
-        isMeasureLinked,
+        activeTakeoff,
       ]) => {
         this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
         this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
-
-        this.initReadOnly(isMeasureLinked);
+        this.isInEditMode = activeTakeoff.mode === TakeoffMode.Edit;
+        this.initReadOnly(activeTakeoff.isLinked);
 
         this.initFromAssemblyType(assemblyType);
         this.initFromAssemblyItems(items);

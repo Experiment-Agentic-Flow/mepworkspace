@@ -61,9 +61,9 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
 
   readonly measureTypes: { displayName: string; value: ItemMeasureType }[];
 
-  // Values should be dispalyed as empty when the quantity fields are disabled ands the value is 0
+  // Values should be dispalyed as empty when the quantity fields are disabled and the value is 0
   disabledFormatter = {
-    formatter: (value) => value || null,
+    formatter: (value) => (value || "").toString(),
     parser: (text) => +text,
   };
   isMeasureLinked$: Observable<boolean>;

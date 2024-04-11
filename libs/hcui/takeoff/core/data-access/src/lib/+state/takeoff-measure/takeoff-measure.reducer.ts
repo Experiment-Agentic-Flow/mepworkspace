@@ -54,9 +54,13 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
     }
    
   }),
-  on(CoreTakeoffAction.updateTakeoffCount, CoreTakeoffAction.updateTakeoffLength, (state) => ({
+  on(CoreTakeoffAction.updateTakeoffCount, (state, action) => ({
     ...state,
-    isLinked: true,
+    isLinked: !!action.quantity || !!state.length,
+  })),
+  on(CoreTakeoffAction.updateTakeoffLength, (state, action) => ({
+    ...state,
+    isLinked: !!action.quantity || !!state.count,
   })),
   on(CoreTakeoffAction.contentLoading, CoreTakeoffAction.contentLoadingForEdit, () => ({
     ...initialMeasureState,
@@ -71,7 +75,11 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
   on(CoreTakeoffAction.measureTypeChanged, (state, action) => ({
     ...state,
     measureType: action.measureType,
-    count: null,
-    length: null
+    // When a consumer changes the type we look to maintain the consumer values unless 0 exists
+    // In that case specifically we want to remove the 0 and reset back to initial state values of null
+    // so that the values display empty as per default when the measure is changed and no value exists.
+    // This is very opinionated behavior, we probably want to re-think on how to approach it.
+    count: state.count === 0 ? null : state.count,
+    length: state.length === 0 ? null : state.length
   }))
 );
