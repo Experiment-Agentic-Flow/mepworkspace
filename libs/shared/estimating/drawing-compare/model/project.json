@@ -1,0 +1,20 @@
+{
+  "name": "shared-estimating-drawing-compare-model",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/drawing-compare/model/src",
+  "prefix": "hcworkspace",
+  "tags": ["scope:shared", "type:model"],
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/drawing-compare/model/**/*.ts",
+          "libs/shared/estimating/drawing-compare/model/**/*.html"
+        ]
+      }
+    }
+  }
+}

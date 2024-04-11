@@ -1,0 +1,8 @@
+{
+  "name": "shared-estimating-drawing-compare-api",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/drawing-compare/api/src",
+  "prefix": "hcworkspace",
+  "tags": ["scope:estimating", "type:api"],
+  "projectType": "library"
+}
