@@ -148,7 +148,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public executeCopyCategoryLogic(isReplaceAll: boolean): void {
-    this.facade.LogicToExecuteForCopyCategory(isReplaceAll);
+    this.facade.logicToExecuteForCopyCategory(isReplaceAll);
     this.updateStatus();
   }
 
@@ -205,7 +205,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.getSelectedItemsDetails();
     const result = this.categories.some((category) => category.text == this.copiedItemInfo.category);
     if (result) {
-      const response = this.facade.CheckIfClearanceTypeMatchForBothSystems(
+      const response = this.facade.checkIfClearanceTypeMatchForBothSystems(
         this.sourceState.selectedSystem,
         this.state.selectedSystem
       );
@@ -484,7 +484,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public checkForDuplicateItemsForCopyCategory(): void {
-    const result = this.facade.CheckForDuplicateItemsInDestForCopyCategory(this.copiedItemList);
+    const result = this.facade.checkForDuplicateItemsInDestForCopyCategory(this.copiedItemList);
     if (result) {
       this.facade.updateLocalStorage(GlobalConstants.CopyCategory, {
         status: 'true',
