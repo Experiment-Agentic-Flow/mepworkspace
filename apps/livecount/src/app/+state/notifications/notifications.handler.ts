@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import cloneDeep from 'lodash/cloneDeep';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -316,35 +317,29 @@ export class NotificationsHandler {
   }
 
   private updateJob(id: string, name: string, systemOfMeasurement: string, industry: string) {
-    //TODO: get current estimate and use it for update.  
+   this.estimatesFacade.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+      const estimate = cloneDeep(selectedEstimate);
+      const measurementSystem =
+        systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
+      const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
 
-    
-    // const estimate$ = this.estimatesFacade.allEstimatesInfo$.pipe(
-    //   map((estimates) => estimates.find((estimate) => estimate.id === id))
-    // );
+      if (estimate) {
+        const anyChanges =
+          estimate.name !== name ||
+          estimate.industry !== industryEnum ||
+          estimate.measurementSystem !== measurementSystem;
 
-    // estimate$.pipe(take(1)).subscribe((estimate) => {
-    //   const measurementSystem =
-    //     systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
-    //   const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
+        if (anyChanges) {
+          estimate.name = name;
+          estimate.industry = industryEnum;
+          estimate.measurementSystem = measurementSystem;
 
-    //   if (estimate) {
-    //     const anyChanges =
-    //       estimate.name !== name ||
-    //       estimate.industry !== industryEnum ||
-    //       estimate.measurementSystem !== measurementSystem;
-
-    //     if (anyChanges) {
-    //       estimate.name = name;
-    //       estimate.industry = industryEnum;
-    //       estimate.measurementSystem = measurementSystem;
-
-    //       this.estimatesFacade.editEstimate(estimate);
-    //     }
-    //   } else {
-    //     this.estimatesFacade.updateMeasurementAndIndustry(id, measurementSystem, industryEnum);
-    //   }
-    // });
+          this.estimatesFacade.editEstimate(estimate);
+        }
+      } else {
+        this.estimatesFacade.updateMeasurementAndIndustry(id, measurementSystem, industryEnum);
+      }
+    });
   }
 
   private setOrCreateActiveLayer(layerName: string) {
