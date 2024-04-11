@@ -4,16 +4,5 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/annotation-layers/model/src",
   "prefix": "mep",
-  "targets": {
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/shared/estimating/annotation-layers/model/src/test.ts",
-        "tsConfig": "libs/shared/estimating/annotation-layers/model/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/annotation-layers/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-annotation-layers-model"]
-    }
-  },
   "tags": ["scope:shared", "type:model"]
 }

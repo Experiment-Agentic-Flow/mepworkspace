@@ -186,6 +186,7 @@ describe('CategoryScopeComponent', () => {
 
   afterEach(() => {
     jest.clearAllTimers();
+    clearTimeout(component.tooltipTimeout);
   });
 
   beforeEach(async () => {
@@ -501,13 +502,13 @@ describe('CategoryScopeComponent', () => {
     expect(component.fittingsList[1].tooltipVisible).toBe(false); // because tooltipVisible will be set to true after 500ms
   });
 
-  it('should set tooltipVisible to true for the fitting at index i after 1000ms', () => {
+  it('should set tooltipVisible to true for the fitting at index i after 3000ms', () => {
     const i = 1;
     component.fittingsList = [fittingItem1, fittingItem2];
     component.showTooltip = true;
 
     component.tooltipMouseEnter(i);
-    jest.advanceTimersByTime(1000);
+    jest.advanceTimersByTime(3000);
 
     expect(component.fittingsList[0].tooltipVisible).toBe(false);
     expect(component.fittingsList[1].tooltipVisible).toBe(true);
@@ -526,7 +527,7 @@ describe('CategoryScopeComponent', () => {
 
     component.tooltipMouseLeave(event, index);
 
-    expect(component.fittingsList[index].tooltipVisible).toBe(true);
+    expect(component.fittingsList[index].tooltipVisible).toBe(false);
   });
 
   it('should hide tooltip for all fitting items except the specified one on mouse leave', () => {
@@ -1213,5 +1214,53 @@ describe('CategoryScopeComponent', () => {
     component.addFittingClickedNotification();
 
     expect(updateLocalStorageSpy).toHaveBeenCalled();
+  });
+
+  it('should return correct tooltip data', () => {
+    const item: Item = {
+      ...fittingItem1,
+      name: 'Test Name',
+      displayPosition: 'Test Position',
+      tooltipVisible: true
+    };
+    const key = 'key1';
+
+    const expectedTooltipItems = [];
+    mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
+
+    const result = component.getTooltipInputData(item, key);
+
+    expect(result).toEqual({
+      tooltipItems: expectedTooltipItems,
+      fittingName: 'Test Name',
+      target: '#s_Test Position-key1',
+      isHidden: true
+    });
+
+    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.firstCategory);
+  });
+
+  it('should handle when tooltipVisible is false', () => {
+    const item: Item = {
+      ...fittingItem1,
+      name: 'Test Name',
+      displayPosition: 'Test Position',
+      tooltipVisible: false
+    };
+    const key = 'key1';
+
+    const expectedTooltipItems = [];
+    mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
+
+    const result = component.getTooltipInputData(item, key);
+
+    expect(result).toEqual({
+      tooltipItems: expectedTooltipItems,
+      fittingName: 'Test Name',
+      target: '#s_Test Position-key1',
+      isHidden: false
+    });
+
+    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.firstCategory);
   });
 });

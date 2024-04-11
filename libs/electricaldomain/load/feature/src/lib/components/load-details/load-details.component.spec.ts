@@ -3,7 +3,7 @@ import { LoadDetailsComponent } from './load-details.component';
 import { LoadFacade } from '../../../../../data-access/src';
 import { StoreModule } from '@ngrx/store';
 
-fdescribe('LoadDetailComponent', () => {
+describe('LoadDetailComponent', () => {
   let component: LoadDetailsComponent;
   let fixture: ComponentFixture<LoadDetailsComponent>;
 

@@ -1,7 +1,10 @@
-import { Component, Input, ViewChild, Inject, AfterViewInit } from '@angular/core';
-import { DxScrollViewComponent } from 'devextreme-angular';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, Input } from '@angular/core';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
-import { SYSQUE_TOOLTIP_FACADE_TOKEN, ISysqueTooltipFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/sysque-tooltip-facade-interface';
+import { IHTMLContent, ITooltip } from './sysque-tooltip-types';
 
 @Component({
   selector: 'sysque-tooltip',
@@ -9,28 +12,16 @@ import { SYSQUE_TOOLTIP_FACADE_TOKEN, ISysqueTooltipFacade } from '../../../../.
   styleUrls: ['./sysque-tooltip.component.scss'],
 })
 
-export class SysqueTooltipComponent implements AfterViewInit {
-  @ViewChild(DxScrollViewComponent, { static: false }) scrollView: DxScrollViewComponent;
-  @Input() tooltipItems: TooltipItem[];
-  @Input() fittingName: string;
-  @Input() target: string;
-  @Input() hide: boolean;
+export class SysqueTooltipComponent {
+  @Input() tooltipData: ITooltip;
 
-  constructor(@Inject(SYSQUE_TOOLTIP_FACADE_TOKEN) private tooltipFacade: ISysqueTooltipFacade) { }
+  constructor() { }
 
-  ngAfterViewInit(): void {
-    this.tooltipFacade.getLocalStorageUpdate().subscribe((data) => {
-      if (data === 'tooltipenter' && this.scrollView && this.scrollView.instance) {
-        this.scrollView.instance.scrollTo(0);
-      }
-    });
+  public hasColor(tooltipItem: TooltipItem): boolean {
+    return tooltipItem.header === 'Service Color' && tooltipItem.value !== '';
   }
 
-  hasColor(tooltipItem: TooltipItem) {
-    return tooltipItem.header == 'Service Color' && tooltipItem.value != '';
-  }
-
-  getHtmlContent(tooltipItem: TooltipItem): any {
+  public getHtmlContent(tooltipItem: TooltipItem): IHTMLContent {
     const isSizesHeader = tooltipItem.header === 'Sizes';
     const isLeadLengthHeader = tooltipItem.header === 'Lead Length';
     const isBendRadiusHeader = tooltipItem.header === 'Bend Radii';
@@ -47,19 +38,14 @@ export class SysqueTooltipComponent implements AfterViewInit {
     }
   }
 
-  endsWith(d: string) {
+  public endsWith(d: string): boolean {
     if (Array.isArray(d)) {
       return;
     }
     return d.includes('*');
   }
 
-  slice(d: string, isLast: boolean) {
-    if (isLast) {
-      return d;
-    }
-    else {
-      return d + ','
-    }
+  public slice(d: string, isLast: boolean): string {
+    return isLast ? d : d + ',';
   }
 }

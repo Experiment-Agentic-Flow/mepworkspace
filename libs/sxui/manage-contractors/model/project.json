@@ -13,15 +13,6 @@
           "libs/sxui/manage-contractors/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/sxui/manage-contractors/model/src/test.ts",
-        "tsConfig": "libs/sxui/manage-contractors/model/tsconfig.spec.json",
-        "karmaConfig": "libs/sxui/manage-contractors/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/sxui-manage-contractors-model"]
     }
   },
   "generators": {

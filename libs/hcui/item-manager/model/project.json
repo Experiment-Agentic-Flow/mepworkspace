@@ -10,15 +10,6 @@
       "options": {
         "lintFilePatterns": ["libs/hcui/item-manager/model/**/*.ts", "libs/hcui/item-manager/model/**/*.html"]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/hcui/item-manager/model/src/test.ts",
-        "tsConfig": "libs/hcui/item-manager/model/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/item-manager/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/hcui-item-manager-model"]
     }
   },
   "generators": {
