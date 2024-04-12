@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest,
-   AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import {
+  Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest,
+  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType, CalculationBaseType
+} from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -19,6 +21,8 @@ import { AssembliesHelper } from './assemblies.helper';
 
 @Injectable()
 export class AssembliesEffects {
+
+  private readonly Topaz_Query_Limit = 100;
   constructor(
     private readonly actions$: Actions,
     private toastService: MepToastService,
@@ -246,7 +250,6 @@ export class AssembliesEffects {
         if (action.assemblyItems.length === 0) {
           return of(AssembliesActions.addAssemblyItems({ assemblyItems: [] }));
         }
-        console.log(action.assemblyItems);
 
         const topazItemIds = action.assemblyItems
           .filter((item) => item.source === ItemSourceType.Topaz)
@@ -256,22 +259,18 @@ export class AssembliesEffects {
         // const contentListItemIds = action.assemblyItems
         // .filter((item) => item.source === ItemSourceType.ContentListManager)
         // .map((item) => item.sourceId);
-
-        console.log(topazItemIds.length);
         // combine queries 
         let array: Observable<any>[] = [];
         let index = 0;
-        while (index < topazItemIds.length) {
 
-         
+        while (index < topazItemIds.length) {
           array.push(this.stateService.getItemsDetails(topazItemIds.slice(index, index + 100)));
-          index += 100;
+          index += this.Topaz_Query_Limit;
         }
 
         return forkJoin(array).pipe(
           map((items) => {
-            // this would be Array.flat, but it's only supported on es2019
-            items = items.reduce((prev, current) => [...prev, ...current], []); 
+           items = [].concat(...items);
             const topazResponses = items.map((item) => AssembliesHelper.convertToTopazData(item));
             const modifiedItems = action.assemblyItems.map((item) => {
               const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);

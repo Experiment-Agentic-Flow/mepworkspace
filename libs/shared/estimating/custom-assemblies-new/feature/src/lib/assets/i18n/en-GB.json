@@ -22,7 +22,7 @@
     "assemblyMovedSuccess": "Assembly was successfully moved",
     "assemblyMovedFailure": "Assembly was not moved successfully",
     "disabledSaveButtonTooltip": "Assembly name and at least one item are required in the assembly",
-    "disabledSaveButtonLimitTooltip": "Assembly cannot have more than 100 items",
+    "disabledSaveButtonLimitTooltip": "Assembly cannot have more than {{limit}} items",
     "saveButton": "Save",
     "closeButton": "Close",
     "listMovedSuccess": "Folder was successfully moved",
