@@ -41,6 +41,18 @@ export class WbsFacade {
     map((action) => action.nodes[0])
   );
 
+  tagDeletedSuccess$ = this.actions$.pipe(
+    ofType(WbsActions.bulkUpdateNodesSuccess),
+    filter((action) => !!action.nodes[0] && action.nodes[0].deleted == true),
+    map((action) => action.nodes[0])
+  );
+
+  tagDeletedFailure$ = this.actions$.pipe(
+    ofType(WbsActions.bulkUpdateNodesFailure),
+    filter((action) => !!action.nodes[0] && action.nodes[0].deleted == true),
+    map((action) => action.nodes[0])
+  );
+
   constructor(private actions$: Actions, private store: Store<WbsPartialState>) {}
 
   bulkUpdateNodes(wbsNodes: WbsNode[], forestId: string, treeId: string) {
