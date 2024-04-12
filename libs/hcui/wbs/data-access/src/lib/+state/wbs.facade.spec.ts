@@ -513,4 +513,39 @@ describe('WbsFacade', () => {
       })
     );
   });
+
+  it('tagDeletedSuccess$ should be triggered by bulkUpdateNodesSuccess and return the node being deleted', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const node = <any>{ id: '112', nodeName: 'node1', treeId: 'f1', deleted: true };
+    actions$ = hot('a', {
+      a: WbsActions.bulkUpdateNodesSuccess({
+        nodes: [node],
+        defaultDeletedNodes: [],
+        forestId: '1',
+        treeId: 'f1',
+      }),
+    });
+
+    expect(subject.tagDeletedSuccess$).toBeObservable(
+      hot('a', {
+        a: node,
+      })
+    );
+  });
+
+  it('tagDeletedFailure$ should be triggered by bulkUpdateNodesFailure and return the node being deleted', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const node = <any>{ id: '112', nodeName: 'node1', treeId: 'f1', deleted: true };
+    actions$ = hot('a', {
+      a: WbsActions.bulkUpdateNodesFailure({
+        nodes: [node]
+      }),
+    });
+
+    expect(subject.tagDeletedFailure$).toBeObservable(
+      hot('a', {
+        a: node,
+      })
+    );
+  });
 });

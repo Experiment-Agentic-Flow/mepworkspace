@@ -19,8 +19,7 @@ import {
   UpdateSystemInfo, InitializeRootPath, initializeProjectList, initializeProjectListSuccess, initializeWireFillList, initializeWireFillListSuccess,
   getProcessFittingStatus, getProcessFittingStatusSuccess, InitializePanelList, InitializePanelListSuccess, getDockableCircuitList, getDockableCircuitListSuccess, 
   updateIsHangerNeeded,updateIsHangerNeededSuccess, updateIsClearanceSuccess, updateIsClearance, updateOnlyFittingSuccess, updateOnlyFitting, CheckInvalidShortcuts, 
-  CheckInvalidShortcutsSuccess, checkPanelSystem, checkPanelSystemSuccess, GetHangerAndClearanceValues, GetHangerAndClearanceValuesSuccess, 
-  GetConfigurationLocationSuccess, GetConfigurationLocation, GetProjectsList, GetProjectsListSuccess, onAddProjectClickAction, onAddProjectClickActionSuccess,
+  CheckInvalidShortcutsSuccess, checkPanelSystem, checkPanelSystemSuccess, GetConfigurationLocationSuccess, GetConfigurationLocation, GetProjectsList, GetProjectsListSuccess, onAddProjectClickAction, onAddProjectClickActionSuccess,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
@@ -56,7 +55,9 @@ describe('ToolbeltEffects', () => {
         unitType: 'test',
         id: 'test',
         inVisibility: 'test',
-        systemShape: 'test'
+        systemShape: 'test',
+        isClearance: false,
+        isHangerEnabled: false,
       },
     ])
   );
@@ -111,7 +112,9 @@ describe('ToolbeltEffects', () => {
         unitType: 'test',
         id: 'test',
         inVisibility: 'test',
-        systemShape: 'test'
+        systemShape: 'test' ,
+        isClearance: false,
+        isHangerEnabled: false,
       },
     ])
   );
@@ -189,7 +192,6 @@ describe('ToolbeltEffects', () => {
   dataInitializerService.InitializeRootPath = jest.fn(() => of('test'));
   dataInitializerService.InitializeProjectList = jest.fn(() => of([]));
   dataInitializerService.InitializeWireList = jest.fn(() => of([]));
-  dataInitializerService.getHangerAndClearanceValues = jest.fn(() => of([]));
   dataInitializerService.getDockPanelList = jest.fn(() => of([]));
   dataInitializerService.getProcessStatus = jest.fn(() => of({ value: false }));
   dataInitializerService.CheckPanelSystem = jest.fn(() => of({ value: false }));
@@ -423,15 +425,6 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(dataInitializerService, 'getCircuitList');
     effects.GetCircuitListAction$.subscribe((res) => {
       expect(res).toEqual(getDockableCircuitListSuccess({ circuitList: res.circuitList }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should initialize project list', () => {
-    actions$ = of(GetHangerAndClearanceValues);
-    const spy = jest.spyOn(dataInitializerService, 'getHangerAndClearanceValues');
-    effects.GetHangerAndClearanceValuesAction$.subscribe((res) => {
-      expect(res).toEqual(GetHangerAndClearanceValuesSuccess({ itemList: res.itemList }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

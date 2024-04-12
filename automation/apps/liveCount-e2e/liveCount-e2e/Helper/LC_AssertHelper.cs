@@ -2,6 +2,7 @@ using liveCount_e2e.TestData.AreaAnnotationData;
 using liveCount_e2e.TestData.CircleData;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.Dimension;
+using liveCount_e2e.TestData.NoteData;
 using liveCount_e2e.TestData.LinkedLength.MoveLinkedLength;
 using liveCount_e2e.TestData.LengthData;
 using liveCount_e2e.TestData.ManualCountData;
@@ -130,6 +131,20 @@ namespace liveCount_e2e.Helper
       Assert.Equal(dimensionData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
     }
 
+    public void HighlighterAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type)
+    {
+      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+    }
+
+    public void LengthAnnotationAssertHelper(LengthData lengthData)
+    {
+      Assert.Equal(lengthData.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal(lengthData.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal(lengthData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    }
+
     public void ManualCountTotalCountAssertHelper(ManualCountData manualCountData)
     {
       Assert.Equal(manualCountData.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
@@ -140,11 +155,11 @@ namespace liveCount_e2e.Helper
       Assert.Equal(moveLinkedLengthData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
-    public void LengthAnnotationAssertHelper(LengthData lengthData)
+    public void NoteAssertHelper(CommonAnnotationData commonAnnotationData, NoteData noteData)
     {
-      Assert.Equal(lengthData.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(lengthData.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal(lengthData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(noteData.noteText, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteText());
     }
   }
 }

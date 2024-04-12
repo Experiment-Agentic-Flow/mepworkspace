@@ -11,7 +11,7 @@ import { featureScopeFactory } from '../../transloco.scope';
 import { Guid } from 'guid-typescript';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import {  combineLatest } from 'rxjs';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-assembly-content-search',
@@ -75,37 +75,81 @@ export class AssemblyContentSearchComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemsAdded$.subscribe((item: any) => {
-      let itemData0 = item.data[0];
-
-      let priceUnit = 1;
-      if (itemData0.priceQuantity) {
-        priceUnit = itemData0.priceQuantity;
-      } else if (itemData0.laborQuantity) {
-        priceUnit = itemData0.laborQuantity;
+      let assemblyItem: AssemblyItemUi;
+      if (item.providerKey === Catalog.ItemLibrary) {
+        assemblyItem = this.convertFromItemLibraryItemToAssemblyItem(item);
+      } else {
+        assemblyItem = this.convertFromTopazToAssemblyItem(item);
       }
-      let laborUnit = 1;
-      if (itemData0.laborQuantity) {
-        laborUnit = itemData0.laborQuantity;
-      } else if (itemData0.priceQuantity) {
-        laborUnit = itemData0.priceQuantity;
-      }
-
-      const assemblyItem: AssemblyItemUi = {
-        id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
-        sourceId: itemData0.id,
-        source: ItemSourceType.Topaz,
-        calculationBase: CalculationBaseType.Count, //The item type should always be count
-        measureType: itemData0.measureType, //Used to display proper icon in the grid
-        quantity: 1,
-        frequency: 1,
-        itemDescription: itemData0.itemDescription,
-        size: itemData0.size,
-        price: itemData0.unitPrice ?? 0,
-        labor: itemData0.laborHours ?? 0,
-        priceUnit: priceUnit,
-        laborUnit: laborUnit
-      };
       this.assembliesFacade.addAssemblyItem(assemblyItem);
     });
+  }
+
+  private convertFromTopazToAssemblyItem(topazItem: any) {
+    let itemData0 = topazItem.data[0];
+
+    let priceUnit = 1;
+    if (itemData0.priceQuantity) {
+      priceUnit = itemData0.priceQuantity;
+    } else if (itemData0.laborQuantity) {
+      priceUnit = itemData0.laborQuantity;
+    }
+    let laborUnit = 1;
+    if (itemData0.laborQuantity) {
+      laborUnit = itemData0.laborQuantity;
+    } else if (itemData0.priceQuantity) {
+      laborUnit = itemData0.priceQuantity;
+    }
+
+    let assemblyItem = {
+      id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
+      sourceId: itemData0.id,
+      source: ItemSourceType.Topaz,
+      calculationBase: CalculationBaseType.Count, //The item type should always be count
+      measureType: itemData0.measureType, //Used to display proper icon in the grid
+      quantity: 1,
+      frequency: 1,
+      itemDescription: itemData0.itemDescription,
+      size: itemData0.size,
+      price: itemData0.unitPrice ?? 0,
+      labor: itemData0.laborHours ?? 0,
+      priceUnit: priceUnit,
+      laborUnit: laborUnit
+    };
+    return assemblyItem;
+  }
+
+  private convertFromItemLibraryItemToAssemblyItem(item: any) {
+    let itemData0 = item.data[0];
+
+    let priceUnit = 1;
+    if (itemData0.itemProps.priceQuantity) {
+      priceUnit = itemData0.itemProps.priceQuantity;
+    } else if (itemData0.itemProps.laborQuantity) {
+      priceUnit = itemData0.itemProps.laborQuantity;
+    }
+    let laborUnit = 1;
+    if (itemData0.itemProps.laborQuantity) {
+      laborUnit = itemData0.itemProps.laborQuantity;
+    } else if (itemData0.itemProps.priceQuantity) {
+      laborUnit = itemData0.itemProps.priceQuantity;
+    }
+
+    let assemblyItem = {
+      id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
+      sourceId: itemData0.id,
+      source: ItemSourceType.ContentListManager,
+      calculationBase: CalculationBaseType.Count, //The item type should always be count
+      measureType: itemData0.itemProps.measureType, //Used to display proper icon in the grid
+      quantity: 1,
+      frequency: 1,
+      itemDescription: itemData0.description,
+      size: itemData0.itemProps.size,
+      price: itemData0.itemProps.unitPrice ?? 0,
+      labor: itemData0.itemProps.laborHours ?? 0,
+      priceUnit: priceUnit,
+      laborUnit: laborUnit
+    }
+    return assemblyItem;
   }
 }
