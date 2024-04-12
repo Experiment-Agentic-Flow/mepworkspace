@@ -67,7 +67,6 @@ describe('SystemPanelFrameComponent', () => {
   facade.checkPanelType = jest.fn().mockReturnValue(true);
   facade.executePasteItemsAction = jest.fn();
   facade.getLocalStorageUpdateForCopiedItems = jest.fn().mockReturnValue(of([]));
-  facade.checkIfClearanceTypeMatchForBothSystems = jest.fn().mockReturnValue(false);
   facade.checkForDuplicateItems = jest.fn().mockReturnValue(of([]));
   facade.getReplaceItemsUpdate = jest.fn().mockReturnValue(of([]));
 
@@ -1298,13 +1297,32 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should return false and set warningMsg if selectedCategory is different in destState and sourceState', () => {
+    component.dockedState.systemList = [
+      {
+        name: 'System1',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false
+      },
+      {
+        name: 'System2',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: true
+      }
+    ];
     component.destSelectedSystem = 'System2';
     component.srcSelectedSystem = 'System1';
     component.destSelectedCategory = 'Ladder Cable Tray';
     component.srcSelectedCategory = 'Ladder Cable Tray';
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems');
     jest.spyOn(component, 'getSelectedItemsDetails').mockReturnValue();
 
     const result = component.validatePasteScenario();
@@ -1322,42 +1340,66 @@ describe('SystemPanelFrameComponent', () => {
     expect(result).toBe(false);
   });
 
-  it('should call facade.checkClearanceType if the selectedCategory in sourceState is included in the categories array', () => {
+  it('should return true if same clearance', () => {
+    component.dockedState.systemList = [
+      {
+        name: 'System1',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: true
+      },
+      {
+        name: 'System2',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: true
+      }
+    ];
     component.destSelectedSystem = 'System2';
     component.srcSelectedSystem = 'System1';
     component.destSelectedCategory = 'Ladder Cable Tray';
     component.srcSelectedCategory = 'Ladder Cable Tray';
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems').mockReturnValue(true);
-
-    component.validatePasteScenario();
-
-    expect(facade.checkIfClearanceTypeMatchForBothSystems).toHaveBeenCalled();
-  });
-
-  it('should return true if facade.checkClearanceType returns true', () => {
-    component.destSelectedSystem = 'System2';
-    component.srcSelectedSystem = 'System1';
-    component.destSelectedCategory = 'Ladder Cable Tray';
-    component.srcSelectedCategory = 'Ladder Cable Tray';
-    component.copiedItemInfo = new PastedItemsInfo();
-    component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems').mockReturnValue(true);
 
     const result = component.validatePasteScenario();
 
     expect(result).toBe(true);
   });
 
-  it('should return false and set warningMsg if facade.checkClearanceType returns false', () => {
+  it('should return false and set warningMsg if not same clearance', () => {
+    component.dockedState.systemList = [
+      {
+        name: 'System1',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false
+      },
+      {
+        name: 'System2',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: true
+      }
+    ];
     component.destSelectedSystem = 'System2';
     component.srcSelectedSystem = 'System1';
     component.destSelectedCategory = 'Ladder Cable Tray';
     component.srcSelectedCategory = 'Ladder Cable Tray';
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Cable Tray';
-    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems').mockReturnValue(false);
 
     const result = component.validatePasteScenario();
 
