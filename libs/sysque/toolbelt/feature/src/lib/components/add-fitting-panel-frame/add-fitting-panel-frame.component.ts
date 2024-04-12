@@ -162,7 +162,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
   private clearFittingsAndCategories(): void {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
-    
+
     this.updateLocalStorageCopy();
   }
 
@@ -238,7 +238,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
 
   public updateCopiedItemList(e: Item): void {
     this.selectedItems = this.facade.getLocalStorageUpdateForCopiedItems();
-    if(!this.selectedItems.includes(e)) {
+    if (!this.selectedItems.includes(e)) {
       this.selectedItems.push(e);
     }
     this.srcSelectedSystem = this.addFittingState.selectedSystem;
@@ -289,10 +289,9 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
       }
     });
     if (result) {
-      const response = this.facade.checkIfClearanceTypeMatchForBothSystems(
-        this.srcSelectedSystem,
-        this.destSelectedSystem
-      );
+      const response =
+        this.addFittingState.systemList.find((x) => x.name === this.srcSelectedSystem)?.isClearance ===
+        this.addFittingState.systemList.find((x) => x.name === this.destSelectedSystem)?.isClearance;
       if (!response) {
         this.warningMsg = GlobalConstants.ClearanceSystemTypeMisMatch;
         return false;
@@ -489,7 +488,11 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
       this.fittingsList = [];
     }
 
-    if (event && event.key == GlobalConstants.CanExecutePasteLogic && event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+    if (
+      event &&
+      event.key == GlobalConstants.CanExecutePasteLogic &&
+      event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()
+    ) {
       this.copiedItemList = this.facade.getReplaceItemsUpdate();
       this.onPasteEventLogic(this.copiedItemList);
     }

@@ -14,7 +14,7 @@ import {
   Output,
   QueryList,
   ViewChild,
-  ViewChildren,
+  ViewChildren
 } from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -417,9 +417,9 @@ export class CategoryScopeComponent implements OnInit {
   public setStyle(item: Item): void {
     this.copiedItemNameList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
     item.isCopyState = true;
-    
+
     const itemPosition = 's_' + item.displayPosition;
-    if(!this.copiedItemNameList.includes(itemPosition)) {
+    if (!this.copiedItemNameList.includes(itemPosition)) {
       this.copiedItemNameList.push(itemPosition);
     }
     this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, this.copiedItemNameList);

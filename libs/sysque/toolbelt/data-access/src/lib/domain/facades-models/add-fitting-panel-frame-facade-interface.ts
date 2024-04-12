@@ -50,8 +50,6 @@ export interface IAddFittingPanelFrameFacade{
 
     executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
 
-    checkIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean;
-
     checkForDuplicateItems(items: PastedItemsInfo[]): PastedItemsInfo[];
 }
 

@@ -113,7 +113,6 @@ describe('SystemPanelFrameFacade', () => {
           useValue: {
             updateState: jest.fn(),
             executePasteItemsAction: jest.fn(),
-            checkIfClearanceTypeMatchForBothSystems: jest.fn(),
             getReplaceItemsUpdate: jest.fn(),
             getLocalStorageUpdateForCopiedItems: jest.fn(),
             checkForDuplicateItems: jest.fn(),
@@ -526,19 +525,6 @@ describe('SystemPanelFrameFacade', () => {
       GlobalConstants.LogicToExecuteForPasteItems,
       [replaceFitting]
     );
-  });
-
-  it('should check clearance type', () => {
-    const srcSystem = 'sourceSystem';
-    const destSystem = 'destinationSystem';
-
-    const result = facade.checkIfClearanceTypeMatchForBothSystems(srcSystem, destSystem);
-
-    expect(backendServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(
-      GlobalConstants.CheckIfClearanceTypeMatchForBothSystems,
-      [srcSystem, destSystem]
-    );
-    expect(result).toBeFalsy();
   });
 
   it('should check if fitting already exists in destination', () => {

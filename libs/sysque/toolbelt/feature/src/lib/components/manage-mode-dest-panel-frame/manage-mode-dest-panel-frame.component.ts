@@ -13,7 +13,7 @@ import {
   QueryList,
   ViewChild,
   ViewChildren,
-  ChangeDetectorRef,
+  ChangeDetectorRef
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
@@ -26,7 +26,7 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import {
   IManageModePanelFrameFacade,
-  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
+  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN
 } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
@@ -224,10 +224,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.getSelectedItemsDetails();
     const result = this.categories.some((category) => category.text == this.copiedItemInfo.category);
     if (result) {
-      const response = this.facade.checkIfClearanceTypeMatchForBothSystems(
-        this.sourceState.selectedSystem,
-        this.state.selectedSystem
-      );
+      const response =
+        sourceState.systemList.find((x) => x.name === sourceState.selectedSystem)?.isClearance ===
+        destState.systemList.find((x) => x.name === destState.selectedSystem)?.isClearance;
       if (!response) {
         this.warningMsg = GlobalConstants.ClearanceSystemTypeMisMatch;
         return false;
