@@ -8,7 +8,6 @@ export class ConvertOptionState
     checkBoxConfigs: CheckBoxConfig[] = [];
     isHangerNeeded = false;
     isCableTrayClearanceNeeded = false;
-    isCableTrayClearance = false;
     onlyFittingProcess = false;
     processingEnabled: any;
     showNonStandard: any;

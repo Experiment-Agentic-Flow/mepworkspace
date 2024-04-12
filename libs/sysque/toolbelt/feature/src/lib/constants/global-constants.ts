@@ -452,6 +452,13 @@ export class GlobalConstants {
     // Keys for Import Schedule
     public static ScheduleButton = "Schedule name";
     public static ImportScheduleButton = "Import";
+
+    //#region Keys for HTML elements
+
+    public static HangerNeeded = 'Hanger Needed?';
+    public static ApplyToSelection = 'Apply to Selection';
+
+    //#endregion
    
 }
 

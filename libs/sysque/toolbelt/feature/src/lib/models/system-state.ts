@@ -12,7 +12,6 @@ export class SystemState{
     selectedPanelName:string;
     ProjectName:string;
     selectedWireFillSpecification:string;
-    iscableTrayClearance=false;
     rotationRight:number;
     rotationLeft:number;
     rotationTop:number;

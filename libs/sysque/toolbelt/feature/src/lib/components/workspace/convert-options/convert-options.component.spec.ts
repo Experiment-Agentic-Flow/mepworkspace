@@ -256,7 +256,6 @@ describe('ConvertOptionsComponent', () => {
         { label: 'C1', checked: true },
         { label: 'C2', checked: false },
       ]),
-      (component.dockedState.isCableTrayClearance = true),
       (component.dockedState.isCableTrayClearanceNeeded = false),
       (component.dockedState.isHangerNeeded = true),
       (component.dockedState.onlyFittingProcess = false),
@@ -276,7 +275,6 @@ describe('ConvertOptionsComponent', () => {
       { label: 'C1', checked: true },
       { label: 'C2', checked: false },
     ]);
-    expect(component.convertOptionState.isCableTrayClearance).toBe(true);
     expect(component.convertOptionState.isCableTrayClearanceNeeded).toBe(false);
     expect(component.convertOptionState.isHangerNeeded).toBe(true);
     expect(component.convertOptionState.onlyFittingProcess).toBe(false);

@@ -184,7 +184,6 @@ export class ConvertOptionsComponent implements OnInit {
     this.convertOptionState.selectedSystem = this.dockedState?.selectedSystem;
     this.convertOptionState.cableTrayNumberText = this.dockedState?.cableTrayNumberText as SysqueNumberBoxVM[];
     this.convertOptionState.checkBoxConfigs = this.dockedState?.checkBoxConfigs as CheckBoxConfig[];
-    this.convertOptionState.isCableTrayClearance = this.dockedState?.isCableTrayClearance;
     this.convertOptionState.isCableTrayClearanceNeeded = this.dockedState?.isCableTrayClearanceNeeded;
     this.convertOptionState.isHangerNeeded = this.dockedState?.isHangerNeeded;
     this.convertOptionState.onlyFittingProcess = this.dockedState?.onlyFittingProcess;

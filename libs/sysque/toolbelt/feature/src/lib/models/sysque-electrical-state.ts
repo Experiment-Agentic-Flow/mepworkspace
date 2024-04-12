@@ -19,7 +19,6 @@ export class SysqueElectricalState {
   isCableTrayClearanceNeeded = false;
   showCategoryList = false;
   showAddFittingBtn = false;
-  isCableTrayClearance = false;
   onlyFittingProcess = false;
   processingEnabled: any;
   showNonStandard: any;
