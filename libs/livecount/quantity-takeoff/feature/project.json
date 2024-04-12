@@ -19,8 +19,7 @@
       "options": {
         "main": "libs/livecount/quantity-takeoff/feature/src/test.ts",
         "tsConfig": "libs/livecount/quantity-takeoff/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/livecount/quantity-takeoff/feature/karma.conf.js",
-        "styles": ["apps/viconext/src/styles.scss"]
+        "karmaConfig": "libs/livecount/quantity-takeoff/feature/karma.conf.js"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount-quantity-takeoff-feature"]
     }
@@ -30,5 +29,5 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:viconext", "scope:livecount", "type:feature"]
+  "tags": ["scope:livecount", "type:feature"]
 }
