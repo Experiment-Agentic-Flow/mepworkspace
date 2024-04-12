@@ -489,5 +489,4 @@ describe('HcuiEstimatesFacade', () => {
       HcuiEstimateActions.createEstimateWithWbs({ estimate })
     );
   });
-
 });

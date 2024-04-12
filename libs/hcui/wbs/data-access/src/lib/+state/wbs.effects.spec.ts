@@ -999,7 +999,7 @@ describe('WbsEffects', () => {
       expect(createEstimateWbsSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should return saveWbsForEstimateError action when there is an error on load trees', () => {
+    it('should return saveWbsForEstimateError action when there is an error on saving wbs for estimate', () => {
       const expectedPayload = {
         wbsEstimateFilter: <WbsEstimateFilter>{
           industry: DiscriminatorIndustry.Electrical,

@@ -1451,7 +1451,7 @@ describe('ManageEstimateComponent', () => {
         expect(element).toBeNull();
       });
 
-      it('should call createEstimateWithWbs from EstimatesFacade if the form is valid and is not a new estimate', () => {
+      it('should call createEstimateWithWbs from EstimatesFacade if the form is valid and TruEst_DEV_EstimateLevelWBS is true', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{
           region: 'US',
