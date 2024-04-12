@@ -13,15 +13,6 @@
           "libs/shared/platform/mep-email/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/shared/platform/mep-email/model/src/test.ts",
-        "tsConfig": "libs/shared/platform/mep-email/model/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/mep-email/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-email-model"]
     }
   },
   "tags": ["scope:shared", "type:model"]

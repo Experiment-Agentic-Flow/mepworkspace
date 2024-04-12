@@ -10,15 +10,6 @@
       "options": {
         "lintFilePatterns": ["libs/shared/feature-flags/model/**/*.ts", "libs/shared/feature-flags/model/**/*.html"]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/shared/feature-flags/model/src/test.ts",
-        "tsConfig": "libs/shared/feature-flags/model/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/feature-flags/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-feature-flags-model"]
     }
   },
   "generators": {

@@ -13,15 +13,6 @@
           "libs/shared/estimating/content-provider/topaz-component/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/shared/estimating/content-provider/topaz-component/model/src/test.ts",
-        "tsConfig": "libs/shared/estimating/content-provider/topaz-component/model/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/content-provider/topaz-component/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-provider-topaz-component-model"]
     }
   },
   "generators": {

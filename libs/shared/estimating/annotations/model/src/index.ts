@@ -36,4 +36,3 @@ export * from './lib/server/requests/description-by-takeoffIds.model';
 export * from './lib/server/requests/measurement-report-request.model';
 export * from './lib/server/requests/takeoffIds-by-drawingId.model';
 export * from './lib/server/requests/unlink-takeoffId.model';
-export * from './lib/shared-annotations-model.module';
