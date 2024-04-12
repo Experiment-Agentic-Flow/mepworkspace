@@ -131,18 +131,23 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       CommonStepsToSearchForAssembliesInGraphicalTakeOff(contentSource, searchString);
     }
 
-    public void ValidateInputFieldsDisabled()
-    {
-      Assert.False(_contentSearchPage.IsLengthQuantityTextBoxEnabled());
-      Assert.False(_contentSearchPage.IsCountQuantityTextBoxEnabled());
-    }
-
     public void TakeOffAssemblyContentInGraphicalTakeOff()
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickFirstDataRowForGraphicalAssembly();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void ValidateInputFieldsDisabled()
+    {
+      Assert.False(_contentSearchPage.IsLengthQuantityTextBoxEnabled());
+      Assert.False(_contentSearchPage.IsCountQuantityTextBoxEnabled());
+    }
+
+    public void ValidateTheValuesCanOnlyBeEditedOnDrawingMessageIsDisplayed()
+    {
+      Assert.Equal("These values are linked to an annotation and can only be edited on the drawing", _contentSearchPage.ReturnTextAssemblyEditValidationMessage());
     }
   }
 }
