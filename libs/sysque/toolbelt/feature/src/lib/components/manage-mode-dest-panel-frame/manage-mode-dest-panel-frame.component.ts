@@ -13,7 +13,7 @@ import {
   QueryList,
   ViewChild,
   ViewChildren,
-  ChangeDetectorRef
+  ChangeDetectorRef,
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
@@ -26,7 +26,7 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import {
   IManageModePanelFrameFacade,
-  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN
+  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
 } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
@@ -224,9 +224,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.getSelectedItemsDetails();
     const result = this.categories.some((category) => category.text == this.copiedItemInfo.category);
     if (result) {
-      const response =
-        sourceState.systemList.find((x) => x.name === sourceState.selectedSystem)?.isClearance ===
-        destState.systemList.find((x) => x.name === destState.selectedSystem)?.isClearance;
+      const isSrcClearance = sourceState.systemList.find((x) => x.name === sourceState.selectedSystem)?.isClearance;
+      const isDestClearance = destState.systemList.find((x) => x.name === destState.selectedSystem)?.isClearance;
+      const response = isSrcClearance === isDestClearance;
       if (!response) {
         this.warningMsg = GlobalConstants.ClearanceSystemTypeMisMatch;
         return false;
@@ -395,6 +395,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public storageEventListener(event: StorageEvent): void {
+    if (!event) return;
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
@@ -405,33 +406,32 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
     const panelStates = [GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE];
 
-    if (event && panelStates.includes(event.key) && event.newValue !== event.oldValue) {
+    if (panelStates.includes(event.key) && event.newValue !== event.oldValue) {
       this.state.fittingList = [];
       this.state = event.newValue && JSON.parse(event.newValue);
       this.cd.detectChanges();
     }
 
-    if (event && systemActions.includes(event.key)) {
+    if (systemActions.includes(event.key)) {
       this.facade.updateSystemList();
       this.systemInfo$ = this.facade.selectSystems();
     }
 
-    if (event && categoryActions.includes(event.key)) {
+    if (categoryActions.includes(event.key)) {
       this.storageEventListenerForCategories(event.key);
     }
 
-    if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
+    if (systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
       this.categoryList$ = of([]);
       this.fittingsList$ = of([]);
       this.fittingsList = [];
     }
-    if (event && event.key == GlobalConstants.CanExecutePasteLogic && event.newValue === 'true') {
+    if (event.key === GlobalConstants.CanExecutePasteLogic && event.newValue === 'true') {
       this.copiedItemList = this.facade.getReplaceItemsUpdate();
       this.onPasteEventLogic(this.copiedItemList);
     }
 
     if (
-      event &&
       event.key == GlobalConstants.CopyCategoryReplaceDuplicate &&
       (event.newValue === 'true' || event.newValue === 'false')
     ) {
@@ -439,7 +439,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     }
 
     if (
-      event &&
       event.key == GlobalConstants.CopyCategoryIsHangerSetUp &&
       (event.newValue === 'true' || event.newValue === 'false')
     ) {

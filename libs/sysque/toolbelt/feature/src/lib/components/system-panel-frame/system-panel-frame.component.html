@@ -70,7 +70,7 @@
       (checkboxClick)="onHangertValueChanged($event)"
       class="modus-checkbox-r"
       checked
-      label="Hanger Needed?"
+      [label]="hangerNeededLabel"
     ></modus-checkbox>
 
     <ng-container style="height: 350px">
@@ -101,7 +101,7 @@
       <div class="apply-container" *ngIf="isPanelSystem">
         <dx-button
           class="button-apply apply-section"
-          text="Apply to Selection"
+          [text]="applyToSelectionButton"
           (onClick)="applyPanelData()"
           [disabled]="disableApplyBtn"
           [visible]="showApplyBtn"
@@ -111,7 +111,8 @@
       <div class="v-line" *ngIf="showApplyBtn"></div>
 
       <sysque-category-scope
-        id="right-click-target" (contextmenu)="onRightClick($event)"
+        id="right-click-target"
+        (contextmenu)="onRightClick($event)"
         [key]="'sp'"
         *ngIf="showAddFittingBtn"
         [selectedSystem]="dockedState.selectedSystem"
@@ -121,17 +122,18 @@
         [fittingsList]="fittingsList"
         [defaultCategory]="this.dockedState.selectedCategory"
         (categoryChanged)="onCategoryChanged($event)"
-        (copiedItemListChanged) ="updateCopiedItemList($event)"
+        (copiedItemListChanged)="updateCopiedItemList($event)"
       >
       </sysque-category-scope>
 
-      <dx-context-menu 
+      <dx-context-menu
         *ngIf="showRightClickMenu"
         class="right-context-menu"
-        [dataSource]="rightClickMenuItems" 
-        target="#right-click-target" 
+        [dataSource]="rightClickMenuItems"
+        target="#right-click-target"
         (onShowing)="onContextMenuShowing($event)"
-        (onItemClick)="onContextMenuItemClick($event)">
+        (onItemClick)="onContextMenuItemClick($event)"
+      >
       </dx-context-menu>
     </ng-container>
 

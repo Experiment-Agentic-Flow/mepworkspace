@@ -14,7 +14,7 @@ import {
   Output,
   QueryList,
   ViewChild,
-  ViewChildren
+  ViewChildren,
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
@@ -27,7 +27,7 @@ import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-i
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import {
   ADD_FITTING_PANEL_FRAME_FACADE_TOKEN,
-  IAddFittingPanelFrameFacade
+  IAddFittingPanelFrameFacade,
 } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
@@ -289,9 +289,13 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
       }
     });
     if (result) {
-      const response =
-        this.addFittingState.systemList.find((x) => x.name === this.srcSelectedSystem)?.isClearance ===
-        this.addFittingState.systemList.find((x) => x.name === this.destSelectedSystem)?.isClearance;
+      const isSrcClearance = this.addFittingState.systemList.find(
+        (x) => x.name === this.srcSelectedSystem
+      )?.isClearance;
+      const isDestClearance = this.addFittingState.systemList.find(
+        (x) => x.name === this.destSelectedSystem
+      )?.isClearance;
+      const response = isSrcClearance === isDestClearance;
       if (!response) {
         this.warningMsg = GlobalConstants.ClearanceSystemTypeMisMatch;
         return false;
@@ -459,6 +463,8 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   storageEventListener(event: StorageEvent): void {
+    if (!event) return;
+
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
@@ -473,24 +479,23 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
       this.cdr.detectChanges();
     }
 
-    if (event && systemActions.includes(event.key)) {
+    if (systemActions.includes(event.key)) {
       this.facade.updateSystemList();
       this.systemInfo$ = this.facade.selectSystems();
     }
 
-    if (event && categoryActions.includes(event.key)) {
+    if (categoryActions.includes(event.key)) {
       this.storageEventListenerForCategories(event.key);
     }
 
-    if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
+    if (systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
       this.categoryList$ = of([]);
       this.fittingsList$ = of([]);
       this.fittingsList = [];
     }
 
     if (
-      event &&
-      event.key == GlobalConstants.CanExecutePasteLogic &&
+      event.key === GlobalConstants.CanExecutePasteLogic &&
       event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()
     ) {
       this.copiedItemList = this.facade.getReplaceItemsUpdate();

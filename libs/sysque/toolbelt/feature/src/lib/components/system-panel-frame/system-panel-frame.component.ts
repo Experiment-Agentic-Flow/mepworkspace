@@ -109,6 +109,8 @@ export class SystemPanelFrameComponent implements OnInit {
   public wireSpecSubscription: Subscription;
   public projectList: string[] = [];
   public wireSpecList: string[] = [];
+  public hangerNeededLabel = GlobalConstants.HangerNeeded;
+  public applyToSelectionButton = GlobalConstants.ApplyToSelection;
 
   //#region Copy/Paste members
 
@@ -560,7 +562,6 @@ export class SystemPanelFrameComponent implements OnInit {
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
         this.retrieveCategories(this.dockedState.selectedSystem);
         this.onCategoryChanged({ value: this.dockedState.selectedCategory });
-        this.onCategoryChanged({ value: this.dockedState.selectedCategory });
         break;
       case GlobalConstants.ELEMENT_SELECTION_STATUS:
         this.enableApplyBtn(JSON.parse(event.newValue));
@@ -737,9 +738,9 @@ export class SystemPanelFrameComponent implements OnInit {
       }
     });
     if (result) {
-      const response =
-        this.dockedState.systemList.find((x) => x.name === this.srcSelectedSystem)?.isClearance ===
-        this.dockedState.systemList.find((x) => x.name === this.destSelectedSystem)?.isClearance;
+      const isSrcClearance = this.dockedState.systemList.find(x => x.name === this.srcSelectedSystem)?.isClearance;
+      const isDestClearance = this.dockedState.systemList.find(x => x.name === this.destSelectedSystem)?.isClearance;
+      const response = isSrcClearance === isDestClearance;
       if (!response) {
         this.warningMsg = GlobalConstants.ClearanceSystemTypeMisMatch;
         return false;
