@@ -192,3 +192,7 @@ body {
 .dx-progressbar-container{
   height:1px !important;
 }
+
+body :not(body) {
+  scrollbar-color: #00000072 transparent !important;
+}

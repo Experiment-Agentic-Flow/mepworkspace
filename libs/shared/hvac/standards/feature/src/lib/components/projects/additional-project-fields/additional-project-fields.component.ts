@@ -4,7 +4,6 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { AdditionalProjectFieldsService } from '../../../services/additional-project-fields.service';
 import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
-import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { featureScopeFactory } from '../../../transloco.scope';
 
@@ -18,7 +17,6 @@ import { featureScopeFactory } from '../../../transloco.scope';
     FormsModule,
     ReactiveFormsModule,
     SharedLegacyUiModule,
-    SharedPlatformProjectsModelModule,
     SharedPlatformProjectsDataAccessModule,
     SharedPlatformProjectsFeatureModule
   ],

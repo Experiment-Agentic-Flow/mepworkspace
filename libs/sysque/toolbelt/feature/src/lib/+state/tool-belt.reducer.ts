@@ -2,7 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import {  InitializeHangerSpecificationsSuccess,  InitializeRootPathSuccess,  InitializeSystemInfoSuccess,  InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction,  UpdateSystemInfoSuccess,  UpdateRootPathSuccess,  getCategoryListActionSuccess,  getFittingsListActionSuccess,
   setAddFittingModeAction,  setManageModeAction,  initializeProjectListSuccess,  initializeWireFillListSuccess,  getProcessFittingStatusSuccess,
-  checkPanelSystemSuccess,  InitializePanelListSuccess,  getDockableCircuitListSuccess,  GetHangerAndClearanceValuesSuccess,  updateIsClearanceSuccess,
+  checkPanelSystemSuccess,  InitializePanelListSuccess,  getDockableCircuitListSuccess,  updateIsClearanceSuccess,
   updateOnlyFittingSuccess,  updateIsHangerNeededSuccess, CheckInvalidShortcutsSuccess, GetConfigurationLocationSuccess, GetProjectsListSuccess,
 } from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -42,7 +42,6 @@ export interface ToolBeltState {
   isCableTaryType: BooleanObject;
   dockablePanelList: PanelDetails[];
   circuitList: string[];
-  dockVariables: boolean[];
   isHangerUpdated: BooleanObject;
   isClearanceUpdated: BooleanObject;
   updatedIsOnlyFitting: BooleanObject;
@@ -74,7 +73,6 @@ export const initialState: ToolBeltState = {
   isCableTaryType: { value: false } as BooleanObject,
   dockablePanelList: [],
   circuitList: [],
-  dockVariables: [false, false],
   isHangerUpdated: { value: false } as BooleanObject,
   isClearanceUpdated: { value: false } as BooleanObject,
   updatedIsOnlyFitting: { value: false } as BooleanObject,
@@ -179,12 +177,7 @@ export const toolbeltReducer = createReducer(
   on(getDockableCircuitListSuccess, (state, action) => ({
     ...state,
     circuitList: action.circuitList,
-  })),
-
-  on(GetHangerAndClearanceValuesSuccess, (state, action) => ({
-    ...state,
-    dockVariables: action.itemList,
-  })),
+  })),  
 
   on(updateIsHangerNeededSuccess, (state, action) => ({
     ...state,
