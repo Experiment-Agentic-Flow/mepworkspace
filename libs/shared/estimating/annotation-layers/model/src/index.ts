@@ -10,4 +10,3 @@ export * from './lib/models/layerTemplateTreeToUpdate';
 export * from './lib/models/layerToImport';
 export * from './lib/models/layerTreeResponse';
 export * from './lib/models/layerTreeToCreate';
-export * from './lib/shared-estimating-annotation-layers-model.module';

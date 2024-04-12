@@ -2,15 +2,15 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
+  AllEstimatesComponent,
+  AllEstimatesResolverService,
+  DeletedProjectGuard,
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
   EstimatesWithoutProjectResolverService,
   ProjectEstimatesResolverService,
   UserResolverService,
-  AllEstimatesComponent,
-  AllEstimatesResolverService,
-  DeletedProjectGuard,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
@@ -26,14 +26,19 @@ import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
   AssembliesComponent,
-  AssembliesGuard,
-  AssembliesResolver,
-  AssembliesTakeoffResolver,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
+} from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
+import {
+  AssembliesComponent as AssembliesComponentOld,
+  AssembliesGuard as AssembliesGuardOld,
+  AssembliesResolver as AssembliesResolverOld,
+  AssembliesTakeoffResolver,
+  AssemblyBuilderComponent as AssemblyBuilderComponentOld,
+  AssemblyBuilderGuard as AssemblyBuilderGuardOld,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import {
   DrawingsResolver,
@@ -42,7 +47,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
-import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
+import { AntiFeatureFlagGuard, FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import {
   CustomerResolverService,
   InvalidLicenseComponent,
@@ -317,29 +322,65 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES,
-    component: AssembliesComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureGuard],
+    component: AssembliesComponentOld,
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuardOld, FeatureGuard, AntiFeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
+      antiFeatureFlagGuard: {
+        name: 'CT_TrimbleCreatorReplacement',
+        redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW,
+        useDefaultRedirect: false,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
     },
-    resolve: { AssembliesResolver },
+    resolve: { AssembliesResolverOld },
+  },
+  {
+    path: ROUTE_PATHS.ASSEMBLIES_NEW,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, FeatureGuard],
+    component: AssembliesComponent,
+    data: {
+      breadcrumb: { skip: true },
+      menuType: menuType.home,
+      menuItemIds: ['menuAssemblies', 'menuMycontent'],
+      assembliesGuard: { redirectTo: '' },
+      featureFlagGuard: {
+        name: 'CT_TrimbleCreatorReplacement',
+        redirectTo: ROUTE_PATHS.ASSEMBLIES,
+        useDefaultRedirect: false,
+      },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
+    },
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, AssemblyBuilderGuard, FeatureGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuardOld, AssemblyBuilderGuardOld, FeatureGuard],
     canDeactivate: [CanDeactivateGuard],
-    component: AssemblyBuilderComponent,
+    component: AssemblyBuilderComponentOld,
     data: {
       breadcrumb: { skip: true },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
+    },
+  },
+  {
+    path: ROUTE_PATHS.ASSEMBLY_BUILDER_NEW,
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard, FeatureGuard],
+    canDeactivate: [CanDeactivateGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      breadcrumb: { skip: true },
+      menuType: menuType.home,
+      menuItemIds: ['menuAssemblies', 'menuMycontent'],
+      assembliesGuard: { redirectTo: '' },
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
     },
   },
   {
@@ -528,7 +569,6 @@ const appRoutes: Routes = [
       breadcrumb: { skip: true },
       menuType: menuType.home,
       menuItemIds: ['menuContacts'],
-      shouldChangeExpanded: true,
     },
   },
   {
@@ -579,12 +619,12 @@ const appRoutes: Routes = [
   },
   {
     path: 'mycontent/companywbs',
-    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.wbsFeatureRoutes),
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.wbsFeatureRoutes),
   },
   {
     path: 'estimatewbs',
-    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.estimateWbsRoutes),
-  }
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.estimateWbsRoutes),
+  },
 ];
 
 @NgModule({
