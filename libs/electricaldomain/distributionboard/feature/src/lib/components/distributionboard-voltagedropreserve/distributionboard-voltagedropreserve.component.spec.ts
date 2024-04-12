@@ -69,4 +69,16 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
     expect(component.checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent, voltageDropReserveInPercentOptions)).toBeFalse();
   });
 
+  it('should give voltage drop reserve error message', () => {
+    voltageDropReserveInPercent = 108; 
+    var errorMessage = component.getvoltageDropReserveInPercentError('Voltage Drop Reserve', voltageDropReserveInPercent, voltageDropReserveInPercentOptions );
+    expect(errorMessage).toBe('Voltage Drop Reserve must be greater than or equal to 0 and less than 100.');
+  });
+
+  it('should update voltage drop reserve', () => {
+    let spy = spyOn(dbFacadeStub, 'updateVoltageDropReserve');
+    const mockEvent = { target: { valueAsNumber: 50 } } as unknown as Event;
+    component.onUpdateVoltageDropReserveInPercent(mockEvent, voltageDropReserveInPercentOptions);
+    expect(spy).toHaveBeenCalled();
+  });
 });

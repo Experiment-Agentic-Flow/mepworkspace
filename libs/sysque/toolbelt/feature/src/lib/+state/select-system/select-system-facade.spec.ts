@@ -90,7 +90,6 @@ describe('SelectSystemFacade', () => {
       isCableTaryType: { value: false } as BooleanObject,
       dockablePanelList: [],
       circuitList: [],
-      dockVariables: [false, false],
       isHangerUpdated: { value: false } as BooleanObject,
       isClearanceUpdated: { value: false } as BooleanObject,
       updatedIsOnlyFitting: { value: false } as BooleanObject,
@@ -127,14 +126,18 @@ describe('SelectSystemFacade', () => {
         unitType: 'test2',
         id: '1',
         inVisibility: 'test3',
-        systemShape: 'test'
+        systemShape: 'test',
+        isHangerEnabled: false,
+        isClearance: false
       },
       {
         name: 'test3',
         unitType: 'test2',
         id: '2',
         inVisibility: 'test3',
-        systemShape: 'test'
+        systemShape: 'test',
+        isHangerEnabled: false,
+        isClearance: false
       },
     ];
     const dispatch = jest.spyOn(store, 'dispatch');
