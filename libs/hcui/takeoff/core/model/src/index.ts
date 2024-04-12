@@ -1,4 +1,3 @@
-export * from './lib/hcui-takeoff-core-model.module';
 export * from './lib/takeoff-detail.model';
 export * from './lib/active-takeoff.model';
 export * from './lib/takeoff-measure.model';

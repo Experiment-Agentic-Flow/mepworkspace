@@ -13,15 +13,6 @@
           "libs/shared/application/navigation/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/shared/application/navigation/model/src/test.ts",
-        "tsConfig": "libs/shared/application/navigation/model/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/application/navigation/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-application-navigation-model"]
     }
   },
   "generators": {

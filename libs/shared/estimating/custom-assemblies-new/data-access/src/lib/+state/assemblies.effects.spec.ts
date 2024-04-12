@@ -429,6 +429,7 @@ describe('AssembliesEffects', () => {
         id: '123',
         quantity: 1,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         sourceId: '1',
         source: ItemSourceType.Topaz,
         frequency: 0,
@@ -552,6 +553,7 @@ describe('AssembliesEffects', () => {
         source: ItemSourceType.Topaz,
         laborUnit: 3,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count
       } as AssemblyItemUi;
 
       stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
@@ -592,6 +594,7 @@ describe('AssembliesEffects', () => {
         sourceId: '1',
         laborUnit: 1,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count
       } as AssemblyItemUi;
 
       stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
@@ -668,6 +671,7 @@ describe('AssembliesEffects', () => {
         sourceId: '1',
         laborUnit: 3,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         source: ItemSourceType.Topaz,
       } as AssemblyItemUi;
 
