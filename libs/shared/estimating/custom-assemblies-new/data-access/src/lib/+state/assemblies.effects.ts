@@ -260,15 +260,15 @@ export class AssembliesEffects {
         // .filter((item) => item.source === ItemSourceType.ContentListManager)
         // .map((item) => item.sourceId);
         // combine queries 
-        let array: Observable<any>[] = [];
+        let topazComponentsRequests: Observable<any>[] = [];
         let index = 0;
 
         while (index < topazItemIds.length) {
-          array.push(this.stateService.getItemsDetails(topazItemIds.slice(index, index + 100)));
+          topazComponentsRequests.push(this.stateService.getItemsDetails(topazItemIds.slice(index, index + 100)));
           index += this.Topaz_Query_Limit;
         }
 
-        return forkJoin(array).pipe(
+        return forkJoin(topazComponentsRequests).pipe(
           map((items) => {
            items = [].concat(...items);
             const topazResponses = items.map((item) => AssembliesHelper.convertToTopazData(item));
