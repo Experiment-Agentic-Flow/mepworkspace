@@ -13,15 +13,6 @@
           "libs/shared/content/distributor/management/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/shared/content/distributor/management/model/src/test.ts",
-        "tsConfig": "libs/shared/content/distributor/management/model/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/content/distributor/management/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-content-distributor-management-model"]
     }
   },
   "generators": {

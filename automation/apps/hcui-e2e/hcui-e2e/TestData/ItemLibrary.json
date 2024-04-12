@@ -168,7 +168,7 @@
   },
   // Message when all the items inside a list are deleted
   {
-    "NoData": "No Items Found\r\nLooks like you haven't added any content yet.\r\nClick the Create Item button to add a new item."
+    "NoData": "No Items Found\nLooks like you haven't added any content yet.\nClick the Create Item button to add a new item."
   },
   // Updated item after creating and editing an item
   {
