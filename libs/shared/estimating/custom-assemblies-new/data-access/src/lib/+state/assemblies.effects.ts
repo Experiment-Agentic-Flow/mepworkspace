@@ -5,7 +5,7 @@ import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAs
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { StateService } from '../application-services/state.service';
@@ -246,6 +246,7 @@ export class AssembliesEffects {
         if (action.assemblyItems.length === 0) {
           return of(AssembliesActions.addAssemblyItems({ assemblyItems: [] }));
         }
+        console.log(action.assemblyItems);
 
         const topazItemIds = action.assemblyItems
           .filter((item) => item.source === ItemSourceType.Topaz)
@@ -256,8 +257,21 @@ export class AssembliesEffects {
         // .filter((item) => item.source === ItemSourceType.ContentListManager)
         // .map((item) => item.sourceId);
 
-        return this.stateService.getItemsDetails(topazItemIds).pipe(
+        console.log(topazItemIds.length);
+        // combine queries 
+        let array: Observable<any>[] = [];
+        let index = 0;
+        while (index < topazItemIds.length) {
+
+         
+          array.push(this.stateService.getItemsDetails(topazItemIds.slice(index, index + 100)));
+          index += 100;
+        }
+
+        return forkJoin(array).pipe(
           map((items) => {
+            // this would be Array.flat, but it's only supported on es2019
+            items = items.reduce((prev, current) => [...prev, ...current], []); 
             const topazResponses = items.map((item) => AssembliesHelper.convertToTopazData(item));
             const modifiedItems = action.assemblyItems.map((item) => {
               const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
