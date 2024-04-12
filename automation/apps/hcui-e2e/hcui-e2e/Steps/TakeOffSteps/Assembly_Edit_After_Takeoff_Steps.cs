@@ -68,6 +68,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheQuantityInputFieldsAreDisabled()
     {
       _assembliesHelper.ValidateInputFieldsDisabled();
+    }
+
+    [Then(@"the values can only be edited on drawing message is displayed")]
+    public void ThenTheValuesCanOnlyBeEditedOnDrawingMessageIsDisplayed()
+    {
+      _assembliesHelper.ValidateTheValuesCanOnlyBeEditedOnDrawingMessageIsDisplayed();
       _projectHelper.DeleteAllProjects();
     }
 

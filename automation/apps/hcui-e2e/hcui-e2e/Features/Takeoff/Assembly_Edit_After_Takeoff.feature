@@ -44,7 +44,8 @@ Examples:
   And the estimator takeoff a Count only Assembly item in Graphical Takeoff
   When the estimator opens the edit takeoff assembly slider
 	Then the quantity input fields are disabled
-    
+  And the values can only be edited on drawing message is displayed
+
 Examples:
   | regionIndustry |
   | USElec         |
@@ -55,6 +56,7 @@ Examples:
   And the estimator takeoff a Length only Assembly item in Graphical Takeoff
   When the estimator opens the edit takeoff assembly slider
 	Then the quantity input fields are disabled
+  And the values can only be edited on drawing message is displayed
     
 Examples:
   | regionIndustry |
@@ -65,6 +67,7 @@ Examples:
   And the estimator takeoff a Length and Count Assembly item in Graphical Takeoff
   When the estimator opens the edit takeoff assembly slider
 	Then the quantity input fields are disabled
+  And the values can only be edited on drawing message is displayed
     
 Examples:
   | regionIndustry |
