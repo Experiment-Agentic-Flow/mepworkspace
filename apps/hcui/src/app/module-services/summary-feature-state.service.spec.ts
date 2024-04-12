@@ -26,6 +26,8 @@ describe('SummaryFeatureStateService', () => {
       featureTruEstCXSupplierPricingUK$: EMPTY,
       featureFlagData$: EMPTY,
       featureTruEstCXSupplierPricingNAMech$: EMPTY,
+      isTopazExtendedAttributesEnabled$: EMPTY,
+      isTopazDiscoveryNaMechEnabled$: EMPTY,
     };
 
     const mepAuthenticateFacadeStub = <any>{
@@ -327,6 +329,28 @@ describe('SummaryFeatureStateService', () => {
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isSupplierPricingNAMechEnabled$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should set "isTopazExtendedAttributesEnabled$" to value of "featureTopazExtendedAttributes$" from the license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureTopazExtendedAttributes$ = of(true);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.isTopazExtendedAttributesEnabled$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should set "isTopazDiscoveryNaMechEnabled$" to value of "featureDevTopazDiscoveryNAMech$" from the license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.isTopazDiscoveryNaMechEnabled$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });
