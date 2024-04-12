@@ -133,6 +133,14 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
         key: Catalog.CustomAssembly,
         translation: translocoService.translate(`source.EstimateAssemblies`),
       },
+      {
+        key: Catalog.Assemblies,
+        translation: translocoService.translate(`source.${Catalog.Assemblies}`),
+      },
+      {
+        key: Catalog.AssemblyLibrary,
+        translation: translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
+      },
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailGridUkConfig);
@@ -168,6 +176,14 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       {
         key: Catalog.CustomAssembly,
         translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),
+      },
+      {
+        key: Catalog.Assemblies,
+        translation: translocoService.translate(`source.${Catalog.Assemblies}`),
+      },
+      {
+        key: Catalog.AssemblyLibrary,
+        translation: translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
       },
     ];
 
