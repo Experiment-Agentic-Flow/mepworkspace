@@ -137,16 +137,6 @@ export const initializeWireFillListSuccess = createAction(
   props<{ wireFillList: string[] }>()
 );
 
-export const GetHangerAndClearanceValues = createAction(
-  ToolbeltActionsNames.GetHangerAndClearanceValues(),
-  props<{ systemName: string }>()
-);
-
-export const GetHangerAndClearanceValuesSuccess = createAction(
-  ToolbeltActionsNames.GetHangerAndClearanceValuesSuccess(),
-  props<{ itemList: boolean[] }>()
-);
-
 export const getProcessFittingStatus = createAction(ToolbeltActionsNames.getProcessFittingStatus());
 
 export const getProcessFittingStatusSuccess = createAction(

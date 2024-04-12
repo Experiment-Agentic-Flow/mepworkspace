@@ -1,8 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsGridColumnDefinition } from './wbs-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { BehaviorSubject } from 'rxjs';
 
 describe('WbsGridColumnDefinition', () => {
+  const scope = [{ scope: 'wbs' }, { scope: 'test' }];
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
@@ -14,7 +18,17 @@ describe('WbsGridColumnDefinition', () => {
             translate: () => {
               return '';
             },
+            selectTranslate: () => {
+              return new BehaviorSubject('');
+            },
           },
+        },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: scope,
+          },
+          multi: true,
         },
       ],
     });
