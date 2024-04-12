@@ -1,34 +1,41 @@
 {
   "name": "shared-estimating-drawing-compare-data-access",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/shared/estimating/drawing-compare/data-access/src",
-  "prefix": "hcworkspace",
-  "tags": ["scope:shared", "type:data-access"],
   "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/drawing-compare/data-access/src",
+  "prefix": "mep",
   "targets": {
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "libs/shared/estimating/drawing-compare/data-access/jest.config.ts",
-        "passWithNoTests": true
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      }
-    },
     "lint": {
-      "executor": "@nx/linter:eslint",
-      "outputs": ["{options.outputFile}"],
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/shared/estimating/drawing-compare/data-access/**/*.ts",
           "libs/shared/estimating/drawing-compare/data-access/**/*.html"
         ]
       }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/drawing-compare/data-access/jest.config.ts",
+        "passWithNoTests": true
+
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      },
+      "outputs": [
+        "{workspaceRoot}/testreports/shared-estimating-drawing-compare-data-access"
+      ]
     }
-  }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
 }

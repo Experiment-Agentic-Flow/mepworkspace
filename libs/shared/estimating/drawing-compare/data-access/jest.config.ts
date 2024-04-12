@@ -1,22 +1,12 @@
-/* eslint-disable */
-export default {
-  displayName: 'shared-estimating-drawing-compare-data-access',
-  preset: '../../../../../jest.preset.js',
-  setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
-  coverageDirectory: '../../../../../coverage/libs/shared/estimating/drawing-compare/data-access',
-  transform: {
-    '^.+\\.(ts|mjs|js|html)$': [
-      'jest-preset-angular',
-      {
-        tsconfig: '<rootDir>/tsconfig.spec.json',
-        stringifyContentPathRegex: '\\.(html|svg)$',
-      },
-    ],
+import jestConfigBuilder from '../../../../../jest.config-builder';
+
+export default jestConfigBuilder('shared/estimating/drawing-compare/data-access', {
+  coverageThreshold: {
+    global: {
+      branches: 100,
+      functions: 99,
+      lines: 99,
+      statements: 99,
+    },
   },
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
-  snapshotSerializers: [
-    'jest-preset-angular/build/serializers/no-ng-attributes',
-    'jest-preset-angular/build/serializers/ng-snapshot',
-    'jest-preset-angular/build/serializers/html-comment',
-  ],
-};
+});
