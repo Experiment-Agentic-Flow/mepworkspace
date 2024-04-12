@@ -11,6 +11,7 @@ namespace hcui_e2e.Pages.Closeout
     }
 
     #region By locators
+
     private By _byCost = By.CssSelector("[data-test-field=\"cost\"]");
     private By _byBurden = By.CssSelector("[data-test-field=\"burden\"]");
     private By _byFringe = By.CssSelector("[data-test-field=\"fringe\"]");
@@ -22,40 +23,54 @@ namespace hcui_e2e.Pages.Closeout
     private By _byTotalHours = By.CssSelector(".closeout-footer-value");
     private By _byTotalLaborCost = By.CssSelector(".closeout-footer-value");
     private By _byBackToLaborLink = By.CssSelector("#estimateCloseout #btnBackToLabor");
+
     #endregion By locators
 
-    #region methods 
+    #region methods
+
     public void EnterCost(string cost)
     {
       WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byCost);
       ActionsHelper.SendKeys(_byCostTxtBox, cost + Keys.Tab);
     }
+
     public void EnterBurden(string burden)
     {
+      ActionsHelper.IsElementEnabled(_byBurden);
+      ActionsHelper.Click(_byBurden);
       ActionsHelper.SendKeys(_byBurdenTxtBox, burden + Keys.Tab);
     }
+
     public void EnterFringe(string fringe)
     {
+      ActionsHelper.IsElementEnabled(_byFringe);
+      ActionsHelper.Click(_byFringe);
       ActionsHelper.SendKeys(_byFringeTxtBox, fringe + Keys.Tab);
     }
+
     public void WaitUntilDirectLaborContentIsVisible() => ActionsHelper.IsElementVisible(_byDirectLaborContent);
+
     public string ReturnAverageRatePerManHour()
     {
       List<string> averageRatePerManHours = ActionsHelper.ReturnTextFromWebElementsCollection(_byAverageRatePerManHour);
       return averageRatePerManHours[0];
     }
+
     public string ReturnTotalHours()
     {
       List<string> totalHours = ActionsHelper.ReturnTextFromWebElementsCollection(_byTotalHours);
       return totalHours[1];
     }
+
     public string ReturnTotalLaborCost()
     {
       List<string> totalLaborCost = ActionsHelper.ReturnTextFromWebElementsCollection(_byTotalLaborCost);
       return totalLaborCost[2];
     }
+
     public void ClickBackToLaborLink() => ActionsHelper.Click(_byBackToLaborLink);
+
     #endregion methods
   }
 }
