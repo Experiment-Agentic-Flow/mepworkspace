@@ -9,6 +9,7 @@ import { SharedGraphicalTakeoffEffects } from './+state/shared-graphical-takeoff
 import { SharedGraphicalTakeoffFacade } from './+state/shared-graphical-takeoff.facade';
 import * as fromSharedGraphicalTakeoff from './+state/shared-graphical-takeoff.reducer';
 import { SharedGraphicalTakeoffApiService } from './api-services/shared-graphical-takeoff.api-service';
+import { SharedGraphicalTakeoffFrameworkEffects } from './framework/+state/shared-graphical-takeoff-framework.effects';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -18,7 +19,7 @@ import { featureScopeFactory } from './transloco.scope';
       fromSharedGraphicalTakeoff.SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY,
       fromSharedGraphicalTakeoff.sharedGraphicalTakeoffReducer
     ),
-    EffectsModule.forFeature([SharedGraphicalTakeoffEffects]),
+    EffectsModule.forFeature([SharedGraphicalTakeoffEffects, SharedGraphicalTakeoffFrameworkEffects]),
     TranslocoModule,
     TranslocoLocaleModule,
   ],

@@ -146,7 +146,7 @@
     <Compile Update="TestData\NamedViews\Common\Common.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
-    <Compile Update="TestData\Note\BasicDraw\Common.cs">
+    <Compile Update="TestData\NoteData\NoteData.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\PolygonData\PolygonData.cs">
@@ -278,7 +278,7 @@
     <None Update="TestData\NamedViews\Common\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Note\BasicDraw\Common.json">
+    <None Update="TestData\NoteData\NoteData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\PolygonData\PolygonData.json">

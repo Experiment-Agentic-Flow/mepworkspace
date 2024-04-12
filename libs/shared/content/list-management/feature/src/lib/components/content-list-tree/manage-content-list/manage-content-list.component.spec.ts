@@ -7,6 +7,7 @@ import { ManageContentListComponent } from './manage-content-list.component';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MockService } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
 
 describe('ManageContentListComponent', () => {
   let component: ManageContentListComponent;
@@ -76,6 +77,25 @@ describe('ManageContentListComponent', () => {
       expect(component.manageListForm.controls.addTopLevelList.value).toBe(true);
       expect(component.manageListForm.controls.addTopLevelList.disabled).toBe(true);
     });
+
+    it('should toggle the value when the label is clicked', () => {
+      initializeComponent();
+      component.selectedList = { id: '1', description: 'test', hasChildren: true, isSeeded: false } as ContentList;
+      component.ngOnInit();
+
+      const addTopLevelListLabel = fixture.debugElement
+      .query(By.css(`[data-test-label='addTopLevelList']`)).nativeElement as HTMLLabelElement
+
+      addTopLevelListLabel.click();
+      fixture.detectChanges();
+
+      expect(component.manageListForm.controls.addTopLevelList.value).toBe(true);
+
+      addTopLevelListLabel.click();
+      fixture.detectChanges();
+
+      expect(component.manageListForm.controls.addTopLevelList.value).toBe(false);
+    })
   });
 
   describe('closePopUp', () => {

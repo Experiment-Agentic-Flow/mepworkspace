@@ -14,12 +14,10 @@ namespace hcui_e2e.Pages.ItemLibrary
     #region By locators
 
     private By _byCancelButton = By.Id("cancelButton");
-    private By _byCatalogueNumber = By.Id("txtCatalogNumber");
+
     private By _byCountTxtBox = By.CssSelector("#countInput > div > div.dx-texteditor-input-container > input");
-    private By _byCreateItemButton = By.Id("createItemList");
     private By _byCreateNewCustomItembutton = By.Id("btnCreateNewCustomItem");
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row='0']");
-    private By _byFolderNameDisplayed = By.CssSelector("[class='folder-text sort-order-1']");
     private By _byGridCatalogueNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byGridItemDecription = By.CssSelector("[data-test-field='description']");
     private By _byGridItemType = By.CssSelector("[data-test-field='itemType']");
@@ -30,25 +28,33 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byGridPriceUnit = By.CssSelector("[data-test-field='priceQuantity']");
     private By _byGridQuantityIs = By.CssSelector("[data-test-field='quantityIs']");
     private By _byGridSize = By.CssSelector("[data-test-field='sizeString']");
-    private By _byItemDescription = By.Id("txtItemDescription");
     private By _byItemListNameDisplayed = By.CssSelector("[class='list-text no-selection sort-order-1']");
-    private By _byItemType = By.CssSelector("ng-select[id='txtItemType'] input[type='text']");
-    private By _byLabor = By.Id("txtLabor");
-    private By _byLaborUnit = By.Id("txtLaborQuantity");
-    private By _byLengthBased = By.Id("length-based");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
-    private By _byManufacturer = By.CssSelector("ng-select[id='txtManufacturer'] input[type='text']");
-    private By _byMaterial = By.CssSelector("ng-select[id='txtMaterial'] input[type='text']");
-    private By _byPrice = By.Id("txtPrice");
     private By _byPriceField = By.CssSelector("[data-test-field='price']");
-    private By _byPriceUnit = By.Id("txtPriceQuantity");
-    private By _byQuantityIs = By.Id("quantity-is");
     private By _bySecondItemListNameDisplayed = By.CssSelector("[class='list-text no-selection sort-order-2']");
-    private By _bySizeOne = By.Id("txtSizeOne");
-    private By _bySizeThree = By.Id("txtSizeThree");
-    private By _bySizeTwo = By.Id("txtSizeTwo");
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("buttonAddItem");
+
+    private By _byCatalogNumber = By.CssSelector("[data-test-field = 'itemProps.catalogNumber']");
+    private By _byCreateItemButton = By.Id("createContentListItem");
+    private By _byDeleteButton = By.Id("deleteContentListItem");
+    private By _byGreenToastMessage = By.Id("toastSuccess");
+    private By _byItem = By.CssSelector("[data-test-isseeded='false']");
+    private By _byItemDescription = By.CssSelector(".text-truncate.dx-template-wrapper[data-test-field = 'description']");
+    private By _byItemType = By.CssSelector("[data-test-field = 'itemProps.itemType']");
+    private By _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
+    private By _byLaborUnit = By.CssSelector("[data-test-field = 'itemProps.laborQuantity']");
+    private By _byManufacturer = By.CssSelector("[data-test-field = 'itemProps.manufacturer']");
+    private By _byMaterial = By.CssSelector("[data-test-field = 'itemProps.material']");
+    private By _byMeasureType = By.CssSelector("[data-test-field = 'itemProps.measureType']");
+    private By _byNoItemsMessage = By.Id("noDataInfographic");
+    private By _byPrice = By.CssSelector("[data-test-field = 'itemProps.unitPrice']");
+    private By _byPriceUnit = By.CssSelector("[data-test-field = 'itemProps.priceQuantity']");
+    private By _bySelectMeasureTypeFromDropDown = By.CssSelector(".dx-item-content.dx-list-item-content");
+    private By _bySize = By.CssSelector("[data-test-field = 'itemProps.size']");
+    private By _byTextBox = By.CssSelector(".dx-texteditor-input");
+    private By _byYesRemoveButton = By.Id("modalSubmit");
+    private By _byUniqueWarningMessage = By.CssSelector("div[class='dx-overlay-wrapper dx-invalid-message dx-invalid-message-always dx-datagrid-invalid-message'] div[class='dx-overlay-content']");
 
     #endregion By locators
 
@@ -83,87 +89,9 @@ namespace hcui_e2e.Pages.ItemLibrary
       WaitHelper.WaitUntilElementIsVisible(_bySubmitButton);
     }
 
-    public void DoubleClickFolderDisplayed() => ActionsHelper.DoubleClick(_byFolderNameDisplayed);
-
     public void DoubleClickItemListDisplayed() => ActionsHelper.DoubleClick(_byItemListNameDisplayed);
 
     public void DoubleClickSecondItemListDisplayed() => ActionsHelper.DoubleClick(_bySecondItemListNameDisplayed);
-
-    public void EnterCatalogueNumber(string catalogueNumber)
-    {
-      ActionsHelper.Clear(_byCatalogueNumber);
-      ActionsHelper.SendKeys(_byCatalogueNumber, catalogueNumber);
-    }
-
-    public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data);
-
-    public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data);
-
-    public void EnterItemDescription(string itemDescription)
-    {
-      ActionsHelper.Clear(_byItemDescription);
-      ActionsHelper.SendKeys(_byItemDescription, itemDescription);
-    }
-
-    public void EnterItemType(string ItemType)
-    {
-      ActionsHelper.Click(_byItemType);
-      ActionsHelper.SendKeys(_byItemType, ItemType + Keys.Tab);
-    }
-
-    public void EnterLabor(string Labor)
-    {
-      ActionsHelper.Clear(_byLabor);
-      ActionsHelper.SendKeys(_byLabor, Labor);
-    }
-
-    public void EnterLaborUnit(string LaborUnit)
-    {
-      ActionsHelper.Clear(_byLaborUnit);
-      ActionsHelper.SendKeys(_byLaborUnit, LaborUnit);
-    }
-
-    public void EnterManufacturer(string Manufacturer)
-    {
-      ActionsHelper.Click(_byManufacturer);
-      ActionsHelper.SendKeys(_byManufacturer, Manufacturer + Keys.Tab);
-    }
-
-    public void EnterMaterial(string Material)
-    {
-      ActionsHelper.Click(_byMaterial);
-      ActionsHelper.SendKeys(_byMaterial, Material + Keys.Enter);
-    }
-
-    public void EnterPrice(string Price)
-    {
-      ActionsHelper.Clear(_byPrice);
-      ActionsHelper.SendKeys(_byPrice, Price);
-    }
-
-    public void EnterPriceUnit(string PriceUnit)
-    {
-      ActionsHelper.Clear(_byPriceUnit);
-      ActionsHelper.SendKeys(_byPriceUnit, PriceUnit);
-    }
-
-    public void EnterSizeOne(string Size)
-    {
-      ActionsHelper.Clear(_bySizeOne);
-      ActionsHelper.SendKeys(_bySizeOne, Size);
-    }
-
-    public void EnterSizeThree(string Size)
-    {
-      ActionsHelper.Clear(_bySizeThree);
-      ActionsHelper.SendKeys(_bySizeThree, Size);
-    }
-
-    public void EnterSizeTwo(string Size)
-    {
-      ActionsHelper.Clear(_bySizeTwo);
-      ActionsHelper.SendKeys(_bySizeTwo, Size);
-    }
 
     public string ItemDescriptionDisplayed(int elementNo) => ActionsHelper.ReturnText(_byGridItemDecription, index: elementNo);
 
@@ -183,18 +111,111 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public string ItemSizeDisplayed(int elementNo) => ActionsHelper.ReturnText(_byGridSize, index: elementNo);
 
-    public void SelectCountQuantityIs(string CountBasedQuantityIs)
-    {
-      ActionsHelper.ClickOnEqualText(_byQuantityIs, CountBasedQuantityIs);
-    }
-
-    public void SelectLengthQuantityIs(string LengthBasedQuantityIs)
-    {
-      ActionsHelper.Click(_byQuantityIs);
-      ActionsHelper.ClickOnEqualText(_byLengthBased, LengthBasedQuantityIs);
-    }
-
     public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField, Times.FIVE_SECONDS);
+
+    public bool IsUniqueWarningMessageDisplayed() => ActionsHelper.IsElementVisible(_byUniqueWarningMessage, Times.FIVE_SECONDS);
+
+    public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
+
+    public void ClickItemDisplayed(int i)
+    {
+      try
+      {
+        ActionsHelper.Click(_byItem, index: i);
+        ActionsHelper.PressDownArrowKey();
+      }
+      catch (System.Exception)
+      {
+        ActionsHelper.Click(_byItem, index: i);
+        ActionsHelper.PressDownArrowKey();
+      }
+    }
+
+    public void ClickRowSelector(string rowIndexOfItem)
+    {
+      By _byRowSelector = By.CssSelector($"#itemsGrid tr[aria-rowindex='{rowIndexOfItem}'] td[aria-colindex='1']");
+      ActionsHelper.Click(_byRowSelector);
+    }
+
+    public void ClickYesRemoveButton() => ActionsHelper.Click(_byYesRemoveButton);
+
+    public void EnterCatalogNumber(string catalogNumber) => ActionsHelper.SendKeys(_byTextBox, catalogNumber + Keys.Tab);
+
+    public void EnterItemDescription(string itemDescription) => ActionsHelper.SendKeys(_byTextBox, itemDescription + Keys.Tab);
+
+    public void UpdateItemDescription()
+    {
+      ActionsHelper.Click(_byItemDescription);
+      ActionsHelper.Clear(_byTextBox);
+    }
+
+    public void EnterItemType(string itemType) => ActionsHelper.SendKeys(_byTextBox, itemType + Keys.Tab);
+
+    public void EnterLabor(string labor) => ActionsHelper.SendKeys(_byTextBox, labor + Keys.Tab);
+
+    public void EnterLaborUnit(string laborUnit) => ActionsHelper.SendKeys(_byTextBox, laborUnit + Keys.Tab);
+
+    public void EnterManufacturer(string manufacturer) => ActionsHelper.SendKeys(_byTextBox, manufacturer + Keys.Tab);
+
+    public void EnterMaterial(string material) => ActionsHelper.SendKeys(_byTextBox, material + Keys.Tab);
+
+    public void EnterPrice(string price) => ActionsHelper.SendKeys(_byTextBox, price + Keys.Tab);
+
+    public void EnterPriceUnit(string priceUnit) => ActionsHelper.SendKeys(_byTextBox, priceUnit + Keys.Tab);
+
+    public void EnterSize(string size) => ActionsHelper.SendKeys(_byTextBox, size + Keys.Tab);
+
+    public void HitTabKey() => ActionsHelper.HitTabKey();
+
+    public void IsCreateItemButtonEnabled() => ActionsHelper.IsElementDisplayed(_byCreateItemButton);
+
+    public void IsDeleteButtonEnabled() => ActionsHelper.IsElementDisplayed(_byDeleteButton, Times.FIVE_SECONDS);    // set the time to 5 seconds because the button is not always enabled
+
+    public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
+
+    public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_byCatalogNumber, index: index);
+
+    public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
+
+    public string ReturnTextForItemType(int index) => ActionsHelper.ReturnText(_byItemType, index: index);
+
+    public string ReturnTextForLabor(int index) => ActionsHelper.ReturnText(_byLaborHours, index: index);
+
+    public string ReturnTextForLaborUnit(int index) => ActionsHelper.ReturnText(_byLaborUnit, index: index);
+
+    public string ReturnTextForManufacturer(int index) => ActionsHelper.ReturnText(_byManufacturer, index: index);
+
+    public string ReturnTextForMaterial(int index) => ActionsHelper.ReturnText(_byMaterial, index: index);
+
+    public string ReturnTextForPrice(int index) => ActionsHelper.ReturnText(_byPrice, index: index);
+
+    public string ReturnTextForPriceUnit(int index) => ActionsHelper.ReturnText(_byPriceUnit, index: index);
+
+    public string ReturnTextForSize(int index) => ActionsHelper.ReturnText(_bySize, index: index);
+
+    public string ReturnTextForTakeoffBase(int index) => ActionsHelper.ReturnText(_byMeasureType, index: index);
+
+    public void SelectCountQuantityIs(string measureType)
+    {
+      ActionsHelper.Click(_byTextBox);
+      ActionsHelper.ClickOnEqualText(_bySelectMeasureTypeFromDropDown, measureType);
+    }
+
+    public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data);
+
+    public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data);
+
+    public void SelectLengthQuantityIs(string measureType)
+    {
+      ActionsHelper.Click(_byTextBox);
+      ActionsHelper.ClickOnEqualText(_bySelectMeasureTypeFromDropDown, measureType);
+    }
+
+    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
+
+    public void VerifyValidationErrorMessage(string errorMessage) => WaitHelper.WaitUntilElementTextIsEqual(_byUniqueWarningMessage, errorMessage);
+
+    public void WaitForGreenToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byGreenToastMessage);
 
     #endregion Methods
   }
