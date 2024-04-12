@@ -30,7 +30,7 @@
       >
         <div *dxTemplate="let data of 'content'">
           <p *ngIf="assemblyItems.length <= itemsLimit">{{ t('disabledSaveButtonTooltip') }}</p>
-          <p *ngIf="assemblyItems.length > itemsLimit">{{ t('disabledSaveButtonLimitTooltip') }}</p>
+          <p *ngIf="assemblyItems.length > itemsLimit">{{ t('disabledSaveButtonLimitTooltip', {limit: itemsLimit}) }}</p>
         </div>
       </dx-tooltip>
     </div>

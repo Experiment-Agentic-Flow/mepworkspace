@@ -23,7 +23,7 @@
     "assemblyMovedSuccess": "Baugruppe wurde erfolgreich verschoben",
     "assemblyMovedFailure": "Baugruppe wurde nicht erfolgreich verschoben",
     "disabledSaveButtonNoNameTooltip": "Der Name der Baugruppe und mindestens ein Artikel sind in der Baugruppe erforderlich",
-    "disabledSaveButtonLimitTooltip": "[Assembly cannot have more than 100 items]",
+    "disabledSaveButtonLimitTooltip": "[Assembly cannot have more than {{limit}} items]",
     "saveButton": "Speichern",
     "closeButton": "Schliessen",
     "listMovedSuccess": "Ordner wurde erfolgreich verschoben",
