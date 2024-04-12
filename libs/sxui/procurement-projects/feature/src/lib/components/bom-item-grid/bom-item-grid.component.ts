@@ -39,7 +39,8 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { CreateOrderLineViewModel, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
-import { GENERAL_CONSTANTS } from '../../assets/constants/create-bom-constants';
+import { GENERAL_CONSTANTS, Url } from '../../assets/constants/create-bom-constants';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -68,7 +69,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.bomGridColumnDefinition.outstandingQuantity.dataField,
   ];
   private applicationName = this.stateService.applicationName;
-  private selectedProject: ProjectResponse;
+  selectedProject: ProjectResponse;
   private unsubscribe$ = new Subject<void>();
   isBusy = false;
   isGridLoadPanelDisabled = true;
@@ -93,7 +94,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private dialogService: MepDialogService,
     private bomOrderCalculationService: BomOrderCalculationService,
     private actions$: Actions,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private ordersFacade: OrdersFacade
   ) {
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
@@ -360,7 +362,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     switch(true) {
       case upcCode !== undefined:
         return upcCode.identifier;
-      
+
       case luckins !=undefined:
         return luckins.identifier;
 
@@ -581,17 +583,17 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   refreshButtonTooltip(): string {
     return this.translocoService.translate(
       this.selectedRows$.value.some((row) => !row.supplierName?.trim())
-          ? `${this.bomGridTranslationKey}.refreshPrices.tooltipForNoSupplier` 
+          ? `${this.bomGridTranslationKey}.refreshPrices.tooltipForNoSupplier`
           : `${this.bomGridTranslationKey}.refreshPrices.text`
     );
 }
 
   getMoreActionsBtnTooltip(): string {
     switch(true) {
-      case this.selectedRows$.value.length === 0: 
+      case this.selectedRows$.value.length === 0:
         return this.translocoService.translate(`${this.bomGridTranslationKey}.moreActionsButton.noItemSelected`);
-      
-      case this.selectedRows$.value.length > GENERAL_CONSTANTS.LIMIT_ITEMS: 
+
+      case this.selectedRows$.value.length > GENERAL_CONSTANTS.LIMIT_ITEMS:
        return this.translocoService.translate(`${this.bomGridTranslationKey}.moreActionsButton.moreThenMax`);
     }
   }
@@ -735,6 +737,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       .pipe(take(1), takeUntil(this.unsubscribe$))
       .subscribe(() => {
         this.toastService.success(this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteEntireBomDialog.success`));
+        this.setBreadcrumbsAfterBomDelete();
         this.router.navigate(['/bomlist'])
       });
 
@@ -759,7 +762,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       let items: RefreshItemPriceView[] = [];
 
       selectedBomLines
-        .forEach((selectedBomLine) => { 
+        .forEach((selectedBomLine) => {
           {
             const item = {
               componentId: selectedBomLine.id,
@@ -1077,5 +1080,26 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   private isEmpty(value: string) {
     return value === 'MISSING' || value === '' || value === null || value === undefined;
+  }
+
+
+  setBreadcrumbsAfterBomDelete(): void {
+    this.ordersFacade.setOrdersBreadcrumbs([
+      {
+        id: 'projects',
+        name: this.translocoService.translateObject('procurementProjects.projects'),
+        path: Url.projects,
+      },
+      {
+        id: 'projectName',
+        name: this.selectedProject?.name,
+        path: `${Url.projects}/${this.selectedProject?.id}`,
+      },
+      {
+        id: 'bomList',
+        name: this.translocoService.translateObject('procurementProjects.bomList'),
+        path: Url.bomList,
+      }
+    ]);
   }
 }

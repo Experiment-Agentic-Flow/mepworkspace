@@ -64,10 +64,6 @@ export class ToolbeltActionsNames {
 
   static InitializeWireFillSuccess = (): string => '[Toolbelt] InitializeWireFillSuccess Success';
 
-  static GetHangerAndClearanceValues = (): string => '[Toolbelt] GetHangerAndClearanceValues';
-
-  static GetHangerAndClearanceValuesSuccess = (): string => '[Toolbelt] GetHangerAndClearanceValuesSuccess Success';
-
   static getProcessFittingStatus = (): string => '[Toolbelt] getProcessFittingStatus';
 
   static getProcessFittingStatusSuccess = (): string => '[Toolbelt] getProcessFittingStatusSuccess Success';

@@ -4,21 +4,5 @@
   "sourceRoot": "libs/electricaldomain/singlelinediagram/model/src",
   "prefix": "hcworkspace",
   "tags": ["scope:electricaldomain", "type:model"],
-  "projectType": "library",
-  "targets": {
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "libs/electricaldomain/singlelinediagram/model/jest.config.ts",
-        "passWithNoTests": true
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      }
-    }
-  }
+  "projectType": "library"
 }
