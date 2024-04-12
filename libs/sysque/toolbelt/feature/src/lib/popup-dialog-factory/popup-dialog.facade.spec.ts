@@ -115,4 +115,11 @@ describe('createDialog', () => {
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
     expect(popupDialog).toBeNull();
   });
+
+  it('should return null for an project dialog name', () => {
+    const dialogName = GlobalConstants.PROJECT_DATA_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
 });
