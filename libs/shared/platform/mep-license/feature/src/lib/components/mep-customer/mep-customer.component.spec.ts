@@ -104,7 +104,7 @@ describe('MepCustomerComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.customer).toEqual(customer1);
+    expect(component.selectedCustomer).toEqual(customer1);
   });
 
   it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
