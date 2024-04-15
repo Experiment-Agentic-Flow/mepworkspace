@@ -652,7 +652,7 @@ export class DrawingsEffects implements OnInitEffects {
       withLatestFrom(
         this.drawingFacade.selectedDrawing$,
         this.drawingFacade.currentDrawingsSelection$,
-        this.drawingFacade.drawingsFilesAndFolders$
+        this.drawingFacade.activeDrawingsFilesAndFolders$
       ),
       switchMap(([, selectedDrawing, currentDrawingsSelection, drawingsFilesAndFolders]) => {
         if (currentDrawingsSelection.type === DrawingsSelectionOptions.all) {
