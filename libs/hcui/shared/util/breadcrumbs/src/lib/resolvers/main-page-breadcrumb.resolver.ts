@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { Observable, combineLatest } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';
 import { BreadcrumbsStateService } from '../application-services/state.service';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
@@ -31,8 +31,12 @@ export class MainPageBreadcrumbResolver {
       this.projectsTranslated$,
       this.stateService.selectedProject$,
       this.stateService.allUserProjects$,
-      this.stateService.isEstimatesLandingPageEnabled$
+      this.stateService.isEstimatesLandingPageEnabled$,
     ]).pipe(
+      filter(
+        ([projectTranslated, selectedProject, allUserProjects]) =>
+          !!projectTranslated && !!selectedProject && !!allUserProjects
+      ),
       map(([projectTranslated, selectedProject, allUserProjects, isEstimatesLandingPageEnabled]) => {
         const projectsText = projectTranslated[0];
         const noProjectText = projectTranslated[1];
@@ -51,8 +55,10 @@ export class MainPageBreadcrumbResolver {
         }
 
         if (selectedProjectId && selectedProjectId != NO_PROJECT) {
-          const projectName = allUserProjects.some((pr) => pr.id === selectedProjectId) ? selectedProject.name : notInvitedToProjectText;
-          
+          const projectName = allUserProjects.some((pr) => pr.id === selectedProjectId)
+            ? selectedProject.name
+            : notInvitedToProjectText;
+
           let projectNameBreadCrumb: BreadcrumbData = {
             name: projectName,
             path: `${selectedProjectId}/estimates`,

@@ -78,17 +78,28 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       });
     this.user = this.route.snapshot.data['user'];
 
-    combineLatest([this.projectsApi.deletedProjectsIds$, this.estimatesFacade.selectedEstimateProjectId$, this.estimatesFacade.isOnManageEstimate$])
+    combineLatest([
+      this.projectsApi.deletedProjectsIds$,
+      this.estimatesFacade.selectedEstimateProjectId$,
+      this.estimatesFacade.isOnManageEstimate$,
+    ])
       .pipe(
-        distinctUntilChanged(([prevDeletedProjectsIds, prevSelectedEstimateProjectId], [currDeletedProjectsIds, currSelectedEstimateProjectId]) => {
-          // Check if selectedEstimateProjectId is different, the length or content of the deletedProjectsIds array are different
-          return !(
-            prevSelectedEstimateProjectId !== currSelectedEstimateProjectId ||
-            prevDeletedProjectsIds.length !== currDeletedProjectsIds.length ||
-            prevDeletedProjectsIds.some((item, index) => item !== currDeletedProjectsIds[index])
-          );
-        }),
-        filter(([_, selectedEstimateProjectId, isOnManageEstimate]) => !!selectedEstimateProjectId && !isOnManageEstimate),
+        filter(
+          ([_, selectedEstimateProjectId, isOnManageEstimate]) => !!selectedEstimateProjectId && !isOnManageEstimate
+        ),
+        distinctUntilChanged(
+          (
+            [prevDeletedProjectsIds, prevSelectedEstimateProjectId],
+            [currDeletedProjectsIds, currSelectedEstimateProjectId]
+          ) => {
+            // Check if selectedEstimateProjectId is different, the length or content of the deletedProjectsIds array are different
+            return !(
+              prevSelectedEstimateProjectId !== currSelectedEstimateProjectId ||
+              prevDeletedProjectsIds.length !== currDeletedProjectsIds.length ||
+              prevDeletedProjectsIds.some((item, index) => item !== currDeletedProjectsIds[index])
+            );
+          }
+        ),
         takeUntilDestroyed(this.destroy)
       )
       .subscribe(([deletedProjectsIds, selectedEstimateProjectId]) => {

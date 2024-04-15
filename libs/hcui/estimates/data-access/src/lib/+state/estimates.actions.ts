@@ -19,25 +19,30 @@ export const deleteAllEstimatesForProjectFailure = createAction(
   props<{ error: any }>()
 );
 
-export const hasEstimatesWithoutProjectError = createAction('[Estimates] Check Estimates Without Project Id Failure', props<{ error: any }>());
-
+export const hasEstimatesWithoutProjectError = createAction(
+  '[Estimates] Check Estimates Without Project Id Failure',
+  props<{ error: any }>()
+);
 
 export const manageEstimateWithNewProject = createAction(
   '[Estimates] Manage Estimate With New Project',
-  props<{ pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode }>()
+  props<{ pendingEstimate: HcuiEstimateViewModel; pendingEstimateMode: PendingEstimateMode }>()
 );
 
-export const setHasEstimatesWithoutProject = createAction('[Estimates] Set Has Estimates Without Project Id', props<{ hasEstimatesWithoutProject: boolean }>());
+export const setHasEstimatesWithoutProject = createAction(
+  '[Estimates] Set Has Estimates Without Project Id',
+  props<{ hasEstimatesWithoutProject: boolean }>()
+);
 
 export const failedProjectCreationFromManageEstimate = createAction(
   '[Estimates] Failed Project Creation From Manage Estimate'
-)
+);
 
 export const duplicateEstimate = createAction(
   '[Estimates] Duplicate Estimate',
   props<{
-    estimateIdToCopyFrom: string,
-    estimate: Estimate,
+    estimateIdToCopyFrom: string;
+    estimate: Estimate;
     isNewProject: boolean;
     projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
     userId?: string;
@@ -54,10 +59,12 @@ export const duplicateEstimateFailed = createAction(
 
 export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob Orchestrator Disconnected');
 
+export const setIsOnManageEstimate = createAction(
+  '[Estimates] Set isOnManageEstimate',
+  props<{ isOnManageEstimate: boolean }>()
+);
 
-export const setIsOnManageEstimate = createAction('[Estimates] Set isOnManageEstimate', props<{ isOnManageEstimate: boolean }>());
-
-export const addProjectNameOnEditEstimateSuccess = createAction(
-  '[Estimates] Add Project Name On Edit Estimate Success',
+export const addProjectDetailsToEditedEstimate = createAction(
+  '[Estimates] Add Project Details To Edited Estimate',
   props<{ estimate: HcuiEstimate }>()
 );
