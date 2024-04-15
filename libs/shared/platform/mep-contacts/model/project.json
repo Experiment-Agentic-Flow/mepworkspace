@@ -13,15 +13,6 @@
           "libs/shared/platform/mep-contacts/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/shared/platform/mep-contacts/model/src/test.ts",
-        "tsConfig": "libs/shared/platform/mep-contacts/model/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/mep-contacts/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-contacts-model"]
     }
   },
   "generators": {
