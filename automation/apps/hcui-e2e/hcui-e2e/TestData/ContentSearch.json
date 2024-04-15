@@ -742,5 +742,9 @@
     "WorkBreakdown": "WBS",
     "Supplier": "",
     "QuoteRequest": ""
+  },
+  // Edit linked annotation message
+  {
+    "ValidationMessage": "These values are linked to an annotation and can only be edited on the drawing"
   }
 ]
