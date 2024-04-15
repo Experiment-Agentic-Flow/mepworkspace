@@ -13,15 +13,6 @@
           "libs/shared/content/provider/topaz/discovery/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/shared/content/provider/topaz/discovery/model/src/test.ts",
-        "tsConfig": "libs/shared/content/provider/topaz/discovery/model/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/content/provider/topaz/discovery/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-content-provider-topaz-discovery-model"]
     }
   },
   "generators": {

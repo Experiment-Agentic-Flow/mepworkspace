@@ -14,20 +14,6 @@
           "libs/shared/estimating/content-provider/item-library/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "jestConfig": "libs/shared/estimating/content-provider/item-library/model/jest.config.ts",
-        "passWithNoTests": true
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-provider-item-library-model"],
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      }
     }
   },
   "generators": {

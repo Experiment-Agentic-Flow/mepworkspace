@@ -10,15 +10,6 @@
       "options": {
         "lintFilePatterns": ["libs/hcui/takeoff/graphical/model/**/*.ts", "libs/hcui/takeoff/graphical/model/**/*.html"]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/hcui/takeoff/graphical/model/src/test.ts",
-        "tsConfig": "libs/hcui/takeoff/graphical/model/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/takeoff/graphical/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-graphical-model"]
     }
   },
   "generators": {

@@ -3,7 +3,6 @@ import { enableProdMode, importProvidersFrom } from '@angular/core';
 
 import { environment } from './environments/environment';
 import { AppComponent } from './app/app.component';
-import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
 import { logrocketDataAccessConfig } from './app/module-configs/logrocket-data-access.config';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { navigationConfig } from './app/module-configs/navigation.config';
@@ -158,7 +157,6 @@ bootstrapApplication(AppComponent, {
       SharedPlatformGainsightUtilModule,
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
       SharedLegacyUtilsCommonModule,
-      SharedPlatformProjectsModelModule,
       SharedPlatformProjectsFeatureModule
     ),
     {

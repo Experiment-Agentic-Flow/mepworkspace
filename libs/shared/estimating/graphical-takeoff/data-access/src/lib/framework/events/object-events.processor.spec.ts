@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CANVAS_CALLBACK_NAME,
+  CANVAS_CALLBACK_TYPE,
   CanvasTool,
   FabricLengthTakeoffCircleAnnotation,
   FabricManualCountTakeoffAnnotation,
@@ -16,6 +17,7 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { MODES } from '../config/constants';
@@ -32,15 +34,16 @@ import WorkspaceUtil from '../core/utilities.workspace';
 import { ObjectEventsProcessor } from './object-events.processor';
 
 describe('ObjectEventsProcessor', () => {
-  let objectEventsProcessor: ObjectEventsProcessor;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationObjectStyler: AnnotationObjectStyler;
+  let annotationOutlineManager: AnnotationOutlineManager;
   let calculate: Calculate;
   let dataSerializer: DataSerializer;
+  let objectEventsProcessor: ObjectEventsProcessor;
+  let pendingSelectionManager: PendingSelectionManager;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let pendingSelectionManager: PendingSelectionManager;
-  let annotationOutlineManager: AnnotationOutlineManager;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -66,12 +69,16 @@ describe('ObjectEventsProcessor', () => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
     spyOn(Utilities, 'clearCanvasTextObjects');
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
+    (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.callFake((modifiedObjects) => new Set(modifiedObjects));
 
     pendingSelectionManager = <any>{
       anyPendingSelection() {
@@ -102,42 +109,17 @@ describe('ObjectEventsProcessor', () => {
 
     spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
 
-    (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.callFake((modifiedObjects) => new Set(modifiedObjects));
-
     objectEventsProcessor = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: AnnotationDeleteProcessor,
-          useValue: annotationDeleteProcessor,
-        },
-        {
-          provide: AnnotationObjectStyler,
-          useValue: annotationObjectStyler,
-        },
-        {
-          provide: Calculate,
-          useValue: calculate,
-        },
-        {
-          provide: DataSerializer,
-          useValue: dataSerializer,
-        },
-        {
-          provide: Utilities,
-          useValue: utilities,
-        },
-        {
-          provide: WorkspaceUtil,
-          useValue: workspaceUtil,
-        },
-        {
-          provide: PendingSelectionManager,
-          useValue: pendingSelectionManager,
-        },
-        {
-          provide: AnnotationOutlineManager,
-          useValue: annotationOutlineManager,
-        },
+        { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: AnnotationOutlineManager, useValue: annotationOutlineManager },
+        { provide: Calculate, useValue: calculate },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: PendingSelectionManager, useValue: pendingSelectionManager },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(ObjectEventsProcessor);
   });
@@ -494,6 +476,7 @@ describe('ObjectEventsProcessor', () => {
         ActiveTool.setTool({ name: '' } as CanvasTool);
 
         const object = {
+          id: 'test-id',
           groupType: testCase.groupType,
           type: testCase.type,
           groupId: 'testGroupId',
@@ -529,9 +512,11 @@ describe('ObjectEventsProcessor', () => {
         ) {
           expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
         } else {
-          expect(CallbackInvoker.invoke).toHaveBeenCalledWith(
-            jasmine.objectContaining({ name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack })
-          );
+          expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
+            type: CANVAS_CALLBACK_TYPE.notify,
+            name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
+            data: { selectedAnnotationIds: ['test-id'], isExternal: false },
+          });
         }
       });
     });
@@ -892,48 +877,20 @@ describe('ObjectEventsProcessor', () => {
         GROUP_ID
       );
     });
-
     it('should multi select group of target object', () => {
       const e = { target: getGroup(GROUP_ID)[3] };
+
       objectEventsProcessor.onMouseDoubleClick(e);
 
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e as Event);
-      const activeSelection = (ActiveCanvas.canvas.setActiveObject as jasmine.Spy).calls.mostRecent().args[0];
-      expect(activeSelection.type).toBe('mockActiveSelection');
-      expect(activeSelection._objects).toEqual(getGroup(GROUP_ID));
-      expect(activeSelection.canvas).toBe(ActiveCanvas.canvas);
+      expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).toHaveBeenCalledWith([GROUP_ID]);
     });
 
     it('should multi select group of target object group', () => {
       const e = { target: new fabric.ActiveSelection([getGroup(GROUP_ID)[2]]) };
-      objectEventsProcessor.onMouseDoubleClick(e);
-
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e as any);
-      const activeSelection = (ActiveCanvas.canvas.setActiveObject as jasmine.Spy).calls.mostRecent().args[0];
-      expect(activeSelection.type).toBe('mockActiveSelection');
-      expect(activeSelection._objects).toEqual(getGroup(GROUP_ID));
-      expect(activeSelection.canvas).toBe(ActiveCanvas.canvas);
-    });
-
-    it('should not multi select if target group only has 1 object', function () {
-      spyResults.Selector.getObjectGroup[GROUP_ID] = AnnotationsHelper.generateAnnotationObjects_circles(1, {
-        groupId: GROUP_ID,
-      });
-
-      const e = { target: getGroup(GROUP_ID)[0] };
-      objectEventsProcessor.onMouseDoubleClick(e);
-
-      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
-    });
-
-    it('should not multi select if target group only has 0 objects', function () {
-      spyResults.Selector.getObjectGroup[GROUP_ID] = [];
-      const objects = AnnotationsHelper.generateAnnotationObjects_circles(1, { groupId: GROUP_ID });
-      const e = { target: objects[0] };
 
       objectEventsProcessor.onMouseDoubleClick(e);
 
-      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).toHaveBeenCalledWith([GROUP_ID]);
     });
 
     it('should not multi select if target does not have group', function () {
@@ -942,7 +899,7 @@ describe('ObjectEventsProcessor', () => {
       const e = { target: objects[0] };
       objectEventsProcessor.onMouseDoubleClick(e);
 
-      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).not.toHaveBeenCalled();
     });
   });
 
