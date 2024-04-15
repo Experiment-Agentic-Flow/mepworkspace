@@ -41,7 +41,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       this.scalesData = scaleData;
     });
 
-    this.drawingsFacade.allDrawings$.pipe(takeWhile(() => this.isAlive)).subscribe((drawings) => {
+    this.drawingsFacade.allActiveDrawings$.pipe(takeWhile(() => this.isAlive)).subscribe((drawings) => {
       this.drawings = drawings;
     });
   }

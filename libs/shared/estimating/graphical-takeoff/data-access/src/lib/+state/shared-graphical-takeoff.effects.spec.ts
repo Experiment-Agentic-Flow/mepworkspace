@@ -55,7 +55,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
     });
 
     drawingsFacade = MockService(DrawingsFacade, {
-      allDrawings$: NEVER,
+      allActiveDrawings$: NEVER,
     });
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -324,7 +324,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
             correlationId: 'test-correlationId',
           },
         ]);
-        drawingsFacade.allDrawings$ = of([
+        drawingsFacade.allActiveDrawings$ = of([
           {
             estimateId: 'test-estimateId',
           },
@@ -347,7 +347,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
             correlationId: 'test-correlationId',
           },
         ]);
-        drawingsFacade.allDrawings$ = of([] as Drawing[]);
+        drawingsFacade.allActiveDrawings$ = of([] as Drawing[]);
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
@@ -418,7 +418,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
             correlationId: 'test-correlationId',
           },
         ]);
-        drawingsFacade.allDrawings$ = of([
+        drawingsFacade.allActiveDrawings$ = of([
           {
             estimateId: 'test-estimateId',
           },
@@ -439,7 +439,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
             correlationId: 'test-correlationId',
           },
         ]);
-        drawingsFacade.allDrawings$ = of([] as Drawing[]);
+        drawingsFacade.allActiveDrawings$ = of([] as Drawing[]);
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
