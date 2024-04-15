@@ -1,9 +1,11 @@
-import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { createAction, props, union } from '@ngrx/store';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { WbsEstimateFilter } from '../models/wbsEstimateFilter';
 
 export const bulkUpdateNodes = createAction(
   '[Wbs] Bulk Update Nodes',
@@ -118,6 +120,18 @@ export const categorySelected = createAction(
   '[Wbs] Category Selected',
   props<{ category: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry } }>()
 );
+
+export const saveWbsForEstimate = createAction(
+  '[Wbs] Create Wbs for Estimate',
+  props<{ wbsEstimateFilter: WbsEstimateFilter, estimate: HcuiEstimateViewModel }>()
+);
+
+export const saveWbsForEstimateSuccess = createAction(
+  '[Wbs] Create Wbs for Estimate Success',
+  props<{ wbsEstimateTrees: WorkBreakdownTree[], estimate: HcuiEstimateViewModel }>()
+);
+
+export const saveWbsForEstimateError = createAction('[Wbs] Create Wbs for Estimate Error');
 
 const wbsActions = union({
   bulkUpdateNodes,
