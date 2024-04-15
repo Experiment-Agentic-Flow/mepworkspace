@@ -674,7 +674,14 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   async saveOrder(isConvertedToOrder = false, sendAfterSave = false) {
     const number = this.order.number;
+    const minOrderDate = new Date('0001-01-01T00:00:00Z').toISOString()
+    const isNullDate = this.order?.requiredByDate && new Date(this.order?.requiredByDate)?.toISOString() === minOrderDate;
     this.isBusy = true;
+
+    if(isNullDate) {
+      this.order.requiredByDate = null;
+      this.ordersFacade.orderDetailsChanged(this.order);
+    }
 
     if(this.orderDetailsComponent.supplierWasChanged && !isConvertedToOrder) {
       const isDigital = await this.hasErpRegistrations(this.order.supplierId).toPromise();
