@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { of, skip } from 'rxjs';
+import { of } from 'rxjs';
 import { CompanyWbsBreadcrumbResolver } from './company-wbs-breadcrumb.resolver';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
