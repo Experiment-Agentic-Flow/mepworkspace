@@ -223,13 +223,13 @@ describe('SummaryFeatureStateService', () => {
     expect(emits[0]).toEqual(ContentViewType.NAElectrical);
   });
 
-  it('should set "selectedCustomer" to value of "selectedCustomer" in the content view type service', () => {
+  it('should set "customer" to value of "customer" in the content view type service', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = of(<any>{ accountId: 'Account Id' });
+    customerFacade.customer$ = of(<any>{ accountId: 'Account Id' });
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.selectedCustomer$.subscribe((e) => emits.push(e));
+    subject.customer$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({ accountId: 'Account Id' });
   });

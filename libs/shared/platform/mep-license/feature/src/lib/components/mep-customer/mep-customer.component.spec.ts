@@ -30,7 +30,7 @@ describe('MepCustomerComponent', () => {
   };
   const customerFacadeStub = {
     allCustomer$: of(<any>[{}]),
-    selectedCustomer$: EMPTY,
+    customer$: EMPTY,
   };
 
   beforeEach(async () => {
@@ -78,7 +78,7 @@ describe('MepCustomerComponent', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.allCustomer$ = of(customerArray);
     const customer = <any>{ accountId: '0' };
-    customerFacade.selectedCustomer$ = of(customer);
+    customerFacade.customer$ = of(customer);
 
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
@@ -98,13 +98,13 @@ describe('MepCustomerComponent', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.allCustomer$ = of(customerArray);
     const customer = <Customer>{ accountId: '0' };
-    customerFacade.selectedCustomer$ = of(customer);
+    customerFacade.customer$ = of(customer);
 
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.selectedCustomer).toEqual(customer1);
+    expect(component.customer).toEqual(customer1);
   });
 
   it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
@@ -136,7 +136,7 @@ describe('MepCustomerComponent', () => {
   it('should call sameCustomerSelection when the same customer was selected and license is not null', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const customer = <Customer>{ accountId: '1234' };
-    customerFacade.selectedCustomer$ = of(customer);
+    customerFacade.customer$ = of(customer);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const sameCustomerSelectionSpy = spyOn(licenseFacade, 'sameCustomerSelection');
     licenseFacade.license$ = of(<any>{ id: 'license-id' });
@@ -154,7 +154,7 @@ describe('MepCustomerComponent', () => {
   it('should call newCustomerSelection when the same customer was selected and license is null', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const customer = <Customer>{ accountId: '1234' };
-    customerFacade.selectedCustomer$ = of(customer);
+    customerFacade.customer$ = of(customer);
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(null);
 
@@ -173,7 +173,7 @@ describe('MepCustomerComponent', () => {
   it('should call newCustomerSelection when the customer selected is different from the current one', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const currentCustomer = <Customer>{ accountId: '1234' };
-    customerFacade.selectedCustomer$ = of(currentCustomer);
+    customerFacade.customer$ = of(currentCustomer);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const newCustomerSelectionSpy = spyOn(licenseFacade, 'newCustomerSelection');
     fixture = TestBed.createComponent(MepCustomerComponent);
@@ -189,7 +189,7 @@ describe('MepCustomerComponent', () => {
 
   it('should call newCustomerSelection and start busy indicator when there is no current selected customer', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = of(null);
+    customerFacade.customer$ = of(null);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const newCustomerSelectionSpy = spyOn(licenseFacade, 'newCustomerSelection');
 
