@@ -33,6 +33,28 @@
           font-size: 14px;
           line-height: 48px;
         }
+
+        &.read-only-cell {
+          background-color: $col_neutral_white;
+
+          > div.dx-template-wrapper {
+            background-color: $col_neutral_white;
+          }
+        }
+      }
+
+      &.dx-selection {
+        &.dx-row:not(.dx-row-focused):not(.dx-row-lines) > td {
+          background-color: $tb_compact_selected_row_background_color;
+
+          &.read-only-cell {
+            background-color: $tb_compact_selected_row_background_color;
+
+            > div.dx-template-wrapper {
+              background-color: $tb_compact_selected_row_background_color;
+            }
+          }
+        }
       }
     }
   }
