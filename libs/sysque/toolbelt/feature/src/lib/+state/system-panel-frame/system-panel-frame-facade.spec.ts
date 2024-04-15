@@ -421,7 +421,7 @@ describe('SystemPanelFrameFacade', () => {
 
   it('should call backendService.downloadUnreferencedFamilies and return the result', () => {
     const system: string = 'testSystem';
-    const spy = jest.spyOn(facade, 'downloadUnreferencedFamilies').mockReturnValue(true);
+    const spy = jest.spyOn(backendServiceMock, 'downloadUnreferencedFamilies').mockReturnValue(true);
 
     const result = facade.downloadUnreferencedFamilies(system);
 
@@ -431,7 +431,7 @@ describe('SystemPanelFrameFacade', () => {
 
   it('should call backendService.checkIfUnreferencedFamilies and return the result', () => {
     const system: string = 'testSystem';
-    const spy = jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+    const spy = jest.spyOn(backendServiceMock, 'checkIfUnreferencedFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Download);
 
     const result = facade.checkIfUnreferencedFamilies(system);
 

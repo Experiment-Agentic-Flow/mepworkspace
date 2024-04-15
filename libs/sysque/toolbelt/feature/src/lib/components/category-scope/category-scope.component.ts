@@ -436,26 +436,17 @@ export class CategoryScopeComponent implements OnInit {
 
   public replaceItems(itemIdList: string[]): void {
     itemIdList.forEach((element) => {
-      const img = document.getElementById(element + '-src');
-      const divElement = document.getElementById(element + '-src-d');
-      this.setImgStyle(img, divElement);
+      const displayPosition = element.split('_')[1];
+      this.fittingsList.find((item) => item.displayPosition === displayPosition).isCopyState = false;
     });
     this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, []);
-  }
-
-  public setImgStyle(img: HTMLElement, divElement: HTMLElement): void {
-    img.style.border = 'none';
-    divElement.style.backgroundColor = 'transparent';
-    img.style.opacity = 'unset';
   }
 
   public cancelClick(itemIdList: string[], item: Item): void {
     const fIndex = itemIdList.findIndex((element) => element === 's_' + item.displayPosition);
     itemIdList.splice(fIndex, 1);
     this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, itemIdList);
-    const img = document.getElementById('s_' + item.displayPosition + '-src');
-    const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
-    this.setImgStyle(img, divElement);
+    item.isCopyState = false;
   }
 
   //#endregion

@@ -136,7 +136,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
 
   public updateCopiedItemList(e: Item): void {
     this.selectedItems = this.facade.getLocalStorageUpdateForCopiedItems();
-    this.selectedItems.push(e);
+    if (!this.selectedItems.includes(e)) {
+      this.selectedItems.push(e);
+    }
     this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, this.selectedItems);
   }
 
@@ -312,6 +314,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   public storageEventListener(event: StorageEvent): void {
+    if(!event) return;
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
@@ -322,17 +325,17 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
 
     const panelStates = [GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE];
 
-    if (event && panelStates.includes(event.key) && event.newValue !== event.oldValue) {
+    if (panelStates.includes(event.key) && event.newValue !== event.oldValue) {
       this.state = event.newValue && JSON.parse(event.newValue);
       this.cd.detectChanges();
     }
 
-    if (event && systemActions.includes(event.key)) {
+    if (systemActions.includes(event.key)) {
       this.facade.updateSystemList();
       this.systemInfo$ = this.facade.selectSystems();
     }
 
-    if (event && categoryActions.includes(event.key)) {
+    if (categoryActions.includes(event.key)) {
       this.storageEventListenerForCategories(event.key);
     }
 
@@ -340,6 +343,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       this.categoryList$ = of([]);
       this.fittingsList$ = of([]);
       this.fittingsList = [];
+    }
+
+    if (event.key === GlobalConstants.CanExecutePasteLogic && event.newValue === 'true'){
+      this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
     }
   }
 

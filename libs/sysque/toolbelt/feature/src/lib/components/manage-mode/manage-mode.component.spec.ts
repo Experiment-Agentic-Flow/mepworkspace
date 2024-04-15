@@ -116,13 +116,20 @@ describe('ManageModeComponent', () => {
     expect(handleStorageEventSpy).toHaveBeenCalledWith(event);
   });
 
-  it('should set warningMessage, alertType, showAlert, and showDialog properties on onPasteError call', () => {
+  it('should set warningMessage, alertType, showAlert, and showDialog properties on onPasteError call', (done) => {
+    jest.useFakeTimers();
     const event = 'Error message';
+
     component.onPasteError(event);
-    expect(component.warningMessage).toBe(event);
+    jest.advanceTimersByTime(3000);
+
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.showAlert).toBe(true);
     expect(component.showDialog).toBe(false);
+    expect(component.warningMessage).toBe('');
+
+    jest.useRealTimers();
+    done();
   });
 
   it('should reset warningMessage, alertType, and showAlert properties on onDismissClick call', () => {

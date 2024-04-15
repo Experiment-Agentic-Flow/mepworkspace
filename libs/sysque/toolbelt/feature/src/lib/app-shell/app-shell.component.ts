@@ -7,7 +7,6 @@ import { Observable } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import {
   APP_SHELL_FACADE_TOKEN,
   IAppShellFacade,
@@ -29,17 +28,9 @@ import { Item } from '../../../../data-access/src/lib/domain/item';
 export class AppShellComponent implements OnInit, OnDestroy {
   @ViewChild(SysquePopupAdDirective, { static: true }) adPopupDirective!: SysquePopupAdDirective;
   public toolBeltItems$: Observable<ToolGroup[]>;
-  public addFittingMode$: Observable<boolean>;
-  public showAddFittingResultPanel$: Observable<boolean>;
-  public systemInfo$: Observable<SystemInfo[]>;
-  public rootPath$: Observable<string>;
   public config: SysquePopupConfig = null;
-  public msgPopupVisible: boolean = false;
+  public msgPopupVisible = false;
   public selectSysquePopup$: any;
-  public targetWidth: number = window.innerWidth;
-  public targetHeight: number = window.innerHeight;
-  public minWidth: number = 610;
-  public minHeight: number = 820;
   public isLoading = false;
   public areMissing = false;
   public isError = false;
@@ -52,21 +43,19 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public alertMessage: string;
   public showClose = false;
   public downloadProgress = 10;
-  public isInvalidShortcut: boolean = false;
-  public warningMessage: string = '';
+  public isInvalidShortcut = false;
+  public warningMessage = '';
 
   //#region Copy/Paste members
 
   public replaceAll = false;
   public showDialog = false;
-  public pasteItemInfoList: PastedItemsInfo[] = [];
   public duplicateItemList: PastedItemsInfo[];
   public duplicateListIndex = 0;
-  public itemName: string = '';
+  public itemName = '';
   public currentItem: Item;
-  public srcSelectedSystem: string;
   public destSelectedSystem: string;
-  @ViewChild(SystemPanelFrameComponent) child: SystemPanelFrameComponent;
+  @ViewChild(SystemPanelFrameComponent) systemPanelFrameComponent: SystemPanelFrameComponent;
 
   //#endregion
 
@@ -77,16 +66,13 @@ export class AppShellComponent implements OnInit, OnDestroy {
   ) {}
 
   public ngOnDestroy(): void {
-    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
+    window.removeEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
   public ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     this.facade.initializeData();
     this.toolBeltItems$ = this.facade.selectToolBeltItems();
-    this.systemInfo$ = this.facade.selectSystemInfo();
-    this.addFittingMode$ = this.facade.selectAddFittingMode();
-    this.showAddFittingResultPanel$ = this.facade.selectShowAddFittingResultPanel();
     this.selectSysquePopup$ = this.facade.selectSysquePopup();
 
     this.selectSysquePopup$.subscribe((comp: SysquePopupConfig) => this.resolvePopupVisibility(comp));
@@ -270,8 +256,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     if (!this.duplicateItemList) {
       this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
       this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
-      this.duplicateItemList = event.filter((x) => x.isDuplicate);
-      this.pasteItemInfoList = event;
+      this.duplicateItemList = event;
       this.replaceAll = false;
     }
 
@@ -281,9 +266,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public executePasteLogic(): void {
-    this.pasteItemInfoList = this.pasteItemInfoList.filter((item) => !item.isCancel);
-    if (this.pasteItemInfoList.length > 0) {
-      this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, this.pasteItemInfoList);
+    this.duplicateItemList = this.duplicateItemList.filter((item) => !item.isCancel);
+    if (this.duplicateItemList.length > 0) {
+      this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, this.duplicateItemList);
       this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, true);
     }
     this.duplicateItemList = null;
@@ -294,7 +279,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public getAlertInfo(): void {
     this.itemName = this.duplicateItemList[this.duplicateListIndex].copiedItem.name;
     this.currentItem = this.duplicateItemList[this.duplicateListIndex].copiedItem;
-    this.srcSelectedSystem = this.duplicateItemList[this.duplicateListIndex].srcSystemName;
     this.destSelectedSystem = this.duplicateItemList[this.duplicateListIndex].destSystemName;
     this.dialogTitle = GlobalConstants.ReplaceItemTitle;
     this.dialogBody = GlobalConstants.ReplaceItemContent + this.itemName + ' in ' + this.destSelectedSystem + '?';
@@ -312,19 +296,19 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public updateItemsOnReplaceClick(): void {
     this.showDialog = false;
-    let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
-    this.pasteItemInfoList[indexToUpdate].isReplace = true;
+    let indexToUpdate = this.duplicateItemList.findIndex((item) => item.copiedItem.name === this.itemName);
+    this.duplicateItemList[indexToUpdate].isReplace = true;
     this.onShowDuplicateError(this.duplicateItemList);
   }
 
   public onCancelClick(): void {
     this.showDialog = false;
-    let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
-    this.pasteItemInfoList[indexToUpdate].isCancel = true;
+    let indexToUpdate = this.duplicateItemList.findIndex((item) => item.copiedItem.name === this.itemName);
+    this.duplicateItemList[indexToUpdate].isCancel = true;
     if (this.replaceAll) {
       this.replaceAll = false;
     }
-    this.child.removeItem(this.currentItem);
+    this.systemPanelFrameComponent.removeItem(this.currentItem);
   }
 
   public onReplaceAll(event: any): void {
@@ -333,7 +317,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public updateItemsOnReplaceAllCheck(): void {
     this.showDialog = false;
-    this.pasteItemInfoList = this.pasteItemInfoList.map((item) => {
+    this.duplicateItemList = this.duplicateItemList.map((item) => {
       if (item.isDuplicate) {
         return { ...item, isReplaceAll: true };
       } else {

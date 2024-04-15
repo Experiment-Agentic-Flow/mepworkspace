@@ -47,7 +47,6 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   public dialogContent = '';
   public replaceAll = false;
   public showDialog = false;
-  public pasteItemInfoList: PastedItemsInfo[] = [];
   public duplicateItemList: PastedItemsInfo[];
   public duplicateListIndex = 0;
   public itemName: string = '';
@@ -119,8 +118,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     if (!this.duplicateItemList) {
       this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
       this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
-      this.duplicateItemList = event.filter((x) => x.isDuplicate);
-      this.pasteItemInfoList = event;
+      this.duplicateItemList = event;
       this.replaceAll = false;
     }
 
@@ -130,9 +128,9 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   }
 
   public executePasteLogic(): void {
-    this.pasteItemInfoList = this.pasteItemInfoList.filter((item) => !item.isCancel);
-    if (this.pasteItemInfoList.length > 0) {
-      this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, this.pasteItemInfoList);
+    this.duplicateItemList = this.duplicateItemList.filter((item) => !item.isCancel);
+    if (this.duplicateItemList.length > 0) {
+      this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, this.duplicateItemList);
       this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, true);
     }
     this.duplicateItemList = null;
@@ -161,15 +159,15 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
 
   public updateItemsOnReplaceClick(): void {
     this.showDialog = false;
-    let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
-    this.pasteItemInfoList[indexToUpdate].isReplace = true;
+    let indexToUpdate = this.duplicateItemList.findIndex((item) => item.copiedItem.name === this.itemName);
+    this.duplicateItemList[indexToUpdate].isReplace = true;
     this.onShowDuplicateError(this.duplicateItemList);
   }
 
   public onCancelClick(): void {
     this.showDialog = false;
-    let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
-    this.pasteItemInfoList[indexToUpdate].isCancel = true;
+    let indexToUpdate = this.duplicateItemList.findIndex((item) => item.copiedItem.name === this.itemName);
+    this.duplicateItemList[indexToUpdate].isCancel = true;
     if (this.replaceAll) {
       this.replaceAll = false;
     }
@@ -182,7 +180,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
 
   public updateItemsOnReplaceAllCheck(): void {
     this.showDialog = false;
-    this.pasteItemInfoList = this.pasteItemInfoList.map((item) => {
+    this.duplicateItemList = this.duplicateItemList.map((item) => {
       if (item.isDuplicate) {
         return { ...item, isReplaceAll: true };
       } else {

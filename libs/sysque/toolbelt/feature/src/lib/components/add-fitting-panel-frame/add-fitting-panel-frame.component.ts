@@ -308,8 +308,9 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItems(this.copiedItemList);
     let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
     if (duplicateItemLists.length > 0 && filteredList.length > 0) {
+      this.onPasteEventLogic(duplicateItemLists.filter((item) => !item.isDuplicate));
       this.warningMsg = "'" + this.addFittingState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
-      this.showDuplicateError.emit(duplicateItemLists);
+      this.showDuplicateError.emit(filteredList);
     } else {
       this.onPasteEventLogic(this.copiedItemList);
     }
@@ -330,8 +331,8 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
       this.addFittingState.selectedCategory
     );
     this.fittingsList$ = of(this.fittingsList);
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
-    this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
+    this.selectedItems = [];
+    this.updateLocalStorageCopy();
   }
 
   public resetItemStyle(item: Item, isCancel: boolean): void {

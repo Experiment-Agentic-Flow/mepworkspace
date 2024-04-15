@@ -157,7 +157,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
     this.resetItemStyle(null, false);
-    this.resetItemStyle(null, false);
   }
 
   public executeCopyCategoryLogic(isReplaceAll: boolean): void {
@@ -288,8 +287,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
 
-    this.clearFittingsAndCategories();
-    this.categoryList$ = of([]);
     this.initializeSystem(e.value);
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
