@@ -59,3 +59,9 @@
     }
   }
 }
+
+:host ::ng-deep .mep-grid-compact {
+  .dx-gridbase-container > .dx-datagrid-rowsview.dx-scrollable {
+    border: none !important;
+  }
+}
