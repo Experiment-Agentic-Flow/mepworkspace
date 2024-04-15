@@ -22,7 +22,7 @@ export class HcuiEstimateGridComponent implements OnInit {
 
   private readonly destroy: DestroyRef = inject(DestroyRef);
   gridOptions: MEPGridOptions;
-  allEstimates: EstimateInfo[] = []; //HcuiEstimateViewModel[] = []; TODO: check if need here HcuiEstimateViewModel
+  allEstimates: EstimateInfo[] = []; 
 
   hideCreateEstimateButton = true;
   hideEditEstimateButton = true;
@@ -90,27 +90,22 @@ export class HcuiEstimateGridComponent implements OnInit {
     this.estimatesFacade.allEstimatesInfo$
       .pipe(
         withLatestFrom(
-          this.estimatesFacade.loaded$,
           this.stateService.selectedProjectId$,
         ),
-        filter(([, , selectedProjectId, ,]) => !!selectedProjectId),
+        filter(([, selectedProjectId]) => !!selectedProjectId),
         takeUntilDestroyed()
       )
-      .subscribe(([allEstimates, loaded, projectId]) => {
+      .subscribe(([allEstimates, projectId]) => {
         this.projectId = projectId;
 
-         //TODO: check if need to take in account this.estimatesFacade.loaded$ and if isn't better to move this after allEstimates is filter by projectId
         if (this.autoCreateEstimateMode) {
           this.validateAutoCreateEstimate(this.autoCreateEstimateQueryParams.estimateId, allEstimates);
         }
 
-        if (loaded) {
-          this.hideCreateEstimateButton = this.projectId === NO_PROJECT;
-          allEstimates = allEstimates.filter((item) => item.projectId === this.projectId);
-          this.allEstimates = allEstimates;
-        }
+        this.hideCreateEstimateButton = this.projectId === NO_PROJECT;
+        allEstimates = allEstimates.filter((item) => item.projectId === this.projectId);
+        this.allEstimates = allEstimates;
 
-        //TODO: check why this is not combined with line 105 ?
         if (this.autoCreateEstimateMode) {
           this.onCreateEstimate();
         }
