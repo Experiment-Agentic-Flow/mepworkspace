@@ -1,0 +1,119 @@
+@import 'trimbleThemes/theme.scss';
+
+#previousDrawingsContainer {
+  //padding-left: 30%;
+}
+
+
+::ng-deep .dx-datagrid-rowsview tr.dx-master-detail-row > td.dx-master-detail-cell {
+  padding: 0px !important;
+}
+
+#addDrawingsAndUploadContainer {
+  height: 100%;
+
+  #addDrawingsDescription,
+  #uploadDrawingsDescription {
+    font-size: $font-size-14;
+    margin: 18px 0px;
+  }
+
+  #tabsContainer {
+    display: flex;
+    gap: 16px;
+    border-bottom: 1px solid $col_neutral_gray_2;
+    cursor: default;
+
+    div {
+      font-size: $font-size-16;
+      padding: 0px 24px 13px;
+    }
+
+    .active-tab {
+      border-bottom-style: solid;
+      border-bottom-color: $col_blue_light;
+      border-bottom-width: 3px;
+      color: $col_blue_light;
+    }
+  }
+
+  .add-drawings-modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: $spacing-02;
+    margin-top: $spacing-03;
+  }
+
+  #selected-drawings-counter {
+    font-size: $font-size-12;
+    margin-right: 10px;
+  }
+
+
+  #uploadContainer {
+    height: 390px;
+
+    .upload-area {
+      cursor: pointer;
+    }
+
+    .widget-container {
+      span {
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 16px;
+      }
+    }
+
+    .uploadIcon {
+      height: 40px;
+      opacity: 0.6;
+    }
+
+    .upload-status {
+      max-height: 100%;
+      overflow-y: auto;
+      font-size: 14px;
+
+      .file-to-upload {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 25px;
+
+        .uploadInProgressSpinner {
+          height: 25px;
+        }
+
+        .upload-icon {
+          font-size: 25px;
+        }
+
+        .upload-icon-completed {
+          color: $col_green;
+        }
+
+        .upload-icon-failed {
+          color: $col_red_dark;
+        }
+      }
+    }
+
+    #upload-progress {
+      display: flex;
+      margin-top: 10px;
+    }
+
+    .flex-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+
+  .collapse-scroll-view {
+    display: none;
+  }
+}
