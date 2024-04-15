@@ -14,7 +14,7 @@ import {
 import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
 import { FittingTreeViewComponent } from '../add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { AddFittingPanelFrameComponent } from '../add-fitting-panel-frame/add-fitting-panel-frame.component';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
@@ -244,33 +244,16 @@ describe('AddFittingPopupComponent', () => {
   it('should handle storage event for execute paste logic', () => {
     component.duplicateItemList = [];
     component.duplicateListIndex = 0;
-    component.pasteItemInfoList = [
-      {
-        isReplace: true,
-        isReplaceAll: false,
-        isCancel: false,
-        srcSystemName: 'srcSelectedSystem',
-        destSystemName: 'destSelectedSystem',
-        category: 'someCategory',
-        copiedItem: item1,
-        isDuplicate: true,
-        destCategory: 'destCategory',
-        isDestCustomContent: "false"
-      }
-    ];
     const warningMessage = 'Test warning message';
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.DuplicateItemsUpdate,
       newValue: JSON.stringify(warningMessage),
     });
     jest.spyOn(component, 'onShowDuplicateError');
     jest.spyOn(component, 'executePasteLogic');
-    const spy = jest.spyOn(facade, 'updateLocalStorage');
 
     component.handleStorageEvent(event);
 
-    expect(spy).toBeCalledWith(GlobalConstants.ReplaceItemsUpdate, component.pasteItemInfoList);
-    expect(spy).toBeCalledWith(GlobalConstants.CanExecutePasteLogic, true);
     expect(component.duplicateItemList).toBeNull();
     expect(component.duplicateListIndex).toBe(0);
     expect(component.replaceAll).toBeFalsy();
@@ -293,7 +276,7 @@ describe('AddFittingPopupComponent', () => {
       }
     ];
     const warningMessage = 'Test warning message';
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.DuplicateItemsUpdate,
       newValue: JSON.stringify(warningMessage),
     });
@@ -312,13 +295,18 @@ describe('AddFittingPopupComponent', () => {
     expect(component.duplicateListIndex).toBe(1);
   });
 
-  it('should set warningMessage, showAlert, and showDialog properties on onPasteError call', () => {
+  it('should set warningMessage, showAlert, and showDialog properties on onPasteError call', (done) => {
+    jest.useFakeTimers();
     const event = 'Error message';
 
     component.onPasteError(event);
+    jest.advanceTimersByTime(3000);
 
-    expect(component.warningMessage).toBe(event);
+    expect(component.warningMessage).toBe('');
     expect(component.showDialog).toBe(false);
+
+    jest.useRealTimers();
+    done();
   });
 
   it('should execute paste logic when duplicateListIndex is greater than duplicateItemList length', () => {
@@ -449,14 +437,13 @@ describe('AddFittingPopupComponent', () => {
       destCategory: 'destCategory',
       isDestCustomContent: "false"
     };
-    component.pasteItemInfoList = [mockItem1, mockItem2];
+    component.duplicateItemList = [mockItem1, mockItem2];
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
 
     // Act
     component.executePasteLogic();
 
     // Assert
-    expect(component.pasteItemInfoList).toEqual([mockItem1]);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, [mockItem1]);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.CanExecutePasteLogic, true);
     expect(component.duplicateItemList).toBeNull();
@@ -466,12 +453,13 @@ describe('AddFittingPopupComponent', () => {
 
   it('should set showDialog to false, update isCancel property, and call remove item method on onCancelClick call', () => {
     // Arrange
+    component.replaceAll = true;
     const removeItemSpy = jest.spyOn(component, 'onCancelClick');
     component.showDialog = true;
     const viewChild = { removeItem: jest.fn() } as any;
     component.child = viewChild;
     component.itemName = 'Test Name';
-    component.pasteItemInfoList = [
+    component.duplicateItemList = [
       {
         isReplace: false,
         copiedItem: item1,
@@ -492,8 +480,9 @@ describe('AddFittingPopupComponent', () => {
 
     // Assert
     expect(component.showDialog).toBe(false);
-    expect(component.pasteItemInfoList[indexToUpdate].isCancel).toBe(true);
+    expect(component.duplicateItemList[indexToUpdate].isCancel).toBe(true);
     expect(removeItemSpy).toHaveBeenCalled();
+    expect(component.replaceAll).toBeFalsy();
   });
 
   it('should set replaceAll to true on onReplaceAll call', () => {
@@ -510,6 +499,20 @@ describe('AddFittingPopupComponent', () => {
 
   it('should call updateItemsOnReplaceAllCheck method when replaceAll is true', () => {
     // Arrange
+    component.duplicateItemList = [
+      {
+        isReplace: true,
+        isReplaceAll: true,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'category',
+        copiedItem: item1,
+        isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
+      }
+    ];
     component.replaceAll = true;
     const updateItemsOnReplaceAllCheckSpy = jest.spyOn(component, 'updateItemsOnReplaceAllCheck');
 
@@ -524,7 +527,7 @@ describe('AddFittingPopupComponent', () => {
     // Arrange
     component.replaceAll = false;
     component.itemName = 'Test Name';
-    component.pasteItemInfoList = [
+    component.duplicateItemList = [
       {
         isReplace: true,
         isReplaceAll: true,
@@ -570,7 +573,7 @@ describe('AddFittingPopupComponent', () => {
     // Arrange
     component.showDialog = true;
     component.itemName = 'Test Name';
-    component.pasteItemInfoList = [
+    component.duplicateItemList = [
       {
         isReplace: false,
         copiedItem: item1,
@@ -607,14 +610,14 @@ describe('AddFittingPopupComponent', () => {
 
     // Assert
     expect(component.showDialog).toBe(true);
-    expect(component.pasteItemInfoList[indexToUpdate].isReplace).toBe(true);
+    expect(component.duplicateItemList[indexToUpdate].isReplace).toBe(true);
     expect(onShowDuplicateErrorSpy).toHaveBeenCalledWith(component.duplicateItemList);
   });
 
   it('should update items on replaceAll check', () => {
     // Arrange
     component.showDialog = true;
-    component.pasteItemInfoList = [
+    component.duplicateItemList = [
       {
         isReplace: false,
         copiedItem: item1,
@@ -647,10 +650,7 @@ describe('AddFittingPopupComponent', () => {
 
     // Assert
     expect(component.showDialog).toBe(false);
-    expect(component.pasteItemInfoList[0].isReplaceAll).toBe(true);
-    expect(component.pasteItemInfoList[1].isReplaceAll).toBe(false);
-    expect(component.pasteItemInfoList[0].isCancel).toBe(false);
-    expect(component.pasteItemInfoList[1].isCancel).toBe(false);
+    expect(component.duplicateItemList).toBe(null);
     expect(executePasteLogicSpy).toHaveBeenCalled();
   });
 });

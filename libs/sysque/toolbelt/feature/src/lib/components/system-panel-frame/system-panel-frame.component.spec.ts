@@ -1296,6 +1296,17 @@ describe('SystemPanelFrameComponent', () => {
     expect(result).toBe(false);
   });
 
+  it('should return false if selectedcategory is custom content', () => {
+    component.destSelectedSystem = 'System1';
+    component.srcSelectedSystem = 'System2';
+    component.srcSelectedCategory  = GlobalConstants.IsCustomContent;
+
+    const result = component.validatePasteScenario();
+
+    expect(result).toBe(false);
+    expect(component.warningMsg).toBe(GlobalConstants.CustomContentFitting);
+  });
+
   it('should return false and set warningMsg if selectedCategory is different in destState and sourceState', () => {
     component.dockedState.systemList = [
       {

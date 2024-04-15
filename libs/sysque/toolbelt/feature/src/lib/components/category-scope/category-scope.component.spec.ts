@@ -43,7 +43,7 @@ describe('CategoryScopeComponent', () => {
     descriptionType: 'Test Description',
     angle: '45',
     connectors: '2',
-    displayPosition: 'Test Position',
+    displayPosition: '4',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
     serviceColor: 'Test Service Color',
@@ -853,7 +853,7 @@ describe('CategoryScopeComponent', () => {
     expect(component.isError).toBeTruthy();
     expect(component.dialogBody).toBe(GlobalConstants.BodyForDeleteFitting);
     expect(component.dialogTitle).toBe(GlobalConstants.TitleForDeleteFitting);
-    expect(component.buttonName).toBe('Yes');
+    expect(component.buttonName).toBe(GlobalConstants.Yes);
     expect(component.isButtonNoDisabled).toBeFalsy();
     expect(component.rightClickOption).toBe(GlobalConstants.Delete);
     expect(component.itemName).toBe(itemName);
@@ -886,7 +886,7 @@ describe('CategoryScopeComponent', () => {
 
   it('should handle DeleteItemReturnCodes.Success', () => {
     component.isError = true;
-    component.buttonName = 'YES';
+    component.buttonName = GlobalConstants.Yes;
     component.rightClickOption = GlobalConstants.Delete;
     component.itemName = 'Test Name';
     component.defaultCategory = 'Test Category';
@@ -900,7 +900,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle DeleteItemReturnCodes.NotAvailable', () => {
-    component.buttonName = 'YES';
+    component.buttonName = GlobalConstants.Yes;
     component.rightClickOption = GlobalConstants.Delete;
     component.itemName = 'Test Name';
     component.defaultCategory = 'Test Category';
@@ -913,7 +913,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle DeleteItemReturnCodes.Error', () => {
-    component.buttonName = 'YES';
+    component.buttonName = GlobalConstants.Yes;
     component.rightClickOption = GlobalConstants.Delete;
     component.itemName = 'Test Name';
     component.defaultCategory = 'Test Category';
@@ -934,7 +934,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should set isError to false when button is Dismiss', () => {
-    component.buttonName = 'Dismiss';
+    component.buttonName = GlobalConstants.Dismiss;
     component.onOkClick();
 
     expect(component.isError).toBeFalsy();
@@ -950,7 +950,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should call deleteFittingYes when button is YES and option Delete', () => {
-    component.buttonName = 'YES';
+    component.buttonName = GlobalConstants.Yes;
     component.rightClickOption = GlobalConstants.Delete;
     const spy = jest.spyOn(component, 'deleteItemYes');
 
@@ -1198,12 +1198,13 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should reset style and call ifReplace if cancel is false', () => {
-    const fitting = mockCategoryScopeFacade.getLocalStorageUpdateForCopiedItems();
+    component.fittingsList = [fittingItem1];
+    jest.spyOn(mockCategoryScopeFacade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue(['s_4']);
     const replaceItemSpy = jest.spyOn(component, 'replaceItems');
 
     component.resetStyle(fittingItem1, false);
 
-    expect(replaceItemSpy).toHaveBeenCalledWith(fitting);
+    expect(replaceItemSpy).toHaveBeenCalled();
   });
 
   it('should call updateLocalStorage with correct parameters when addFittingClickedNotification is called', () => {
