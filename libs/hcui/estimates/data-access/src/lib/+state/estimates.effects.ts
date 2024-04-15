@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import {
   EstimateActions,
   EstimateDataService,
@@ -8,6 +9,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -19,13 +21,9 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mapTo, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mapTo, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { Action } from '@ngrx/store';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -139,25 +137,31 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     { dispatch: false }
   );
 
-  addProjectNameOnEditEstimateSuccess$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(EstimateActions.editEstimateSuccess),
-    withLatestFrom(this.projectsFacade.allUserProjects$),
-    map(([action, allUserProjects]) => {
-      let projectName = allUserProjects.find((project) => project.id === action.estimate.projectId)?.name;
-      if (!projectName) {
-        projectName = action.estimate.projectId
-          ? this.translocoService.translate('mepEstimates.projectWithoutAccess')
-          : '';
-      }
-      const estimateWithProjectName: HcuiEstimate = {
-        ...action.estimate,
-        projectName: projectName,
-      };
-      return HcuiEstimateActions.addProjectNameOnEditEstimateSuccess({ estimate: estimateWithProjectName });
-    })
-  )
-);
+  addProjectDetailsToEditedEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.editEstimateSuccess),
+      withLatestFrom(this.projectsFacade.allUserProjects$, this.estimatesFacade.selectedEstimateProjectId$),
+      filter(
+        ([action, allUserProjects, selectedEstimateProjectId]) =>
+          action.estimate.projectId !== selectedEstimateProjectId
+      ),
+      map(([action, allUserProjects, selectedEstimateProjectId]) => {
+        let projectMap = new Map(allUserProjects.map((project) => [project.id, project.name]));
+        let estimateWithProjectDetails: HcuiEstimate = {
+          ...action.estimate,
+          hasAccessToProject: true,
+        };
+
+        if (projectMap.has(action.estimate.projectId)) {
+          estimateWithProjectDetails.projectName = projectMap.get(action.estimate.projectId);
+        } else if (action.estimate.projectId) {
+          estimateWithProjectDetails.projectName = this.translocoService.translate('mepEstimates.notInvitedToProject');
+          estimateWithProjectDetails.hasAccessToProject = false;
+        }
+        return HcuiEstimateActions.addProjectDetailsToEditedEstimate({ estimate: estimateWithProjectDetails });
+      })
+    )
+  );
 
   constructor(
     protected estimateDataService: EstimateDataService,

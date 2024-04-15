@@ -1,7 +1,6 @@
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus, HcuiProjectStatus } from '@hcworkspace/hcui/projects/model';
 import {
-  EstimateActions,
   EstimatesState,
   initialState,
   reducer as sharedEstimatesReducer,
@@ -32,7 +31,7 @@ export const hcuiInitialState: HcuiEstimatesState = {
   pendingEstimateMode: PendingEstimateMode.None,
   hasEstimatesWithoutProject: false,
   duplicateEstimateInformation: null,
-  isOnManageEstimate: false
+  isOnManageEstimate: false,
 };
 
 const estimatesReducer = createReducer(
@@ -62,7 +61,7 @@ const estimatesReducer = createReducer(
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
   })),
-  on(HcuiEstimateActions.addProjectNameOnEditEstimateSuccess, (state, action) => {
+  on(HcuiEstimateActions.addProjectDetailsToEditedEstimate, (state, action) => {
     const updatedAllEstimatesInfo = state.allEstimatesInfo.map((item) =>
       item.id === action.estimate.id ? { ...item, ...action.estimate } : item
     );
@@ -110,7 +109,7 @@ const estimatesReducer = createReducer(
   on(HcuiEstimateActions.setIsOnManageEstimate, (state, action) => ({
     ...state,
     isOnManageEstimate: action.isOnManageEstimate,
-  })),
+  }))
 );
 
 export function reducer(state: HcuiEstimatesState | undefined, action: Action) {
