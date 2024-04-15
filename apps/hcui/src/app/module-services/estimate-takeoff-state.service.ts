@@ -42,7 +42,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isPrimaryDrawingDetached$: Observable<boolean>;
   isPrimaryDrawingDetachable$: Observable<boolean>;
   alive = true;
-  allDrawings$: Observable<Drawing[]>;
+  allActiveDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
   assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
@@ -174,7 +174,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
-    this.allDrawings$ = this.drawingFacade.allDrawings$;
+    this.allActiveDrawings$ = this.drawingFacade.allActiveDrawings$;
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
       filter((data) => !!data),

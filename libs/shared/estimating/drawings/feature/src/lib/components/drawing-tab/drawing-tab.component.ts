@@ -32,15 +32,15 @@ export class DrawingTabComponent {
   currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
   drawingFilesAndFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
   currentFilteredDrawingsWithScale$ = combineLatest([
-    this.drawingsFacade.currentDrawings$,
+    this.drawingsFacade.currentActiveDrawings$,
     this.drawingsFacade.drawingsListFilterText$,
   ]).pipe(
-    map(([currentDrawings, drawingsListFilterText]) => {
+    map(([currentActiveDrawings, drawingsListFilterText]) => {
       if (!drawingsListFilterText) {
-        return currentDrawings;
+        return currentActiveDrawings;
       }
 
-      return currentDrawings.filter((drawing) =>
+      return currentActiveDrawings.filter((drawing) =>
         drawing.name.toLowerCase().includes(drawingsListFilterText.toLowerCase())
       );
     })
@@ -58,7 +58,7 @@ export class DrawingTabComponent {
     private router: Router
   ) {
     this.stateService.getFilesAndFolders();
-    this.drawingsFacade.currentDrawings$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.drawingsFacade.currentActiveDrawings$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.scrollToActiveDrawing();
     });
   }

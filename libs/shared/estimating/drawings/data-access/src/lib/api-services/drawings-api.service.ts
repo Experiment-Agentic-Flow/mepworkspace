@@ -18,14 +18,14 @@ import { DrawingsFacade } from '../+state/drawings.facade';
   providedIn: 'root',
 })
 export class DrawingsApiService implements DrawingsApi {
-  readonly allDrawings$: Observable<Drawing[]>;
+  readonly allActiveDrawings$: Observable<Drawing[]>;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
     private estimatesApi: EstimatesApi,
     private drawingsService: DrawingsService
   ) {
-    this.allDrawings$ = this.drawingsFacade.allDrawings$;
+    this.allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   }
 
   checkDrawingNameExists(drawingName: string): Observable<boolean> {

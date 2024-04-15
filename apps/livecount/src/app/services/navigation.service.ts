@@ -25,7 +25,7 @@ export class NavigationService {
     const takeOffLink$ = combineLatest([
       menuText$,
       this.estimateFacade.selectedEstimate$,
-      this.drawingsFacade.allDrawings$,
+      this.drawingsFacade.allActiveDrawings$,
     ]).pipe(
       map(([menuText, selectedEstimate, drawings]) => {
         if (selectedEstimate && drawings.filter((x) => x.isDigitalDrawing).length > 0) {
