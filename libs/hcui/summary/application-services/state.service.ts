@@ -21,7 +21,7 @@ export abstract class StateService {
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   abstract isContactsPanelVisible$: Observable<boolean>;
   abstract isContactsSpinnerVisible$: Observable<boolean>;
-  abstract selectedCustomer$: Observable<Customer>;
+  abstract customer$: Observable<Customer>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
   abstract sessionToken$: Observable<SessionToken>;

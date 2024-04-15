@@ -69,7 +69,7 @@ describe('SummaryGridComponent', () => {
 
     const stateServiceStub = MockService(StateService, {
       contentViewType$: of(ContentViewType.NAMechanical),
-      selectedCustomer$: EMPTY,
+      customer$: EMPTY,
       selectedEstimateId$: EMPTY,
       selectedEstimate$: EMPTY,
       sessionToken$: EMPTY,
@@ -2160,7 +2160,7 @@ describe('SummaryGridComponent', () => {
       describe('Create and send quote', () => {
         beforeEach(() => {
           const stateService = TestBed.inject(StateService);
-          stateService.selectedCustomer$ = of(<Customer>{ accountName: 'Account Name' });
+          stateService.customer$ = of(<Customer>{ accountName: 'Account Name' });
           stateService.selectedEstimate$ = of(<Estimate>{
             dueDate: new Date(1970, 1, 1),
             id: 'estimate-id-1',
