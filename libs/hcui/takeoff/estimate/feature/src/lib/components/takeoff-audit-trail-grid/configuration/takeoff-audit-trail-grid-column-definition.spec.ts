@@ -28,7 +28,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       estimateWbsTrees$: EMPTY,
       isAutomaticFittingsEnabled$: EMPTY,
       featureLineItemAttachments$: EMPTY,
-      allDrawings$: EMPTY,
+      allActiveDrawings$: EMPTY,
       selectedEstimatePhysicalDrawings$: EMPTY,
     });
 
@@ -510,7 +510,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         drawingId: '20',
       };
       const stateService = TestBed.inject(StateService);
-      stateService.allDrawings$ = of([]);
+      stateService.allActiveDrawings$ = of([]);
       stateService.selectedEstimatePhysicalDrawings$ = of(selectedEstimatePhysicalDrawings);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
@@ -539,7 +539,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         drawingId: '2',
       };
       const stateService = TestBed.inject(StateService);
-      stateService.allDrawings$ = of(drawings);
+      stateService.allActiveDrawings$ = of(drawings);
       stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
@@ -560,7 +560,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         drawingId: '20',
       };
       const stateService = TestBed.inject(StateService);
-      stateService.allDrawings$ = of(drawings);
+      stateService.allActiveDrawings$ = of(drawings);
       stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate').and.returnValue('No drawing');
@@ -618,7 +618,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
         ];
         const stateService = TestBed.inject(StateService);
-        stateService.allDrawings$ = of(drawings);
+        stateService.allActiveDrawings$ = of(drawings);
         stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
 
         const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
