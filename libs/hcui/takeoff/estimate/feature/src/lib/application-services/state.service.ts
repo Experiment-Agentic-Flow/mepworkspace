@@ -29,7 +29,7 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract userName$: Observable<string>;
   abstract isAttachmentsSliderOpened$: Observable<boolean>;
-  abstract allDrawings$: Observable<Drawing[]>;
+  abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   abstract isAutomaticFittingsEnabled$: Observable<boolean>;
