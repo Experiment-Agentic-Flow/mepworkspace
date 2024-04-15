@@ -39,7 +39,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
-  drawings: Drawing[];
+  drawings: GridRowDrawing[];
   disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   oldDrawingName: string;
@@ -110,6 +110,18 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   dialogFns: DialogFnsType = { alert, custom };
 
+  createGridRowDrawings(drawings: Drawing[]): GridRowDrawing[] {
+    const gridRowDrawings = drawings.map(drawing => { 
+      const gridRowDrawing = { ...drawing } as GridRowDrawing; 
+      
+      gridRowDrawing.previousVersions = { show: false, drawings: drawings.filter(d => gridRowDrawing.id === d.activeVersionId) };
+
+      return gridRowDrawing;
+    });
+
+    return gridRowDrawings.filter(d => !d.activeVersionId);
+  }
+
   ngOnInit(): void {
     this.configureGridOptions();
 
@@ -157,7 +169,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       });
 
     this.drawings$ = combineLatest([
-      this.drawingsFacade.currentActiveDrawings$,
+      this.drawingsFacade.currentActiveAndInactiveDrawings$,
       this.drawingsFacade.convertingDrawings$,
     ]).pipe(
       map(([all, converting]) => [
@@ -169,7 +181,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     combineLatest([this.drawings$, this.scalesService.scales$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([allDrawings, allScales]) => {
-        this.drawings = allDrawings.map((drawing) => {
+        const drawings = allDrawings.map((drawing) => {
           drawing = { ...drawing };
 
           if (!drawing.imagePath && !drawing.pngPath) {
@@ -182,6 +194,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
           return drawing;
         });
+
+        this.drawings = this.createGridRowDrawings(drawings);
+        
         this.scalesData = [...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
@@ -630,6 +645,13 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   toggleAddDrawingModal() {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
   }
+}
+// support for UI
+export interface GridRowDrawing extends Drawing {
+    previousVersions: {
+      drawings: Drawing[];
+      show: boolean;
+    }
 }
 
 export enum AddDrawingsMode {
