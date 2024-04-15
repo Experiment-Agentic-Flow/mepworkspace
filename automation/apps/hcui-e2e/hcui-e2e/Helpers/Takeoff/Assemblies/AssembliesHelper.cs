@@ -145,9 +145,9 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       Assert.False(_contentSearchPage.IsCountQuantityTextBoxEnabled());
     }
 
-    public void ValidateTheValuesCanOnlyBeEditedOnDrawingMessageIsDisplayed()
+    public void ValidateTheValuesCanOnlyBeEditedOnDrawingMessageIsDisplayed(string validationMessage)
     {
-      Assert.Equal("These values are linked to an annotation and can only be edited on the drawing", _contentSearchPage.ReturnTextAssemblyEditValidationMessage());
+      Assert.Equal(validationMessage, _contentSearchPage.ReturnTextAssemblyEditValidationMessage());
     }
   }
 }
