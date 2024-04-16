@@ -9,7 +9,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract allDrawings$: Observable<Drawing[]>;
+  abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract allLayers$: Observable<LayerNode[]>;
   abstract allNewScales$: Observable<Scale[]>;
   abstract allCalibratedScales$: Observable<Scale[]>;

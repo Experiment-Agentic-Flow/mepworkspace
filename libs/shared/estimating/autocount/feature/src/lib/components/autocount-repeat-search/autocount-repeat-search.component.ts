@@ -19,7 +19,7 @@ export class AutocountRepeatSearchComponent {
   @Output() close = new EventEmitter();
 
   searchResults$: Observable<SearchResult[]>;
-  allDrawings$: Observable<Drawing[]>;
+  allActiveDrawings$: Observable<Drawing[]>;
   allWorkspaces: Annotation[];
 
   selectedSearches: Set<string>;
@@ -39,10 +39,10 @@ export class AutocountRepeatSearchComponent {
       map((searches) => searches.filter((s) => s.isDone && s.isRepeatable))
     );
 
-    this.allDrawings$ = combineLatest([this.stateService.activeDrawing$, this.stateService.allDrawings$]).pipe(
+    this.allActiveDrawings$ = combineLatest([this.stateService.activeDrawing$, this.stateService.allActiveDrawings$]).pipe(
       filter(([activeDrawing, _]) => Boolean(activeDrawing)),
-      map(([activeDrawing, allDrawings]) =>
-        allDrawings.filter((d) => d.isDigitalDrawing && d.pngPath && d.id !== activeDrawing.id)
+      map(([activeDrawing, allActiveDrawings]) =>
+        allActiveDrawings.filter((d) => d.isDigitalDrawing && d.pngPath && d.id !== activeDrawing.id)
       )
     );
 
