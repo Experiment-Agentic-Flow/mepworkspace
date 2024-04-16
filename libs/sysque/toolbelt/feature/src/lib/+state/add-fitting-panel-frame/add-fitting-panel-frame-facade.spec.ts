@@ -425,6 +425,8 @@ describe('AddFittingPanelFrameFacade', () => {
         isReplace: false,
         isReplaceAll: false,
         isCancel: false,
+        destCategory: 'destCategory',
+        isDestCustomContent: "false"
       },
     ];
     const fittingStatus: PastedItemsInfo[] = [];

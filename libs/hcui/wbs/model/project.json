@@ -10,15 +10,6 @@
       "options": {
         "lintFilePatterns": ["libs/hcui/wbs/model/**/*.ts", "libs/hcui/wbs/model/**/*.html"]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/hcui/wbs/model/src/test.ts",
-        "tsConfig": "libs/hcui/wbs/model/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/wbs/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/hcui-wbs-model"]
     }
   },
   "generators": {

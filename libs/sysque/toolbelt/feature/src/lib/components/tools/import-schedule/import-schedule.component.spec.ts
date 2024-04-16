@@ -22,14 +22,12 @@ describe('ImportScheduleComponent', () => {
     browseImportSchedule: jest.fn(),
     showWindow: jest.fn(),
   };
-  
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ImportScheduleComponent],
       imports: [SysQueSharedUiModule, DxFileUploaderModule, FormsModule, DxButtonModule],
-      providers: [
-        { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade }
-      ]
+      providers: [{ provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade }],
     }).compileComponents();
   });
 
@@ -42,6 +40,12 @@ describe('ImportScheduleComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call showWindow method of toolbeltFacade on initialization', () => {
+    const spy = jest.spyOn(mockImportScheduleFacade, 'showWindow');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should add an event listener for storage events on initialization', () => {

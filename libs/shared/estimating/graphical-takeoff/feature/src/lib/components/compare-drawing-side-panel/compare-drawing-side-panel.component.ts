@@ -51,7 +51,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       this.stateService.getDrawingOverlays(estimateId);
     });
 
-    stateService.allDrawings$.pipe(takeUntil(this.unsubscribe))
+    stateService.allActiveDrawings$.pipe(takeUntil(this.unsubscribe))
       .subscribe(allDrawings => this.allDrawings = allDrawings);
 
     this.allOverlaysForEstimate$ = stateService.drawingOverlays$.pipe(takeUntil(this.unsubscribe));

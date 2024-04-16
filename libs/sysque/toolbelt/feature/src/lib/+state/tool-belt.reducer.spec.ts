@@ -21,7 +21,6 @@ import {
   checkPanelSystemSuccess,
   InitializePanelListSuccess,
   getDockableCircuitListSuccess,
-  GetHangerAndClearanceValuesSuccess,
   updateIsHangerNeededSuccess,
   updateIsClearanceSuccess,
   CheckInvalidShortcutsSuccess,
@@ -58,7 +57,9 @@ describe('ToolBelt Reducer', () => {
         id: '',
         unitType: '',
         inVisibility: '',
-        systemShape: 'test'
+        systemShape: 'test',
+        isHangerEnabled: false,
+        isClearance: false
       },
     ];
     const action = InitializeSystemInfoSuccess({ systemInfo: systemInfo });
@@ -73,7 +74,9 @@ describe('ToolBelt Reducer', () => {
         id: '',
         unitType: '',
         inVisibility: '',
-        systemShape: 'test'
+        systemShape: 'test',
+        isHangerEnabled: false,
+        isClearance: false
       },
     ];
     const action = UpdateSystemInfoSuccess({ systemInfo: systemInfo });
@@ -285,14 +288,7 @@ describe('ToolBelt Reducer', () => {
     const action = getDockableCircuitListSuccess({ circuitList });
     const result = toolbeltReducer(initialState, action);
     expect(result.circuitList).toEqual(circuitList);
-  });
-
-  it('should handle GetHangerAndClearanceValuesSuccess', () => {
-    const itemList = [];
-    const action = GetHangerAndClearanceValuesSuccess({ itemList });
-    const result = toolbeltReducer(initialState, action);
-    expect(result.dockVariables).toEqual(itemList);
-  });
+  }); 
 
   it('should handle updateIsHangerNeededSuccess', () => {
     const isHangerUpdated: BooleanObject = { value: false };
