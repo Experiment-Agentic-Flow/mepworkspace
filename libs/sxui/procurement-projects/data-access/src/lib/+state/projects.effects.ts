@@ -194,12 +194,10 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     this.actions$.pipe(
       ofType(SxuiProjectsActions.deleteBomLines),
       concatMap((action) => {
-        const requests = [];
-        action.bomLineIds.forEach(id => requests.push(this.bomService.deleteBomLine(id)));
-        return forkJoin(requests).pipe(
+        return this.bomService.batchDeleteBomLines(action.operation).pipe(
           map((response: any) => {
-            if(response.every(resp => resp.status === 204)) {
-              return SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds: action.bomLineIds });
+            if(resp => resp.status === 204) {
+              return SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds: action.operation.Ids });
             }
             const errorMessage = response.map(resp => resp.body).join(' ');
             return SxuiProjectsActions.deleteBomLinesFailure({ errorMessage });
