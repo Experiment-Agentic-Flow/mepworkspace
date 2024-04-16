@@ -36,8 +36,8 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 })
 export class AssemblyContentSearchComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
-
-  private readonly topazLimit:number =100;
+  private readonly topazLimit: number = 100;
+  
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
@@ -79,9 +79,9 @@ export class AssemblyContentSearchComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemsAdded$.pipe(withLatestFrom(this.assembliesFacade.assemblyItems$)).subscribe(([item, assemblyItems]) => {
- 
+
       if (assemblyItems.length > this.topazLimit) {
-        this.toastService.error(this.translocoService.translate('assemblies.assembliesContentSearch.addItemFailMessage', {limit:this.topazLimit}));
+        this.toastService.error(this.translocoService.translate('assemblies.assembliesContentSearch.addItemFailMessage', { limit: this.topazLimit }));
       } else {
         let assemblyItem: AssemblyItemUi;
         if (item.providerKey === Catalog.ItemLibrary) {

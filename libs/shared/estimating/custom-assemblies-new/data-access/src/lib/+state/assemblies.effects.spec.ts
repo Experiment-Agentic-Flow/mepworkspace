@@ -1202,7 +1202,7 @@ describe('AssembliesEffects', () => {
           frequency: undefined
         }
       }
-      
+
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',
