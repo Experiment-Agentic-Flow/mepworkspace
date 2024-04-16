@@ -16,12 +16,12 @@ export abstract class StateService {
   abstract activeDrawingSearches$: Observable<SearchResult[]>;
   abstract activeLayerId$: Observable<string>;
   abstract activeStyleId$: Observable<string>;
-  abstract allDrawings$: Observable<Drawing[]>;
+  abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract allLayers$: Observable<LayerNode[]>;
   abstract canBranchLengthTakeoff$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract currentAdderOrElevationValue$: Observable<number>;
-  abstract currentDrawings$: Observable<Drawing[]>;
+  abstract currentActiveDrawings$: Observable<Drawing[]>;
   abstract currentDrawingScale$: Observable<any>;
   abstract drawingOverlays$: Observable<DrawingOverlay[]>;
   abstract drawingsListFilterText$: Observable<string>;

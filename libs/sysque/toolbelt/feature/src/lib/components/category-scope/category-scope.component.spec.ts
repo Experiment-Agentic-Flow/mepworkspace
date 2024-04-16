@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
-import { DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
+import { DevExtremeModule, DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
@@ -192,7 +192,7 @@ describe('CategoryScopeComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CategoryScopeComponent],
-      imports: [DxSelectBoxModule],
+      imports: [DxSelectBoxModule, DevExtremeModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade }],
     }).compileComponents();
@@ -503,6 +503,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should set tooltipVisible to true for the fitting at index i after 3000ms', () => {
+    const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
     const i = 1;
     component.fittingsList = [fittingItem1, fittingItem2];
     component.showTooltip = true;
@@ -512,9 +513,12 @@ describe('CategoryScopeComponent', () => {
 
     expect(component.fittingsList[0].tooltipVisible).toBe(false);
     expect(component.fittingsList[1].tooltipVisible).toBe(true);
+    jest.runAllTimers();
+    expect(cdrSpy).toHaveBeenCalled();
   });
 
   it('should hide tooltip for the specified fitting item on mouse leave', () => {
+    const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
     const event = {
       relatedTarget: {
         classList: {
@@ -528,9 +532,11 @@ describe('CategoryScopeComponent', () => {
     component.tooltipMouseLeave(event, index);
 
     expect(component.fittingsList[index].tooltipVisible).toBe(false);
+    expect(cdrSpy).toHaveBeenCalled();
   });
 
   it('should hide tooltip for all fitting items except the specified one on mouse leave', () => {
+    const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
     const event = {
       relatedTarget: {
         classList: {
@@ -545,6 +551,7 @@ describe('CategoryScopeComponent', () => {
 
     expect(component.fittingsList[0].tooltipVisible).toBe(false);
     expect(component.fittingsList[1].tooltipVisible).toBe(false);
+    expect(cdrSpy).toHaveBeenCalled();
   });
 
   it('should add "Copy" and "Duplicate" to defaultItems for key Dockable', () => {
