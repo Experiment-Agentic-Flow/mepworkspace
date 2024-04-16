@@ -1,5 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { CORE_TAKEOFF_FEATURE_KEY, CoreTakeoffPartialState, CoreTakeoffState } from './core-takeoff.reducer';
 import { getCoreTakeoffState, getTakeoff, getTakeoffIdState } from './core-takeoff.selectors';
@@ -8,6 +8,7 @@ import { initialLaborState } from './takeoff-labor/takeoff-labor.reducer';
 import { initialMeasureState } from './takeoff-measure/takeoff-measure.reducer';
 import { initialPanelState } from './takeoff-panel/takeoff-panel.reducer';
 import { initialPricingState } from './takeoff-pricing/takeoff-pricing.reducer';
+import { features } from 'node:process';
 
 describe('Core Takeoff Selectors', () => {
   let storeState: CoreTakeoffPartialState;
@@ -67,14 +68,12 @@ describe('Core Takeoff Selectors', () => {
         count: 100,
         length: 0,
         measureType: ItemMeasureType.Count,
-        isTakeoffMeasureReadOnly: true,
-        isInEditMode: false,
-        isLinked: false,
-        isInLinkingMode: false,
+        isLinked: true,
       };
+      featureState.mode = { value: TakeoffMode.Add };
       featureState.labor = { labor: 1, laborQuantity: 100, laborTotal: 1, laborValues: {}};
       featureState.pricing = { price: 100, priceQuantity: 1, priceTotal: 100 };
-      featureState.takeoffPanel = { isTakeoffPanelBusy: false, isTakeoffPanelOpen: false, isInEditMode : false, isInLinkingMode : false  };
+      featureState.takeoffPanel = { isTakeoffPanelBusy: false, isTakeoffPanelOpen: false  };
 
       const expectedTakeoff: ActiveTakeoff = {
         id: featureState.id.value,
@@ -89,9 +88,8 @@ describe('Core Takeoff Selectors', () => {
         manufacturer: featureState.detail.manufacturer,
         measureType: featureState.measure.measureType,
         pricing: featureState.pricing,
-        isInEditMode: featureState.measure.isInEditMode,
+        mode: featureState.mode.value,
         isLinked: featureState.measure.isLinked,
-        isInLinkingMode: featureState.measure.isInLinkingMode,
       } as any;
 
       const result = getTakeoff(storeState);

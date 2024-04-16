@@ -328,8 +328,8 @@ describe('AssemblyTakeoffEffects', () => {
 
   describe('loadAssemblyItem$', () => {
     const testCases = [
-      { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'test-catalog', itemId: 'item-id-1', inEditOrLinkingMode : false }) },
-      { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'test-catalog', itemId: 'item-id-1', inEditOrLinkingMode : false }) }
+      { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }) },
+      { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }) }
     ]
     testCases.forEach(testCase => {
       it('should load additional content details from the correct provider and emit an assemblyItemDetailsLoaded action when a library item has been added', () => {
@@ -351,7 +351,7 @@ describe('AssemblyTakeoffEffects', () => {
         actions$.next(testCase.action);
   
         // Assert
-        expect(emits[0]).toEqual(AssemblyItemsAction.assemblyItemDetailsLoaded({ item: assemblyItem, inEditOrLinkingMode : false }));
+        expect(emits[0]).toEqual(AssemblyItemsAction.assemblyItemDetailsLoaded({ item: assemblyItem }));
       });
     });
 
@@ -372,7 +372,7 @@ describe('AssemblyTakeoffEffects', () => {
       effect.loadAssemblyItem$.subscribe((action) => emits.push(action))
 
       // Act
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', inEditOrLinkingMode : false };
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
       actions$.next(AssemblyItemsAction.assemblyLibraryItemAdded(selectedContent));
 
       // Assert
@@ -682,7 +682,7 @@ describe('AssemblyTakeoffEffects', () => {
   });
 
   describe('recommendedAssemblyTakeoffLoading$', () => {
-    it('should dispatch CoreTakeoffAction.contentLoadingForLinking action when takeoffRecommendedAssembly is dispatched', fakeAsync(() => {
+    it('should dispatch CoreTakeoffAction.contentLoading action when takeoffRecommendedAssembly is dispatched', fakeAsync(() => {
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: <any>{id: '123'}};
       const expectedContent = { catalog: 'test-catalog', itemId: 'item-id-1'};
       const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -692,7 +692,7 @@ describe('AssemblyTakeoffEffects', () => {
       // Act
       actions$.next(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly(selectedContent));
 
-      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingForLinking(expectedContent));
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading(expectedContent));
     }));
   });
 
@@ -737,10 +737,10 @@ describe('AssemblyTakeoffEffects', () => {
       { action: AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }) },
       { action: AssemblyAction.assemblyLengthChanged({ length: 1 }) },
       { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 1 })},
-      { action: AssemblyItemsAction.assemblyItemDetailsLoaded({ item: null, inEditOrLinkingMode : false}) },
-      { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null, inEditOrLinkingMode : false}) },
-      { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1', inEditOrLinkingMode : false }) },
-      { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1', inEditOrLinkingMode : false }) },
+      { action: AssemblyItemsAction.assemblyItemDetailsLoaded({ item: null}) },
+      { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null}) },
+      { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1' }) },
+      { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1' }) },
       { action: AssemblyAction.assemblyLoaded({ assembly: <any>{id: "124"} }) },
     ];
     testCases.forEach((testCase) => {
@@ -856,9 +856,9 @@ describe('AssemblyTakeoffEffects', () => {
       },
       { action: AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }) },
       { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 1 })},
-      { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null, inEditOrLinkingMode : false}) },
-      { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1' , inEditOrLinkingMode : false}) },
-      { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1', inEditOrLinkingMode : false }) },
+      { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null }) },
+      { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1' }) },
+      { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1' }) },
       
     ];
     testCases.forEach((testCase) => {

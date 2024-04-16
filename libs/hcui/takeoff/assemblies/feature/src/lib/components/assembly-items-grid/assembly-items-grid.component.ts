@@ -50,7 +50,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   hasAllLengthItems = false;
   isInEditMode = false;
   isInLinkingMode = false;
-  isTakeoffMeasureReadOnly = false;
+  isLinked = false;
 
   featureDisableEditorOnCertainCells = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
   featurePreventDeletingRequiredItem = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
@@ -65,6 +65,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     private dialogService: MepDialogService) {
 
       this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe(takeoff => {
+        this.isInEditMode = takeoff.mode === TakeoffMode.Edit;
         this.isInLinkingMode = takeoff.isLinked;
       });
   }
@@ -106,7 +107,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       ]) => {
         this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
         this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
-        this.isInEditMode = activeTakeoff.mode === TakeoffMode.Edit;
         this.initReadOnly(activeTakeoff.isLinked);
 
         this.initFromAssemblyType(assemblyType);
@@ -116,11 +116,11 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       });
   }
 
-  initReadOnly(isTakeoffMeasureReadOnly: boolean) {
-    if (isTakeoffMeasureReadOnly != this.isTakeoffMeasureReadOnly)
-      this.handleIsMeasureReadonlyChanged(isTakeoffMeasureReadOnly);
+  initReadOnly(isLinked: boolean) {
+    if (isLinked != this.isLinked)
+      this.handleIsMeasureReadonlyChanged(isLinked);
 
-    this.isTakeoffMeasureReadOnly = isTakeoffMeasureReadOnly;
+    this.isLinked = isLinked;
   }  
 
   initFromAssemblyType(assemblyType: AssemblyType) {
@@ -170,7 +170,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   measureIsNotEditable() {
-    return (this.isInEditMode && this.isTakeoffMeasureReadOnly) || this.isInLinkingMode;
+    return (this.isInEditMode && this.isLinked) || this.isInLinkingMode;
   }
   
   disableCellEditor(dataField: string, rowIndex: number, rowData: any): boolean {
@@ -322,7 +322,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   private handleIsMeasureReadonlyChanged(readonly: boolean) {
     
-    if ( ! this.featureDisableEditorOnCertainCells) {
+    if (!this.featureDisableEditorOnCertainCells) {
 
       // This code disables measureType editing on a whole column, but 
       // we do disabling of measureType on a per-cell basis now 

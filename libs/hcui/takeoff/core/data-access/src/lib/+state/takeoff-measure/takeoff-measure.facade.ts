@@ -28,11 +28,11 @@ export class TakeoffMeasureFacade {
   }
 
   countUpdated(count: number) {
-    this.store.dispatch(TakeoffMeasureAction.countUpdated({ count }));
+    this.store.dispatch(TakeoffMeasureAction.countUpdated({ quantity: count }));
   }
 
   lengthUpdated(length: number) {
-    this.store.dispatch(TakeoffMeasureAction.lengthUpdated({ length }));
+    this.store.dispatch(TakeoffMeasureAction.lengthUpdated({ quantity: length }));
   }
 
   measureTypeSelected(measureType: ItemMeasureType) {
