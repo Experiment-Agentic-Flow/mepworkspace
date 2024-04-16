@@ -711,12 +711,12 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   public validatePasteScenario(): boolean {
-    if (this.destSelectedSystem == this.srcSelectedSystem) {
+    if (this.destSelectedSystem === this.srcSelectedSystem) {
       this.warningMsg = GlobalConstants.BothSelectedSystemSame;
       return false;
     }
-    if (this.srcSelectedCategory != GlobalConstants.IsCustomContent) {
-      if (this.srcSelectedCategory != this.destSelectedCategory) {
+    if (this.srcSelectedCategory !== GlobalConstants.IsCustomContent) {
+      if (this.srcSelectedCategory !== this.destSelectedCategory) {
         this.warningMsg =
           GlobalConstants.FittingsBelogsTo +
           this.srcSelectedCategory +
@@ -726,7 +726,7 @@ export class SystemPanelFrameComponent implements OnInit {
         return false;
       }
     } else {
-      if (this.destSelectedCategory != GlobalConstants.IsCustomContent) {
+      if (this.destSelectedCategory !== GlobalConstants.IsCustomContent) {
         this.warningMsg = GlobalConstants.CustomContentFitting;
         return false;
       }
@@ -739,8 +739,8 @@ export class SystemPanelFrameComponent implements OnInit {
       }
     });
     if (result) {
-      const isSrcClearance = this.dockedState.systemList.find(x => x.name === this.srcSelectedSystem)?.isClearance;
-      const isDestClearance = this.dockedState.systemList.find(x => x.name === this.destSelectedSystem)?.isClearance;
+      const isSrcClearance = this.dockedState.systemList.find((x) => x.name === this.srcSelectedSystem)?.isClearance;
+      const isDestClearance = this.dockedState.systemList.find((x) => x.name === this.destSelectedSystem)?.isClearance;
       const response = isSrcClearance === isDestClearance;
       if (!response) {
         this.warningMsg = GlobalConstants.ClearanceSystemTypeMisMatch;
@@ -772,10 +772,8 @@ export class SystemPanelFrameComponent implements OnInit {
   public updateStatus(): void {
     this.systemInfo$ = of(this.dockedState.systemList);
     this.categoryList$ = of(this.dockedState.categoryList);
-    this.fittingsList = this.facade.getFittings(this.dockedState.selectedSystem, this.dockedState.selectedCategory);
-    this.fittingsList$ = of(this.fittingsList);
     this.selectedItems = [];
-    this.dockedState.fittingList = this.fittingsList;
+    this.onCategoryChanged({ value: this.dockedState.selectedCategory });
     this.updateLocalStorageCopy();
   }
 

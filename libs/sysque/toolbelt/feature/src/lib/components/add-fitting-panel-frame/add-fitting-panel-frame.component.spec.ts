@@ -324,6 +324,11 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should handle paste event', () => {
+    component.categoryMenuItems = [
+      { label: GlobalConstants.CreateCategory, disabled: false },
+      { label: GlobalConstants.RenameCategory, disabled: false },
+      { label: GlobalConstants.RemoveCategory, disabled: false },
+    ];
     const mockCopiedItems: PastedItemsInfo[] = [
       {
         isCancel: false,
@@ -333,9 +338,9 @@ describe('AddFittingPanelFrameComponent', () => {
         srcSystemName: 'System1',
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
-        isDuplicate: false,        
+        isDuplicate: false,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
       {
         isCancel: false,
@@ -345,9 +350,9 @@ describe('AddFittingPanelFrameComponent', () => {
         srcSystemName: 'System1',
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
-        isDuplicate: false,        
+        isDuplicate: false,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     const testEvent = new StorageEvent('storage', {
@@ -578,7 +583,7 @@ describe('AddFittingPanelFrameComponent', () => {
     component.srcSelectedSystem = 'selectedSystem1';
     component.addFittingState.selectedSystem = 'selectedSystem2';
     const event = new MouseEvent('contextmenu', { bubbles: true });
-    Object.defineProperty(event, 'target', {value: { tagName: 'IMG1' }, enumerable: true});
+    Object.defineProperty(event, 'target', { value: { tagName: 'IMG1' }, enumerable: true });
 
     component.onRightClick(event);
 
@@ -657,27 +662,19 @@ describe('AddFittingPanelFrameComponent', () => {
         category: 'Ladder Cable Tray',
         isDuplicate: false,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
-    const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
+    const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');component.addFittingState.selectedCategory = 'Category1';
+    component.addFittingState.selectedSystem = 'System1';
+    jest.spyOn(mockFacade, 'notifyGetFittingsListAction').mockReturnValue([item1]);
+    const spy = jest.spyOn(component, 'onCategoryChanged');
     jest.spyOn(component, 'updateStatus').mockImplementation();
     jest.spyOn(component, 'resetItemStyle').mockImplementation(() => null);
 
     component.onPasteEventLogic(event);
 
     expect(onPasteEventLogicSpy).toHaveBeenCalledWith(event);
-  });
-
-  it('should update status', () => {
-    component.addFittingState.selectedSystem = 'System1';
-    component.addFittingState.selectedCategory = 'Category1';
-    jest.spyOn(mockFacade, 'getFittings').mockReturnValue([item1]);
-    const updateStatusSpy = jest.spyOn(component, 'updateStatus').mockImplementation();
-
-    component.updateStatus();
-
-    expect(updateStatusSpy).toHaveBeenCalled();
   });
 
   it('should return true if selectedSystem is the same in dest and source', () => {
@@ -692,7 +689,7 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should return false if selectedcategory is custom content', () => {
     component.destSelectedSystem = 'System1';
     component.srcSelectedSystem = 'System2';
-    component.srcSelectedCategory  = GlobalConstants.IsCustomContent;
+    component.srcSelectedCategory = GlobalConstants.IsCustomContent;
 
     const result = component.validatePasteScenario();
 
@@ -709,7 +706,7 @@ describe('AddFittingPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
       {
         name: 'System2',
@@ -718,8 +715,8 @@ describe('AddFittingPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: true
-      }
+        isClearance: true,
+      },
     ];
     component.destSelectedSystem = 'System2';
     component.srcSelectedSystem = 'System1';
@@ -753,7 +750,7 @@ describe('AddFittingPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
       {
         name: 'System2',
@@ -762,8 +759,8 @@ describe('AddFittingPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
-      }
+        isClearance: false,
+      },
     ];
     component.destSelectedSystem = 'System2';
     component.srcSelectedSystem = 'System1';
@@ -786,7 +783,7 @@ describe('AddFittingPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
       {
         name: 'System2',
@@ -795,8 +792,8 @@ describe('AddFittingPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: true
-      }
+        isClearance: true,
+      },
     ];
     component.destSelectedSystem = 'System2';
     component.srcSelectedSystem = 'System1';
@@ -840,8 +837,18 @@ describe('AddFittingPanelFrameComponent', () => {
         category: 'Ladder Cable Tray',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
+    ];
+    component.categoryMenuItems = [
+      { label: GlobalConstants.CreateCategory, disabled: false },
+      { label: GlobalConstants.RenameCategory, disabled: false },
+      { label: GlobalConstants.RemoveCategory, disabled: false },
+    ];
+    component.categoryMenuItems = [
+      { label: GlobalConstants.CreateCategory, disabled: false },
+      { label: GlobalConstants.RenameCategory, disabled: false },
+      { label: GlobalConstants.RemoveCategory, disabled: false },
     ];
     component.srcSelectedSystem = 'System1';
     component.destSelectedSystem = 'System2';
@@ -873,6 +880,15 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should update observables and call facade.updateLocalStorage', () => {
+    component.categoryMenuItems = [
+      { label: GlobalConstants.CreateCategory, disabled: false },
+      { label: GlobalConstants.RenameCategory, disabled: false },
+      { label: GlobalConstants.RemoveCategory, disabled: false },
+    ];
+    component.addFittingState.selectedCategory = 'Category1';
+    component.addFittingState.selectedSystem = 'System1';
+    jest.spyOn(mockFacade, 'notifyGetFittingsListAction').mockReturnValue([item1]);
+    const spy = jest.spyOn(component, 'onCategoryChanged');
     const spyUpdateLocalStorage = jest.spyOn(mockFacade, 'updateLocalStorage');
     const mockFittingsList = [item1, item2];
 
@@ -880,8 +896,21 @@ describe('AddFittingPanelFrameComponent', () => {
 
     component.updateStatus();
 
+    expect(spy).toHaveBeenCalledWith({ value: 'Category1', event: 'event from storage event listener' });
     expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, []);
     expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, []);
+  });
+
+  it('should update status', () => {
+    component.addFittingState.selectedSystem = 'System1';
+    component.addFittingState.selectedCategory = 'Category1';
+    jest.spyOn(mockFacade, 'notifyGetFittingsListAction').mockReturnValue([item1]);
+    jest.spyOn(component, 'onCategoryChanged')
+    const updateStatusSpy = jest.spyOn(component, 'updateStatus').mockImplementation();
+
+    component.updateStatus();
+
+    expect(updateStatusSpy).toHaveBeenCalled();
   });
 
   it('should update local storage for copy keys', () => {
