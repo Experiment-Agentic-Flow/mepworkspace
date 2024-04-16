@@ -34,6 +34,11 @@ export class SplitPrimaryDrawingFacade {
   }>;
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
   activeTakeoff$ = this.store.select(primaryDrawingQuery.getActiveTakeoff);
+  broadcastedSetIsPrimaryDrawingDisabled$: Observable<{
+    payload: {
+      isPrimaryDrawingDisabled: boolean;
+    };
+  }>;
 
   constructor(private store: Store<PrimaryDrawingPartialState>, private actions$: Actions) {
     this.linkLineItemAnnotationCompleted$ = this.actions$.pipe(
@@ -67,6 +72,10 @@ export class SplitPrimaryDrawingFacade {
 
     this.broadcastedSelectAnnotationByEstimateLineItemId$ = this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId)
+    );
+
+    this.broadcastedSetIsPrimaryDrawingDisabled$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSetIsPrimaryDrawingDisabled)
     );
   }
 

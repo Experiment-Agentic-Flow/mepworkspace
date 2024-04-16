@@ -13,6 +13,7 @@ import {
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-wbs-tags-grid',
@@ -29,8 +30,12 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
   readonly disableDeleteTag$ = new BehaviorSubject(true);
   private readonly unsubscribe$ = new Subject<void>();
   isCellEditing = false;
+  rowIndex: number;
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private dialogService: MepDialogService
+  ) {}
 
   ngOnInit() {
     this.setGridOptions();
@@ -61,6 +66,8 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged(e) {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    this.rowIndex = dxGridInstance.getRowIndexByKey(e?.selectedRowsData[0]?.id);
     this.disableDeleteTag$.next(this.isCellEditing || !e?.selectedRowsData || e.selectedRowsData.length === 0);
   }
 
@@ -87,9 +94,12 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
       items: [
         {
           ...defaultDeleteToolbarItem,
-          id: 'deleteEstimate',
+          id: 'deleteWbsTag',
           disableItem$: this.disableDeleteTag$,
           tooltipText$: this.deleteTooltip(),
+          itemClicked: (action: MEPToolbarItem) => {
+            this.deleteTag();
+          },
         },
         {
           ...defaultCreateToolbarItem,
@@ -117,6 +127,24 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSaved = () => this.onSaved();
     this.gridOptions.onEditCanceled = (event) => this.onEditCanceled(event);
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
+  }
+
+  private deleteTag() {
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate('wbs.deleteTag'),
+      message: this.translocoService.translate('wbs.deleteTagDialogDescription'),
+      primaryButtonText: this.translocoService.translate('wbs.yesDeleteTag'),
+      secondaryButtonText: this.translocoService.translate('wbs.noCancel'),
+      dialogWidth: '445px',
+      useInnerHTML: true,
+    });
+
+    const result = this.dialogService.customDialog(dialogOptions);
+    result.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.mepGrid?.dxGrid?.instance.deleteRow(this.rowIndex);
+      }
+    });
   }
 
   ngOnDestroy() {
