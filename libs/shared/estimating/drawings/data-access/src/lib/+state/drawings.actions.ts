@@ -626,6 +626,9 @@ export type DrawingsAction =
   | EditDrawingName
   | EditDrawingNameSuccess
   | EditDrawingNameError
+  | EditDrawingVersionText
+  | EditDrawingVersionTextSuccess
+  | EditDrawingVersionTextError  
   | EditDrawingStatus
   | EditDrawingStatusSuccess
   | EditDrawingStatusError
