@@ -15,7 +15,7 @@ describe('DrawingViewerStore', () => {
     getDrawingsForEstimate(): Observable<any> {
       return of([<Drawing>{ id: 'test-drawing' }]);
     },
-    allDrawings$: of(),
+    allActiveDrawings$: of(),
   };
 
   beforeEach(() => {
@@ -58,7 +58,7 @@ describe('DrawingViewerStore', () => {
 
     it('selectedDrawing$ should return selectedDrawing from state', (done) => {
       const stateService = TestBed.inject(StateService);
-      stateService.allDrawings$ = of([{ id: 'test' }] as Drawing[]);
+      stateService.allActiveDrawings$ = of([{ id: 'test' }] as Drawing[]);
 
       const selectedDrawing = <any>{ id: 'test' };
       const drawingViewerStore = TestBed.inject(DetachedGraphicalTakeoffStore);

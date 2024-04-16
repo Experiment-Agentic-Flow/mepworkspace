@@ -42,7 +42,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isPrimaryDrawingDetached$: Observable<boolean>;
   isPrimaryDrawingDetachable$: Observable<boolean>;
   alive = true;
-  allDrawings$: Observable<Drawing[]>;
+  allActiveDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
   assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
@@ -56,7 +56,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isEUContent$: Observable<boolean>;
   estimateIndustry$: Observable<DiscriminatorIndustry>;
   isItemAdded$: Observable<boolean>;
-  customerWbsNodes$: Observable<WbsNode[]>;
+  wbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
   estimateReferenceTrees$: Observable<WbsReferenceData[]>;
   customerForest$: Observable<string>;
@@ -94,6 +94,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentAnnotationLinkedQty$: Observable<Quantities>;
+  featureEstimateLevelWBS$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -173,7 +174,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
-    this.allDrawings$ = this.drawingFacade.allDrawings$;
+    this.allActiveDrawings$ = this.drawingFacade.allActiveDrawings$;
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
       filter((data) => !!data),
@@ -186,7 +187,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
-    this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
+    this.wbsNodes$ = this.wbsFacade.wbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
 
     this.estimateReferenceTrees$ = combineLatest([
@@ -265,6 +266,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
+
+    this.featureEstimateLevelWBS$ = this.licenseFacade.featureEstimateLevelWBS$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

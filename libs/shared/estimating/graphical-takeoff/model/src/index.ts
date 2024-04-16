@@ -35,5 +35,4 @@ export * from './lib/manual-align-step';
 export * from './lib/multi-page-run-info';
 export * from './lib/rename-menu-options.enum';
 export * from './lib/scale-constants';
-export * from './lib/shared-estimating-graphical-takeoff-model.module';
 export * from './lib/tool-style';

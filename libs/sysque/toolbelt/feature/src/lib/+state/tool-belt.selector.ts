@@ -38,8 +38,6 @@ export const selectSystemType = createSelector(selectElectricalToolBeltState, (s
 
 export const selectDockableCircuitList = createSelector(selectElectricalToolBeltState, (state) => state.circuitList);
 
-export const selectDockableVariables = createSelector(selectElectricalToolBeltState, (state) => state.dockVariables);
-
 export const selectHangerNeeded = createSelector(selectElectricalToolBeltState, (state) => state.isHangerUpdated);
 
 export const selectIsClearance = createSelector(selectElectricalToolBeltState, (state) => state.isClearanceUpdated);

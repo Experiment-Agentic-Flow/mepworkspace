@@ -78,15 +78,15 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_byContentSources);
 
-    public void ClickFavoritesFirstItem(int index)
+    public void ClickFavoritesFirstItem(int index = 1)
     {
-      if (index == 0)
+      if (index == 1)
       {
-        ActionsHelper.Click(_byFavoritesFirstItem);
+        ActionsHelper.Click(_byFavoritesFirstItem, index: 1);
       }
       else
       {
-        ActionsHelper.Click(_byFavoritesFirstItem, index: index);
+        ActionsHelper.Click(_byFavoritesFirstItem);
       }
     }
 

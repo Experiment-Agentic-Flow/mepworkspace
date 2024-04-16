@@ -11,9 +11,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 })
 export class AllEstimatesComponent implements OnInit, OnDestroy {
   isAuthenticated$: Observable<boolean>;
-  
+
   private userId: string;
-  private featureDuplicateEstimate: boolean;
 
   constructor(private estimatesFacade: HcuiEstimatesFacade, private estimateStateService: StateService, private destroyRef: DestroyRef) {
     this.isAuthenticated$ = this.estimateStateService.isAuthenticated$;
@@ -24,17 +23,13 @@ export class AllEstimatesComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(([userId, ffData]) => {
         this.userId = userId;
-        this.featureDuplicateEstimate = ffData.TruEst_DEV_DuplicateEstimate;
 
-        if (this.featureDuplicateEstimate) {
-          this.estimatesFacade.duplicateEstimateHubConnection(userId);
-        }
+        this.estimatesFacade.duplicateEstimateHubConnection(userId);
       });
   }
 
   ngOnDestroy() {
-    if (this.featureDuplicateEstimate) {
-      this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
-    }
+
+    this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
   }
 }

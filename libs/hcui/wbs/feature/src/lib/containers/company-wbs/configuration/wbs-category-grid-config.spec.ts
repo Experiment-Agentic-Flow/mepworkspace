@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsCategoryGridConfig } from './wbs-category-grid-config';
 import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
-import { TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { BehaviorSubject } from 'rxjs';
 
 describe('WbsCategoryGridConfig', () => {
   beforeEach(() => {
@@ -15,7 +16,17 @@ describe('WbsCategoryGridConfig', () => {
             translate: () => {
               return '';
             },
+            selectTranslate: () => {
+              return new BehaviorSubject('');
+            },
           },
+        },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: 'wbs',
+          },
+          multi: true,
         },
       ],
     });

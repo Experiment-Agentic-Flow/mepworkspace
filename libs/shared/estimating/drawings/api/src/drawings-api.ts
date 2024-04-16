@@ -8,7 +8,7 @@ export abstract class DrawingsApi {
   /**
    * List of all drawings that have been loaded for the currently selected estimate
    */
-  allDrawings$: Observable<Drawing[]>;
+  allActiveDrawings$: Observable<Drawing[]>;
 
   /**
    * Checks if a drawing with the specified name already exists for the currently selected estimate

@@ -28,7 +28,7 @@ describe('AutocountRepeatSearchComponent', () => {
 
     stateService = MockService(StateService);
     stateService.activeDrawing$ = EMPTY;
-    stateService.allDrawings$ = EMPTY;
+    stateService.allActiveDrawings$ = EMPTY;
     stateService.selectedEstimateId$ = EMPTY;
     stateService.getWorkspacesByEstimateId = () => of([] as AnnotationGroup[]);
     spyOnAllFunctions(stateService);
@@ -109,11 +109,11 @@ describe('AutocountRepeatSearchComponent', () => {
       ];
 
       stateService.activeDrawing$ = of(actualDrawing);
-      stateService.allDrawings$ = hot('-a|', { a: drawings });
+      stateService.allActiveDrawings$ = hot('-a|', { a: drawings });
 
       createComponent();
 
-      expect(component.allDrawings$).toBeObservable(
+      expect(component.allActiveDrawings$).toBeObservable(
         hot('-a|', { a: drawings.filter((d) => d.isDigitalDrawing && d.pngPath && d.id !== actualDrawing.id) })
       );
     });
@@ -125,11 +125,11 @@ describe('AutocountRepeatSearchComponent', () => {
       ];
 
       stateService.activeDrawing$ = of(undefined);
-      stateService.allDrawings$ = hot('-a|', { a: drawings });
+      stateService.allActiveDrawings$ = hot('-a|', { a: drawings });
 
       createComponent();
 
-      expect(component.allDrawings$).toBeObservable(hot('--|'));
+      expect(component.allActiveDrawings$).toBeObservable(hot('--|'));
     });
 
     it('should get workspaces by estimate Id', () => {

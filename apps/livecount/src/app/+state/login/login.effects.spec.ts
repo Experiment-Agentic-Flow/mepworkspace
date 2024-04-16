@@ -34,7 +34,7 @@ describe('LoginEffects', () => {
 
   const drawingFacadeStub: DrawingsFacade = <any>{
     selectedDrawing$: of(),
-    allDrawings$: of([]),
+    allActiveDrawings$: of([]),
   };
   let estimatesFacade: EstimatesFacade;
 

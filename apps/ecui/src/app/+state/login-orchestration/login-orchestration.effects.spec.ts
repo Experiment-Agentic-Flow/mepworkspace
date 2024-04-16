@@ -209,6 +209,7 @@ describe('LoginOrchestrationEffects', () => {
             id: 'uuid',
             email: 'email',
             subscriptionId: 'productSku',
+            estimationconstructSku: 'productSku',
             BrowserLanguage: getBrowserCultureLang(),
           }),
           jasmine.objectContaining({

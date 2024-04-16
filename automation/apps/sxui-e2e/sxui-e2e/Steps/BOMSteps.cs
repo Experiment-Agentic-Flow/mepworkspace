@@ -88,8 +88,8 @@ namespace sxui_e2e.Steps
       _bomResultsAccubidAnywhere = _bomResultsDataAll[2];
       _bomResultsAutoBid = _bomResultsDataAll[0];
       _bomResultsContractMaster = _bomResultsDataAll[3];
-      _bomResultsExcelEstimateTemplate = _bomResultsDataAll[4];
-      _bomResultsExcelModelTemplate = _bomResultsDataAll[4];
+      _bomResultsExcelEstimateTemplate = _bomResultsDataAll[10];
+      _bomResultsExcelModelTemplate = _bomResultsDataAll[10];
       _bomResultsSysqueFabrication = _bomResultsDataAll[4];
       _bomResultsAddItem = _bomResultsDataAll[8];
       _bomResultsDeleteBomItem = _bomResultsDataAll[7];

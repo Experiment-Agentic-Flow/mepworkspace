@@ -12,11 +12,14 @@ import { RemoveSystemCategoryComponent } from '../remove-system-category/remove-
 import { SysqueSystemCategoryOptionsComponent } from '../sysque-system-category-options/sysque-system-category-options.component';
 import { AboutDialogCreator, CreateSystemCategoryDialogCreator, RemoveSystemCategoryDialogCreator, RenameSystemCategoryDialogCreator, ImportScheduleDialogCreator, 
   PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, ElectricalSettingsDialogCreator, 
-  AnnotationSettingsDialogCreator, SpecificationSettingsDialogCreator, AddNewProjectDialogCreator } from './popup-dialog.creator';
+  AnnotationSettingsDialogCreator, SpecificationSettingsDialogCreator, AddNewProjectDialogCreator, 
+  ProjectDataDialogCreator} from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
 import { CircuitParameterContainerComponent } from '../components/circuit-parameter-container/circuit-parameter-container.component';
 import { AddNewSpecificationComponent } from '../components/add-new-specification/add-new-specification.component';
+import { ProjectDataComponent } from '../components/add-family-information/project-data/project-data-component';
+
 
 
 describe('PopupDialogCreator', () => {
@@ -37,6 +40,7 @@ describe('PopupDialogCreator', () => {
   let annotationSettingsDialogCreator: PopupDialogCreator;
   let specificationSettingsDialogCreator: PopupDialogCreator;
   let addNewProjectDialogCreator: AddNewProjectDialogCreator;
+  let projectDataDialogCreator: ProjectDataDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -56,6 +60,7 @@ describe('PopupDialogCreator', () => {
     annotationSettingsDialogCreator = new AnnotationSettingsDialogCreator();
     specificationSettingsDialogCreator = new SpecificationSettingsDialogCreator();
     addNewProjectDialogCreator = new AddNewProjectDialogCreator();
+    projectDataDialogCreator = new ProjectDataDialogCreator();
   });
 
   it('should create an instance of AboutDialog', () => {
@@ -148,5 +153,10 @@ describe('PopupDialogCreator', () => {
     expect(sysquePopupConfig.componentTitle).toEqual('');
     expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
     expect(sysquePopupConfig.showCloseButton).toEqual(true);
+  });
+
+  it('should create an instance of Add New Specification Dialog', () => {
+    projectDataDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(ProjectDataComponent);
   });
 });

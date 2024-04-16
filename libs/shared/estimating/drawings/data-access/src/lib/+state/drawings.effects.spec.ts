@@ -114,12 +114,12 @@ describe('DrawingsEffects', () => {
 
   beforeEach(() => {
     drawingsFacadeStub = MockService(DrawingsFacade, {
-      currentDrawings$: of([
+      currentActiveDrawings$: of([
         { id: 'drawing-1', order: 1 },
         { id: 'drawing-2', order: 2 },
         { id: 'drawing-3', order: 3 },
       ] as Drawing[]),
-      allDrawings$: of([
+      allActiveDrawings$: of([
         { id: 'drawing-1', order: 1 },
         { id: 'drawing-2', order: 2 },
         { id: 'drawing-3', order: 3 },
@@ -131,6 +131,7 @@ describe('DrawingsEffects', () => {
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isNoDrawingRequired$ = of(true);
+    stateService.featureDrawingVersioningEnabled$ = of(false);
 
     drawingsService = MockService(DrawingsService);
     const toastServiceStub = MockService(ToastService);
@@ -1151,7 +1152,7 @@ describe('DrawingsEffects', () => {
       });
 
       expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsSuccess() }));
-      expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', 'orig name_old', {
+      expect(serviceSpy).toHaveBeenCalledWith(false, 'orig_id', 'rev_id', 'orig name_old', {
         a: 1,
         b: 2,
         c: 3,
@@ -1173,7 +1174,7 @@ describe('DrawingsEffects', () => {
 
       expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsError() }));
 
-      expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', 'orig name_old', {
+      expect(serviceSpy).toHaveBeenCalledWith(false, 'orig_id', 'rev_id', 'orig name_old', {
         a: 1,
         b: 2,
         c: 3,
@@ -1256,7 +1257,7 @@ describe('DrawingsEffects', () => {
 
     it('should not emit if no drawings', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
-      drawingFacade.currentDrawings$ = of([]);
+      drawingFacade.currentActiveDrawings$ = of([]);
       drawingFacade.selectedId$ = of('drawing-1');
       actions$ = hot('a', { a: new NextDrawing() });
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -1291,7 +1292,7 @@ describe('DrawingsEffects', () => {
 
     it('should not emit if no drawings', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
-      drawingFacade.currentDrawings$ = of([]);
+      drawingFacade.currentActiveDrawings$ = of([]);
       drawingFacade.selectedId$ = of('drawing-1');
       actions$ = hot('a', { a: new PreviousDrawing() });
       const drawingsEffects = TestBed.inject(DrawingsEffects);
