@@ -405,6 +405,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.mapFormFieldsToViewModel();
     let isTemplateEstimateSelected = this.selectedEstimateForCopy != null && this.selectedEstimateForCopy.id != null;
 
+    if(this.isNewEstimate && this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+      this.handleCreateEstimateFromTemplate();
+      return;
+    }
+
     if (isTemplateEstimateSelected && this.isNewEstimate) {
       this.handleCreateEstimateFromTemplate();
     } else {
