@@ -14,6 +14,16 @@ export class ContentListItemFacade {
   itemDeletedSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemDeletedSuccess));
   itemDeletedFailure$ = this.actions$.pipe(ofType(ListItemActions.itemDeletedFailure));
 
+  itemsLoadedSuccess$ = this.actions$.pipe(
+    ofType(ListItemActions.loadItemsSuccess),
+    map((action) => action.items)
+  );
+
+  itemsLoadedFailure$ = this.actions$.pipe(
+    ofType(ListItemActions.loadItemsFailure),
+    map((action) => action.listId)
+  );
+
   itemCreatedSuccess$ = this.actions$.pipe(
     ofType(ListItemActions.itemCreatedSuccess),
     map((action) => action.item)
@@ -53,6 +63,10 @@ export class ContentListItemFacade {
         itemId: itemId,
       })
     );
+  }
+
+  loadListItems(listId: string) {
+    this.store.dispatch(ListItemActions.loadItems({ listId }));
   }
 
   constructor(private actions$: Actions, private store: Store) {}
