@@ -157,7 +157,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       });
 
     this.drawings$ = combineLatest([
-      this.drawingsFacade.currentDrawings$,
+      this.drawingsFacade.currentActiveDrawings$,
       this.drawingsFacade.convertingDrawings$,
     ]).pipe(
       map(([all, converting]) => [

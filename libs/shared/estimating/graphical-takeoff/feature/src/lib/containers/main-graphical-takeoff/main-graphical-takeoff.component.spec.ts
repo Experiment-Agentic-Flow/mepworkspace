@@ -185,7 +185,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       currentDrawingScale$: EMPTY,
       enableAddersElevation$: of(true),
       currentAdderOrElevationValue$: of(null),
-      allDrawings$: of([
+      allActiveDrawings$: of([
         {
           id: 'mockDrawingId1',
           name: 'MockSVGDrawing',
@@ -327,7 +327,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(annotationsFacade);
 
     drawingsFacade = MockService(DrawingsFacade);
-    drawingsFacade.allDrawings$ = of([
+    drawingsFacade.allActiveDrawings$ = of([
       { id: '1', name: 'drawingId', scale: { id: 'test123' }, scaleId: null, isDigitalDrawing: true } as any,
     ]);
     drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = EMPTY;
@@ -1050,8 +1050,8 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('created with defaults', () => {
-    it('should not break if allDrawings$ emits null', () => {
-      stateService.allDrawings$ = of(null);
+    it('should not break if allActiveDrawings$ emits null', () => {
+      stateService.allActiveDrawings$ = of(null);
 
       expect(createComponent()).toBeTruthy();
     });
@@ -2032,7 +2032,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         stateService.selectedEstimate$ = of(estimate);
         stateService.selectedEstimateId$ = of(estimate.id);
-        stateService.allDrawings$ = of(<any>[
+        stateService.allActiveDrawings$ = of(<any>[
           { name: 'drawing 1', id: 'drId1', scale: { drawingUoM: { name: 'Meter' } } },
           { name: 'drawing 2', id: 'drId2', scale: { drawingUoM: { name: 'Feet' } } },
         ]);
@@ -2298,7 +2298,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should open the popup and close the drawing compare slider panel if open', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
-        drawingsFacade.allDrawings$ = <any>of([
+        drawingsFacade.allActiveDrawings$ = <any>of([
           { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
@@ -2319,7 +2319,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should NOT open the popup if fetching drawings with annotations fails', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
-        drawingsFacade.allDrawings$ = <any>of([
+        drawingsFacade.allActiveDrawings$ = <any>of([
           { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
@@ -4895,7 +4895,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is not linkedView', fakeAsync(() => {
-      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
+      drawingsFacade.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
       createComponent();
 
       const multiDrawingLink = {
@@ -4917,7 +4917,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     }));
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
-      drawingsFacade.allDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
+      drawingsFacade.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
 
       createComponent();
       const data = {

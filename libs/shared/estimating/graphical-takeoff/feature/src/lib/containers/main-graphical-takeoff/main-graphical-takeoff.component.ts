@@ -403,7 +403,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.startSubscriptions();
 
-    this.stateService.allDrawings$
+    this.stateService.allActiveDrawings$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((allDrawings) => (this.allDrawings = allDrawings));
 
@@ -1883,7 +1883,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.hoverInfo = null;
 
     if (event.display) {
-      this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
+      this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
         let hoverInfo;
         if (event.object.groupType === AnnotationGroupType.linkedView) {
           if (!event.object.linkedView?.linkedViewPartnerDrawingId) {
@@ -1924,7 +1924,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   changeDrawing(drawingId) {
-    this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
+    this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
       const drawing = drawings.find((drawing) => drawing.id === drawingId);
       if (drawing) {
         this.displayHoverPanel = false;

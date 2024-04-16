@@ -8,11 +8,14 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
+import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('WbsTagsGridComponent', () => {
   let fixture: ComponentFixture<WbsTagsGridComponent>;
   let component: WbsTagsGridComponent;
+  let dialogServiceStub: MepDialogService;
+  
   @Component({
     selector: 'mep-grid',
     standalone: true,
@@ -38,9 +41,18 @@ describe('WbsTagsGridComponent', () => {
       langChanges$: of(),
     };
 
+    dialogServiceStub = MockService(MepDialogService, {
+      customDialog: () => ({
+        afterClosed$: EMPTY,
+      }),
+    });
+
     await TestBed.configureTestingModule({
       imports: [WbsTagsGridComponent],
-      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }],
+      providers: [
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
+      ],
       declarations: [MockComponent(MEPGridComponent), MockComponent(MepToolbarComponent)],
     }).compileComponents();
     TestBed.overrideComponent(WbsTagsGridComponent, {
@@ -75,6 +87,15 @@ describe('WbsTagsGridComponent', () => {
       dataSource: <any>{},
     }) as MEPGridOptions as MEPGridOptions;
     if (withDetectChanges) fixture.detectChanges();
+
+    component.mepGrid = <any>{
+      dxGrid: <any>{
+        instance: MockService(dxDataGrid, {
+          getRowIndexByKey: jest.fn(),
+          deleteRow: jest.fn(),
+        }),
+      },
+    };
   }
 
   function getMockDxDataGrid() {
@@ -102,7 +123,7 @@ describe('WbsTagsGridComponent', () => {
 
     expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
       expect.objectContaining({
-        id: 'deleteEstimate',
+        id: 'deleteWbsTag',
         location: 'after',
         showPopupOnClick: false,
         template: 'deleteAction',
@@ -199,7 +220,15 @@ describe('WbsTagsGridComponent', () => {
 
       fixture.detectChanges();
 
-      component.onSelectionChanged([]);
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getRowIndexByKey: jest.fn(),
+          },
+        },
+      };
+
+      component.onSelectionChanged(null);
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disable) => {
         expect(disable).toEqual(true);
         done();
@@ -243,6 +272,14 @@ describe('WbsTagsGridComponent', () => {
 
       fixture.detectChanges();
 
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getRowIndexByKey: jest.fn(),
+          },
+        },
+      };
+
       component.onSelectionChanged({
         selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] as any,
       });
@@ -272,9 +309,18 @@ describe('WbsTagsGridComponent', () => {
         },
       } as MEPGridOptions;
 
+
       fixture.detectChanges();
 
-      component.onSelectionChanged([]);
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getRowIndexByKey: jest.fn(),
+          },
+        },
+      };
+
+      component.onSelectionChanged(null);
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
         expect(tooltipText).toEqual("wbs.selectTagToDelete");
         done();
@@ -308,12 +354,12 @@ describe('WbsTagsGridComponent', () => {
     { data: { isCellEditing: false, event: <any>{ selectedRowsData: [] } }, expected: true },
     { data: { isCellEditing: false, event: null }, expected: true },
   ].forEach((testData) => {
-    it(`should set disableDeleteTag$ to true when isCellEditing is ${testData.data.isCellEditing} and a row is not selected on onSelectionChanged`, () => {
+    it(`should set disableDeleteTag$ to true when isCellEditing is ${testData.data.isCellEditing} and a row is not selected on onSelectionChanged`, () => {    
       initializeComponent();
 
       fixture.detectChanges();
       component.isCellEditing = testData.data.isCellEditing;
-
+ 
       jest.spyOn(component, 'onSelectionChanged');
       jest.spyOn(component.disableDeleteTag$, 'next');
 
@@ -382,5 +428,30 @@ describe('WbsTagsGridComponent', () => {
     expect(component.onSaved).toHaveBeenCalled();
     expect(component.createTagDisabled$.next).toHaveBeenCalledWith(false);
     expect(component.isCellEditing).toEqual(false);
+  });
+
+  it('should call customDialog() and deleteRow() when delete button is clicked', () => {
+    jest.spyOn(dialogServiceStub, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+    initializeComponent();
+
+    component.onSelectionChanged({
+      selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] as any,
+    });
+    component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteWbsTag').itemClicked({});
+
+    expect(dialogServiceStub.customDialog).toHaveBeenCalledWith(
+      {
+        dialogHeight: "auto", 
+        dialogMinHeight: "120px",
+        dialogWidth: "445px", 
+        isCloseDisabled: false, 
+        message: "wbs.deleteTagDialogDescription",
+        primaryButtonText: "wbs.yesDeleteTag", 
+        secondaryButtonText: "wbs.noCancel",
+        title: "wbs.deleteTag", 
+        useInnerHTML: true
+      } as MEPDialogOptions
+    );
+    expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalled();
   });
 });

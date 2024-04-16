@@ -182,6 +182,14 @@ const estimatesReducer = createReducer(
       selectedEstimateLoaded: true,
     };
   }),
+  on(HcuiEstimateActions.createEstimateWithWbs, (state, action) => ({
+    ...state,
+    isSpinnerVisible: true
+  })),
+  on(HcuiEstimateActions.failedEstimateWithWbsCreation, (state, action) => ({
+    ...state,
+    isSpinnerVisible: false
+  })),
 );
 
 export function reducer(state: HcuiEstimatesState | undefined, action: Action) {
