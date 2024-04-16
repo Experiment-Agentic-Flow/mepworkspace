@@ -45,50 +45,43 @@ describe('MainPageBreadcrumbResolver', () => {
     subject = TestBed.inject(MainPageBreadcrumbResolver);
   });
 
-  [
-    { isEstimatesLandingPageEnabled: true },
-    { isEstimatesLandingPageEnabled: false },
-  ].forEach((testCase) => {
-    it('should load the list of breadcrumbs for selected estimate', () => {
-      const project: ProjectResponse = {
-        name: 'My project',
-        id: 'id',
-      } as ProjectResponse;
+  it('should load the list of breadcrumbs for selected estimate', () => {
+    const project: ProjectResponse = {
+      name: 'My project',
+      id: 'id',
+    } as ProjectResponse;
 
-      const allUserProjects: ProjectResponse[] = [project];
-      const stateService = TestBed.inject(BreadcrumbsStateService);
-      stateService.selectedProject$ = of(project);
-      stateService.allUserProjects$ = of(allUserProjects);
-      stateService.isEstimatesLandingPageEnabled$ = of(testCase.isEstimatesLandingPageEnabled);
+    const allUserProjects: ProjectResponse[] = [project];
+    const stateService = TestBed.inject(BreadcrumbsStateService);
+    stateService.selectedProject$ = of(project);
+    stateService.allUserProjects$ = of(allUserProjects);
 
+    const transloco = TestBed.inject(TranslocoService);
+    spyOn(transloco, 'translate')
+      .withArgs(['projectsText', 'allEstimatesText', 'notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
+      .and.returnValue(['Projects', 'All Estimates', 'Not Invited to Project']);
 
-      const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'translate')
-        .withArgs(['projectsText', 'noProjectText', 'allEstimatesText','notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
-        .and.returnValue(['Projects', 'Estimates Without A Project', 'All Estimates', 'Not Invited to Project']);
+    const expectedBreadcrumbsData: BreadcrumbData[] = [
+      {
+        path: '/projects',
+        name: 'Projects',
+      },
+      {
+        name: project.name,
+        path: `${project.id}/estimates`,
+      },
+    ];
 
-      const expectedBreadcrumbsData: BreadcrumbData[] = [
-        {
-          path: '/projects',
-          name: 'Projects',
-        },
-        {
-          name: project.name,
-          path: `${project.id}/estimates`,
-        },
-      ];
+    const route: ActivatedRouteSnapshot = {
+      params: {
+        projectId: 'id',
+      },
+    } as unknown as ActivatedRouteSnapshot;
 
-      const route: ActivatedRouteSnapshot = {
-        params: {
-          projectId: 'id',
-        },
-      } as unknown as ActivatedRouteSnapshot;
-
-      let result: BreadcrumbData[];
-      subject.resolve(route).subscribe((r) => {
-        result = r;
-        expect(result).toEqual(expectedBreadcrumbsData);
-      });
+    let result: BreadcrumbData[];
+    subject.resolve(route).subscribe((r) => {
+      result = r;
+      expect(result).toEqual(expectedBreadcrumbsData);
     });
   });
 
@@ -99,64 +92,17 @@ describe('MainPageBreadcrumbResolver', () => {
     { project: { name: '', id: null } },
     { project: { name: '', id: undefined } },
   ].forEach((testCase) => {
-    it('should load the list of project breadcrumbs if the estimates are without project and isEstimatesLandingPageEnabled is false', () => {
+    it('should load the list of allEstimates breadcrumbs if the estimates are without project', () => {
       const stateService = TestBed.inject(BreadcrumbsStateService);
       stateService.selectedProject$ = of(testCase as unknown as ProjectResponse);
 
       const allUserProjects: ProjectResponse[] = [{} as ProjectResponse];
       stateService.allUserProjects$ = of(allUserProjects);
 
-      stateService.isEstimatesLandingPageEnabled$ = of(false);
-
       const transloco = TestBed.inject(TranslocoService);
       spyOn(transloco, 'translate')
-        .withArgs(['projectsText', 'noProjectText', 'allEstimatesText','notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
-        .and.returnValue(['Projects', 'Estimates Without A Project', 'All Estimates', 'Not Invited to Project']);
-
-      const expectedBreadcrumbsData: BreadcrumbData[] = [
-        {
-          path: '/projects',
-          name: 'Projects',
-        },
-        {
-          path: `noproject/estimates`,
-          name: 'Estimates Without A Project',
-        },
-      ];
-
-      const route: ActivatedRouteSnapshot = {
-        params: {
-          projectId: null,
-        },
-      } as unknown as ActivatedRouteSnapshot;
-      let result: BreadcrumbData[];
-      subject.resolve(route).subscribe((r) => {
-        result = r;
-        expect(result).toEqual(expectedBreadcrumbsData);
-      });
-    });
-  });
-
-  [
-    { project: null },
-    { project: undefined },
-    { project: {} },
-    { project: { name: '', id: null } },
-    { project: { name: '', id: undefined } },
-  ].forEach((testCase) => {
-    it('should load the list of allEstimates breadcrumbs if the estimates are without project and isEstimatesLandingPageEnabled is true', () => {
-      const stateService = TestBed.inject(BreadcrumbsStateService);
-      stateService.selectedProject$ = of(testCase as unknown as ProjectResponse);
-
-      const allUserProjects: ProjectResponse[] = [{} as ProjectResponse];
-      stateService.allUserProjects$ = of(allUserProjects);
-
-      stateService.isEstimatesLandingPageEnabled$ = of(true);
-
-      const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'translate')
-        .withArgs(['projectsText', 'noProjectText', 'allEstimatesText', 'notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
-        .and.returnValue(['Projects', 'Estimates Without A Project', 'All Estimates', 'Not Invited to Project']);
+        .withArgs(['projectsText', 'allEstimatesText', 'notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
+        .and.returnValue(['Projects', 'All Estimates', 'Not Invited to Project']);
 
       const expectedBreadcrumbsData: BreadcrumbData[] = [
         {
@@ -178,57 +124,50 @@ describe('MainPageBreadcrumbResolver', () => {
     });
   });
 
-
-  [
-    { isEstimatesLandingPageEnabled: true },
-    { isEstimatesLandingPageEnabled: false },
-  ].forEach((testCase) => {
-    it('should load the list of breadcrumbs and set Not Invited to Project as projectName when the selectedProjectId is not in allUserProjects ', () => {
-      const project: ProjectResponse = {
-        name: 'My project',
-        id: 'id',
-      } as ProjectResponse;
+  it('should load the list of breadcrumbs and set Not Invited to Project as projectName when the selectedProjectId is not in allUserProjects ', () => {
+    const project: ProjectResponse = {
+      name: 'My project',
+      id: 'id',
+    } as ProjectResponse;
 
 
-      const selectedProject: ProjectResponse = {
-        name: 'My selected project',
-        id: 'newId',
-      } as ProjectResponse;
+    const selectedProject: ProjectResponse = {
+      name: 'My selected project',
+      id: 'newId',
+    } as ProjectResponse;
 
-      const allUserProjects: ProjectResponse[] = [project];
-      const stateService = TestBed.inject(BreadcrumbsStateService);
-      stateService.selectedProject$ = of(selectedProject);
-      stateService.allUserProjects$ = of(allUserProjects);
-      stateService.isEstimatesLandingPageEnabled$ = of(testCase.isEstimatesLandingPageEnabled);
+    const allUserProjects: ProjectResponse[] = [project];
+    const stateService = TestBed.inject(BreadcrumbsStateService);
+    stateService.selectedProject$ = of(selectedProject);
+    stateService.allUserProjects$ = of(allUserProjects);
 
-      const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'translate')
-        .withArgs(['projectsText', 'noProjectText', 'allEstimatesText','notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
-        .and.returnValue(['Projects', 'Estimates Without A Project', 'All Estimates', 'Not Invited to Project']);
+    const transloco = TestBed.inject(TranslocoService);
+    spyOn(transloco, 'translate')
+      .withArgs(['projectsText', 'allEstimatesText', 'notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
+      .and.returnValue(['Projects', 'All Estimates', 'Not Invited to Project']);
 
 
-      const expectedBreadcrumbsData: BreadcrumbData[] = [
-        {
-          path: '/projects',
-          name: 'Projects',
-        },
-        {
-          name: 'Not Invited to Project',
-          path: `${selectedProject.id}/estimates`,
-        },
-      ];
+    const expectedBreadcrumbsData: BreadcrumbData[] = [
+      {
+        path: '/projects',
+        name: 'Projects',
+      },
+      {
+        name: 'Not Invited to Project',
+        path: `${selectedProject.id}/estimates`,
+      },
+    ];
 
-      const route: ActivatedRouteSnapshot = {
-        params: {
-          projectId: 'newId',
-        },
-      } as unknown as ActivatedRouteSnapshot;
+    const route: ActivatedRouteSnapshot = {
+      params: {
+        projectId: 'newId',
+      },
+    } as unknown as ActivatedRouteSnapshot;
 
-      let result: BreadcrumbData[];
-      subject.resolve(route).subscribe((r) => {
-        result = r;
-        expect(result).toEqual(expectedBreadcrumbsData);
-      });
+    let result: BreadcrumbData[];
+    subject.resolve(route).subscribe((r) => {
+      result = r;
+      expect(result).toEqual(expectedBreadcrumbsData);
     });
   });
 });
