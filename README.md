@@ -10,6 +10,7 @@ Before running it make sure that you have the artifactory API Key. To get the ar
 1. Login to artifactory [artifactory](https://artifactory.trimble.tools/)
 2. Access you profile [artifactory_user_profile](https://artifactory.trimble.tools/ui/admin/artifactory/user_profile). There you can find the API Key.
 
+
 ## Helpful Links
 
 NgRx site: [https://ngrx.io/](https://ngrx.io/)
@@ -76,6 +77,48 @@ apps/ @@owners
 ```
 
 If any line in your CODEOWNERS file contains invalid syntax, the file will not be detected and will not be used to request reviews.
+
+## Troubleshooting problems building apps in the Monorepo
+
+**Handling Javascript "heap out of memory" build failures**
+
+Building some of the larger applications in the monorepo locally (e.g. HCUI) can result in an out of memory error which will look something like this
+
+```FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory```
+
+This problem can be solved by increasing the size of the heap memory which is allocated to Node which the Angular compiler uses when building the application.
+
+To do this set an environment variable ```NODE_OPTIONS``` to the value ```–-max-old-space-size=8192``` This will allocate 8Gb of memory to the heap - this should be enough to allow the application to build successfully. 
+
+Note that the separators need to be dashes not underscores and the first one is 2 dashes not one. Older versions of Node support both options but there have been issues with later versions which do not seem to work correctly if underscores are used in the environment variable.
+
+It is also possible to specify ```-–max-old-space-size=8192``` as a switch on the Node command itself but this will only be active for a single command, and to avoid unexpected errors if this is accidentally left off it is recommended that the environment variable be set instead.
+
+To configure this on Windows, from the Start button search for the word _Environment_ and choose the option “_Edit environment variables for your account_”. 
+
+Unless you are running  as Administrator you will only be able to set the environment variable for your user account. In any case, to avoid confusion it is recommended to only set the variable on either the user account or the system and not on both.
+
+Once you confirm you don’t have the variable already set (or delete one of either user or system if you have both already set) choose New and set the Variable name to ```NODE_OPTIONS``.
+
+Set the Variable value to ```-–max-old-space-size=8192``` 
+
+Choose OK
+
+If you have VSCode or a terminal window open you will need to close and re-open the window for the setting to take effect.
+
+If you are using WSL or other forms of Linux, you can set the environment variable in the ```.bash_profile``` or ```.profile``` configuration files (both will require restarting the shell).
+
+Once the environment variable has been set and the session restarted you can check the heap size configuration with the following command
+
+**On Windows**
+
+ ```node -e "console.log(require('v8').getHeapStatistics().heap_size_limit / (1024 * 1024))"```
+
+**On Linux**
+
+ ```node -e 'console.log(`node heap limit = ${require("v8").getHeapStatistics().heap_size_limit / (1024 * 1024)} Mb`)'```
+
+If the output is not 8192 then you should check you have set the environment variable correctly. If not then the build will likely not succeed. If all else fails after following these instructions and checking you have the environment variable set then please put a message on the Monorepo General chat with the value you have set for the ```NODE_OPTIONS``` environment variable to and the output of the relevant command above.
 
 ## Other Info
 
