@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
-import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
+import { ActiveCanvasService } from '../+state/active.canvas.service';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';

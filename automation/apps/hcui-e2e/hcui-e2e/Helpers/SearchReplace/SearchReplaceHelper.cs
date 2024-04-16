@@ -121,7 +121,7 @@ namespace hcui_e2e.Helpers.SearchReplace
     public void SearchAndSelectItemLibraryItem(EstimateLineItemData item)
     {
       FirstCommonStepsBeforeReplace(item.Source);
-      _searchAndReplacePage.ClickFirstItemListName();
+      _searchAndReplacePage.ClickItemListName();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _searchAndReplacePage.ClickFirstDataRow();
     }
@@ -130,7 +130,7 @@ namespace hcui_e2e.Helpers.SearchReplace
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _searchAndReplacePage.ClickFavoritesLink();
-      _searchAndReplacePage.ClickFirstItemListName(index);
+      _searchAndReplacePage.ClickItemListName(index);
       _searchAndReplacePage.ClickFirstDataRow();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -141,7 +141,6 @@ namespace hcui_e2e.Helpers.SearchReplace
       _searchAndReplacePage.ClickSecondItemListName();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _searchAndReplacePage.ClickFirstDataRow();
-      ClickOnReplaceItemButton();
     }
 
     public void CheckSingleOrMultipleInstance(bool shouldReplaceMultipleInstance)

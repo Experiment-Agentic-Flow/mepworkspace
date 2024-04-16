@@ -2,6 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using System;
 
 namespace hcui_e2e.Pages.FavoritesLists
 {
@@ -13,175 +14,143 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     #region By locators
 
-    private By _byAddItemsButton = By.Id("createFavoriteItem");
-    private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
-    private By _byClosePanel = By.Id("closePanel");
-    private By _byContentLanguage = By.CssSelector("div.ng-option");
-    private By _byCreateListButton = By.Id("createFavoriteList");
-    private By _byDeleteFavoriteItem = By.Id("deleteFavoriteItem");
-    private By _byDeleteFavoriteList = By.Id("deleteFavoriteList");
-    private By _byDescription = By.CssSelector("[data-test-field='description']");
-    private By _byEditButton = By.Id("editContainer");
-    private By _byFavoritesLists = By.Id("menuFavorites");
-    private By _byFavouriteContentLanguageSelect = By.Id("favouriteContentLanguageSelect");
-    private By _byFavouriteIndustrySelect = By.Id("favouriteIndustrySelect");
-    private By _byFavouriteNameInput = By.Name("favouriteNameInput");
-    private By _byHeaderName = By.CssSelector("[data-test-header='name']");
-    private By _byIndustry = By.CssSelector("[data-test-field='industry']");
-    private By _byIndustryToSelect = By.CssSelector(".ng-option-label");
-    private By _byItemLibrary = By.Id("menuItemLibrary");
-    private By _byItemType = By.CssSelector("[data-test-field='itemType']");
-    private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
+    private By _byAddListButton = By.Id("addListButton");
+    private By _byCancelNewList = By.Id("btnCancelNewList");
+    private By _byChevron = By.CssSelector(".dx-treelist-icon-container");
+    private By _byCreateListButton = By.Id("btnCreateList");
+    private By _byDeleteListButton = By.Id("deleteListButton");
+    private By _byEditButton = By.Id("editListButton");
+    private By _byFavoriteList = By.CssSelector("[data-test-isseeded='false']");
+    private By _byGreenToastMessage = By.Id("toastSuccess");
+    private By _byListName = By.Id("listDescription");
     private By _byMenuMyContent = By.Id("menuMycontent");
     private By _byModalCancel = By.Id("modalCancel");
-    private By _byModalCancelInTheDeleteItem = By.CssSelector("mep-custom-dialog #modalCancel");
     private By _byModalSubmit = By.Id("modalSubmit");
     private By _byMyContentMenuDownArrow = By.CssSelector(".menu-toggle-arrow.center.ticons.ticons-chevron_down");
-    private By _byName = By.CssSelector("[data-seeded='false']");
     private By _byNewFavoritesMenu = By.Id("menuNewFavorites");
-    private By _byNoItemsMessage = By.Id("noDataInfographic");
-    private By _bySize = By.CssSelector("[data-test-field='size']");
-    private By _bySource = By.CssSelector("[data-test-field='source']");
-    private By _byUniqueWarningMessage = By.CssSelector(".text-danger");
 
     #endregion By locators
 
     #region Methods
 
-    public string CatalogNumberDisplayed(int elementNo) => ActionsHelper.ReturnText(_byCatalogNumber, index: elementNo);
+    public void ClickMenuMyContent() => ActionsHelper.Click(_byMenuMyContent);
 
-    public bool CheckForFavoritesLists()
+    public bool IsMyContentMenuIsCollapsed() => ActionsHelper.IsElementDisplayed(_byMyContentMenuDownArrow, Times.FIVE_SECONDS);
+
+    public void ClickAddListButton() => ActionsHelper.Click(_byAddListButton);
+
+    public void ClickCreateListButton()
     {
-      bool isDisplayed;
+      ActionsHelper.MoveToElement(_byCreateListButton);
 
-      try
-      {
-        isDisplayed = ActionsHelper.IsElementDisplayed(_byFavoritesLists, Times.ONE_SECOND);
-      }
-      catch
-      {
-        isDisplayed = false;
-      }
-      return isDisplayed;
+      ActionsHelper.Click(_byCreateListButton);
     }
 
-    public void ClearName() => ActionsHelper.Clear(_byFavouriteNameInput);
-
-    public void ClickAddItemsButton() => ActionsHelper.Click(_byAddItemsButton);
-
-    public void ClickCancelButton() => ActionsHelper.Click(_byModalCancel);
-
-    public void ClickCancelButtonInTheDeleteItem() => ActionsHelper.Click(_byModalCancelInTheDeleteItem);
-
-    public void ClickContentLanguageDropdown() => ActionsHelper.Click(_byFavouriteContentLanguageSelect);
-
-    public void ClickCreateButton() => ActionsHelper.Click(_byModalSubmit);
-
-    public void ClickCreateListButton() => ActionsHelper.Click(_byCreateListButton);
-
-    public void ClickDeleteFavouriteItemButton() => ActionsHelper.Click(_byDeleteFavoriteItem);
-
-    public void ClickDeleteFavouriteListButton() => ActionsHelper.Click(_byDeleteFavoriteList);
+    public void ClickDeleteListButton() => ActionsHelper.Click(_byDeleteListButton);
 
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
 
-    public void ClickEditedTitleName(string title) => ActionsHelper.Click(By.CssSelector("[title='" + title + "']"));
-
-    public void ClickFavoriteItemAt(int index) => ActionsHelper.DoubleClick(_byCatalogNumber, index: index);
-
-    public void ClickFavoritesListsLink() => ActionsHelper.Click(_byFavoritesLists);
-
-    public void ClickFirstInFavoritesList() => ActionsHelper.Click(_byCatalogNumber, index: 0);
-
-    public void ClickMenuMyContent() => ActionsHelper.Click(_byMenuMyContent);
-
     public void ClickModalSubmit() => ActionsHelper.Click(_byModalSubmit);
+
+    public void ClickMyContentMenu() => ActionsHelper.Click(_byMenuMyContent);
 
     public void ClickNameDisplayed(int i)
     {
       try
       {
-        ActionsHelper.Click(_byName, index: i);
-        ActionsHelper.PressDownArrowKey();
+        ActionsHelper.MoveToElement(_byFavoriteList);
+        ActionsHelper.Click(_byFavoriteList);
       }
       catch (System.Exception)
       {
-        ActionsHelper.Click(_byName, index: i);
-        ActionsHelper.PressDownArrowKey();
+        ActionsHelper.MoveToElement(_byFavoriteList);
+        ActionsHelper.Click(_byFavoriteList);
       }
     }
 
-    public void ClickNewFavoritesListsLink() => ActionsHelper.Click(_byNewFavoritesMenu);
-
-    public void ClickSaveButton() => ActionsHelper.Click(_byModalSubmit);
-
-    public void ClickTitleName(string title) => ActionsHelper.Click(By.CssSelector("[title='" + title + "']"));
-
-    public int CountNameDisplayed() => ActionsHelper.ReturnCount(_byName, Times.FIVE_SECONDS);
-
-    public string DescriptionDisplayed(int elementNo) => ActionsHelper.ReturnText(_byDescription, index: elementNo);
-
-    public void DoubleClickTitleName(string title) => ActionsHelper.DoubleClick(By.CssSelector("[title='" + title + "']"));
-
-    public void EnterName(string listName) => ActionsHelper.SendKeys(_byFavouriteNameInput, listName);
-
-    public void EnterUpdatedName(string listName)
+    public void ClickNameDisplayed()
     {
-      ActionsHelper.Clear(_byFavouriteNameInput);
-      ActionsHelper.SendKeys(_byFavouriteNameInput, listName);
+      int dataTestRow = Convert.ToInt32(DataTestRow());
+      By _byFavoriteList = By.CssSelector($"[data-test-isseeded='false'][data-test-row='{dataTestRow}']");
+      try
+      {
+        ActionsHelper.MoveToElement(_byFavoriteList);
+        ActionsHelper.Click(_byFavoriteList);
+      }
+      catch (System.Exception)
+      {
+        ActionsHelper.MoveToElement(_byFavoriteList);
+        ActionsHelper.Click(_byFavoriteList);
+      }
     }
 
-    public string IndustryDisplayed() => ActionsHelper.ReturnText(_byIndustry);
+    public void ClickNestedNameDisplayed()
+    {
+      int dataTestRow = Convert.ToInt32(DataTestRow());
+      By _byFavoriteList = By.CssSelector($"[data-test-isseeded='false'][data-test-row='{dataTestRow + 1}']");
+      ActionsHelper.Click(_byFavoriteList);
+    }
 
-    public bool IsCreateButtonEnabled() => ActionsHelper.IsElementEnabled(_byModalSubmit, Times.FIVE_SECONDS);
+    public void ClickOnChevron()
+    {
+      int dataTestRow = Convert.ToInt32(DataTestRow());
+      ActionsHelper.Click(_byChevron, dataTestRow);
+    }
 
-    public bool IsMyContentMenuIsCollapsed() => ActionsHelper.IsElementDisplayed(_byMyContentMenuDownArrow, Times.FIVE_SECONDS);
+    public void ClickTitleName() => ActionsHelper.Click(_byFavoriteList);
 
-    public bool IsSaveButtonEnabled() => ActionsHelper.IsElementEnabled(_byModalSubmit, Times.FIVE_SECONDS);
+    public int CountNameDisplayed() => ActionsHelper.ReturnCount(_byFavoriteList, Times.FIVE_SECONDS);
 
-    public bool IsUniqueWarningMessageDisplayed() => ActionsHelper.IsElementVisible(_byUniqueWarningMessage, Times.FIVE_SECONDS);
+    public string DataTestRow() => ActionsHelper.ReturnAttributeValue(_byFavoriteList, "data-test-row");
 
-    public string ItemTypeDisplayed(int elementNo) => ActionsHelper.ReturnText(_byItemType, index: elementNo);
+    public void DragAndDropFavoriteList()
+    {
+      int dataTestRow = Convert.ToInt32(DataTestRow());
 
-    public string ManufacturerDisplayed(int elementNo) => ActionsHelper.ReturnText(_byManufacturer, index: elementNo);
+      By _byfirstFavoriteList = By.CssSelector($"[data-test-isseeded='false'][data-test-row='{dataTestRow}']");
 
-    public string NameDisplayedAt(int elementNo) => ActionsHelper.ReturnText(_byName, index: elementNo);
+      By _bySecondFavoriteList = By.CssSelector($"[data-test-isseeded='false'][data-test-row='{dataTestRow + 1}']");
 
-    public string NameDisplayedValue() => ActionsHelper.ReturnText(_byName);
+      ActionsHelper.DragAndDrop(_byfirstFavoriteList, _bySecondFavoriteList, indexSource: dataTestRow, indexTarget: dataTestRow + 1);
+    }
 
-    public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
+    public void EnterListName(string listName) => ActionsHelper.SendKeys(_byListName, listName);
 
-    public string SizeDisplayed(int elementNo) => ActionsHelper.ReturnText(_bySize, elementNo);
+    public bool IsCreateListButtonEnabled() => ActionsHelper.IsElementEnabled(_byCreateListButton, Times.ONE_SECOND);
 
-    public string SourceDisplayed(int elementNo) => ActionsHelper.ReturnText(_bySource, elementNo);
+    public bool IsMyContentMenuCollapsed() => ActionsHelper.IsElementDisplayed(_byMyContentMenuDownArrow, Times.FIVE_SECONDS);
 
-    public void WaitCatalogNumberExists() => WaitHelper.WaitUntilElementExists(_byCatalogNumber);
+    public string NameDisplayedValue() => ActionsHelper.ReturnText(_byFavoriteList, index: 0);
+
+    public string NestedFavoriteNameDisplayed() => ActionsHelper.ReturnText(_byFavoriteList, index: 1);
+
+    public void RenameListName(string editedName)
+    {
+      ActionsHelper.Clear(_byListName);
+      ActionsHelper.SendKeys(_byListName, editedName);
+    }
+
+    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
 
     public void WaitForCancelButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byModalCancel);
 
     public void WaitForCancelButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byModalCancel);
 
-    public void WaitForClosePanelToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byClosePanel);
+    public void WaitForCancelNewListButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCancelNewList);
 
-    public void WaitForEditedTitleNameToBeVisible(string title) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[title='" + title + "']"));
+    public void WaitForCreateButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateListButton);
 
-    public void WaitForFavoritesListsToBeDisplayed() => WaitHelper.WaitUntilElementIsClickable(_byFavoritesLists);
+    public void WaitForEditButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditButton);
 
-    public void WaitForFavoritesListsToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFavoritesLists);
+    public void WaitForFavoriteListDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFavoriteList);
 
-    public void WaitForFavoritesNameInputToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFavouriteNameInput);
+    public void WaitForFavoriteListNameToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFavoriteList);
 
-    public void WaitForHeaderNameToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byHeaderName);
+    public void WaitForInputTextBoxToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byListName);
 
-    public void WaitForMyContentToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byMenuMyContent);
+    public void WaitForGreenToastMessageToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
 
-    public void WaitForNameToExist() => WaitHelper.WaitUntilElementExists(_byName);
-
-    public void WaitForNewFavoritesMenuToBeDisplayed() => WaitHelper.WaitUntilElementIsClickable(_byNewFavoritesMenu);
-
-    public void WaitForTitleNameToBeVisible(string title) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[title='" + title + "']"));
-
-    public void WaitUntilNoItemsMessageIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoItemsMessage);
+    public void WaitForGreenToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byGreenToastMessage);
 
     #endregion Methods
   }

@@ -1,4 +1,3 @@
-export * from './lib/sxui-settings-model.module'
 export * from './lib/models/correspondence-contacts.model';
 export * from './lib/models/processing-option.model';
 export * from './lib/models/force-option.model';

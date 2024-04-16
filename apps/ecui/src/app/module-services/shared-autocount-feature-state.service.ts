@@ -13,7 +13,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 export class SharedAutocountFeatureStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   activeDrawing$: Observable<Drawing>;
-  allDrawings$: Observable<Drawing[]>;
+  allActiveDrawings$: Observable<Drawing[]>;
 
   constructor(
     drawingsFacade: DrawingsFacade,
@@ -23,7 +23,7 @@ export class SharedAutocountFeatureStateService extends StateService {
     super();
 
     this.activeDrawing$ = drawingsFacade.selectedDrawing$;
-    this.allDrawings$ = drawingsFacade.allDrawings$;
+    this.allActiveDrawings$ = drawingsFacade.allActiveDrawings$;
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
   }
 

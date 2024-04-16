@@ -371,6 +371,21 @@ const reducer = createReducer(
     }
   })),
 
+  on(DistributionBoardActions.setVoltageDropReserve, (state, { voltageDropReserve }) => ({
+    ...state,
+    distributionBoardEntity:
+    {
+      ...state.distributionBoardEntity,
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState, diversity:
+        {
+          ...state.distributionBoardEntity?.currentState?.diversity, voltageDropReserveInPercent: voltageDropReserve
+        }
+      }
+    }
+  })),
+
   on(DistributionBoardActions.setApplyEnabled, (state, { isApplyEnabled }) => ({ ...state, isApplyEnabled: isApplyEnabled })),
 
 );

@@ -24,7 +24,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     private GeneralExpensesHelper _generalExpensesHelper;
     private GeneralExpensesPage _generalExpensesPage;
     private WaitHelper _waitHelper;
-    private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData\Closeout\GeneralExpenses.json"));
+    private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/GeneralExpenses.json"));
     private int index = 1;
     private int selectRowIndex = 2;
 
