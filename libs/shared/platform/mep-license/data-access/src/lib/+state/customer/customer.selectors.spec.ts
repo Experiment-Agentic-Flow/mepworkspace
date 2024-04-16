@@ -154,4 +154,11 @@ describe('Customer Selectors', () => {
       expect(result).toEqual(null);
     });
   });
+
+  describe('getSelectedId()', () => {
+    it('should return the selectedId', () => {
+      const result = customerQuery.getSelectedId(storeState);
+      expect(result).toBe('456');
+    });
+  });
 });
