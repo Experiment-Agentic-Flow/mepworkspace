@@ -13,7 +13,7 @@ import { DeleteItemReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/mode
 
 export interface ICategoryScopeFacade {
     getLocalStorageUpdate(): BehaviorSubject<string>;
-    menuItemsUpdate(item: Item, defaultCategory: string, windowName: string): any;
+    menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory : string): any;
     downloadFitting(itemId: string): boolean;
     getFittings(systemName: string, categoryName: string): Item[];
     getTooltipItemInfo(item: Item, category: string): TooltipItem[];
