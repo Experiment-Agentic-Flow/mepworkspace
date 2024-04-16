@@ -33,7 +33,7 @@
       <div class="autoCountRepeatSearchList">
         <dx-scroll-view>
           <div class="items-container">
-            <div class="select-item" *ngFor="let drawing of allDrawings$ | async">
+            <div class="select-item" *ngFor="let drawing of allActiveDrawings$ | async">
               <div class="theme-checkbox-input" (click)="onRepeatTargetItemClicked(drawing)">
                 <input type="checkbox" [checked]="checkTargetAlreadySelected(drawing.pngPath, undefined)" />
                 <label class="theme-checkbox-label">{{ drawing.name }}</label>

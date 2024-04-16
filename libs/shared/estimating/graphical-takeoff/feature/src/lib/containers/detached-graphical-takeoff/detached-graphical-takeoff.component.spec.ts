@@ -53,7 +53,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     stateService.selectedEstimateId$ = of(<any>{ id: '123' });
     stateService.allLayers$ = EMPTY;
     stateService.selectedSubJob$ = EMPTY;
-    stateService.allDrawings$ = EMPTY;
+    stateService.allActiveDrawings$ = EMPTY;
     stateService.drawingsListFilterText$ = EMPTY;
 
     canvasCallbackHandler = MockService(CanvasCallbackHandler);
