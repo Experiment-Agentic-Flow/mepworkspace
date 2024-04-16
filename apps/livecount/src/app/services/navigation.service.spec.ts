@@ -10,7 +10,7 @@ describe('NavigationService', () => {
       const subject = new NavigationService(
         <any>{ selectedEstimate$: of() },
         <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
-        <any>{ allDrawings$: of([]) },
+        <any>{ allActiveDrawings$: of([]) },
       );
 
       const emissions = [];
@@ -24,7 +24,7 @@ describe('NavigationService', () => {
         const subject = new NavigationService(
           <any>{ selectedEstimate$: of({ physicalDrawings: [] }) },
           <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
-          <any>{ allDrawings$: of([]) }
+          <any>{ allActiveDrawings$: of([]) }
         );
         const emissions = [];
         subject.menuItems$.subscribe(v => emissions.push(v));
@@ -38,7 +38,7 @@ describe('NavigationService', () => {
         const subject = new NavigationService(
           <any>{ selectedEstimate$: of({ physicalDrawings: [] }) },
           <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
-          <any>{ allDrawings$: of([{ isDigitalDrawing: true }]) }
+          <any>{ allActiveDrawings$: of([{ isDigitalDrawing: true }]) }
         );
 
         const emissions = [];
