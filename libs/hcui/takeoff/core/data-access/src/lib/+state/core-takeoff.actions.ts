@@ -6,14 +6,6 @@ import { createAction, props } from '@ngrx/store';
 // By declaring an action here you are intending for that action to be dispatched by one of those takeoff libraries
 
 // Actions delcared here are NOT intended to be dispatched internally within the Core Takeoff libary, this is to ensure we maintain a public / private model.
-
-// Commands
-// Can be consumed by components directly via a command stream to enact the command resulting in an associated event where
-// neccessary to be dispatched.
-//
-// For example, the commitTakeoff command will be consumed by the takeoff panel component. The component once having performed
-// the operation to commit (form submit) would then dispatch the takeoffPanelCommitted event.
-
 export const updateTakeoffCount = createAction('[Core Takeoff] Update Takeoff Count', props<{ quantity: number }>());
 
 export const updateTakeoffLength = createAction(
@@ -48,6 +40,7 @@ export const takeoffEditSuccess = createAction('[Core Takeoff] Takeoff Edit Succ
 
 export const takeoffCommitFailure = createAction('[Core Takeoff] Takeoff Commit Failure');
 
+// Update payload to remove measure type from details and replace with payload of detail: TakeoffDetail + measure: TakeoffMeasure
 export const detailsLoaded = createAction(
   '[Core Takeoff] Details Loaded',
   props<{ count?: number, length?: number, isLinked?: boolean, details: TakeoffDetail & { measureType: ItemMeasureType } }>()

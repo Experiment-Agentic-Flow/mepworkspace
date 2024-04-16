@@ -20,7 +20,7 @@ describe('Takeoff Measure Selectors', () => {
       measureState.count = 1;
       measureState.length = 0;
       measureState.measureType = ItemMeasureType.Count;
-      measureState.isTakeoffMeasureReadOnly = true;
+      measureState.isLinked = true;
 
       const result = TakeoffMeasureQuery.getTakeoffMeasureState(storeState);
 
@@ -33,7 +33,7 @@ describe('Takeoff Measure Selectors', () => {
       measureState.count = 1;
       measureState.length = 0;
       measureState.measureType = ItemMeasureType.Count;
-      measureState.isTakeoffMeasureReadOnly = true;
+      measureState.isLinked = true;
 
       const result = TakeoffMeasureQuery.getTakeoffMeasureDetails(storeState);
 
@@ -41,38 +41,16 @@ describe('Takeoff Measure Selectors', () => {
         count: 1,
         length: 0,
         measureType: ItemMeasureType.Count,
-        isInEditMode: false,
-        isLinked: false,
-        isInLinkingMode: false,
+        isLinked: true,
       } as TakeoffMeasureState);
     });
   });
 
-  describe('getTakeoffMeasureTypeReadOnly', () => {
-    it('should return the takeoff measure type readonly flag', () => {
-      measureState.isTakeoffMeasureReadOnly = true;
+  describe('getIsTakeoffMeasureLinked', () => {
+    it('should return the takeoff measure linked flag', () => {
+      measureState.isLinked = true;
 
-      const result = TakeoffMeasureQuery.getIsTakeoffMeasureReadOnly(storeState);
-
-      expect(result).toEqual(true);
-    });
-  });
-
-  describe('getIsInEditMode', () => {
-    it('should return the takeoff measure edit mode flag', () => {
-      measureState.isInEditMode = true;
-
-      const result = TakeoffMeasureQuery.getIsInEditMode(storeState);
-
-      expect(result).toEqual(true);
-    });
-  });
-
-  describe('getIsInLinkingMode', () => {
-    it('should return the takeoff measure linking mode flag', () => {
-      measureState.isInLinkingMode = true;
-
-      const result = TakeoffMeasureQuery.getIsInLinkingMode(storeState);
+      const result = TakeoffMeasureQuery.getIsTakeoffMeasureLinked(storeState);
 
       expect(result).toEqual(true);
     });

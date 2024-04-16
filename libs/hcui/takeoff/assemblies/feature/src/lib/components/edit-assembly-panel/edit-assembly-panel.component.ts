@@ -64,9 +64,11 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   }
 
   ngAfterViewInit() {
-    // When an assembly is loaded for editing we want to force the user to
-    // Make a change before we allow saving. This is adding a temporary error
-    // on first load which gets cleared as soon as a value is changed.
-    this.detailComponent.takeoffForm.setErrors({ nochanges: true });
+    // When an assembly is loaded for editing, we want to force the user to make a change before we allow saving even though the form is valid.
+    // The below is a temporary workaround to resolve this by setting an artifical error after the data has been loaded into state.
+    // It should be removed as part of HON-26268: Rework Editing Assembly Requiring Changes Before Save
+    setTimeout(() => {
+      this.detailComponent.takeoffForm.setErrors({ nochanges: true });
+    }, 100);
   }
 }

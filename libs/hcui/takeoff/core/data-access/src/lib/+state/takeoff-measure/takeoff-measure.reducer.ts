@@ -29,14 +29,14 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
   on(TakeoffMeasureAction.countUpdated, (state, action) => {
     const newState = {
       ...state,
-      count: action.count,
+      count: action.quantity,
     };
     return newState;
   }),
   on(TakeoffMeasureAction.lengthUpdated, (state, action) => {
     const newState = {
       ...state,
-      length: action.length,
+      length: action.quantity,
     };
     return newState;
   }),
@@ -54,14 +54,23 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
     }
    
   }),
-  on(CoreTakeoffAction.updateTakeoffCount, (state, action) => ({
+  on(CoreTakeoffAction.updateTakeoffCount, (state, action) => {
+    const hasCount = !!action.quantity;
+    const hasLength = !!state.length;
+    return {
     ...state,
-    isLinked: !!action.quantity || !!state.length,
-  })),
-  on(CoreTakeoffAction.updateTakeoffLength, (state, action) => ({
+    count: action.quantity,
+    isLinked: hasCount || hasLength,
+  }}),
+  on(CoreTakeoffAction.updateTakeoffLength, (state, action) => {
+    const hasLength = !!action.quantity;
+    const hasCount = !!state.count;
+
+    return {
     ...state,
-    isLinked: !!action.quantity || !!state.count,
-  })),
+    length: action.quantity,
+    isLinked: hasLength || hasCount,
+  }}),
   on(CoreTakeoffAction.contentLoading, CoreTakeoffAction.contentLoadingForEdit, () => ({
     ...initialMeasureState,
   })),
@@ -75,10 +84,10 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
   on(CoreTakeoffAction.measureTypeChanged, (state, action) => ({
     ...state,
     measureType: action.measureType,
-    // When a consumer changes the type we look to maintain the consumer values unless 0 exists
-    // In that case specifically we want to remove the 0 and reset back to initial state values of null
-    // so that the values display empty as per default when the measure is changed and no value exists.
-    // This is very opinionated behavior, we probably want to re-think on how to approach it.
+    // When a consumer changes the type we look to maintain the consumer quantity values unless that value is 0.
+    // In the case of 0 specifically we want to remove it and reset back to initial state values of null so that the value
+    // display as empty (as per default when the measure is changed) and no value exists.
+    // This is very opinionated behavior and not one that entirely makes sense. Raised HON-26282 to investigate further.
     count: state.count === 0 ? null : state.count,
     length: state.length === 0 ? null : state.length
   }))

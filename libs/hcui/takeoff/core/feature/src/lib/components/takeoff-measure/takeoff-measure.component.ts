@@ -48,8 +48,8 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
 
   private unsubscribe$ = new Subject<void>();
   private withoutEmit = { emitEvent: false };
+  private isFormSyncInProgress = false;
   readonly formControlName = 'takeoffMeasure';
-
   readonly measureForm = this.formBuilder.group(
     {
       measureType: new FormControl<ItemMeasureType>(ItemMeasureType.Count),
@@ -58,13 +58,12 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
     },
     { validators: [this.countLengthValidator.bind(this)] } as AbstractControlOptions
   );
-
   readonly measureTypes: { displayName: string; value: ItemMeasureType }[];
 
   // Values should be dispalyed as empty when the quantity fields are disabled and the value is 0
   disabledFormatter = {
     formatter: (value) => (value || "").toString(),
-    parser: (text) => +text,
+    //parser: (text) => +text,
   };
   isMeasureLinked$: Observable<boolean>;
   showClearButton = signal(null);
@@ -81,41 +80,9 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
     this.updateFormValuesOnStateChange();
     this.updateStateOnFormChange();
 
-    this.takeoffMeasureFacade.updateTakeoffCount$
-      .pipe(
-        filter(() => this.measureForm.controls.count.enabled),
-        map((count) => (count.quantity >= this.minCountValue ? count.quantity : undefined)),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((count) => {
-        this.measureForm.controls.count.setValue(count);
-      });
-
-    this.takeoffMeasureFacade.updateTakeoffLength$
-      .pipe(
-        filter(() => this.measureForm.controls.length.enabled),
-        map((length) => (length.quantity >= this.minLengthValue ? length.quantity : undefined)),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((length) => {
-        this.measureForm.controls.length.setValue(length);
-      });
-
     this.isMeasureLinked$ = this.takeoffMeasureFacade.isMeasureLinked$.pipe(distinctUntilChanged());
 
-    this.takeoffMeasureFacade.isMeasureLinked$
-      .pipe(
-        filter((isLinked) => isLinked !== null),
-        take(1)
-      )
-      .subscribe((isLinkedFromLoad) => {
-        this.showClearButton.set(!isLinkedFromLoad);
-        this.isMeasureLinkedOnLoad.set(isLinkedFromLoad);
-        if (isLinkedFromLoad) {
-          this.measureForm.controls.count.disable();
-          this.measureForm.controls.length.disable();
-        }
-      });
+    this.handleMeasureLinkedOnLoad();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -155,6 +122,22 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
       this.takeoffMeasureFacade.countCleared();
       this.measureForm.controls.count.reset();
     }
+  }
+
+  private handleMeasureLinkedOnLoad() {
+    this.takeoffMeasureFacade.isMeasureLinked$
+      .pipe(
+        filter((isLinked) => isLinked !== null),
+        take(1)
+      )
+      .subscribe((isLinkedFromLoad) => {
+        this.showClearButton.set(!isLinkedFromLoad);
+        this.isMeasureLinkedOnLoad.set(isLinkedFromLoad);
+        if (isLinkedFromLoad) {
+          this.measureForm.controls.count.disable();
+          this.measureForm.controls.length.disable();
+        }
+      });
   }
 
   private focusQuantityInput() {
@@ -200,25 +183,36 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
         takeUntil(this.unsubscribe$)
       )
       .subscribe((measure) => {
-        this.measureForm.controls.measureType.setValue(measure.measureType, this.withoutEmit);
-        this.measureForm.controls.count.setValue(measure.count, this.withoutEmit);
-        this.measureForm.controls.length.setValue(measure.length, this.withoutEmit);
+        this.isFormSyncInProgress = true;
+        this.measureForm.controls.measureType.setValue(measure.measureType);
+        this.measureForm.controls.count.setValue(measure.count);
+        this.measureForm.controls.length.setValue(measure.length);
+        this.isFormSyncInProgress = false;
       });
   }
 
   private updateStateOnFormChange() {
-    this.measureForm.controls.count.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
+    this.measureForm.controls.count.valueChanges.pipe(
+      filter(() => !this.isFormSyncInProgress),
+      takeUntil(this.unsubscribe$),
+  ).subscribe((count) => {
       this.takeoffMeasureFacade.countUpdated(count);
       this.countChanged.emit(count);
     });
 
-    this.measureForm.controls.length.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
+    this.measureForm.controls.length.valueChanges.pipe(
+      filter(() => !this.isFormSyncInProgress),
+      takeUntil(this.unsubscribe$)
+    ).subscribe((length) => {
       this.takeoffMeasureFacade.lengthUpdated(length);
       this.lengthChanged.emit(length);
     });
 
     this.measureForm.controls.measureType.valueChanges
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(
+        filter(() => !this.isFormSyncInProgress),
+        takeUntil(this.unsubscribe$)
+      )
       .subscribe((measureType: ItemMeasureType) => {
         this.takeoffMeasureFacade.measureTypeSelected(measureType);
       });
