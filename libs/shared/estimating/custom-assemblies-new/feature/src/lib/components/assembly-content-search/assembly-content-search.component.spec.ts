@@ -30,7 +30,7 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   const toastServiceStub = MockService(MepToastService, {
-    error(msg: string, id: string = 'toastError', duration: number = 2000, msgArray: string[] = null) {}
+    error(msg: string, id: string = 'toastError', duration: number = 2000, msgArray: string[] = null) { }
   });
 
   const assembliesFacadeStub = {
@@ -61,8 +61,9 @@ describe('AssemblyContentSearchComponent', () => {
         HttpClientTestingModule,
       ],
       providers: [
-        { provide: MepToastService, 
-          useFactory: ()=>toastServiceStub,
+        {
+          provide: MepToastService,
+          useFactory: () => toastServiceStub,
         },
         {
           provide: StateService,
@@ -78,6 +79,12 @@ describe('AssemblyContentSearchComponent', () => {
       set: {
         imports: [
           TranslocoTestingModule,
+        ],
+        providers: [
+          {
+            provide: MepToastService,
+            useFactory: () => toastServiceStub,
+          },
         ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
@@ -161,10 +168,10 @@ describe('AssemblyContentSearchComponent', () => {
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
     const assemblyItems = new Array(101).fill({}).map(() => ({ ...assemblyItem }));
     assembliesFacade.assemblyItems$ = of(assemblyItems);
- 
-    const addItemSubject = new Subject<any>();  
+
+    const addItemSubject = new Subject<any>();
     const toastService = TestBed.inject(MepToastService);
-    const toastSpy = jest.spyOn(toastService, 'error');
+    jest.spyOn(toastService, 'error').mockImplementation();
     const spyAddItem = jest.spyOn(assembliesFacade, 'addAssemblyItem');
     const searchOptions = <any>{
       api: {
@@ -177,7 +184,8 @@ describe('AssemblyContentSearchComponent', () => {
 
     addItemSubject.next({ data: [item], providerKey: Catalog.ItemLibrary });
 
-  expect(spyAddItem).toBeCalledTimes(0);
+    expect(spyAddItem).toBeCalledTimes(0);
+    expect(toastService.error).toBeCalledTimes(1);
   });
   describe('onContentSearchReady- Topaz item', () => {
 
@@ -314,7 +322,10 @@ describe('AssemblyContentSearchComponent', () => {
       it(testCase.message, () => {
         const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
         const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+
         assembliesFacade.assemblyItems$ = of([assemblyItem]);
+
+        const toastService = TestBed.inject(MepToastService);
         const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItem');
         const addItemSubject = new Subject<any>();
         const searchOptions = <any>{
