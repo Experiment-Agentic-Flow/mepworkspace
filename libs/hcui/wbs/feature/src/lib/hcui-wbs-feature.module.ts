@@ -30,6 +30,7 @@ import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';
 import { EstimateWbsComponent } from './containers/estimate-wbs/estimate-wbs.component';
 import { featureScopeFactory } from '@hcworkspace/shared/estimating/wbs/feature';
+import { EstimateWbsTagsComponent } from './containers/estimate-tags/estimate-wbs-tags.component';
 
 export const wbsFeatureRoutes: Route[] = [
   {
@@ -89,6 +90,27 @@ export const estimateWbsRoutes: Route[] = [
       },
       menuType: 'Estimates',
       menuItemIds: ['menuEstimateWBS']
+    },
+  },
+  {
+    path: ':wbsEstimateCategory',
+    component: EstimateWbsTagsComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: {
+        name: 'TruEst_DEV_EstimateLevelWBS',
+        redirectTo: '/all-estimates',
+        useDefaultRedirect: false,
+      },
+      menuType: 'Estimates',
+      menuItemIds: ['menuEstimateWBS'],
+
+    },
+    resolve: {
+      CompanyWbsTagsResolver,
+      breadcrumbData: CompanyWbsBreadcrumbResolver,
     },
   },
 ];
