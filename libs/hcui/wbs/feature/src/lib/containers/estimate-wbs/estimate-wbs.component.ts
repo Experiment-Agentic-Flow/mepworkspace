@@ -3,13 +3,17 @@ import { CommonModule } from '@angular/common';
 import { WbsCategoryGridComponent, WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateWbsCategoryGridConfig } from './configuration/estimate-wbs-category-grid-config';
-import ArrayStore from 'devextreme/data/array_store';
-import DataSource from 'devextreme/data/data_source';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
-import { Observable, of } from 'rxjs';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Observable, combineLatest, of } from 'rxjs';
 import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-estimate-wbs',
@@ -29,46 +33,55 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 })
 export class EstimateWbsComponent {
   gridOptions: MEPGridOptions;
-  mockWbsList: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry }[] = [{
-    id: '1',
-    name: 'WBS 1',
-    treeName: 'WBS 1',
-    forestId: '1',
-    industry: DiscriminatorIndustry.Electrical
-  }, {
-    id: '2',
-    name: 'WBS 2',
-    treeName: 'WBS 2',
-    forestId: '2',
-    industry: DiscriminatorIndustry.Mechanical
-  }];
+  wbsList: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry }[];
+  selectedEstimate: Estimate;
 
   translationScope: ProviderScope;
   isTranslationLoaded$: Observable<boolean> = of(false);
 
   constructor(
+    private wbsStateService: WbsStateService,
+    private estimateFacade: HcuiEstimatesFacade,
+    private wbsFacade: WbsFacade,
     private estimateWbsCategoryGridConfig: EstimateWbsCategoryGridConfig,
     private translocoService: TranslocoService,
+    private router: Router,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
-    
-    this.translocoService.selectTranslate('grid.name', {}, this.translationScope)
-      .pipe(takeUntilDestroyed()).subscribe(() => {
+
+    combineLatest([
+      this.wbsStateService.companySettings$,
+      this.wbsStateService.estimateWbsTreeList$,
+      this.translocoService.selectTranslate('grid.name', {}, this.translationScope)])
+      .pipe(takeUntilDestroyed())
+      .subscribe(([companySettings, estimateWbs]) => {
         this.isTranslationLoaded$ = of(true);
         this.gridOptions = this.estimateWbsCategoryGridConfig.getGridOptions();
+
+        this.estimateFacade.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => {
+            this.selectedEstimate = estimate;
+        });
+
+        this.wbsList = estimateWbs.map((category) => ({
+          id: category.id,
+          name: this.translocoService.translate('workBreakdownStructure.treeNames.' + category.name),
+          treeName: category.name,
+          forestId: companySettings.estimationSettings.wbsForestId,
+          industry: this.selectedEstimate.industry
+        }));
 
         this.gridOptions.dataSource = new DataSource({
           store: new ArrayStore({
             key: 'id',
-            data: this.mockWbsList
+            data: this.wbsList
           }),
         });
       });
   }
 
-  openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; forestId: string }) {
-    // this will be implemented as part of HON-25874 ticket
-    console.log('Opening category:', wbsCategory);
+  openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; forestId: string, industry: DiscriminatorIndustry }) {
+    this.wbsFacade.setSelectedCategory(wbsCategory);
+    this.router.navigate(['/estimatewbs/', wbsCategory.name]);
   }
 }
