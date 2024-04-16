@@ -520,11 +520,11 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.duplicateAssembly),
       concatMap((action) => {
-        //if (!action.createAssemblyRequest.assemblyId) {
+        if (!action.createAssemblyRequest.assemblyId) {
           // No source assembly id is specified
           this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDuplicate'));
           return of(AssembliesActions.duplicateAssemblyFailure());
-       // }
+        }
         return this.assembliesService.createAssembly(action.createAssemblyRequest).pipe(
           map((createAssemblyResponse) => {
             const assembly: Assembly = {
