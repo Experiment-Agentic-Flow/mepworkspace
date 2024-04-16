@@ -30,6 +30,7 @@ export class SplitPrimaryDrawingComponent implements AfterViewInit{
   isSpinnerVisible = false;
   isDrawingCompareMode = false;
   drawingCompareConfig: DrawingCompareConfig;
+  isPrimaryDrawingDisabled = false;
 
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
@@ -105,6 +106,12 @@ export class SplitPrimaryDrawingComponent implements AfterViewInit{
     this.stateService.selectedEstimateId$
       .pipe(takeUntilDestroyed())
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
+
+    this.primaryDrawingFacade.broadcastedSetIsPrimaryDrawingDisabled$
+      .pipe(takeUntilDestroyed())
+      .subscribe((action) => {
+        this.isPrimaryDrawingDisabled = action.payload.isPrimaryDrawingDisabled;
+      });
   }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
@@ -175,7 +182,7 @@ export class SplitPrimaryDrawingComponent implements AfterViewInit{
     this.primaryDrawingFacade.activeTakeoff$
       .pipe(
         takeUntilDestroyed(),
-        filter((activeTakeoff) => !!activeTakeoff)
+        filter((activeTakeoff) => !!activeTakeoff && !this.isPrimaryDrawingDisabled)
       )
       .subscribe((activeTakeoff) => {
         this.estimateLineItemId = activeTakeoff.estimateLineItemId;

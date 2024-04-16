@@ -383,5 +383,16 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(subject.clearToken$).toBeObservable(hot('a', { a: new MepAuthenticateActions.ClearTokenUnderFeatureFlag(true) }));
     });
+
+    it('should go with false if clearLocalStorage$ is undefined', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'license$').and.returnValue(of({ id: 'id' } as TrimbleLicense));
+      spyOnProperty(stateService, 'clearLocalStorage$').and.returnValue(undefined);
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: new MepAuthenticateActions.ClearToken() });
+
+      expect(subject.clearToken$).toBeObservable(hot('a', { a: new MepAuthenticateActions.ClearTokenUnderFeatureFlag(false) }));
+    });
   });
 });

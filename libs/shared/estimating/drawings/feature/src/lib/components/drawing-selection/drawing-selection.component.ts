@@ -22,7 +22,7 @@ export class DrawingSelectionComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.drawingsFacade.allDrawings$
+    this.drawingsFacade.allActiveDrawings$
       .pipe(take(1))
       .subscribe((drawings) => {
         this.drawings = drawings;
