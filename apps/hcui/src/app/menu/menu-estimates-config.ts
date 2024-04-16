@@ -45,7 +45,7 @@ export class MenuEstimatesConfig {
       })
     );
 
-    const takeOffLink$ = this.drawingsFacade.allDrawings$.pipe(
+    const takeOffLink$ = this.drawingsFacade.allActiveDrawings$.pipe(
       map((drawings) => {
         const hasDigitalDrawing = drawings?.some((d) => d.isDigitalDrawing);
         return hasDigitalDrawing ? [this.menuDefinition.graphicalTakeoff()] : [this.menuDefinition.estimateTakeoff()];

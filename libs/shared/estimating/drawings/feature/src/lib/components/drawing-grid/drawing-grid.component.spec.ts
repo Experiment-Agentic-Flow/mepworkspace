@@ -129,7 +129,7 @@ describe('DrawingGridComponent', () => {
       activeSort$: EMPTY,
       busy$: of(false),
       convertingDrawings$: EMPTY,
-      currentDrawings$: EMPTY,
+      currentActiveDrawings$: EMPTY,
     });
 
     estimatesFacade = MockService(EstimatesFacade, {
@@ -458,7 +458,7 @@ describe('DrawingGridComponent', () => {
 
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.currentDrawings$ = <any>(
+      drawingsFacade.currentActiveDrawings$ = <any>(
         of([
           { id: 'drawing-id-1', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
         ])
@@ -489,7 +489,7 @@ describe('DrawingGridComponent', () => {
 
     it('should filter out non physical drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.currentDrawings$ = <any>of([
+      drawingsFacade.currentActiveDrawings$ = <any>of([
         {
           id: 'drawing-id-1',
           scaleId: NOT_SET_SCALE_ID,
@@ -822,7 +822,7 @@ describe('DrawingGridComponent', () => {
     scaleService.scales$ = of([]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.currentDrawings$ = of([
+    drawingsFacade.currentActiveDrawings$ = of([
       <any>{
         id: '1',
         name: 'drawingId',
@@ -848,7 +848,7 @@ describe('DrawingGridComponent', () => {
     scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.currentDrawings$ = of([
+    drawingsFacade.currentActiveDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
     ]);
     createComponent();
@@ -864,7 +864,7 @@ describe('DrawingGridComponent', () => {
     scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.currentDrawings$ = of([
+    drawingsFacade.currentActiveDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: null, isDigitalDrawing: true },
       { id: '1', name: 'drawingId', scale: null, scaleId: NOT_SET_SCALE_ID, isDigitalDrawing: true },
     ]);
@@ -1626,7 +1626,7 @@ describe('DrawingGridComponent', () => {
       // and all the functionalities will not work anymore.
       const drawings = Object.freeze([{ name: 'drawing-name' }]) as Drawing[];
       const scales = [{ name: 'scale-name1' }] as Scale[];
-      drawingsFacade.currentDrawings$ = of(drawings);
+      drawingsFacade.currentActiveDrawings$ = of(drawings);
       drawingsFacade.convertingDrawings$ = of([]);
       scalesServiceStub.scales$ = of(scales);
 

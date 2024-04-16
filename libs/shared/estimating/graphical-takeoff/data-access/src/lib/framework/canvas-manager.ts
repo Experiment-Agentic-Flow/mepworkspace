@@ -1227,7 +1227,7 @@ export class CanvasManager {
 
       objectsToUpdate.forEach((objToUpdate) => {
         Object.keys(properties).forEach((propKey) => {
-          if (this.canUpdateProperty(initialObj, propKey, properties)) {
+          if (this.canUpdateProperty(objToUpdate, propKey, properties, initialObj)) {
             objToUpdate[propKey] = properties[propKey];
           }
         });
@@ -1243,16 +1243,16 @@ export class CanvasManager {
     this.bindObjectDecorations();
   }
 
-  private canUpdateProperty(initialObj, propKey: string, properties: AnnotationPropertiesToUpdate) {
-    if (initialObj.groupType === AnnotationGroupType.note) {
+  private canUpdateProperty(objToUpdate: FabricAnnotation, propKey: string, properties: AnnotationPropertiesToUpdate, initialObj) {
+    if (objToUpdate.groupType === AnnotationGroupType.note) {
       return !['baseStroke', 'strokeWidth'].includes(propKey);
     }
 
-    if (initialObj.groupType === AnnotationGroupType.circle) {
+    if (objToUpdate.groupType === AnnotationGroupType.circle) {
       return !['circleStyle', 'radius', 'pointText'].includes(propKey);
     }
 
-    if (initialObj.groupType === AnnotationGroupType.lineHighlighter && initialObj.type === AnnotationType.circle) {
+    if (objToUpdate.groupType === AnnotationGroupType.lineHighlighter && objToUpdate.type === AnnotationType.circle) { 
       return false;
     }
 

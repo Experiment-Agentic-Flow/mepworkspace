@@ -108,8 +108,9 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _projectHelper.DeleteAllProjects();
     }
 
-    public void CommonStepsToVerifyAnUnlinkedItem(string measureType, bool checkInSplit = false)
+    public void CommonStepsToVerifyAnUnlinkedItem(string measureType, bool checkInSplit = false, bool navigateToPrimaryDrawingWindow = false, bool doneSplit = false)
     {
+      int[] xyCoords = { 200, 200, 400, 400 };
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -118,10 +119,25 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
       _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsNotPresent();
 
-      _linkAndUnlinkAnnotationPage.VerifyRedUnlinkedBadgIsPresent();
+      if (navigateToPrimaryDrawingWindow)
+      {
+        _commonHelper.NavigateToPrimaryDrawingWindow();
+        _waitHelper.PowerNap("large");
+        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+        _waitHelper.PowerNap("large");
+        _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+        _waitHelper.PowerNap("large");
+      }
 
       VerifyDataInAnnotationDetailsPanel(measureType, checkInSplit);
 
+      _linkAndUnlinkAnnotationPage.VerifyRedUnlinkedBadgIsPresent();
+
+      if (doneSplit)
+      {
+        _commonHelper.NavigateToPrimaryApplicationWindow();
+        _graphicalTakeOffPage.ClickCombineWindowsButton();
+      }
       _projectHelper.DeleteAllProjects();
     }
 

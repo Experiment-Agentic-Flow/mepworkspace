@@ -47,7 +47,7 @@ describe('BreakdrawingComponent', () => {
     };
 
     const stateService = <any>{
-      get allDrawings$() {
+      get allActiveDrawings$() {
         return of([
           {
             id: 'estimateId',
@@ -377,9 +377,9 @@ describe('BreakdrawingComponent', () => {
       ],
     },
   ].forEach((testCase) => {
-    it('should map the drawings name based on drawingId and allDrawings$ or set No Drawing if the drawing was removed', () => {
+    it('should map the drawings name based on drawingId and allActiveDrawings$ or set No Drawing if the drawing was removed', () => {
       const stateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(stateService, 'allDrawings$').and.returnValue(of(testCase.drawings));
+      spyOnProperty(stateService, 'allActiveDrawings$').and.returnValue(of(testCase.drawings));
       spyOnProperty(stateService, 'selectedEstimatePhysicalDrawings$').and.returnValue(of(testCase.physicalDrawings));
 
       const closeoutFacade = TestBed.inject(CloseoutFacade);
