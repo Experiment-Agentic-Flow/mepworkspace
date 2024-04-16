@@ -21,7 +21,8 @@ import {
   DxTooltipModule,
   DxContextMenuModule,
   DxTextBoxModule,
-  DxDataGridModule
+  DxDataGridModule,
+  DxRadioGroupModule
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -91,6 +92,7 @@ import { SystemManagerComponent } from './components/system-manager/system-manag
 import { SystemManagerRowTemplateComponent } from './components/system-manager/system-manager-row-template/system-manager-row-template.component';
 import { AddNewSpecificationComponent } from './components/add-new-specification/add-new-specification.component';
 import {ProjectDataComponent} from './components/add-family-information/project-data/project-data-component';
+import { AddProjectParameterComponent } from './components/add-project-parameter/add-project-parameter.component';
 
 @NgModule({
   imports: [
@@ -120,6 +122,7 @@ import {ProjectDataComponent} from './components/add-family-information/project-
     DxProgressBarModule,
     DxDataGridModule,
     DxListModule,
+    DxRadioGroupModule
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -182,7 +185,8 @@ import {ProjectDataComponent} from './components/add-family-information/project-
     AddNewSpecificationComponent,
     RemoveSystemCategoryComponent,
     SysqueSystemCategoryOptionsComponent,
-    ProjectDataComponent
+    ProjectDataComponent,
+    AddProjectParameterComponent,
   ],
   exports: [
     ShiftSegmentComponent,
@@ -240,7 +244,8 @@ import {ProjectDataComponent} from './components/add-family-information/project-
     AddNewSpecificationComponent,
     RemoveSystemCategoryComponent,
     SysqueSystemCategoryOptionsComponent,
-    ProjectDataComponent
+    ProjectDataComponent,
+    AddProjectParameterComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
