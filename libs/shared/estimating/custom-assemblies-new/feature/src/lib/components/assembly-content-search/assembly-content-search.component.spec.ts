@@ -1,6 +1,6 @@
 /* tslint:disable:no-unused-variable */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, tick } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { AssemblyItemUi, CalculationBaseType, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -15,6 +15,7 @@ import { Guid } from 'guid-typescript';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('AssemblyContentSearchComponent', () => {
   let component: AssemblyContentSearchComponent;
@@ -26,6 +27,10 @@ describe('AssemblyContentSearchComponent', () => {
 
   const stateServiceStub = MockService(StateService, {
     contentProviders$: EMPTY,
+  });
+
+  const toastServiceStub = MockService(MepToastService, {
+    error(msg: string, id: string = 'toastError', duration: number = 2000, msgArray: string[] = null) {}
   });
 
   const assembliesFacadeStub = {
@@ -56,6 +61,9 @@ describe('AssemblyContentSearchComponent', () => {
         HttpClientTestingModule,
       ],
       providers: [
+        { provide: MepToastService, 
+          useFactory: ()=>toastServiceStub,
+        },
         {
           provide: StateService,
           useFactory: () => stateServiceStub,
@@ -86,6 +94,23 @@ describe('AssemblyContentSearchComponent', () => {
 
   it('should add the content search configuration for each content provider', () => {
     const stateService: StateService = TestBed.inject(StateService);
+    const assemblyItems = [
+      {
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+      } as AssemblyItemUi,
+    ];
+
+
+    const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.assemblyItems$ = of(assemblyItems);
     stateService.contentProviders$ = of(<ContentProvider[]>[
       { providerKey: "first", contentSearchConfig: { providerName: 'first' } },
       { providerKey: "ItemLibrary", contentSearchConfig: { providerName: 'ItemLibrary' } },
@@ -107,6 +132,53 @@ describe('AssemblyContentSearchComponent', () => {
     );
   });
 
+
+  it("onContentSearchReady- toast error", () => {
+    const assemblyItem =
+      {
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+      } as AssemblyItemUi;
+    const item = {
+      id: 'component ID',
+      itemDescription: 'description',
+      size: '1/2',
+      unitPrice: 2,
+      laborHours: 3,
+      priceQuantity: 7,
+      laborQuantity: 0,
+      measureType: MeasureType.Count,
+      modelSources: ['buildingData'],
+    };
+
+    const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+    const assemblyItems = new Array(101).fill({}).map(() => ({ ...assemblyItem }));
+    assembliesFacade.assemblyItems$ = of(assemblyItems);
+ 
+    const addItemSubject = new Subject<any>();  
+    const toastService = TestBed.inject(MepToastService);
+    const toastSpy = jest.spyOn(toastService, 'error');
+    const spyAddItem = jest.spyOn(assembliesFacade, 'addAssemblyItem');
+    const searchOptions = <any>{
+      api: {
+        events: {
+          searchItemsAdded$: addItemSubject.asObservable(),
+        },
+      },
+    };
+    fixture.componentInstance.onContentSearchReady(searchOptions);
+
+    addItemSubject.next({ data: [item], providerKey: Catalog.ItemLibrary });
+
+  expect(spyAddItem).toBeCalledTimes(0);
+  });
   describe('onContentSearchReady- Topaz item', () => {
 
     const expectedAssemblyItemUndefinedValues: AssemblyItemUi = {
@@ -220,6 +292,19 @@ describe('AssemblyContentSearchComponent', () => {
       measureType: MeasureType.Count,
       modelSources: ['buildingData'],
     };
+
+    const assemblyItem =
+      {
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+      } as AssemblyItemUi;
     [
       { expected: expectedAssemblyItemUndefinedValues, item: itemUndefinedValues, message: "should use default values when an assembly search result is added and the values are undefined" },
       { expected: expectedAssemblyItemProvidedValue, item: itemProvidedValue, message: "should use the provided values when an topaz search result with values is added" },
@@ -229,6 +314,7 @@ describe('AssemblyContentSearchComponent', () => {
       it(testCase.message, () => {
         const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
         const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+        assembliesFacade.assemblyItems$ = of([assemblyItem]);
         const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItem');
         const addItemSubject = new Subject<any>();
         const searchOptions = <any>{
@@ -367,29 +453,43 @@ describe('AssemblyContentSearchComponent', () => {
       }
     };
 
+    const assemblyItem =
+      {
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+      } as AssemblyItemUi;
+
     [
       { expected: expectedAssemblyCustomItemUndefinedValues, item: customItemUndefinedValues, message: "should use default values when an assembly search result is added and the values are undefined" },
       { expected: expectedAssemblyCustomItemProvidedValue, item: customItemProvidedValue, message: "should use the provided values when an custom item search result with values is added" },
       { expected: expectedAssemblyCustomItemNoPriceQty, item: customItemNoPriceQty, message: "should use the laborQuantity value when an custom item search result with no priceQuantity value is added" },
       { expected: expectedAssemblyCustomItemNoLaborQty, item: customItemNoLaborQty, message: "should use the priceQuantity value when an custom item search result with no laborQuantity value is added" },
     ].forEach(testCase =>
-    it(testCase.message, () => {
-      const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
-      const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-      const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItem');
-      const addItemSubject = new Subject<any>();
-      const searchOptions = <any>{
-        api: {
-          events: {
-            searchItemsAdded$: addItemSubject.asObservable(),
+      it(testCase.message, () => {
+        const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+        const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+        assembliesFacade.assemblyItems$ = of([assemblyItem]);
+        const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItem');
+        const addItemSubject = new Subject<any>();
+        const searchOptions = <any>{
+          api: {
+            events: {
+              searchItemsAdded$: addItemSubject.asObservable(),
+            },
           },
-        },
-      };
-      fixture.componentInstance.onContentSearchReady(searchOptions);
+        };
+        fixture.componentInstance.onContentSearchReady(searchOptions);
 
-      addItemSubject.next({ data: [testCase.item], providerKey: Catalog.ItemLibrary });
+        addItemSubject.next({ data: [testCase.item], providerKey: Catalog.ItemLibrary });
 
-      expect(addAssemblyItemSpy).toHaveBeenCalledWith(testCase.expected);
-    }));
+        expect(addAssemblyItemSpy).toHaveBeenCalledWith(testCase.expected);
+      }));
   });
 });

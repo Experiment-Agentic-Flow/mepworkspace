@@ -57,7 +57,8 @@
     "addButtonTooltip": "Ajouter l'article dans l'assemblage",
     "addButtonDisabledTooltip": "Sélectionner l'article à ajouter à l'assemblage",
     "successAddItem": "Article ajouté avec succès dans l'assemblage",
-    "failureAddItem": "Erreur lors de l'ajout de l'article dans l'assemblage"
+    "failureAddItem": "Erreur lors de l'ajout de l'article dans l'assemblage",
+    "addItemFailMessage":"L'élément n'a pas été ajouté.  Le nombre maximum d'éléments dans un assemblage est de {{limit}}."
   },
   "assemblyDetails": {
     "nameLabel": "Nom de l'assemblage",

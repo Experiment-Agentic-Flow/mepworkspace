@@ -3,7 +3,7 @@ import { ContentSearchOptions, SharedContentUnifiedSearchFeatureModule } from '@
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { AssemblyItemUi, CalculationBaseType, ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
-import { map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
@@ -12,6 +12,7 @@ import { Guid } from 'guid-typescript';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { combineLatest } from 'rxjs';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-assembly-content-search',
@@ -25,6 +26,7 @@ import { combineLatest } from 'rxjs';
     SharedContentUnifiedSearchFeatureModule
   ],
   providers: [
+    MepToastService,
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
@@ -35,10 +37,12 @@ import { combineLatest } from 'rxjs';
 export class AssemblyContentSearchComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
 
+  private readonly topazLimit:number =100;
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
+    private toastService: MepToastService,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
   ) {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
@@ -74,14 +78,19 @@ export class AssemblyContentSearchComponent implements OnInit {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemsAdded$.subscribe((item: any) => {
-      let assemblyItem: AssemblyItemUi;
-      if (item.providerKey === Catalog.ItemLibrary) {
-        assemblyItem = this.convertFromItemLibraryItemToAssemblyItem(item);
+    options.api.events.searchItemsAdded$.pipe(withLatestFrom(this.assembliesFacade.assemblyItems$)).subscribe(([item, assemblyItems]) => {
+ 
+      if (assemblyItems.length > this.topazLimit) {
+        this.toastService.error(this.translocoService.translate('assemblies.assembliesContentSearch.addItemFailMessage', {limit:this.topazLimit}));
       } else {
-        assemblyItem = this.convertFromTopazToAssemblyItem(item);
+        let assemblyItem: AssemblyItemUi;
+        if (item.providerKey === Catalog.ItemLibrary) {
+          assemblyItem = this.convertFromItemLibraryItemToAssemblyItem(item);
+        } else {
+          assemblyItem = this.convertFromTopazToAssemblyItem(item);
+        }
+        this.assembliesFacade.addAssemblyItem(assemblyItem);
       }
-      this.assembliesFacade.addAssemblyItem(assemblyItem);
     });
   }
 
