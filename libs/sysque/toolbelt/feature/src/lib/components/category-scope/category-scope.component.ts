@@ -171,7 +171,7 @@ export class CategoryScopeComponent implements OnInit {
         break;
       }
     }
-    this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory, this.windowName);
+    this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory, this.windowName, this.firstCategory);
     this.isMenuUpdated = true;
   }
 

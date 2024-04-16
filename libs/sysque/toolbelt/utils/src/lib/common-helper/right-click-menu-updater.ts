@@ -1,75 +1,64 @@
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
-import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 export class RightClickMenuUpdater {
-    excludedShapes: string[] = ['CustomContent', 'BuildingLayout', 'Accessories', 'Equipment', 'Assemblies']
-    takeOffItems = [
-        { text: '0.5x0.5' },
-        { text: '0.75x0.75' },
-        { text: '1x1' },
-        { text: '1.25x1.25' },
-        { text: '1.5x1.5' },
-        { text: '2x2' },
-        { text: '2.5x2.5' },
-        { text: '3x3' },
-        { text: '3.5x3.5' },
-        { text: '4x4' },
-    ];
-    menuItems: any = [];
-    windowName: string = '';
+  public excludedShapes: string[] = ['CustomContent', 'BuildingLayout', 'Accessories', 'Equipment', 'Assemblies'];
+  public takeOffItems: any = [];
+  public menuItems: any = [];
+  public windowName: string = '';
 
-    menuItemsUpdate(item: Item, defaultCategory: string, windowName: string) : any{
-      if(!item){
-        return;
-      }
-      this.windowName = windowName;
-      switch(this.windowName){
-        case "Dockable":
-          return this.menuItemsUpdateDockable(item, defaultCategory);
-        case "AddFittings":
-        case "ManageMode":
-          return this.menuItemsUpdateAddFittingsAndManageMode(item);
-      }
+  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, firstCategory: string): any {
+    if (!item) {
+      return;
+    }
+    this.windowName = windowName;
+    switch (this.windowName) {
+      case 'Dockable':
+        return this.menuItemsUpdateDockable(item, defaultCategory, firstCategory);
+      case 'AddFittings':
+      case 'ManageMode':
+        return this.menuItemsUpdateAddFittingsAndManageMode(item);
+    }
+    return this.menuItems;
+  }
+
+  public menuItemsUpdateDockable(item: Item, defaultCategory: string, firstCategory: string): any {
+    this.menuItems = [];
+    if (!item.image) {
+      this.menuItems.push({ text: 'Copy' }, { text: 'Delete' }, { text: 'Download Latest Fitting' });
       return this.menuItems;
     }
+    switch (item.itemType) {
+      case 'ElectricalTypeItems':
+        this.dockableElectricalTypeItems(item);
+        break;
+      case 'AddDefaultItem':
+        this.dockableAddDefaultItems(item, defaultCategory, firstCategory);
+        break;
+    }
+    return this.menuItems;
+  }
 
-    menuItemsUpdateDockable(item: Item, defaultCategory: string) : any{
-      this.menuItems = [];
-      if(!item.image){
-        this.menuItems.push({ text: 'Copy' }, { text: 'Delete' }, { text: 'Download Latest Fitting' });
-        return this.menuItems;
-      }
-      switch (item.itemType) {
-        case 'ElectricalTypeItems':
-          this.dockableElectricalTypeItems(item);
-          break;
-        case 'AddDefaultItem':
-          this.dockableAddDefaultItems(item, defaultCategory);
-          break;
-      }
+  public menuItemsUpdateAddFittingsAndManageMode(item: Item): any{
+    this.menuItems = [];
+    if (!item.image) {
+      this.menuItems.push({ text: 'Copy' }, { text: 'Delete' });
       return this.menuItems;
     }
-
-    menuItemsUpdateAddFittingsAndManageMode(item: Item) : any{
-      this.menuItems = [];
-      if(!item.image){
-        this.menuItems.push({ text: 'Copy' }, { text: 'Delete' });
-        return this.menuItems;
-      }
-      switch (item.itemType) {
-        case 'ElectricalTypeItems':
-          this.addFittingsManageModeElectricalTypeItems();
-          break;
-        case 'AddDefaultItem':
-          this.addFittingsManageModeAddDefaultItems(item);
-          break;
-      }
-      return this.menuItems;
+    switch (item.itemType) {
+      case 'ElectricalTypeItems':
+        this.addFittingsManageModeElectricalTypeItems();
+        break;
+      case 'AddDefaultItem':
+        this.addFittingsManageModeAddDefaultItems(item);
+        break;
     }
+    return this.menuItems;
+  }
 
   // #region Dockable menu options
 
-  dockableElectricalTypeItems(item: Item) {
+  public dockableElectricalTypeItems(item: Item): void {
     if (!item.isSysQueConnectOn) {
       this.menuItems.push({ text: 'Copy' }, { text: 'Duplicate' });
 
@@ -80,45 +69,71 @@ export class RightClickMenuUpdater {
       if (item.id != null && item.id != '' && item.shape != 'CustomContent') {
         this.menuItems.push({ text: 'Download Latest Fitting' });
       }
-
     } else {
-      this.menuItems.push({ text: 'Take Off', items: this.takeOffItems });
+      this.getSizeRange(item);
+      this.updateTakeOffMenuItems('Take Off');
     }
   }
 
-  dockableAddDefaultItems(item: Item, defaultCategory: string) {
+  public dockableAddDefaultItems(item: Item, defaultCategory: string, firstCategory: string): void {
     if (!item.isSysQueConnectOn && item.shape != 'Assemblies') {
       this.menuItems.push({ text: 'Copy' });
     }
 
-    this.dockableTakeOffAndTakeOffCuIn(item);
+    this.dockableTakeOffAndTakeOffCutIn(item);
 
     if (!item.isSysQueConnectOn) {
       if (!this.excludedShapes.includes(item.shape)) {
         this.dockableForOtherShapes(item);
       } else {
-        this.dockableForSelectedShapes(item, defaultCategory);
+        this.dockableForSelectedShapes(item, defaultCategory, firstCategory);
       }
     }
   }
 
-  dockableTakeOffAndTakeOffCuIn(item: Item) {
+  public dockableTakeOffAndTakeOffCutIn(item: Item): void {
     if ((item.isHanger == null || item.isHanger == '') && !item.isDisabled) {
-      this.menuItems.push({ text: 'Take Off', items: this.takeOffItems });
-
-      if (item.offSetType != null && item.offSetType != '' && item.fittingType == 'MultiPort' 
-        && !item.offSetType.includes('Two Point Saddle') && !item.offSetType.includes('Kick 90')) {
-        
-          this.menuItems.push({ text: 'Take Off-Cut In', items: this.takeOffItems });
+      this.getSizeRange(item);
+      this.updateTakeOffMenuItems('Take Off');
+      if (
+        item.offSetType != null &&
+        item.offSetType != '' &&
+        item.fittingType == 'MultiPort' &&
+        !item.offSetType.includes('Two Point Saddle') &&
+        !item.offSetType.includes('Kick 90')
+      ) {
+        this.getSizeRange(item);
+        this.updateTakeOffMenuItems('Take Off-Cut In');
       }
     }
   }
 
-  dockableForOtherShapes(item: Item) {
-    const isFittingTypeTee = (item.fittingType === 'LadderCableTrayTee' || item.fittingType === 'ChannelCableTrayTee');
-    const isBendTypeValid = (item.bendType === null || item.bendType === '');
-    const isOffSetTypeSaddle = (item.offSetType != null && item.offSetType.toLowerCase().includes('saddle'));
-    const isOffSetTypeStub = (item.offSetType != null && item.shape != 'Conduit' && item.offSetType.toLowerCase().includes('stub'));
+  private updateTakeOffMenuItems(menuItemText: string): void {
+    if (this.takeOffItems.length > 0 && this.takeOffItems[0].text != '') {
+      this.menuItems.push({ text: menuItemText, items: this.takeOffItems });
+    } else {
+      this.menuItems.push({ text: menuItemText });
+    }
+  }
+
+  public getSizeRange(item: Item): void {
+    this.takeOffItems = [];
+    const sizeRange = item.sizeRange.split(',');
+    if (sizeRange.length > 0) {
+      sizeRange.forEach((element) => {
+        if (!element.includes('*')) {
+          this.takeOffItems.push({ text: element });
+        }
+      });
+    }
+  }
+
+  public dockableForOtherShapes(item: Item): void {
+    const isFittingTypeTee = item.fittingType === 'LadderCableTrayTee' || item.fittingType === 'ChannelCableTrayTee';
+    const isBendTypeValid = item.bendType === null || item.bendType === '';
+    const isOffSetTypeSaddle = item.offSetType != null && item.offSetType.toLowerCase().includes('saddle');
+    const isOffSetTypeStub =
+      item.offSetType != null && item.shape != 'Conduit' && item.offSetType.toLowerCase().includes('stub');
 
     switch (item.isDisabled) {
       case true:
@@ -131,9 +146,9 @@ export class RightClickMenuUpdater {
         if (!item.isEditViewSettings) {
           this.menuItems.push({ text: 'Edit' }, { text: 'Delete' });
         }
-  
+
         if (!(isFittingTypeTee && !isBendTypeValid) && !isOffSetTypeSaddle && !isOffSetTypeStub) {
-          switch (item.isDefault){
+          switch (item.isDefault) {
             case true:
               this.menuItems.push({ text: 'Remove default' });
               break;
@@ -148,10 +163,10 @@ export class RightClickMenuUpdater {
     this.menuItems.push({ text: 'Download Latest Fitting' });
   }
 
-  dockableForSelectedShapes(item: Item, defaultCategory: string) {
-    if (item.isHanger && !item.isDisabled) {
-      if (defaultCategory === 'Conduit' || defaultCategory === 'FieldFabConduit') {
-        this.menuItems.push({ text: 'Take Off as MultiRack Hanger', items: this.takeOffItems });
+  public dockableForSelectedShapes(item: Item, defaultCategory: string, firstCategory: string): void {
+    if (item.isHanger && !item.isDisabled && defaultCategory == 'BuildingLayout') {
+      if (firstCategory === 'Conduit' || firstCategory === 'FieldFabConduit') {
+        this.menuItems.push({ text: 'Take Off as MultiRack Hanger' });
       }
 
       this.menuItems.push({ text: 'Place Hanger' });
@@ -174,14 +189,14 @@ export class RightClickMenuUpdater {
 
   // #region Add Fittings and Manage Mode menu options
 
-  addFittingsManageModeElectricalTypeItems() {
+  public addFittingsManageModeElectricalTypeItems(): void {
     this.menuItems.push({ text: 'Copy' }, { text: 'Edit' }, { text: 'Delete' });
     if(this.windowName === "AddFittings"){
       this.menuItems.push({ text: GlobalConstants.ShowInEnclosingFolderLabel });
     }
   }
 
-  addFittingsManageModeAddDefaultItems(item: Item) {
+  public addFittingsManageModeAddDefaultItems(item: Item): void {
     if(item.shape !== "Assemblies"){
       this.menuItems.push({ text: 'Copy' });
     }
@@ -197,11 +212,12 @@ export class RightClickMenuUpdater {
     }
   }
 
-  addFittingsManageModeForOtherShapes(item: Item) {
-    const isFittingTypeTee = (item.fittingType === 'LadderCableTrayTee' || item.fittingType === 'ChannelCableTrayTee');
-    const isBendTypeValid = (item.bendType === null || item.bendType === '');
-    const isOffSetTypeSaddle = (item.offSetType != null && item.offSetType.toLowerCase().includes('saddle'));
-    const isOffSetTypeStub = (item.offSetType != null && item.shape != 'Conduit' && item.offSetType.toLowerCase().includes('stub'));
+  public addFittingsManageModeForOtherShapes(item: Item): void {
+    const isFittingTypeTee = item.fittingType === 'LadderCableTrayTee' || item.fittingType === 'ChannelCableTrayTee';
+    const isBendTypeValid = item.bendType === null || item.bendType === '';
+    const isOffSetTypeSaddle = item.offSetType != null && item.offSetType.toLowerCase().includes('saddle');
+    const isOffSetTypeStub =
+      item.offSetType != null && item.shape != 'Conduit' && item.offSetType.toLowerCase().includes('stub');
 
     switch (item.isDisabled) {
       case true:
@@ -209,7 +225,7 @@ export class RightClickMenuUpdater {
         break;
       case false:
         this.menuItems.push({ text: 'Edit' }, { text: 'Delete' }, { text: 'Disable' });
-        if(!(isFittingTypeTee && !isBendTypeValid) && !isOffSetTypeSaddle && !isOffSetTypeStub){
+        if (!(isFittingTypeTee && !isBendTypeValid) && !isOffSetTypeSaddle && !isOffSetTypeStub) {
           switch (item.isDefault) {
             case true:
               this.menuItems.push({ text: 'Remove default' });
@@ -223,8 +239,8 @@ export class RightClickMenuUpdater {
     }
   }
 
-  addFittingsManageModeForSelectedShapes(item: Item) {
-    if(!item.isDisabled){
+  public addFittingsManageModeForSelectedShapes(item: Item): void {
+    if (!item.isDisabled) {
       this.menuItems.push({ text: 'Edit' }, { text: 'Delete' });
     }
   }
