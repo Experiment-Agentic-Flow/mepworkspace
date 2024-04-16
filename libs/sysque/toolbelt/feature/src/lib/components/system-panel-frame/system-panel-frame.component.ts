@@ -94,6 +94,7 @@ export class SystemPanelFrameComponent implements OnInit {
   public dialogTitle = '';
   public dialogBody = '';
   public buttonOkOrYes = '';
+  public buttonNo = GlobalConstants.No;
   public isButtonNoDisabled = true;
   public alertType: string;
   public alertMessage: string;
@@ -774,6 +775,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.fittingsList = this.facade.getFittings(this.dockedState.selectedSystem, this.dockedState.selectedCategory);
     this.fittingsList$ = of(this.fittingsList);
     this.selectedItems = [];
+    this.dockedState.fittingList = this.fittingsList;
     this.updateLocalStorageCopy();
   }
 

@@ -1280,6 +1280,9 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should update status', () => {
+    component.dockedState.selectedSystem = 'System1';
+    component.dockedState.selectedCategory = 'Category1';
+    jest.spyOn(facade, 'getFittings').mockReturnValue([item1]);
     const updateStatusSpy = jest.spyOn(component, 'updateStatus').mockImplementation();
 
     component.updateStatus();

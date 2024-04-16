@@ -332,6 +332,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     );
     this.fittingsList$ = of(this.fittingsList);
     this.selectedItems = [];
+    this.addFittingState.fittingList = this.fittingsList;
     this.updateLocalStorageCopy();
   }
 

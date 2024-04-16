@@ -670,6 +670,9 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should update status', () => {
+    component.addFittingState.selectedSystem = 'System1';
+    component.addFittingState.selectedCategory = 'Category1';
+    jest.spyOn(mockFacade, 'getFittings').mockReturnValue([item1]);
     const updateStatusSpy = jest.spyOn(component, 'updateStatus').mockImplementation();
 
     component.updateStatus();
