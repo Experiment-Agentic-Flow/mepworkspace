@@ -270,7 +270,7 @@ export class AssembliesEffects {
 
         return forkJoin(topazComponentsRequests).pipe(
           map((items) => {
-           items = [].concat(...items);
+            items = [].concat(...items);
             const topazResponses = items.map((item) => AssembliesHelper.convertToTopazData(item));
             const modifiedItems = action.assemblyItems.map((item) => {
               const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
@@ -520,11 +520,11 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.duplicateAssembly),
       concatMap((action) => {
-        if (!action.createAssemblyRequest.assemblyId) {
+        //if (!action.createAssemblyRequest.assemblyId) {
           // No source assembly id is specified
           this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDuplicate'));
           return of(AssembliesActions.duplicateAssemblyFailure());
-        }
+       // }
         return this.assembliesService.createAssembly(action.createAssemblyRequest).pipe(
           map((createAssemblyResponse) => {
             const assembly: Assembly = {

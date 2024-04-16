@@ -1,6 +1,6 @@
 /* tslint:disable:no-unused-variable */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { AssemblyItemUi, CalculationBaseType, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -325,7 +325,6 @@ describe('AssemblyContentSearchComponent', () => {
 
         assembliesFacade.assemblyItems$ = of([assemblyItem]);
 
-        const toastService = TestBed.inject(MepToastService);
         const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItem');
         const addItemSubject = new Subject<any>();
         const searchOptions = <any>{
