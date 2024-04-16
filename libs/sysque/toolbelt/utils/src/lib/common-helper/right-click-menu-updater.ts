@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
