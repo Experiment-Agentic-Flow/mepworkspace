@@ -155,6 +155,10 @@ export const toggleTakeoff = createAction(
   props<{ toggleTakeoff: boolean }>()
 );
 
+export const setIsPrimaryDrawingLoaded = createAction(
+  '[EstimateTakeoff] Set Is Primary Drawing Loaded', (payload: { isPrimaryDrawingLoaded: boolean }) => ({ payload })
+);
+
 const estimateTakeoffActions = union({
   clearSelectedLineItem,
   createLineItem,
@@ -190,7 +194,8 @@ const estimateTakeoffActions = union({
   editAssemblySuccess,
   selectAnnotationByEstimateLineItemId,
   linkAnnotation,
-  toggleTakeoff
+  toggleTakeoff,
+  setIsPrimaryDrawingLoaded
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
