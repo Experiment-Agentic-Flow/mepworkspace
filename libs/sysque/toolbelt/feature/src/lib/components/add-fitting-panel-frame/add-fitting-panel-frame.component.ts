@@ -261,12 +261,12 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   public validatePasteScenario(): boolean {
-    if (this.destSelectedSystem == this.srcSelectedSystem) {
+    if (this.destSelectedSystem === this.srcSelectedSystem) {
       this.warningMsg = GlobalConstants.BothSelectedSystemSame;
       return false;
     }
-    if (this.srcSelectedCategory != GlobalConstants.IsCustomContent) {
-      if (this.srcSelectedCategory != this.destSelectedCategory) {
+    if (this.srcSelectedCategory !== GlobalConstants.IsCustomContent) {
+      if (this.srcSelectedCategory !== this.destSelectedCategory) {
         this.warningMsg =
           GlobalConstants.FittingsBelogsTo +
           this.srcSelectedCategory +
@@ -276,7 +276,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
         return false;
       }
     } else {
-      if (this.destSelectedCategory != GlobalConstants.IsCustomContent) {
+      if (this.destSelectedCategory !== GlobalConstants.IsCustomContent) {
         this.warningMsg = GlobalConstants.CustomContentFitting;
         return false;
       }
@@ -326,13 +326,11 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
   public updateStatus(): void {
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.categoryList$ = of(this.addFittingState.categoryList);
-    this.fittingsList = this.facade.getFittings(
-      this.addFittingState.selectedSystem,
-      this.addFittingState.selectedCategory
-    );
-    this.fittingsList$ = of(this.fittingsList);
     this.selectedItems = [];
-    this.addFittingState.fittingList = this.fittingsList;
+    this.onCategoryChanged({
+      value: this.addFittingState.selectedCategory,
+      event: 'event from storage event listener',
+    });
     this.updateLocalStorageCopy();
   }
 

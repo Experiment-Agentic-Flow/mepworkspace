@@ -1279,17 +1279,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(onPasteEventLogicSpy).toHaveBeenCalledWith(event);
   });
 
-  it('should update status', () => {
-    component.dockedState.selectedSystem = 'System1';
-    component.dockedState.selectedCategory = 'Category1';
-    jest.spyOn(facade, 'getFittings').mockReturnValue([item1]);
-    const updateStatusSpy = jest.spyOn(component, 'updateStatus').mockImplementation();
-
-    component.updateStatus();
-
-    expect(updateStatusSpy).toHaveBeenCalled();
-  });
-
   it('should return true if selectedSystem is the same in dest and source', () => {
     component.srcSelectedSystem = 'Ladder Cable Tray';
     component.destSelectedSystem = 'Ladder Cable Tray';
@@ -1469,6 +1458,17 @@ describe('SystemPanelFrameComponent', () => {
 
     expect(component.warningMsg).toBe("'Test Name'already exists. Do you want to replace?");
     expect(emitSpy).toHaveBeenCalledWith(replaceResponse);
+  });
+
+  it('should update status', () => {
+    component.dockedState.selectedSystem = 'System1';
+    component.dockedState.selectedCategory = 'Category1';
+    jest.spyOn(facade, 'getFittings').mockReturnValue([item1]);
+    const updateStatusSpy = jest.spyOn(component, 'updateStatus').mockImplementation();
+
+    component.updateStatus();
+
+    expect(updateStatusSpy).toHaveBeenCalled();
   });
 
   it('should remove fitting', () => {
