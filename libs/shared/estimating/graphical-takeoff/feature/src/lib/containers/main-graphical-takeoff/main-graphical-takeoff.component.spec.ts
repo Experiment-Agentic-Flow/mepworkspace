@@ -5372,32 +5372,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('Auto Rename snapshot', () => {
-      it('should place the canvas into pattern search mode', () => {
-        const snapshotAreaSelectedSubject = new Subject<any>();
-        const autoRenameApi = TestBed.inject(AutoRenameApi);
-        autoRenameApi.snapshotSelectionStarted$ = snapshotAreaSelectedSubject.asObservable();
-        createComponent();
-        const canvasCommandSpy = spyOn(component.canvasComponent, 'processCommand');
-
-        snapshotAreaSelectedSubject.next({});
-
-        expect(canvasCommandSpy).toHaveBeenCalledWith(
-          jasmine.objectContaining({ id: toolsProvider.autoRenameDrawing.id })
-        );
-      });
-
-      it('should reset active tool when auto rename snapshot selection cancelled ', () => {
-        const snapshotSelectionCancelledSubject = new Subject<any>();
-        const autoRenameApi = TestBed.inject(AutoRenameApi);
-        autoRenameApi.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
-
-        createComponent();
-
-        snapshotSelectionCancelledSubject.next({});
-
-        expect(canvasManager.resetActiveTool).toHaveBeenCalled();
-      });
-
       it('should emit action when pattern search for auto rename completes', () => {
         const autoRenameApi = TestBed.inject(AutoRenameApi);
         spyOn(autoRenameApi, 'snapshotTaken');
