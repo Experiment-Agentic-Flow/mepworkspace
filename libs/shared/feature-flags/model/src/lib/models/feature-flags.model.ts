@@ -66,6 +66,7 @@ export interface IFeatureToggle {
   TruEst_LC_DrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
+  TruEst_DEV_QuotationbyAreaReport: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -144,6 +145,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_DrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
+  TruEst_DEV_QuotationbyAreaReport: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -222,4 +224,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_DrawingVersioning: false,
   TruEst_DEV_EstimateLevelWBS: false,
   CT_AssemblyItemsEnhancements: false,
+  TruEst_DEV_QuotationbyAreaReport: false,
 };

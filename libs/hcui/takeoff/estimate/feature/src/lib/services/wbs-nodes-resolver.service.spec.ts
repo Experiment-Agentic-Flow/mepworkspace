@@ -22,7 +22,7 @@ describe('WbsNodesResolverService', () => {
       },
       get nodesLoaded$() {
         return;
-      },
+      }
     };
 
     TestBed.configureTestingModule({

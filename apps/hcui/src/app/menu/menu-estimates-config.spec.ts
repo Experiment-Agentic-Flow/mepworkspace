@@ -96,7 +96,7 @@ describe('MenuEstimatesConfig', () => {
 
   const drawingFacadeStub = {
     selectedDrawing$: of(<any>[]),
-    allDrawings$: of(<any>[]),
+    allActiveDrawings$: of(<any>[]),
   };
 
   const licenseFacadeStub = {
@@ -250,7 +250,7 @@ describe('MenuEstimatesConfig', () => {
     estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.allDrawings$ = of([{ isDigitalDrawing: true }] as Drawing[]);
+    drawingsFacade.allActiveDrawings$ = of([{ isDigitalDrawing: true }] as Drawing[]);
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProjectId$ = of('1');
     const subject = TestBed.inject(MenuEstimatesConfig);

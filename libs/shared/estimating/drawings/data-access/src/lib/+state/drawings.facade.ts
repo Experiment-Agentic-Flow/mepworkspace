@@ -81,7 +81,7 @@ export class DrawingsFacade {
 
   suggestedScale$ = this.store.select(drawingsQuery.getSuggestedScale);
 
-  allDrawings$ = this.store.select(drawingsQuery.getAllDrawings).pipe(
+  allActiveDrawings$ = this.store.select(drawingsQuery.getAllDrawings).pipe(
     withLatestFrom(this.stateService.selectedEstimateId$),
     map(([drawings, estId]) => {
       return drawings.filter((drawing) => drawing.estimateId === estId);
@@ -112,7 +112,7 @@ export class DrawingsFacade {
 
   currentDrawingsSelection$ = this.store.select(drawingsQuery.getCurrentDrawingsSelection);
 
-  currentDrawings$ = this.store.select(drawingsQuery.getCurrentDrawings);
+  currentActiveDrawings$ = this.store.select(drawingsQuery.getCurrentDrawings);
 
   drawingsFilesAndFolders$ = this.store.select(drawingsQuery.getDrawingsFilesAndFolders);
 
