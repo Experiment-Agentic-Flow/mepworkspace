@@ -333,6 +333,20 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+    case DrawingsActionTypes.EditDrawingVersionText: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'versionText', action.newVersionText),
+      };
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingVersionTextError: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'versionText', action.oldVersionText),
+      };
+      break;
+    }
     case DrawingsActionTypes.EditDrawingStatus: {
       state = {
         ...state,

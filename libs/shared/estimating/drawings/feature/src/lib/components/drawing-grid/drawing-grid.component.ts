@@ -343,7 +343,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
       this.newDrawingName = undefined;
       this.oldDrawingName = undefined;
-    } else if (this.newDrawingVersionText) {
+    } else if (this.newDrawingVersionText != this.oldDrawingVersionText) {
       this.drawingsFacade.editDrawingVersionText(event.data.id, this.newDrawingVersionText, this.oldDrawingVersionText);
       this.newDrawingVersionText = undefined;
       this.oldDrawingVersionText = undefined;
