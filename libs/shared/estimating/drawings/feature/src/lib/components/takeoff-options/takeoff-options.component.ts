@@ -10,7 +10,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 })
 export class TakeoffOptionsComponent implements OnInit {
   get showSelectSystems$(): Observable<boolean> {
-    return this.drawingsFacade.allDrawings$.pipe(
+    return this.drawingsFacade.allActiveDrawings$.pipe(
       map((drawings) => drawings.filter((x) => x.isDigitalDrawing).length > 0)
     );
   }

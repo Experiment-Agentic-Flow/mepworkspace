@@ -15,15 +15,6 @@
         ]
       }
     },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "outputs": ["{workspaceRoot}/testreports/livecount-mep-grid-views-model"],
-      "options": {
-        "main": "libs/livecount/mep-grid-views/model/src/test.ts",
-        "tsConfig": "libs/livecount/mep-grid-views/model/tsconfig.spec.json",
-        "karmaConfig": "libs/livecount/mep-grid-views/model/karma.conf.js"
-      }
-    },
     "generators": {
       "@nx/angular:component": {
         "style": "scss"

@@ -42,7 +42,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isPrimaryDrawingDetached$: Observable<boolean>;
   isPrimaryDrawingDetachable$: Observable<boolean>;
   alive = true;
-  allDrawings$: Observable<Drawing[]>;
+  allActiveDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
   assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
@@ -96,6 +96,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isTopazExtendedAttributesEnabled$: Observable<boolean>;
   isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   currentAnnotationLinkedQty$: Observable<Quantities>;
+  featureEstimateLevelWBS$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -175,7 +176,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
-    this.allDrawings$ = this.drawingFacade.allDrawings$;
+    this.allActiveDrawings$ = this.drawingFacade.allActiveDrawings$;
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
       filter((data) => !!data),
@@ -270,6 +271,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.isTopazExtendedAttributesEnabled$ = this.licenseFacade.featureTopazExtendedAttributes$;
     this.isTopazDiscoveryNaMechEnabled$ = this.licenseFacade.featureDevTopazDiscoveryNAMech$;
+
+    this.featureEstimateLevelWBS$ = this.licenseFacade.featureEstimateLevelWBS$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

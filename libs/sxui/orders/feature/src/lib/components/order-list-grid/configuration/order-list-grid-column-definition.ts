@@ -23,7 +23,8 @@ export class OrderListGridColumnDefinition {
       minWidth: 100,
       allowSearch: true,
       allowSorting: true,
-      allowFiltering: true
+      allowFiltering: true,
+      filterType: 'exclude',
     })
   }
 
@@ -54,7 +55,8 @@ export class OrderListGridColumnDefinition {
       minWidth: 120,
       allowSearch: true,
       allowSorting: true,
-      allowFiltering: true
+      allowFiltering: true,
+      filterType: 'exclude',
     });
   }
 
@@ -70,7 +72,8 @@ export class OrderListGridColumnDefinition {
       },
       allowSearch: true,
       allowSorting: true,
-      allowFiltering: true
+      allowFiltering: true,
+      filterType: 'exclude',
     });
   }
 
@@ -87,7 +90,8 @@ export class OrderListGridColumnDefinition {
         component: BomCellTemplateComponent
       },
       allowSorting: true,
-      allowFiltering: true
+      allowFiltering: true,
+      filterType: 'exclude',
     });
   }
 
@@ -160,7 +164,8 @@ export class OrderListGridColumnDefinition {
       },
       allowSearch: true,
       allowSorting: true,
-      allowFiltering: true
+      allowFiltering: true,
+      filterType: 'exclude',
     });
   }
 
@@ -177,7 +182,8 @@ export class OrderListGridColumnDefinition {
       minWidth: 120,
       allowSearch: true,
       allowSorting: true,
-      allowFiltering: true
+      allowFiltering: true,
+      filterType: 'exclude',
     });
   }
 

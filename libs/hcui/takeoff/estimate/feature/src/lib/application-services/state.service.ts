@@ -29,7 +29,7 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract userName$: Observable<string>;
   abstract isAttachmentsSliderOpened$: Observable<boolean>;
-  abstract allDrawings$: Observable<Drawing[]>;
+  abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   abstract isAutomaticFittingsEnabled$: Observable<boolean>;
@@ -56,6 +56,7 @@ export abstract class StateService {
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
   abstract isTopazExtendedAttributesEnabled$: Observable<boolean>;
   abstract isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
+  abstract featureEstimateLevelWBS$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);

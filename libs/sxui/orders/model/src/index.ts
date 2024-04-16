@@ -4,7 +4,6 @@ export * from './lib/models/create-order-line-view.model';
 export * from './lib/models/update-order-request.model';
 export * from './lib/models/enum/order-status-enum';
 export * from './lib/models/send-order-request.model';
-export * from './lib/sxui-orders-model.module';
 export * from './lib/models/sync-order/billing.model';
 export * from './lib/models/sync-order/cost.model';
 export * from './lib/models/sync-order/created-by.model';
