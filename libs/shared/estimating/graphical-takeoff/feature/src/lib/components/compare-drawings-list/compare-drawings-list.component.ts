@@ -20,7 +20,7 @@ export class CompareDrawingsListComponent implements OnInit, OnDestroy {
   
   private readonly unsubscribe$ = new Subject<void>();
   drawingsFilesOrFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
-  currentDrawings$ = this.drawingsFacade.currentDrawings$;
+  currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
   unmanagedDrawings$ = this.drawingsFacade.unmanagedDrawings$;
   currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
 
@@ -37,9 +37,9 @@ export class CompareDrawingsListComponent implements OnInit, OnDestroy {
   ngOnInit() {
 
     this.getGridConfigs();
-    combineLatest([this.drawingsFacade.currentDrawings$, this.drawingsFacade.selectedDrawing$])
-      .pipe(takeUntil(this.unsubscribe$)).subscribe(([currentDrawings, selectDrawing]) => {
-      const updatedDrawingsList = currentDrawings.filter((d) => d.isDigitalDrawing && d.id !== selectDrawing.id) ?? [];
+    combineLatest([this.drawingsFacade.currentActiveDrawings$, this.drawingsFacade.selectedDrawing$])
+      .pipe(takeUntil(this.unsubscribe$)).subscribe(([currentActiveDrawings, selectDrawing]) => {
+      const updatedDrawingsList = currentActiveDrawings.filter((d) => d.isDigitalDrawing && d.id !== selectDrawing.id) ?? [];
       this.gridOptions = { ...this.gridOptions, dataSource: updatedDrawingsList };
     });
   }
