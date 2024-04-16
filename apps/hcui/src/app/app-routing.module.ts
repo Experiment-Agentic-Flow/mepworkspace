@@ -619,7 +619,10 @@ const appRoutes: Routes = [
   },
   {
     path: 'mycontent/companywbs',
-    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.wbsFeatureRoutes),
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.wbsFeatureRoutes),
+    data: {
+      breadcrumb: { skip: true }
+    },
   },
   {
     path: 'estimatewbs',
