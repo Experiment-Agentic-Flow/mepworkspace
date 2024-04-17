@@ -1177,7 +1177,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
     };
-    menuUpdater.getSizeRange(item);
+    menuUpdater.createTakeOffItems(item);
   
     expect(menuUpdater.takeOffItems).toEqual([
       { text: '1/2"' },
@@ -1237,7 +1237,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
     };
-    menuUpdater.getSizeRange(item);
+    menuUpdater.createTakeOffItems(item);
   
     expect(menuUpdater.takeOffItems).toEqual([
       { text: '1/2"' },
@@ -1295,7 +1295,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
     };
-    menuUpdater.getSizeRange(item);
+    menuUpdater.createTakeOffItems(item);
   
     expect(menuUpdater.takeOffItems).toEqual([{
            "text": "",
