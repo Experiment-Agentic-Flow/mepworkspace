@@ -50,15 +50,23 @@ describe('AutoRenameDrawingsContainerComponent', () => {
       ],
       providers: [
         {
-          provide: AutoRenameDrawingsContainerFacade,
-          useFactory: () => autoRenameDrawingsContainerFacade,
-        },
-        {
           provide: SharedGraphicalTakeoffApi,
           useValue: sharedGraphicalTakeoffApi,
-        },
+        }
       ],
-    }).compileComponents();
+    }).overrideComponent(
+      AutoRenameDrawingsContainerComponent,
+      {
+        set: {
+          providers: [
+            {
+              provide: AutoRenameDrawingsContainerFacade,
+              useValue: autoRenameDrawingsContainerFacade,
+            },
+          ],
+        },
+      }
+    ).compileComponents();
   });
 
   function createComponent() {
@@ -100,7 +108,6 @@ describe('AutoRenameDrawingsContainerComponent', () => {
     describe('configuration', () => {
       let drawingsSelectionPopupComponent: DxPopupComponent;
       beforeEach(() => {
-        const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
         autoRenameDrawingsContainerFacade.isDrawingsSelectionPopupOpen$ = of(true);
         const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
         fixture.detectChanges();
@@ -143,7 +150,6 @@ describe('AutoRenameDrawingsContainerComponent', () => {
     });
 
     it('should not show drawings popup when snapshot selection is not completed', () => {
-      const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
       autoRenameDrawingsContainerFacade.isDrawingsSelectionPopupOpen$ = of(false);
       const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
       fixture.detectChanges();
@@ -156,7 +162,6 @@ describe('AutoRenameDrawingsContainerComponent', () => {
 
   describe('Snapshot selection snackbar', () => {
     it('should show drawing name snapshot selection snackbar', () => {
-      const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.DrawingName);
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
@@ -180,7 +185,6 @@ describe('AutoRenameDrawingsContainerComponent', () => {
     });
 
     it('should show sheet number snapshot selection snackbar', () => {
-      const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.SheetNumber);
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
@@ -204,7 +208,6 @@ describe('AutoRenameDrawingsContainerComponent', () => {
     });
 
     it('should emit an event when snackbar cancel clicked', () => {
-      const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.SheetNumber);
       spyOn(autoRenameDrawingsContainerFacade, 'snapshotSelectionSnackbarCancelClicked');
       const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
@@ -219,7 +222,6 @@ describe('AutoRenameDrawingsContainerComponent', () => {
     });
 
     it('should not show snackbar when not active snapshot selection', () => {
-      const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(undefined);
       const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
       fixture.detectChanges();
@@ -230,7 +232,6 @@ describe('AutoRenameDrawingsContainerComponent', () => {
   });
 
   it('should emit event when component is destroyed', () => {
-    const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
     spyOn(autoRenameDrawingsContainerFacade, 'destroyed');
 
     createComponent().ngOnDestroy();
