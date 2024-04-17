@@ -91,6 +91,7 @@ import { SystemManagerComponent } from './components/system-manager/system-manag
 import { SystemManagerRowTemplateComponent } from './components/system-manager/system-manager-row-template/system-manager-row-template.component';
 import { AddNewSpecificationComponent } from './components/add-new-specification/add-new-specification.component';
 import {ProjectDataComponent} from './components/add-family-information/project-data/project-data-component';
+import { AssignProjectParameterValuesComponent } from './components/assign-project-parameter-values/assign-project-parameter-values.component';
 
 @NgModule({
   imports: [
@@ -119,7 +120,7 @@ import {ProjectDataComponent} from './components/add-family-information/project-
     DxTextBoxModule,
     DxProgressBarModule,
     DxDataGridModule,
-    DxListModule,
+    DxListModule
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -182,7 +183,8 @@ import {ProjectDataComponent} from './components/add-family-information/project-
     AddNewSpecificationComponent,
     RemoveSystemCategoryComponent,
     SysqueSystemCategoryOptionsComponent,
-    ProjectDataComponent
+    ProjectDataComponent,
+    AssignProjectParameterValuesComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -240,7 +242,8 @@ import {ProjectDataComponent} from './components/add-family-information/project-
     AddNewSpecificationComponent,
     RemoveSystemCategoryComponent,
     SysqueSystemCategoryOptionsComponent,
-    ProjectDataComponent
+    ProjectDataComponent,
+    AssignProjectParameterValuesComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
