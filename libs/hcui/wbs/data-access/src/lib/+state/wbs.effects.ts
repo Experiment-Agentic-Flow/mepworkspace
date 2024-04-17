@@ -534,48 +534,89 @@ export class WbsEffects {
   bulkUpdateDefaultNodes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.bulkUpdateDefaultNodes),
-      switchMap((action) => {
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
+      switchMap(([action, featureNewCompanyWBSPage]) => {
         if (action.defaultDeletedNodes == null || action.defaultDeletedNodes.length === 0) {
           return of(WbsActions.noDefaultNodeToUpdate());
         }
+        if(featureNewCompanyWBSPage) {
+          return this.wbsService.updateWbsTags(action.defaultDeletedNodes, action.forestId, action.treeId).pipe(
+            map((result) => {
+              if (result != null) {
+                const resultNodes: WbsNode[] = result.map((node) => {
+                  const nodeResult = <WbsNode>{
+                    id: node.id,
+                    forestId: node.forestId,
+                    treeId: node.treeId,
+                    nodeName: node.nodeName,
+                    isDefaultNodeCopy:
+                      node.isDefaultNodeCopy != null
+                        ? node.isDefaultNodeCopy
+                        : false,
+                  };
+                  nodeResult.deleted = node.deleted != null ? node.deleted : false;
 
-        return this.wbsService.updateWbsTags(action.defaultDeletedNodes, action.forestId, action.treeId).pipe(
-          map((result) => {
-            if (result != null) {
-              const resultNodes: WbsNode[] = result.map((node) => {
-                const nodeResult = <WbsNode>{
-                  id: node.id,
-                  forestId: node.forestId,
-                  treeId: node.treeId,
-                  nodeName: node.nodeName,
-                  isDefaultNodeCopy:
-                    node.isDefaultNodeCopy != null
-                      ? node.isDefaultNodeCopy
-                      : false,
-                };
-                nodeResult.deleted = node.deleted != null ? node.deleted : false;
+                  return nodeResult;
+                });
+                return WbsActions.bulkUpdateDefaultNodesSuccess({
+                  nodes: resultNodes,
+                });
+              }
+              else {
+                const resultStatus = result.map((result) => result.status);
 
-                return nodeResult;
-              });
-              return WbsActions.bulkUpdateDefaultNodesSuccess({
-                nodes: resultNodes,
-              });
-            }
-            else {
-              const resultStatus = result.map((result) => result.status);
+                throw new Error(
+                  this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
+                    resultStatus: resultStatus
+                  })
+                );
+              }
+            }),
+            catchError((error) => {
+              this.logsFacade.saveLog(`${error.message}`, 'error');
+              return of(WbsActions.wbsError());
+            })
+          );
+        } else {
+          return this.organizerService.bulkUpdateNodes(action.defaultDeletedNodes, action.forestId, action.treeId).pipe(
+            map((result) => {
+              if (result.response.ok) {
+                const resultNodes: WbsNode[] = result.data.nodes.map((node) => {
+                  const nodeResult = <WbsNode>{
+                    id: node.id,
+                    forestId: node.forestId,
+                    treeId: node.treeId,
+                    nodeName: node.name,
+                    isDefaultNodeCopy:
+                      node.metadata != null && node.metadata['isDefaultNodeCopy'] != null
+                        ? node.metadata['isDefaultNodeCopy']
+                        : false,
+                  };
+                  nodeResult.deleted = node.deleted !== undefined ? node.deleted : false;
 
-              throw new Error(
-                this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
-                  resultStatus: resultStatus
-                })
-              );
-            }
-          }),
-          catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
-            return of(WbsActions.wbsError());
-          })
-        );
+                  return nodeResult;
+                });
+                return WbsActions.bulkUpdateDefaultNodesSuccess({
+                  nodes: resultNodes,
+                });
+              } else {
+                const resultStatus = result.response.status;
+                const resultStatusText = result.response.statusText;
+
+                throw new Error(
+                  this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
+                    resultStatus: resultStatus,
+                    resultStatusText: resultStatusText,
+                  })
+                );
+              }
+            }),
+            catchError((error) => {
+              this.logsFacade.saveLog(`${error.message}`, 'error');
+              return of(WbsActions.wbsError());
+            })
+          );
+        }
       })
     )
   );
