@@ -21,7 +21,7 @@ export class CloseoutStateApiService extends CloseoutStateService {
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateId$: Observable<string>;
   estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
-  allDrawings$: Observable<Drawing[]>;
+  allActiveDrawings$: Observable<Drawing[]>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
 
   constructor(
@@ -40,7 +40,7 @@ export class CloseoutStateApiService extends CloseoutStateService {
     this.selectedEstimate$ = this.estimateFacade.selectedEstimate$;
     this.selectedEstimateId$ = this.estimateFacade.selectedEstimateId$;
     this.estimateWbsTreeList$ = this.estimateFacade.wbsTreeList$;
-    this.allDrawings$ = this.drawingsFacade.allDrawings$;
+    this.allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
     this.selectedEstimatePhysicalDrawings$ = this.estimateFacade.selectedEstimatePhysicalDrawings$;
   }
 

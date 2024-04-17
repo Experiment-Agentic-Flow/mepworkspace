@@ -79,7 +79,6 @@ describe('SelectCategoryFacade', () => {
             isCableTaryType: {value: false } as BooleanObject,
             dockablePanelList: [],
             circuitList:[],
-            dockVariables:[false,false],
             isHangerUpdated : {value: false } as BooleanObject,
             isClearanceUpdated : {value: false } as BooleanObject,
             updatedIsOnlyFitting : {value: false } as BooleanObject,

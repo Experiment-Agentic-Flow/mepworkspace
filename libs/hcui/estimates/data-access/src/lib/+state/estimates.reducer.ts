@@ -65,13 +65,11 @@ const estimatesReducer = createReducer(
     const updatedAllEstimatesInfo = state.allEstimatesInfo.map((item) =>
       item.id === action.estimate.id ? { ...item, ...action.estimate } : item
     );
-
     return {
       ...state,
       allEstimatesInfo: updatedAllEstimatesInfo,
     };
   }),
-
   on(HcuiEstimateActions.setHasEstimatesWithoutProject, (state, action) => ({
     ...state,
     hasEstimatesWithoutProject: action.hasEstimatesWithoutProject,
@@ -84,10 +82,7 @@ const estimatesReducer = createReducer(
   on(HcuiEstimateActions.duplicateEstimateSuccess, (state, action) => ({
     ...state,
     duplicateEstimateInformation: action.duplicateEstimateInformation,
-    allEstimatesInfo: [
-      ...state.allEstimatesInfo,
-      action.duplicateEstimateInformation.estimate,
-    ],
+    allEstimatesInfo: [...state.allEstimatesInfo, action.duplicateEstimateInformation.estimate],
     selectedId: action.duplicateEstimateInformation.estimate.id,
     selectedEstimate: action.duplicateEstimateInformation.estimate,
     selectedProjectId: action.duplicateEstimateInformation.estimate.projectId,
@@ -101,10 +96,17 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
   })),
-
   on(HcuiEstimateActions.setIsOnManageEstimate, (state, action) => ({
     ...state,
     isOnManageEstimate: action.isOnManageEstimate,
+  })),
+  on(HcuiEstimateActions.createEstimateWithWbs, (state, action) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(HcuiEstimateActions.failedEstimateWithWbsCreation, (state, action) => ({
+    ...state,
+    isSpinnerVisible: false,
   }))
 );
 

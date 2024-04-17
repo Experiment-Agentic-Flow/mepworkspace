@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
-import { DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
+import { DevExtremeModule, DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
@@ -83,7 +83,7 @@ describe('CategoryScopeComponent', () => {
     defaultFor: '',
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: ''
+    itemPath: '',
   };
 
   const fittingItem2: Item = {
@@ -131,7 +131,7 @@ describe('CategoryScopeComponent', () => {
     defaultFor: '',
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: ''
+    itemPath: '',
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -177,7 +177,7 @@ describe('CategoryScopeComponent', () => {
     offSetType: '',
     bendType: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: ''
+    itemPath: '',
   };
 
   beforeEach(() => {
@@ -186,12 +186,13 @@ describe('CategoryScopeComponent', () => {
 
   afterEach(() => {
     jest.clearAllTimers();
+    clearTimeout(component.tooltipTimeout);
   });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CategoryScopeComponent],
-      imports: [DxSelectBoxModule],
+      imports: [DxSelectBoxModule, DevExtremeModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade }],
     }).compileComponents();
@@ -207,8 +208,8 @@ describe('CategoryScopeComponent', () => {
 
   it('should set firstCategory if categoryList$ is not null and contains items on ngOnInit', () => {
     const mockCategories: TabDescription[] = [
-      { tabName: 'Category 1', tabType: 'test', isCustomContent: 'test'},
-      { tabName: 'Category 2', tabType: 'test', isCustomContent: 'test'}
+      { tabName: 'Category 1', tabType: 'test', isCustomContent: 'test' },
+      { tabName: 'Category 2', tabType: 'test', isCustomContent: 'test' },
     ];
 
     component.categoryList$ = of(mockCategories);
@@ -273,7 +274,7 @@ describe('CategoryScopeComponent', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
-      itemPath: ''
+      itemPath: '',
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -327,7 +328,7 @@ describe('CategoryScopeComponent', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
-      itemPath: ''
+      itemPath: '',
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -381,7 +382,7 @@ describe('CategoryScopeComponent', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
-      itemPath: ''
+      itemPath: '',
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -435,7 +436,7 @@ describe('CategoryScopeComponent', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
-      itemPath: ''
+      itemPath: '',
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -501,19 +502,23 @@ describe('CategoryScopeComponent', () => {
     expect(component.fittingsList[1].tooltipVisible).toBe(false); // because tooltipVisible will be set to true after 500ms
   });
 
-  it('should set tooltipVisible to true for the fitting at index i after 1000ms', () => {
+  it('should set tooltipVisible to true for the fitting at index i after 3000ms', () => {
+    const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
     const i = 1;
     component.fittingsList = [fittingItem1, fittingItem2];
     component.showTooltip = true;
 
     component.tooltipMouseEnter(i);
-    jest.advanceTimersByTime(1000);
+    jest.advanceTimersByTime(3000);
 
     expect(component.fittingsList[0].tooltipVisible).toBe(false);
     expect(component.fittingsList[1].tooltipVisible).toBe(true);
+    jest.runAllTimers();
+    expect(cdrSpy).toHaveBeenCalled();
   });
 
   it('should hide tooltip for the specified fitting item on mouse leave', () => {
+    const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
     const event = {
       relatedTarget: {
         classList: {
@@ -526,10 +531,12 @@ describe('CategoryScopeComponent', () => {
 
     component.tooltipMouseLeave(event, index);
 
-    expect(component.fittingsList[index].tooltipVisible).toBe(true);
+    expect(component.fittingsList[index].tooltipVisible).toBe(false);
+    expect(cdrSpy).toHaveBeenCalled();
   });
 
   it('should hide tooltip for all fitting items except the specified one on mouse leave', () => {
+    const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
     const event = {
       relatedTarget: {
         classList: {
@@ -544,6 +551,7 @@ describe('CategoryScopeComponent', () => {
 
     expect(component.fittingsList[0].tooltipVisible).toBe(false);
     expect(component.fittingsList[1].tooltipVisible).toBe(false);
+    expect(cdrSpy).toHaveBeenCalled();
   });
 
   it('should add "Copy" and "Duplicate" to defaultItems for key Dockable', () => {
@@ -593,7 +601,7 @@ describe('CategoryScopeComponent', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
     };
     component.updateMenuItems(item);
 
@@ -652,7 +660,7 @@ describe('CategoryScopeComponent', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
     };
     component.updateMenuItems(item);
 
@@ -706,7 +714,7 @@ describe('CategoryScopeComponent', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
     };
     component.updateMenuItems(item);
 
@@ -1162,6 +1170,7 @@ describe('CategoryScopeComponent', () => {
 
   it('should update the localStorage with the updated copiedFitting array', () => {
     // Arrange
+    component.key = 'src';
     const value = 'copy';
     const imgElement = document.createElement('img');
     imgElement.id = 's_testPosition-src';
@@ -1182,11 +1191,11 @@ describe('CategoryScopeComponent', () => {
     // Arrange
     const value = 'copy';
     component.copiedItemNameList = [];
-
+    component.key = 'adf';
     const imgElement = document.createElement('img');
-    imgElement.id = 's_testPosition-src';
+    imgElement.id = 's_testPosition-adf';
     const divElement = document.createElement('div');
-    divElement.id = 's_testPosition-src-d';
+    divElement.id = 's_testPosition-adf-d';
     document.body.appendChild(imgElement);
     document.body.appendChild(divElement);
     const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
@@ -1212,5 +1221,53 @@ describe('CategoryScopeComponent', () => {
     component.addFittingClickedNotification();
 
     expect(updateLocalStorageSpy).toHaveBeenCalled();
+  });
+
+  it('should return correct tooltip data', () => {
+    const item: Item = {
+      ...fittingItem1,
+      name: 'Test Name',
+      displayPosition: 'Test Position',
+      tooltipVisible: true
+    };
+    const key = 'key1';
+
+    const expectedTooltipItems = [];
+    mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
+
+    const result = component.getTooltipInputData(item, key);
+
+    expect(result).toEqual({
+      tooltipItems: expectedTooltipItems,
+      fittingName: 'Test Name',
+      target: '#s_Test Position-key1',
+      isHidden: true
+    });
+
+    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.firstCategory);
+  });
+
+  it('should handle when tooltipVisible is false', () => {
+    const item: Item = {
+      ...fittingItem1,
+      name: 'Test Name',
+      displayPosition: 'Test Position',
+      tooltipVisible: false
+    };
+    const key = 'key1';
+
+    const expectedTooltipItems = [];
+    mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
+
+    const result = component.getTooltipInputData(item, key);
+
+    expect(result).toEqual({
+      tooltipItems: expectedTooltipItems,
+      fittingName: 'Test Name',
+      target: '#s_Test Position-key1',
+      isHidden: false
+    });
+
+    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.firstCategory);
   });
 });

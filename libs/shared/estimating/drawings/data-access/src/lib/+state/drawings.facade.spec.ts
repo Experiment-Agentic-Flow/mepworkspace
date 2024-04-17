@@ -133,7 +133,7 @@ describe('DrawingsFacade', () => {
     }));
   });
 
-  describe('allDrawings$', () => {
+  describe('allActiveDrawings$', () => {
     it('should provide drawings list from state for the currently selected estimate', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
@@ -145,7 +145,7 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
 
       const emits = [];
-      subject.allDrawings$.subscribe((drawings) => emits.push(drawings));
+      subject.allActiveDrawings$.subscribe((drawings) => emits.push(drawings));
       expect(emits[0]).toEqual(<Drawing[]>[{ estimateId: 'estimate-id-1' }]);
     });
   });

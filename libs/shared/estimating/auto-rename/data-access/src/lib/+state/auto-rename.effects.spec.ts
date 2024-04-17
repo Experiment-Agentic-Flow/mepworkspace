@@ -36,7 +36,7 @@ describe('AutoRenameEffects', () => {
     const autoRenameServiceStub = MockService(AutoRenameService);
     const nameFormatterServiceStub = MockService(NameFormatterService);
     const drawingsFacadeStub = MockService(DrawingsFacade, {
-      allDrawings$: of([
+      allActiveDrawings$: of([
         { pngPath: 'img-1', id: 'id-1', name: 'name-1' },
         { pngPath: 'img-2', id: 'id-2', name: 'name-2' },
       ] as Drawing[]),

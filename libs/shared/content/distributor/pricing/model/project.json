@@ -13,15 +13,6 @@
           "libs/shared/content/distributor/pricing/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/shared/content/distributor/pricing/model/src/test.ts",
-        "tsConfig": "libs/shared/content/distributor/pricing/model/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/content/distributor/pricing/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-content-distributor-pricing-model"]
     }
   },
   "generators": {
