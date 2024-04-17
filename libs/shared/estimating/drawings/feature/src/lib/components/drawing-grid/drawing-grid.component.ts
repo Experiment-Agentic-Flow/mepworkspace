@@ -169,7 +169,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     combineLatest([this.drawings$, this.scalesService.scales$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([allDrawings, allScales]) => {
-        this.drawings = allDrawings.map((drawing) => {
+        const drawings = allDrawings.map((drawing) => {
           drawing = { ...drawing };
 
           if (!drawing.imagePath && !drawing.pngPath) {
@@ -182,6 +182,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
           return drawing;
         });
+
+        this.drawings = this.createGridRowDrawings(drawings);
+
         this.scalesData = [...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
@@ -203,10 +206,21 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  createGridRowDrawings(drawings: Drawing[]): GridRowDrawing[] {
+    const gridRowDrawings = drawings.map(drawing => { 
+      const gridRowDrawing = { ...drawing } as GridRowDrawing; 
+      gridRowDrawing.previousVersions  = {expanded: false, hasPreviousDrawings: drawings.some(d => !!d.activeVersionId) };
+
+      return gridRowDrawing;
+    });
+
+    return gridRowDrawings.filter(d => !d.activeVersionId);
+  }
+
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
     this.gridOptions.masterDetail = {
-      enabled: true,
+      enabled: false,
       template: 'previousVersionsTemplate'
     };
     this.gridOptions.editing.mode = 'cell';
@@ -420,7 +434,20 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     if (e.rowType === 'data' && e.column.dataField === 'thumbnailPath') {
       this.drawingsFacade.selectDrawing(e.key);
       this.router.navigate(['/graphical-takeoff']);
+    } else if (e.rowType === 'data' && e.column.dataField === 'previousVersions') {
+      if (e.row.data.previousVersions.expanded) {
+        e.component.collapseRow(e.component.getKeyByRowIndex(e.row.rowIndex));
+        e.row.data.previousVersions.expanded = false;
+      }
+      else{
+        e.component.expandRow(e.component.getKeyByRowIndex(e.row.rowIndex));
+        e.row.data.previousVersions.expanded = true;
+      }
+     
+
+     
     }
+
   }
   getScalesData(drawing) {
     if (drawing?.hasAnnotations && drawing?.scale?.scaleType !== ScaleType.NoScale) {
@@ -649,4 +676,11 @@ export enum AddDrawingsMode {
   AddDrawingsWithoutConnect,
   AddDrawings,
   RequestProjectAccess,
+}
+
+export interface GridRowDrawing extends Drawing {
+  previousVersions: {
+    hasPreviousDrawings: boolean;
+    expanded: boolean;
+  }
 }
