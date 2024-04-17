@@ -75,7 +75,7 @@ export class RightClickMenuUpdater {
         this.menuItems.push({ text: GlobalConstants.EditMenu }, { text: GlobalConstants.DeleteMenu });
       }
 
-      if (item.id != null && item.id != '' && item.shape != GlobalConstants.CustomContent) {
+      if (item.id !== null && item.id !== '' && item.shape !== GlobalConstants.CustomContent) {
         this.menuItems.push({ text: GlobalConstants.DownloadLatestFittingMenu });
       }
     } else {
@@ -85,7 +85,7 @@ export class RightClickMenuUpdater {
   }
 
   public dockableAddDefaultItems(item: Item, defaultCategory: string, firstCategory: string): void {
-    if (!item.isSysQueConnectOn && item.shape != GlobalConstants.Assemblies) {
+    if (!item.isSysQueConnectOn && item.shape !== GlobalConstants.Assemblies) {
       this.menuItems.push({ text: GlobalConstants.CopyMenu });
     }
 
@@ -105,8 +105,8 @@ export class RightClickMenuUpdater {
       this.createTakeOffItems(item);
       this.addTakeOffMenuItems(GlobalConstants.TakeOff);
       if (
-        item.offSetType != null &&
-        item.offSetType != '' &&
+        item.offSetType !== null &&
+        item.offSetType !== '' &&
         item.fittingType == GlobalConstants.MultiPort &&
         !item.offSetType.includes(GlobalConstants.TwoPointSaddle) &&
         !item.offSetType.includes(GlobalConstants.Kick90)
@@ -139,12 +139,8 @@ export class RightClickMenuUpdater {
       item.fittingType === GlobalConstants.LadderCableTrayTee ||
       item.fittingType === GlobalConstants.ChannelCableTrayTee;
     const isBendTypeValid = item.bendType === null || item.bendType === '';
-    const isOffSetTypeSaddle =
-      item.offSetType != null && item.offSetType.toLowerCase().includes(GlobalConstants.Saddle);
-    const isOffSetTypeStub =
-      item.offSetType != null &&
-      item.shape != GlobalConstants.ConduitCategory &&
-      item.offSetType.toLowerCase().includes(GlobalConstants.Stub);
+    const isOffSetTypeSaddle = item.offSetType !== null && item.offSetType.toLowerCase().includes(GlobalConstants.Saddle);
+    const isOffSetTypeStub = item.offSetType !== null && item.shape !== GlobalConstants.ConduitCategory && item.offSetType.toLowerCase().includes(GlobalConstants.Stub);
 
     switch (item.isDisabled) {
       case true:
@@ -186,7 +182,7 @@ export class RightClickMenuUpdater {
       this.menuItems.push({ text: GlobalConstants.PlaceHanger });
     }
 
-    if (!item.isDisabled && item.shape != GlobalConstants.Assemblies && !item.isEditViewSettings) {
+    if (!item.isDisabled && item.shape !== GlobalConstants.Assemblies && !item.isEditViewSettings) {
       this.menuItems.push({ text: GlobalConstants.EditMenu });
     }
 
@@ -194,7 +190,7 @@ export class RightClickMenuUpdater {
       this.menuItems.push({ text: GlobalConstants.DeleteMenu });
     }
 
-    if (item.shape != GlobalConstants.Assemblies && item.shape != GlobalConstants.CustomContent && item.id != null) {
+    if (item.shape !== GlobalConstants.Assemblies && item.shape !== GlobalConstants.CustomContent && item.id !== null) {
       this.menuItems.push({ text: GlobalConstants.DownloadLatestFittingMenu });
     }
   }
@@ -215,7 +211,7 @@ export class RightClickMenuUpdater {
   }
 
   public addFittingsManageModeAddDefaultItems(item: Item): void {
-    if (item.shape != GlobalConstants.Assemblies) {
+    if (item.shape !== GlobalConstants.Assemblies) {
       this.menuItems.push({ text: GlobalConstants.CopyMenu });
     }
 
@@ -235,12 +231,8 @@ export class RightClickMenuUpdater {
       item.fittingType === GlobalConstants.LadderCableTrayTee ||
       item.fittingType === GlobalConstants.ChannelCableTrayTee;
     const isBendTypeValid = item.bendType === null || item.bendType === '';
-    const isOffSetTypeSaddle =
-      item.offSetType != null && item.offSetType.toLowerCase().includes(GlobalConstants.Saddle);
-    const isOffSetTypeStub =
-      item.offSetType != null &&
-      item.shape != GlobalConstants.ConduitCategory &&
-      item.offSetType.toLowerCase().includes(GlobalConstants.Stub);
+    const isOffSetTypeSaddle = item.offSetType !== null && item.offSetType.toLowerCase().includes(GlobalConstants.Saddle);
+    const isOffSetTypeStub = item.offSetType !== null && item.shape !== GlobalConstants.ConduitCategory && item.offSetType.toLowerCase().includes(GlobalConstants.Stub);
 
     switch (item.isDisabled) {
       case true:
