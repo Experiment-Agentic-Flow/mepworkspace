@@ -22,13 +22,11 @@ import { AddDrawingsMode } from '../drawing-grid/drawing-grid.component';
   styleUrls: ['./previous-drawings.component.scss'],
 })
 export class PreviousDrawingsComponent implements OnInit {
-  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
-
   AddDrawingMode = AddDrawingsMode;
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
-  drawings: Drawing[];
+  private drawings: Drawing[];
   disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   oldDrawingName: string;
@@ -41,7 +39,7 @@ export class PreviousDrawingsComponent implements OnInit {
   selectedEstimateName: string;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
 
-  @Input() key: any;
+  @Input() key: string;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -74,8 +72,8 @@ export class PreviousDrawingsComponent implements OnInit {
   }
 
   private configureGridOptions() {
-    this.gridOptions = this.previousDrawingsGridConfig.getGridOptions();
-    this.gridOptions.dataSource = this.drawings;
+    this.gridOptions = {...this.previousDrawingsGridConfig.getGridOptions()};
+    this.gridOptions.dataSource = this.drawings.filter((d) => d.activeVersionId === this.key);
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.scrolling.showScrollbar = 'onHover';

@@ -209,7 +209,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   createGridRowDrawings(drawings: Drawing[]): GridRowDrawing[] {
     const gridRowDrawings = drawings.map(drawing => { 
       const gridRowDrawing = { ...drawing } as GridRowDrawing; 
-      gridRowDrawing.previousVersions  = {expanded: false, hasPreviousDrawings: drawings.some(d => !!d.activeVersionId) };
+      gridRowDrawing.previousVersions  = {expanded: false, hasPreviousDrawings: drawings.some(d => d.activeVersionId === gridRowDrawing.id) };
 
       return gridRowDrawing;
     });
@@ -308,15 +308,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.uploadButtonElement = document.getElementById(this.uploadButtonId);
     });
   }
-
-  expandVersions(e){
-   // this.mepGrid.dxGrid.instance.collapseAll();
-    //this.mepGrid.dxGrid.instance.expandRow(1);
-    e.component.collapseAll(-1);
-    e.component.expandRow(e.row.rowIndex);
-    console.log('expand versions', e);
-  }
-
   setSortingOrderInState(component) {
     const state = component.state();
     const col = state.columns.find((c) => c.sortOrder);
@@ -436,12 +427,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.router.navigate(['/graphical-takeoff']);
     } else if (e.rowType === 'data' && e.column.dataField === 'previousVersions') {
       if (e.row.data.previousVersions.expanded) {
-        e.component.collapseRow(e.component.getKeyByRowIndex(e.row.rowIndex));
         e.row.data.previousVersions.expanded = false;
+        e.component.collapseRow(e.component.getKeyByRowIndex(e.row.rowIndex));
       }
       else{
-        e.component.expandRow(e.component.getKeyByRowIndex(e.row.rowIndex));
         e.row.data.previousVersions.expanded = true;
+        e.component.expandRow(e.component.getKeyByRowIndex(e.row.rowIndex));
       }
      
 
