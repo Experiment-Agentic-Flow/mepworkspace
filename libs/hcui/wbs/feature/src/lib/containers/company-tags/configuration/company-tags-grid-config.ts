@@ -4,16 +4,15 @@ import {
   MEPGridOptions,
   createGridOptions,
   createEditingOptions,
-  createSelectionOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable()
-export class WbsTagsGridConfig {
+export class CompanyTagsGridConfig {
   constructor(private wbsTagsGridColumnDefinition: WbsTagsGridColumnDefinition) {}
 
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
-      columns: this.getWbsTagsGridColumns(),
+      columns: this.getCompanyTagsGridColumns(),
       editing: createEditingOptions({
         mode: 'cell',
         allowAdding: true,
@@ -27,7 +26,7 @@ export class WbsTagsGridConfig {
       }
     });
 
-  private getWbsTagsGridColumns() {
+  private getCompanyTagsGridColumns() {
     return [this.wbsTagsGridColumnDefinition.name];
   }
 }

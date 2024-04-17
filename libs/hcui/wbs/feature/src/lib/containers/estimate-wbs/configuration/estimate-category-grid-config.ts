@@ -3,7 +3,7 @@ import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feat
 import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable()
-export class EstimateWbsCategoryGridConfig {
+export class EstimateCategoryGridConfig {
   constructor(private wbsGridColumnDefinition: WbsGridColumnDefinition) { }
 
   getGridOptions = (): MEPGridOptions =>

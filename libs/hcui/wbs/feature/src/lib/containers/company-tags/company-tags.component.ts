@@ -1,6 +1,6 @@
 import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { WbsTagsGridConfig } from './configuration/wbs-tags-grid-config';
+import { CompanyTagsGridConfig } from './configuration/company-tags-grid-config';
 import { WbsTagsGridColumnDefinition, WbsTagsGridComponent } from '@hcworkspace/shared/estimating/wbs/feature';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import * as cloneDeep from 'lodash/cloneDeep';
@@ -22,7 +22,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   standalone: true,
   imports: [CommonModule, WbsTagsGridComponent],
   providers: [
-    WbsTagsGridConfig,
+    CompanyTagsGridConfig,
     WbsTagsGridColumnDefinition,
     {
       provide: TRANSLOCO_SCOPE,
@@ -42,7 +42,7 @@ export class CompanyTagsComponent {
   wbsNodes: WbsNode[];
 
   constructor(
-    private wbsTagsGridConfig: WbsTagsGridConfig,
+    private companyTagsGridConfig: CompanyTagsGridConfig,
     private wbsFacade: WbsFacade,
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
@@ -55,7 +55,7 @@ export class CompanyTagsComponent {
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
         this.isTranslationLoaded$ = of(true);
-        this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
+        this.gridOptions = this.companyTagsGridConfig.getGridOptions();
         this.configureDataSource();
       });
 
