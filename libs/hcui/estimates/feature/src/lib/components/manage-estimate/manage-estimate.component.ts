@@ -405,14 +405,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.mapFormFieldsToViewModel();
     let isTemplateEstimateSelected = this.selectedEstimateForCopy != null && this.selectedEstimateForCopy.id != null;
 
-    if(this.isNewEstimate && this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
-      this.handleCreateEstimateFromTemplate();
-      return;
-    }
-
     if (isTemplateEstimateSelected && this.isNewEstimate) {
       this.handleCreateEstimateFromTemplate();
     } else {
+      if(this.isNewEstimate && this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+        this.handleCreateEstimateFromTemplate();
+        return;
+      }
+
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
         this.estimateFacade.manageEstimateWithNewProject(
           this.estimateViewModel,
@@ -425,9 +425,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       if (this.isNewEstimate) {
         this.storeSelectedIndustry();
         this.estimateStateService.setProjectId(this.selectedProjectId);
-        this.featureFlags.TruEst_DEV_EstimateLevelWBS ?
-          this.estimateFacade.createEstimateWithWbs(this.estimateViewModel)
-          : this.estimateFacade.createEstimate(this.estimateViewModel);
+        this.estimateFacade.createEstimate(this.estimateViewModel);
       } else if (this.isEstimateFromAllEstimatesPage) {
         this.estimateFacade.editEstimateFromAllEstimatesPage(this.estimateViewModel);
       } else {
@@ -559,7 +557,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     this.estimateFacade.duplicateEstimate(
-      this.selectedEstimateForCopy.id,
+      this.selectedEstimateForCopy?.id,
       this.estimateViewModel,
       generateNewProject,
       this.userId,

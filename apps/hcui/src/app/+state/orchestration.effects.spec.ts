@@ -794,18 +794,25 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it(`should dispatch ${LayersActions.initializeEstimateTree}
-        and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
-        and ${ItemManagerActions.clearSelectedFavorite}
+  it(`should dispatch ${LayersActions.initializeEstimateTree},
+        ${AnnotationsActions.updateCurrentAdderOrElevationValue},
+        ${ItemManagerActions.clearSelectedFavorite}
+        and ${ProjectsActions.selectProject}
         actions on ${HcuiEstimateActions.duplicateEstimateSuccess}`, () => {
-    actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: <any>{} }) });
+    const projectId = 'proj1';
+    actions$ = hot('a', {
+      a: HcuiEstimateActions.duplicateEstimateSuccess({
+        duplicateEstimateInformation: <any>{ estimate: <any>{ projectId: projectId } },
+      }),
+    });
     const subject = TestBed.inject(OrchestrationEffects);
 
     expect(subject.duplicateEstimateSuccess$).toBeObservable(
-      cold('(abc)', {
+      cold('(abcd)', {
         a: LayersActions.initializeEstimateTree(),
         b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         c: ItemManagerActions.clearSelectedFavorite(),
+        d: ProjectsActions.selectProject(projectId),
       })
     );
   });
