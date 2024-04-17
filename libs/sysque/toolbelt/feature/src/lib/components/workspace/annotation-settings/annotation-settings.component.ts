@@ -22,9 +22,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   @Input() componentTitle: string;
   @Input() width: number;
   @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
+
   @Output() close = new EventEmitter();
   @ViewChildren('child') childComponents!: QueryList<IAnnotationSettingsInterface>;
   alertType: string;

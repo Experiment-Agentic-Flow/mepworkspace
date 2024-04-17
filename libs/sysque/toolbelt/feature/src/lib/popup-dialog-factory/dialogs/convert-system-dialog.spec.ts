@@ -48,11 +48,6 @@ describe('CovertSystemDialog', () => {
       expect(sysquePopupConfig.component.data).toBe(sysquePopupConfig.data);
     });
 
-    it('should set dragEnabled to true', () => {
-      covertSystemDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.dragEnabled).toBe(true);
-    });
-
     it('should set visible to true', () => {
       covertSystemDialog.create(sysquePopupConfig);
       expect(sysquePopupConfig.visible).toBe(true);
@@ -71,16 +66,6 @@ describe('CovertSystemDialog', () => {
     it('should set componentTitle to "Convert System"', () => {
       covertSystemDialog.create(sysquePopupConfig);
       expect(sysquePopupConfig.componentTitle).toBe('Convert System');
-    });
-
-    it('should set hideOnOutsideClick to false', () => {
-      covertSystemDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.hideOnOutsideClick).toBe(false);
-    });
-
-    it('should set showCloseButton to true', () => {
-      covertSystemDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.showCloseButton).toBe(true);
     });
   });
 });

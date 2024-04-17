@@ -1,24 +1,34 @@
-<sysque-popup 
-  [(visible)]="visible"
-  [componentTitle]="componentTitle" 
-  [width]="width" 
-  [height]="height"
-  [dragEnabled]="dragEnabled" 
-  [hideOnOutsideClick]="hideOnOutsideClick"
-  (onHiding)="closeWindow()"
-  >
+<sysque-popup-frame [componentTitle]="componentTitle">
   <div class="content-container">
     <div class="id-container">
-      <input type="text" [(ngModel)]="id" placeholder="{{data.textId}}" [disabled]="invalidSelection" class="id-input" (input)="onUserInputChanged()" />
+      <input
+        type="text"
+        [(ngModel)]="id"
+        placeholder="{{ data.textId }}"
+        [disabled]="invalidSelection"
+        class="id-input"
+        (input)="onUserInputChanged()"
+      />
     </div>
-    <div style="margin-top: 20px; width: 100%;">
-      <sysque-alert [alertType]="alertType" [message]="warningMessage" [isDissmisible]="false" [showAlertName]="true"
-        *ngIf="warningMessage"></sysque-alert>
+    <div style="margin-top: 20px; width: 100%">
+      <sysque-alert
+        [alertType]="alertType"
+        [message]="warningMessage"
+        [isDissmisible]="false"
+        [showAlertName]="true"
+        *ngIf="warningMessage"
+      ></sysque-alert>
     </div>
   </div>
   <div class="bottom-container">
-    <dx-button id="apply-button" class="apply-button" [ngClass]="{'disabled-apply-button': isApplyButtonDisabled}"
-      text="{{data.buttonName}}" (click)="applyId()" [disabled]="isApplyButtonDisabled">
+    <dx-button
+      id="apply-button"
+      class="apply-button"
+      [ngClass]="{ 'disabled-apply-button': isApplyButtonDisabled }"
+      text="{{ data.buttonName }}"
+      (click)="applyId()"
+      [disabled]="isApplyButtonDisabled"
+    >
     </dx-button>
   </div>
-</sysque-popup>
+</sysque-popup-frame>

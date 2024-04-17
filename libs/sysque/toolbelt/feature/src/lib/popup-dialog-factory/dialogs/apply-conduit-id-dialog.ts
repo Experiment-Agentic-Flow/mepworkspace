@@ -14,12 +14,9 @@ export class ApplyConduitIdDialog implements PopupDialog{
             sysquePopupConfig.data = new ApplyIdInfo();
             (sysquePopupConfig.data as ApplyIdInfo).textId = "Conduit ID";
             (sysquePopupConfig.data as ApplyIdInfo).buttonName = "Apply";
-            sysquePopupConfig.dragEnabled = true;
             sysquePopupConfig.visible = true;
             sysquePopupConfig.width = 320;
             sysquePopupConfig.height = 208;
             sysquePopupConfig.componentTitle = "Apply Conduit ID";
-            sysquePopupConfig.hideOnOutsideClick = false;
-            sysquePopupConfig.showCloseButton = true;
         }
 }

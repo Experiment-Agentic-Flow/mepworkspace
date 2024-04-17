@@ -28,12 +28,9 @@ describe('AnnotationSettingsDialog', () => {
 
     it('should set the correct properties for SysquePopupConfig', () => {
         annotationSettingsDialog.create(sysquePopupConfig);
-        expect(sysquePopupConfig.dragEnabled).toEqual(true);
         expect(sysquePopupConfig.visible).toEqual(true);
         expect(sysquePopupConfig.width).toEqual(1490);
         expect(sysquePopupConfig.height).toEqual(823);
         expect(sysquePopupConfig.componentTitle).toEqual('Annotation Settings');
-        expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
-        expect(sysquePopupConfig.showCloseButton).toEqual(true);
     });
 });

@@ -1,86 +1,84 @@
-<sysque-popup class="main-container"
-   [(visible)]="visible" [title]="title" [width]="width" [height]="515" [dragEnabled]="dragEnabled"
-   [hideOnOutsideClick]="hideOnOutsideClick" [showCloseButton]="'false'" (onHiding)="closeWindow()">
-
-
-   <div class="sysque-about">
-      <div class="dialog-base-fill-stroke">
-         <div class="content-wrapper">
-            <div class="frame-parent">
-               <div class="group-wrapper">
-                  <div class="frame-wrapper">
-                     <div class="content-wrapper-parent">
-                        <div class="content-wrapper1">
-                           <div class="content-wrapper-inner">
-                              <div class="title-wrapper">
-                                 <div class="title"> <b>{{data.productName}}</b></div>
-                              </div>
-                           </div>
-                        </div>
-                        <div class="side-nav-parts-header">
-                           <div class="text">{{"Version " + version}}</div>
-                        </div>
-                     </div>
+<sysque-popup-frame [componentTitle]="componentTitle">
+  <div class="sysque-about">
+    <div class="dialog-base-fill-stroke">
+      <div class="content-wrapper">
+        <div class="frame-parent">
+          <div class="group-wrapper">
+            <div class="frame-wrapper">
+              <div class="content-wrapper-parent">
+                <div class="content-wrapper1">
+                  <div class="content-wrapper-inner">
+                    <div class="title-wrapper">
+                      <div class="title">
+                        <b>{{ data.productName }}</b>
+                      </div>
+                    </div>
                   </div>
-               </div>
-               <div class="text-wrapper">
-                  <div class="text1">{{data.copyrights}}</div>
-               </div>
+                </div>
+                <div class="side-nav-parts-header">
+                  <div class="text">{{ 'Version ' + version }}</div>
+                </div>
+              </div>
             </div>
-            <div class="frame-group">
-               <div class="group-container">
-                  <img class="frame-child" alt="" src="assets/img/about electrical.png">
-               </div>
-               <div class="frame-container">
-                  <div class="group-frame">
-                     <div class="group-div">
-                        <div class="frame-div">
-                           <div class="text-parent">
-                              <div class="text1">Company</div>
-                              <div class="text3">{{data.companyName}}</div>
-                           </div>
-                           <div class="text-parent">
-                              <div class="text1">User</div>
-                              <div class="text3">{{userEmail}}</div>
-                           </div>
-                        </div>
-                     </div>
+          </div>
+          <div class="text-wrapper">
+            <div class="text1">{{ data.copyrights }}</div>
+          </div>
+        </div>
+        <div class="frame-group">
+          <div class="group-container">
+            <img class="frame-child" alt="" src="assets/img/about electrical.png" />
+          </div>
+          <div class="frame-container">
+            <div class="group-frame">
+              <div class="group-div">
+                <div class="frame-div">
+                  <div class="text-parent">
+                    <div class="text1">Company</div>
+                    <div class="text3">{{ data.companyName }}</div>
                   </div>
-                  <div class="title-parent">
-                     <span class="title1"><b>Get Help</b></span>
-                     <div class="frame-parent1">
-                        <div class="text-container ">
-                           <div class="text1">YouTube Tutorials</div>
-                           <modus-tooltip text="https://www.youtube.com/watch?v=XD7NuKFn7C8" position="top">
-                           <a class="text7" href="https://www.youtube.com/watch?v=XD7NuKFn7C8" target="_blank" rel="noopener">                           
-                              SysQue Electrical 101 Training</a>
-                           </modus-tooltip>
-                        </div>
-                        <div class="text-container">
-                           <div class="text8">Community</div>
-                           <a class="text9" href="https://www.trimbleenterprisecommunity.com"
-                              target="_blank" rel="noopener">https://www.trimbleenterprisecommunity.com</a>
-                        </div>
-                        <div class="text-parent2">
-                           <div class="text8">Support</div>
-                           <div class="text3">mepsupport&#64;trimble.com</div>
-                        </div>
-                        <div class="text-parent3">
-                           <div class="text8">Phone</div>
-                           <div class="text3">1-800-234-3758</div>
-                        </div>
-                     </div>
+                  <div class="text-parent">
+                    <div class="text1">User</div>
+                    <div class="text3">{{ userEmail }}</div>
                   </div>
-               </div>
+                </div>
+              </div>
             </div>
-            <div class="divider">
+            <div class="title-parent">
+              <span class="title1"><b>Get Help</b></span>
+              <div class="frame-parent1">
+                <div class="text-container">
+                  <div class="text1">YouTube Tutorials</div>
+                  <modus-tooltip text="https://www.youtube.com/watch?v=XD7NuKFn7C8" position="top">
+                    <a class="text7" href="https://www.youtube.com/watch?v=XD7NuKFn7C8" target="_blank" rel="noopener">
+                      SysQue Electrical 101 Training</a
+                    >
+                  </modus-tooltip>
+                </div>
+                <div class="text-container">
+                  <div class="text8">Community</div>
+                  <a class="text9" href="https://www.trimbleenterprisecommunity.com" target="_blank" rel="noopener"
+                    >https://www.trimbleenterprisecommunity.com</a
+                  >
+                </div>
+                <div class="text-parent2">
+                  <div class="text8">Support</div>
+                  <div class="text3">mepsupport&#64;trimble.com</div>
+                </div>
+                <div class="text-parent3">
+                  <div class="text8">Phone</div>
+                  <div class="text3">1-800-234-3758</div>
+                </div>
+              </div>
             </div>
-         </div>
-         <span class="bottom-container">
-            <dx-button class="done-button" text="Done" (onClick)="closeWindow()"></dx-button>
-         </span>
+          </div>
+        </div>
+        <div class="divider"></div>
       </div>
-      <div class="min-width-320">
-      </div>
-   </div>
-</sysque-popup >
+      <span class="bottom-container">
+        <dx-button class="done-button" text="Done" (onClick)="closeWindow()"></dx-button>
+      </span>
+    </div>
+    <div class="min-width-320"></div>
+  </div>
+</sysque-popup-frame>

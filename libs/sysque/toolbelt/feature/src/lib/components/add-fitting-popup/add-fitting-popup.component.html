@@ -1,14 +1,5 @@
-<sysque-popup
-  [(visible)]="visible"
-  [componentTitle]="componentTitle"
-  [width]="width"
-  [height]="height"
-  [dragEnabled]="dragEnabled"
-  [hideOnOutsideClick]="hideOnOutsideClick"
-  [showCloseButton]="showCloseButton"
->
+<sysque-popup-frame [componentTitle]="componentTitle">
+  <sysque-add-fitting-mode (notifyDoneClick)="onDoneClick()" *ngIf="!isManageMode"></sysque-add-fitting-mode>
 
-<sysque-add-fitting-mode (notifyDoneClick)="onDoneClick()" *ngIf="!isManageMode"></sysque-add-fitting-mode>
-
-<sysque-manage-mode  (notifyDoneClick)="onManageModeDoneClick()" *ngIf="isManageMode"></sysque-manage-mode>
-</sysque-popup>
+  <sysque-manage-mode (notifyDoneClick)="onManageModeDoneClick()" *ngIf="isManageMode"></sysque-manage-mode>
+</sysque-popup-frame>

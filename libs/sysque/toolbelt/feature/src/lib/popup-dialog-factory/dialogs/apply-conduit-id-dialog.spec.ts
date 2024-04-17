@@ -30,12 +30,9 @@ describe('ApplyConduitIdDialog', () => {
 
   it('should set the correct properties for SysquePopupConfig', () => {
     applyConduitIdDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.dragEnabled).toEqual(true);
     expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(320);
     expect(sysquePopupConfig.height).toEqual(208);
     expect(sysquePopupConfig.componentTitle).toEqual('Apply Conduit ID');
-    expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
-    expect(sysquePopupConfig.showCloseButton).toEqual(true);
   });
 });

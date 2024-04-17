@@ -42,13 +42,10 @@ describe('SystemManagerDialog', () => {
 
     it('should set the correct properties for SysquePopupConfig', () => {
       dialog.create(config);
-      expect(config.dragEnabled).toEqual(true);
       expect(config.visible).toEqual(true);
       expect(config.width).toEqual(900);
       expect(config.height).toEqual(750);
       expect(config.componentTitle).toEqual(GlobalConstants.SYSTEM_MANAGER_DIALOG);
-      expect(config.hideOnOutsideClick).toEqual(false);
-      expect(config.showCloseButton).toEqual(true);
     });
   });
 });

@@ -16,16 +16,11 @@ import { APPLY_ID_FACADE_TOKEN, IApplyIdFacade } from '../../../../../../data-ac
 })
 
 export class ApplyIdComponent implements OnInit, OnDestroy {
-  @Input() title: string;
   @Input() data: ApplyIdInfo
   @Input() visible: boolean;
-  @Input() applicationTitle: string;
   @Input() componentTitle: string;
   @Input() width: number;
   @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
   @Output() close = new EventEmitter();
   id: string = '';
   isApplyButtonDisabled: boolean = true;

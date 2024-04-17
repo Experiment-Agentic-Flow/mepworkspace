@@ -9,7 +9,7 @@ import { ImportScheduleReturnCodes } from '../../../models/import-schedule-retur
 import { Observable, Subscription } from 'rxjs';
 import {
   IImportScheduleFacade,
-  IMPORT_SCHEDULE_FACADE_TOKEN,
+  IMPORT_SCHEDULE_FACADE_TOKEN
 } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 
 @Component({
@@ -20,12 +20,9 @@ import {
 export class ImportScheduleComponent implements OnInit, OnDestroy {
   @Input() data: ImportScheduleInfo;
   @Input() visible: boolean;
-  @Input() applicationTitle: string;
   @Input() componentTitle: string;
   @Input() width: number;
   @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
   @Output() close = new EventEmitter();
   validFileName: string;
   scheduleName: string = '';

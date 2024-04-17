@@ -1,12 +1,4 @@
-<sysque-popup
-  [(visible)]="visible"
-  [componentTitle]="componentTitle"
-  [width]="width"
-  [height]="height"
-  [dragEnabled]="dragEnabled"
-  [hideOnOutsideClick]="hideOnOutsideClick"
-  (onHiding)="closeWindow()"
->
+<sysque-popup-frame [componentTitle]="componentTitle">
   <div class="content">
     <dx-select-box
       class="chevrondownmed1"
@@ -20,7 +12,8 @@
         <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
       </div>
     </dx-select-box>
-    <dx-select-box #panelSelectBoxRef 
+    <dx-select-box
+      #panelSelectBoxRef
       class="chevrondownmed1"
       [dataSource]="panelList"
       [value]="panelList[panelIndex] ?? ''"
@@ -75,4 +68,4 @@
       [disabled]="isApplyButtonDisabled"
     ></dx-button>
   </span>
-</sysque-popup>
+</sysque-popup-frame>
