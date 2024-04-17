@@ -295,6 +295,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  expandVersions(e){
+   // this.mepGrid.dxGrid.instance.collapseAll();
+    //this.mepGrid.dxGrid.instance.expandRow(1);
+    e.component.collapseAll(-1);
+    e.component.expandRow(e.row.rowIndex);
+    console.log('expand versions', e);
+  }
+
   setSortingOrderInState(component) {
     const state = component.state();
     const col = state.columns.find((c) => c.sortOrder);

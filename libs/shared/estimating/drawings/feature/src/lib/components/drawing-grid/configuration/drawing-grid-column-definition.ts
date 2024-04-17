@@ -150,6 +150,17 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     });
   }
 
+  get expander(): MEPColumnOptions {
+    return createColumnOptions({        
+      type: 'detailExpand',
+      dataField: 'expander',
+      customCellTemplate: {
+        templateName: 'expanderCellTemplate',
+        component: HasAnnotationsCellTemplateComponent,
+      },
+    });
+  }
+
   sortingMethod(value1, value2) {
     if (!value1 && value2) return -1;
     if (!value1 && !value2) return 0;
