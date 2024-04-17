@@ -14,6 +14,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -21,7 +22,6 @@ describe('SplitWindowTakeoffComponent', () => {
   let stateService: jasmine.SpyObj<StateService>;
   let coreTakeoffFacade: CoreTakeoffFacade;
   let estimateTakeoffFacade: EstimateTakeoffFacade;
-  let takeoffPanelFacade: TakeoffPanelFacade;
 
   beforeEach(async () => {
     stateService = jasmine.createSpyObj<StateService>('StateService', [
@@ -52,11 +52,9 @@ describe('SplitWindowTakeoffComponent', () => {
     estimateTakeoffFacade.linkAnnotation$ = EMPTY;
     estimateTakeoffFacade.toggleTakeoff$ = EMPTY;
 
-    takeoffPanelFacade = MockService(TakeoffPanelFacade);
-    takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = EMPTY;
-    takeoffPanelFacade.isTakeoffPanelOpenForLinking$ = EMPTY;
-
-    coreTakeoffFacade = MockService(CoreTakeoffFacade);
+    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+      takeoffStarted$: EMPTY
+    });
     spyOnAllFunctions(coreTakeoffFacade);
 
     await TestBed.configureTestingModule({
@@ -70,20 +68,8 @@ describe('SplitWindowTakeoffComponent', () => {
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
-        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
       ],
-    })
-      .overrideComponent(SplitWindowTakeoffComponent, {
-        set: {
-          providers: [
-            {
-              provide: TakeoffPanelFacade,
-              useFactory: () => takeoffPanelFacade,
-            },
-          ],
-        },
-      })
-      .compileComponents();
+    }).compileComponents();
     fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -395,15 +381,14 @@ describe('SplitWindowTakeoffComponent', () => {
 
   describe('isPrimaryDrawingDisabled', () => {
     [
-      { isTakeoffPanelOpenForEditStatus: false, isTakeoffPanelOpenForLinking: false, expectedprimaryDrawingStatus: false },
-      { isTakeoffPanelOpenForEditStatus: true, isTakeoffPanelOpenForLinking: false, expectedprimaryDrawingStatus: true },
-      { isTakeoffPanelOpenForEditStatus: false, isTakeoffPanelOpenForLinking: true, expectedprimaryDrawingStatus: true },
-      { isTakeoffPanelOpenForEditStatus: true, isTakeoffPanelOpenForLinking: true, expectedprimaryDrawingStatus: true },
+      { mode: TakeoffMode.Add, isLinked: false, expectedprimaryDrawingStatus: false },
+      { mode: TakeoffMode.Edit, isLinked: false, expectedprimaryDrawingStatus: true },
+      { mode: TakeoffMode.Add, isLinked: true, expectedprimaryDrawingStatus: true },
+      { mode: TakeoffMode.Edit, isLinked: true, expectedprimaryDrawingStatus: true },
     ].forEach((testCase) => {
       it('should dispach EstimateTakeoffFacade.setIsPrimaryDrawingDisabled with correct values', () => {
         const spy = spyOn(estimateTakeoffFacade, 'setIsPrimaryDrawingDisabled');
-        takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = of(testCase.isTakeoffPanelOpenForEditStatus);
-        takeoffPanelFacade.isTakeoffPanelOpenForLinking$ = of(testCase.isTakeoffPanelOpenForLinking);
+        coreTakeoffFacade.takeoffStarted$ = of({ mode: testCase.mode, isLinked: testCase.isLinked } as any);
 
         component.ngOnInit();
 
@@ -412,15 +397,14 @@ describe('SplitWindowTakeoffComponent', () => {
     });
 
     [
-      { isTakeoffPanelOpenForEditStatus: false, isTakeoffPanelOpenForLinking: false, expectedprimaryDrawingStatus: false },
-      { isTakeoffPanelOpenForEditStatus: true, isTakeoffPanelOpenForLinking: false, expectedprimaryDrawingStatus: true },
-      { isTakeoffPanelOpenForEditStatus: false, isTakeoffPanelOpenForLinking: true, expectedprimaryDrawingStatus: true },
-      { isTakeoffPanelOpenForEditStatus: true, isTakeoffPanelOpenForLinking: true, expectedprimaryDrawingStatus: true },
+      { mode: TakeoffMode.Add, isLinked: false, expectedprimaryDrawingStatus: false },
+      { mode: TakeoffMode.Edit, isLinked: false, expectedprimaryDrawingStatus: true },
+      { mode: TakeoffMode.Add, isLinked: true, expectedprimaryDrawingStatus: true },
+      { mode: TakeoffMode.Edit, isLinked: true, expectedprimaryDrawingStatus: true },
     ].forEach((testCase) => {
       it('should toggle isTakeoffToolbarDisabled with correct value', () => {
         const spy = spyOn(component.isTakeoffToolbarDisabled$, 'next');
-        takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = of(testCase.isTakeoffPanelOpenForEditStatus);
-        takeoffPanelFacade.isTakeoffPanelOpenForLinking$ = of(testCase.isTakeoffPanelOpenForLinking);
+        coreTakeoffFacade.takeoffStarted$ = of({ mode: testCase.mode, isLinked: testCase.isLinked } as any);
 
         component.ngOnInit();
 
