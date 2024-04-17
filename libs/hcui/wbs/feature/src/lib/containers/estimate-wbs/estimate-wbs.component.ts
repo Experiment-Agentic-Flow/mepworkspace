@@ -2,10 +2,9 @@ import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsCategoryGridComponent, WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { EstimateWbsCategoryGridConfig } from './configuration/estimate-wbs-category-grid-config';
+import { EstimateCategoryGridConfig } from './configuration/estimate-category-grid-config';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable, combineLatest, of } from 'rxjs';
 import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -22,7 +21,7 @@ import { Router } from '@angular/router';
   standalone: true,
   imports: [CommonModule, WbsCategoryGridComponent],
   providers: [
-    EstimateWbsCategoryGridConfig,
+    EstimateCategoryGridConfig,
     WbsGridColumnDefinition,
     {
       provide: TRANSLOCO_SCOPE,
@@ -41,9 +40,8 @@ export class EstimateWbsComponent {
 
   constructor(
     private wbsStateService: WbsStateService,
-    private estimateFacade: HcuiEstimatesFacade,
     private wbsFacade: WbsFacade,
-    private estimateWbsCategoryGridConfig: EstimateWbsCategoryGridConfig,
+    private estimateCategoryGridConfig: EstimateCategoryGridConfig,
     private translocoService: TranslocoService,
     private router: Router,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
@@ -58,7 +56,7 @@ export class EstimateWbsComponent {
       .pipe(takeUntilDestroyed())
       .subscribe(([companySettings, estimateWbsTreeList, estimateIndustry]) => {
         this.isTranslationLoaded$ = of(true);
-        this.gridOptions = this.estimateWbsCategoryGridConfig.getGridOptions();
+        this.gridOptions = this.estimateCategoryGridConfig.getGridOptions();
 
         this.wbsList = estimateWbsTreeList.map((category) => ({
           id: category.id,
