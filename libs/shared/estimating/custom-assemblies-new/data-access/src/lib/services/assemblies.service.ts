@@ -64,7 +64,7 @@ export class AssembliesService {
   }
 
   private getItems(assemblyId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyItemUi>> {
-    return this.httpClient.get<PageResponse<AssemblyItemUi>>(`${this.assemblyBaseURI.assemblyURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<AssemblyItemUi>>(`${this.assemblyBaseURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   getAllItems(assemblyId: string): Observable<AssemblyItemUi[]> {
@@ -124,18 +124,18 @@ export class AssembliesService {
   }
 
   createAssembly(request: CreateAssemblyRequest): Observable<CreateAssemblyResponse> {
-    return this.httpClient.post<CreateAssemblyResponse>(`${this.assemblyBaseURI.assemblyURI}/assemblies`, request);
+    return this.httpClient.post<CreateAssemblyResponse>(`${this.assemblyBaseURI}/assemblies`, request);
   }
 
   editAssembly(assemblyId: string, request: ReplaceAssemblyRequest): Observable<ReplaceAssemblyResponse> {
-    return this.httpClient.put<ReplaceAssemblyResponse>(`${this.assemblyBaseURI.assemblyURI}/assemblies/${assemblyId}`, request);
+    return this.httpClient.put<ReplaceAssemblyResponse>(`${this.assemblyBaseURI}/assemblies/${assemblyId}`, request);
   }
 
   deleteAssembly(assemblyId: string) {
-    return this.httpClient.delete<any>(`${this.assemblyBaseURI.assemblyURI}/assemblies/${assemblyId}`);
+    return this.httpClient.delete<any>(`${this.assemblyBaseURI}/assemblies/${assemblyId}`);
   }
 
   saveAssemblyItems(request: ItemsRequest): Observable<ItemsResponse> {
-    return this.httpClient.post<ItemsResponse>(`${this.assemblyBaseURI.assemblyURI}/items/`, request);
+    return this.httpClient.post<ItemsResponse>(`${this.assemblyBaseURI}/items/`, request);
   }
 }
