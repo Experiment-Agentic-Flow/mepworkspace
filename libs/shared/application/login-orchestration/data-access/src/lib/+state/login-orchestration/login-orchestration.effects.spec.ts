@@ -13,21 +13,23 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { of } from 'rxjs';
+import { combineLatest, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
 
   beforeEach(() => {
     const router: Router = {
-      navigate: () => {},
+      navigate: () => { },
     } as any;
 
     const aptrinsicServiceStub = {
-      aptrinsicIdentify: () => {},
+      aptrinsicIdentify: () => { },
     };
     const stateServiceStub = {
       get applicationSettings$() {
@@ -39,14 +41,20 @@ describe('LoginOrchestrationEffects', () => {
       get license$() {
         return of();
       },
-    } as any;
+      get subscriptionIdSKU$() {
+        return of();
+      },
+      get clearLocalStorage$(){
+      return of();
+      }
+    } as StateService;
 
     const tokenParserService = {
-      decodeJwtClaims: () => {},
+      decodeJwtClaims: () => { },
     };
 
     const mepFeatureServiceStub = {
-      isAvailableFeatureFlag: () => {},
+      isAvailableFeatureFlag: () => { },
     };
 
     TestBed.configureTestingModule({
@@ -144,7 +152,6 @@ describe('LoginOrchestrationEffects', () => {
         of({ region: 'region', industry: '', selectedIndustries: ['Electrical', 'Mechanical'] } as any)
       );
       spyOnProperty(stateService, 'license$').and.returnValue(of({ productSku: 'productSku' } as any));
-
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -179,8 +186,8 @@ describe('LoginOrchestrationEffects', () => {
       });
     });
 
-    it(`should setup the Gainsight  with customer details and set the first name and last name with null if token claims 
-      family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to false 
+    it(`should setup the Gainsight  with customer details and set the first name and last name with null if token claims
+      family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to false
       if selectedIndustries is Electrical`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
@@ -192,6 +199,7 @@ describe('LoginOrchestrationEffects', () => {
         of({ region: 'region', industry: '', selectedIndustries: ['Electrical'] } as any)
       );
       spyOnProperty(stateService, 'license$').and.returnValue(of(null));
+      spyOnProperty(stateService, 'subscriptionIdSKU$').and.returnValue(of('estimationmepSku'));
 
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
@@ -202,6 +210,7 @@ describe('LoginOrchestrationEffects', () => {
       };
       const tokenParserService = TestBed.inject(TokenParserService);
       spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+
 
       actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
 
@@ -239,7 +248,7 @@ describe('LoginOrchestrationEffects', () => {
         of({ region: 'region', industry: '', selectedIndustries: ['Mechanical'] } as any)
       );
       spyOnProperty(stateService, 'license$').and.returnValue(of({ sku: 'productSku' } as any));
-
+      spyOnProperty(stateService, 'subscriptionIdSKU$').and.returnValue(of('estimationmepSku '));
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -259,6 +268,57 @@ describe('LoginOrchestrationEffects', () => {
             isElectricalUser: false,
             isMechanicalUser: true,
             BrowserLanguage: getBrowserCultureLang(),
+          }),
+          jasmine.objectContaining({
+            id: 'accountId',
+            name: 'accountName',
+            Program: 'sku',
+          })
+        );
+        getTestScheduler().flush();
+      });
+    });
+
+    it(`should setup the Gainsight with customer details and set estimationmepSku with productSku value when subscriptionIdSKU$ is set with estimationmepSku`, () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as MepAuthenticateActions.SessionToken);
+
+      const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as Customer;
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
+      const appSettings = {
+        region: 'US',
+        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
+      } as ApplicationSettings;
+      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
+        of(appSettings)
+      );
+      spyOnProperty(stateService, 'license$').and.returnValue(of({ productSku: 'productSku' } as TrimbleLicense));
+      spyOnProperty(stateService, 'subscriptionIdSKU$').and.returnValue(of('estimationmepSku'));
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      const tokenValue = {
+        given_name: 'test',
+        family_name: 'test2',
+      };
+      const tokenParserService = TestBed.inject(TokenParserService);
+      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+
+      actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
+
+      subject.sendGainSightInfo$.subscribe(() => {
+        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            firstName: 'test',
+            lastName: 'test2',
+            id: 'uuid',
+            email: 'email',
+            RegionNameCustom: 'US',
+            isElectricalUser: true,
+            isMechanicalUser: true,
+            BrowserLanguage: getBrowserCultureLang(),
+            estimationmepSku: 'productSku'
           }),
           jasmine.objectContaining({
             id: 'accountId',
@@ -309,6 +369,30 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: new MepAuthenticateActions.DeleteLicense() });
 
       expect(subject.deleteLicense$).toBeObservable(hot('a', { a: LicenseActions.deleteLicense({ licenseId: 'id' }) }));
+    });
+  });
+
+  describe('clearToken$', () => {
+    it('should ClearTokenUnderFeatureFlag on MepAuthenticateActionTypes.CLEAR_TOKEN action type', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'license$').and.returnValue(of({ id: 'id' } as TrimbleLicense));
+      spyOnProperty(stateService, 'clearLocalStorage$').and.returnValue(of(true));
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: new MepAuthenticateActions.ClearToken() });
+
+      expect(subject.clearToken$).toBeObservable(hot('a', { a: new MepAuthenticateActions.ClearTokenUnderFeatureFlag(true) }));
+    });
+
+    it('should go with false if clearLocalStorage$ is undefined', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'license$').and.returnValue(of({ id: 'id' } as TrimbleLicense));
+      spyOnProperty(stateService, 'clearLocalStorage$').and.returnValue(undefined);
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: new MepAuthenticateActions.ClearToken() });
+
+      expect(subject.clearToken$).toBeObservable(hot('a', { a: new MepAuthenticateActions.ClearTokenUnderFeatureFlag(false) }));
     });
   });
 });

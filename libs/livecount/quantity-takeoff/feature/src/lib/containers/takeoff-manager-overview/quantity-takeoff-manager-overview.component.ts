@@ -8,6 +8,8 @@ import { Observable } from 'rxjs';
 import { MEPToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
+import config from 'devextreme/core/config';
+import { ActivatedRoute, Router, ParamMap } from '@angular/router';
 
 @Component({
   selector: 'mep-quantity-takeoff-manager-overview',
@@ -24,17 +26,39 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   currentGridState$: Observable<any>;
   groupInfo: string[];
   hiddenColumnsInfo: string[];
+  twoDView: boolean = true;
+  imageURL: string;
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private router: Router,
+    private route: ActivatedRoute
   ) {
+    config({
+      floatingActionButtonConfig: {
+        position: {
+          my: 'right top',
+          at: 'right top',
+          offset: '-50 120',
+        },
+      },
+    });
     this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
     this.stateService.checkApplicationSettingsGroupExists();
   }
 
   ngOnInit(): void {
+    this.route.paramMap.subscribe((params: ParamMap) => {
+      const threeDView = !!params.get('modelId');
+      if (threeDView) {
+        this.twoDView = false;
+        this.changingView();
+      } else {
+        this.getImageURL();
+      }
+    });
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
   }
@@ -75,9 +99,24 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   selectedTakeoffIdFromGrid(id: string) {
     this.takeoffIdToSelect.emit(id);
   }
-  
+
   updateGroupingAndHiddenColumnInfo(event: { groupInfo?: string[]; hiddenColumnInfo?: string[] }) {
     this.groupInfo = event.groupInfo;
     this.hiddenColumnsInfo = event.hiddenColumnInfo;
+  }
+
+  floatingButtonClicked() {
+    this.twoDView = !this.twoDView;
+    this.changingView();
+  }
+
+  changingView() {
+    this.getImageURL();
+    this.on3DViewerToggleChange.emit(!this.twoDView);
+    if (this.twoDView) this.router.navigate(['/quantity-takeoff']);
+  }
+
+  getImageURL() {
+    this.imageURL = this.twoDView ? 'assets/images/SegmentedSwitch_2D.svg' : 'assets/images/SegmentedSwitch_3D.svg';
   }
 }

@@ -13,15 +13,6 @@
           "libs/hcui/content-provider/building-data/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/hcui/content-provider/building-data/model/src/test.ts",
-        "tsConfig": "libs/hcui/content-provider/building-data/model/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/content-provider/building-data/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/hcui-content-provider-building-data-model"]
     }
   },
   "generators": {

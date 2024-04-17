@@ -2,12 +2,30 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone, OnInit, Output,  QueryList,  ViewChild,  ViewChildren} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostListener,
+  Inject,
+  Input,
+  NgZone,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
-import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade,} from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
+import {
+  CATEGORY_SCOPE_FACADE_TOKEN,
+  ICategoryScopeFacade
+} from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { MenuItemProperties } from 'libs/sysque/toolbelt/feature/src/lib/models/menu-item-properties';
@@ -17,13 +35,14 @@ import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-dis
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { IImageLabel } from '../../models/image-label-interface';
+import { ITooltip } from '../../../../../../shared/ui/src/lib/components/sysque-tooltip/sysque-tooltip-types';
 
 @Component({
   selector: 'sysque-category-scope',
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
 })
-export class CategoryScopeComponent implements OnInit{
+export class CategoryScopeComponent implements OnInit {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() manageMode: boolean;
@@ -34,40 +53,40 @@ export class CategoryScopeComponent implements OnInit{
   @Input() key: string;
   @Output() copiedItemListChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() showInEnclosingFolder: EventEmitter<Item> = new EventEmitter<Item>();
-  windowName: string;
-  fittings: Item[];
-  defaultItems: any;
-  isSelectBoxVisible = false;
-  isMenuUpdated = false;
-  isLoading = false;
-  isError = false;
-  loadingMessage = '';
-  alertType: string;
-  alertMessage: string;
-  showClose = false;
-  downloadProgress = 10;
-  dialogTitle = '';
-  dialogBody = '';
-  buttonOkOrYes = '';
-  isButtonNoDisabled = true;
-  rightClickOption = '';
-  itemName = '';
-  dockedState = new SysqueElectricalState();
-  targetWidth: number = window.innerWidth - 300;
-  targetHeight: number;
-  imageContainerWidth: number;
-  imageLabel: IImageLabel;
+  public windowName: string;
+  public fittings: Item[];
+  public defaultItems: any;
+  public isSelectBoxVisible = false;
+  public isMenuUpdated = false;
+  public isLoading = false;
+  public isError = false;
+  public loadingMessage = '';
+  public alertType: string;
+  public alertMessage: string;
+  public showClose = false;
+  public downloadProgress = 10;
+  public dialogTitle = '';
+  public dialogBody = '';
+  public buttonOkOrYes = '';
+  public isButtonNoDisabled = true;
+  public rightClickOption = '';
+  public itemName = '';
+  public dockedState = new SysqueElectricalState();
+  public targetWidth: number = window.innerWidth - 300;
+  public targetHeight: number;
+  public imageContainerWidth: number;
+  public imageLabel: IImageLabel;
   // this one can be any,
   // because will be used in the clearTimeout-browser-function
-  tooltipTimeout: any;
-  showTooltip: boolean = true;
-  copiedItemNameList: string[] = [];
-  firstCategory: string;
+  public tooltipTimeout: any;
+  public showTooltip: boolean = true;
+  public copiedItemNameList: string[] = [];
+  public firstCategory: string;
 
-  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
+  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, private zone: NgZone, public cdr: ChangeDetectorRef) {}
 
-  ngOnInit(){
-    if(this.categoryList$){
+  public ngOnInit(): void {
+    if (this.categoryList$) {
       this.categoryList$.subscribe((categories) => {
         if (categories && categories.length > 0) {
           this.firstCategory = categories[0].tabName;
@@ -81,7 +100,7 @@ export class CategoryScopeComponent implements OnInit{
   @ViewChild('selectBoxContainer', { read: ElementRef }) selectBoxContainer: ElementRef;
   @ViewChild('categoryContainer') categoryContainer: ElementRef;
   @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent) {
+  public onDocumentClick(event: MouseEvent): void {
     this.contextMenus?.forEach((contextMenu) => {
       if (contextMenu.visible) {
         contextMenu.visible = false;
@@ -103,31 +122,31 @@ export class CategoryScopeComponent implements OnInit{
   }
 
   @HostListener('document:contextmenu', ['$event'])
-  onDocumentRightClick(event: MouseEvent) {
+  public onDocumentRightClick(event: MouseEvent): void {
     this.isMenuUpdated = false;
     this.showTooltip = false;
   }
 
-  getImageLabel(item: Item): IImageLabel{
-    this.imageLabel = {label: '', hasDescription: true};
+  public getImageLabel(item: Item): IImageLabel {
+    this.imageLabel = { label: '', hasDescription: true };
     switch (item.imageDescriptionType) {
       //case image with family name
-      case ImageDescriptionType.IFN:{
+      case ImageDescriptionType.IFN: {
         this.imageLabel.label = item.name;
         break;
       }
       //case image with description instance
-      case ImageDescriptionType.IDS:{
+      case ImageDescriptionType.IDS: {
         this.imageLabel.label = item.descriptionInstance;
         break;
       }
       //case image with description type
-      case ImageDescriptionType.IDT:{
+      case ImageDescriptionType.IDT: {
         this.imageLabel.label = item.descriptionType;
         break;
       }
       //case image with no description
-      default:{
+      default: {
         this.imageLabel.label = '';
         this.imageLabel.hasDescription = false;
         break;
@@ -136,7 +155,7 @@ export class CategoryScopeComponent implements OnInit{
     return this.imageLabel;
   }
 
-  updateMenuItems(item: Item) {
+  public updateMenuItems(item: Item): void {
     if (this.isMenuUpdated || !item) {
       return;
     }
@@ -158,7 +177,7 @@ export class CategoryScopeComponent implements OnInit{
     this.isMenuUpdated = true;
   }
 
-  onContextMenuShowing(event) {
+  public onContextMenuShowing(event): void {
     this.contextMenus.forEach((contextMenu) => {
       if (contextMenu !== event.component) {
         contextMenu.visible = false;
@@ -167,7 +186,7 @@ export class CategoryScopeComponent implements OnInit{
     this.showTooltip = false;
   }
 
-  onContextMenuItemClick($event, item: Item, i: number) {
+  public onContextMenuItemClick($event, item: Item, i: number): void {
     switch ($event.itemData.text.toLowerCase()) {
       case GlobalConstants.DownloadLatestFitting: {
         this.downloadFittingLogic(item, i);
@@ -198,14 +217,14 @@ export class CategoryScopeComponent implements OnInit{
         this.deleteItemlogic(item.name);
         break;
       }
-      case GlobalConstants.ShowInEnclosingFolder:{
+      case GlobalConstants.ShowInEnclosingFolder: {
         this.showInEnclosingFolder.emit(item);
         break;
       }
     }
   }
 
-  updateManageDest(){
+  public updateManageDest(): void {
     if (this.key === 'src') {
       this.categoryFacade.getLocalStorageUpdateForManageDest();
     }
@@ -213,7 +232,7 @@ export class CategoryScopeComponent implements OnInit{
 
   //#region Download fitting logic
 
-  downloadFittingLogic(item: Item, i: number) {
+  public downloadFittingLogic(item: Item, i: number): void {
     this.setDialogProperties(item.name);
 
     this.downloadProgress = 10;
@@ -234,7 +253,7 @@ export class CategoryScopeComponent implements OnInit{
     }, 1500);
   }
 
-  setDialogProperties(itemName: string) {
+  public setDialogProperties(itemName: string): void {
     this.isLoading = true;
     this.loadingMessage = itemName;
     this.showClose = false;
@@ -242,17 +261,20 @@ export class CategoryScopeComponent implements OnInit{
     this.alertMessage = '<strong>Downloading</strong>' + '  ' + itemName;
   }
 
-  updateTootltip(itemName: string, i: number) {
+  public updateTootltip(itemName: string, i: number): void {
     this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
     for (let index = 0; index < this.fittings.length; index++) {
       if (this.fittings[index].name === itemName) {
         this.fittingsList[i] = this.fittings[index];
-        this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i], this.firstCategory);
+        this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(
+          this.fittingsList[i],
+          this.firstCategory
+        );
       }
     }
   }
 
-  setErrorDialogMessages() {
+  public setErrorDialogMessages(): void {
     this.dialogTitle = GlobalConstants.TitleForUnableToDownloadLatestFitting;
     this.dialogBody = GlobalConstants.BodyForUnableToDownloadLatestFitting;
     this.buttonOkOrYes = 'OK';
@@ -263,7 +285,7 @@ export class CategoryScopeComponent implements OnInit{
 
   //#region Set/Remove default & enable/disable logic
 
-  setRemoveDefaultLogic($event, item: Item, i: number) {
+  public setRemoveDefaultLogic($event, item: Item, i: number): void {
     if (!item.name || !this.defaultCategory || !this.selectedSystem) {
       this.caseErrorDefault();
       return;
@@ -271,10 +293,13 @@ export class CategoryScopeComponent implements OnInit{
     const menuItemProperties: MenuItemProperties = {
       categoryName: this.defaultCategory,
       systemName: this.selectedSystem,
-      itemName: item.name
+      itemName: item.name,
     };
     const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
-    const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(menuItemProperties, isDefault);
+    const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(
+      menuItemProperties,
+      isDefault
+    );
     switch (result) {
       case FittingDefaultReturnCodes.SetAsDefault:
       case FittingDefaultReturnCodes.RemoveAsDefault: {
@@ -296,19 +321,22 @@ export class CategoryScopeComponent implements OnInit{
     }
   }
 
-  casesSetOrRemoveDefault(item: Item, i: number, isDefault: boolean) {
+  public casesSetOrRemoveDefault(item: Item, i: number, isDefault: boolean): void {
     item.isDefault = isDefault;
     this.updateItemsList();
   }
 
-  updateItemsList() {
+  public updateItemsList(): void {
     this.fittingsList = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
     for (let index = 0; index < this.fittingsList.length; index++) {
-      this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[index], this.firstCategory);
+      this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(
+        this.fittingsList[index],
+        this.firstCategory
+      );
     }
   }
 
-  caseNotAvailableDefault(itemName: string) {
+  public caseNotAvailableDefault(itemName: string): void {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = itemName + GlobalConstants.BodyForUnavailableDefaultPosition;
@@ -316,7 +344,7 @@ export class CategoryScopeComponent implements OnInit{
     this.isButtonNoDisabled = true;
   }
 
-  caseNoSystemDefDefault() {
+  public caseNoSystemDefDefault(): void {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = GlobalConstants.BodyForNoSystemDef;
@@ -324,7 +352,7 @@ export class CategoryScopeComponent implements OnInit{
     this.isButtonNoDisabled = true;
   }
 
-  caseErrorDefault() {
+  public caseErrorDefault(): void {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = GlobalConstants.BodyForErrorDefaultPosition;
@@ -336,7 +364,7 @@ export class CategoryScopeComponent implements OnInit{
 
   //#region Enable/Disable logic
 
-  enableDisableFittingLogic($event, item: Item, i: number) {
+  public enableDisableFittingLogic($event, item: Item, i: number): void {
     if (!item.name || !this.defaultCategory || !this.selectedSystem) {
       this.caseErrorEnableDisable();
       return;
@@ -344,7 +372,7 @@ export class CategoryScopeComponent implements OnInit{
     const menuItemProperties: MenuItemProperties = {
       categoryName: this.defaultCategory,
       systemName: this.selectedSystem,
-      itemName: item.name
+      itemName: item.name,
     };
     const result: FittingEnableDisableReturnCodes = this.categoryFacade.enableDisableFitting(menuItemProperties);
     switch (result) {
@@ -364,11 +392,11 @@ export class CategoryScopeComponent implements OnInit{
     }
   }
 
-  casesEnableOrDisable() {
+  public casesEnableOrDisable(): void {
     this.updateItemsList();
   }
 
-  caseNoSystemDefEnableDisable() {
+  public caseNoSystemDefEnableDisable(): void {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
     this.dialogBody = GlobalConstants.BodyForNoSystemDef;
@@ -376,7 +404,7 @@ export class CategoryScopeComponent implements OnInit{
     this.isButtonNoDisabled = true;
   }
 
-  caseErrorEnableDisable() {
+  public caseErrorEnableDisable(): void {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
     this.dialogBody = GlobalConstants.BodyForErrorDisableEnablePosition;
@@ -388,10 +416,27 @@ export class CategoryScopeComponent implements OnInit{
 
   //#region Copy logic
 
-  setStyle(value: string, item: Item) {
+  public setStyle(value: string, item: Item): void {
     this.copiedItemNameList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
-    const img = document.getElementById('s_' + item.displayPosition + '-src');
-    const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
+    let img;
+    let divElement;
+    switch (this.key) {
+      case 'src': {
+        img = document.getElementById('s_' + item.displayPosition + '-src');
+        divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
+        break;
+      }
+      case 'adf': {
+        img = document.getElementById('s_' + item.displayPosition + '-adf');
+        divElement = document.getElementById('s_' + item.displayPosition + '-adf-d');
+        break;
+      }
+      case 'sp': {
+        img = document.getElementById('s_' + item.displayPosition + '-sp');
+        divElement = document.getElementById('s_' + item.displayPosition + '-sp-d');
+        break;
+      }
+    }
     if (value == GlobalConstants.Copy) {
       this.copiedItemNameList.push('s_' + item.displayPosition);
       img.style.opacity = '0.5';
@@ -401,16 +446,16 @@ export class CategoryScopeComponent implements OnInit{
     this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, this.copiedItemNameList);
   }
 
-  resetStyle(item: Item, cancel: boolean) {
+  public resetStyle(item: Item, cancel: boolean): void {
     const itemIdList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
     if (cancel) {
       this.cancelClick(itemIdList, item);
-      } else {
+    } else {
       this.replaceItems(itemIdList);
     }
   }
 
-   replaceItems(itemIdList: string[]) {
+  public replaceItems(itemIdList: string[]): void {
     itemIdList.forEach((element) => {
       const img = document.getElementById(element + '-src');
       const divElement = document.getElementById(element + '-src-d');
@@ -419,13 +464,13 @@ export class CategoryScopeComponent implements OnInit{
     this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, []);
   }
 
-   setImgStyle(img: HTMLElement, divElement: HTMLElement) {
+  public setImgStyle(img: HTMLElement, divElement: HTMLElement): void {
     img.style.border = 'none';
     divElement.style.backgroundColor = 'transparent';
     img.style.opacity = 'unset';
   }
 
-   cancelClick(itemIdList: string[], item: Item) {
+  public cancelClick(itemIdList: string[], item: Item): void {
     const fIndex = itemIdList.findIndex((element) => element === 's_' + item.displayPosition);
     itemIdList.splice(fIndex, 1);
     this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, itemIdList);
@@ -438,7 +483,7 @@ export class CategoryScopeComponent implements OnInit{
 
   //#region Delete logic
 
-  deleteItemlogic(itemName: string) {
+  public deleteItemlogic(itemName: string): void {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
     this.dialogBody = GlobalConstants.BodyForDeleteFitting;
@@ -448,7 +493,7 @@ export class CategoryScopeComponent implements OnInit{
     this.itemName = itemName;
   }
 
-  responsesOfDelete(response: DeleteItemReturnCodes){
+  public responsesOfDelete(response: DeleteItemReturnCodes): void {
     switch (response) {
       case DeleteItemReturnCodes.Success: {
         this.updateItemsList();
@@ -466,7 +511,7 @@ export class CategoryScopeComponent implements OnInit{
     }
   }
 
-  caseNotAvailableDelete() {
+  public caseNotAvailableDelete(): void {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForUnableDelete + this.defaultCategory + ' is required.';
     this.dialogBody = GlobalConstants.BodyForUnableDelete + this.defaultCategory;
@@ -474,7 +519,7 @@ export class CategoryScopeComponent implements OnInit{
     this.isButtonNoDisabled = true;
   }
 
-  caseErrorDelete() {
+  public caseErrorDelete(): void {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
     this.dialogBody = GlobalConstants.BodyForErrorDelete;
@@ -482,7 +527,7 @@ export class CategoryScopeComponent implements OnInit{
     this.isButtonNoDisabled = true;
   }
 
-  deleteItemYes(){
+  public deleteItemYes(): void {
     if (!this.itemName || !this.defaultCategory || !this.selectedSystem) {
       this.caseErrorDelete();
       return;
@@ -490,41 +535,41 @@ export class CategoryScopeComponent implements OnInit{
     const menuItemProperties: MenuItemProperties = {
       categoryName: this.defaultCategory,
       systemName: this.selectedSystem,
-      itemName: this.itemName
+      itemName: this.itemName,
     };
     this.responsesOfDelete(this.categoryFacade.deleteItem(menuItemProperties));
     this.updateManageDest();
     this.rightClickOption = '';
   }
 
-  //#endregion 
+  //#endregion
 
   handleComplete(e) {
     alert('Completed');
   }
 
-  onOkClick() {
+  public onOkClick(): void {
     if (this.buttonOkOrYes === 'OK') {
       this.isError = false;
       return;
     }
-    if(this.rightClickOption === GlobalConstants.Delete) {
+    if (this.rightClickOption === GlobalConstants.Delete) {
       this.deleteItemYes();
     }
     this.isButtonNoDisabled = true;
   }
 
-  onNoClick() {
+  public onNoClick(): void {
     this.isError = false;
     this.isButtonNoDisabled = true;
   }
 
-  onCategoryChanged(e: any) {
+  public onCategoryChanged(e: any): void {
     this.defaultCategory = e.value;
     this.categoryChanged.emit(e);
   }
 
-  tooltipMouseEnter(i: number) {
+  public tooltipMouseEnter(i: number): void {
     this.categoryFacade.getLocalStorageUpdate().next('tooltipenter');
     for (let index = 0; index < this.fittingsList.length; index++) {
       if (index !== i) {
@@ -537,22 +582,39 @@ export class CategoryScopeComponent implements OnInit{
         }
         this.tooltipTimeout = setTimeout(() => {
           this.fittingsList[i].tooltipVisible = true;
-        }, 1000);
+          this.cdr.detectChanges();
+        }, 3000);
       }
     }
   }
 
-  tooltipMouseLeave(e: any, i: number) {
+  public tooltipMouseLeave(e: any, i: number): void {
     for (let index = 0; index < this.fittingsList.length; index++) {
-      if ((e?.relatedTarget?.classList?.contains('img-borderless')|| e?.relatedTarget?.classList?.contains('dx-popover-arrow')) && index === i) {
-        this.fittingsList[i].tooltipVisible = true;
+      if (
+        (e?.relatedTarget?.classList?.contains('dx-overlay-content') ||
+          e?.relatedTarget?.classList?.contains('dx-popover-arrow')) &&
+        index === i
+      ) {
+        this.cdr.detectChanges();
+        return;
       } else {
+        clearTimeout(this.tooltipTimeout);
         this.fittingsList[index].tooltipVisible = false;
+        this.cdr.detectChanges();
       }
     }
   }
 
-  addFittingClickedNotification() {
-    this.categoryFacade.updateLocalStorage(GlobalConstants.ADD_FITTING_MODE_CLICKED, true);    
+  public getTooltipInputData(item: Item, key: string): ITooltip {
+    return {
+      tooltipItems: this.categoryFacade.getTooltipItemInfo(item, this.firstCategory),
+      fittingName: item.name,
+      target: '#s_' + item.displayPosition + '-' + key,
+      isHidden: item.tooltipVisible,
+    };
+  }
+
+  public addFittingClickedNotification(): void {
+    this.categoryFacade.updateLocalStorage(GlobalConstants.ADD_FITTING_MODE_CLICKED, true);
   }
 }

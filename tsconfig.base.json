@@ -416,6 +416,16 @@
       "@hcworkspace/shared/estimating/custom-assemblies/model": [
         "libs/shared/estimating/custom-assemblies/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/drawing-compare/api": ["libs/shared/estimating/drawing-compare/api/src/index.ts"],
+      "@hcworkspace/shared/estimating/drawing-compare/data-access": [
+        "libs/shared/estimating/drawing-compare/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/drawing-compare/feature": [
+        "libs/shared/estimating/drawing-compare/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/drawing-compare/model": [
+        "libs/shared/estimating/drawing-compare/model/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/drawing-scales/data-access": [
         "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
       ],
@@ -560,6 +570,7 @@
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-item-info": ["libs/shared/user-interface/mep-item-info/src/index.ts"],
+      "@hcworkspace/shared/user-interface/mep-last-edit": ["libs/shared/user-interface/mep-last-edit/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs": [
         "libs/shared/user-interface/mep-navigation-breadcrumbs/src/index.ts"
       ],

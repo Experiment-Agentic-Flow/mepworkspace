@@ -89,6 +89,14 @@ export class TakeoffAuditTrailGridUkConfig {
           ? this.translocoService.translate(`source.${Catalog.CustomAssembly}`)
           : this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
+      {
+        key: Catalog.Assemblies,
+        translation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
+      },
+      {
+        key: Catalog.AssemblyLibrary,
+        translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
+      },
     ];
 
     return sourceFilterValues;

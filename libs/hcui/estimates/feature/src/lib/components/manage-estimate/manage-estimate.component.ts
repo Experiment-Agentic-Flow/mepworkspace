@@ -5,7 +5,6 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
   DRAFT,
   EstimateInfo,
@@ -22,6 +21,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -252,7 +252,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedProject = this.createNewProjectOption;
     }
 
-
     this.lastDuplicateEstimateId = localStorage.getItem('lastDuplicateEstimateId-' + this.userId);
 
     if (this.lastDuplicateEstimateId) {
@@ -262,7 +261,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     } else {
       this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
     }
-
   }
 
   onShowing() {
@@ -336,8 +334,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAppSettingsRequiredDataForNewEstimate() {
     this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.region = this.region;
-    //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
-    this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
+    if (!this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+      //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
+      this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
+    }
   }
 
   mapViewModelToFormFields() {
@@ -419,7 +419,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       if (this.isNewEstimate) {
         this.storeSelectedIndustry();
         this.estimateStateService.setProjectId(this.selectedProjectId);
-        this.estimateFacade.createEstimate(this.estimateViewModel);
+        this.featureFlags.TruEst_DEV_EstimateLevelWBS
+          ? this.estimateFacade.createEstimateWithWbs(this.estimateViewModel)
+          : this.estimateFacade.createEstimate(this.estimateViewModel);
       } else {
         this.estimateFacade.editEstimate(this.estimateViewModel);
       }

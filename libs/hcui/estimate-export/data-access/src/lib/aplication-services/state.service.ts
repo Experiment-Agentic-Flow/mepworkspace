@@ -4,7 +4,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 export abstract class StateService {
-  abstract allDrawings$: Observable<Drawing[]>;
+  abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract closeoutState$: Observable<CloseoutState>;
   abstract loadedSub$: Observable<boolean>;
   abstract loadedEquipment$: Observable<boolean>;

@@ -16,7 +16,7 @@ describe('DrawingGridColumnDefinition', () => {
       drawingNameExists() {},
     };
     const drawingsFacadeStub = {
-      allDrawings$: of(),
+      allActiveDrawings$: of(),
     };
 
     TestBed.configureTestingModule({
