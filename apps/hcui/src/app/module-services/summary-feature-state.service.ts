@@ -24,7 +24,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService {
-  allDrawings$: Observable<Drawing[]>;
+  allActiveDrawings$: Observable<Drawing[]>;
   alterActionContactStatus$: Observable<boolean>;
   contacts$: Observable<Contact[]>;
   contentViewType$: Observable<ContentViewType>;
@@ -46,6 +46,8 @@ export class SummaryFeatureStateService extends StateService {
   isSupplierPricingEnabled$: Observable<boolean>;
   isSupplierPricingUKEnabled$: Observable<boolean>;
   isSupplierPricingNAMechEnabled$: Observable<boolean>;
+  isTopazExtendedAttributesEnabled$: Observable<boolean>;
+  isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   isProcurementEnabled$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
@@ -75,11 +77,13 @@ export class SummaryFeatureStateService extends StateService {
     this.isSupplierPricingEnabled$ = licenseFacade.featureTruEstCXSupplierPricing$;
     this.isSupplierPricingUKEnabled$ = licenseFacade.featureTruEstCXSupplierPricingUK$;
     this.isSupplierPricingNAMechEnabled$ = licenseFacade.featureTruEstCXSupplierPricingNAMech$;
+    this.isTopazExtendedAttributesEnabled$ = licenseFacade.featureTopazExtendedAttributes$;
+    this.isTopazDiscoveryNaMechEnabled$ = licenseFacade.featureDevTopazDiscoveryNAMech$;
     this.isProcurementEnabled$ = licenseFacade.featureProcurement$;
     this.selectedEstimateId$ = hcuiEstimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = hcuiEstimatesFacade.selectedEstimate$;
     this.estimatePhysicalDrawings$ = hcuiEstimatesFacade.selectedEstimatePhysicalDrawings$;
-    this.allDrawings$ = this.drawingFacade.allDrawings$;
+    this.allActiveDrawings$ = this.drawingFacade.allActiveDrawings$;
     this.datePriceUpdateAvailable$ = hcuiEstimatesFacade.selectedEstimate$.pipe(
       take(1),
       map((e) => e.datePriceUpdateAvailable)

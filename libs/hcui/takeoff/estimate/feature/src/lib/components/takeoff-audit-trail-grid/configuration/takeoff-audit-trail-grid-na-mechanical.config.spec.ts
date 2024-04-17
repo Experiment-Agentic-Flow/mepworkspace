@@ -9,12 +9,16 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-g
 describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   let userIdSubject: ReplaySubject<string>;
+  let isTopazExtendedAttributesEnabledSubject: ReplaySubject<boolean>;
+  let isTopazDiscoveryNaMechEnabledSubject: ReplaySubject<boolean>;
   beforeEach(() => {
     const translocoServiceStub = {
       translate() {},
     };
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
+    isTopazExtendedAttributesEnabledSubject = new ReplaySubject(1);
+    isTopazDiscoveryNaMechEnabledSubject = new ReplaySubject(1);
 
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
@@ -22,6 +26,8 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(),
       featureDevEditAssemblyAfterTO$: of(true),
+      isTopazExtendedAttributesEnabled$: isTopazExtendedAttributesEnabledSubject.asObservable(),
+      isTopazDiscoveryNaMechEnabled$: isTopazDiscoveryNaMechEnabledSubject.asObservable(),
     };
 
     const columnDefinitionsStub = {
@@ -65,12 +71,14 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
 
   it('should provide currency to TakeoffAuditTrail grid for NA Mechanical', () => {
     currencySymbolSubject.next('$m');
+    isTopazExtendedAttributesEnabledSubject.next(true);
+    isTopazDiscoveryNaMechEnabledSubject.next(true);
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
     expect(config.options.currencySymbol).toEqual('$m');
   });
 
-  it('should provide the right columns to TakeoffAuditTrail grid for NA Mechanical', () => {
+  it('should provide the right columns to TakeoffAuditTrail grid for NA Mechanical when isTopazExtendedAttributesEnabled is true and isTopazDiscoveryNaMechEnabled is true', () => {
     const columnNames = [
       'catalogNumber',
       'itemDescription',
@@ -96,6 +104,82 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'origin',
       'catalog',
     ];
+
+    currencySymbolSubject.next('$m');
+    isTopazExtendedAttributesEnabledSubject.next(true);
+    isTopazDiscoveryNaMechEnabledSubject.next(true);
+
+    const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
+
+    expect(config.options.columns.length).toEqual(columnNames.length);
+    columnNames.forEach((name, index) => {
+      expect(config.options.columns[index].name).toEqual(name);
+    });
+  });
+
+  it('should provide the right columns to TakeoffAuditTrail grid for NA Mechanical when isTopazExtendedAttributesEnabled is false and isTopazDiscoveryNaMechEnabled is true', () => {
+    const columnNames = [
+      'catalogNumber',
+      'itemDescription',
+      'sizeString',
+      'installationType',
+      'manufacturer',
+      'wbs-extended-1',
+      'wbs-extended-2',
+      'drawingId',
+      'countlength',
+      'attachments',
+      'unitPrice',
+      'discountMultiplier',
+      'netPrice',
+      'labor',
+      'priceQuantity',
+      'laborQuantity',
+      'priceTotal',
+      'laborTotal',
+      'origin',
+      'catalog',
+    ];
+
+    currencySymbolSubject.next('$m');
+    isTopazExtendedAttributesEnabledSubject.next(false);
+    isTopazDiscoveryNaMechEnabledSubject.next(true);
+
+    const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
+
+    expect(config.options.columns.length).toEqual(columnNames.length);
+    columnNames.forEach((name, index) => {
+      expect(config.options.columns[index].name).toEqual(name);
+    });
+  });
+
+  it('should provide the right columns to TakeoffAuditTrail grid for NA Mechanical when isTopazExtendedAttributesEnabled is true and isTopazDiscoveryNaMechEnabled is false', () => {
+    const columnNames = [
+      'catalogNumber',
+      'itemDescription',
+      'sizeString',
+      'installationType',
+      'manufacturer',
+      'wbs-extended-1',
+      'wbs-extended-2',
+      'drawingId',
+      'countlength',
+      'attachments',
+      'unitPrice',
+      'discountMultiplier',
+      'netPrice',
+      'labor',
+      'priceQuantity',
+      'laborQuantity',
+      'priceTotal',
+      'laborTotal',
+      'origin',
+      'catalog',
+    ];
+
+    currencySymbolSubject.next('$m');
+    isTopazExtendedAttributesEnabledSubject.next(true);
+    isTopazDiscoveryNaMechEnabledSubject.next(false);
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
 

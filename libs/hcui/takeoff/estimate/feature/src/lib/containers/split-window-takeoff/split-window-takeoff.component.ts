@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { BehaviorSubject, Observable, Subject, combineLatest, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -14,6 +14,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
   selector: 'mep-split-window-takeoff',
   templateUrl: './split-window-takeoff.component.html',
   styleUrls: ['./split-window-takeoff.component.scss'],
+  providers: [TakeoffPanelFacade],
 })
 export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
@@ -29,13 +30,15 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private selectedEstimateId: string;
   private userId: string;
   private unsubscribe$ = new Subject<void>();
-  isTakeoffDisabled$ = new BehaviorSubject(false);
+  isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
+  isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
   constructor(
     private stateService: StateService,
     private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private coreTakeofFacade: CoreTakeoffFacade
+    private coreTakeofFacade: CoreTakeoffFacade,
+    private takeoffPanelFacade: TakeoffPanelFacade,
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
@@ -91,13 +94,28 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     this.updateTakeoffLengthOnAnnotationDrawn();
 
     this.estimateTakeoffFacade.linkAnnotation$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
-      this.isTakeoffDisabled$.next(true);
+      this.isTakeoffToolbarDisabled$.next(true);
+      this.isTakeoffBottomPanelDisabled$.next(true);
+
     });
 
     this.estimateTakeoffFacade.toggleTakeoff$.pipe(takeUntilDestroyed(this.destroy))
       .subscribe((toggleTakeoff) => {
-        this.isTakeoffDisabled$.next(toggleTakeoff.toggleTakeoff);
+        this.isTakeoffToolbarDisabled$.next(toggleTakeoff.toggleTakeoff);
+        this.isTakeoffBottomPanelDisabled$.next(toggleTakeoff.toggleTakeoff);
       });
+
+    combineLatest([
+      this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$,
+      this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$,
+    ])
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe(([isTakeoffPanelOpenForEdit, isTakeoffPanelOpenForLinking]) => {
+        let isPrimaryDrawingDisabled = isTakeoffPanelOpenForEdit || isTakeoffPanelOpenForLinking;
+        this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(isPrimaryDrawingDisabled);
+        this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
+      });
+
   }
 
   private combinePrimaryDrawingWindow() {

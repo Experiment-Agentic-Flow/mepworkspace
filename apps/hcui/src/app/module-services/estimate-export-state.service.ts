@@ -11,7 +11,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateExportStateService extends StateService {
-  allDrawings$: Observable<Drawing[]>;
+  allActiveDrawings$: Observable<Drawing[]>;
   closeoutState$: Observable<CloseoutState>;
   loadedSub$: Observable<boolean>;
   loadedEquipment$: Observable<boolean>;
@@ -25,7 +25,7 @@ export class EstimateExportStateService extends StateService {
     private projectsFacade: ProjectsFacade
   ) {
     super();
-    this.allDrawings$ = this.drawingsFacade.allDrawings$;
+    this.allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
     this.closeoutState$ = this.closeoutFacade.closeoutState$;
     this.loadedSub$ = this.closeoutFacade.loadedSub$;
     this.loadedEquipment$ = this.closeoutFacade.loadedEquipment$;
