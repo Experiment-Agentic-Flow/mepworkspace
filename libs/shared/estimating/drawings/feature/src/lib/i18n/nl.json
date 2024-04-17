@@ -68,6 +68,8 @@
     "status": "Status",
     "scale": "Schaal",
     "uploaded": "Geüpload",
+    "showPreviousVersions": "Vorige versies tonen",    
+    "hidePreviousVersions": "Vorige versies verbergen",      
     "uploadDrawing": "Tekening uploaden",
     "addDrawings": "Tekeningen toevoegen",
     "addDrawingsModalTitle": "Tekeningen toevoegen",

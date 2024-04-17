@@ -68,6 +68,8 @@
     "status": "Statut",
     "scale": "Échelle",
     "uploaded": "Téléchargé",
+    "showPreviousVersions": "Afficher les versions précédentes",    
+    "hidePreviousVersions": "Masquer les versions précédentes",     
     "uploadDrawing": "Télécharger un dessin",
     "addDrawings": "Ajouter des dessins",
     "addDrawingsModalTitle": "Ajouter des dessins",

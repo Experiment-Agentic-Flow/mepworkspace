@@ -70,12 +70,9 @@
 
   <mep-grid id="newDrawingsListGrid" [gridOptions]="gridOptions">
     <div *mepTemplate="let itemData of 'previousVersionsTemplate'">
-      <mep-previous-drawings></mep-previous-drawings>
-    </div>
-    <div *mepTemplate="let itemData of 'expanderCellTemplate'">
-      <a id="viewBomLink" href="javascript:void(0)" (click)="expandVersions(itemData)">
-        Previous versions
-      </a>
+      <mep-previous-drawings
+        [key]="itemData.key"
+      ></mep-previous-drawings>
     </div>
   </mep-grid>
 </div>

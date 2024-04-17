@@ -68,6 +68,8 @@
     "status": "Status",
     "scale": "Scale",
     "uploaded": "Uploaded",
+    "showPreviousVersions": "Show Previous Versions",    
+    "hidePreviousVersions": "Hide Previous Versions",      
     "uploadDrawing": "Upload Drawing",
     "addDrawings": "Add Drawings",
     "addDrawingsModalTitle": "Add Drawings",

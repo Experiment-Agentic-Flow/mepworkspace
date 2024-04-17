@@ -10,6 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import {
   ThumbnailCellTemplateComponent,
   HasAnnotationsCellTemplateComponent,
+  ShowHidePreviousVersionsCellTemplateComponent,
 } from '@hcworkspace/shared/estimating/drawings/ui';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { map, take, takeWhile } from 'rxjs/operators';
@@ -150,17 +151,17 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     });
   }
 
-  get expander(): MEPColumnOptions {
-    return createColumnOptions({        
-      type: 'detailExpand',
-      dataField: 'expander',
+  get showHidePreviousVersions(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'previousVersions',
+      caption: '',
+      cssClass: 'read-only-cell',      
       customCellTemplate: {
-        templateName: 'expanderCellTemplate',
-        component: HasAnnotationsCellTemplateComponent,
-      },
+        templateName: 'showHidePreviousVersionsCelltemplate',
+        component: ShowHidePreviousVersionsCellTemplateComponent,
+      },      
     });
   }
-
   sortingMethod(value1, value2) {
     if (!value1 && value2) return -1;
     if (!value1 && !value2) return 0;

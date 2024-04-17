@@ -1,0 +1,27 @@
+@import 'trimbleThemes/theme.scss';
+
+.show-hide {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    color: $col_trimble_blue;
+    font-weight: 700;
+  
+    .ticons {
+      font-size: 20px;
+    }
+  
+    .show-hide-text {
+      font-size: 13px;
+    }
+  
+    &:hover {
+      cursor: pointer;
+  
+      .show-hide-text {
+        text-decoration: underline;
+      }
+    }
+  }
