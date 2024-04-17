@@ -4,16 +4,17 @@
 
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { MenuItems, SubMenuItems } from 'libs/sysque/toolbelt/feature/src/lib/models/menu-items';
 
 export class RightClickMenuUpdater {
   private excludedShapes: string[] = ['CustomContent', 'BuildingLayout', 'Accessories', 'Equipment', 'Assemblies'];
   private windowName: string = '';
-  public takeOffItems: any = [];
-  public menuItems: any = []; 
+  public takeOffItems: SubMenuItems[] = [];
+  public menuItems: MenuItems[] = []; 
 
-  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, firstCategory: string): any {
+  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, firstCategory: string): MenuItems[] {
     if (!item) {
-      return;
+      return [];
     }
     this.windowName = windowName;
     switch (this.windowName) {
@@ -26,7 +27,7 @@ export class RightClickMenuUpdater {
     return this.menuItems;
   }
 
-  public menuItemsUpdateDockable(item: Item, defaultCategory: string, firstCategory: string): any {
+  public menuItemsUpdateDockable(item: Item, defaultCategory: string, firstCategory: string): MenuItems[] {
     this.menuItems = [];
     if (!item.image) {
       this.menuItems.push(
@@ -47,7 +48,7 @@ export class RightClickMenuUpdater {
     return this.menuItems;
   }
 
-  public menuItemsUpdateAddFittingsAndManageMode(item: Item): any {
+  public menuItemsUpdateAddFittingsAndManageMode(item: Item): MenuItems[] {
     this.menuItems = [];
     if (!item.image) {
       this.menuItems.push({ text: GlobalConstants.CopyMenu }, { text: GlobalConstants.DeleteMenu });
@@ -117,23 +118,20 @@ export class RightClickMenuUpdater {
   }
 
   private addTakeOffMenuItems(menuItemText: string): void {
-    if (this.takeOffItems.length > 0 && this.takeOffItems[0].text != '') {
-      this.menuItems.push({ text: menuItemText, items: this.takeOffItems });
-    } else {
-      this.menuItems.push({ text: menuItemText });
-    }
+    const menuItems = this.takeOffItems.length > 0 && this.takeOffItems[0].text !== ''
+      ? [{ text: menuItemText, items: this.takeOffItems }]
+      : [{ text: menuItemText }];
+    this.menuItems.push(...menuItems);
   }
 
   public createTakeOffItems(item: Item): void {
     this.takeOffItems = [];
     const sizeRange = item.sizeRange.split(',');
-    if (sizeRange.length > 0) {
-      sizeRange.forEach((element) => {
-        if (!element.includes('*')) {
-          this.takeOffItems.push({ text: element });
-        }
-      });
-    }
+    sizeRange.forEach((element) => {
+      if (!element.includes('*')) {
+        this.takeOffItems.push({ text: element });
+      }
+    });
   }
 
   public dockableForOtherShapes(item: Item): void {
@@ -217,7 +215,7 @@ export class RightClickMenuUpdater {
   }
 
   public addFittingsManageModeAddDefaultItems(item: Item): void {
-    if (item.shape !== GlobalConstants.Assemblies) {
+    if (item.shape != GlobalConstants.Assemblies) {
       this.menuItems.push({ text: GlobalConstants.CopyMenu });
     }
 
