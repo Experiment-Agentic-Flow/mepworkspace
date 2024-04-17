@@ -2,11 +2,12 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import * as ContentListSelectors from '../../+state/list/content-list.selectors';
 import * as ListItemActions from './content-list-item.actions';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
+import { fil } from 'date-fns/locale';
 
 @Injectable()
 export class ContentListItemEffects {
@@ -93,6 +94,23 @@ export class ContentListItemEffects {
           }),
           catchError(() => {
             return of(ListItemActions.itemDeletedFailure());
+          })
+        )
+      )
+    )
+  );
+
+  loadItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ListItemActions.loadItems),
+      filter((action) => !!action.listId),
+      switchMap((action) =>
+        this.contentListManagementService.loadListItems(action.listId).pipe(
+          map((items) => {
+            return ListItemActions.loadItemsSuccess({ items: items });
+          }),
+          catchError(() => {
+            return of(ListItemActions.loadItemsFailure({ listId: action.listId }));
           })
         )
       )
