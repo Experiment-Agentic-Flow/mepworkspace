@@ -25,7 +25,7 @@ import {
   EstimateLineItemSummaryService,
   SummaryActionTypes,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { WbsEstimateFilter, WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFilter, WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
@@ -192,14 +192,14 @@ export class OrchestrationEffects {
       map(([action, customerForestId ]) => {
         const estimate = action.estimate;
         estimate.id = action.estimate.id ?? Guid.create().toString();
-        var wbsEstimateFilter: WbsEstimateFilter = {
+        var wbsFilter: WbsFilter = {
           industry: action.estimate.industry,
           region: action.estimate.region,
           customerForestId: customerForestId,
           estimateId: estimate.id
         };
 
-        return WbsActions.saveWbsForEstimate({ wbsEstimateFilter: wbsEstimateFilter, estimate: estimate });
+        return WbsActions.saveWbsForEstimate({ wbsFilter: wbsFilter, estimate: estimate });
       })
     )
   );

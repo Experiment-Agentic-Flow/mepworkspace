@@ -4,7 +4,7 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { HttpClient } from '@angular/common/http';
 import { WBS_REFERENCE_DATA_BASE_URI } from '@hcworkspace/hcui/wbs/tokens';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { WbsEstimateFilter } from '../models/wbsEstimateFilter';
+import { WbsFilter } from '../models/wbsFilter';
 
 @Injectable({
   providedIn: 'root'
@@ -16,8 +16,8 @@ export class WbsService {
     return this.httpClient.get<WbsReferenceData[]>(this.wbsReferenceDataURI + '/referencedata');
   }
 
-  createEstimateWbs(wbsEstimateFilter: WbsEstimateFilter): Observable<WorkBreakdownTree[]> {
-    return this.httpClient.post<WorkBreakdownTree[]>(`${this.wbsReferenceDataURI}/wbs/estimatewbs`, wbsEstimateFilter);
+  createEstimateWbs(wbsFilter: WbsFilter): Observable<WorkBreakdownTree[]> {
+    return this.httpClient.post<WorkBreakdownTree[]>(`${this.wbsReferenceDataURI}/wbs/estimatewbs`, wbsFilter);
   }
 
   updateWbsTags(tagsToUpdate: WbsNode[], forestId: string, treeId: string): Observable<WbsNode[]> {

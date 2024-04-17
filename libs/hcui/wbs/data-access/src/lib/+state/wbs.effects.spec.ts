@@ -21,7 +21,7 @@ import * as WbsActions from './wbs.actions';
 import { WbsEffects } from './wbs.effects';
 import { WbsFacade } from './wbs.facade';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { WbsEstimateFilter } from '../models/wbsEstimateFilter';
+import { WbsFilter } from '../models/wbsFilter';
 
 describe('WbsEffects', () => {
   let actions$;
@@ -963,7 +963,7 @@ describe('WbsEffects', () => {
   describe('saveWbsForEstimate', () => {
     it('should return saveWbsForEstimateSuccess action with the wbs estimate trees and estimate payload', () => {
       const expectedPayload = {
-        wbsEstimateFilter: <WbsEstimateFilter>{
+        wbsFilter: <WbsFilter>{
           industry: DiscriminatorIndustry.Electrical,
           region: <Region>'US',
           customerForestId: 'testForest',
@@ -975,7 +975,7 @@ describe('WbsEffects', () => {
         }
       };
 
-      actions$ = hot('a', { a: WbsActions.saveWbsForEstimate({ wbsEstimateFilter: expectedPayload.wbsEstimateFilter, estimate: expectedPayload.estimate }) });
+      actions$ = hot('a', { a: WbsActions.saveWbsForEstimate({ wbsFilter: expectedPayload.wbsFilter, estimate: expectedPayload.estimate }) });
 
       const trees = [
         <any>{
@@ -1001,7 +1001,7 @@ describe('WbsEffects', () => {
 
     it('should return saveWbsForEstimateError action when there is an error on saving wbs for estimate', () => {
       const expectedPayload = {
-        wbsEstimateFilter: <WbsEstimateFilter>{
+        wbsFilter: <WbsFilter>{
           industry: DiscriminatorIndustry.Electrical,
           region: <Region>'US',
           customerForestId: 'testForest',
@@ -1013,7 +1013,7 @@ describe('WbsEffects', () => {
         }
       };
 
-      actions$ = hot('a', { a: WbsActions.saveWbsForEstimate({ wbsEstimateFilter: expectedPayload.wbsEstimateFilter, estimate: expectedPayload.estimate }) });
+      actions$ = hot('a', { a: WbsActions.saveWbsForEstimate({ wbsFilter: expectedPayload.wbsFilter, estimate: expectedPayload.estimate }) });
 
       const wbsService = TestBed.inject(WbsService);
       spyOn(wbsService, 'createEstimateWbs').and.returnValue(cold('#', {}, 'error'));
