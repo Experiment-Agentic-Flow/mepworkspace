@@ -638,7 +638,7 @@ export class WbsEffects {
       ofType(WbsActions.saveWbsForEstimate),
       switchMap((action) => {
         return this.wbsService
-          .createEstimateWbs(action.wbsEstimateFilter)
+          .createEstimateWbs(action.wbsFilter)
           .pipe(
             map((result) => {
               return WbsActions.saveWbsForEstimateSuccess({ wbsEstimateTrees: result,  estimate: action.estimate});

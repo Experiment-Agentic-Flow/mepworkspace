@@ -5,7 +5,7 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { WBS_REFERENCE_DATA_BASE_URI } from '@hcworkspace/hcui/wbs/tokens';
 import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { WbsEstimateFilter } from '../models/wbsEstimateFilter';
+import { WbsFilter } from '../models/wbsFilter';
 
 describe('WbsService', () => {
   beforeEach(() =>
@@ -53,7 +53,7 @@ describe('WbsService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: WbsService = TestBed.inject(WbsService);
 
-    const wbsEstimateFilter = <WbsEstimateFilter>{
+    const wbsFilter = <WbsFilter>{
       industry: DiscriminatorIndustry.Electrical,
       region: 'US',
       customerForestId: 'customertest',
@@ -67,7 +67,7 @@ describe('WbsService', () => {
     ];
 
     let treeResponse = [];
-    subject.createEstimateWbs(wbsEstimateFilter).subscribe(response => treeResponse.push(response));
+    subject.createEstimateWbs(wbsFilter).subscribe(response => treeResponse.push(response));
 
     const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/estimatewbs`);
     req.flush(wbsEstimateDataResponse);
@@ -75,6 +75,6 @@ describe('WbsService', () => {
     expect(treeResponse[0]).toBeDefined();
     expect(treeResponse[0]).toEqual(wbsEstimateDataResponse);
     expect(req.request.method).toEqual('POST');
-    expect(req.request.body).toEqual(wbsEstimateFilter);
+    expect(req.request.body).toEqual(wbsFilter);
   }));
 });
