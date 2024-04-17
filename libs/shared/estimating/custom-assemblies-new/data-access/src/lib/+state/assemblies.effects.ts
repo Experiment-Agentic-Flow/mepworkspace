@@ -255,7 +255,7 @@ export class AssembliesEffects {
           .filter((item) => item.source === ItemSourceType.Topaz)
           .map((item) => item.sourceId);
 
-        //Use forkjoin to add support for retriving the items from ContentListManager 
+        //Use forkjoin to add support for retrieving the items from ContentListManager 
         // const contentListItemIds = action.assemblyItems
         // .filter((item) => item.source === ItemSourceType.ContentListManager)
         // .map((item) => item.sourceId);
@@ -264,7 +264,7 @@ export class AssembliesEffects {
         let index = 0;
 
         while (index < topazItemIds.length) {
-          topazComponentsRequests.push(this.stateService.getItemsDetails(topazItemIds.slice(index, index + 100)));
+          topazComponentsRequests.push(this.stateService.getItemsDetails(topazItemIds.slice(index, index + this.Topaz_Query_Limit)));
           index += this.Topaz_Query_Limit;
         }
 
