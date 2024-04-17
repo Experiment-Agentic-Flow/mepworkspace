@@ -56,7 +56,22 @@ describe('AutoRenameDrawingsContainerComponent', () => {
           useValue: sharedGraphicalTakeoffApi,
         },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(AutoRenameDrawingsContainerComponent, {
+        set: {
+          providers: [
+            {
+              provide: AutoRenameDrawingsContainerFacade,
+              useFactory: () => autoRenameDrawingsContainerFacade,
+            },
+            {
+              provide: SharedGraphicalTakeoffApi,
+              useValue: sharedGraphicalTakeoffApi,
+            },
+          ],
+        },
+      })
+      .compileComponents();
   });
 
   it('should create', () => {
