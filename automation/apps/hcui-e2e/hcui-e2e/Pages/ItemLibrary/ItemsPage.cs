@@ -172,11 +172,47 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
 
-    public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_byCatalogNumber, index: index);
+    public string ReturnTextForCatalogNumber(int index)
+    {
+      try
+      {
+        _byCatalogNumber = By.CssSelector("[data-test-field = 'itemProps.catalogNumber']");
+        return ActionsHelper.ReturnText(_byCatalogNumber, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byCatalogNumber = By.CssSelector("[data-test-field = 'itemProps.catalogNumber']");
+        return ActionsHelper.ReturnText(_byCatalogNumber, index: index);
+      }
+    }
 
-    public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
+    public string ReturnTextForItemDescription(int index)
+    {
+      try
+      {
+        _byItemDescription = By.CssSelector(".text-truncate.dx-template-wrapper[data-test-field = 'description']");
+        return ActionsHelper.ReturnText(_byItemDescription, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byItemDescription = By.CssSelector(".text-truncate.dx-template-wrapper[data-test-field = 'description']");
+        return ActionsHelper.ReturnText(_byItemDescription, index: index);
+      }
+    }
 
-    public string ReturnTextForItemType(int index) => ActionsHelper.ReturnText(_byItemType, index: index);
+    public string ReturnTextForItemType(int index)
+    {
+      try
+      {
+        _byItemType = By.CssSelector("[data-test-field = 'itemProps.itemType']");
+        return ActionsHelper.ReturnText(_byItemType, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byItemType = By.CssSelector("[data-test-field = 'itemProps.itemType']");
+        return ActionsHelper.ReturnText(_byItemType, index: index);
+      }
+    }
 
     public string ReturnTextForLabor(int index)
     {
@@ -192,15 +228,61 @@ namespace hcui_e2e.Pages.ItemLibrary
       }
     }
 
-    public string ReturnTextForLaborUnit(int index) => ActionsHelper.ReturnText(_byLaborUnit, index: index);
+    public string ReturnTextForLaborUnit(int index)
+    {
+      try
+      {
+        _byLaborUnit = By.CssSelector("[data-test-field = 'itemProps.laborQuantity']");
+        return ActionsHelper.ReturnText(_byLaborUnit, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byLaborUnit = By.CssSelector("[data-test-field = 'itemProps.laborQuantity']");
+        return ActionsHelper.ReturnText(_byLaborUnit, index: index);
+      }
+    }
 
-    public string ReturnTextForManufacturer(int index) => ActionsHelper.ReturnText(_byManufacturer, index: index);
+    public string ReturnTextForManufacturer(int index)
+    {
+      try
+      {
+        _byManufacturer = By.CssSelector("[data-test-field = 'itemProps.manufacturer']");
+        return ActionsHelper.ReturnText(_byManufacturer, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byManufacturer = By.CssSelector("[data-test-field = 'itemProps.manufacturer']");
+        return ActionsHelper.ReturnText(_byManufacturer, index: index);
+      }
+    }
 
-    public string ReturnTextForMaterial(int index) => ActionsHelper.ReturnText(_byMaterial, index: index);
+    public string ReturnTextForMaterial(int index)
+    {
+      try
+      {
+        _byMaterial = By.CssSelector("[data-test-field = 'itemProps.material']");
+        return ActionsHelper.ReturnText(_byMaterial, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byMaterial = By.CssSelector("[data-test-field = 'itemProps.material']");
+        return ActionsHelper.ReturnText(_byMaterial, index: index);
+      }
+    }
 
-    public string ReturnTextForPrice(int index) => ActionsHelper.ReturnText(_byPrice, index: index);
-
-    //public string ReturnTextForPriceUnit(int index) => ActionsHelper.ReturnText(_byPriceUnit, index: index);
+    public string ReturnTextForPrice(int index)
+    {
+      try
+      {
+        _byPrice = By.CssSelector("[data-test-field = 'itemProps.unitPrice']");
+        return ActionsHelper.ReturnText(_byPrice, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byPrice = By.CssSelector("[data-test-field = 'itemProps.unitPrice']");
+        return ActionsHelper.ReturnText(_byPrice, index: index);
+      }
+    }
 
     public string ReturnTextForPriceUnit(int index)
     {
@@ -216,7 +298,19 @@ namespace hcui_e2e.Pages.ItemLibrary
       }
     }
 
-    public string ReturnTextForSize(int index) => ActionsHelper.ReturnText(_bySize, index: index);
+    public string ReturnTextForSize(int index)
+    {
+      try
+      {
+        _bySize = By.CssSelector("[data-test-field = 'itemProps.size']");
+        return ActionsHelper.ReturnText(_bySize, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _bySize = By.CssSelector("[data-test-field = 'itemProps.size']");
+        return ActionsHelper.ReturnText(_bySize, index: index);
+      }
+    }
 
     public string ReturnTextForTakeoffBase(int index) => ActionsHelper.ReturnText(_byMeasureType, index: index);
 
