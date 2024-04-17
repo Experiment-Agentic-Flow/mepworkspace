@@ -54,6 +54,8 @@ export abstract class StateService {
   abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract isFavoritesNewUXEnabled$: Observable<boolean>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
+  abstract isTopazExtendedAttributesEnabled$: Observable<boolean>;
+  abstract isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   abstract featureEstimateLevelWBS$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
