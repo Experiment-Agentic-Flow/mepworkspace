@@ -22,9 +22,9 @@ export const ASSEMBLY_BASE_URI = new InjectionToken<string>('ASSEMBLY_BASE_URI',
   factory: () => {
     const serviceHostOverrideURI = inject(ASSEMBLY_HOST_OVERRIDE_URI);
     const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY);
-    let cloudApiURI = `${uriFactory(inject(ENVIRONMENT_TYPE), inject(ENVIRONMENT_REGION))}`;
+    let cloudApiURI = `${uriFactory(inject(ENVIRONMENT_TYPE), inject(ENVIRONMENT_REGION))}/estimation-mep`;
 
-    return `${serviceHostOverrideURI || cloudApiURI}/assemblyservices`;
+    return `${serviceHostOverrideURI || cloudApiURI}/assemblies/v1`;
   },
 });
 

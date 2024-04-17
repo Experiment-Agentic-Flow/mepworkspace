@@ -74,7 +74,7 @@ import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcw
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { StateService as SharedAssembliesDataAccessStateServiceInterfaceOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { SharedAssembliesDataAccessModule, StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
   AssembliesGuard as AssembliesGuardOld,
   AssemblyItemsUpdateMonitor as AssemblyItemsUpdateMonitorOld,
@@ -153,6 +153,7 @@ bootstrapApplication(AppComponent, {
       SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
       SharedPlatformGainsightUtilModule,
       SharedAssembliesDataAccessModuleOld.forRoot(assembliesConfigOld),
+      SharedAssembliesDataAccessModule,
       SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
       CtuiContentProvidersFeatureModule,
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
