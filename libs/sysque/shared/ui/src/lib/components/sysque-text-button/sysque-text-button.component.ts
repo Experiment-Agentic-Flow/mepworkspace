@@ -24,6 +24,18 @@ export class SysqueTextButtonComponent<T extends IButtonResult | void> implement
     return isDisabled(this.button) || this.isClickBusy;
   }
 
+  public get isBorder(): boolean {
+    return this.button.isBorder;
+  }
+
+  public get isIamge(): boolean {
+    return !!this.button.imageSrc;
+  }
+
+  public get imageSrc(): string {
+    return this.button.imageSrc;
+  }
+
   private isClickBusy = false;
 
   public ngOnInit(): void {

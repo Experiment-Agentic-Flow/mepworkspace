@@ -17,6 +17,8 @@ export interface ITextButton<T extends IButtonResult | void> extends IButtonResu
   width?: string;
   isPrimary?: boolean;
   isDisabled?: () => boolean;
+  isBorder?: boolean;
+  imageSrc?: string;
 }
 
 export interface IDynamicState {

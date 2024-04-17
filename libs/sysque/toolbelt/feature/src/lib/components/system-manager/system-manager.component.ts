@@ -13,9 +13,8 @@ import { SystemManagerSystemsType } from '../../models/system-manager-systems';
 import { ContainmentTypes } from '../../../../../../shared/ui/src/lib/enums/containment-items';
 import { SystemManagerInfo } from '../../models/system-manager-model';
 import { GlobalConstants } from '../../constants/global-constants';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
-
+import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 // This component contains the implementation of the System Manager dialog
 @Component({
   selector: 'system-manager',
@@ -220,4 +219,16 @@ export class SystemManagerComponent implements OnInit {
       shape: system.shape,
     });
   }
+
+  public get button(): ITextButton<void>{
+    return {
+      name: this.data.addButton,
+      width: '100%',
+      isBorder: true,
+      imageSrc: 'assets/img/slide_add.png',
+      click: () => {
+        console.log('Button clicked');
+      },
+    };
+  } 
 }

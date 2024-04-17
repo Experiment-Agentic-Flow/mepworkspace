@@ -1,0 +1,31 @@
+@import '../../libraries/sysque-themes.scss';
+
+.border-style {
+  display: flex;
+  align-items: flex-start;
+  background-color: rgba(255, 255, 255, 0);
+  border: 1px dashed rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  padding-right: 0px;
+  margin-left: -5px;
+  position: absolute;
+  width: 95%;
+  border-radius: 3px;
+}
+
+.button-style {
+  text-align: left;
+  font-family: $primary-font;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.button-image {
+  margin-right: 10px;
+}
+
+::ng-deep .dx-button-content{
+    justify-content: flex-start;
+}
