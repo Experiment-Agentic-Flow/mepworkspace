@@ -62,9 +62,9 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       this.attachments.visible = isAttachmentsEnabled;
     });
 
-    this.stateService.allDrawings$
+    this.stateService.allActiveDrawings$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((allDrawings: Drawing[]) => (this.drawings = allDrawings));
+      .subscribe((allActiveDrawings: Drawing[]) => (this.drawings = allActiveDrawings));
 
     this.stateService.selectedEstimatePhysicalDrawings$
       .pipe(takeUntil(this.unsubscribe$))

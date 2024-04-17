@@ -1,9 +1,10 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'sysque-popup',
   templateUrl: './sysque-popup.component.html',
-  styleUrls: ['./sysque-popup.component.scss']
+  styleUrls: ['./sysque-popup.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SysQuePopupComponent {
   @Input() visible: boolean;

@@ -363,6 +363,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
       component.currentQuantityTakeoffId,
     ]);
     expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(QuantityNames.count, false);
+    expect(quantityTakeoffItemQuantitiesFacade.clearCommittedAnnotationGroup).toHaveBeenCalledBefore(quantityTakeoffItemQuantitiesFacade.quantityValueCleared);
     expect(quantityFocusInSpy).toHaveBeenCalledWith(quantity, 'count');
   });
 

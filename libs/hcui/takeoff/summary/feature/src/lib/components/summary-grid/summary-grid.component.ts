@@ -141,7 +141,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private priceUpdateItems: { [key: string]: boolean } = {};
   private updatePropertyName = '';
   private isColumnFilterActive = false;
-  private allDrawings: Drawing[] = [];
+  private allActiveDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
 
   constructor(
@@ -219,8 +219,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
 
-    this.stateService.allDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawings) => {
-      this.allDrawings = drawings;
+    this.stateService.allActiveDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawings) => {
+      this.allActiveDrawings = drawings;
     });
 
     this.stateService.estimatePhysicalDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((physicalDrawings) => {
@@ -327,7 +327,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private getDrawingDetails(drawingId) {
-    const drawing = this.allDrawings.find((drawing) => drawing.id === drawingId);
+    const drawing = this.allActiveDrawings.find((drawing) => drawing.id === drawingId);
 
     //when a real drawing is not found, check against the estimate's Physical Drawings (which will work for MBE items also)
     const drawingName = drawing?.name ?? this.estimatePhysicalDrawings.find((dr) => dr.id === drawingId)?.name;

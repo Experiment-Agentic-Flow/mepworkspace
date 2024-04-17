@@ -29,7 +29,7 @@ describe('ExportEstimateEffects', () => {
 
     const stateServiceStub: StateService = MockService(StateService,{
       closeoutState$: of(<any>{}),
-      allDrawings$: of(<any>{}),
+      allActiveDrawings$: of(<any>{}),
       getSummary() {
         return of(<any>{});
       },

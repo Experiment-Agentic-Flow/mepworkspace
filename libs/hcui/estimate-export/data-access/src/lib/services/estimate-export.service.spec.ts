@@ -22,7 +22,7 @@ describe('EstimateExportService', () => {
 
   beforeEach(() => {
     estimateExportStateServiceStub = MockService(StateService, <any>{
-      allDrawings$: of(),
+      allActiveDrawings$: of(),
       closeoutState$: of(),
       pricedItems$: of(),
       loadedSub$: of(true),
@@ -63,7 +63,7 @@ describe('EstimateExportService', () => {
       const stateService = TestBed.inject(StateService);
 
       const estimate = <any>{ id: '9101112' };
-      const allDrawings = <any>{ id: '13141516' };
+      const allActiveDrawings = <any>{ id: '13141516' };
       const bomList = <any>{ id: '171819' };
       spyOn(stateService, "loadSubcontractors");
       spyOn(stateService, "loadEquipment");
@@ -77,7 +77,7 @@ describe('EstimateExportService', () => {
       let resource;
       estimateExportService.getExcelTemplate().subscribe((blob) => {
         resource = blob;
-        estimateExportService.exportEstimate(resource, estimate, allDrawings, bomList);
+        estimateExportService.exportEstimate(resource, estimate, allActiveDrawings, bomList);
         expect(Workbook.prototype.xlsx.load).toHaveBeenCalled();
         expect(FinalPricingWorksheet.prototype.export).toHaveBeenCalled();
         expect(DrawingsWorksheet.prototype.export).toHaveBeenCalled();
