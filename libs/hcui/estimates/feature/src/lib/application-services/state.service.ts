@@ -18,7 +18,7 @@ export abstract class StateService {
   abstract companySettings$: Observable<CompanySettings>;
   abstract userName$: Observable<string>;
   abstract regionLocales: Record<Region, string>;
-  abstract allDrawings$: Observable<Drawing[]>;
+  abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   abstract selectedProjectId$: Observable<string>;
   abstract allUserProjects$: Observable<any>;

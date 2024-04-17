@@ -12,7 +12,7 @@ describe('TakeoffOptionsComponent', () => {
   let fixture: ComponentFixture<TakeoffOptionsComponent>;
 
   const drawingsFacadeStub = <any>{
-    allDrawings$: of(),
+    allActiveDrawings$: of(),
   };
 
   const drawingsNavigationServiceStub = <any>{
@@ -57,7 +57,7 @@ describe('TakeoffOptionsComponent', () => {
   describe('showSelectSystems$', () => {
     it('showSelectSystems$ should return false if there are no digital drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
+      drawingsFacade.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }]);
 
       const testFixture = TestBed.createComponent(TakeoffOptionsComponent);
       testFixture.detectChanges();
@@ -71,7 +71,7 @@ describe('TakeoffOptionsComponent', () => {
 
     it('showSelectSystems$ should return true if there are digital drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{ isDigitalDrawing: true }]);
+      drawingsFacade.allActiveDrawings$ = <any>of([{ isDigitalDrawing: true }]);
 
       const testFixture = TestBed.createComponent(TakeoffOptionsComponent);
       testFixture.detectChanges();
