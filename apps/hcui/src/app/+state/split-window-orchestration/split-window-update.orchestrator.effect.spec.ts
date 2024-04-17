@@ -165,5 +165,37 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
         expect(broadcastService.publish).not.toHaveBeenCalled();
       })
     });
+  });
+
+  describe('isPrimaryDrawingLoaded$', () => {
+    [true, false].forEach((testCase) => {
+      it(`should publish EstimateTakeoffActions.setIsPrimaryDrawingLoaded with ${testCase} when isPrimaryDrawingDetached is true`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+        actions$ = hot('a', {
+          a: SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }),
+        });
+
+        effects.isPrimaryDrawingLoaded$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).toHaveBeenCalledOnceWith(EstimateTakeoffActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }));
+      })
+    });
+
+    [true, false].forEach((testCase) => {
+      it(`should not publish EstimateTakeoffActions.setIsPrimaryDrawingLoaded with ${testCase} when isPrimaryDrawingDetached is false`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+        actions$ = hot('a', {
+          a: SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }),
+        });
+
+        effects.isPrimaryDrawingLoaded$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      })
+    });
   })
 });
