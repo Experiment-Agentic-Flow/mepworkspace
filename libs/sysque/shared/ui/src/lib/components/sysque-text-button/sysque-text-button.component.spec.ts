@@ -19,6 +19,8 @@ describe('SysqueTextButtonComponent', () => {
     component = fixture.componentInstance;
     component.button = {
       name: 'Test Button',
+      isBorder: true,
+      imageSrc: 'test-image-src',
       click: () => of({ title: 'Clicked' })
     };
     fixture.detectChanges();
@@ -38,6 +40,18 @@ describe('SysqueTextButtonComponent', () => {
     const handleClickResultSpy = jest.spyOn(component, 'handleClickResult');
     component.onButtonClick();
     expect(handleClickResultSpy).toHaveBeenCalledWith({ title: 'Clicked' });
+  });
+
+  it('should return the correct isBorder value', () => {
+    expect(component.isBorder).toBeTruthy();
+  });
+  
+  it('should return true if imageSrc is not undefined or empty', () => {
+    expect(component.isIamge).toBeTruthy();
+  });
+  
+  it('should return the correct imageSrc value', () => {
+    expect(component.imageSrc).toBe('test-image-src');
   });
 });
 
