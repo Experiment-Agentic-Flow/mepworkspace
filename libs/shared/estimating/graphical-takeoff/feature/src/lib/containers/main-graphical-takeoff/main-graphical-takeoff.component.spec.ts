@@ -351,8 +351,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       startAutoRename: () => {},
       autoRenameCancelled$: EMPTY,
       autoRenameCompleted$: EMPTY,
-      snapshotSelectionStarted$: EMPTY,
-      snapshotSelectionCancelled$: EMPTY,
     });
 
     annotationFiltersService = MockService(AnnotationFiltersService, {
