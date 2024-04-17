@@ -159,7 +159,11 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void WaitForLengthFieldToBeVisible() => WaitHelper.WaitUntilElementIsClickable(_byLength);
 
+    public void IsLengthFieldEnabled() => ActionsHelper.IsElementEnabled(_byLength);
+
     public void WaitForCountFieldToBeVisible() => WaitHelper.WaitUntilElementIsClickable(_byCount);
+
+    public void IsCountFieldEnabled() => ActionsHelper.IsElementEnabled(_byCount);
 
     public void WaitForNoDataTextToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoData);
 
