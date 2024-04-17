@@ -8,6 +8,7 @@ import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/appl
     // Overrides
     // { provide: TERMS_OF_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:50010' },
     // { provide: APPLICATION_SETTINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:50009' },
+    // { provide: ASSEMBLY_HOST_URI_OVERRIDE, useValue: 'https://localhost:55272' },
 
   ],
 })

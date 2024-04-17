@@ -4,7 +4,6 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 
 import { AssembliesService } from './services/assemblies.service';
-import { AssembliesConfig } from './config/assemblies.config';
 import { AssembliesFacade } from './+state/assemblies.facade';
 import { AssembliesEffects } from './+state/assemblies.effects';
 import * as fromAssemblies from './+state/assemblies.reducer';
@@ -24,11 +23,4 @@ import { ContentListManagerService } from './services/content-list-manager.servi
     ContentListManagerService
   ],
 })
-export class SharedAssembliesDataAccessModule {
-  static forRoot(config: AssembliesConfig): ModuleWithProviders<SharedAssembliesDataAccessModule> {
-    return {
-      ngModule: SharedAssembliesDataAccessModule,
-      providers: [{ provide: AssembliesConfig, useValue: config }],
-    };
-  }
-}
+export class SharedAssembliesDataAccessModule {}
