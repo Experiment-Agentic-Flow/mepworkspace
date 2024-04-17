@@ -86,11 +86,7 @@ const estimatesReducer = createReducer(
     duplicateEstimateInformation: action.duplicateEstimateInformation,
     allEstimatesInfo: [
       ...state.allEstimatesInfo,
-      {
-        id: action.duplicateEstimateInformation.estimate.id,
-        name: action.duplicateEstimateInformation.estimate.name,
-        projectId: action.duplicateEstimateInformation.estimate.projectId,
-      },
+      action.duplicateEstimateInformation.estimate,
     ],
     selectedId: action.duplicateEstimateInformation.estimate.id,
     selectedEstimate: action.duplicateEstimateInformation.estimate,
