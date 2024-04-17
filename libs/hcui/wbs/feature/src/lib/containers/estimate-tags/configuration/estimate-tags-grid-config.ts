@@ -7,15 +7,23 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable()
-export class EstimateWbsTagsGridConfig {
-  constructor(private wbsTagsGridColumnDefinition: WbsTagsGridColumnDefinition) {}
+export class EstimateTagsGridConfig {
+  constructor(private wbsTagsGridColumnDefinition: WbsTagsGridColumnDefinition) { }
 
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
       columns: this.getWbsTagsGridColumns(),
       editing: createEditingOptions({
         mode: 'cell',
-      })
+        allowAdding: true,
+        allowUpdating: false,
+        newRowHasExclusivity: false
+      }),
+      errorRowEnabled: false,
+      repaintChangesOnly: true,
+      paging: {
+        enabled: false,
+      }
     });
 
   private getWbsTagsGridColumns() {

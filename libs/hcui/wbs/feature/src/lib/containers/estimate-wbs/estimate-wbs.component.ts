@@ -53,23 +53,22 @@ export class EstimateWbsComponent {
     combineLatest([
       this.wbsStateService.companySettings$,
       this.wbsStateService.estimateWbsTreeList$,
+      this.wbsStateService.estimateIndustry$,
       this.translocoService.selectTranslate('grid.name', {}, this.translationScope)])
       .pipe(takeUntilDestroyed())
-      .subscribe(([companySettings, estimateWbs]) => {
+      .subscribe(([companySettings, estimateWbsTreeList, estimateIndustry]) => {
         this.isTranslationLoaded$ = of(true);
         this.gridOptions = this.estimateWbsCategoryGridConfig.getGridOptions();
 
-        this.estimateFacade.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => {
-            this.selectedEstimate = estimate;
-        });
-
-        this.wbsList = estimateWbs.map((category) => ({
+        this.wbsList = estimateWbsTreeList.map((category) => ({
           id: category.id,
           name: this.translocoService.translate('workBreakdownStructure.treeNames.' + category.name),
           treeName: category.name,
           forestId: companySettings.estimationSettings.wbsForestId,
-          industry: this.selectedEstimate.industry
+          industry: estimateIndustry
         }));
+
+        this.sortWbsByNameAndIndustry(this.wbsList);
 
         this.gridOptions.dataSource = new DataSource({
           store: new ArrayStore({
@@ -83,5 +82,14 @@ export class EstimateWbsComponent {
   openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; forestId: string, industry: DiscriminatorIndustry }) {
     this.wbsFacade.setSelectedCategory(wbsCategory);
     this.router.navigate(['/estimatewbs/', wbsCategory.name]);
+  }
+
+  private sortWbsByNameAndIndustry(list: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[]) {
+    list.sort((a, b) => {
+      if (a.name === b.name) {
+        return a.industry.localeCompare(b.industry);
+      }
+      return a.name.localeCompare(b.name);
+    });
   }
 }
