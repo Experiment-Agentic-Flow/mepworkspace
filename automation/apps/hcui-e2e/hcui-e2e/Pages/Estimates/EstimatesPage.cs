@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.Estimates
@@ -90,7 +91,7 @@ namespace hcui_e2e.Pages.Estimates
 
     public void IsEditEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditButton);
 
-    public bool IsEstimateDisplayedInGrid(string estimateName) => ActionsHelper.IsElementDisplayed(By.CssSelector("[title=\"" + estimateName + "\"]"));
+    public bool IsEstimateDisplayedInGrid(string estimateName) => ActionsHelper.IsElementDisplayed(By.CssSelector("[title=\"" + estimateName + "\"]"), Times.THREE_SECONDS); // Time has given, since it is expected to fail
 
     public void IsEstimatesMenuVisible() => WaitHelper.WaitUntilElementIsVisible(_byEstimatesMenu);
 
