@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { DxListTypes } from 'devextreme-angular/ui/list';
 import { SingleMultipleAllOrNone } from 'devextreme/common';
-//import { AlertType } from 'libs/sysque/shared/ui/src/lib/enums/alert-types';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 
 @Component({
@@ -23,7 +22,7 @@ export class AddProjectParameterComponent {
   selectByClick = false;
 
   alertType = AlertType.Warning;
-  warningMessage = 'test message for add project Parameter dialog';
+  warningMessage = `test message for add project Parameter dialog`;
 
   constructor() {
     this.initMockData();
@@ -87,6 +86,10 @@ export class AddProjectParameterComponent {
 
 }
 
+onParameterTypeValueChanged(e: any) {  
+  this.parameterVm.parameterType = e.value;
+}
+
 private updateAddedItems(addedItems: any[]): void {
     if (addedItems.length > 0) {
         this.parameterVm.categories.push(...addedItems);
@@ -101,6 +104,8 @@ private updateRemovedItems(removedItems: any[]): void {
 }
 }
 
+// please move this to a separate file
+// when we have a model for project parameter
 export class ProjectParameterVm {
   parameterType: string="";
   parameterName: string= "";

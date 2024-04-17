@@ -120,4 +120,9 @@ describe('AddProjectParameterComponent', () => {
     component['updateAddedItems']([]);
     expect(component['parameterVm'].categories).toEqual(['Category1', 'Category2']);
   });
+
+  it('should update parameterVm when onParameterTypeValueChanged is called', () => {
+    component.onParameterTypeValueChanged({ value: 'ParameterType1' });
+    expect(component['parameterVm'].parameterType).toBe('ParameterType1');
+  });
 });
