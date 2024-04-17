@@ -13,7 +13,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'mep-auto-rename-drawings-container',
   templateUrl: './auto-rename-drawings-container.component.html',
   styleUrls: ['./auto-rename-drawings-container.component.scss'],
-  providers: [AutoRenameDrawingsContainerFacade],
 })
 export class AutoRenameDrawingsContainerComponent implements OnDestroy {
   readonly isDrawingsSelectionPopupOpen$ = this.autoRenameDrawingsContainerFacade.isDrawingsSelectionPopupOpen$;
