@@ -34,7 +34,6 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _bySecondItemListNameDisplayed = By.CssSelector("[class='list-text no-selection sort-order-2']");
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("buttonAddItem");
-
     private By _byCatalogNumber = By.CssSelector("[data-test-field = 'itemProps.catalogNumber']");
     private By _byCreateItemButton = By.Id("createContentListItem");
     private By _byDeleteButton = By.Id("deleteContentListItem");
@@ -179,7 +178,19 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public string ReturnTextForItemType(int index) => ActionsHelper.ReturnText(_byItemType, index: index);
 
-    public string ReturnTextForLabor(int index) => ActionsHelper.ReturnText(_byLaborHours, index: index);
+    public string ReturnTextForLabor(int index)
+    {
+      try
+      {
+        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
+        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
+        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+      }
+    }
 
     public string ReturnTextForLaborUnit(int index) => ActionsHelper.ReturnText(_byLaborUnit, index: index);
 
@@ -189,7 +200,21 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public string ReturnTextForPrice(int index) => ActionsHelper.ReturnText(_byPrice, index: index);
 
-    public string ReturnTextForPriceUnit(int index) => ActionsHelper.ReturnText(_byPriceUnit, index: index);
+    //public string ReturnTextForPriceUnit(int index) => ActionsHelper.ReturnText(_byPriceUnit, index: index);
+
+    public string ReturnTextForPriceUnit(int index)
+    {
+      try
+      {
+        _byPriceUnit = By.CssSelector("[data-test-field = 'itemProps.priceQuantity']");
+        return ActionsHelper.ReturnText(_byPriceUnit, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byPriceUnit = By.CssSelector("[data-test-field = 'itemProps.priceQuantity']");
+        return ActionsHelper.ReturnText(_byPriceUnit, index: index);
+      }
+    }
 
     public string ReturnTextForSize(int index) => ActionsHelper.ReturnText(_bySize, index: index);
 

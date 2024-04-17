@@ -15,6 +15,7 @@ namespace hcui_e2e.Pages.Closeout
     private By _byCost = By.CssSelector("[data-test-field=\"cost\"]");
     private By _byBurden = By.CssSelector("[data-test-field=\"burden\"]");
     private By _byFringe = By.CssSelector("[data-test-field=\"fringe\"]");
+    private By _byTextbox = By.CssSelector(".dx-texteditor-input-container .dx-texteditor-input");
     private By _byCostTxtBox = By.CssSelector("[aria-colindex = '1'] [class='dx-texteditor-input']");
     private By _byBurdenTxtBox = By.CssSelector("[aria-colindex = '2'] [class='dx-texteditor-input']");
     private By _byFringeTxtBox = By.CssSelector("[aria-colindex = '3'] [class='dx-texteditor-input']");
@@ -32,21 +33,24 @@ namespace hcui_e2e.Pages.Closeout
     {
       WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byCost);
-      ActionsHelper.SendKeys(_byCostTxtBox, cost + Keys.Tab);
+      ActionsHelper.SendKeys(_byTextbox, cost + Keys.Tab);
     }
 
     public void EnterBurden(string burden)
     {
       ActionsHelper.IsElementEnabled(_byBurden);
+      WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byBurden);
-      ActionsHelper.SendKeys(_byBurdenTxtBox, burden + Keys.Tab);
+      ActionsHelper.SendKeys(_byTextbox, burden + Keys.Tab);
     }
 
     public void EnterFringe(string fringe)
     {
       ActionsHelper.IsElementEnabled(_byFringe);
+      WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byFringe);
-      ActionsHelper.SendKeys(_byFringeTxtBox, fringe + Keys.Tab);
+      ActionsHelper.SendKeys(_byTextbox, fringe + Keys.Tab);
+      WaitHelper.PowerNap("large");
     }
 
     public void WaitUntilDirectLaborContentIsVisible() => ActionsHelper.IsElementVisible(_byDirectLaborContent);
