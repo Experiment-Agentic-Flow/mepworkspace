@@ -64,14 +64,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"the quantities cannot be edited")]
-    public void ThenTheQuantitiesCannotBeEdited()
-    {
-      _assembliesHelper.ValidateInputFieldsDisabled();
-      _assembliesHelper.ValidateTheValuesCanOnlyBeEditedOnDrawingMessageIsDisplayed(contentData[33].ValidationMessage);
-      _projectHelper.DeleteAllProjects();
-    }
-
     [When(@"the estimator edits the count in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheCountInTheEditTakeoffAssemblySlider()
     {
