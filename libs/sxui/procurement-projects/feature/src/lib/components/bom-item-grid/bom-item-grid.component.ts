@@ -688,20 +688,21 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       .pipe(
         take(1),
         filter((isSuccess) => !!isSuccess),
-        switchMap(() => this.projectsFacade.bomLines$),
-        take(1),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((bomLines) => {
-        this.gridOptions.dataSource = this.mapResponse(bomLines.items);
+      .subscribe((_) => {
         bomLineIds = bomLineIds.slice(100);
         if (bomLineIds.length === 0) {
-          this.isBusy = false;
-          this.displaySuccessMessage();
+          this.loadAllBomLines(this.selectedBom.id).then((bomLines) => {
+            this.gridOptions.dataSource = this.mapResponse(bomLines);
+            this.isBusy = false;
+            this.displaySuccessMessage();
+          });
         }
       });
 
-    this.projectsFacade.isDeleteBomLinesFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.projectsFacade.isDeleteBomLinesFailure$.pipe(take(1)).subscribe(() => {
+      this.isBusy = false;
       this.displayErrorMessage();
     });
   }

@@ -196,10 +196,10 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       concatMap((action) => {
         return this.bomService.batchDeleteBomLines(action.operation).pipe(
           map((response: any) => {
-            if(resp => resp.status === 204) {
+            if(response.status === 204) {
               return SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds: action.operation.Ids });
             }
-            const errorMessage = response.map(resp => resp.body).join(' ');
+            const errorMessage = response.body;
             return SxuiProjectsActions.deleteBomLinesFailure({ errorMessage });
           }),
           catchError((error) => {
