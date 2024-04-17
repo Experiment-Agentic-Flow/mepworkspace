@@ -47,7 +47,7 @@ describe('SysqueTextButtonComponent', () => {
   });
   
   it('should return true if imageSrc is not undefined or empty', () => {
-    expect(component.isIamge).toBeTruthy();
+    expect(component.isImage).toBeTruthy();
   });
   
   it('should return the correct imageSrc value', () => {

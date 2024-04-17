@@ -28,7 +28,7 @@ export class SysqueTextButtonComponent<T extends IButtonResult | void> implement
     return this.button.isBorder;
   }
 
-  public get isIamge(): boolean {
+  public get isImage(): boolean {
     return !!this.button.imageSrc;
   }
 
