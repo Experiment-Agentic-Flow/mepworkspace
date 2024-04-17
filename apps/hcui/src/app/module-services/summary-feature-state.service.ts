@@ -24,7 +24,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService {
-  allDrawings$: Observable<Drawing[]>;
+  allActiveDrawings$: Observable<Drawing[]>;
   alterActionContactStatus$: Observable<boolean>;
   contacts$: Observable<Contact[]>;
   contentViewType$: Observable<ContentViewType>;
@@ -79,7 +79,7 @@ export class SummaryFeatureStateService extends StateService {
     this.selectedEstimateId$ = hcuiEstimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = hcuiEstimatesFacade.selectedEstimate$;
     this.estimatePhysicalDrawings$ = hcuiEstimatesFacade.selectedEstimatePhysicalDrawings$;
-    this.allDrawings$ = this.drawingFacade.allDrawings$;
+    this.allActiveDrawings$ = this.drawingFacade.allActiveDrawings$;
     this.datePriceUpdateAvailable$ = hcuiEstimatesFacade.selectedEstimate$.pipe(
       take(1),
       map((e) => e.datePriceUpdateAvailable)
