@@ -1,0 +1,40 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+
+::ng-deep .dx-list-item {
+    border-top: 0px;
+}
+
+::ng-deep .dx-list-item {
+    width: 95%;
+}
+
+::ng-deep .sysque-alert-text {
+    font-family: $primary-font;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding-left: 10px;
+    margin-top: 20px;
+    margin-left: -44px;
+}
+
+::ng-deep .alert-name {
+    margin-top: -16px !important;
+}
+
+::ng-deep .msg-single {
+    height: 68px !important;
+}
+
+::ng-deep .ticons {
+    margin-top: -19px !important;
+}
+
+.sysque-alert {
+    width: 100%;
+    padding-top: 0px;
+}
+
+::ng-deep .import-button{
+    color: red;
+}
