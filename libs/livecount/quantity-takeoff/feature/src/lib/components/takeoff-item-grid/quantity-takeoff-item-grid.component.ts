@@ -38,7 +38,6 @@ import $ from 'jquery';
 import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
-import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Guid } from 'guid-typescript';
 import { ItemTypesQuantitiesMapping } from '../../assets/default-data/item-types-quantities-mapping';
@@ -81,6 +80,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   rowSelector: string = 'rowSelector';
   visibleColumnsList: { id: string; text: string }[] = [];
   hiddenColumnsList: { id: string; text: string }[] = [];
+  isColumnOptionsChangesPending: boolean;
 
   columnsToShow: string[];
   model3DProperties: string[];
@@ -98,8 +98,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private stateService: StateService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private toastService: MepToastService,
-    private route: ActivatedRoute,
-    private router: Router,
     private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
@@ -145,16 +143,21 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
-        this.setUpColumnsByRowsItemType();
-        // rowselector column needs to be fixed in order to show up as a first column
-        this.mepGrid.dxGrid?.instance.columnOption(this.rowSelector, 'fixed', true);
-        //on grid setup, all collumns are not available so do this after populating columns
-        this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
+        if (this.isColumnOptionsChangesPending) {
+          this.handleColumnOptionChanges(this.visibleColumnsList.map((col) => col.id));
+        } else {
+          //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
+          this.setUpColumnsByRowsItemType();
+          // rowselector column needs to be fixed in order to show up as a first column
+          this.mepGrid.dxGrid?.instance.columnOption(this.rowSelector, 'fixed', true);
+          //on grid setup, all collumns are not available so do this after populating columns
+          this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
 
-        this.hasAnnotation = false;
-        this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
-        this.isGridLoaded = true;
+          this.hasAnnotation = false;
+          this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
+          this.isGridLoaded = true;
+        }
+
         this.updateVisibleAndHiddenList();
       });
 
@@ -641,23 +644,35 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     let currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
       return col.name;
     });
-    let visibleListColumn = changes.visibleList.map((col) => col.id);
+    let visibleColumnsList = changes.visibleList.map((col) => col.id);
     if (
       !(
-        currentVisibleColumns.length === visibleListColumn.length &&
-        currentVisibleColumns.every((column, index) => column === visibleListColumn[index])
+        currentVisibleColumns.length === visibleColumnsList.length &&
+        currentVisibleColumns.every((column, index) => column === visibleColumnsList[index])
       )
     ) {
-      this.handlePropertiesColumnConfigurations(currentVisibleColumns, visibleListColumn);
-      this.handleColumnVisibilityAndOrder(visibleListColumn);
-      this.mepGrid.dxGrid.instance.repaint();
-      this.quantityTakeoffManagerFacade.setGridEdited(true);
-      this.viewGroupingAndHiddenColumnInfo.emit({
-        groupInfo: this.isGroupingApplied ? this.groupKeys : undefined,
-        hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
-      });
+      if (this.mepGrid.dxGrid.dataSource instanceof DataSource) {
+        let visibleColumns = visibleColumnsList.filter((col) => col !== 'documentName');
+        this.mepGrid.dxGrid.dataSource.loadOptions().select = visibleColumns;
+        this.mepGrid.dxGrid.dataSource.reload();
+        this.visibleColumnsList = changes.visibleList;
+        this.isColumnOptionsChangesPending = true;
+      }
     }
-    this.updateVisibleAndHiddenList();
+  }
+
+  handleColumnOptionChanges(visibleColumnsList: string[]) {
+    let currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
+      return col.name;
+    });
+    this.handlePropertiesColumnConfigurations(currentVisibleColumns, visibleColumnsList);
+    this.handleColumnVisibilityAndOrder(visibleColumnsList);
+    this.mepGrid.dxGrid.instance.repaint();
+    this.quantityTakeoffManagerFacade.setGridEdited(true);
+    this.viewGroupingAndHiddenColumnInfo.emit({
+      groupInfo: this.isGroupingApplied ? this.groupKeys : undefined,
+      hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
+    });
   }
 
   handlePropertiesColumnConfigurations(currentVisibleColumns: string[], visibleListColumn: string[]) {
