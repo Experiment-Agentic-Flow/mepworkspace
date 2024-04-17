@@ -3,10 +3,11 @@ import { By } from '@angular/platform-browser';
 import { AutoRenameDrawingsContainerFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { DxPopupComponent } from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AutoRenameDrawingsSelectionComponent } from '../components/auto-rename-drawings-selection/auto-rename-drawings-selection.component';
 import { AutoRenameSnapshotSelectionPanelComponent } from '../components/auto-rename-snapshot-selection-panel/auto-rename-snapshot-selection-panel.component';
@@ -16,6 +17,7 @@ import { AutoRenameDrawingsContainerComponent } from './auto-rename-drawings-con
 describe('AutoRenameDrawingsContainerComponent', () => {
   let autoRenameDrawingsContainerFacade: AutoRenameDrawingsContainerFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let component: AutoRenameDrawingsContainerComponent;
 
   beforeEach(async () => {
     autoRenameDrawingsContainerFacade = MockService(AutoRenameDrawingsContainerFacade, {
@@ -37,7 +39,7 @@ describe('AutoRenameDrawingsContainerComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxPopupModule),
+        DevextremeTestDoublesModule,
       ],
       declarations: [
         AutoRenameDrawingsContainerComponent,
@@ -56,53 +58,39 @@ describe('AutoRenameDrawingsContainerComponent', () => {
           useValue: sharedGraphicalTakeoffApi,
         },
       ],
-    })
-      .overrideComponent(AutoRenameDrawingsContainerComponent, {
-        set: {
-          providers: [
-            {
-              provide: AutoRenameDrawingsContainerFacade,
-              useFactory: () => autoRenameDrawingsContainerFacade,
-            },
-            {
-              provide: SharedGraphicalTakeoffApi,
-              useValue: sharedGraphicalTakeoffApi,
-            },
-          ],
-        },
-      })
-      .compileComponents();
+    }).compileComponents();
   });
 
-  it('should create', () => {
+  function createComponent() {
     const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
-    const component = fixture.componentInstance;
+    component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component).toBeTruthy();
+    return component;
+  }
+
+  it('should create', () => {
+    expect(createComponent()).toBeTruthy();
   });
 
   describe('Active snapshot mode', () => {
     it('should activate auto rename drawing tool when snapshot mode is DrawingName', () => {
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.DrawingName);
-      const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
-      fixture.detectChanges();
+      createComponent();
 
       expect(sharedGraphicalTakeoffApi.activateAutoRenameDrawingTool).toHaveBeenCalled();
     });
 
     it('should activate auto rename drawing tool when snapshot mode is SheetNumber', () => {
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.SheetNumber);
-      const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
-      fixture.detectChanges();
+      createComponent();
 
       expect(sharedGraphicalTakeoffApi.activateAutoRenameDrawingTool).toHaveBeenCalled();
     });
 
     it('should reset active tool when snapshot mode is not DrawingName or SheetNumber', () => {
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(undefined);
-      const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
-      fixture.detectChanges();
+      createComponent();
 
       expect(sharedGraphicalTakeoffApi.resetActiveTool).toHaveBeenCalled();
     });
@@ -117,9 +105,8 @@ describe('AutoRenameDrawingsContainerComponent', () => {
         const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
         fixture.detectChanges();
 
-        drawingsSelectionPopupComponent = fixture.debugElement
-          .query(By.directive(DxPopupComponent))
-          .injector.get(DxPopupComponent);
+        drawingsSelectionPopupComponent = fixture.debugElement.query(By.directive(DxPopupComponent))
+          .componentInstance as DxPopupComponent;
       });
 
       it('should set the height as auto', () => {
@@ -245,10 +232,8 @@ describe('AutoRenameDrawingsContainerComponent', () => {
   it('should emit event when component is destroyed', () => {
     const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
     spyOn(autoRenameDrawingsContainerFacade, 'destroyed');
-    const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
-    fixture.detectChanges();
 
-    fixture.destroy();
+    createComponent().ngOnDestroy();
 
     expect(autoRenameDrawingsContainerFacade.destroyed).toHaveBeenCalled();
   });
