@@ -134,7 +134,8 @@ namespace sxui_e2e.Steps
     public void WhenPriceSelectionsAreApplied()
     {
       SetupThenInitiatePricingPickSuppliers();
-      _pricingHelper.SelectLowestPrice();
+      _pickSuppliersPage.ClickAlternatesSwitch();
+      _pricingHelper.SelectLowestPrice();   // this step clicks Get Prices and then after pricing is returned, clicks Select Lowest PRice
       _pricingResultsPage.ClickApplySelectionsButton();
       _pricingHelper.WaitForBOMUpdate();
     }

@@ -63,3 +63,16 @@ Then the Initial Pricing Results WithOut Alternates page is valid
 Examples:
       | user           |
       | ProjectOwner   |
+
+@BOMPricing
+Scenario: Choose Alternate Price
+Given the <user> has logged in
+When BOM pricing is initiated
+#And Alternates is selected
+And price selections are applied
+#Then the Initial Pricing Results WithOut Alternates page is valid
+Then the BOM Detail page is valid
+
+Examples:
+      | user           |
+      | ProjectOwner   |
