@@ -65,7 +65,7 @@ export class QuantityTakeoffFeatureStateService extends StateService {
         this.viewSettingsGroupKey = viewSettingsGroupKey;
       });
 
-    combineLatest([this.drawingsFacade.allDrawings$, this.modelsFacade.models$]).subscribe(([drawings, models]) => {
+    combineLatest([this.drawingsFacade.allActiveDrawings$, this.modelsFacade.models$]).subscribe(([drawings, models]) => {
       this.allDocumentNames = [];
       drawings.forEach((drawing) => {
         this.allDocumentNames.push({ id: drawing.id, name: drawing.name });

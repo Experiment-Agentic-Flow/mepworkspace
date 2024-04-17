@@ -145,7 +145,7 @@ describe('CompareDrawingsListComponent', () => {
 
   beforeEach(async () => {
     const drawingsFacade = MockService(DrawingsFacade,{
-      currentDrawings$: of([]),
+      currentActiveDrawings$: of([]),
       selectedDrawing$: EMPTY,
     });
 
@@ -186,7 +186,7 @@ describe('CompareDrawingsListComponent', () => {
   describe('onSelectionChanged', () => {
     it('should set the datasource on the grid and only include digital drawings and omit the current drawing', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.currentDrawings$ = of(<any>[
+      drawingsFacade.currentActiveDrawings$ = of(<any>[
         { id: '1', name: 'dummy1', isDigitalDrawing: true },
         { id: '2', name: 'dummy2', isDigitalDrawing: true },
         { id: '3', name: 'dummy3', isDigitalDrawing: true },

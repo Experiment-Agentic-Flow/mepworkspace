@@ -90,7 +90,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       selectedDrawing$: of(drawing),
       selectedScale$: of(scale),
       suggestedScale$: of({}),
-      allDrawings$: EMPTY,
+      allActiveDrawings$: EMPTY,
     });
     spyOnAllFunctions(drawingsFacade);
 

@@ -22,10 +22,10 @@ describe('DrawingsListPanelComponent', () => {
   let detachedGraphicalTakeOffStore: DetachedGraphicalTakeoffStore;
   let stateService: StateService;
   let router: Router;
-  let currentDrawings: Drawing[];
+  let currentActiveDrawings: Drawing[];
 
   beforeEach(async () => {
-    currentDrawings = [
+    currentActiveDrawings = [
       {
         id: 'id:1',
         name: 'drawing-name-1',
@@ -68,9 +68,9 @@ describe('DrawingsListPanelComponent', () => {
       drawingsListFilterText$: of(''),
       selectDrawing: () => {},
       setDrawingsListFilterText: () => {},
-      currentDrawings$: of(currentDrawings),
-      allDrawings$: of([
-        ...currentDrawings,
+      currentActiveDrawings$: of(currentActiveDrawings),
+      allActiveDrawings$: of([
+        ...currentActiveDrawings,
         <Drawing>{
           id: 'id:5',
           name: 'drawing-name-5',
@@ -128,7 +128,7 @@ describe('DrawingsListPanelComponent', () => {
       expect(component.allDrawingsCount).toEqual(5);
       expect(component.detachedMode).toEqual(false);
       expect(component.drawingSearchText).toEqual('');
-      expect(component.filteredDrawings).toEqual(currentDrawings);
+      expect(component.filteredDrawings).toEqual(currentActiveDrawings);
       expect(component.statusItems).toEqual({
         0: 'drawingsFeature.newDrawingList.drawingStatus.none',
         1: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
@@ -142,7 +142,7 @@ describe('DrawingsListPanelComponent', () => {
       createComponent();
 
       expect(component.drawingSearchText).toEqual('name-3');
-      expect(component.filteredDrawings).toEqual([currentDrawings[2]]);
+      expect(component.filteredDrawings).toEqual([currentActiveDrawings[2]]);
     });
   });
 
