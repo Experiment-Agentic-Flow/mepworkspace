@@ -6,7 +6,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { SysqueSystemCategoryOptionsComponent, SystemOptionsReturnCodes } from './sysque-system-category-options.component';
 import { SystemOptions } from '../models/system-options';
-import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { ISystemCategoryOptionsFacade, SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
 import { of } from 'rxjs';
@@ -33,7 +32,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   beforeEach(async () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
     await TestBed.configureTestingModule({
-      declarations: [SysqueSystemCategoryOptionsComponent, SysQuePopupComponent],
+      declarations: [SysqueSystemCategoryOptionsComponent],
       imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
       providers: [
         {

@@ -5,7 +5,7 @@
 import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
 import {
   IPanelDataFacade,
-  PANEL_DATA_FACADE_TOKEN,
+  PANEL_DATA_FACADE_TOKEN
 } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
@@ -23,12 +23,9 @@ import { DxSelectBoxComponent } from 'devextreme-angular';
 export class ApplyPanelDataComponent implements OnInit {
   @Input() data: any;
   @Input() visible: boolean = false;
-  @Input() applicationTitle: string;
   @Input() componentTitle: string;
   @Input() width: number;
   @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
   @Output() close = new EventEmitter();
   projectList: string[];
   panelList: string[];

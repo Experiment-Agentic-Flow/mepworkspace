@@ -5,7 +5,7 @@
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import {
   ISystemManagerFacade,
-  SYSTEM_MANAGER_FACADE_TOKEN,
+  SYSTEM_MANAGER_FACADE_TOKEN
 } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SystemManagerRowVm } from '../../models/system-manager-row-vm';
@@ -13,7 +13,6 @@ import { SystemManagerSystemsType } from '../../models/system-manager-systems';
 import { ContainmentTypes } from '../../../../../../shared/ui/src/lib/enums/containment-items';
 import { SystemManagerInfo } from '../../models/system-manager-model';
 import { GlobalConstants } from '../../constants/global-constants';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 
 // This component contains the implementation of the System Manager dialog
@@ -25,13 +24,9 @@ import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/
 export class SystemManagerComponent implements OnInit {
   @Input() data: SystemManagerInfo;
   @Input() visible: boolean;
-  @Input() applicationTitle: string;
   @Input() componentTitle: string;
   @Input() width: number;
   @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
   @Output() close = new EventEmitter();
   public systemsChecked: string[] = [];
   public isChecked = false;

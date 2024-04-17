@@ -6,7 +6,10 @@ import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
 import { RemoveSystem } from '../models/remove-system';
 import { SystemOptionsReturnCodes } from '../sysque-system-category-options/sysque-system-category-options.component';
 import { Observable } from 'rxjs';
-import { IRemoveSystemCategoryFacade, REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
+import {
+  IRemoveSystemCategoryFacade,
+  REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN
+} from '../../../../data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
 
@@ -17,12 +20,8 @@ import { GlobalConstants } from '../constants/global-constants';
 })
 export class RemoveSystemCategoryComponent {
   @Input() visible: boolean;
-  @Input() button: string;
   @Input() width: number;
   @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
   @Input() data: RemoveSystem;
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
@@ -30,13 +29,18 @@ export class RemoveSystemCategoryComponent {
   systemState: SysqueElectricalState;
   windowType = '';
 
-  constructor(@Inject(REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemCategoryFacade) { }
+  constructor(@Inject(REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemCategoryFacade) {}
 
   ngOnInit(): void {
-    this.windowType = this.componentTitle.includes(GlobalConstants.System) ? GlobalConstants.System : GlobalConstants.Category;
+    this.windowType = this.componentTitle.includes(GlobalConstants.System)
+      ? GlobalConstants.System
+      : GlobalConstants.Category;
     this.removeSystemFacade.showWindow();
     this.systemState = this.removeSystemFacade.getSystemState();
-    this.data.msgSystemName = this.windowType === GlobalConstants.System ? this.systemState?.selectedSystem : this.systemState?.selectedCategory;
+    this.data.msgSystemName =
+      this.windowType === GlobalConstants.System
+        ? this.systemState?.selectedSystem
+        : this.systemState?.selectedCategory;
   }
 
   closeWindow(): void {

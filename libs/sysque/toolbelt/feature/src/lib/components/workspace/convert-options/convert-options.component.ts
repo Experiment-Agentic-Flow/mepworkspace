@@ -25,13 +25,9 @@ import { ConvertOptionState } from '../../../models/convert-option-state';
 export class ConvertOptionsComponent implements OnInit {
   @Input() data: ConvertOptions;
   @Input() visible: boolean;
-  @Input() applicationTitle: string;
   @Input() componentTitle: string = '';
   @Input() width: number;
   @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
   @Output() close = new EventEmitter();
   isRetain: boolean = false;
   isIgnore: boolean = false;
@@ -53,7 +49,12 @@ export class ConvertOptionsComponent implements OnInit {
     'Values of shared project parameters',
   ];
   warningMessage: string;
-  constructor(public messageHandler: DotNetRequestMessageService, public localStorageService: LocalStorageService, private readonly receiveMessageHandler: ReceiveMessageHandler, public service: BackendService) {
+  constructor(
+    public messageHandler: DotNetRequestMessageService,
+    public localStorageService: LocalStorageService,
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
+    public service: BackendService
+  ) {
     this.convertSystemInfo = new ConvertSystemInfo();
     this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController(localStorageService));
   }
@@ -71,12 +72,13 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    const isMatchedKey = event.key === GlobalConstants.PLACECOUPLING_RESPONSE || event.key === GlobalConstants.CONVERTSYSTEM_RESPONSE
-    const newEventValue = JSON.parse(event.newValue) === ''
+    const isMatchedKey =
+      event.key === GlobalConstants.PLACECOUPLING_RESPONSE || event.key === GlobalConstants.CONVERTSYSTEM_RESPONSE;
+    const newEventValue = JSON.parse(event.newValue) === '';
     if (!isMatchedKey || newEventValue) {
       return;
     }
-    this.showAlertForConvertSystem(event)
+    this.showAlertForConvertSystem(event);
     this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
     this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
     this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, this.msgcontent);
@@ -85,7 +87,6 @@ export class ConvertOptionsComponent implements OnInit {
   showAlertForConvertSystem(event: StorageEvent) {
     const response: ConvertOptionReturnCodes = JSON.parse(event.newValue);
     switch (response) {
-
       case ConvertOptionReturnCodes.Success:
         this.componentAlertTitle = '';
         this.msgcontent = '';

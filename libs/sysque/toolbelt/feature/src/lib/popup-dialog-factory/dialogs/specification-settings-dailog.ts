@@ -13,13 +13,10 @@ export class SpecificationSettingsDialog implements PopupDialog {
         if (sysquePopupConfig != null && sysquePopupConfig != undefined) {
             sysquePopupConfig.component = CircuitParameterContainerComponent;
             sysquePopupConfig.data = new SpecificationSettingsInfo();
-            sysquePopupConfig.dragEnabled = true;
             sysquePopupConfig.visible = true;
             sysquePopupConfig.width = 1530;
             sysquePopupConfig.height = 980;
             sysquePopupConfig.componentTitle = "Specification Settings";
-            sysquePopupConfig.hideOnOutsideClick = false;
-            sysquePopupConfig.showCloseButton = true;
         }
     }
 }

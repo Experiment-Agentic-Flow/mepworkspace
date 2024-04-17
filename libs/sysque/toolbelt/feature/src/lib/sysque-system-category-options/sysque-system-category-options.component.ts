@@ -8,7 +8,7 @@ import { SystemCategories } from '../models/system-categories';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN,
-  ISystemCategoryOptionsFacade,
+  ISystemCategoryOptionsFacade
 } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
 import { Observable } from 'rxjs';
@@ -23,12 +23,8 @@ import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cab
 })
 export class SysqueSystemCategoryOptionsComponent implements OnInit {
   @Input() visible: boolean;
-  @Input() button: string;
   @Input() width: number;
   @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
-  showCloseButton = false;
   @Input() data: SystemOptions;
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
@@ -93,12 +89,12 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
       } else {
         this.disabled = false;
       }
-      this.systemOrCategoryName = this.windowType === GlobalConstants.Category ? this.selectedCategory : this.systemName;
+      this.systemOrCategoryName =
+        this.windowType === GlobalConstants.Category ? this.selectedCategory : this.systemName;
     }
   }
 
-  setStateAndSystemName(){
-  }
+  setStateAndSystemName() {}
 
   onUserInputChanged(): void {
     this.validateCreateButton();
@@ -285,17 +281,17 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     return this.cableTrayConduitBase.includes(this.systemOrCategoryName.toLowerCase())
       ? CategoryOptionsReturnCodes.GenericTab
       : this.data.buttonLabel == 'Create'
-        ? this.systemCategoryOptionsFacade.requestCategoryOptions(
-            'CreateCategory',
-            this.systemOrCategoryName,
-            this.systemName
-          )
-        : this.systemCategoryOptionsFacade.requestCategoryOptions(
-            'RenameCategory',
-            this.systemOrCategoryName,
-            this.systemName,
-            this.selectedCategory
-          );
+      ? this.systemCategoryOptionsFacade.requestCategoryOptions(
+          'CreateCategory',
+          this.systemOrCategoryName,
+          this.systemName
+        )
+      : this.systemCategoryOptionsFacade.requestCategoryOptions(
+          'RenameCategory',
+          this.systemOrCategoryName,
+          this.systemName,
+          this.selectedCategory
+        );
   }
 
   closeWindow(): void {

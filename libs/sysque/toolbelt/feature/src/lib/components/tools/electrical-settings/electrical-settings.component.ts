@@ -11,7 +11,7 @@ import { ElectricalSettingsStatusChanges } from '../../../models/electrical-sett
 import { ElectricalSettingsShortcuts } from '../../../models/electrical-settings-shortcuts';
 import {
   ELECTRICAL_SETTINGS_FACADE_TOKEN,
-  IElectricalSettingsFacade,
+  IElectricalSettingsFacade
 } from '../../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
 import { ElectricalSettingsReturnCodes } from '../../../models/electrical-settings-return-codes';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
@@ -25,12 +25,9 @@ import { GlobalConstants } from '../../../constants/global-constants';
 export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   @Input() data: ElectricalSettingsInfo;
   @Input() visible: boolean;
-  @Input() applicationTitle: string;
   @Input() componentTitle: string;
   @Input() width: number;
   @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
   @Output() close = new EventEmitter();
   isEnableTooltips: boolean;
   isNominalSize: boolean = false;
@@ -81,7 +78,10 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     },
   ];
 
-  constructor(@Inject(ELECTRICAL_SETTINGS_FACADE_TOKEN) private electricalSettingsFacade: IElectricalSettingsFacade, private cdr:ChangeDetectorRef) {}
+  constructor(
+    @Inject(ELECTRICAL_SETTINGS_FACADE_TOKEN) private electricalSettingsFacade: IElectricalSettingsFacade,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.electricalSettingsFacade.showWindow();
@@ -260,7 +260,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       electricalSettingsChanges.alternateDescription = this.alternateDescriptionChanged;
       electricalSettingsChanges.connectSize = this.connectSize;
       electricalSettingsChanges.editDeleteAddFitting = this.isEditDeleteAddFitting;
-      if(this.isImageDescriptionChanged){
+      if (this.isImageDescriptionChanged) {
         this.isImageDescriptionChanged = false;
         electricalSettingsChanges.imageDescription = this.imageDescriptionChanged;
         this.updateDockState();
@@ -273,9 +273,13 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     }
   }
 
-  updateDockState(){
-    this.dockedState = this.electricalSettingsFacade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE) ?? new SysqueElectricalState();
-    this.dockedState.fittingList = this.electricalSettingsFacade.getFittings(this.dockedState.selectedSystem, this.dockedState.selectedCategory);
+  updateDockState() {
+    this.dockedState =
+      this.electricalSettingsFacade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE) ?? new SysqueElectricalState();
+    this.dockedState.fittingList = this.electricalSettingsFacade.getFittings(
+      this.dockedState.selectedSystem,
+      this.dockedState.selectedCategory
+    );
     this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
   }
 

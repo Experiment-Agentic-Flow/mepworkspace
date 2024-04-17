@@ -16,12 +16,9 @@ export class ElectricalSettingsDialog implements PopupDialog {
     (sysquePopupConfig.data as ElectricalSettingsInfo).secondSlideName = "Preferences";
     (sysquePopupConfig.data as ElectricalSettingsInfo).applyName = "Apply";
     (sysquePopupConfig.data as ElectricalSettingsInfo).restoreName = "Restore defaults";
-    sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 770;
     sysquePopupConfig.height = 650;
     sysquePopupConfig.componentTitle = "SysQue Settings";
-    sysquePopupConfig.hideOnOutsideClick = false;
-    sysquePopupConfig.showCloseButton = true;
   }
 }

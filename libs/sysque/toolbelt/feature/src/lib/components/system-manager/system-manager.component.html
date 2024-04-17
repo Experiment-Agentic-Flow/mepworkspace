@@ -1,12 +1,4 @@
-<sysque-popup
-  [(visible)]="visible"
-  [componentTitle]="componentTitle"
-  [width]="width"
-  [height]="height"
-  [dragEnabled]="dragEnabled"
-  [hideOnOutsideClick]="hideOnOutsideClick"
-  (onHiding)="closeWindow()"
->
+<sysque-popup-frame [componentTitle]="componentTitle">
   <div class="info-container">
     <div [ngClass]="{ 'content-container': warningMessage === '', 'content-container-alert': warningMessage !== '' }">
       <div class="left-panel" style="background: var(--light-background-fill-color-layer-alt, #fff)">
@@ -121,4 +113,4 @@
     <dx-button id="discard-button" class="discard-button" text="Discard"></dx-button>
     <dx-button id="apply-button" class="apply-button" text="Apply"></dx-button>
   </div>
-</sysque-popup>
+</sysque-popup-frame>
