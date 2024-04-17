@@ -166,7 +166,7 @@ describe('AssemblyContentSearchComponent', () => {
     };
 
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-    const assemblyItems = new Array(101).fill({}).map(() => ({ ...assemblyItem }));
+    const assemblyItems = new Array(100).fill({}).map(() => ({ ...assemblyItem }));
     assembliesFacade.assemblyItems$ = of(assemblyItems);
 
     const addItemSubject = new Subject<any>();
