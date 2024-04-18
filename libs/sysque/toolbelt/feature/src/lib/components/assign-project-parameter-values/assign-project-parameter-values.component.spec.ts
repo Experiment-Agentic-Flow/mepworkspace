@@ -7,9 +7,8 @@ describe('AssignProjectParameterValuesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AssignProjectParameterValuesComponent ]
-    })
-    .compileComponents();
+      declarations: [AssignProjectParameterValuesComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
