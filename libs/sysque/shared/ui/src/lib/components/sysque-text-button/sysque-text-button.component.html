@@ -1,12 +1,12 @@
-<div [ngClass]="{ 'border-style': isBorder }">
+<div [ngClass]="{ 'border-style': isBordered }">
   <dx-button
-    [ngClass]="{ 'button-style': isBorder }"
+    [ngClass]="{ 'button-style': isBordered }"
     [width]="width"
     [disabled]="isDisabled"
     [type]="isPrimary ? 'default' : 'normal'"
     (onClick)="onButtonClick()"
   >
-    <img *ngIf="isImage" class="button-image" [src]="imageSrc" alt="logo" />
+    <img *ngIf="hasImage" class="button-image" [src]="imageSrc" alt="logo" />
     {{ name }}
   </dx-button>
 </div>

@@ -20,12 +20,13 @@
   font-style: normal;
   font-weight: 400;
   line-height: 20px;
+  background-color: transparent;
 }
 
 .button-image {
   margin-right: 10px;
 }
 
-::ng-deep .dx-button-content{
-    justify-content: flex-start;
+::ng-deep .dx-button-content {
+  justify-content: flex-start;
 }
