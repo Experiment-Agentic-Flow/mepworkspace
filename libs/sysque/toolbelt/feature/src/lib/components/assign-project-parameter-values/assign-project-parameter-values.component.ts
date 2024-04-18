@@ -45,6 +45,8 @@ export class AssignProjectParameterValuesComponent {
   }
 }
 
+// please move this to a separate file
+// when we have a model for project parameter values
 export class AssignProjectParameterValuesVm {
   size: string;
   value: string;
