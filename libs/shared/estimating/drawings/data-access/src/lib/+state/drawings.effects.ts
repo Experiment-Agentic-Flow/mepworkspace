@@ -481,7 +481,7 @@ export class DrawingsEffects implements OnInitEffects {
   nextDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<NextDrawing>(DrawingsActionTypes.NextDrawing),
-      withLatestFrom(this.drawingFacade.currentDrawings$, this.drawingFacade.selectedId$),
+      withLatestFrom(this.drawingFacade.currentActiveDrawings$, this.drawingFacade.selectedId$),
       filter(([, drawings]) => drawings.length > 0),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
@@ -494,7 +494,7 @@ export class DrawingsEffects implements OnInitEffects {
   previousDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<PreviousDrawing>(DrawingsActionTypes.PreviousDrawing),
-      withLatestFrom(this.drawingFacade.currentDrawings$, this.drawingFacade.selectedId$),
+      withLatestFrom(this.drawingFacade.currentActiveDrawings$, this.drawingFacade.selectedId$),
       filter(([, drawings]) => drawings.length > 0),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
@@ -652,7 +652,7 @@ export class DrawingsEffects implements OnInitEffects {
       withLatestFrom(
         this.drawingFacade.selectedDrawing$,
         this.drawingFacade.currentDrawingsSelection$,
-        this.drawingFacade.drawingsFilesAndFolders$
+        this.drawingFacade.activeDrawingsFilesAndFolders$
       ),
       switchMap(([, selectedDrawing, currentDrawingsSelection, drawingsFilesAndFolders]) => {
         if (currentDrawingsSelection.type === DrawingsSelectionOptions.all) {

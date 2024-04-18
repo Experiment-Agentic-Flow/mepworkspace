@@ -51,7 +51,6 @@ import { QuantityNames } from '../../assets/default-data/quantity-names';
 })
 export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
-  @ViewChild('showConnectViewer', { static: true }) showConnectViewer: TemplateRef<any>;
   @ViewChild('viewSelector', { static: true }) viewSelector: TemplateRef<any>;
   @ViewChild('viewMenus', { static: true }) viewMenus: TemplateRef<any>;
   @ViewChild('columnOptions', { static: true }) columnOptionsTemplate: TemplateRef<any>;
@@ -66,7 +65,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   filter: FilterOptions;
   takeoffItems: DataSource;
   isGroupingApplied = false;
-  show3DViewer = false;
   hasAnnotation: boolean;
   selectedView: View;
   defaultView: View = {
@@ -87,7 +85,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   columnsToShow: string[];
   model3DProperties: string[];
   @Output() addTakeoff = new EventEmitter();
-  @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewGroupingAndHiddenColumnInfo: EventEmitter<{ groupInfo?: string[]; hiddenColumnInfo?: string[] }> =
     new EventEmitter();
@@ -117,11 +114,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
-
-    this.route.paramMap.subscribe((params: ParamMap) => {
-      this.show3DViewer = params.get('modelId') ? true : false;
-      if (this.show3DViewer) this.on3DViewToggleClick({ value: this.show3DViewer });
-    });
     this.stateService.model3DProperties$.pipe(takeUntil(this.unsubscribe$)).subscribe((properties) => {
       this.model3DProperties = properties;
     });
@@ -389,12 +381,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         htmlTemplateRef: this.columnOptionsButtonTemplate,
       },
       {
-        ...defaultCustomHtmlToolbarItem,
-        id: 'showConnectViewer',
-        location: 'before',
-        htmlTemplateRef: this.showConnectViewer,
-      },
-      {
         name: 'groupPanel',
       },
       {
@@ -591,11 +577,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   deleteSelectedRow() {
     this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow.id);
   }
-  on3DViewToggleClick($event) {
-    this.show3DViewer = $event.value;
-    this.on3DViewerToggleChange.emit(this.show3DViewer);
-    if (!this.show3DViewer) this.router.navigate(['/quantity-takeoff']);
-  }
+  
   updateGridState() {
     const gridState = this.selectedView.gridConfig;
     this.isGroupingApplied = this.selectedView.groupInfo?.length > 0;

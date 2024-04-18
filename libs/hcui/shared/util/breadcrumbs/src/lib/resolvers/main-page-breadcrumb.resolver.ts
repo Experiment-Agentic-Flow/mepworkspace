@@ -20,7 +20,7 @@ export class MainPageBreadcrumbResolver {
     private translocoService: TranslocoService
   ) {
     this.projectsTranslated$ = this.translocoService.selectTranslate(
-      ['projectsText', 'noProjectText', 'allEstimatesText', 'notInvitedToProjectText'],
+      ['projectsText', 'allEstimatesText', 'notInvitedToProjectText'],
       {},
       scopes.find((x) => x.scope === featureScopeName)
     );
@@ -31,13 +31,11 @@ export class MainPageBreadcrumbResolver {
       this.projectsTranslated$,
       this.stateService.selectedProject$,
       this.stateService.allUserProjects$,
-      this.stateService.isEstimatesLandingPageEnabled$
     ]).pipe(
-      map(([projectTranslated, selectedProject, allUserProjects, isEstimatesLandingPageEnabled]) => {
+      map(([projectTranslated, selectedProject, allUserProjects]) => {
         const projectsText = projectTranslated[0];
-        const noProjectText = projectTranslated[1];
-        const allEstimatesText = projectTranslated[2];
-        const notInvitedToProjectText = projectTranslated[3];
+        const allEstimatesText = projectTranslated[1];
+        const notInvitedToProjectText = projectTranslated[2];
         let projectBreadCrumb: BreadcrumbData = {
           path: '/projects',
           name: projectsText,
@@ -60,16 +58,6 @@ export class MainPageBreadcrumbResolver {
 
           return [projectBreadCrumb, projectNameBreadCrumb];
         } else {
-          //TODO: Remove with the 'TruEst_DEV_EstimatesLandingPage' FF
-          if (!isEstimatesLandingPageEnabled) {
-            let projectNameBreadCrumb: BreadcrumbData = {
-              name: noProjectText,
-              path: 'noproject/estimates',
-            };
-
-            return [projectBreadCrumb, projectNameBreadCrumb];
-          }
-
           let allEstimatesBreadCrumb: BreadcrumbData = {
             path: '/all-estimates',
             name: allEstimatesText,

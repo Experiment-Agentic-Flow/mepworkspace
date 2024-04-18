@@ -15,7 +15,7 @@ describe('EstimateExportStateService', () => {
     closeoutState$: EMPTY,
   });
   const drawingsFacadeStub = <any>{
-    allDrawings$: EMPTY,
+    allActiveDrawings$: EMPTY,
   };
   const summaryServiceStub = <any>{
     getSummaryWithDrawings() {
@@ -62,14 +62,14 @@ describe('EstimateExportStateService', () => {
     expect(emit[0]).toEqual(<CloseoutState>{});
   });
 
-  it('should return allDrawings$ from DrawingsFacade', () => {
+  it('should return allActiveDrawings$ from DrawingsFacade', () => {
     const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.allDrawings$ = of(<Drawing[]>{});
+    drawingsFacade.allActiveDrawings$ = of(<Drawing[]>{});
 
     const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
 
     const emit = [];
-    subject.allDrawings$.subscribe((result) => emit.push(result));
+    subject.allActiveDrawings$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(<Drawing[]>{});
   });

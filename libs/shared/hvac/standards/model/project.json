@@ -10,21 +10,6 @@
       "options": {
         "lintFilePatterns": ["libs/shared/hvac/standards/model/**/*.ts", "libs/shared/hvac/standards/model/**/*.html"]
       }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "jestConfig": "libs/shared/hvac/standards/model/jest.config.ts"
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      },
-      "outputs": [
-        "{workspaceRoot}/testreports/shared-hvac-standards-model"
-      ]
     }
   },
   "generators": {

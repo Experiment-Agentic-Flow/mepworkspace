@@ -114,12 +114,12 @@ describe('DrawingsEffects', () => {
 
   beforeEach(() => {
     drawingsFacadeStub = MockService(DrawingsFacade, {
-      currentDrawings$: of([
+      currentActiveDrawings$: of([
         { id: 'drawing-1', order: 1 },
         { id: 'drawing-2', order: 2 },
         { id: 'drawing-3', order: 3 },
       ] as Drawing[]),
-      allDrawings$: of([
+      allActiveDrawings$: of([
         { id: 'drawing-1', order: 1 },
         { id: 'drawing-2', order: 2 },
         { id: 'drawing-3', order: 3 },
@@ -1257,7 +1257,7 @@ describe('DrawingsEffects', () => {
 
     it('should not emit if no drawings', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
-      drawingFacade.currentDrawings$ = of([]);
+      drawingFacade.currentActiveDrawings$ = of([]);
       drawingFacade.selectedId$ = of('drawing-1');
       actions$ = hot('a', { a: new NextDrawing() });
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -1292,7 +1292,7 @@ describe('DrawingsEffects', () => {
 
     it('should not emit if no drawings', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
-      drawingFacade.currentDrawings$ = of([]);
+      drawingFacade.currentActiveDrawings$ = of([]);
       drawingFacade.selectedId$ = of('drawing-1');
       actions$ = hot('a', { a: new PreviousDrawing() });
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -1457,7 +1457,7 @@ describe('DrawingsEffects', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<Drawing>{ id: 'drawing1', connectFileId: 'file-id-1' });
       drawingsFacade.currentDrawingsSelection$ = of({ type: DrawingsSelectionOptions.all });
-      drawingsFacade.drawingsFilesAndFolders$ = of([
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([
         {
           id: 'folder-id-1',
           name: 'Folder1',
@@ -1493,7 +1493,7 @@ describe('DrawingsEffects', () => {
         name: 'Folder 1',
         id: 'folder-id-1',
       });
-      drawingsFacade.drawingsFilesAndFolders$ = of([
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([
         {
           id: 'folder-id-1',
           name: 'Folder1',
@@ -1531,7 +1531,7 @@ describe('DrawingsEffects', () => {
         name: 'Folder 2',
         id: 'folder-id-2',
       });
-      drawingsFacade.drawingsFilesAndFolders$ = of([
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([
         {
           id: 'folder-id-1',
           name: 'Folder1',
@@ -1593,7 +1593,7 @@ describe('DrawingsEffects', () => {
         name: 'Folder 2',
         id: 'folder-id-2',
       });
-      drawingsFacade.drawingsFilesAndFolders$ = of([
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([
         {
           id: 'file-id-1',
           name: 'File1',
