@@ -45,8 +45,9 @@
   },
   "searchResult": {
     "autoCountLabel": "Auto Count",
-    "primarySearchLabel": "Primary Search:",
-    "secondarySearchLabel": "Secondary Search:",
+    "primarySearchLabel": "Primary Search: ",
+    "secondarySearchLabel": "Secondary Search: ",
+    "automatedSearchLabel": "Automated Search: ",
     "confidenceLabel": "Confidence",
     "closeButton": "Close",
     "drawAndContinue": "Draw & Continue",
@@ -57,6 +58,7 @@
     "selectAllResults": "Select All Results",
     "deleteSelectedResults": "Delete Selected Results",
     "editSearchButton": "Edit Search",
+    "editSearchButtonDisabledTooltip": "Searches found using the Automate Takeoff process cannot be edited",
     "styleLabel": "Style",
     "layerLabel": "Layer"
   },

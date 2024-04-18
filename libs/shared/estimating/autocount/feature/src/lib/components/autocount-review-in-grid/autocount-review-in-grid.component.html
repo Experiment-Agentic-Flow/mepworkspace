@@ -3,38 +3,60 @@
     <div id="autoCountSearchResultHeaderDetails">
       <h2 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h2>
       <h3 id="autoCountSearchResultName">
-        {{ subSearchId ? t('secondarySearchLabel') : t('primarySearchLabel') }}
-        {{ getSearchTitle(searchResult) }}
+        {{
+          (isAutomatedSearch$ | async)
+            ? t('automatedSearchLabel')
+            : subSearchId
+            ? t('secondarySearchLabel')
+            : t('primarySearchLabel')
+        }}
+        {{ searchTitle$ | async }}
       </h3>
-      <h5 id="autoCountSearchResultDate" *ngIf="isValidDate(searchResult?.startDate)">
-        <strong>{{ searchResult?.startDate + 'Z' | date: dateTimeFormat }}</strong>
+      <h5 id="autoCountSearchResultDate" *ngIf="selectedSearchStartDate$ | async as startDate">
+        <strong>{{ startDate + 'Z' | date: dateTimeFormat }}</strong>
       </h5>
     </div>
     <div *ngIf="!subSearchId" id="autoCountSearchResultEditSearch">
-      <button class="theme-button-outline" (click)="onEditSearch()">
+      <button
+        id="autoCountSearchResultEditSearchButton"
+        class="theme-button-outline"
+        (click)="onEditSearch()"
+        [disabled]="isAutomatedSearch$ | async"
+      >
         {{ t('editSearchButton') }}
       </button>
+      <dx-tooltip
+        *ngIf="isAutomatedSearch$ | async"
+        target="#autoCountSearchResultEditSearchButton"
+        position="top"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+        [hideOnOutsideClick]="false"
+      >
+        <div>{{ t('editSearchButtonDisabledTooltip') }}</div>
+      </dx-tooltip>
     </div>
   </div>
   <div id="autoCountSearchResults">
     <mep-autocount-result-matches
       class="autocount-result-matches"
-      [searchId]="selectedSearchId"
+      [searchId]="selectedSearchId$ | async"
       [subSearchId]="subSearchId"
       [matches]="uncountedMatches$ | async"
+      [isAutomated]="isAutomatedSearch$ | async"
       [drawingRotation]="drawingRotation"
       (defineSecondarySearchArea)="onDefineSecondarySearchArea($event)"
     ></mep-autocount-result-matches>
   </div>
   <div id="autoCountSearchResultUncountedResults">
     <div class="uncounted-results">
-      <h4 class="uncounted-results-title">{{ remainingSelectionCount }} {{ t('uncountedResults') }}</h4>
+      <h4 class="uncounted-results-title">{{ remainingSelectionCount$ | async }} {{ t('uncountedResults') }}</h4>
       <div id="autoCountSearchResultMatchesActions">
         <div class="theme-checkbox-input">
           <input
             id="autoCountSelectAllResultsInput"
             type="checkbox"
-            [(ngModel)]="allUncountedMatchesSelected"
+            [ngModel]="allUncountedMatchesSelected$ | async"
             (change)="selectAll($event.target.checked)"
           />
           <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
@@ -44,7 +66,7 @@
           <button
             id="autoCountSearchResultDeleteSelectedResults"
             class="theme-input-icon ticons ticons-trash_outline action-icon icon-large"
-            [disabled]="!isAnyMatchSelected"
+            [disabled]="!(isAnyMatchSelected$ | async)"
             (click)="deleteSelectedMatches()"
           ></button>
         </div>
