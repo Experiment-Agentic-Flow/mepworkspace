@@ -13,14 +13,14 @@ import { StateService } from '../../application-services/state.service';
 export class ConnectDrawingsDropdownFoldersComponent implements OnInit {
   @ViewChild(DxDropDownBoxComponent, { static: false }) dropDownBox: DxDropDownBoxComponent;
 
-  drawingsFilesOrFolders$: Observable<ConnectFileOrFolderItem[]>;
+  activeDrawingsFilesAndFolders$: Observable<ConnectFileOrFolderItem[]>;
   currentDrawingsSelection$: Observable<DrawingsSelection>;
 
   constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService) {}
 
   ngOnInit(): void {
     this.stateService.getFilesAndFolders();
-    this.drawingsFilesOrFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
+    this.activeDrawingsFilesAndFolders$ = this.drawingsFacade.activeDrawingsFilesAndFolders$;
     this.currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
   }
 

@@ -1,27 +1,27 @@
 import { Injectable, NgZone } from '@angular/core';
-import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  DeleteDrawingsSuccess,
-  DeleteDrawingSuccess,
-  DrawingsActionTypes,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
-import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
   createCompanyStyleForNewLayerSuccess,
   createJobStyleForNewLayerSuccess,
   setActiveStyle,
 } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
+import {
+  DeleteDrawingSuccess,
+  DeleteDrawingsSuccess,
+  DrawingsActionTypes,
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import {
-  createReconnectEffect,
-  findHub,
   HubAction,
-  hubNotFound,
-  mergeMapHubToAction,
   SIGNALR_CONNECTED,
   SIGNALR_HUB_UNSTARTED,
+  createReconnectEffect,
+  findHub,
+  hubNotFound,
+  mergeMapHubToAction,
   startSignalRHub,
 } from 'ngrx-signalr';
 import { SignalRExtendedConnectionOptions } from 'ngrx-signalr/lib/models';
@@ -51,7 +51,7 @@ export class NotificationEffects {
 
   constructor(
     private actions$: Actions<HubAction>,
-    private mepAuthenticationFacade: MepAuthenticateFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
     private ngZone: NgZone,
     private notificationsHandler: NotificationsHandler,
     private notificationsSender: NotificationsSender,
@@ -81,8 +81,8 @@ export class NotificationEffects {
         );
 
         const hubStart$ = combineLatest([
-          this.mepAuthenticationFacade.userId$.pipe(filter((userId) => Boolean(userId))),
-          this.mepAuthenticationFacade.token$.pipe(filter((token) => Boolean(token))),
+          this.mepAuthenticateFacade.userId$.pipe(filter((userId) => Boolean(userId))),
+          this.mepAuthenticateFacade.token$.pipe(filter((token) => Boolean(token))),
         ]).pipe(
           map(([userId, authToken]) => {
             const extendedOptions: SignalRExtendedConnectionOptions = {
@@ -192,15 +192,15 @@ export class NotificationEffects {
     () =>
       this.actions$.pipe(
         ofType(NotificationsActions.sendMessage),
-        withLatestFrom(this.mepAuthenticationFacade.userId$),
+        withLatestFrom(this.mepAuthenticateFacade.userId$),
         mergeMap(([message, userId]) => {
-          console.debug('%c SendMessageToUser', 'background: #222; color: cyan', message);
-
           const { hubName, url } = notificationsSettings;
           const hub = ngrxSignalr.findHub(hubName, url);
           if (!hub) {
             return of(hubNotFound({ hubName, url }));
           }
+
+          console.debug('%c SendMessageToUser', 'background: #222; color: cyan', message);
 
           return hub.send('SendMessageToUser', userId, JSON.stringify(message));
         })
