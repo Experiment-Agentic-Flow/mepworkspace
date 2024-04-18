@@ -77,4 +77,20 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
     expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).toHaveBeenCalledWith(['group-id'], false);
   });
+
+  it('activateAutoRenameDrawingTool should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.activateAutoRenameDrawingTool();
+
+    expect(sharedGraphicalTakeoffFacade.activateAutoRenameDrawingTool).toHaveBeenCalled();
+  });
+
+  it('resetActiveTool should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.resetActiveTool();
+
+    expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+  });
 });

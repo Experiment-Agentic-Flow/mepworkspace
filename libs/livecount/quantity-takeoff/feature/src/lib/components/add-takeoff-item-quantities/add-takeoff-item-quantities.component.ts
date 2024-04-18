@@ -188,8 +188,8 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
     this.takeoffQuantitiesForm.controls[quantityName]?.reset();
     if (this.currentQuantityTakeoffId && this.currentAnnotationId) {
       this.setQuantityFieldAsReadOnly(quantityName, false);
-      this.itemQuantitiesFacade.quantityValueCleared(quantityName);
       this.itemQuantitiesFacade.clearCommittedAnnotationGroup(this.currentAnnotationId);
+      this.itemQuantitiesFacade.quantityValueCleared(quantityName);
       this.canvasManager.hideAnnotationsByTakeoffIdsOnCanvas([this.currentQuantityTakeoffId]);
       this.quantityFocusIn(event, quantityName);
     }

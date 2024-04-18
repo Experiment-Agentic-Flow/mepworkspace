@@ -12,7 +12,8 @@ import {
   BomLineInterface,
   Paginated,
   BatchResponse,
-  GetBomLinesRequest
+  GetBomLinesRequest,
+  BatchDeleteRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { Observable } from 'rxjs';
@@ -137,6 +138,12 @@ export class BomService {
   deleteBom(bomId: string) {
     return this.httpClient.delete(`${this.procurementManagerBaseUri}/v2/boms/${bomId}`, {
       observe: 'response',
+    });
+  }
+
+  batchDeleteBomLines(value: BatchDeleteRequest) {
+    return this.httpClient.post(`${this.procurementManagerBaseUri}/v2/bomLines:batchDelete`, value, {
+      observe: 'response'
     });
   }
 }
