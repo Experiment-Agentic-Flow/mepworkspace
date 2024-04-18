@@ -323,7 +323,7 @@ describe('DrawingTabComponent', () => {
   describe('clearDrawingSearch', () => {
     it('should display tooltip on the clear drawing search button', fakeAsync(() => {
       drawingsFacade.drawingsListFilterText$ = of('testText');
-      drawingsFacade.drawingsFilesAndFolders$ = of([{ id: 'drawing1' } as ConnectFileOrFolderItem]);
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([{ id: 'drawing1' } as ConnectFileOrFolderItem]);
       createComponent();
       component.isDropdownOpen = true;
       fixture.detectChanges();

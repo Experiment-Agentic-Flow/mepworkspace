@@ -16,7 +16,7 @@ import { ContactResponse, Paginated, RelationshipResponse } from '@hcworkspace/s
   providedIn: 'root',
 })
 export class OrdersFeatureStateService extends StateService {
-  selectedCustomer$: Observable<Customer>;
+  customer$: Observable<Customer>;
   sessionToken$: Observable<SessionToken>;
   selectedProject$: Observable<ProjectResponse>;
   isSendToERPEnabled$: Observable<boolean>;
@@ -36,7 +36,7 @@ export class OrdersFeatureStateService extends StateService {
   ) {
     super();
     this.selectedProject$ = this.projectsFacade.selectedProject$;
-    this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
+    this.customer$ = this.customerFacade.customer$;
     this.sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
     this.relationships$ = this.distributorManagementFacade.relationships$;
     this.contacts$ = this.distributorManagementFacade.contacts$;
