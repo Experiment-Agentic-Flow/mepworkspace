@@ -1,7 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
-import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ContentListItemFacade } from '../+state/list-item/content-list-item.facade';
@@ -14,15 +13,13 @@ describe('CustomStoreProviderService', () => {
       itemCreatedFailure$: new Subject<any>(),
       itemUpdatedSuccess$: new Subject<any>(),
       itemUpdatedFailure$: new Subject<any>(),
+      itemsLoadedSuccess$: new Subject<any>(),
+      itemsLoadedFailure$: new Subject<any>(),
     });
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        CustomStoreProviderService,
-        { provide: LIST_MANAGEMENT_BASE_URI, useFactory: () => 'http://contentlistmanager.service' },
-        { provide: ContentListItemFacade, useFactory: () => listItemFacade },
-      ],
+      providers: [CustomStoreProviderService, { provide: ContentListItemFacade, useFactory: () => listItemFacade }],
     });
   });
 
@@ -121,13 +118,91 @@ describe('CustomStoreProviderService', () => {
     });
 
     describe('Load', () => {
-      it('should return an observable that resolves to an array of objects', () => {
+      it('should request to load the items', () => {
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+        listItemFacade.loadListItems = jest.fn();
+
         const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
-        const customStore = customStoreProviderService.createCustomStore(() => 'test');
-        const result = customStore.load({});
-        result.then((res) => {
-          expect(res).toEqual([]);
-        });
+        const store = customStoreProviderService.createCustomStore(() => 'test');
+        store.load({});
+
+        expect(listItemFacade.loadListItems).toHaveBeenCalledWith('test');
+      });
+
+      it('should provide a success response when the items have been loaded', fakeAsync(() => {
+        const listItems: ContentListItem[] = [
+          {
+            id: 'id',
+            listId: 'listId',
+            description: 'item',
+            source: 'source',
+            sourceIdentifier: 'source-identifier',
+            itemProps: {},
+          },
+        ];
+        const response = { data: listItems, totalCount: 1 };
+
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+        const itemsLoadedSubject = new BehaviorSubject(null);
+
+        listItemFacade.itemsLoadedSuccess$ = itemsLoadedSubject.asObservable();
+        listItemFacade.itemsLoadedFailure$ = new Subject();
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const customStore = subject.createCustomStore(() => '');
+
+        // Act
+        const result = customStore.load({} as any);
+        tick(100);
+
+        // Nothing created, promise still pending
+        expect((result as any).state()).toEqual('pending');
+
+        itemsLoadedSubject.next(listItems);
+        tick();
+
+        // Items loaded, promise should resolve
+        expect(result).resolves.toStrictEqual(response);
+      }));
+
+      it('should provide a failure response when items could not be loaded', fakeAsync(() => {
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+        const itemsLoadedFailureSubject = new BehaviorSubject({} as any);
+        listItemFacade.itemsLoadedFailure$ = itemsLoadedFailureSubject.asObservable();
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const store = subject.createCustomStore(() => 'list-id');
+
+        // Act
+        const result = store.load({});
+        tick(100);
+
+        // No failure for loading items, promise still pending
+        expect((result as any).state()).toEqual('pending');
+
+        itemsLoadedFailureSubject.next('list-id');
+        tick();
+
+        // Failure for loading items, promise should resolve
+        expect(result).rejects.toThrow();
+      }));
+
+      it('should unsubscribe all streams', async () => {
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+
+        const itemsLoadedSuccessSubject = new BehaviorSubject({} as any);
+        listItemFacade.itemsLoadedSuccess$ = itemsLoadedSuccessSubject.asObservable();
+
+        const itemsLoadedFailureSubject = new BehaviorSubject(null);
+        listItemFacade.itemsLoadedFailure$ = itemsLoadedFailureSubject.asObservable();
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const store = subject.createCustomStore(() => '');
+
+        await store.load({});
+
+        expect(itemsLoadedSuccessSubject.observed).toBe(false);
+        expect(itemsLoadedFailureSubject.observed).toBe(false);
       });
     });
 

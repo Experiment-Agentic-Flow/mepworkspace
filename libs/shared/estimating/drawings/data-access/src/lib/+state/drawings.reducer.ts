@@ -652,6 +652,7 @@ function getUpdatedSelectedIds(
 }
 
 export function getDigitalDrawingIdOrDefault(drawingList: Drawing[]): string {
+  drawingList = drawingList.filter(drawing => !drawing.activeVersionId); // remove previous versions
   const firstDigital = drawingList.find((d) => d.isDigitalDrawing);
   const firstDigitalOrDefault = firstDigital || drawingList[0];
   return firstDigitalOrDefault?.id;

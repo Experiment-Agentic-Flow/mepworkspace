@@ -1457,7 +1457,7 @@ describe('DrawingsEffects', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<Drawing>{ id: 'drawing1', connectFileId: 'file-id-1' });
       drawingsFacade.currentDrawingsSelection$ = of({ type: DrawingsSelectionOptions.all });
-      drawingsFacade.drawingsFilesAndFolders$ = of([
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([
         {
           id: 'folder-id-1',
           name: 'Folder1',
@@ -1493,7 +1493,7 @@ describe('DrawingsEffects', () => {
         name: 'Folder 1',
         id: 'folder-id-1',
       });
-      drawingsFacade.drawingsFilesAndFolders$ = of([
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([
         {
           id: 'folder-id-1',
           name: 'Folder1',
@@ -1531,7 +1531,7 @@ describe('DrawingsEffects', () => {
         name: 'Folder 2',
         id: 'folder-id-2',
       });
-      drawingsFacade.drawingsFilesAndFolders$ = of([
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([
         {
           id: 'folder-id-1',
           name: 'Folder1',
@@ -1593,7 +1593,7 @@ describe('DrawingsEffects', () => {
         name: 'Folder 2',
         id: 'folder-id-2',
       });
-      drawingsFacade.drawingsFilesAndFolders$ = of([
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([
         {
           id: 'file-id-1',
           name: 'File1',

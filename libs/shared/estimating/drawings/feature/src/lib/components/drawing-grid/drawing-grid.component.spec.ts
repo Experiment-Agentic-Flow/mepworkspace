@@ -28,7 +28,7 @@ import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-conn
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
-import { AddDrawingsMode, DrawingGridComponent } from './drawing-grid.component';
+import { AddDrawingsMode, DrawingGridComponent, GridRowDrawing } from './drawing-grid.component';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -129,7 +129,7 @@ describe('DrawingGridComponent', () => {
       activeSort$: EMPTY,
       busy$: of(false),
       convertingDrawings$: EMPTY,
-      currentActiveDrawings$: EMPTY,
+      currentActiveAndInactiveDrawings$: EMPTY,
     });
 
     estimatesFacade = MockService(EstimatesFacade, {
@@ -458,7 +458,7 @@ describe('DrawingGridComponent', () => {
 
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.currentActiveDrawings$ = <any>(
+      drawingsFacade.currentActiveAndInactiveDrawings$ = <any>(
         of([
           { id: 'drawing-id-1', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
         ])
@@ -489,7 +489,7 @@ describe('DrawingGridComponent', () => {
 
     it('should filter out non physical drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.currentActiveDrawings$ = <any>of([
+      drawingsFacade.currentActiveAndInactiveDrawings$ = <any>of([
         {
           id: 'drawing-id-1',
           scaleId: NOT_SET_SCALE_ID,
@@ -822,7 +822,7 @@ describe('DrawingGridComponent', () => {
     scaleService.scales$ = of([]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.currentActiveDrawings$ = of([
+    drawingsFacade.currentActiveAndInactiveDrawings$ = of([
       <any>{
         id: '1',
         name: 'drawingId',
@@ -848,7 +848,7 @@ describe('DrawingGridComponent', () => {
     scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.currentActiveDrawings$ = of([
+    drawingsFacade.currentActiveAndInactiveDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
     ]);
     createComponent();
@@ -864,7 +864,7 @@ describe('DrawingGridComponent', () => {
     scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.currentActiveDrawings$ = of([
+    drawingsFacade.currentActiveAndInactiveDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: null, isDigitalDrawing: true },
       { id: '1', name: 'drawingId', scale: null, scaleId: NOT_SET_SCALE_ID, isDigitalDrawing: true },
     ]);
@@ -1523,7 +1523,7 @@ describe('DrawingGridComponent', () => {
         { id: 'drawing-2', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
         { id: 'drawing-3', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
         { id: 'drawing-4', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-      ] as Drawing[];
+      ] as GridRowDrawing[];
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
@@ -1551,7 +1551,7 @@ describe('DrawingGridComponent', () => {
       createComponent();
       component.drawings = [
         { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-      ] as Drawing[];
+      ] as GridRowDrawing[];
       component.mepGrid = {
         dxGrid: {
           instance: {
@@ -1594,7 +1594,7 @@ describe('DrawingGridComponent', () => {
         { id: 'drawing-2', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
         { id: 'drawing-3', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
         { id: 'drawing-4', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-      ] as Drawing[];
+      ] as GridRowDrawing[];
       component.mepGrid = {
         dxGrid: {
           instance: {
@@ -1626,7 +1626,7 @@ describe('DrawingGridComponent', () => {
       // and all the functionalities will not work anymore.
       const drawings = Object.freeze([{ name: 'drawing-name' }]) as Drawing[];
       const scales = [{ name: 'scale-name1' }] as Scale[];
-      drawingsFacade.currentActiveDrawings$ = of(drawings);
+      drawingsFacade.currentActiveAndInactiveDrawings$ = of(drawings);
       drawingsFacade.convertingDrawings$ = of([]);
       scalesServiceStub.scales$ = of(scales);
 

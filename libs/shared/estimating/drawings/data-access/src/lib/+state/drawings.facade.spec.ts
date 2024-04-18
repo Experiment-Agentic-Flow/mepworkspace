@@ -137,16 +137,74 @@ describe('DrawingsFacade', () => {
     it('should provide drawings list from state for the currently selected estimate', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
-      store.overrideSelector(drawingsQuery.getAllDrawings, <any>[
-        { estimateId: 'estimate-id-1' },
-        { estimateId: 'estimate-id-2' },
+      store.overrideSelector(drawingsQuery.getAllActiveDrawings, <any>[
+        { id: 'id1', estimateId: 'estimate-id-1' },
+        { id: 'id2', estimateId: 'estimate-id-2' },
       ]);
 
       const subject = TestBed.inject(DrawingsFacade);
 
-      const emits = [];
+      const emits: Drawing[][] = [];
       subject.allActiveDrawings$.subscribe((drawings) => emits.push(drawings));
-      expect(emits[0]).toEqual(<Drawing[]>[{ estimateId: 'estimate-id-1' }]);
+      expect(emits[0].length).toEqual(1);
+      expect(emits[0]).toEqual(<Drawing[]>[{  id: 'id1', estimateId: 'estimate-id-1' }]);
+    });
+  });
+
+  describe('allActiveAndInactiveDrawings$', () => {
+    it('should provide drawings list from state for the currently selected estimate versions', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
+      store.overrideSelector(drawingsQuery.getAllActiveAndInactiveDrawings, <any>[
+        { id: 'id1', estimateId: 'estimate-id-1' },
+        { id: 'id2', estimateId: 'estimate-id-2' },
+        { id: 'id3', estimateId: 'estimate-id-1', activeVersionId: 'id1' },
+      ]);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const emits: Drawing[][] = [];
+      subject.allActiveAndInactiveDrawings$.subscribe((drawings) => emits.push(drawings));
+      expect(emits[0].length).toEqual(2);
+      expect(emits[0]).toEqual(<Drawing[]>[{ id: 'id1', estimateId: 'estimate-id-1' }, { id: 'id3', estimateId: 'estimate-id-1', activeVersionId: 'id1' }]);
+    });
+  });
+
+  describe('currentActiveDrawings$', () => {
+    it('should provide drawings list from state ', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
+      store.overrideSelector(drawingsQuery.getCurrentActiveDrawings, <any>[
+        { id: 'id1', estimateId: 'estimate-id-1' },
+        { id: 'id2', estimateId: 'estimate-id-2' },
+      ]);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const emits: Drawing[][] = [];
+      subject.currentActiveDrawings$.subscribe((drawings) => emits.push(drawings));
+      expect(emits[0].length).toEqual(2);
+      expect(emits[0][0]).toEqual(<Drawing>{ id: 'id1', estimateId: 'estimate-id-1' });
+      expect(emits[0][1]).toEqual(<Drawing>{ id: 'id2', estimateId: 'estimate-id-2' });
+    });
+  });
+
+  describe('currentDrawingsIncludeCurrentVersions$', () => {
+    it('should provide drawings list from state versions', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
+      store.overrideSelector(drawingsQuery.getCurrentActiveAndInactiveDrawings, <any>[
+        { id: 'id1', estimateId: 'estimate-id-1' },
+        { id: 'id3', estimateId: 'estimate-id-1', activeVersionId: 'id1' },
+      ]);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const emits: Drawing[][] = [];
+      subject.currentActiveAndInactiveDrawings$.subscribe((drawings) => emits.push(drawings));
+      expect(emits[0].length).toEqual(2);
+      expect(emits[0][0]).toEqual(<Drawing>{ id: 'id1', estimateId: 'estimate-id-1' });
+      expect(emits[0][1]).toEqual(<Drawing>{ id: 'id3', estimateId: 'estimate-id-1', activeVersionId: 'id1' });
     });
   });
 
@@ -210,7 +268,7 @@ describe('DrawingsFacade', () => {
     it('should dispatch a load drawings action for the specified estimate id', () => {
       const mockStore = TestBed.inject(MockStore);
       const estimateId = 'estimate-id-1';
-      mockStore.overrideSelector(drawingsQuery.getAllDrawings, [
+      mockStore.overrideSelector(drawingsQuery.getAllActiveDrawings, [
         {
           estimateId,
         } as Drawing,
@@ -231,7 +289,7 @@ describe('DrawingsFacade', () => {
       const mockStore = TestBed.inject(MockStore);
       const previousEstimateId = 'previous-estimate-id';
       const estimateId = 'estimate-id';
-      mockStore.overrideSelector(drawingsQuery.getAllDrawings, [
+      mockStore.overrideSelector(drawingsQuery.getAllActiveDrawings, [
         {
           estimateId: previousEstimateId,
         } as Drawing,
@@ -544,10 +602,11 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('drawingsFilesAndFolders$', () => {
+
+  describe('activeDrawingsFilesAndFolders$', () => {
     it('should provide all the connect files and folder from state', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsFilesAndFolders, <ConnectFileOrFolderItem[]>[
+      store.overrideSelector(drawingsQuery.getActiveDrawingsFilesAndFolders, <ConnectFileOrFolderItem[]>[
         {
           id: 'connect-file-folder-item',
         },
@@ -556,15 +615,32 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
 
       const emits = [];
-      subject.drawingsFilesAndFolders$.subscribe((connectFileOrFolderItems) => emits.push(connectFileOrFolderItems));
+      subject.activeDrawingsFilesAndFolders$.subscribe((connectFileOrFolderItems) => emits.push(connectFileOrFolderItems));
       expect(emits[0][0].id).toEqual('connect-file-folder-item');
     });
   });
 
-  describe('unmanagedDrawings$', () => {
+  describe('activeAndInactiveDrawingsFilesAndFolders$', () => {
+    it('should provide all the connect files and folder from state versions', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getActiveAndInactiveDrawingsFilesAndFolders, <ConnectFileOrFolderItem[]>[
+        {
+          id: 'connect-file-folder-item',
+        },
+      ]);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const emits = [];
+      subject.activeAndInactiveDrawingsFilesAndFolders$.subscribe((connectFileOrFolderItems) => emits.push(connectFileOrFolderItems));
+      expect(emits[0][0].id).toEqual('connect-file-folder-item');
+    });
+  });
+
+  describe('unmanagedActiveDrawings$', () => {
     it('should provide unmanaged drawings', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getUnmanagedDrawings, <Drawing[]>[
+      store.overrideSelector(drawingsQuery.getUnmanagedActiveDrawings, <Drawing[]>[
         {
           id: 'unmanaged-drawing-id1',
         },
@@ -573,8 +649,31 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
 
       const emits = [];
-      subject.unmanagedDrawings$.subscribe((unmanagedDrawings) => emits.push(unmanagedDrawings));
+      subject.unmanagedActiveDrawings$.subscribe((unmanagedDrawings) => emits.push(unmanagedDrawings));
+      expect(emits[0].length).toEqual(1);
       expect(emits[0][0].id).toEqual('unmanaged-drawing-id1');
+    });
+  });
+
+  describe('unmanagedActiveAndInactiveDrawings$', () => {
+    it('should provide unmanaged drawings versions', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getUnmanagedActiveAndInactiveDrawings, <Drawing[]>[
+        {
+          id: 'unmanaged-drawing-id1',
+        },
+        {
+          id: 'unmanaged-drawing-id2', activeVersionId: 'unmanaged-drawing-id1'
+        },
+      ]);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const emits = [];
+      subject.unmanagedActiveAndInactiveDrawings$.subscribe((unmanagedDrawings) => emits.push(unmanagedDrawings));
+      expect(emits[0].length).toEqual(2);
+      expect(emits[0][0].id).toEqual('unmanaged-drawing-id1');
+      expect(emits[0][1].id).toEqual('unmanaged-drawing-id2');
     });
   });
 
