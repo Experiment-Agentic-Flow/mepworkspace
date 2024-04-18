@@ -606,6 +606,25 @@ describe('DrawingGridComponent', () => {
       mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
       expect(editDrawingSpy).toHaveBeenCalled();
     });
+
+    it('should save the drawing versionText edit', () => {
+      createComponent();
+      component.newDrawingVersionText = 'drawing versionText';
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingVersionText');
+
+      const rowUpdateArgs = <any>{
+        newData: { versionText: 'drawing versionText', id: 1 },
+        oldData: { versionText: 'old drawing versionText', id: 3 },
+      };
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+      expect(component.newDrawingVersionText).toEqual(rowUpdateArgs.newData.versionText);
+      mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
+      expect(editDrawingSpy).toHaveBeenCalled();
+    });
   });
 
   describe('onOptionChanged', () => {
