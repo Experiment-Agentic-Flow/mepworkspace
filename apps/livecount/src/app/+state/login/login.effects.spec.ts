@@ -152,9 +152,9 @@ describe('LoginEffects', () => {
   });
 
   it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${
-    EstimateActions.selectEstimate({ id: '' }).type
+    EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type
   }"`, (done) => {
-    actions$ = of({ type: EstimateActions.selectEstimate({ id: '' }).type });
+    actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
 
     const effects = TestBed.inject(LoginEffects);
 
@@ -164,7 +164,7 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should navigate to "jobs/subjobs" route if selected estimate has subjob on EstimateActions.selectEstimate"`, (done) => {
+  it(`should navigate to "jobs/subjobs" route if selected estimate has subjob on EstimateActions.selectEstimateSuccess"`, (done) => {
     const mockSubJobs = [
       {
         id: 'Sub Job Id',
@@ -179,7 +179,7 @@ describe('LoginEffects', () => {
 
     estimatesFacade.selectedEstimate$ = of(mockEstimate);
 
-    actions$ = of(EstimateActions.selectEstimate({ id: 'Est Id' }));
+    actions$ = of(EstimateActions.selectEstimateSuccess({ estimate: { id: 'Est Id' } as Estimate }));
     environment.features.subJobs = true;
 
     const subject = TestBed.inject(LoginEffects);

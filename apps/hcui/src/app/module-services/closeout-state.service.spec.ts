@@ -7,7 +7,6 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -20,7 +19,7 @@ describe('CloseoutStateService', () => {
     };
 
     const estimateFacadeStub: HcuiEstimatesFacade = <any>{
-      get allEstimates$() {
+      get allEstimatesInfo$() {
         return EMPTY;
       },
       get currency$() {
@@ -76,9 +75,9 @@ describe('CloseoutStateService', () => {
     expect(exportSpy).toHaveBeenCalled();
   });
 
-  it('should set allEstimates$ to value of allEstimates$ from the estimateFacade', () => {
+  it('should set allEstimates$ to value of allEstimatesInfo$ from the estimateFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+    spyOnProperty(estimatesFacade, 'allEstimatesInfo$').and.returnValue(of([]));
 
     const emits = [];
     const subject = TestBed.inject(CloseoutStateApiService);

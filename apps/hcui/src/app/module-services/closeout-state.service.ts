@@ -10,8 +10,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, EstimateInfo, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
-
 
 @Injectable({ providedIn: 'root' })
 export class CloseoutStateApiService extends CloseoutStateService {

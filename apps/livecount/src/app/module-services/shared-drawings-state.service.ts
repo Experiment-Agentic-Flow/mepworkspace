@@ -9,7 +9,6 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable, of } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { ROUTE_PATHS } from '../app.constants';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 
@@ -42,7 +41,6 @@ export class SharedDrawingsStateService extends StateService {
     private livecountConnectLicenseService: LivecountConnectLicenseService
   ) {
     super();
-    const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
