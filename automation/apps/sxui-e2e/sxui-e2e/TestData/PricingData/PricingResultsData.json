@@ -54,5 +54,21 @@
     "InStockImage": "assets/shared/images/tick.svg",
     "NotInStockImage": "assets/shared/images/close.svg",
     "DistributorNotParticipatingImage": "assets/shared/images/not-allowed.svg"
+  },
+  {
+    "PricingResultsHeader": "Pricing Results",
+    "PricingResultsQuantity": "65.00",
+    "PricingResultsDistributorPrice": "3.49",
+    "PricingResultsAcceptedPrice": "",
+    "PricingResultsAcceptedPriceWithoutDollarSign": "",
+    "PricingResultsSelectedCount": "0 of 9 Items Selected",
+    "PricingResultsDescriptionColumnHeader": "Item Description",
+    "PricingResultsSizeColumnHeader": "Size",
+    "PricingResultsPriceUnitColumnHeader": "Price Unit",
+    "PricingResultsQuantityColumnHeader": "Quantity",
+    "PricingResultsAcceptedPriceColumnHeader": "Accepted Price ($)",
+    "PricingResultsBudgetColumnHeader": "Budget ($)",
+    "PricingResultsTotalBudget": "4,973,790.08",
+    "PricingResultsTotalAcceptedPrice": "0.00"
   }
 ]

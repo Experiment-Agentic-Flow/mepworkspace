@@ -99,7 +99,7 @@ namespace sxui_e2e.Steps
         _bomHelper.WaitForToast();
       }
 
-      _orderHelper.FillOutOrder(type);
+      _orderHelper.StartOrderAndFillOutOrder(type);
     }
 
     [Then(@"BOM greater quantities are accurate")]
@@ -111,10 +111,15 @@ namespace sxui_e2e.Steps
       Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
-      _bomListPage.ClickProjectNameBreadCrumb();
-      _myQuotesOrdersPage.ClickOrderNumber();
-      _setUpTearDownHelper.DeleteOrderBOMAndProject();
-      _projectHelper.DeleteAllProjects();
+      //_bomListPage.ClickProjectNameBreadCrumb();
+      //_myQuotesOrdersPage.ClickOrderNumber();
+      //_setUpTearDownHelper.DeleteOrderBOMAndProject();
+      //_bomdetailPage.ClickBreadcrumbProjectName();
+      //_projectDetailsPage.WaitUntilCreateNewBomButtonIsVisible();
+      //_spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      ////_projectHelper.DeleteAllProjects();
+      _projectHelper.NavigateToProjects();
+      _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
     }
 
     [Then(@"BOM lesser quantities are accurate")]
@@ -125,10 +130,12 @@ namespace sxui_e2e.Steps
       Assert.Equal(_bOMResults.ItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
-      _bomListPage.ClickProjectNameBreadCrumb();
-      _myQuotesOrdersPage.ClickOrderNumber();
-      _setUpTearDownHelper.DeleteOrderBOMAndProject();
-      _projectHelper.DeleteAllProjects();
+      //_bomListPage.ClickProjectNameBreadCrumb();
+      //_myQuotesOrdersPage.ClickOrderNumber();
+      //_setUpTearDownHelper.DeleteOrderBOMAndProject();
+      //_projectHelper.DeleteAllProjects();
+      _projectHelper.NavigateToProjects();
+      _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
     }
 
     [Then(@"the digital order is submitted")]
@@ -208,6 +215,8 @@ namespace sxui_e2e.Steps
     {
       Assert.Equal("Ordered", _orderDetailPage.ReturnOrderStatus());
       Assert.Equal("ERP Sync Submitted", _orderDetailPage.ReturnErpSyncText());
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
     }
 
     [When(@"the item quantity is negative")]
@@ -357,7 +366,7 @@ namespace sxui_e2e.Steps
       _pricingHelper.GetPrices("manual");
       _pricingHelper.WaitForBOMUpdate();
       _toast.WaitForToastSuccessToBeVisible();
-      _orderHelper.FillOutOrder("manual");
+      _orderHelper.StartOrderAndFillOutOrder("manual");
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
     }
   }
