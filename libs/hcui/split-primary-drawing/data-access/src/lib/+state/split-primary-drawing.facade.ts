@@ -147,6 +147,6 @@ export class SplitPrimaryDrawingFacade {
   }
 
   setIsPrimaryDrawingLoaded(isPrimaryDrawingLoaded: boolean) {
-    this.store.dispatch(SplitPrimaryDrawingBroadcastedActions.broadcastSetIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded }));
+    this.store.dispatch(SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded }));
   }
 }
