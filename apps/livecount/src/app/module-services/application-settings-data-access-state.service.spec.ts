@@ -18,7 +18,7 @@ describe('ApplicationSettingsDataAccessStateService', () => {
   };
   const customerFacadeStub = <any>{
     sku$: EMPTY,
-    selectedCustomer$: EMPTY,
+    customer$: EMPTY,
   };
 
   beforeEach(() => {
@@ -32,9 +32,9 @@ describe('ApplicationSettingsDataAccessStateService', () => {
     });
   });
 
-  it('should set companyName to the name of the selected customer', () => {
+  it('should set companyName to the name of the customer', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = cold('a', { a: { accountName: 'test' } });
+    customerFacade.customer$ = cold('a', { a: { accountName: 'test' } });
 
     const subject = TestBed.inject(ApplicationSettingsDataAccessStateService);
 
