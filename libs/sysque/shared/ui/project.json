@@ -11,7 +11,7 @@
       "outputs": ["{workspaceRoot}/testreports/sysque-shared-ui"],
       "options": {
         "jestConfig": "libs/sysque/shared/ui/jest.config.ts",
-        "tsConfig": "libs/sysque/shared/ui/tsconfig.lispecb.json"
+        "tsConfig": "libs/sysque/shared/ui/tsconfig.spec.json"
       },
       "configurations": {
         "ci": {
