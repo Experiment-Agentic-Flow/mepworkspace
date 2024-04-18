@@ -34,6 +34,7 @@ describe('Takeoff Measure Selectors', () => {
       measureState.length = 0;
       measureState.measureType = ItemMeasureType.Count;
       measureState.isLinked = true;
+      measureState.isLengthAndCountAllowed = true;
 
       const result = TakeoffMeasureQuery.getTakeoffMeasureDetails(storeState);
 
@@ -42,6 +43,7 @@ describe('Takeoff Measure Selectors', () => {
         length: 0,
         measureType: ItemMeasureType.Count,
         isLinked: true,
+        isLengthAndCountAllowed: true
       } as TakeoffMeasureState);
     });
   });

@@ -349,14 +349,27 @@ describe('TakeoffMeasureComponent', () => {
         const countUpdateSpy = spyOn(takeoffMeasureFacade, 'countUpdated');
 
         const { fixture, component } = setupFixture();
-        const countEmitSpy = spyOn(component.countChanged, 'emit');
         fixture.detectChanges();
 
         component.measureForm.controls.count.setValue(3);
         fixture.detectChanges();
 
         expect(countUpdateSpy).toHaveBeenCalledWith(3);
-        expect(countEmitSpy).toHaveBeenCalledWith(3);
+      });
+
+      it('should NOT update the count value in state when the form value is changed due to a state change', () => {
+        const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+        const takeoffMeasureSubject = new Subject<TakeoffMeasure>();
+        takeoffMeasureFacade.takeoffMeasure$ = takeoffMeasureSubject.asObservable();
+        const countUpdateSpy = spyOn(takeoffMeasureFacade, 'countUpdated');
+
+        const { fixture } = setupFixture();
+        fixture.detectChanges();
+
+        takeoffMeasureSubject.next({ count: 3 } as any)
+        fixture.detectChanges();
+
+        expect(countUpdateSpy).not.toHaveBeenCalled();
       });
 
       it('should clear the count value in state and emit when the control is cleared', () => {
@@ -370,6 +383,32 @@ describe('TakeoffMeasureComponent', () => {
 
         expect(spyTakeoffCountCleared).toHaveBeenCalled();
       });
+
+      it('should emit a changed event when the form value changes due to a user edit', () => {
+        const { fixture, component } = setupFixture();
+        const countEmitSpy = spyOn(component.countChanged, 'emit');
+        fixture.detectChanges();
+
+        component.measureForm.controls.count.setValue(3);
+        fixture.detectChanges();
+
+        expect(countEmitSpy).toHaveBeenCalledWith(3);
+      })
+
+      it('should emit a changed event when the form value changes due to state change', () => {
+        const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+        const takeoffMeasureSubject = new Subject<TakeoffMeasure>();
+        takeoffMeasureFacade.takeoffMeasure$ = takeoffMeasureSubject.asObservable();
+
+        const { fixture, component } = setupFixture();
+        const countChangedEmitSpy = spyOn(component.countChanged, 'emit');
+        fixture.detectChanges();
+
+        takeoffMeasureSubject.next({ count: 3 } as any)
+        fixture.detectChanges();
+
+        expect(countChangedEmitSpy).toHaveBeenCalledWith(3);
+      })
     });
 
     describe('Visibility', () => {
@@ -610,14 +649,27 @@ describe('TakeoffMeasureComponent', () => {
         const lengthUpdateSpy = spyOn(takeoffMeasureFacade, 'lengthUpdated');
 
         const { fixture, component } = setupFixture();
-        const lengthEmitSpy = spyOn(component.lengthChanged, 'emit');
         fixture.detectChanges();
 
         component.measureForm.controls.length.setValue(5);
         fixture.detectChanges();
 
         expect(lengthUpdateSpy).toHaveBeenCalledWith(5);
-        expect(lengthEmitSpy).toHaveBeenCalledWith(5);
+      });
+
+      it('should NOT update the length value in state when the form value is changed due to a state change', () => {
+        const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+        const takeoffMeasureSubject = new Subject<TakeoffMeasure>();
+        takeoffMeasureFacade.takeoffMeasure$ = takeoffMeasureSubject.asObservable();
+        const lengthUpdateSpy = spyOn(takeoffMeasureFacade, 'lengthUpdated');
+
+        const { fixture } = setupFixture();
+        fixture.detectChanges();
+
+        takeoffMeasureSubject.next({ length: 5 } as any)
+        fixture.detectChanges();
+
+        expect(lengthUpdateSpy).not.toHaveBeenCalled();
       });
 
       it('should clear the length value in state when the control is cleared', () => {
@@ -631,6 +683,32 @@ describe('TakeoffMeasureComponent', () => {
 
         expect(spyTakeoffLengthCleared).toHaveBeenCalled();
       });
+
+      it('should emit a changed event when the form value changes due to a user edit', () => {
+        const { fixture, component } = setupFixture();
+        const lengthChangedEmitSpy = spyOn(component.lengthChanged, 'emit');
+        fixture.detectChanges();
+
+        component.measureForm.controls.length.setValue(5);
+        fixture.detectChanges();
+
+        expect(lengthChangedEmitSpy).toHaveBeenCalledWith(5);
+      })
+
+      it('should emit a changed event when the form value changes due to state change', () => {
+        const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+        const takeoffMeasureSubject = new Subject<TakeoffMeasure>();
+        takeoffMeasureFacade.takeoffMeasure$ = takeoffMeasureSubject.asObservable();
+
+        const { fixture, component } = setupFixture();
+        const lengthChangedEmitSpy = spyOn(component.lengthChanged, 'emit');
+        fixture.detectChanges();
+
+        takeoffMeasureSubject.next({ length: 5 } as any)
+        fixture.detectChanges();
+
+        expect(lengthChangedEmitSpy).toHaveBeenCalledWith(5);
+      })
     });
 
     describe('Visibility', () => {

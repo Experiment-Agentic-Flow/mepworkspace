@@ -5,6 +5,7 @@ import * as CoreTakeoffAction from '../core-takeoff.actions';
 import { TakeoffMeasure } from '@hcworkspace/hcui/takeoff/core/model';
 
 export interface TakeoffMeasureState extends TakeoffMeasure {
+  isLengthAndCountAllowed: boolean
 }
 
 export const initialMeasureState: TakeoffMeasureState = {
@@ -12,6 +13,7 @@ export const initialMeasureState: TakeoffMeasureState = {
   length: null,
   measureType: null,
   isLinked: null,
+  isLengthAndCountAllowed: false
 };
 
 export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
@@ -55,6 +57,9 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
    
   }),
   on(CoreTakeoffAction.updateTakeoffCount, (state, action) => {
+    if(state.measureType === ItemMeasureType.Length && !state.isLengthAndCountAllowed) {
+      return state;
+    }
     const hasCount = !!action.quantity;
     const hasLength = !!state.length;
     return {
@@ -65,7 +70,6 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
   on(CoreTakeoffAction.updateTakeoffLength, (state, action) => {
     const hasLength = !!action.quantity;
     const hasCount = !!state.count;
-
     return {
     ...state,
     length: action.quantity,
@@ -79,10 +83,12 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
     measureType: action.details.measureType,
     length: action.length,
     count: action.count,
-    isLinked: action.isLinked
+    isLinked: action.isLinked,
+    isLengthAndCountAllowed: action.isLengthAndCountAllowed,
   })),
   on(CoreTakeoffAction.measureTypeChanged, (state, action) => ({
     ...state,
+    isLengthAndCountAllowed: action.isLengthAndCountAllowed,
     measureType: action.measureType,
     // When a consumer changes the type we look to maintain the consumer quantity values unless that value is 0.
     // In the case of 0 specifically we want to remove it and reset back to initial state values of null so that the value
