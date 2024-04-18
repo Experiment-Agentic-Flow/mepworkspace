@@ -31,14 +31,6 @@ export class ColumnFactory {
     });
   }
 
-  get providerColumns(): MEPColumnOptions[] {
-    // for the moment, the folder path is not returned by the new search feature, so we will only show the name column in this case
-    if (this.featureFlag_CT_TrimbleCreatorReplacement)
-      return [ColumnFactory.columns[0]];
-
-    return [...ColumnFactory.columns];
-  }
-
   getColumns(): Observable<MEPColumnOptions[]> {
     const translatedColumns = this.providerColumns.map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.dataField}`, {}, this.translationScope).pipe(
@@ -48,5 +40,13 @@ export class ColumnFactory {
     });
 
     return forkJoin(translatedColumns);
+  }
+
+  get providerColumns(): MEPColumnOptions[] {
+    // for the moment, the folder path is not returned by the new search feature, so we will only show the name column in this case
+    if (this.featureFlag_CT_TrimbleCreatorReplacement)
+      return [ColumnFactory.columns[0]];
+
+    return [...ColumnFactory.columns];
   }
 }
