@@ -5,7 +5,7 @@ Tests for the items in an order
 Scenario: Zero Quantity
 	Given the <user> has logged in
 	When the user creates an order
-  And the item quantity is zeroed out
+    And the item quantity is zeroed out
 	Then the error message is displayed 
 
 Examples:
@@ -16,7 +16,7 @@ Examples:
 Scenario: Negative Quantity
 	Given the <user> has logged in
 	When the user creates an order
-  And the item quantity is negative
+    And the item quantity is negative
 	Then the error message is displayed 
 
 Examples:
@@ -60,7 +60,7 @@ Examples:
 Scenario: Lesser Order Quantity
 	Given the <user> has logged in
 	When the user creates an order
-  And the user changes the quantity to a lesser quantity
+    And the user changes the quantity to a lesser quantity
 	Then BOM lesser quantities are accurate
 
 Examples:

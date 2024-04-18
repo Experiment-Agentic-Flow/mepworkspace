@@ -91,8 +91,9 @@ namespace sxui_e2e.Pages
     public void ClickCreateNewTab() => ActionsHelper.ClickShadowRoot(_tabParent, _modalTabCreateNew);
 
     public void ClickCreateQuoteButton() => ActionsHelper.Click(_buttonCreateQuote);
-    public void ClickEditBomLineButton() => ActionsHelper.Click(_buttonEditBomLine);
     public void ClickEditBomItemsSaveButton() => ActionsHelper.Click(_buttonSaveEditBomItems);
+
+    public void ClickEditBomLineButton() => ActionsHelper.Click(_buttonEditBomLine);
     public void ClickGetPricesButton() => ActionsHelper.Click(_buttonGetPricesButton);
 
     public void ClickKebabMenu() => ActionsHelper.Click(_kebabMenu);

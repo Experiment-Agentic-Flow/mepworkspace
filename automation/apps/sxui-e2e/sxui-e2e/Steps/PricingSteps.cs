@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Pages;
 using MEP.automation.pricing.Pages;
@@ -9,6 +7,8 @@ using sxui_e2e.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
 using sxui_e2e.TestData.PricingData;
+using System.Collections.Generic;
+using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -18,12 +18,12 @@ namespace sxui_e2e.Steps
   public class PricingSteps : BaseSteps
   {
     private static List<BOMCreation> _bomCreationDataAll;
+    private static List<BOMResults> _bOMResultsDataAll;
     private static List<PricingResultsFields> _pricingResultsFieldsDataAll;
     private BOMDetailPage _bOMDetailPage;
     private BOMCreation _bomFieldsAccubidClassic;
     private BomHelper _bOMHelper;
     private BOMListPage _bOMListPage;
-    private static List<BOMResults> _bOMResultsDataAll;
     private BOMResults _bOMResultsAlternateBOMitem;
     private PricingResultsFields _initalPricingResultsFieldsWithAlternates;
     private PricingResultsFields _initalPricingResultsFieldsWithoutAlternates;
@@ -76,15 +76,10 @@ namespace sxui_e2e.Steps
       }
       else
       {
-        //Assert.Equal("SELF-DRILLING SCREW", _bOMDetailPage.ReturnItemDescription(1));
-        //Assert.Equal("65", _bOMDetailPage.ReturnRequiredQuantity(1));
-        //Assert.Equal("SX - Test Distributor - Manual", _bOMDetailPage.ReturnSupplierName(1));
-        //Assert.Equal("2.12", _bOMDetailPage.ReturnSupplierPrice(1));
         Assert.Equal(_bOMResultsAlternateBOMitem.ExpectedDescription, _bOMDetailPage.ReturnItemDescription(1));
         Assert.Equal(_bOMResultsAlternateBOMitem.ExpectedRequiredQuantity, _bOMDetailPage.ReturnRequiredQuantity(1));
         Assert.Equal(_bOMResultsAlternateBOMitem.ExpectedSupplierName, _bOMDetailPage.ReturnSupplierName(1));
         Assert.Equal(_bOMResultsAlternateBOMitem.ExpectedSupplierPrice, _bOMDetailPage.ReturnSupplierPrice(1));
-        //Assert.True(_bOMDetailPage.IsAlternateItemIconVisible());
       }
       DeleteBOMDeleteProject();
     }
@@ -157,9 +152,7 @@ namespace sxui_e2e.Steps
     {
       SetupThenInitiatePricingPickSuppliers();
       _pickSuppliersPage.ClickAlternatesSwitch();
-      _pricingHelper.RunGetPricesAndSelectLowestPrice();   // this step clicks Get Prices and then after pricing is returned, clicks Select Lowest PRice
-      //_pricingResultsPage.ClickApplySelectionsButton();
-      //_pricingHelper.WaitForBOMUpdate();
+      _pricingHelper.RunGetPricesAndSelectLowestPrice();  
       _pricingHelper.ApplySelections();
     }
 
@@ -168,9 +161,6 @@ namespace sxui_e2e.Steps
     {
       _pricingHelper.RunGetPricesAndSelectLowestPrice();
       _pricingResultsPage.WaitUntilAlternateItemIconVisible();
-      //_pricingResultsPage.ClickApplySelectionsButton();
-      //_pricingHelper.WaitForBOMUpdate();
-      //_toast.WaitForToastSuccessToBeVisible();
       _pricingHelper.ApplySelections();
     }
 
