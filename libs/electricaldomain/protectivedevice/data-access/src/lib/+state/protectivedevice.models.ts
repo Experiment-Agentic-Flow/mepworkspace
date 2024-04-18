@@ -34,6 +34,9 @@ export interface GetFilteredResponse {
 
 // Data about a device.
 export interface DeviceData {
+  // Id.
+  id: DeviceDataId | null;
+
   // Manufacturer.
   manufacturer: string | null;
 
@@ -48,4 +51,19 @@ export interface DeviceData {
 
   // The ratings that are available for this protective device.  
   ratings: Array<number> | null;
+}
+
+// Id for the device data.
+export interface DeviceDataId {
+  // Manufacturer.
+  manufacturer: string | null;
+
+  // Family.
+  family: string | null;
+
+  // Type.
+  type: string | null;
+
+  // Protection.
+  protection: string | null;
 }
