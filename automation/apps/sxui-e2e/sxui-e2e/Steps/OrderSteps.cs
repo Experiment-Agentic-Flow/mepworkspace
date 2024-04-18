@@ -110,16 +110,7 @@ namespace sxui_e2e.Steps
       Assert.Equal(_bomCreation.ItemGreaterQuantity, _bomdetailPage.ReturnOrderedQuantity(0));
       Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
-
-      //_bomListPage.ClickProjectNameBreadCrumb();
-      //_myQuotesOrdersPage.ClickOrderNumber();
-      //_setUpTearDownHelper.DeleteOrderBOMAndProject();
-      //_bomdetailPage.ClickBreadcrumbProjectName();
-      //_projectDetailsPage.WaitUntilCreateNewBomButtonIsVisible();
-      //_spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      ////_projectHelper.DeleteAllProjects();
-      _projectHelper.NavigateToProjects();
-      _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
+      _setUpTearDownHelper.DeleteCurrentProject();
     }
 
     [Then(@"BOM lesser quantities are accurate")]
@@ -129,20 +120,14 @@ namespace sxui_e2e.Steps
       Assert.Equal(_bomCreation.ItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity(0));
       Assert.Equal(_bOMResults.ItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
-
-      //_bomListPage.ClickProjectNameBreadCrumb();
-      //_myQuotesOrdersPage.ClickOrderNumber();
-      //_setUpTearDownHelper.DeleteOrderBOMAndProject();
-      //_projectHelper.DeleteAllProjects();
-      _projectHelper.NavigateToProjects();
-      _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
+      _setUpTearDownHelper.DeleteCurrentProject();
     }
 
     [Then(@"the digital order is submitted")]
     public void ThenTheDigitalOrderIsSubmitted()
     {
       Assert.Equal("Submitted", _orderDetailPage.ReturnDigitalOrderStatus());
-      //_orderHelper.DeleteAllOrders();
+      _setUpTearDownHelper.DeleteCurrentProject();
     }
 
     [Then(@"the error message is displayed")]
@@ -207,7 +192,7 @@ namespace sxui_e2e.Steps
     public void ThenTheOrderIsSubmitted()
     {
       Assert.Equal("Submitted", _orderDetailPage.ReturnOrderStatus());
-      //_orderHelper.DeleteAllOrders();
+      _setUpTearDownHelper.DeleteCurrentProject();
     }
 
     [Then(@"the order is submitted for ERP Sync")]
@@ -216,7 +201,7 @@ namespace sxui_e2e.Steps
       Assert.Equal("Ordered", _orderDetailPage.ReturnOrderStatus());
       Assert.Equal("ERP Sync Submitted", _orderDetailPage.ReturnErpSyncText());
       _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
+      _setUpTearDownHelper.DeleteCurrentProject();
     }
 
     [When(@"the item quantity is negative")]
