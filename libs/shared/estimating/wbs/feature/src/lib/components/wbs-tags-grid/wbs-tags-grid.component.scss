@@ -5,8 +5,9 @@
     border: none !important;
   }
 
-  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers{
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
     border-left: none;
+    border-right: none;
   }
 
   .dx-datagrid-focus-overlay {
@@ -28,10 +29,8 @@
     }
   }
 
-    .dx-datagrid-borders > .dx-datagrid-rowsview.dx-empty {
-      border-left: none;
-      border-right: none;
-    }
+  .dx-datagrid-borders > .dx-datagrid-rowsview.dx-empty {
+    border-left: none;
+    border-right: none;
+  }
 }
-
-

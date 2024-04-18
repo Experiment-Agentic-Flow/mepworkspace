@@ -141,7 +141,6 @@
 
     dx-context-menu {
         border-radius: 8px;
-        width: 200px;
     }
 
     .panel_name {
@@ -320,4 +319,8 @@
         width: 510px;
         margin-top: 30px;
     }
+}
+
+.cursor-pointer {
+    cursor: pointer;
 }

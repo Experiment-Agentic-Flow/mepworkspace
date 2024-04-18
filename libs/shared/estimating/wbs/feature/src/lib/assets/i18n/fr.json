@@ -15,6 +15,9 @@
   },
   "deleteTag": "Supprimer une étiquette",
   "selectTagToDelete": "Pour supprimer une étiquette, sélectionnez une ligne",
+  "deleteTagDialogDescription": "Lorsque vous supprimez cette étiquette, elle ne sera plus disponible pour les estimations, mais elle restera attachée aux éléments précédemment attribués. <br/><br/> Êtes-vous sûr de vouloir continuer?",
+  "yesDeleteTag": "Oui, Supprimer l'étiquette",
+  "noCancel": "Non, Annuler",
   "treeNames": {
     "Work Breakdown": "Subdivision",
     "WorkBreakdown2": "Système",

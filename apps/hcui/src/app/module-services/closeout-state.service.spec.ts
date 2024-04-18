@@ -35,7 +35,7 @@ describe('CloseoutStateService', () => {
     };
 
     const drawingsFacadeStub: DrawingsFacade = <any>{
-      get allDrawings$() {
+      get allActiveDrawings$() {
         return EMPTY;
       },
     };
@@ -126,17 +126,17 @@ describe('CloseoutStateService', () => {
     expect(exportSpy).toHaveBeenCalledWith(treeIds);
   });
 
-  it('should set allDrawings$ to value of allDrawings$ from the drawingsFacade', () => {
+  it('should set allActiveDrawings$ to value of allActiveDrawings$ from the drawingsFacade', () => {
     const drawing: Drawing = <any>{
       id: 'drawingId',
       name: 'drawingName',
     };
     const drawingsFacade = TestBed.inject(DrawingsFacade);
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(of([drawing]));
+    spyOnProperty(drawingsFacade, 'allActiveDrawings$').and.returnValue(of([drawing]));
 
     const emits = [];
     const subject = TestBed.inject(CloseoutStateApiService);
-    subject.allDrawings$.subscribe((e) => emits.push(e));
+    subject.allActiveDrawings$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual([drawing]);
   });
