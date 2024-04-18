@@ -95,7 +95,8 @@ export class WbsEffects {
   createCustomerForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.createCustomerWbsForest),
-      switchMap((action) => {
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
+      switchMap(([action, featureNewCompanyWBSPage]) => {
         //in order to create a forest, a tree is needed
         //the first tree found in referenceTreeIdList is selected to help forest creation -> both forest and tree in forest will be created
         //the additional trees which have to be created for the new forest will be created in a different action
@@ -111,43 +112,80 @@ export class WbsEffects {
           treeName: firstTreeInForest.treeName,
           accountPolicyClaim: action.customerId,
         };
-        return this.organizerService.createCustomerForest(customerForest, treeToCreate).pipe(
-          map((result) => {
-            if (result.response.ok) {
-              return WbsActions.createCustomerForestWbsSuccess({
-                wbsTreeResponse: result.data,
-                additionalTreesToCreate: additionalTreesForForest,
-              });
-            } else {
-              const resultStatus = result.response.status;
-              return WbsActions.wbsSetupError({
-                message: this.translocoService.translate(
-                  'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailedStatus',
-                  { resultStatus: resultStatus }
-                ),
-                error: result.response.statusText,
-              });
-            }
-          }),
-          catchError((error) => {
-            if (error.retry === true) {
+        if(!featureNewCompanyWBSPage) {
+          return this.organizerService.createCustomerForest(customerForest, treeToCreate).pipe(
+            map((result) => {
+              if (result.response.ok) {
+                return WbsActions.createCustomerForestWbsSuccess({
+                  wbsTreeResponse: result.data,
+                  additionalTreesToCreate: additionalTreesForForest,
+                });
+              } else {
+                const resultStatus = result.response.status;
+                return WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailedStatus',
+                    { resultStatus: resultStatus }
+                  ),
+                  error: result.response.statusText,
+                });
+              }
+            }),
+            catchError((error) => {
+              if (error.retry === true) {
+                return of(
+                  WbsActions.checkAndCreateCustomerWbsForest({
+                    customerId: action.customerId,
+                    referenceTreeIdNameList: action.referenceTreeIdNameList,
+                  })
+                );
+              }
               return of(
-                WbsActions.checkAndCreateCustomerWbsForest({
-                  customerId: action.customerId,
-                  referenceTreeIdNameList: action.referenceTreeIdNameList,
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailed'
+                  ),
+                  error,
                 })
               );
-            }
-            return of(
-              WbsActions.wbsSetupError({
-                message: this.translocoService.translate(
-                  'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailed'
-                ),
-                error,
-              })
-            );
-          })
-        );
+            })
+          );
+        } else {
+          return this.wbsService.createForest(customerForest, treeToCreate).pipe(
+            map((result) => {
+              if (result) {
+                return WbsActions.createCustomerForestWbsSuccess({
+                  wbsTreeResponse: result,
+                  additionalTreesToCreate: additionalTreesForForest,
+                });
+              } else {
+                return WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailedStatus'
+                  ),
+                });
+              }
+            }),
+            catchError((error) => {
+              if (error.retry === true) {
+                return of(
+                  WbsActions.checkAndCreateCustomerWbsForest({
+                    customerId: action.customerId,
+                    referenceTreeIdNameList: action.referenceTreeIdNameList,
+                  })
+                );
+              }
+              return of(
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailed'
+                  ),
+                  error,
+                })
+              );
+            })
+          );
+        }
       })
     )
   );
