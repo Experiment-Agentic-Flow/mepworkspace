@@ -71,4 +71,19 @@ describe('OperationToastService', () => {
 
     expect(toastService.error).toHaveBeenCalledWith('failure');
   });
+
+  it('should execute the callback the operation action when defined', () => {
+    const operations = {
+      testOperation: {
+        stream$: of({}),
+        translationKey: 'success',
+        action: jest.fn(),
+      },
+    };
+
+    const subject = TestBed.inject(OperationToastService);
+    TestBed.runInInjectionContext(() => subject.toastOnOperationSuccess(operations));
+
+    expect(operations.testOperation.action).toHaveBeenCalled();
+  });
 });
