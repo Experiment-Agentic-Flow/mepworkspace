@@ -153,7 +153,13 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       dialogWidth: '475px',
       useInnerHTML: true,
     });
-    this.mepDialog.customDialog(dialogOptions);
-    this.estimatesFacade.clearSelectedEstimate();
+
+    const estimateUnavailableDialog = this.mepDialog.customDialog(dialogOptions);
+    
+    estimateUnavailableDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.estimatesFacade.clearSelectedEstimate();
+      }
+    });
   }
 }

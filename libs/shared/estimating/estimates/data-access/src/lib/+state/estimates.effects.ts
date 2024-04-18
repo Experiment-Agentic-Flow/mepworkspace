@@ -48,23 +48,10 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
   selectEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.selectEstimate),
-      withLatestFrom(this.projectsFacade.allUserProjects$),
-      switchMap(([action, projects]) => {
+      switchMap((action) => {
         return this.estimateDataService.getEstimate(action.id).pipe(
           map((data) => {
-            let estimateInfo: EstimateInfo = {
-              id: data.id,
-              name: data.name,
-              estimatorName: data.estimatorName,
-              dueDate: data.dueDate,
-              createdDate: data.createdDate,
-              status: data.status,
-              projectId: data.projectId,
-            };
-            if (projects && projects.length > 0) {
-              estimateInfo = this.setProjectDetailsOnEstimate(estimateInfo, projects);
-            }
-            return EstimateActions.selectEstimateSuccess({ estimate: data, estimateInfo: estimateInfo });
+            return EstimateActions.selectEstimateSuccess({ estimate: data });
           }),
           catchError((error) => {
             console.error('Estimate Select Error', error);

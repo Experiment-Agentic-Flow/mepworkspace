@@ -42,7 +42,7 @@ export const selectEstimate = createAction('[Estimates] Select Estimate', props<
 
 export const selectEstimateSuccess = createAction(
   '[Estimates] Select Estimate Success',
-  props<{ estimate: Estimate; estimateInfo: EstimateInfo }>()
+  props<{ estimate: Estimate}>()
 );
 
 export const selectEstimateFailure = createAction('[Estimates] Select Estimate Failure', props<{ error: any }>());

@@ -79,13 +79,8 @@ const estimatesReducer = createReducer(
     selectedSubJob: null,
   })),
   on(EstimateActions.selectEstimateSuccess, (state, action) => {
-    const index = state.allEstimatesInfo.findIndex((estimate) => estimate.id === action.estimateInfo.id);
-    const loadedEstimates = [...state.allEstimatesInfo];
-    loadedEstimates.splice(index, 1, action.estimateInfo);
-
     return {
       ...state,
-      allEstimatesInfo: loadedEstimates,
       selectedEstimateLoaded: true,
       selectedEstimate: action.estimate,
     };
