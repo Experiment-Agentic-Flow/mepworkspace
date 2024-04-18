@@ -130,4 +130,8 @@ export const broadcastTakeoffFailure = createAction('[Split Primary Drawing Broa
 
 export const broadcastSetIsPrimaryDrawingDisabled = createAction(
   '[Split Primary Drawing Broadcast] Set Is Primary Drawing Disabled', (payload: { isPrimaryDrawingDisabled: boolean }) => ({ payload })
-)
+);
+
+export const broadcastSetIsPrimaryDrawingLoaded = createAction('[Split Primary Drawing Broadcast] Set Is Primary Drawing Loaded',
+  props<{ isPrimaryDrawingLoaded: boolean }>()
+);

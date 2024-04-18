@@ -75,7 +75,7 @@ describe('SendQuoteComponent', () => {
       return of(false);
     },
     selectedEstimate$: of({}),
-    selectedCustomer$: of({}),
+    customer$: of({}),
     openContactsPanel() {},
     closeContactsPanel() {},
     saveContact(contact) {},

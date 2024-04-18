@@ -469,4 +469,36 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       expect(broadcastService.publish).not.toHaveBeenCalled();
     });
   });
+
+  describe('isPrimaryDrawingLoaded$', () => {
+    [true, false].forEach((testCase) => {
+      it(`should dispach EstimateTakeoffActions.setIsPrimaryDrawingLoaded with ${testCase} when isPrimaryDrawingDetached is true`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+        actions$ = hot('a', {
+          a: SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }),
+        });
+
+        const expected = hot('a', {
+          a: EstimateTakeoffActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }),
+        });
+
+        expect(effects.isPrimaryDrawingLoaded$).toBeObservable(expected);
+      })
+    });
+
+    [true, false].forEach((testCase) => {
+      it(`should not dispach EstimateTakeoffActions.setIsPrimaryDrawingLoaded with ${testCase} when isPrimaryDrawingDetached is false`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+        actions$ = hot('a', {
+          a: SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }),
+        });
+
+        const emits = [];
+        effects.isPrimaryDrawingLoaded$.subscribe((emit) => emits.push(emit));
+        expect(emits.length).toEqual(0);
+      })
+    });
+  })
 });

@@ -9,7 +9,7 @@ import { ImportScheduleReturnCodes } from '../../../models/import-schedule-retur
 import { Observable, Subscription } from 'rxjs';
 import {
   IImportScheduleFacade,
-  IMPORT_SCHEDULE_FACADE_TOKEN,
+  IMPORT_SCHEDULE_FACADE_TOKEN
 } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 
 @Component({
@@ -19,13 +19,7 @@ import {
 })
 export class ImportScheduleComponent implements OnInit, OnDestroy {
   @Input() data: ImportScheduleInfo;
-  @Input() visible: boolean;
-  @Input() applicationTitle: string;
   @Input() componentTitle: string;
-  @Input() width: number;
-  @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
   @Output() close = new EventEmitter();
   validFileName: string;
   scheduleName: string = '';
@@ -96,7 +90,6 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
 
   showAlert(message: string, alertType: string) {
     this.importScheduleFacade.windowResize(this.alertHeight);
-    this.height = this.alertHeight;
     this.warningMessage = message;
     this.alertType = alertType;
   }
@@ -104,11 +97,9 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   hideAlert() {
     this.importScheduleFacade.windowResize(this.nonAlertHeight);
     this.warningMessage = '';
-    this.height = this.nonAlertHeight;
   }
 
   closeWindow() {
-    this.visible = false;
     this.close.emit();
   }
 

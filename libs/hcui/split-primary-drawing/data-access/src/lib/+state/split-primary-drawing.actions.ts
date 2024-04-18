@@ -1,5 +1,5 @@
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { createAction } from '@ngrx/store';
+import { createAction, props } from '@ngrx/store';
 
 export const splitPrimaryDrawing = createAction('[Split Primary Drawing] Split Primary Drawing');
 
@@ -62,4 +62,8 @@ export const cancelLinkAnnotation = createAction(
 export const toggleTakeoffOnDrawingCompare = createAction(
   '[Split Primary Drawing] Toggle Takeoff on Drawing Compare',
   ((payload: { toggleTakeoff: boolean }) => ({ payload }))
+);
+
+export const setIsPrimaryDrawingLoaded = createAction('[Split Primary Drawing] Set Is Primary Drawing Loaded',
+  props<{ isPrimaryDrawingLoaded: boolean }>()
 );
