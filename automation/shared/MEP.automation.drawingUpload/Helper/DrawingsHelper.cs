@@ -67,18 +67,6 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.ClickDeleteDrawingsButton();
     }
 
-    public string[] ReturnScaleTextAllDrawings()
-    {
-      var count = _drawingsPage.ReturnCountOfAllDrawingsDisplayed();
-      string[] AllAssignedScales = new string[count];
-
-      for (var i = 0; i < count; i++)
-      {
-        AllAssignedScales[i] = _drawingsPage.ReturnTextAssignedDrawingScale(i).ToString();
-      }
-      return AllAssignedScales;
-    }
-
     public string[] ReturnTextActualDrawingNames()
     {
       var count = _drawingsPage.ReturnCountOfAllDrawingsDisplayed();
