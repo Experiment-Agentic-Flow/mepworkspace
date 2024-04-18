@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Input, OnInit } from '@angular/core';
 import { ButtonResult, IButtonResult, ITextButton, isDisabled } from './sysque-text-button-types';
 import { finalize, isObservable } from 'rxjs';
@@ -24,11 +28,11 @@ export class SysqueTextButtonComponent<T extends IButtonResult | void> implement
     return isDisabled(this.button) || this.isClickBusy;
   }
 
-  public get isBorder(): boolean {
-    return this.button.isBorder;
+  public get isBordered(): boolean {
+    return this.button.isBordered;
   }
 
-  public get isImage(): boolean {
+  public get hasImage(): boolean {
     return !!this.button.imageSrc;
   }
 

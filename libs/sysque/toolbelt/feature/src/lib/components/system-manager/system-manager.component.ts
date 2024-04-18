@@ -72,6 +72,19 @@ export class SystemManagerComponent implements OnInit {
     this.getShapes();
   }
 
+
+  public get addButtonValues(): ITextButton<void>{
+    return {
+      name: this.data.addButton,
+      width: '100%',
+      isBordered: true,
+      imageSrc: 'assets/img/slide_add.png',
+      click: () => {
+        console.log('Button clicked');
+      },
+    };
+  } 
+
   public handleItemClick(event: { itemData: { name: string } }): void {
     // This will handle the event click of an item from the left panel
     let temporaryMenuSystems: SystemManagerRowVm[] = [];
@@ -219,16 +232,4 @@ export class SystemManagerComponent implements OnInit {
       shape: system.shape,
     });
   }
-
-  public get button(): ITextButton<void>{
-    return {
-      name: this.data.addButton,
-      width: '100%',
-      isBorder: true,
-      imageSrc: 'assets/img/slide_add.png',
-      click: () => {
-        console.log('Button clicked');
-      },
-    };
-  } 
 }

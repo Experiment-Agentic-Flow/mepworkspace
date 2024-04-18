@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueTextButtonComponent } from './sysque-text-button.component';
 import { IButtonResult } from './sysque-text-button-types';
@@ -19,7 +23,7 @@ describe('SysqueTextButtonComponent', () => {
     component = fixture.componentInstance;
     component.button = {
       name: 'Test Button',
-      isBorder: true,
+      isBordered: true,
       imageSrc: 'test-image-src',
       click: () => of({ title: 'Clicked' })
     };
@@ -43,11 +47,11 @@ describe('SysqueTextButtonComponent', () => {
   });
 
   it('should return the correct isBorder value', () => {
-    expect(component.isBorder).toBeTruthy();
+    expect(component.isBordered).toBeTruthy();
   });
   
   it('should return true if imageSrc is not undefined or empty', () => {
-    expect(component.isImage).toBeTruthy();
+    expect(component.hasImage).toBeTruthy();
   });
   
   it('should return the correct imageSrc value', () => {

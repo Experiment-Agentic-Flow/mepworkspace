@@ -250,11 +250,11 @@ describe('SystemManagerComponent', () => {
   it('should return a button object with the correct properties', () => {
     component.data = new SystemManagerInfo();
     component.data.addButton = 'Add Button';
-    const button = component.button;
+    const button = component.addButtonValues;
 
     expect(button.name).toBe(component.data.addButton);
     expect(button.width).toBe('100%');
-    expect(button.isBorder).toBeTruthy();
+    expect(button.isBordered).toBeTruthy();
     expect(button.imageSrc).toBe('assets/img/slide_add.png');
     expect(typeof button.click).toBe('function');
   });
