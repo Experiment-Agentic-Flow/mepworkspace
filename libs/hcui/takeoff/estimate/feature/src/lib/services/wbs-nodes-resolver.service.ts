@@ -26,7 +26,6 @@ export class WbsNodesResolverService {
         let treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] = [];
 
         if (featureEstimateLevelWBS && companyLevelTrees.length === 0) {
-
           treeInformationList = estimateLevelTrees.map(
             (estimateTree) =>
               <{ forestId: string; treeId: string; deletedNodes: boolean }>{
@@ -36,7 +35,6 @@ export class WbsNodesResolverService {
               }
           );
         } else {
-
           treeInformationList = companyLevelTrees.map(
             (estimateTree) =>
               <{ forestId: string; treeId: string; deletedNodes: boolean }>{
