@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core;
+using MEP.automation.core.Pages;
 using MEP.automation.pricing.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -22,6 +23,8 @@ namespace sxui_e2e.Steps
     private BOMCreation _bomFieldsAccubidClassic;
     private BomHelper _bOMHelper;
     private BOMListPage _bOMListPage;
+    private static List<BOMResults> _bOMResultsDataAll;
+    private BOMResults _bOMResultsAlternateBOMitem;
     private PricingResultsFields _initalPricingResultsFieldsWithAlternates;
     private PricingResultsFields _initalPricingResultsFieldsWithoutAlternates;
     private PickSuppliersPage _pickSuppliersPage;
@@ -32,22 +35,25 @@ namespace sxui_e2e.Steps
     private PricingResultsFields _pricingResultsAfterLowestPriceSelectionFields;
     private PricingResultsPage _pricingResultsPage;
     private ProjectFields _projectFields;
+    private ScenarioContext _scenarioContext;
     private SetUpTearDownHelper _setupTearDownHelper;
     private PricingResultsFields _stockImages;
 
     public PricingSteps(BomHelper bOMHelper, PricingHelper pricingHelper, BOMDetailPage bOMDetailPage, BOMListPage bOMListPage,
-            PickSuppliersPage pickSuppliersPage, PricingAssertHelper pricingAssertHelper, PricingResultsPage pricingResultsPage,
+            PickSuppliersPage pickSuppliersPage, PricingAssertHelper pricingAssertHelper, PricingResultsPage pricingResultsPage, ScenarioContext scenarioContext,
             SetUpTearDownHelper setUpTearDownHelper, WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _bOMHelper = bOMHelper;
       _pricingHelper = pricingHelper;
       _bOMDetailPage = bOMDetailPage;
       _bOMListPage = bOMListPage;
+      _bOMResultsDataAll = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMData/BOMResults.json"));
       _pricingFields = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData/PricingData.json"))[0];
       _pricingPickSuppliersFields = JsonConvert.DeserializeObject<List<PricingPickSuppliersFields>>(File.ReadAllText(@"TestData/PricingData/PricingPickSuppliersData.json"))[0];
       _pricingResultsFieldsDataAll = JsonConvert.DeserializeObject<List<PricingResultsFields>>(File.ReadAllText(@"TestData/PricingData/PricingResultsData.json"));
       _bomCreationDataAll = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"));
       _bomFieldsAccubidClassic = _bomCreationDataAll[0];
+      _bOMResultsAlternateBOMitem = _bOMResultsDataAll[11];
       _initalPricingResultsFieldsWithAlternates = _pricingResultsFieldsDataAll[2];
       _initalPricingResultsFieldsWithoutAlternates = _pricingResultsFieldsDataAll[0];
       _pricingResultsAfterLowestPriceSelectionFields = _pricingResultsFieldsDataAll[1];
@@ -55,6 +61,7 @@ namespace sxui_e2e.Steps
       _pricingAssertHelper = pricingAssertHelper;
       _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[0];
       _pricingResultsPage = pricingResultsPage;
+      _scenarioContext = scenarioContext;
       _setupTearDownHelper = setUpTearDownHelper;
       _stockImages = _pricingResultsFieldsDataAll[3];
     }
@@ -62,8 +69,23 @@ namespace sxui_e2e.Steps
     [Then(@"the BOM Detail page is valid")]
     public void ThenTheBOMDetailPageIsValid()
     {
-      Assert.Equal(_pricingFields.ManualSupplierName, _bOMDetailPage.ReturnSupplierName());
-      Assert.Equal(_initalPricingResultsFieldsWithoutAlternates.PricingResultsAcceptedPriceWithoutDollarSign, _bOMDetailPage.ReturnSupplierPrice());
+      if (_scenarioContext.ScenarioInfo.Title == "Apply Price Selections")
+      {
+        Assert.Equal(_pricingFields.ManualSupplierName, _bOMDetailPage.ReturnSupplierName());
+        Assert.Equal(_initalPricingResultsFieldsWithoutAlternates.PricingResultsAcceptedPriceWithoutDollarSign, _bOMDetailPage.ReturnSupplierPrice());
+      }
+      else
+      {
+        //Assert.Equal("SELF-DRILLING SCREW", _bOMDetailPage.ReturnItemDescription(1));
+        //Assert.Equal("65", _bOMDetailPage.ReturnRequiredQuantity(1));
+        //Assert.Equal("SX - Test Distributor - Manual", _bOMDetailPage.ReturnSupplierName(1));
+        //Assert.Equal("2.12", _bOMDetailPage.ReturnSupplierPrice(1));
+        Assert.Equal(_bOMResultsAlternateBOMitem.ExpectedDescription, _bOMDetailPage.ReturnItemDescription(1));
+        Assert.Equal(_bOMResultsAlternateBOMitem.ExpectedRequiredQuantity, _bOMDetailPage.ReturnRequiredQuantity(1));
+        Assert.Equal(_bOMResultsAlternateBOMitem.ExpectedSupplierName, _bOMDetailPage.ReturnSupplierName(1));
+        Assert.Equal(_bOMResultsAlternateBOMitem.ExpectedSupplierPrice, _bOMDetailPage.ReturnSupplierPrice(1));
+        //Assert.True(_bOMDetailPage.IsAlternateItemIconVisible());
+      }
       DeleteBOMDeleteProject();
     }
 
@@ -127,7 +149,7 @@ namespace sxui_e2e.Steps
     {
       SetupThenInitiatePricingPickSuppliers();
       _pickSuppliersPage.ClickAlternatesSwitch();
-      _pricingHelper.SelectLowestPrice();
+      _pricingHelper.RunGetPricesAndSelectLowestPrice();
     }
 
     [When(@"price selections are applied")]
@@ -135,10 +157,23 @@ namespace sxui_e2e.Steps
     {
       SetupThenInitiatePricingPickSuppliers();
       _pickSuppliersPage.ClickAlternatesSwitch();
-      _pricingHelper.SelectLowestPrice();   // this step clicks Get Prices and then after pricing is returned, clicks Select Lowest PRice
-      _pricingResultsPage.ClickApplySelectionsButton();
-      _pricingHelper.WaitForBOMUpdate();
+      _pricingHelper.RunGetPricesAndSelectLowestPrice();   // this step clicks Get Prices and then after pricing is returned, clicks Select Lowest PRice
+      //_pricingResultsPage.ClickApplySelectionsButton();
+      //_pricingHelper.WaitForBOMUpdate();
+      _pricingHelper.ApplySelections();
     }
+
+    [When(@"price selections with Alternates are applied")]
+    public void WhenPriceSelectionsWithAlternatesAreApplied()
+    {
+      _pricingHelper.RunGetPricesAndSelectLowestPrice();
+      _pricingResultsPage.WaitUntilAlternateItemIconVisible();
+      //_pricingResultsPage.ClickApplySelectionsButton();
+      //_pricingHelper.WaitForBOMUpdate();
+      //_toast.WaitForToastSuccessToBeVisible();
+      _pricingHelper.ApplySelections();
+    }
+
 
     private void ClickBreadcrumbBOMElement()
     {
@@ -149,7 +184,7 @@ namespace sxui_e2e.Steps
 
     private void DeleteBOMDeleteProject()
     {
-      _bOMDetailPage.ClickCheckbox(0);
+      _bOMHelper.CheckboxWaitThenClick();
       _setupTearDownHelper.DeleteBomDeleteAllProjects();
     }
 
