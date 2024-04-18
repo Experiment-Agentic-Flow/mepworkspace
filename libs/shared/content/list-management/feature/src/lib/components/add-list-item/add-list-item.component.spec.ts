@@ -4,7 +4,7 @@ import { ContentListItemFacade } from '@hcworkspace/shared/content/list-manageme
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { OperationToastService } from '../../services/operation-toast.service';
 import {
   ContentSearchComponent,
   ContentSearchProviderConfig,
@@ -35,7 +35,7 @@ describe('AddListItemComponent', () => {
       declarations: [AddListItemComponent, SliderPanelTestDoubleComponent, MockComponent(ContentSearchComponent)],
       providers: [
         { provide: ContentListItemFacade, useFactory: () => contentListItemFacade },
-        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
+        { provide: OperationToastService, useFactory: () => MockService(OperationToastService) },
       ],
     }).compileComponents();
   }));
@@ -164,15 +164,17 @@ describe('AddListItemComponent', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
       contentListItemFacade.addItemSuccess$ = itemAddedSuccessSubject.asObservable();
 
-      const toastService = TestBed.inject(MepToastService);
-      jest.spyOn(toastService, 'success');
+      const toastService = TestBed.inject(OperationToastService);
+      jest.spyOn(toastService, 'toastOnOperationSuccess');
       setupFixture().detectChanges();
 
       // Act
       itemAddedSuccessSubject.next({});
 
       // Assert
-      expect(toastService.success).toHaveBeenCalledWith('listManagement.addListItem.addItemSuccess');
+      expect(toastService.toastOnOperationSuccess).toHaveBeenCalledWith({
+        created: { stream$: contentListItemFacade.addItemSuccess$, translationKey: 'addListItem.addItemSuccess' },
+      });
     });
 
     it('should show an error message when the item failed to be added', () => {
@@ -181,15 +183,17 @@ describe('AddListItemComponent', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
       contentListItemFacade.addItemFailure$ = itemAddedFailedSubject.asObservable();
 
-      const toastService = TestBed.inject(MepToastService);
-      jest.spyOn(toastService, 'error');
+      const toastService = TestBed.inject(OperationToastService);
+      jest.spyOn(toastService, 'toastOnOperationFailure');
       setupFixture().detectChanges();
 
       // Act
       itemAddedFailedSubject.next({});
 
       // Assert
-      expect(toastService.error).toHaveBeenCalledWith('listManagement.addListItem.addItemFailure');
+      expect(toastService.toastOnOperationFailure).toHaveBeenCalledWith({
+        created: { stream$: contentListItemFacade.addItemFailure$, translationKey: 'addListItem.addItemFailure' },
+      });
     });
   });
 });

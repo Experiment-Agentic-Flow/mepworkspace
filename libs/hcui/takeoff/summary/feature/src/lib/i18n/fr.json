@@ -11,7 +11,10 @@
       "catalogNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "size": "Dimension",
-      "manufacturer": "Fabricant"
+      "manufacturer": "Fabricant",
+      "material": "Matériel",
+      "color": "Couleur",
+      "finish": "Finition"
     },
     "alternateItemTooltip": "Il s'agit d'un article alternatif"
   },
