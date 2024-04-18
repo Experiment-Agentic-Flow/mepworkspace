@@ -62,8 +62,9 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       .subscribe((navEvent: NavigationEnd) => {
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
-    
-    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(value => this.hasQuotationbyAreaReportEnabled = value.TruEst_DEV_QuotationbyAreaReport);
+
+    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(
+      featureFlags => this.hasQuotationbyAreaReportEnabled = featureFlags.TruEst_DEV_QuotationbyAreaReport);
   }
 
   ngOnInit(): void {
@@ -74,8 +75,8 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     });
 
     combineLatest([
-       this.closeoutFacade.lineItemTotalLaborAndTotalPrice$,
-       this.closeoutFacade.lineItemBreakdowns$
+      this.closeoutFacade.lineItemTotalLaborAndTotalPrice$,
+      this.closeoutFacade.lineItemBreakdowns$
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([lineItemTotalLaborAndTotalPrice, lineItemBreakdowns]) => {
