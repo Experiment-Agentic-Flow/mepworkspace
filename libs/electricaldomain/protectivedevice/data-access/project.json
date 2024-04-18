@@ -1,0 +1,19 @@
+{
+  "name": "electricaldomain-protectivedevice-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/electricaldomain/protectivedevice/data-access/src",
+  "prefix": "mep",
+  "tags": ["scope:electricaldomain", "type:data-access"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/protectivedevice/data-access/src/test.ts",
+        "tsConfig": "libs/electricaldomain/protectivedevice/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/protectivedevice/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-protectivedevice-data-access"]
+    }
+  }
+}
