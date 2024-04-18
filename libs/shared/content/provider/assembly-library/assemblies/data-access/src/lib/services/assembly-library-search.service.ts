@@ -24,7 +24,7 @@ export class AssemblyLibrarySearchService {
     private discoverySearchService: DiscoverySearchService
   ) {
     this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(data => {
-      this.featureFlag_CT_TrimbleCreatorReplacement = false;//data.CT_TrimbleCreatorReplacement;
+      this.featureFlag_CT_TrimbleCreatorReplacement = data.CT_TrimbleCreatorReplacement;
     });
   }
 
