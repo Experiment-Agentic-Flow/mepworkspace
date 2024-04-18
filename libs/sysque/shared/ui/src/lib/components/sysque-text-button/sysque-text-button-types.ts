@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Observable } from 'rxjs';
 
 export interface IButtonResult {
@@ -17,6 +21,8 @@ export interface ITextButton<T extends IButtonResult | void> extends IButtonResu
   width?: string;
   isPrimary?: boolean;
   isDisabled?: () => boolean;
+  isBordered?: boolean;
+  imageSrc?: string;
 }
 
 export interface IDynamicState {
