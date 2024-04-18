@@ -7,8 +7,11 @@ import {
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import {
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   AnnotationGroupType,
+  CrudOperation,
   DrawingCompareConfig,
+  LegacyAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -16,7 +19,7 @@ import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimati
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
-import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged, filter, from, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -125,8 +128,57 @@ export class SplitPrimaryDrawingComponent {
         }
         break;
       }
+      case CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack: {
+        const data = e.data as AnnotationGroupSaveObject[];
+        this.saveAnnotationGroups(data);
+
+        break;
+      }
     }
   }
+
+  private saveAnnotationGroups(allData: AnnotationGroupSaveObject[]) {
+    // save linked groups individually and remember unlinked groups to batch save via primaryDrawingFacade
+    const allUnlinkedData = allData.filter((data) => {
+      const { annotationGroup } = data;
+      if (!annotationGroup.estimateLineItemId) {
+        return true; // unlinked
+      }
+
+      if (data.crudOperation === CrudOperation.save) {
+        this.saveLinkedAnnotationGroup(annotationGroup);
+      } else if (data.crudOperation === CrudOperation.delete) {
+        this.deleteLinkedAnnotationGroup(annotationGroup);
+      }
+
+      return false; // linked;
+    });
+
+    if (allUnlinkedData.length > 0) {
+      this.primaryDrawingFacade.saveAnnotationGroups(allUnlinkedData);
+    }
+  }
+
+  private deleteLinkedAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
+    this.onCanvasAnnotationsDeleted({
+      annotationGroupIdToDelete: annotationGroup.id,
+      itemDescription: annotationGroup.description,
+      itemId: annotationGroup.estimateLineItemId,
+      takeoffIdsToDelete: [],
+    });
+  }
+
+
+  private saveLinkedAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
+    const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup as AnnotationGroup);
+    this.updateLineItemAnnotationGroup({
+      annotationGroup: annotationGroup as AnnotationGroup,
+      countedCount: qty.countedCount,
+      countedLength: qty.countedLength,
+      idsToDelete: [],
+    });
+  }
+
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
     this.isSpinnerVisible = true;
