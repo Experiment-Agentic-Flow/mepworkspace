@@ -66,13 +66,15 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       .pipe(
         filter((assemblyType) => !!assemblyType),
         distinctUntilChanged(),
-        takeUntil(this.isDestroyed$),
+        takeUntil(this.isDestroyed$)
       )
-      .subscribe(assemblyType => {
+      .subscribe((assemblyType) => {
         if (assemblyType === AssemblyType.Count) {
           this.coreTakeoffFacade.measureTypeChanged(ItemMeasureType.Count);
-        } else {
+        } else if (assemblyType === AssemblyType.Length) {
           this.coreTakeoffFacade.measureTypeChanged(ItemMeasureType.Length);
+        } else {
+          this.coreTakeoffFacade.measureTypeChanged(ItemMeasureType.Length, true);
         }
       });
 
