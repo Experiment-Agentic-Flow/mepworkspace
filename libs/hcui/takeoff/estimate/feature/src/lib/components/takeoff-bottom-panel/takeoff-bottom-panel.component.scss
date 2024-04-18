@@ -1,1 +1,6 @@
+@import 'trimbleThemes/theme.scss';
 
+.bottom-panel-container {
+  height: calc(100% - 48px);
+  background-color: $col_white;
+}
