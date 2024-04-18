@@ -132,3 +132,7 @@ export const broadcastSaveAnnotationGroups = createAction(
   '[Split Primary Drawing Broadcast] Save Annotation Groups',
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
+
+export const broadcastSetIsPrimaryDrawingDisabled = createAction(
+  '[Split Primary Drawing Broadcast] Set Is Primary Drawing Disabled', (payload: { isPrimaryDrawingDisabled: boolean }) => ({ payload })
+)

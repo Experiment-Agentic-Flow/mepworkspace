@@ -36,9 +36,10 @@ export class CompanyTagsComponent {
   categoryDetails: { id: string; name: string; treeName: string; forestId: string };
   defaultTagsCopies: WbsNode[];
   deletedWbsNodes: WbsNode[] = [];
-  wbsTagsList: { id: string; name: string; forestId: string; treeId: string }[];
   translationScope: ProviderScope;
   isTranslationLoaded$: Observable<boolean> = of(false);
+
+  wbsNodes: WbsNode[];
 
   constructor(
     private wbsTagsGridConfig: WbsTagsGridConfig,
@@ -71,12 +72,16 @@ export class CompanyTagsComponent {
     this.wbsFacade.selectedCategory$
       .pipe(takeUntilDestroyed())
       .subscribe((selectedCategory) => (this.categoryDetails = selectedCategory));
+
+    this.wbsFacade.wbsNodes$.pipe(takeUntilDestroyed()).subscribe((wbsNodes) => {
+      this.wbsNodes = cloneDeep(wbsNodes);
+    });
   }
 
   onSaveTag(tag: { name: string }) {
     let newTag: WbsNode = {
       id: Guid.create().toString(),
-      nodeName: tag.name,
+      nodeName: tag.name.trim(),
       forestId: this.categoryDetails.forestId,
       treeId: this.categoryDetails.id,
       deleted: false,
@@ -94,6 +99,38 @@ export class CompanyTagsComponent {
       newTag.deleted = false;
     }
     this.wbsFacade.bulkUpdateNodes([newTag], this.categoryDetails.forestId, this.categoryDetails.id);
+  }
+
+  onDeleteTag(tagId: string) {
+    let nodeToBeDeleted: WbsNode;
+    const selectedNode: WbsNode = this.wbsNodes.find((tag) => tag.id === tagId);
+
+    if (selectedNode.forestId === this.categoryDetails.forestId) {
+      selectedNode.deleted = true;
+      nodeToBeDeleted = selectedNode;
+    } else {
+      //if the forest of the selected node is different from the customer forest, the node deleted is the default one
+      let defaultNode: WbsNode;
+      const existingDefaultNode = this.defaultTagsCopies.find((node) => node.id === selectedNode.id);
+      if (existingDefaultNode != null) {
+        defaultNode = { ...existingDefaultNode };
+        defaultNode.deleted = true;
+      } else {
+        //if the node doesn't exist, the node will be created first and then updated as a deleted node
+        //initially, the deleted property is set to false
+        defaultNode = {
+          id: selectedNode.id,
+          nodeName: selectedNode.nodeName,
+          forestId: this.categoryDetails.forestId,
+          treeId: selectedNode.treeId,
+          deleted: false,
+          isDefaultNodeCopy: true,
+        };
+      }
+
+      nodeToBeDeleted = defaultNode;
+    }
+    this.wbsFacade.bulkUpdateNodes([nodeToBeDeleted], this.categoryDetails.forestId, nodeToBeDeleted.treeId);
   }
 
   private configureDataSource() {
@@ -129,6 +166,26 @@ export class CompanyTagsComponent {
           )
         );
       },
+      remove: (tagId: string) => {
+        this.onDeleteTag(tagId);
+
+        const success$ = this.wbsFacade.tagDeletedSuccess$.pipe(filter((tagId) => !!tagId));
+        const failure$ = this.wbsFacade.tagDeletedFailure$.pipe(filter((tagId) => !!tagId));
+
+        return new Promise<void>((resolve, reject) => {
+          const observer: Observer<any> = {
+            next: () => resolve(),
+            error: (e) => reject(e),
+            complete: () => {},
+          };
+          const failureWithError$ = failure$.pipe(
+            map(() => {
+              throw new Error('Failure');
+            })
+          );
+          success$.pipe(raceWith(failureWithError$), take(1)).subscribe(observer);
+        });
+      },
     });
     this.gridOptions.dataSource = dataSource;
   }
@@ -153,6 +210,12 @@ export class CompanyTagsComponent {
     this.wbsFacade.tagCreatedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.toastService.success(
         this.translocoService.translate('workBreakdownStructure.workBreakdownData.addTagSuccess')
+      );
+    });
+
+    this.wbsFacade.tagDeletedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.toastService.success(
+        this.translocoService.translate('workBreakdownStructure.workBreakdownData.deleteTagSuccess')
       );
     });
   }

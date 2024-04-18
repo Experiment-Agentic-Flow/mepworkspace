@@ -46,9 +46,9 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
       map((searches) => searches?.filter((search) => search && search.isDone && search.isRepeatable))
     );
 
-    this.targetDrawings$ = combineLatest([this.stateService.activeDrawing$, this.stateService.allDrawings$]).pipe(
+    this.targetDrawings$ = combineLatest([this.stateService.activeDrawing$, this.stateService.allActiveDrawings$]).pipe(
       filter(([activeDrawing, _]) => Boolean(activeDrawing)),
-      map(([activeDrawing, allDrawings]) => allDrawings.filter((d) => d.isDigitalDrawing && d.id !== activeDrawing.id))
+      map(([activeDrawing, allActiveDrawings]) => allActiveDrawings.filter((d) => d.isDigitalDrawing && d.id !== activeDrawing.id))
     );
   }
 
