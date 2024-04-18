@@ -181,5 +181,67 @@ describe('EstimateWbsComponent', () => {
 
       expect(routeSpy).toHaveBeenCalledWith(['/estimatewbs/', selectedCategory.name]);
     });
+
+    it('should sort wbs list by name and industry', () => {
+      const component = TestBed.createComponent(EstimateWbsComponent).componentInstance;
+
+      const list: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[] = [
+        {
+          id: '1',
+          name: 'WorkBreakdown1',
+          treeName: 'wbs3',
+          industry: DiscriminatorIndustry.Mechanical,
+        },
+        {
+          id: '2',
+          name: 'WorkBreakdown1',
+          treeName: 'wbs1',
+          industry: DiscriminatorIndustry.Electrical,
+        },
+        {
+          id: '3',
+          name: 'WorkBreakdown2',
+          treeName: 'wbs2',
+          industry: DiscriminatorIndustry.Electrical,
+        },
+        {
+          id: '4',
+          name: 'WorkBreakdown1',
+          treeName: 'wbs4',
+          industry: DiscriminatorIndustry.HVAC,
+        },
+      ];
+
+      const sortedList: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[] = [
+        {
+          id: '2',
+          name: 'WorkBreakdown1',
+          treeName: 'wbs1',
+          industry: DiscriminatorIndustry.Electrical,
+        },
+        {
+          id: '4',
+          name: 'WorkBreakdown1',
+          treeName: 'wbs4',
+          industry: DiscriminatorIndustry.HVAC,
+        },
+        {
+          id: '1',
+          name: 'WorkBreakdown1',
+          treeName: 'wbs3',
+          industry: DiscriminatorIndustry.Mechanical,
+        },
+        {
+          id: '3',
+          name: 'WorkBreakdown2',
+          treeName: 'wbs2',
+          industry: DiscriminatorIndustry.Electrical,
+        },
+      ];
+
+      component.sortWbsByNameAndIndustry(list);
+
+      expect(list).toEqual(sortedList);
+    });
   });
 });
