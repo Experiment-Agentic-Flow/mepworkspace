@@ -4,7 +4,6 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable, combineLatest } from 'rxjs';
 import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Component({
@@ -22,13 +21,11 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   queryParamsEstimateId: string;
   autoCreateEstimateMode = false;
   userId: string;
-  featureDuplicateEstimate: boolean;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private estimateStateService: StateService,
     private route: ActivatedRoute,
-    private licenseFacade: LicenseFacade,
     private projectsApi: ProjectsApi
   ) {
     this.isAuthenticated$ = estimateStateService.isAuthenticated$;
@@ -56,22 +53,15 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         this.projectId = projectId;
       });
     } else {
-      this.licenseFacade.featureDevEstimatesLandingPage$.pipe(
-        takeWhile(() => this.alive),
-        withLatestFrom(this.estimateStateService.allUserProjects$))
-        .subscribe(([isEstimatesLandingPageEnabled, allUserProjects]) => {
-          if (isEstimatesLandingPageEnabled) {
-            const selectedProject = allUserProjects.find((x) => x.id === this.projectId);
+      this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.alive))
+        .subscribe((allUserProjects) => {
+          const selectedProject = allUserProjects.find((x) => x.id === this.projectId);
 
-            if(!selectedProject) {
-              this.projectsApi.setProjectWithoutAccess(this.projectId);
-            } else {
-              this.estimateStateService.setProjectId(this.projectId);
-            }
+          if (!selectedProject) {
+            this.projectsApi.setProjectWithoutAccess(this.projectId);
           } else {
             this.estimateStateService.setProjectId(this.projectId);
           }
-
         });
     }
 
@@ -101,18 +91,13 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       )
       .subscribe(([userId, ffData]) => {
         this.userId = userId;
-        this.featureDuplicateEstimate = ffData.TruEst_DEV_DuplicateEstimate;
 
-        if (this.featureDuplicateEstimate) {
-          this.estimatesFacade.duplicateEstimateHubConnection(userId);
-        }
+        this.estimatesFacade.duplicateEstimateHubConnection(userId);
       });
   }
 
   ngOnDestroy() {
-    if (this.featureDuplicateEstimate) {
-      this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
-    }
+    this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
     this.alive = false;
   }
 }

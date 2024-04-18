@@ -223,10 +223,10 @@
       "@hcworkspace/livecount/mep-grid-views/data-access": ["libs/livecount/mep-grid-views/data-access/src/index.ts"],
       "@hcworkspace/livecount/mep-grid-views/feature": ["libs/livecount/mep-grid-views/feature/src/index.ts"],
       "@hcworkspace/livecount/mep-grid-views/model": ["libs/livecount/mep-grid-views/model/src/index.ts"],
-      "@hcworkspace/livecount/models/tokens": ["libs/livecount/models/tokens.ts"],
       "@hcworkspace/livecount/models/data-access": ["libs/livecount/models/data-access/src/index.ts"],
       "@hcworkspace/livecount/models/feature": ["libs/livecount/models/feature/src/index.ts"],
       "@hcworkspace/livecount/models/model": ["libs/livecount/models/model/src/index.ts"],
+      "@hcworkspace/livecount/models/tokens": ["libs/livecount/models/tokens.ts"],
       "@hcworkspace/livecount/projects/data-access": ["libs/livecount/projects/data-access/src/index.ts"],
       "@hcworkspace/livecount/projects/feature": ["libs/livecount/projects/feature/src/index.ts"],
       "@hcworkspace/livecount/quantity-takeoff/data-access": [
@@ -234,8 +234,8 @@
       ],
       "@hcworkspace/livecount/quantity-takeoff/feature": ["libs/livecount/quantity-takeoff/feature/src/index.ts"],
       "@hcworkspace/livecount/quantity-takeoff/model": ["libs/livecount/quantity-takeoff/model/src/index.ts"],
-      "@hcworkspace/livecount/quantity-takeoff/ui": ["libs/livecount/quantity-takeoff/ui/src/index.ts"],
       "@hcworkspace/livecount/quantity-takeoff/tokens": ["libs/livecount/quantity-takeoff/tokens.ts"],
+      "@hcworkspace/livecount/quantity-takeoff/ui": ["libs/livecount/quantity-takeoff/ui/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
@@ -416,6 +416,16 @@
       "@hcworkspace/shared/estimating/custom-assemblies/model": [
         "libs/shared/estimating/custom-assemblies/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/drawing-compare/api": ["libs/shared/estimating/drawing-compare/api/src/index.ts"],
+      "@hcworkspace/shared/estimating/drawing-compare/data-access": [
+        "libs/shared/estimating/drawing-compare/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/drawing-compare/feature": [
+        "libs/shared/estimating/drawing-compare/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/drawing-compare/model": [
+        "libs/shared/estimating/drawing-compare/model/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/drawing-scales/data-access": [
         "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
       ],
@@ -455,6 +465,9 @@
       ],
       "@hcworkspace/shared/estimating/graphical-takeoff-settings-model": [
         "libs/shared/estimating/graphical-takeoff-settings/model/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/graphical-takeoff/api": [
+        "libs/shared/estimating/graphical-takeoff/api/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/graphical-takeoff/data-access": [
         "libs/shared/estimating/graphical-takeoff/data-access/src/index.ts"
@@ -557,6 +570,7 @@
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-item-info": ["libs/shared/user-interface/mep-item-info/src/index.ts"],
+      "@hcworkspace/shared/user-interface/mep-last-edit": ["libs/shared/user-interface/mep-last-edit/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs": [
         "libs/shared/user-interface/mep-navigation-breadcrumbs/src/index.ts"
       ],

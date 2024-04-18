@@ -13,22 +13,6 @@
           "libs/shared/estimating/custom-assemblies/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "jestConfig": "libs/shared/estimating/custom-assemblies/model/jest.config.ts",
-        "tsConfig": "libs/shared/estimating/custom-assemblies/model/tsconfig.spec.json"
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      },
-      "outputs": [
-        "{workspaceRoot}/testreports/shared-estimating-custom-assemblies-model"
-      ]
     }
   },
   "generators": {

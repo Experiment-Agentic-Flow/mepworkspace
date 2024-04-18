@@ -8,7 +8,12 @@ import {
   MEPGridComponent,
   MEPToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MEPToolbarItem, defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  MEPToolbarItem,
+  defaultCreateToolbarItem,
+  defaultDeleteToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-wbs-tags-grid',
@@ -18,26 +23,23 @@ import { MEPToolbarItem, defaultCreateToolbarItem, defaultDeleteToolbarItem } fr
   imports: [CommonModule, SharedUserInterfaceMepGridModule],
 })
 export class WbsTagsGridComponent implements OnInit, OnDestroy {
-  @Input() gridOptions: MEPGridOptions;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  private readonly selectedRowsBehavior$ = new BehaviorSubject<
-    { id: string; name: string; forestId: string; treeId: string }[]
-  >([]);
-  readonly unsubscribe$ = new Subject<void>();
-  createTagDisabled$ = new BehaviorSubject(false);
+  @Input() gridOptions: MEPGridOptions;
 
-  constructor(private translocoService: TranslocoService) {}
+  readonly createTagDisabled$ = new BehaviorSubject(false);
+  readonly disableDeleteTag$ = new BehaviorSubject(true);
+  private readonly unsubscribe$ = new Subject<void>();
+  isCellEditing = false;
+  rowIndex: number;
+
+  constructor(
+    private translocoService: TranslocoService,
+    private dialogService: MepDialogService
+  ) {}
 
   ngOnInit() {
-    this.gridOptions.toolbarOptions = this.getToolbarOptions();
-    this.gridOptions.selection.showRowSelector = true;
-    this.gridOptions.toolbarOptions.visible = true;
-
+    this.setGridOptions();
     this.setupNoDataInfoGraphic();
-
-    this.setCreateTagDisable();
-
-    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
 
   private setupNoDataInfoGraphic() {
@@ -49,6 +51,42 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     };
   }
 
+  onEditCanceled(e) {
+    this.createTagDisabled$.next(false);
+    this.isCellEditing = false;
+  }
+
+  onEditingStart(e) {
+    if (e.data?.id != null) {
+      return;
+    }
+    this.createTagDisabled$.next(true);
+    this.disableDeleteTag$.next(true);
+    this.isCellEditing = true;
+  }
+
+  onSelectionChanged(e) {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    this.rowIndex = dxGridInstance.getRowIndexByKey(e?.selectedRowsData[0]?.id);
+    this.disableDeleteTag$.next(this.isCellEditing || !e?.selectedRowsData || e.selectedRowsData.length === 0);
+  }
+
+  onSaved() {
+    this.createTagDisabled$.next(false);
+    this.isCellEditing = false;
+  }
+
+  private deleteTooltip(): Observable<string> {
+    return this.disableDeleteTag$.pipe(
+      takeUntil(this.unsubscribe$),
+      map((deleteTagDisabled) =>
+        deleteTagDisabled
+          ? this.translocoService.translate('wbs.selectTagToDelete')
+          : this.translocoService.translate('wbs.deleteTag')
+      )
+    );
+  }
+
   private getToolbarOptions() {
     const toolBarOptions: MEPToolbarOptions = {
       visible: true,
@@ -56,13 +94,12 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
       items: [
         {
           ...defaultDeleteToolbarItem,
-          id: 'deleteEstimate',
-          disableItem$: this.selectedRowsBehavior$.pipe(
-            map((rows: { id: string; name: string; forestId: string; treeId: string }[]) => {
-              return !(rows.length > 0);
-            })
-          ),
+          id: 'deleteWbsTag',
+          disableItem$: this.disableDeleteTag$,
           tooltipText$: this.deleteTooltip(),
+          itemClicked: (action: MEPToolbarItem) => {
+            this.deleteTag();
+          },
         },
         {
           ...defaultCreateToolbarItem,
@@ -80,25 +117,34 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     return toolBarOptions;
   }
 
-  onSelectionChanged(e) {
-    this.selectedRowsBehavior$.next(e.selectedRowsData || []);
+  private setGridOptions() {
+    this.gridOptions.toolbarOptions = this.getToolbarOptions();
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.repaintChangesOnly = true;
+
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onSaved = () => this.onSaved();
+    this.gridOptions.onEditCanceled = (event) => this.onEditCanceled(event);
+    this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
   }
 
-  private deleteTooltip(): Observable<string> {
-    return this.selectedRowsBehavior$.pipe(
-      takeUntil(this.unsubscribe$),
-      map((rows: { id: string; name: string; forestId: string; treeId: string }[]) =>
-        rows.length > 0
-          ? this.translocoService.translate('workBreakdownStructure.deleteTag')
-          : this.translocoService.translate('workBreakdownStructure.selectTagToDelete')
-      )
-    );
-  }
+  private deleteTag() {
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate('wbs.deleteTag'),
+      message: this.translocoService.translate('wbs.deleteTagDialogDescription'),
+      primaryButtonText: this.translocoService.translate('wbs.yesDeleteTag'),
+      secondaryButtonText: this.translocoService.translate('wbs.noCancel'),
+      dialogWidth: '445px',
+      useInnerHTML: true,
+    });
 
-  private setCreateTagDisable() {
-    this.gridOptions.onEditCanceled = () => this.createTagDisabled$.next(false);
-    this.gridOptions.onEditingStart = () => this.createTagDisabled$.next(true);
-    this.gridOptions.onSaved = () => this.createTagDisabled$.next(false);
+    const result = this.dialogService.customDialog(dialogOptions);
+    result.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.mepGrid?.dxGrid?.instance.deleteRow(this.rowIndex);
+      }
+    });
   }
 
   ngOnDestroy() {

@@ -23,7 +23,7 @@ import { environment } from '../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
   alive = true;
-  allDrawings$: Observable<Drawing[]>;
+  allActiveDrawings$: Observable<Drawing[]>;
   isUkLicense$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
   featureNECALabor$: Observable<boolean>;
@@ -67,7 +67,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.companySettings$ = applicationSettingsFacade.applicationSettings$;
     this.userName$ = mepAuthenticateFacade.userName$;
     this.regionLocales = environment.regionLocales;
-    this.allDrawings$ = this.drawingFacade.allDrawings$;
+    this.allActiveDrawings$ = this.drawingFacade.allActiveDrawings$;
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;

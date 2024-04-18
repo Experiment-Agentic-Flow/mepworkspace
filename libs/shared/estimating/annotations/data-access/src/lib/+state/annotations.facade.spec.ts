@@ -792,7 +792,7 @@ describe('AnnotationsFacade', () => {
 
       facade.setSelectedAnnotations(['456']);
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotations(['456']));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotations(['456'], false));
     });
   });
 
@@ -1227,6 +1227,18 @@ describe('AnnotationsFacade', () => {
       subject.deleteAnnotationGroupsByItemIds(['123456']);
 
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupsByItemIds(['123456']));
+    });
+  });
+
+  describe('selectionFromExternal$', () => {
+    it('should return the selection from external', () => {
+      fakeSelector(annotationsQuery.getSelectionFromExternal, of(true));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.selectionFromExternal$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toBeTruthy();
     });
   });
 

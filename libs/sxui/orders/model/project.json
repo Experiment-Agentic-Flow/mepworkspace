@@ -10,15 +10,6 @@
       "options": {
         "lintFilePatterns": ["libs/sxui/orders/model/**/*.ts", "libs/sxui/orders/model/**/*.html"]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/sxui/orders/model/src/test.ts",
-        "tsConfig": "libs/sxui/orders/model/tsconfig.spec.json",
-        "karmaConfig": "libs/sxui/orders/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/sxui-orders-model"]
     }
   },
   "generators": {

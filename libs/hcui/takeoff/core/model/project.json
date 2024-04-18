@@ -10,19 +10,6 @@
       "options": {
         "lintFilePatterns": ["libs/hcui/takeoff/core/model/**/*.ts", "libs/hcui/takeoff/core/model/**/*.html"]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/hcui/takeoff/core/model/src/test.ts",
-        "tsConfig": "libs/hcui/takeoff/core/model/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/takeoff/core/model/karma.conf.js",
-        "styles": ["apps/hcui/src/styles.scss"],
-        "stylePreprocessorOptions": {
-          "includePaths": ["apps/hcui/src/styles"]
-        }
-      },
-      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-core-model"]
     }
   },
   "generators": {

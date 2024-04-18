@@ -1,7 +1,8 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { ActiveCanvas, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { ActiveCanvas } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
@@ -22,7 +23,10 @@ describe('RecommendedItemsSearchAdapter', () => {
     });
 
     const recommendedItemsSearchService = MockService(RecommendedItemsSearchService);
-    const canvasManager = MockService(CanvasManager);
+
+    const graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      selectAnnotationsByGroupIds: jasmine.createSpy('selectAnnotationsByGroupIds'),
+    });
 
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -30,7 +34,7 @@ describe('RecommendedItemsSearchAdapter', () => {
         RecommendedItemsSearchAdapter,
         { provide: RecommendedItemsSearchService, useFactory: () => recommendedItemsSearchService },
         { provide: StateService, useFactory: () => mockStateService },
-        { provide: CanvasManager, useFactory: () => canvasManager },
+        { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
       ],
     });
   });
@@ -107,8 +111,7 @@ describe('RecommendedItemsSearchAdapter', () => {
     });
 
     it('should select the annotation group on the canvas that matches the  selected annotation group id', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      spyOn(canvasManager, 'selectObjectsByGroupId');
+      const graphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
       spyOn(ActiveCanvas.canvas, 'discardActiveObject');
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
       spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').and.returnValue(
@@ -124,13 +127,12 @@ describe('RecommendedItemsSearchAdapter', () => {
         })
         .subscribe((results) => emits.push(results));
 
-      expect(canvasManager.selectObjectsByGroupId).toHaveBeenCalledWith('ag123456', false);
+      expect(graphicalTakeoffApi.selectAnnotationsByGroupIds).toHaveBeenCalledWith(['ag123456'], false);
       expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
     });
 
     it('should not select the annotation group on the canvas if selection already in progress', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      spyOn(canvasManager, 'selectObjectsByGroupId');
+      const graphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
       spyOn(ActiveCanvas.canvas, 'discardActiveObject');
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
       spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').and.returnValue(
@@ -147,7 +149,7 @@ describe('RecommendedItemsSearchAdapter', () => {
         })
         .subscribe((results) => emits.push(results));
 
-      expect(canvasManager.selectObjectsByGroupId).not.toHaveBeenCalled();
+      expect(graphicalTakeoffApi.selectAnnotationsByGroupIds).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
     });
 

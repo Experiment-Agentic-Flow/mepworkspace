@@ -7,6 +7,7 @@ import {
   CanvasCommand,
   MiscFabricGroupType,
   TOOL_CATEGORY,
+  TOOL_ID,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -489,7 +490,7 @@ export class ToolsProvider {
   }
 
   get autoRenameDrawing(): CanvasCommand {
-    const id = 'canvasToolAutoRenameDrawing';
+    const id = TOOL_ID.autoRenameDrawing;
     return {
       id: id,
       type: TOOL_TYPE.annotation,

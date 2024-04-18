@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { DxButtonModule, DxDropDownBoxModule, DxTooltipModule } from 'devextreme-angular';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -29,6 +29,7 @@ import { CompanyWbsBreadcrumbResolver } from './services/company-wbs-breadcrumb.
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';
 import { EstimateWbsComponent } from './containers/estimate-wbs/estimate-wbs.component';
+import { featureScopeFactory } from '@hcworkspace/shared/estimating/wbs/feature';
 
 export const wbsFeatureRoutes: Route[] = [
   {
@@ -37,7 +38,12 @@ export const wbsFeatureRoutes: Route[] = [
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+        showBreadcrumb: true
+      },
       featureFlagGuard: {
         name: 'TruEst_DEV_NewCompanyWBSPage',
         redirectTo: 'mycontent',
@@ -45,6 +51,9 @@ export const wbsFeatureRoutes: Route[] = [
       },
       menuType: 'Home',
       menuItemIds: ['menuCompanyWBS'],
+    },
+    resolve: {
+      breadcrumbData: CompanyWbsBreadcrumbResolver,
     },
   },
   {
@@ -127,5 +136,10 @@ export const estimateWbsRoutes: Route[] = [
     WbsAuditTrailExtendedCellTemplateComponent,
     WbsExtendedEditCellTemplateComponent,
   ],
+  providers: [{
+    provide: TRANSLOCO_SCOPE,
+    useFactory: featureScopeFactory,
+    multi: true,
+  }]
 })
-export class HcuiWbsFeatureModule {}
+export class HcuiWbsFeatureModule { }

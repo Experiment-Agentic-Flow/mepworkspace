@@ -69,6 +69,7 @@ import {
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
+  TOOLS,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -184,7 +185,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       currentDrawingScale$: EMPTY,
       enableAddersElevation$: of(true),
       currentAdderOrElevationValue$: of(null),
-      allDrawings$: of([
+      allActiveDrawings$: of([
         {
           id: 'mockDrawingId1',
           name: 'MockSVGDrawing',
@@ -326,7 +327,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(annotationsFacade);
 
     drawingsFacade = MockService(DrawingsFacade);
-    drawingsFacade.allDrawings$ = of([
+    drawingsFacade.allActiveDrawings$ = of([
       { id: '1', name: 'drawingId', scale: { id: 'test123' }, scaleId: null, isDigitalDrawing: true } as any,
     ]);
     drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = EMPTY;
@@ -350,8 +351,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       startAutoRename: () => {},
       autoRenameCancelled$: EMPTY,
       autoRenameCompleted$: EMPTY,
-      snapshotSelectionStarted$: EMPTY,
-      snapshotSelectionCancelled$: EMPTY,
     });
 
     annotationFiltersService = MockService(AnnotationFiltersService, {
@@ -1049,8 +1048,8 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('created with defaults', () => {
-    it('should not break if allDrawings$ emits null', () => {
-      stateService.allDrawings$ = of(null);
+    it('should not break if allActiveDrawings$ emits null', () => {
+      stateService.allActiveDrawings$ = of(null);
 
       expect(createComponent()).toBeTruthy();
     });
@@ -1233,6 +1232,10 @@ describe('MainGraphicalTakeoffComponent', () => {
             component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
 
             const area = { source: 'test' } as PatternSearchArea;
+            activeCanvasService.activeTool$.next({
+              source: toolsProvider.autoCountSearch.id,
+              name: TOOLS.patternSearch,
+            });
             activeContext$.next({ type: AutocountContextType.DefiningPrimarySearch, area });
 
             // close tool
@@ -1258,6 +1261,10 @@ describe('MainGraphicalTakeoffComponent', () => {
             component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
 
             const area = { source: 'test', secondarySearchArea: { searchId: 'test-search-id' } } as PatternSearchArea;
+            activeCanvasService.activeTool$.next({
+              source: toolsProvider.autoCountSearch.id,
+              name: TOOLS.patternSearch,
+            });
             activeContext$.next({ type: AutocountContextType.DefiningSecondarySearch, area });
 
             // close tool
@@ -1322,6 +1329,22 @@ describe('MainGraphicalTakeoffComponent', () => {
             );
           });
         });
+        describe('on NotifyingAutomatedFound', () => {
+          it('should not cancel the active tool', () => {
+            const activeContext$ = new BehaviorSubject<AutocountContext>({
+              type: AutocountContextType.None,
+            });
+            autocountFacade.activeContext$ = activeContext$;
+            createComponent();
+
+            activeContext$.next({ type: AutocountContextType.NotifyingAutomatedFound });
+            activeCanvasService.activeTool$.next({
+              name: AnnotationGroupType.lengthTakeoff,
+            });
+
+            expect(canvasManager.cancelRun).not.toHaveBeenCalled();
+          });
+        });
       });
 
       describe('onPrimaryAutoCountSnackbarCancelled', () => {
@@ -1335,7 +1358,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       describe('onSecondaryAutoCountSnackbarCancelled', () => {
-        it('should set context to review in grid if search is not automated', () => {
+        it('should set context to review in grid if search is not automated ', () => {
           autocountFacade.selectedSearch$ = of({ isAutomated: false } as SearchResult);
           createComponent();
 
@@ -2007,7 +2030,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         stateService.selectedEstimate$ = of(estimate);
         stateService.selectedEstimateId$ = of(estimate.id);
-        stateService.allDrawings$ = of(<any>[
+        stateService.allActiveDrawings$ = of(<any>[
           { name: 'drawing 1', id: 'drId1', scale: { drawingUoM: { name: 'Meter' } } },
           { name: 'drawing 2', id: 'drId2', scale: { drawingUoM: { name: 'Feet' } } },
         ]);
@@ -2273,7 +2296,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should open the popup and close the drawing compare slider panel if open', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
-        drawingsFacade.allDrawings$ = <any>of([
+        drawingsFacade.allActiveDrawings$ = <any>of([
           { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
@@ -2294,7 +2317,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should NOT open the popup if fetching drawings with annotations fails', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
-        drawingsFacade.allDrawings$ = <any>of([
+        drawingsFacade.allActiveDrawings$ = <any>of([
           { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
@@ -2838,6 +2861,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should set selected annotations', () => {
         const data: ObjectsSelectedCallbackData = {
           selectedAnnotationIds: ['id-1', 'id-2'],
+          isExternal: false,
         };
         const callback = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
@@ -2846,7 +2870,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         createComponent().onNotifyUser(callback);
 
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith(['id-1', 'id-2']);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledOnceWith(['id-1', 'id-2'], data.isExternal);
       });
     });
 
@@ -4869,7 +4893,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is not linkedView', fakeAsync(() => {
-      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
+      drawingsFacade.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
       createComponent();
 
       const multiDrawingLink = {
@@ -4891,7 +4915,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     }));
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
-      drawingsFacade.allDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
+      drawingsFacade.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
 
       createComponent();
       const data = {
@@ -5026,22 +5050,23 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
     });
 
-    it('should call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has value', () => {
+    it('should call sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds on init when takeoffIdToSelect has value', () => {
       fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.takeoffIdToSelect = new BehaviorSubject('3');
       fixture.detectChanges();
 
-      expect(canvasManager.selectObjectsByTakeoffId).toHaveBeenCalledWith('3', false);
+      expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['3']);
     });
 
     [undefined, null].forEach((takeoffId) => {
-      it('should not call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has no value', () => {
-        createComponent();
+      it('should not call sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds on init when takeoffIdToSelect has no value', () => {
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
         component.takeoffIdToSelect = new BehaviorSubject(takeoffId);
         fixture.detectChanges();
 
-        expect(canvasManager.selectObjectsByTakeoffId).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
       });
     });
 
@@ -5345,32 +5370,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('Auto Rename snapshot', () => {
-      it('should place the canvas into pattern search mode', () => {
-        const snapshotAreaSelectedSubject = new Subject<any>();
-        const autoRenameApi = TestBed.inject(AutoRenameApi);
-        autoRenameApi.snapshotSelectionStarted$ = snapshotAreaSelectedSubject.asObservable();
-        createComponent();
-        const canvasCommandSpy = spyOn(component.canvasComponent, 'processCommand');
-
-        snapshotAreaSelectedSubject.next({});
-
-        expect(canvasCommandSpy).toHaveBeenCalledWith(
-          jasmine.objectContaining({ id: toolsProvider.autoRenameDrawing.id })
-        );
-      });
-
-      it('should reset active tool when auto rename snapshot selection cancelled ', () => {
-        const snapshotSelectionCancelledSubject = new Subject<any>();
-        const autoRenameApi = TestBed.inject(AutoRenameApi);
-        autoRenameApi.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
-
-        createComponent();
-
-        snapshotSelectionCancelledSubject.next({});
-
-        expect(canvasManager.resetActiveTool).toHaveBeenCalled();
-      });
-
       it('should emit action when pattern search for auto rename completes', () => {
         const autoRenameApi = TestBed.inject(AutoRenameApi);
         spyOn(autoRenameApi, 'snapshotTaken');

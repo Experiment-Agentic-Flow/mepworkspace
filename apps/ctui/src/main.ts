@@ -57,7 +57,6 @@ import {
   AssembliesConfigService,
   SharedAssembliesDataAccessModule,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -159,7 +158,6 @@ bootstrapApplication(AppComponent, {
       SharedPlatformGainsightUtilModule,
       SharedAssembliesDataAccessModuleOld.forRoot(assembliesConfigOld),
       SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
-      EstimateModelsModule,
       SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
       CtuiContentProvidersFeatureModule,
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),

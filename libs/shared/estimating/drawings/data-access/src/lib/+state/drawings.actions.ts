@@ -53,6 +53,9 @@ export enum DrawingsActionTypes {
   EditDrawingName = '[Drawings] Edit Drawing Name',
   EditDrawingNameSuccess = '[Drawings] Edit Drawing Name Success',
   EditDrawingNameError = '[Drawings] Edit Drawing Name Error',
+  EditDrawingVersionText = '[Drawings] Edit Drawing Version Text',
+  EditDrawingVersionTextSuccess = '[Drawings] Edit Drawing Version Text Success',
+  EditDrawingVersionTextError = '[Drawings] Edit Drawing Version Text Error',
   EditDrawingScale = '[Drawings] Edit Drawing Scale',
   EditDrawingScaleSuccess = '[Drawings] Edit Drawing Scale Success',
   EditDrawingScaleError = '[Drawings] Edit Drawing Scale Error',
@@ -308,13 +311,28 @@ export class EditDrawingNameError implements Action {
   constructor(public drawingId: string, public oldName: string) {}
 }
 
+export class EditDrawingVersionText implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingVersionText;
+  constructor(public drawingId: string, public newVersionText: string, public oldVersionText: string) {}
+}
+
+export class EditDrawingVersionTextSuccess implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingVersionTextSuccess;
+  constructor() {}
+}
+
+export class EditDrawingVersionTextError implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingVersionTextError;
+  constructor(public drawingId: string, public oldVersionText: string) {}
+}
+
 export class SwapDrawings implements Action {
   readonly type = DrawingsActionTypes.SwapDrawings;
   constructor(
     public originalDrawingId: string,
     public revisedDrawingId: string,
     public originalDrawingNewName,
-    public revisedDrawingMatrix: TransformMatrix
+    public revisedDrawingMatrix: TransformMatrix,
   ) {}
 }
 
@@ -608,6 +626,9 @@ export type DrawingsAction =
   | EditDrawingName
   | EditDrawingNameSuccess
   | EditDrawingNameError
+  | EditDrawingVersionText
+  | EditDrawingVersionTextSuccess
+  | EditDrawingVersionTextError  
   | EditDrawingStatus
   | EditDrawingStatusSuccess
   | EditDrawingStatusError

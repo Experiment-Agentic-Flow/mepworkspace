@@ -1,4 +1,3 @@
-export * from './lib/shared-content-list-management-model.module';
 export * from './lib/content-list.model';
 export * from './lib/update-list-response.model';
 export * from './lib/content-list-item.model';

@@ -60,6 +60,8 @@ describe('RemoveSystemFacade', () => {
         id: '1',
         inVisibility: 'test3',
         systemShape: 'test',
+        isHangerEnabled: false,
+        isClearance: false
       },
       {
         name: 'test3',
@@ -67,6 +69,8 @@ describe('RemoveSystemFacade', () => {
         id: '2',
         inVisibility: 'test3',
         systemShape: 'test',
+        isHangerEnabled: false,
+        isClearance: false
       },
     ];
     const dispatch = jest.spyOn(store, 'dispatch');

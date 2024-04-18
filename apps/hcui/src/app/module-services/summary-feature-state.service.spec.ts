@@ -26,6 +26,8 @@ describe('SummaryFeatureStateService', () => {
       featureTruEstCXSupplierPricingUK$: EMPTY,
       featureFlagData$: EMPTY,
       featureTruEstCXSupplierPricingNAMech$: EMPTY,
+      isTopazExtendedAttributesEnabled$: EMPTY,
+      isTopazDiscoveryNaMechEnabled$: EMPTY,
     };
 
     const mepAuthenticateFacadeStub = <any>{
@@ -41,7 +43,7 @@ describe('SummaryFeatureStateService', () => {
     };
 
     const drawingFacadeStub = <any>{
-      allDrawings$: EMPTY,
+      allActiveDrawings$: EMPTY,
     };
 
     const contactsFacadeStub = <any>{
@@ -157,13 +159,13 @@ describe('SummaryFeatureStateService', () => {
     expect(emits[0]).toEqual(expectedDrawings);
   });
 
-  it('should set "allDrawings$" to value of "allDrawings$" in the drawing facade', () => {
+  it('should set "allActiveDrawings$" to value of "allActiveDrawings$" in the drawing facade', () => {
     const drawingFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.allDrawings$ = of(<any>[{ id: 'Drawing Id 1' }]);
+    drawingFacade.allActiveDrawings$ = of(<any>[{ id: 'Drawing Id 1' }]);
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.allDrawings$.subscribe((e) => emits.push(e));
+    subject.allActiveDrawings$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual([{ id: 'Drawing Id 1' }]);
   });
@@ -223,13 +225,13 @@ describe('SummaryFeatureStateService', () => {
     expect(emits[0]).toEqual(ContentViewType.NAElectrical);
   });
 
-  it('should set "selectedCustomer" to value of "selectedCustomer" in the content view type service', () => {
+  it('should set "customer" to value of "customer" in the content view type service', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = of(<any>{ accountId: 'Account Id' });
+    customerFacade.customer$ = of(<any>{ accountId: 'Account Id' });
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.selectedCustomer$.subscribe((e) => emits.push(e));
+    subject.customer$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({ accountId: 'Account Id' });
   });
@@ -327,6 +329,28 @@ describe('SummaryFeatureStateService', () => {
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isSupplierPricingNAMechEnabled$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should set "isTopazExtendedAttributesEnabled$" to value of "featureTopazExtendedAttributes$" from the license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureTopazExtendedAttributes$ = of(true);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.isTopazExtendedAttributesEnabled$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should set "isTopazDiscoveryNaMechEnabled$" to value of "featureDevTopazDiscoveryNAMech$" from the license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.isTopazDiscoveryNaMechEnabled$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });
