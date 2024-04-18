@@ -15,7 +15,6 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   customers: Customer[];
   customers$ = this.customerFacade.allCustomer$;
   trimbleLicense: TrimbleLicense;
-  selectedCustomer$ = this.customerFacade.selectedCustomer$;
   previousCustomer: Customer;
   showBusy = false;
   mousedownEvent = new Event('mousedown');
@@ -41,7 +40,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.customerFacade.selectedCustomer$
+    this.customerFacade.customer$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((currentCustomer) => (this.previousCustomer = currentCustomer));
   }

@@ -38,3 +38,9 @@ export const selectAnnotationsByGroupIds = createAction(
   '[SharedGraphicalTakeoff Page] Select Annotations By Group Ids',
   props<{ groupIds: string[]; isExternal?: boolean }>()
 );
+
+export const activateAutoRenameDrawingTool = createAction(
+  '[SharedGraphicalTakeoff Page] Activate Auto Rename Drawing Tool'
+);
+
+export const resetActiveTool = createAction('[SharedGraphicalTakeoff Page] Reset Active Tool');

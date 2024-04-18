@@ -13,6 +13,7 @@ import {
   GetBomLinesRequest,
   RefreshItemPricesRequest,
   RefreshItemResponse,
+  BatchDeleteRequest,
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -97,7 +98,7 @@ export const addNewBomLinesFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
-export const deleteBomLines = createAction('[Procurement Projects] Delete Bom Lines', props<{ bomLineIds: string[] }>());
+export const deleteBomLines = createAction('[Procurement Projects] Delete Bom Lines', props<{ operation: BatchDeleteRequest }>());
 
 export const deleteBomLinesSuccess = createAction('[Procurement Projects] Delete Bom Lines Success', props<{ bomLineIds: string[] }>());
 

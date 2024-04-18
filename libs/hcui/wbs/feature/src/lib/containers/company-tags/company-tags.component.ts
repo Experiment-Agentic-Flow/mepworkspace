@@ -73,15 +73,15 @@ export class CompanyTagsComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((selectedCategory) => (this.categoryDetails = selectedCategory));
 
-    this.wbsFacade.wbsNodes$
-      .pipe(takeUntilDestroyed())
-      .subscribe((wbsNodes) => { this.wbsNodes = cloneDeep(wbsNodes); });
+    this.wbsFacade.wbsNodes$.pipe(takeUntilDestroyed()).subscribe((wbsNodes) => {
+      this.wbsNodes = cloneDeep(wbsNodes);
+    });
   }
 
   onSaveTag(tag: { name: string }) {
     let newTag: WbsNode = {
       id: Guid.create().toString(),
-      nodeName: tag.name,
+      nodeName: tag.name.trim(),
       forestId: this.categoryDetails.forestId,
       treeId: this.categoryDetails.id,
       deleted: false,
@@ -184,8 +184,8 @@ export class CompanyTagsComponent {
             })
           );
           success$.pipe(raceWith(failureWithError$), take(1)).subscribe(observer);
-        })
-      }
+        });
+      },
     });
     this.gridOptions.dataSource = dataSource;
   }
