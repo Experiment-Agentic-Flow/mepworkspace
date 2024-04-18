@@ -13,9 +13,8 @@ import { SystemManagerSystemsType } from '../../models/system-manager-systems';
 import { ContainmentTypes } from '../../../../../../shared/ui/src/lib/enums/containment-items';
 import { SystemManagerInfo } from '../../models/system-manager-model';
 import { GlobalConstants } from '../../constants/global-constants';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
-
+import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 // This component contains the implementation of the System Manager dialog
 @Component({
   selector: 'system-manager',
@@ -72,6 +71,19 @@ export class SystemManagerComponent implements OnInit {
     // Get the menu items for the left panel
     this.getShapes();
   }
+
+
+  public get addButtonValues(): ITextButton<void>{
+    return {
+      name: this.data.addButton,
+      width: '100%',
+      isBordered: true,
+      imageSrc: 'assets/img/slide_add.png',
+      click: () => {
+        console.log('Button clicked');
+      },
+    };
+  } 
 
   public handleItemClick(event: { itemData: { name: string } }): void {
     // This will handle the event click of an item from the left panel
