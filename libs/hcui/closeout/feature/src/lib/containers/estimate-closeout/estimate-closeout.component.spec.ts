@@ -53,8 +53,8 @@ describe('EstimateCloseoutComponent', () => {
     },
   };
 
-  const licenseFacadeStub = <any>{
-    featureFlagData$: of(),
+  const licenseFacadeStub = <LicenseFacade>{
+    featureFlagData$: of({}),
   };
 
   const closeoutStateService = <any>{
