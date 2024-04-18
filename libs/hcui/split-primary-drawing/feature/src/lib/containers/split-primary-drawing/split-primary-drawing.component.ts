@@ -155,7 +155,12 @@ export class SplitPrimaryDrawingComponent {
       if (data.crudOperation === CrudOperation.save) {
         this.saveLinkedAnnotationGroup(annotationGroup);
       } else if (data.crudOperation === CrudOperation.delete) {
-        this.deleteLinkedAnnotationGroup(annotationGroup);
+        this.onCanvasAnnotationsDeleted({
+          annotationGroupIdToDelete: annotationGroup.id,
+          itemDescription: annotationGroup.description,
+          itemId: annotationGroup.estimateLineItemId,
+          takeoffIdsToDelete: [],
+        });
       }
 
       return false; // linked;
@@ -165,16 +170,6 @@ export class SplitPrimaryDrawingComponent {
       this.primaryDrawingFacade.saveAnnotationGroups(allUnlinkedData);
     }
   }
-
-  private deleteLinkedAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
-    this.onCanvasAnnotationsDeleted({
-      annotationGroupIdToDelete: annotationGroup.id,
-      itemDescription: annotationGroup.description,
-      itemId: annotationGroup.estimateLineItemId,
-      takeoffIdsToDelete: [],
-    });
-  }
-
 
   private saveLinkedAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
     const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup as AnnotationGroup);
