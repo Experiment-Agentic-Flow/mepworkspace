@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { GetFilteredRequest, GetFilteredResponse, ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
-import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { GetFilteredRequest, GetFilteredResponse, ProtectivedeviceFacade } from '../../../../../data-access/src/';
+import { Regulation } from '../../../../../../common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
 
 @Component({

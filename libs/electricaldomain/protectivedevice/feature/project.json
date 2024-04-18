@@ -17,11 +17,9 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/electricaldomain/protectivedevice/feature/src/test.ts",
-        "tsConfig": "libs/electricaldomain/protectivedevice/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/electricaldomain/protectivedevice/feature/karma.conf.js"
+        "jestConfig": "libs/electricaldomain/protectivedevice/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/electricaldomain-protectivedevice-feature"]
     }

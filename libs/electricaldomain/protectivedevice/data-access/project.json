@@ -7,11 +7,9 @@
   "projectType": "library",
   "targets": {
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/electricaldomain/protectivedevice/data-access/src/test.ts",
-        "tsConfig": "libs/electricaldomain/protectivedevice/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/electricaldomain/protectivedevice/data-access/karma.conf.js"
+        "jestConfig": "libs/electricaldomain/protectivedevice/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/electricaldomain-protectivedevice-data-access"]
     }
