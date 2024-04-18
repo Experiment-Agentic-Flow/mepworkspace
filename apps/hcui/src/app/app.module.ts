@@ -6,7 +6,6 @@ import {
   CtuiContentProvidersFeatureModule,
   StateService as HcuiDiscoveryNAElecticalContentProviderStateServiceInterface,
 } from '@hcworkspace/ctui/content-providers/feature';
-import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { HcuiApplicationSettingsDataAccessModule } from '@hcworkspace/hcui/application-settings/data-access';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import {
@@ -588,7 +587,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
-    EstimateModelsModule,
     !env.environment.production ? StoreDevtoolsModule.instrument({ stateSanitizer: stateSanitizer }) : [],
     AppRoutingModule,
     TranslocoModule,

@@ -43,6 +43,18 @@ export abstract class SharedGraphicalTakeoffApi {
    * in a loop for what is selected.
    */
   abstract selectAnnotationsByGroupIds(groupIds: string[], isExternal?: boolean): void;
+
+  /**
+   * Activates the tool for renaming drawings by allowing you to select an area from the canvas.
+   * Will call `AutoRenameApi.snapshotTaken` after selecting area from canvas.
+   * Will call `AutoRenameApi.canceledAutoRenamed` if the tool is cancelled (reset).
+   */
+  abstract activateAutoRenameDrawingTool(): void;
+
+  /**
+   * Resets any active tool.
+   */
+  abstract resetActiveTool(): void;
 }
 
 /**

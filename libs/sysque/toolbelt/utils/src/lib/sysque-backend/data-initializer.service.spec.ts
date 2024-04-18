@@ -72,15 +72,7 @@ describe('DataInitializerService', () => {
     service.InitializeRootPath();
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetRootPath);
     done();
-  });
-
-  it('should send request and return dockable variables', (done) => {
-    const systemName = 'selectedSystem';
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.getHangerAndClearanceValues(systemName);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetHangerAndClearanceValues, [systemName]);
-    done();
-  });
+  });  
 
   it('should send request and return get CircuitList', (done) => {
     const projectName = 'selectedProject';

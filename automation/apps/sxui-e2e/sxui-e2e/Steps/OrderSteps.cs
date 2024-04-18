@@ -167,7 +167,9 @@ namespace sxui_e2e.Steps
     public void ThenTheOrderIsCreated()
     {
       _orderHelper.AssertOrderDetailsWithTotals();
-      //_orderHelper.DeleteAllOrders();
+      _orderHelper.DeleteOrder();
+      _bomHelper.DeleteBOMFromProject(_scenarioContext.ScenarioInfo.Title);
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the order is created with sysque Bom")]
