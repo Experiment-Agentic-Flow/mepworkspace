@@ -28,6 +28,7 @@ import {
   WorkBreakDown,
   Paginated,
   BatchResponse,
+  BatchDeleteRequest,
   RefreshItemPricesRequest,
   RefreshItemPriceView,
   RefreshItemResponse
@@ -775,14 +776,14 @@ describe('ProjectsEffects', () => {
         type: HttpEventType.Response
       } as HttpResponse<Object>;
 
-      service.deleteBomLine = jasmine.createSpy('deleteBomLine').and.returnValue(of(response));
+      service.batchDeleteBomLines = jasmine.createSpy('batchDeleteBomLines').and.returnValue(of(response));
 
       let result;
       effects.deleteBomLines$.subscribe((action) => (result = action));
 
-      actions$.next(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
+      actions$.next(SxuiProjectsActions.deleteBomLines({operation: {Ids: bomLineIds}}));
 
-      expect(service.deleteBomLine).toHaveBeenCalledTimes(3);
+      expect(service.batchDeleteBomLines).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds }));
     });
 
@@ -797,14 +798,14 @@ describe('ProjectsEffects', () => {
         body: 'Error' as any
       } as HttpResponse<Object>;
 
-      service.deleteBomLine = jasmine.createSpy('deleteBomLine').and.returnValue(of(response));
+      service.batchDeleteBomLines = jasmine.createSpy('batchDeleteBomLines').and.returnValue(of(response));
 
       let result;
       effects.deleteBomLines$.subscribe((action) => (result = action));
 
-      actions$.next(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
+      actions$.next(SxuiProjectsActions.deleteBomLines({operation: {Ids: bomLineIds}}));
 
-      expect(service.deleteBomLine).toHaveBeenCalledTimes(1);
+      expect(service.batchDeleteBomLines).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: response.body }));
     });
 
@@ -812,14 +813,14 @@ describe('ProjectsEffects', () => {
       bomLineIds = ['bom-line-id-1'];
       const service = TestBed.inject(BomService);
 
-      service.deleteBomLine = jasmine.createSpy('deleteBomLine').and.returnValue(throwError('error'));
+      service.batchDeleteBomLines = jasmine.createSpy('batchDeleteBomLines').and.returnValue(throwError('error'));
       spyOn<any>(console, 'error');
 
       let result;
       effects.deleteBomLines$.subscribe((action) => (result = action));
-      actions$.next(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
+      actions$.next(SxuiProjectsActions.deleteBomLines({operation: {Ids: bomLineIds}}));
 
-      expect(service.deleteBomLine).toHaveBeenCalledTimes(1);
+      expect(service.batchDeleteBomLines).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: 'error' }));
     });
   });
@@ -963,7 +964,7 @@ describe('ProjectsEffects', () => {
       distributorId: 'mockDistributorId',
       distributorName: 'mockDistributorName',
     };
-    
+
     const mockRefreshItemPricesRequest: RefreshItemPricesRequest = {
       aggregateId: 'mockAggregateId',
       applicationId: 'SupplierXchange',
@@ -984,7 +985,7 @@ describe('ProjectsEffects', () => {
       expect(service.refreshPrices).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.refreshPricesSuccess({ pricingRequestId: mockRefreshItemResponse.pricingRequestId }));
     });
-    
+
     it('should dispatch refreshPricesFailed action when error is thrown', () => {
       effects = TestBed.inject(SxuiProjectsEffects);
       const service = TestBed.inject(ContentPricingManagerService);

@@ -6,6 +6,8 @@ import {
   selectAnnotationsByTakeoffIds,
   toggleAddImageNoProjectPopup,
   toggleRenameCurrentDrawingForm,
+  activateAutoRenameDrawingTool,
+  resetActiveTool,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 
@@ -69,6 +71,28 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledOnceWith(
         selectAnnotationsByGroupIds({ groupIds: ['1', '2'], isExternal: false })
       );
+    });
+  });
+
+  describe('activateAutoRenameDrawingTool', () => {
+    it('should dispatch action to activate auto rename drawing tool', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.activateAutoRenameDrawingTool();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAutoRenameDrawingTool());
+    });
+  });
+
+  describe('resetActiveTool', () => {
+    it('should dispatch action to reset active tool', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.resetActiveTool();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(resetActiveTool());
     });
   });
 });

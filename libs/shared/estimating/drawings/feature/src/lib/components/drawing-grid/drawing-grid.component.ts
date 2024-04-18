@@ -25,6 +25,7 @@ import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
+import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -39,10 +40,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
-  drawings: Drawing[];
+  drawings: GridRowDrawing[];
   disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   oldDrawingName: string;
+  newDrawingVersionText: string;
+  oldDrawingVersionText: string;  
   scalesData: Array<Scale> = [];
   scalesMenuData;
   scaleMultiplier = null;
@@ -110,6 +113,18 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   dialogFns: DialogFnsType = { alert, custom };
 
+  createGridRowDrawings(drawings: Drawing[]): GridRowDrawing[] {
+    const gridRowDrawings = drawings.map(drawing => { 
+      const gridRowDrawing = { ...drawing } as GridRowDrawing; 
+      
+      gridRowDrawing.previousVersions = { show: false, drawings: drawings.filter(d => gridRowDrawing.id === d.activeVersionId) };
+
+      return gridRowDrawing;
+    });
+
+    return gridRowDrawings.filter(d => !d.activeVersionId);
+  }
+
   ngOnInit(): void {
     this.configureGridOptions();
 
@@ -157,7 +172,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       });
 
     this.drawings$ = combineLatest([
-      this.drawingsFacade.currentActiveDrawings$,
+      this.drawingsFacade.currentActiveAndInactiveDrawings$,
       this.drawingsFacade.convertingDrawings$,
     ]).pipe(
       map(([all, converting]) => [
@@ -169,7 +184,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     combineLatest([this.drawings$, this.scalesService.scales$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([allDrawings, allScales]) => {
-        this.drawings = allDrawings.map((drawing) => {
+        const drawings = allDrawings.map((drawing) => {
           drawing = { ...drawing };
 
           if (!drawing.imagePath && !drawing.pngPath) {
@@ -182,6 +197,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
           return drawing;
         });
+
+        this.drawings = this.createGridRowDrawings(drawings);
+        
         this.scalesData = [...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
@@ -324,19 +342,26 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  onRowUpdating = (event) => {
+  onRowUpdating = (event: RowUpdatingEvent<Drawing, string>) => {
     const updatePropertyName = Object.keys(event.newData)[0];
     if (updatePropertyName === 'name') {
       this.newDrawingName = event.newData[updatePropertyName];
       this.oldDrawingName = event.oldData[updatePropertyName];
+    } else if (updatePropertyName === 'versionText') {
+      this.newDrawingVersionText = event.newData[updatePropertyName];
+      this.oldDrawingVersionText = event.oldData[updatePropertyName];
     }
   };
 
-  onRowUpdated = (event) => {
+  onRowUpdated = (event: RowUpdatedEvent<Drawing, string>) => {
     if (this.newDrawingName) {
       this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
       this.newDrawingName = undefined;
       this.oldDrawingName = undefined;
+    } else if (this.newDrawingVersionText != this.oldDrawingVersionText) {
+      this.drawingsFacade.editDrawingVersionText(event.data.id, this.newDrawingVersionText, this.oldDrawingVersionText);
+      this.newDrawingVersionText = undefined;
+      this.oldDrawingVersionText = undefined;
     }
   };
 
@@ -410,6 +435,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.router.navigate(['/graphical-takeoff']);
     }
   }
+  
   getScalesData(drawing) {
     if (drawing?.hasAnnotations && drawing?.scale?.scaleType !== ScaleType.NoScale) {
       return this.scalesData.filter((x) => x.scaleType !== ScaleType.NoScale);
@@ -630,6 +656,13 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   toggleAddDrawingModal() {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
   }
+}
+// support for UI
+export interface GridRowDrawing extends Drawing {
+    previousVersions: {
+      drawings: Drawing[];
+      show: boolean;
+    }
 }
 
 export enum AddDrawingsMode {
