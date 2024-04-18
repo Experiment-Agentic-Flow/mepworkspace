@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';

@@ -32,8 +32,6 @@ export class CloseoutStateApiService extends CloseoutStateService {
     private drawingsFacade: DrawingsFacade
   ) {
     super();
-    const featureFlagData$ = licenseFacade.featureFlagData$;
-    const environmentFeatures = environment.features;
     this.allEstimates$ = this.estimateFacade.allEstimatesInfo$;
     this.currency$ = this.estimateFacade.currency$;
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
