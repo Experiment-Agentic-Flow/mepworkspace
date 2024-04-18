@@ -23,7 +23,7 @@ describe('Service: OrdersFeatureStateService', () => {
     });
 
     const customerFacadeStub = MockService(CustomerFacade, {
-      selectedCustomer$: EMPTY,
+      customer$: EMPTY,
     });
 
     const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
@@ -99,11 +99,11 @@ describe('Service: OrdersFeatureStateService', () => {
 
   it('should provide the customer name', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = of(<any>{ accountName: 'Account Name' });
+    customerFacade.customer$ = of(<any>{ accountName: 'Account Name' });
 
     const emits = [];
     const subject = TestBed.inject(OrdersFeatureStateService);
-    subject.selectedCustomer$.subscribe((e) => emits.push(e));
+    subject.customer$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({ accountName: 'Account Name' });
   });

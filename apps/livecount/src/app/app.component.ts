@@ -49,13 +49,37 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoLocaleService: TranslocoLocaleService,
     private appSettingsFacade: ApplicationSettingsFacade
   ) {
-    const hub = {
-      hubName: environment.notificationsSettings.notificationsHubName,
-      url: environment.notificationsSettings.notificationsURI,
-    } as ISignalRHub;
+    this.mepAuthenticateFacade.sessionToken$
+      .pipe(
+        filter((sessionToken) => {
+          if (!sessionToken) {
+            return false;
+          }
 
-    // this dispatches SIGNALR_HUB_UNSTARTED, which is listened for in notifications.effects
-    this.store.dispatch(createSignalRHub(hub));
+          const now = new Date();
+          const expires = new Date(sessionToken.expires);
+
+          if (expires <= now) {
+            return false;
+          }
+
+          return Boolean(sessionToken.uuid && sessionToken.accessToken);
+        }),
+        take(1)
+      )
+      .subscribe((sessionToken) => {
+        if (sessionToken.idToken) {
+          return;
+        }
+
+        const hub = {
+          hubName: environment.notificationsSettings.notificationsHubName,
+          url: environment.notificationsSettings.notificationsURI,
+        } as ISignalRHub;
+
+        // this dispatches SIGNALR_HUB_UNSTARTED, which is listened for in notifications.effects
+        this.store.dispatch(createSignalRHub(hub));
+      });
 
     let isSidebarExpanded = false;
 
