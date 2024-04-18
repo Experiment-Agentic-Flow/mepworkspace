@@ -1360,22 +1360,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       describe('onSecondaryAutoCountSnackbarCancelled', () => {
-        it('should set context to review in grid if search is not automated ', () => {
-          autocountFacade.selectedSearch$ = of({ isAutomated: false } as SearchResult);
-          createComponent();
-
-          component.onSecondaryAutoCountSnackbarCancelled();
-
-          expect(autocountFacade.reviewSymbolsInGrid).toHaveBeenCalled();
-        });
-
-        it('should set context to review on drawing if search is automated', () => {
+        it('should set context to review in grid', () => {
           autocountFacade.selectedSearch$ = of({ isAutomated: true } as SearchResult);
           createComponent();
 
           component.onSecondaryAutoCountSnackbarCancelled();
 
-          expect(autocountFacade.reviewOnDrawing).toHaveBeenCalled();
+          expect(autocountFacade.reviewSymbolsInGrid).toHaveBeenCalled();
         });
       });
 
@@ -1456,20 +1447,6 @@ describe('MainGraphicalTakeoffComponent', () => {
             createComponent().onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId });
 
             expect(stateService.setSelectedSearchId).toHaveBeenCalledWith(subSearchId);
-          });
-
-          it('should display the review on drawing bottom panel if the search result is automated', () => {
-            searchResult.isAutomated = true;
-            autocountFacade.selectedSearch$ = of(searchResult);
-
-            createComponent();
-
-            spyOn(component.autoCountReviewInGridComponent, 'init');
-            spyOn(component.autoCountReviewOnDrawingPanelComponent, 'init');
-
-            component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
-
-            expect(autocountFacade.reviewOnDrawing).toHaveBeenCalled();
           });
         });
       });

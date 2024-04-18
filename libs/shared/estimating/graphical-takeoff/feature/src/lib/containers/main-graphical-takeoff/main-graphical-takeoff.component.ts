@@ -1760,11 +1760,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
 
     this.autocountFacade.selectedSearch$.pipe(take(1)).subscribe((selectedSearch) => {
-      if (selectedSearch.isAutomated) {
-        this.autocountFacade.reviewOnDrawing();
-      } else {
-        this.autocountFacade.reviewSymbolsInGrid();
-      }
+      this.autocountFacade.reviewSymbolsInGrid();
     });
   }
 
