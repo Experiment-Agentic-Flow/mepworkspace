@@ -14,23 +14,24 @@ import { MockDirective } from 'ng-mocks';
 import { Router, Routes } from '@angular/router';
 import { Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('EstimateCloseoutComponent', () => {
   let routes: Routes;
   const closeoutFacade: CloseoutFacade = <any>{
-    loadEquipment() { },
-    loadFinalPricingUsingLineItemData() { },
-    loadGeneralExpense() { },
-    loadLaborDetailFromLineItem() { },
-    loadSub() { },
-    loadTotalLabor() { },
-    loadTotalLaborAndTotalPriceFromLineItem() { },
-    loadTotalLaborUsingLineItemData() { },
-    resetFinalPricing() { },
-    updateTotals() { },
-    loadBreakdownUsingLineItemData() { },
-    updateTotalsUsingLineItemData() { },
-   
+    loadEquipment() {},
+    loadFinalPricingUsingLineItemData() {},
+    loadGeneralExpense() {},
+    loadLaborDetailFromLineItem() {},
+    loadSub() {},
+    loadTotalLabor() {},
+    loadTotalLaborAndTotalPriceFromLineItem() {},
+    loadTotalLaborUsingLineItemData() {},
+    resetFinalPricing() {},
+    updateTotals() {},
+    loadBreakdownUsingLineItemData() {},
+    updateTotalsUsingLineItemData() {},
+
     get lineItemTotalLaborAndTotalPrice$() {
       return of();
     },
@@ -61,29 +62,30 @@ describe('EstimateCloseoutComponent', () => {
     get allEstimates$() {
       return of();
     },
-    exportEstimate() { },
+    exportEstimate() {},
   };
 
   const aptrinsicStub = <any>{
-    aptrinsicTrack(e, o) { },
+    aptrinsicTrack(e, o) {},
   };
 
   @Component({ template: '' })
-  class StubComponent { }
+  class StubComponent {}
 
   beforeEach(async () => {
     routes = [{ path: 'estimate-closeout/final-pricing', component: StubComponent }];
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(routes),
-      TranslocoTestingModule.forRoot({
-        langs: { en: {} },
-        translocoConfig: {
-          availableLangs: ['en'],
-          defaultLang: 'en',
-        }
-      }),
-        TranslocoLocaleModule
+      imports: [
+        RouterTestingModule.withRoutes(routes),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
       ],
       declarations: [EstimateCloseoutComponent, MockDirective(SpinnerDirective)],
       providers: [
@@ -125,15 +127,18 @@ describe('EstimateCloseoutComponent', () => {
 
   it('should set selectedEstimate', () => {
     const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-    spyOnProperty(closeoutStateService, 'allEstimates$').and.returnValue(of([]));
+    const estimateInfo = { id: 'id' } as EstimateInfo;
+    spyOnProperty(closeoutStateService, 'allEstimates$').and.returnValue(of([estimateInfo]));
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    spyOnProperty(closeoutFacade, 'finalPricing$').and.returnValue(of({} as FinalPricingPayloadModel));
+    spyOnProperty(closeoutFacade, 'finalPricing$').and.returnValue(
+      of({ estimateId: 'id' } as FinalPricingPayloadModel)
+    );
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.selectedEstimate).toEqual(undefined);
+    expect(component.selectedEstimate).toEqual(estimateInfo);
   });
 
   it('should update finalPricingState on ngOnInit', () => {
@@ -158,8 +163,10 @@ describe('EstimateCloseoutComponent', () => {
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('test'));
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    const totalPriceAnTotalLaborSpy = spyOn(closeoutFacade, 'loadTotalLaborAndTotalPriceFromLineItem').and.callFake(() => { });
-    const laborDetailSpy = spyOn(closeoutFacade, 'loadLaborDetailFromLineItem').and.callFake(() => { });
+    const totalPriceAnTotalLaborSpy = spyOn(closeoutFacade, 'loadTotalLaborAndTotalPriceFromLineItem').and.callFake(
+      () => {}
+    );
+    const laborDetailSpy = spyOn(closeoutFacade, 'loadLaborDetailFromLineItem').and.callFake(() => {});
 
     fixture.detectChanges();
 
@@ -179,21 +186,22 @@ describe('EstimateCloseoutComponent', () => {
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    spyOnProperty(closeoutFacade, 'lineItemTotalLaborAndTotalPrice$').and.returnValue(of({
-      totalLabor: 1.66, totalPrice: 28
-    }));
+    spyOnProperty(closeoutFacade, 'lineItemTotalLaborAndTotalPrice$').and.returnValue(
+      of({
+        totalLabor: 1.66,
+        totalPrice: 28,
+      })
+    );
 
     let lineItemBreakdowns = {
       drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
-      wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }]
-    }
-    spyOnProperty(closeoutFacade, 'lineItemBreakdowns$').and.returnValue(
-      of(lineItemBreakdowns)
-    );
+      wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }],
+    };
+    spyOnProperty(closeoutFacade, 'lineItemBreakdowns$').and.returnValue(of(lineItemBreakdowns));
 
-    const loadLaborSpy = spyOn(closeoutFacade, 'loadTotalLaborUsingLineItemData').and.callFake(() => { });
-    const finalPricingSpy = spyOn(closeoutFacade, 'loadFinalPricingUsingLineItemData').and.callFake(() => { });
-    const loadBreakdownSpy = spyOn(closeoutFacade, 'loadBreakdownUsingLineItemData').and.callFake(() => { });
+    const loadLaborSpy = spyOn(closeoutFacade, 'loadTotalLaborUsingLineItemData').and.callFake(() => {});
+    const finalPricingSpy = spyOn(closeoutFacade, 'loadFinalPricingUsingLineItemData').and.callFake(() => {});
+    const loadBreakdownSpy = spyOn(closeoutFacade, 'loadBreakdownUsingLineItemData').and.callFake(() => {});
 
     const component = fixture.componentInstance;
     const estimateId = 'test';
@@ -207,7 +215,7 @@ describe('EstimateCloseoutComponent', () => {
 
   it('exportEstimate method from CloseoutStateService service should be called on exportButton button click', () => {
     const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-    const spyOnExportEstimate = spyOn(closeoutStateService, 'exportEstimate').and.callFake(() => { });
+    const spyOnExportEstimate = spyOn(closeoutStateService, 'exportEstimate').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     const component = fixture.componentInstance;
@@ -222,13 +230,13 @@ describe('EstimateCloseoutComponent', () => {
     const model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    const totalsSpy = spyOn(closeoutFacade, 'updateTotalsUsingLineItemData').and.callFake(() => { });
+    const totalsSpy = spyOn(closeoutFacade, 'updateTotalsUsingLineItemData').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     const component = fixture.componentInstance;
     component.finalPricingPayloadModel = model;
 
-    const aptrinsicSpy = spyOn(component, 'aptriniscHandleDataChange').and.callFake(() => { });
+    const aptrinsicSpy = spyOn(component, 'aptriniscHandleDataChange').and.callFake(() => {});
     fixture.detectChanges();
 
     component.onDataChange(null);
@@ -346,7 +354,7 @@ describe('EstimateCloseoutComponent', () => {
 
   it('ngOnDestroy() should set alive to false', () => {
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    const resetSpy = spyOn(closeoutFacade, 'resetFinalPricing').and.callFake(() => { });
+    const resetSpy = spyOn(closeoutFacade, 'resetFinalPricing').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     const component = fixture.componentInstance;
