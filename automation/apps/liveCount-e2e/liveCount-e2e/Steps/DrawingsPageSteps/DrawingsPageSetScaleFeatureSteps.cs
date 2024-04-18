@@ -57,23 +57,23 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [Then(@"Scale assigned to multiple drawings is retained for (.*)")]
     public void ThenScaleAssignedToMultipleDrawingsIsRetainedFor(string unitOfMeasure)
     {
-      string[] AssignedImperialScale = { imperialScales.oneEighthToOne, imperialScales.oneEighthToOne, imperialScales.oneEighthToOne, imperialScales.oneEighthToOne };
-      string[] AssignedMetricScale = { metricScales.oneTo500, metricScales.oneTo500, metricScales.oneTo500, metricScales.oneTo500 };
-
+      string scaleText;
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          Assert.Equal(AssignedImperialScale, _drawingsHelper.ReturnScaleTextAllDrawings());
+          scaleText = imperialScales.oneEighthToOne;
           break;
-
         case "Metric (centimeters, meters)":
-          Assert.Equal(AssignedMetricScale, _drawingsHelper.ReturnScaleTextAllDrawings());
+          scaleText = metricScales.oneTo500;
           break;
-
         default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
+          throw new System.Exception("Invalid UnitOfMeasure");
       }
+
+      _drawingsPage.WaitForDrawingScaleTextToBeVisibleInRow(scaleText, 0);
+      _drawingsPage.WaitForDrawingScaleTextToBeVisibleInRow(scaleText, 1);
+      _drawingsPage.WaitForDrawingScaleTextToBeVisibleInRow(scaleText, 2);
+      _drawingsPage.WaitForDrawingScaleTextToBeVisibleInRow(scaleText, 3);
     }
 
     [Then(@"Scale assigned to single drawing for (.*) is retained")]
@@ -82,11 +82,11 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          Assert.Equal(imperialScales.oneEighthToOne, _drawingsPage.ReturnTextAssignedDrawingScale(0));
+          _drawingsPage.WaitForDrawingScaleTextToBeVisibleInRow(imperialScales.oneEighthToOne, 0);
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricScales.oneTo500, _drawingsPage.ReturnTextAssignedDrawingScale(0));
+          _drawingsPage.WaitForDrawingScaleTextToBeVisibleInRow(metricScales.oneTo500, 0);
           break;
 
         default:
