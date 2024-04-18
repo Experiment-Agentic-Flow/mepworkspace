@@ -655,6 +655,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           take(1)
         )
         .subscribe(() => {
+          this.isBusy = true;
           this.deleteBomLines(bomLineIds);
         });
   }
@@ -677,22 +678,31 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   private deleteBomLines(bomLineIds: string[]) {
-    this.projectsFacade.deleteBomLines(bomLineIds);
+    for(let index = 0; index <= bomLineIds.length; index = index + 100)
+      {
+        const batch = bomLineIds.slice(index, index + 100);
+        this.projectsFacade.deleteBomLines({Ids: batch});
+      }
 
     this.projectsFacade.isDeleteBomLinesSuccess$
       .pipe(
         take(1),
         filter((isSuccess) => !!isSuccess),
-        switchMap(() => this.projectsFacade.bomLines$),
-        take(1),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((bomLines) => {
-        this.gridOptions.dataSource = this.mapResponse(bomLines.items);
-        this.displaySuccessMessage();
+      .subscribe((_) => {
+        bomLineIds = bomLineIds.slice(100);
+        if (bomLineIds.length === 0) {
+          this.loadAllBomLines(this.selectedBom.id).then((bomLines) => {
+            this.gridOptions.dataSource = this.mapResponse(bomLines);
+            this.isBusy = false;
+            this.displaySuccessMessage();
+          });
+        }
       });
 
-    this.projectsFacade.isDeleteBomLinesFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.projectsFacade.isDeleteBomLinesFailure$.pipe(take(1)).subscribe(() => {
+      this.isBusy = false;
       this.displayErrorMessage();
     });
   }

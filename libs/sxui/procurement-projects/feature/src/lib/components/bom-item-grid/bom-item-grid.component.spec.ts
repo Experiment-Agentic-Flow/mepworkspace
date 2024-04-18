@@ -745,8 +745,8 @@ describe('BomGridComponent', () => {
       expect((component as any).canDeleteBomLines).toBe(BomItemDeleteModalEnum.Allowed);
     }));
 
-    it('should handle delete bom lines subscriptions', () => {
-      spyOn((component as any), 'mapResponse');
+    it('should handle delete bom lines subscriptions', fakeAsync(() => {
+      spyOn((component as any), "loadAllBomLines").and.returnValue(Promise.resolve([]));
       spyOn((component as any), 'displaySuccessMessage');
       spyOn((component as any), 'displayErrorMessage');
 
@@ -758,12 +758,13 @@ describe('BomGridComponent', () => {
       (component as any).deleteBomLines(bomLineIds);
 
       fixture.detectChanges();
+      tick();
 
-      expect(projectsFacade.deleteBomLines).toHaveBeenCalledWith(bomLineIds);
-      expect((component as any).mapResponse).toHaveBeenCalled();
+      expect(projectsFacade.deleteBomLines).toHaveBeenCalledWith({Ids: bomLineIds});
+      expect((component as any).loadAllBomLines).toHaveBeenCalled();
       expect((component as any).displaySuccessMessage).toHaveBeenCalled();
       expect((component as any).displayErrorMessage).not.toHaveBeenCalled();
-    });
+    }));
   });
 
   describe('Delete BOM', () => {
@@ -799,9 +800,8 @@ describe('BomGridComponent', () => {
       component['deleteBom']('1');
     });
 
-    it('should call displaySuccessMessage', () => {
-
-      spyOn((component as any), 'mapResponse');
+    it('should call displaySuccessMessage', fakeAsync(() => {
+      spyOn((component as any), "loadAllBomLines").and.returnValue(Promise.resolve([]));
       spyOn((component as any), 'displaySuccessMessage');
       spyOn((component as any), 'displayErrorMessage');
       spyOn(projectsFacade, 'deleteBomLines');
@@ -809,12 +809,13 @@ describe('BomGridComponent', () => {
       (component as any).deleteBomLines(bomLineIds);
 
       fixture.detectChanges();
+      tick();
 
-      expect(projectsFacade.deleteBomLines).toHaveBeenCalledWith(bomLineIds);
-      expect((component as any).mapResponse).toHaveBeenCalled();
+      expect(projectsFacade.deleteBomLines).toHaveBeenCalledWith({Ids: bomLineIds});
+      expect((component as any).loadAllBomLines).toHaveBeenCalled();
       expect((component as any).displaySuccessMessage).toHaveBeenCalled();
       expect((component as any).displayErrorMessage).not.toHaveBeenCalled();
-    });
+    }));
 
     it('should display delete BOM dialog', () => {
       const deleteBomLine = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(

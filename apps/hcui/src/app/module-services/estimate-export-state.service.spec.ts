@@ -15,7 +15,7 @@ describe('EstimateExportStateService', () => {
     closeoutState$: EMPTY,
   });
   const drawingsFacadeStub = <any>{
-    allDrallActiveDrawingsawings$: EMPTY,
+    allActiveDrawings$: EMPTY,
   };
   const summaryServiceStub = <any>{
     getSummaryWithDrawings() {

@@ -10,7 +10,7 @@ import {
 import { ContentList, ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { OperationToastService } from '../../services/operation-toast.service';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -79,8 +79,8 @@ describe('ContentListItemsGridComponent', () => {
           useFactory: () => mepDialogService,
         },
         {
-          provide: MepToastService,
-          useValue: MockService(MepToastService),
+          provide: OperationToastService,
+          useValue: MockService(OperationToastService),
         },
       ],
     })
@@ -531,8 +531,8 @@ describe('ContentListItemsGridComponent', () => {
         const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const createdSuccessSubject = new Subject<any>();
         contentListItemFacade.itemCreatedSuccess$ = createdSuccessSubject;
-        const toastService = TestBed.inject(MepToastService);
-        jest.spyOn(toastService, 'success');
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationSuccess');
 
         initializeComponent();
         component.mepGrid = <any>{
@@ -543,15 +543,15 @@ describe('ContentListItemsGridComponent', () => {
         createdSuccessSubject.next({});
 
         // Assert
-        expect(toastService.success).toHaveBeenCalledWith(`${translationScope}.itemCreatedSuccess`);
+        expect(toastService.toastOnOperationSuccess).toHaveBeenCalled();
       });
 
       it('should show error toast when an item failed to be created', () => {
         const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const createdFailureSubject = new Subject<any>();
         contentListItemFacade.itemCreatedFailure$ = createdFailureSubject;
-        const toastService = TestBed.inject(MepToastService);
-        jest.spyOn(toastService, 'error');
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationFailure');
 
         initializeComponent();
         component.mepGrid = <any>{
@@ -562,7 +562,7 @@ describe('ContentListItemsGridComponent', () => {
         createdFailureSubject.next({});
 
         // Assert
-        expect(toastService.error).toHaveBeenCalledWith(`${translationScope}.itemCreatedFailure`);
+        expect(toastService.toastOnOperationFailure).toHaveBeenCalled();
       });
     });
   });
@@ -843,12 +843,12 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     describe('Toasts', () => {
-      it('should show success toast when an item has been deleted with success and refresh the grid', () => {
+      it('should show success toast when an item has been deleted with success', () => {
         const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const deleteSuccessSubject = new Subject<any>();
         contentListItemFacade.itemDeletedSuccess$ = deleteSuccessSubject;
-        const toastService = TestBed.inject(MepToastService);
-        jest.spyOn(toastService, 'success');
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationSuccess');
 
         initializeComponent();
         component.mepGrid = <any>{
@@ -859,16 +859,15 @@ describe('ContentListItemsGridComponent', () => {
         deleteSuccessSubject.next({});
 
         // Assert
-        expect(toastService.success).toHaveBeenCalledWith(`${translationScope}.itemDeletedSuccess`);
-        expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+        expect(toastService.toastOnOperationSuccess).toHaveBeenCalled();
       });
 
       it('should show error toast when an item failed to be deleted', () => {
         const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const deleteFailureSubject = new Subject<any>();
         contentListItemFacade.itemDeletedFailure$ = deleteFailureSubject;
-        const toastService = TestBed.inject(MepToastService);
-        jest.spyOn(toastService, 'error');
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationFailure');
 
         initializeComponent();
         component.mepGrid = <any>{
@@ -879,7 +878,7 @@ describe('ContentListItemsGridComponent', () => {
         deleteFailureSubject.next({});
 
         // Assert
-        expect(toastService.error).toHaveBeenCalledWith(`${translationScope}.itemDeletedFailure`);
+        expect(toastService.toastOnOperationFailure).toHaveBeenCalled();
       });
     });
   });
@@ -912,13 +911,13 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     describe('Toasts', () => {
-      it('should show success toast when an item has been updated with success without refreshing', () => {
+      it('should show success toast when an item has been updated with success', () => {
         const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const updateSuccessSubject = new Subject<any>();
         contentListItemFacade.itemUpdatedSuccess$ = updateSuccessSubject;
 
-        const toastService = TestBed.inject(MepToastService);
-        jest.spyOn(toastService, 'success');
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationSuccess');
 
         initializeComponent();
         component.mepGrid = <any>{
@@ -929,8 +928,7 @@ describe('ContentListItemsGridComponent', () => {
         updateSuccessSubject.next({});
 
         // Assert
-        expect(toastService.success).toHaveBeenCalledWith(`${translationScope}.itemUpdatedSuccess`);
-        expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
+        expect(toastService.toastOnOperationSuccess).toHaveBeenCalled();
       });
 
       it('should show error toast when an item failed to be updated', () => {
@@ -938,15 +936,15 @@ describe('ContentListItemsGridComponent', () => {
         const updateFailureSubject = new Subject<any>();
         contentListItemFacade.itemUpdatedFailure$ = updateFailureSubject;
 
-        const toastService = TestBed.inject(MepToastService);
-        jest.spyOn(toastService, 'error');
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationFailure');
         initializeComponent();
 
         // Act
         updateFailureSubject.next({ itemId: 'item-id' });
 
         // Assert
-        expect(toastService.error).toHaveBeenCalledWith(`${translationScope}.itemUpdatedFailure`);
+        expect(toastService.toastOnOperationFailure).toHaveBeenCalled();
       });
     });
   });

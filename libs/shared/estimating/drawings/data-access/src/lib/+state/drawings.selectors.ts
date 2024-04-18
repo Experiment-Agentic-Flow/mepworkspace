@@ -2,6 +2,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import {
   ConnectFileOrFolderItem,
   Drawing,
+  DrawingsSelection,
   DrawingsSelectionOptions,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
@@ -10,6 +11,8 @@ import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { excludeFilesAndEmptyFoldersAndSortByName, mapToConnectFileOrFolderItems } from '@hcworkspace/shared/platform/project-files/util';
 import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
 import { UNSYNCED_DRAWINGS_FEATURE_KEY, UnSyncedDrawingsState } from './unsynced-drawings.reducer';
+import { FSObject } from 'trimble-connect-sdk';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 const getUnsyncedDrawingsState = createFeatureSelector<UnSyncedDrawingsState>(UNSYNCED_DRAWINGS_FEATURE_KEY);
@@ -19,7 +22,7 @@ const getDrawingsLoaded = createSelector(getDrawingsState, (state: DrawingsState
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
 const getActiveSort = createSelector(getDrawingsState, (state) => state.activeSort);
 const getDrawingsList = createSelector(getDrawingsState, (state) => state.drawingsList);
-const getAllDrawings = createSelector(getDrawingsList, getActiveSort, (drawingsList: Drawing[], activeSort) => {
+const getSortedDrawings = createSelector(getDrawingsList, getActiveSort, (drawingsList: Drawing[], activeSort) => {
   const sortedList = [...drawingsList].sort((a, b) => {
     if (a[activeSort.sortBy] === b[activeSort.sortBy]) {
       return activeSort.sortOrder === 'asc'
@@ -52,6 +55,14 @@ const getAllDrawings = createSelector(getDrawingsList, getActiveSort, (drawingsL
   return sortedList;
 });
 
+const getAllActiveDrawings = createSelector(getSortedDrawings, (drawings: Drawing[]) => {
+  return drawings.filter(drawing => !drawing.activeVersionId);
+});
+
+const getAllActiveAndInactiveDrawings = createSelector(getSortedDrawings, (drawings: Drawing[]) => {
+  return drawings;
+});
+
 const getConvertingDrawings = createSelector(getDrawingsState, (state: DrawingsState) => {
   return state.convertingList;
 });
@@ -68,11 +79,11 @@ const getAllDrawingScales = createSelector(getDrawingsState, getDrawingsLoaded, 
 });
 
 const getSelectedId = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedId);
-const getSelectedDrawings = createSelector(getAllDrawings, getSelectedId, (drawings, id) =>
+const getSelectedDrawing = createSelector(getAllActiveDrawings, getSelectedId, (drawings, id) =>
   drawings.find((d) => d.id === id)
 );
 
-const getIsDigitalDrawing = createSelector(getSelectedDrawings, (selectedDrawing: Drawing) => {
+const getIsDigitalDrawing = createSelector(getSelectedDrawing, (selectedDrawing: Drawing) => {
   return selectedDrawing ? selectedDrawing.isDigitalDrawing : false;
 });
 
@@ -85,7 +96,7 @@ const getCalibratedDrawingScale = createSelector(
   (state: DrawingsState) => state.calibratedDrawingScale
 );
 
-const getActiveDrawingScale = createSelector(getSelectedDrawings, getScales, (drawing, scales) => {
+const getActiveDrawingScale = createSelector(getSelectedDrawing, getScales, (drawing, scales) => {
   let result: Scale = null;
   if (drawing && drawing.scale) {
     // If drawing has as scale, it is a "new" scale and we can use it straight from the drawing
@@ -150,70 +161,109 @@ const getCurrentDrawingsSelection = createSelector(
   (unSyncedDrawings) => unSyncedDrawings.currentDrawingsSelection
 );
 
-const getDrawingsFilesAndFolders = createSelector(
+const getDrawingsFilesAndFolders = (filesAndFolders: FSObject[], selectedProject: ProjectResponse, allDrawings: Drawing[]) => {
+  const drawingsFilesOrFolders: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(
+    filesAndFolders,
+    selectedProject?.rootId
+  );
+  const drawingsConnectFileIds = allDrawings.map((drawing) => drawing.connectFileId).filter(Boolean);
+  const filteredItems = drawingsFilesOrFolders.filter(
+    (item) => item.type == FOLDER_TYPE || drawingsConnectFileIds?.includes(item.id)
+  );
+
+  return excludeFilesAndEmptyFoldersAndSortByName(filteredItems);
+}
+
+const getUnmanagedDrawingsFromFilesAndFolders = (allDrawings: Drawing[], drawingsFilesAndFolders: ConnectFileOrFolderItem[]) => {
+  return allDrawings.filter((drawing) => {
+    return (
+      !drawing.connectFileId ||
+      !drawingsFilesAndFolders.some((file) => file.id === drawing.connectFileId && file.parentId)
+    );
+  });
+};
+
+const getCurrentDrawingsFromSelection = (allDrawings: Drawing[], unmanagedDrawings: Drawing[], selection: DrawingsSelection, drawingsFilesAndFolders: ConnectFileOrFolderItem[]) => {
+  switch (selection?.type) {
+    case DrawingsSelectionOptions.unmanaged: {
+      return unmanagedDrawings;
+    }
+    case DrawingsSelectionOptions.folder: {
+      const selectedFiles = drawingsFilesAndFolders.filter((fileOrFolder) => fileOrFolder.parentId === selection.id);
+      const filteredDrawingList = allDrawings.filter((drawing) => {
+        return selectedFiles.some((selectedConnectFile) => drawing.connectFileId === selectedConnectFile.id);
+      });
+
+      return filteredDrawingList;
+    }
+    case DrawingsSelectionOptions.all:
+    default:
+      return allDrawings;
+  }
+}
+
+const getActiveDrawingsFilesAndFolders = createSelector(
   projectsQuery.getFilesAndFolders,
   projectsQuery.getSelectedProject,
-  getAllDrawings,
+  getAllActiveDrawings,
   (filesAndFolders, selectedProject, allDrawings) => {
-    const drawingsFilesOrFolders: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(
-      filesAndFolders,
-      selectedProject?.rootId
-    );
-
-    const drawingsConnectFileIds = allDrawings.map((drawing) => drawing.connectFileId).filter(Boolean);
-    const filteredItems = drawingsFilesOrFolders.filter(
-      (item) => item.type == FOLDER_TYPE || drawingsConnectFileIds?.includes(item.id)
-    );
-
-    return excludeFilesAndEmptyFoldersAndSortByName(filteredItems);
+    return getDrawingsFilesAndFolders(filesAndFolders, selectedProject, allDrawings);
   }
 );
 
-const getUnmanagedDrawings = createSelector(
-  getAllDrawings,
-  getDrawingsFilesAndFolders,
+const getActiveAndInactiveDrawingsFilesAndFolders = createSelector(
+  projectsQuery.getFilesAndFolders,
+  projectsQuery.getSelectedProject,
+  getAllActiveAndInactiveDrawings,
+  (filesAndFolders, selectedProject, allDrawings) => {
+    return getDrawingsFilesAndFolders(filesAndFolders, selectedProject, allDrawings);
+  }
+);
+
+const getUnmanagedActiveDrawings = createSelector(
+  getAllActiveDrawings,
+  getActiveDrawingsFilesAndFolders,
   (allDrawings, drawingsFilesAndFolders) => {
-    return allDrawings.filter((drawing) => {
-      return (
-        !drawing.connectFileId ||
-        !drawingsFilesAndFolders.some((file) => file.id === drawing.connectFileId && file.parentId)
-      );
-    });
+    return getUnmanagedDrawingsFromFilesAndFolders(allDrawings, drawingsFilesAndFolders);
   }
 );
 
-const getCurrentDrawings = createSelector(
-  getAllDrawings,
-  getUnmanagedDrawings,
-  getCurrentDrawingsSelection,
-  getDrawingsFilesAndFolders,
-  (allDrawings, unmanagedDrawings, selection, drawingsFilesAndFolders) => {
-    switch (selection?.type) {
-      case DrawingsSelectionOptions.unmanaged: {
-        return unmanagedDrawings;
-      }
-      case DrawingsSelectionOptions.folder: {
-        const selectedFiles = drawingsFilesAndFolders.filter((fileOrFolder) => fileOrFolder.parentId === selection.id);
-        const filteredDrawingList = allDrawings.filter((drawing) => {
-          return selectedFiles.some((selectedConnectFile) => drawing.connectFileId === selectedConnectFile.id);
-        });
+const getUnmanagedActiveAndInactiveDrawings = createSelector(
+  getAllActiveAndInactiveDrawings,
+  getActiveAndInactiveDrawingsFilesAndFolders,
+  (allDrawings, drawingsFilesAndFolders) => {
+    return getUnmanagedDrawingsFromFilesAndFolders(allDrawings, drawingsFilesAndFolders);
+  }
+);
 
-        return filteredDrawingList;
-      }
-      case DrawingsSelectionOptions.all:
-      default:
-        return allDrawings;
-    }
+const getCurrentActiveDrawings = createSelector(
+  getAllActiveDrawings,
+  getUnmanagedActiveDrawings,
+  getCurrentDrawingsSelection,
+  getActiveDrawingsFilesAndFolders,
+  (allDrawings, unmanagedDrawings, selection, drawingsFilesAndFolders) => {
+    return getCurrentDrawingsFromSelection(allDrawings, unmanagedDrawings, selection, drawingsFilesAndFolders);
+  }
+);
+
+const getCurrentActiveAndInactiveDrawings = createSelector(
+  getAllActiveAndInactiveDrawings,
+  getUnmanagedActiveAndInactiveDrawings,
+  getCurrentDrawingsSelection,
+  getActiveAndInactiveDrawingsFilesAndFolders,
+  (allDrawings, unmanagedDrawings, selection, drawingsFilesAndFolders) => {
+    return getCurrentDrawingsFromSelection(allDrawings, unmanagedDrawings, selection, drawingsFilesAndFolders);
   }
 );
 
 export const drawingsQuery = {
   getDrawingsLoaded,
   getError,
-  getAllDrawings,
+  getAllActiveDrawings,
+  getAllActiveAndInactiveDrawings,
   getConvertingDrawings,
   getSelectedId,
-  getSelectedDrawings,
+  getSelectedDrawing,
   getAllDrawingScales,
   getActiveDrawingScale,
   getSelectedScaleId,
@@ -235,7 +285,11 @@ export const drawingsQuery = {
   getDrawingOverlayList,
 
   getCurrentDrawingsSelection,
-  getCurrentDrawings,
-  getDrawingsFilesAndFolders,
-  getUnmanagedDrawings,
+  
+  getCurrentActiveDrawings,
+  getCurrentActiveAndInactiveDrawings,
+  getActiveDrawingsFilesAndFolders,
+  getActiveAndInactiveDrawingsFilesAndFolders,
+  getUnmanagedActiveDrawings,
+  getUnmanagedActiveAndInactiveDrawings,
 };
