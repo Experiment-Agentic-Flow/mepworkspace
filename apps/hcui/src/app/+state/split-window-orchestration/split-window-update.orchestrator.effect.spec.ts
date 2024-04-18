@@ -165,5 +165,5 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
         expect(broadcastService.publish).not.toHaveBeenCalled();
       })
     });
-  })
+  });
 });
