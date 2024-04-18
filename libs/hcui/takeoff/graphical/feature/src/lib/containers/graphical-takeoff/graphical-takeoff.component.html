@@ -7,13 +7,13 @@
   [mepSpinner]="isSpinnerVisible$ | async"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
-  class="hasBreadcrumbs"  
+  class="hasBreadcrumbs"
   [style.--snackbar-bottom]="autoTakeoffSnackbarBottom"
 >
   <ng-container *ngIf="!isDrawingCompareMode">
     <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
       <as-split-area
-        id="takeoffCanvasSplitArea"        
+        id="takeoffCanvasSplitArea"
         [size]="canvasSplitSize"
         [maxSize]="defaultCanvasSplit"
         style="overflow: hidden"
@@ -24,7 +24,7 @@
           [hasBottomPanel]="true"
           [drawingViewToolbarPosition]="drawingViewToolbarPosition"
           [takeoffIdToSelect]="selectedItemIdFromAuditTrail$"
-          (scaleChanged)="onScaleChanged($event)"          
+          (scaleChanged)="onScaleChanged($event)"
           (canvasCallback)="onCanvasCallback($event)"
           (canvasLineItemAnnotationsUpdated)="updateLineItemAnnotationGroup($event)"
           (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
@@ -38,7 +38,7 @@
           (snackbarOk)="onAnnotationLinkBtnClicked()"
           (snackbarCancel)="onAnnotationLinkCancelled()"
           [config]="drawingSnackbarService.annotationLinkConfig"
-          [isOkBtnDisabled]="(stateService.selectedAnnotationGroup$ | async) == null"
+          [isOkBtnDisabled]="(stateService.selectedAnnotationGroup$ | async) === null"
         ></mep-snackbar>
       </as-split-area>
       <as-split-area
@@ -49,40 +49,17 @@
         [order]="2"
       >
         <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
-          <div id="takeoff-toolbar" *transloco="let t; read: 'graphicalTakeoffFeature'">
-            <mep-takeoff-toolbar
-              [showHvacTakeoff]="showHvacTakeoff$ | async"
-              [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
-              [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
-              [showRecommendedTakeoff]="showRecommendedTakeoff$ | async"
-              [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (disableBottomPanel$ | async)"
-              [isSaveEditedAssembliesEnabled]="isSaveEditedAssembliesEnabled"
-              [(activeToolbarItem)]="activeToolbarItem"
-              [showNextButton]="false"
-              [nextButtonText]="t('nextSummary')"
-              [nextButtonRouterLink]="summaryRouterLink"
-              (searchClicked)="onTakeOffToolbarSearch()"
-              (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
-              (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
-              (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
-              (hvacTakeoffClicked)="onTakeoffToolbarHvacTakeoff()"
-              (assembliesTakeoffClicked)="onTakeoffToolbarAssembliesTakeoff()"
-              (estimateAssembliesTakeoffClicked)="onTakeoffToolbarEstimateAssembliesTakeoff()"
-              (recommendedTakeoffClicked)="onTakeoffToolbarRecommendedTakeoff()"
-              (activeToolbarItemChange)="onActiveToolbarItemChange()"
-              [allowCombinePrimaryDrawing]="false"
-            >
-            </mep-takeoff-toolbar>
-          </div>
-          <div class="bottom-panel-container">
-            <mep-takeoff-bottom-panel
-              [activePanel]="activeBottomPanel"
-              [isPanelOpen]="isBottomPanelOpen"              
-              (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
-              (duplicateItemPanelOpenChangeFromAuditTrail)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
-            >
-            </mep-takeoff-bottom-panel>
-          </div>
+          <mep-takeoff-bottom-panel
+            [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (disableBottomPanel$ | async)"
+            [showNextButton]="false"
+            (onTakeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"
+            [allowCombinePrimaryDrawing]="false"
+            [activePanel]="activeBottomPanel"
+            [isPanelOpen]="isBottomPanelOpen"
+            (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
+            (duplicateItemPanelOpenChangeFromAuditTrail)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
+          >
+          </mep-takeoff-bottom-panel>
         </div>
       </as-split-area>
     </as-split>

@@ -30,6 +30,7 @@ import {
   DxDataGridModule,
   DxNumberBoxModule,
   DxPopupModule,
+  DxToolbarModule,
   DxTooltipModule,
 } from 'devextreme-angular';
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
@@ -154,6 +155,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     RouterModule,
     FormsModule,
     ReactiveFormsModule,
+    DxToolbarModule,
     HcuiTakeoffEstimateUiModule.forRoot(),
     SharedContentUnifiedSearchFeatureModule,
     DxDataGridModule,
@@ -209,7 +211,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     CountLengthCellTemplateComponent,
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
-    TakeoffBottomPanelComponent,    
+    TakeoffBottomPanelComponent,
     UnableToEditAssemblyPopup
   ],
   providers: [
