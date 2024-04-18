@@ -5,6 +5,8 @@ import { HttpClient } from '@angular/common/http';
 import { WBS_REFERENCE_DATA_BASE_URI } from '@hcworkspace/hcui/wbs/tokens';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsFilter } from '../models/wbsFilter';
+import { WbsTreeToCreate } from '../models/wbsTreeToCreate';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 
 @Injectable({
   providedIn: 'root'
@@ -27,5 +29,23 @@ export class WbsService {
       treeId: treeId
     };
     return this.httpClient.post<WbsNode[]>(`${this.wbsReferenceDataURI}/wbs/updateTags`, bodyRequest);
+  }
+
+  createForest(customerForest: string, treeToCreate: WbsTreeToCreate): Observable<WbsTreeResponse> {
+    const bodyRequest = {
+      customerForest: customerForest,
+      treeToCreate: treeToCreate
+    };
+
+    return this.httpClient.post<WbsTreeResponse>(`${this.wbsReferenceDataURI}/wbs/createforest`, bodyRequest);
+  }
+
+  createTree(customerForest: string, treeToCreate: WbsTreeToCreate): Observable<WbsTreeResponse> {
+    const bodyRequest = {
+      customerForest: customerForest,
+      treeToCreate: treeToCreate
+    };
+
+    return this.httpClient.post<WbsTreeResponse>(`${this.wbsReferenceDataURI}/wbs/createtrees`, bodyRequest);
   }
 }
