@@ -14,7 +14,6 @@ import { ABOUT_DIALOG_FACADE_TOKEN, IAboutDialogFacade } from '../../../../../..
 export class AboutDialogComponent implements OnInit {
   @Input() componentTitle: string;
   @Input() data: AboutInfo;
-  @Input() visible: boolean;
 
 
   @Output() close = new EventEmitter();
@@ -32,7 +31,6 @@ export class AboutDialogComponent implements OnInit {
 
   closeWindow() {
     this.aboutDialogFacade.closeWindow();
-    this.visible = false;
     this.close.emit();
   }
 

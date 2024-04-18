@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ConvertOptionsComponent } from "../../components/workspace/convert-options/convert-options.component";
 import { ConvertOptions } from "../../models/convert-options-info";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
@@ -12,7 +16,6 @@ export class PlaceCouplingDialog implements PopupDialog {
    convertOptions.systemName="MySystem";
     sysquePopupConfig.data = convertOptions;
     sysquePopupConfig.component.data = sysquePopupConfig.data
-    sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 650;
     sysquePopupConfig.height = 520;
     sysquePopupConfig.componentTitle = "Place Couplings";

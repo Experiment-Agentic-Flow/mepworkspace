@@ -1,3 +1,8 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+ 
+
 import { AnnotationSettingsComponent } from "../../components/workspace/annotation-settings/annotation-settings.component";
 import { AnnotationSettingsInfo } from "../../models/annotation-settings";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
@@ -28,7 +33,6 @@ describe('AnnotationSettingsDialog', () => {
 
     it('should set the correct properties for SysquePopupConfig', () => {
         annotationSettingsDialog.create(sysquePopupConfig);
-        expect(sysquePopupConfig.visible).toEqual(true);
         expect(sysquePopupConfig.width).toEqual(1490);
         expect(sysquePopupConfig.height).toEqual(823);
         expect(sysquePopupConfig.componentTitle).toEqual('Annotation Settings');

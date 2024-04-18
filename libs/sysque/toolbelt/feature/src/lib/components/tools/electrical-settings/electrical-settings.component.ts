@@ -24,10 +24,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 })
 export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   @Input() data: ElectricalSettingsInfo;
-  @Input() visible: boolean;
   @Input() componentTitle: string;
-  @Input() width: number;
-  @Input() height: number;
   @Output() close = new EventEmitter();
   isEnableTooltips: boolean;
   isNominalSize: boolean = false;
@@ -353,7 +350,6 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
   closeWindow() {
     this.electricalSettingsFacade.closeWindow();
-    this.visible = false;
     this.close.emit();
   }
 }

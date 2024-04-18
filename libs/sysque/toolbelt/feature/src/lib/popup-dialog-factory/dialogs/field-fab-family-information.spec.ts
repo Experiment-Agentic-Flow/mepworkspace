@@ -28,10 +28,6 @@ describe('AddFamilyInformationForImageDialog', () => {
       expect(config.component).toBe(FieldFabFamilyInformation);
     });
 
-    it('should set visible to true', () => {
-      expect(config.visible).toBe(true);
-    });
-
     it('should set width to 1210', () => {
       expect(config.width).toBe(1210);
     });

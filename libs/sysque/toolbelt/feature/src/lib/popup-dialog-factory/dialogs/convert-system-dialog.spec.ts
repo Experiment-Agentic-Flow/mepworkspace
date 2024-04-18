@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { CovertSystemDialog } from './convert-system-dialog';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { ConvertOptionsComponent } from '../../components/workspace/convert-options/convert-options.component';
@@ -46,11 +50,6 @@ describe('CovertSystemDialog', () => {
     it('should set the data property of the component to the data property of sysquePopupConfig', () => {
       covertSystemDialog.create(sysquePopupConfig);
       expect(sysquePopupConfig.component.data).toBe(sysquePopupConfig.data);
-    });
-
-    it('should set visible to true', () => {
-      covertSystemDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.visible).toBe(true);
     });
 
     it('should set width to 650', () => {

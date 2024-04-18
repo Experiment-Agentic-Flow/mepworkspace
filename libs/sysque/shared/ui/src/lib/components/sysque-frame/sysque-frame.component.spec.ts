@@ -3,7 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SysQuePopupComponent } from './sysque-popup-frame.component';
+import { SysQuePopupComponent } from './sysque-frame.component';
 
 describe('SysQuePopupComponent', () => {
   let component: SysQuePopupComponent;

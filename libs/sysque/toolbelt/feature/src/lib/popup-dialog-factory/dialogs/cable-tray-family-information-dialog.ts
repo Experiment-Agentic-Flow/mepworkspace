@@ -9,7 +9,6 @@ import { PopupDialog } from '../popup-dialog.interface';
 export class CableTrayFamilyInformationDialog implements PopupDialog {
   create(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = CableTrayFamilyInformation;
-    sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 1080;
     sysquePopupConfig.height = 915;
     sysquePopupConfig.componentTitle = '';

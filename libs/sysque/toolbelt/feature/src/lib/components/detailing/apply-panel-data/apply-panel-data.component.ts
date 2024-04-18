@@ -22,10 +22,7 @@ import { DxSelectBoxComponent } from 'devextreme-angular';
 })
 export class ApplyPanelDataComponent implements OnInit {
   @Input() data: any;
-  @Input() visible: boolean = false;
   @Input() componentTitle: string;
-  @Input() width: number;
-  @Input() height: number;
   @Output() close = new EventEmitter();
   projectList: string[];
   panelList: string[];
@@ -176,14 +173,12 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   closeWindow() {
-    this.visible = false;
     this.panelDataFacade.closeWindow();
     this.close.emit();
   }
 
   windowResize(alertHeight: number) {
     this.panelDataFacade.windowResize(alertHeight);
-    this.height = alertHeight;
   }
 
   onProjectValueChanged(event: any) {
@@ -326,14 +321,11 @@ export class ApplyPanelDataComponent implements OnInit {
     this.validSelection$ = this.panelDataFacade.validateSelection();
     this.validSelectionSubscription = this.validSelection$.subscribe((response: string) => {
       if (response == PanelCircuitDataReturnCodes.ValidSelection.toString()) {
-        this.visible = true;
         this.isValid = true;
       } else if (response == PanelCircuitDataReturnCodes.SelectionMismatch.toString()) {
         this.isValid = false;
-        this.visible = false;
         this.showAlert(response);
       } else if (response == PanelCircuitDataReturnCodes.NoSelection.toString()) {
-        this.visible = false;
         this.isValid = false;
         this.showAlert(response);
       }

@@ -24,9 +24,7 @@ import { ConvertOptionState } from '../../../models/convert-option-state';
 })
 export class ConvertOptionsComponent implements OnInit {
   @Input() data: ConvertOptions;
-  @Input() visible: boolean;
   @Input() componentTitle: string = '';
-  @Input() width: number;
   @Input() height: number;
   @Output() close = new EventEmitter();
   isRetain: boolean = false;
@@ -118,7 +116,6 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   closeWindow() {
-    this.visible = false;
     this.messageHandler.sendRequest(GlobalConstants.CloseBtnClick);
     this.ngOnDestroy();
     this.close.emit();

@@ -31,7 +31,6 @@ describe('AboutDialog', () => {
 
   it('should set the correct properties for SysquePopupConfig', () => {
     aboutDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(700);
     expect(sysquePopupConfig.height).toEqual(515);
     expect(sysquePopupConfig.componentTitle).toEqual('');

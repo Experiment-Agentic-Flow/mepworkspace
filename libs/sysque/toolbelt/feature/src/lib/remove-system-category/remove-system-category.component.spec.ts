@@ -10,7 +10,7 @@ import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import {
   IRemoveSystemCategoryFacade,
-  REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN,
+  REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN
 } from '../../../../data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 
@@ -75,7 +75,6 @@ describe('RemoveSystemCategoryComponent', () => {
     component.closeWindow();
   
     // Assert
-    expect(component.visible).toBe(false);
     expect(component.close.emit).toHaveBeenCalled();
   });
   

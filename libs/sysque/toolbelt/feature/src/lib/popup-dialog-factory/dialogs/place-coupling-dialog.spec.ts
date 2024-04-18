@@ -52,11 +52,6 @@ describe('PlaceCouplingDialog', () => {
       expect(sysquePopupConfig.component.data).toBe(sysquePopupConfig.data);
     });
 
-    it('should set visible to true', () => {
-      placeCouplingDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.visible).toBe(true);
-    });
-
     it('should set width to 650', () => {
       placeCouplingDialog.create(sysquePopupConfig);
       expect(sysquePopupConfig.width).toBe(650);

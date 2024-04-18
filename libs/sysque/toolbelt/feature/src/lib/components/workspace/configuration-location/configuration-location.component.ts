@@ -25,10 +25,7 @@ import { SystemInfo } from '../../../../../../data-access/src/lib/domain/system-
 export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   @Input() data: ConfigurationLocationInfo;
   @Input() fittingsList$: Observable<Item[]>;
-  @Input() visible: boolean;
   @Input() componentTitle: string;
-  @Input() width: number;
-  @Input() height: number;
   @Output() close = new EventEmitter();
   revertButtonClicked: boolean = false;
   systemInfo$: Observable<SystemInfo[]>;
@@ -67,7 +64,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   closeWindow() {
     const response = this.configurationLocationFacade.closeWindow();
     if (response) {
-      this.visible = false;
       this.close.emit();
     }
   }
@@ -110,7 +106,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
 
   onDismissClick() {
     this.configurationLocationFacade.windowResize(this.nonAlertHeight);
-    this.height = this.nonAlertHeight;
     this.showOrNotShow = false;
     this.warningMessage = '';
   }
@@ -147,7 +142,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     this.isApplyDisabledButton = false;
     this.configurationLocationFacade.windowResize(this.alertHeight);
     this.showOrNotShow = true;
-    this.height = this.alertHeight;
     this.warningMessage = messageAlert;
     this.alertType = alertType;
   }

@@ -13,7 +13,6 @@ export class PanelDialog implements PopupDialog {
     sysquePopupConfig.data =[];
     (sysquePopupConfig.data as string[]) = [ "project1", "project2", "project3" ];
     sysquePopupConfig.component.data = sysquePopupConfig.data
-    sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 613;
     sysquePopupConfig.height = 450;
     sysquePopupConfig.componentTitle = "Apply Panel / Circuit ID";

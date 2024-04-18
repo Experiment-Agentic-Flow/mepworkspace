@@ -23,10 +23,7 @@ import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysq
 })
 export class SystemManagerComponent implements OnInit {
   @Input() data: SystemManagerInfo;
-  @Input() visible: boolean;
   @Input() componentTitle: string;
-  @Input() width: number;
-  @Input() height: number;
   @Output() close = new EventEmitter();
   public systemsChecked: string[] = [];
   public isChecked = false;
@@ -207,13 +204,11 @@ export class SystemManagerComponent implements OnInit {
 
   public onDismissClick(): void {
     this.systemManagerFacade.onWindowResize(this.nonAlertHeight);
-    this.height = this.nonAlertHeight;
     this.warningMessage = '';
   }
 
   public showAlert(message: string, alertType: string): void {
     this.systemManagerFacade.onWindowResize(this.alertHeight);
-    this.height = this.alertHeight;
     this.warningMessage = message;
     this.alertType = alertType;
   }

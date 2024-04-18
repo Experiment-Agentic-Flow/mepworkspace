@@ -30,7 +30,6 @@ describe('ApplyConduitIdDialog', () => {
 
   it('should set the correct properties for SysquePopupConfig', () => {
     applyConduitIdDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(320);
     expect(sysquePopupConfig.height).toEqual(208);
     expect(sysquePopupConfig.componentTitle).toEqual('Apply Conduit ID');

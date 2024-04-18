@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { SpecificationSettingsDialog } from './specification-settings-dailog';
 import { CircuitParameterContainerComponent } from '../../../../../feature/src/lib/components/circuit-parameter-container/circuit-parameter-container.component';
 import { SpecificationSettingsInfo } from '../../models/specification-settings';
@@ -25,7 +29,6 @@ describe('SpecificationSettingsDialog', () => {
 
     it('should set the correct properties for SysquePopupConfig', () => {
         specificationSettingsDialog.create(sysquePopupConfig);
-        expect(sysquePopupConfig.visible).toEqual(true);
         expect(sysquePopupConfig.width).toEqual(1530);
         expect(sysquePopupConfig.height).toEqual(980);
         expect(sysquePopupConfig.componentTitle).toEqual('Specification Settings');

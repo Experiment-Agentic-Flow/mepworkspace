@@ -22,9 +22,6 @@ import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cab
   styleUrls: ['./sysque-system-category-options.component.scss'],
 })
 export class SysqueSystemCategoryOptionsComponent implements OnInit {
-  @Input() visible: boolean;
-  @Input() width: number;
-  @Input() height: number;
   @Input() data: SystemOptions;
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
@@ -119,24 +116,26 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   onDismissClick(event: any): void {
+    let height;
     if (event) {
       if (this.windowType === 'Category') {
-        this.height = this.nonAlertHeightCategory;
+        height = this.nonAlertHeightCategory;
       } else {
-        this.height = this.nonAlertHeightSystem;
+        height = this.nonAlertHeightSystem;
       }
     }
   }
 
   showAlert(): void {
+    let height;
     if (this.windowType === 'Category') {
-      this.height = this.alertHeightCategory;
+      height = this.alertHeightCategory;
       this.contentHeight = 153;
     } else {
-      this.height = this.alertHeightSystem;
+      height = this.alertHeightSystem;
       this.contentHeight = 197;
     }
-    this.systemCategoryOptionsFacade.windowResize(this.height);
+    this.systemCategoryOptionsFacade.windowResize(height);
     this.showOrNotShow = true;
     this.showAlertInput();
   }
@@ -166,11 +165,12 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   hideAlert(): void {
+    let height;
     if (this.windowType === 'Category') {
-      this.height = this.alertHeightCategory;
+      height = this.alertHeightCategory;
       this.contentHeight = 83;
     } else {
-      this.height = this.alertHeightSystem;
+      height = this.alertHeightSystem;
       this.contentHeight = 117;
     }
     this.setNonAlertHeight();
@@ -181,12 +181,13 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   setNonAlertHeight(): void {
+    let height;
     if (this.windowType === GlobalConstants.Category) {
-      this.height = this.nonAlertHeightCategory;
+      height = this.nonAlertHeightCategory;
     } else {
-      this.height = this.nonAlertHeightSystem;
+      height = this.nonAlertHeightSystem;
     }
-    this.systemCategoryOptionsFacade.windowResize(this.height);
+    this.systemCategoryOptionsFacade.windowResize(height);
   }
 
   create(): void {
@@ -296,7 +297,6 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
 
   closeWindow(): void {
     this.systemCategoryOptionsFacade.closeWindow();
-    this.visible = false;
     this.close.emit();
   }
 }

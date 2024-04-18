@@ -23,7 +23,7 @@ import {
   DxDataGridModule
 } from 'devextreme-angular';
 
-import { SysQuePopupComponent } from './components/sysque-popup-frame/sysque-popup-frame.component';
+import { SysQuePopupComponent } from './components/sysque-frame/sysque-frame.component';
 import { SysqueSelectBoxComponent } from './components/sysque-select-box/sysque-select-box.component';
 import { SysqueCheckBoxContainerComponent } from './components/sysque-check-box-container/sysque-check-box-container.component';
 import { FormsModule } from '@angular/forms';

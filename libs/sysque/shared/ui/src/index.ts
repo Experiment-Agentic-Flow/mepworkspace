@@ -3,7 +3,7 @@
  */
 
 export * from './lib/sysque-shared-ui.module';
-export * from './lib/components/sysque-popup-frame/sysque-popup-frame.component';
+export * from './lib/components/sysque-frame/sysque-frame.component';
 export * from './lib/components/sysque-select-box/sysque-select-box.component';
 export * from './lib/models/check-box-config';
 

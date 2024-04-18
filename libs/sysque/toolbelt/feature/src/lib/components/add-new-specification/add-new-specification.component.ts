@@ -6,7 +6,7 @@ import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   ADD_NEW_SPECIFICATION_FACADE_TOKEN,
-  IAddNewSpecificationFacade,
+  IAddNewSpecificationFacade
 } from '../../../../../data-access/src/lib/domain/facades-models/add-new-specification-facade-interface';
 import { GlobalConstants } from '../../constants/global-constants';
 import { AddProjectReturnCodes } from '../../models/add-project-return-codes';
@@ -18,10 +18,7 @@ import { AddProjectInfo } from '../../models/add-project-info';
   styleUrls: ['./add-new-specification.component.scss'],
 })
 export class AddNewSpecificationComponent implements OnInit {
-  @Input() visible: boolean;
   @Input() componentTitle: string;
-  @Input() width: number;
-  @Input() height: number;
   @Output() close = new EventEmitter();
   specificationName: string = '';
   isAddButtonDisabled: boolean = true;
@@ -31,9 +28,7 @@ export class AddNewSpecificationComponent implements OnInit {
   alertHeight = 280;
   nonAlertHeight = 230;
 
-  constructor(@Inject(ADD_NEW_SPECIFICATION_FACADE_TOKEN) private facade: IAddNewSpecificationFacade) {
-    this.visible = true;
-  }
+  constructor(@Inject(ADD_NEW_SPECIFICATION_FACADE_TOKEN) private facade: IAddNewSpecificationFacade) {}
 
   ngOnInit(): void {
     this.facade.showWindow();
@@ -59,7 +54,6 @@ export class AddNewSpecificationComponent implements OnInit {
 
   showAlert(message: string, alertType: string) {
     this.facade.windowResize(this.alertHeight);
-    this.height = this.alertHeight;
     this.warningMessage = message;
     this.alertType = alertType;
   }
@@ -68,12 +62,10 @@ export class AddNewSpecificationComponent implements OnInit {
     this.facade.windowResize(this.nonAlertHeight);
     this.warningMessage = '';
     this.alertType = '';
-    this.height = this.nonAlertHeight;
   }
 
   closeWindow() {
     this.facade.closeWindow();
-    this.visible = false;
     this.close.emit();
   }
 

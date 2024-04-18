@@ -28,10 +28,6 @@ describe('AddFamilyInformationDialog', () => {
       expect(config.component).toBe(CableTrayFamilyInformation);
     });
 
-    it('should set visible to true', () => {
-      expect(config.visible).toBe(true);
-    });
-
     it('should set width to 1080', () => {
       expect(config.width).toBe(1080);
     });
