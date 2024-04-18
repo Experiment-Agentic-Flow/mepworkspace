@@ -151,9 +151,19 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       dataField: 'blank3',      
       dataType: 'string',      
       cssClass: 'read-only-cell',
-      width: '10%',   
+      width: '8%',   
     });
   }
+
+  get blank4(): MEPColumnOptions {
+    return createColumnOptions({  
+      dataField: 'blank4',      
+      dataType: 'string',      
+      cssClass: 'read-only-cell',
+      width: '2%',   
+    });
+  }
+
 
   sortingMethod(value1, value2) {
     if (!value1 && value2) return -1;

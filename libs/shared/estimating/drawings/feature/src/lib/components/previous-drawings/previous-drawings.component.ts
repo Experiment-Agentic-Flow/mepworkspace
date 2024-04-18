@@ -82,7 +82,7 @@ export class PreviousDrawingsComponent implements OnInit {
     this.gridOptions.selection.mode = 'multiple';
     this.gridOptions.selection.selectAll = this.selectAll;
     this.gridOptions.selection.selectAllMode = 'allPages';
-    
+    //this.gridOptions.dataRowTemplate = 'drawingRowTemplate';
 
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.onRowUpdating = this.onRowUpdating;
