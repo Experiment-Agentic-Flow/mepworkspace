@@ -82,7 +82,7 @@ export class EstimateWbsComponent {
     this.router.navigate(['/estimatewbs/', wbsCategory.name]);
   }
 
-  private sortWbsByNameAndIndustry(list: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[]) {
+   sortWbsByNameAndIndustry(list: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[]) {
     list.sort((a, b) => {
       if (a.name === b.name) {
         return a.industry.localeCompare(b.industry);

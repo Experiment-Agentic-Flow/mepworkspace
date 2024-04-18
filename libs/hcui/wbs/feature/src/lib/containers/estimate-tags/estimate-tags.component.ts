@@ -86,7 +86,7 @@ export class EstimateTagsComponent {
     this.gridOptions.dataSource = dataSource;
   }
 
-  private sortTagsByName(tagList: { id: string; name: string; forestId: string; treeId: string }[]) {
+  sortTagsByName(tagList: { id: string; name: string; forestId: string; treeId: string }[]) {
     tagList.sort((a, b) => a.name.localeCompare(b.name));
   }
 }
