@@ -1,0 +1,29 @@
+{
+  "name": "electricaldomain-protectivedevice-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/electricaldomain/protectivedevice/feature/src",
+  "prefix": "hcworkspace",
+  "tags": [],
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/electricaldomain/protectivedevice/feature/**/*.ts",
+          "libs/electricaldomain/protectivedevice/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/protectivedevice/feature/src/test.ts",
+        "tsConfig": "libs/electricaldomain/protectivedevice/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/protectivedevice/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-protectivedevice-feature"]
+    }
+  }
+}
