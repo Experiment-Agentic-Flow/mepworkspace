@@ -1,5 +1,16 @@
 <div id="previousDrawingsContainer">
   <mep-grid id="previousDrawingsListGrid" [gridOptions]="gridOptions">
-    
+    <ng-container *mepTemplate="let drawing of 'drawingRowTemplate'">
+      <tr class="main-row">
+        <td>{{ drawing.data.blank1 }}</td>
+        <td>{{ drawing.data.name }}</td>
+        <td>{{ drawing.data.versionText }}</td>
+        <td>{{ drawing.data.blank2 }}</td>
+        <td>{{ drawing.data.scale }}</td>
+        <td>{{ drawing.data.uploaded }}</td>
+        <td>{{ drawing.data.blank3 }}</td>
+      </tr>
+      
+    </ng-container>
   </mep-grid>
 </div>

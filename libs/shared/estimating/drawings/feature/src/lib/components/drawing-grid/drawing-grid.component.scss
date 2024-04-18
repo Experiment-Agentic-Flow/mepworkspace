@@ -7,6 +7,9 @@
     border: 1px solid $col_gray_half;
     border-bottom: none;
   }
+  ::ng-deep .dx-datagrid-rowsview tr.dx-master-detail-row > td.dx-master-detail-cell {
+    padding: 0px !important;
+  }
   ::ng-deep #createContainer {
     padding: 0 6px;
     margin: 0;
