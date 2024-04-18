@@ -15,13 +15,9 @@ export class AboutDialog implements PopupDialog {
         (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc";
         (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrical";
         (sysquePopupConfig.data as AboutInfo).copyrights = "© Copyright 2024, Trimble Inc.";
-        sysquePopupConfig.dragEnabled = true;
-        sysquePopupConfig.visible = true;
         sysquePopupConfig.width = 700;
         sysquePopupConfig.height = 515;
         sysquePopupConfig.componentTitle = "";
-        sysquePopupConfig.hideOnOutsideClick = false;
-        sysquePopupConfig.showCloseButton = true;
     }
 
 }
