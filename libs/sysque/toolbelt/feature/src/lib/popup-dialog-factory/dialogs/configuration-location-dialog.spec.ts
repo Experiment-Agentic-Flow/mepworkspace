@@ -32,7 +32,6 @@ describe('ConfigurationLocationDialog', () => {
 
   it('should set the correct properties for SysquePopupConfig', () => {
     configurationLocationDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(493);
     expect(sysquePopupConfig.height).toEqual(282);
     expect(sysquePopupConfig.componentTitle).toEqual(GlobalConstants.ConfigurationLocationDialogName);

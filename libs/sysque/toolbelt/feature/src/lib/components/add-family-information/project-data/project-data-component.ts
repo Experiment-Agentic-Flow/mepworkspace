@@ -16,7 +16,6 @@ import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-ty
 })
 export class ProjectDataComponent implements OnInit {
   @Input() data: any;
-  @Input() visible: boolean = false;
   @Input() componentTitle: string;
   public showCloseButton = true;
   public warningMessage = 'This is a warning message';

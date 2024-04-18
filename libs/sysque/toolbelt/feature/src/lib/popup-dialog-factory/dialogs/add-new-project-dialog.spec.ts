@@ -20,7 +20,6 @@ describe('AddNewProjectDialog', () => {
 
     it('should set the correct properties for SysquePopupConfig', () => {
         addNewProjectDialog.create(sysquePopupConfig);
-        expect(sysquePopupConfig.visible).toEqual(true);
         expect(sysquePopupConfig.width).toEqual(520);
         expect(sysquePopupConfig.height).toEqual(230);
         expect(sysquePopupConfig.componentTitle).toEqual('Add Project');

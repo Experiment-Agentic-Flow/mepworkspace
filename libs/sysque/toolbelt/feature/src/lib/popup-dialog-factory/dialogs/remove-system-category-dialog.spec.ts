@@ -28,7 +28,6 @@ describe('RemoveSysteCategorymDialog', () => {
 
   it('should set the correct properties for SysquePopupConfig', () => {
     removeSystemCategoryDialog.create(sysquePopupConfig, 'Remove System');
-    expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(505);
     expect(sysquePopupConfig.height).toEqual(220);
     expect(sysquePopupConfig.componentTitle).toEqual('Remove System');

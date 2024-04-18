@@ -28,7 +28,6 @@ describe('CreateSystemCategoryDialog', () => {
 
   it('should set the correct properties for SysquePopupConfig for System', () => {
     createSystemCategoryDialog.create(sysquePopupConfig, 'Create System');
-    expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(505);
     expect(sysquePopupConfig.height).toEqual(277);
     expect(sysquePopupConfig.componentTitle).toEqual('Create System');
@@ -36,7 +35,6 @@ describe('CreateSystemCategoryDialog', () => {
 
   it('should set the correct properties for SysquePopupConfig for Category', () => {
     createSystemCategoryDialog.create(sysquePopupConfig, 'Create Category');
-    expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(505);
     expect(sysquePopupConfig.height).toEqual(223);
     expect(sysquePopupConfig.componentTitle).toEqual('Create Category');

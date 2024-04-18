@@ -30,11 +30,6 @@ describe('ProjectDataDialog', () => {
     expect(sysquePopupConfig.component.data).toBe(sysquePopupConfig.data);
   });
 
-  it('should set visible to true', () => {
-    projectDataDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.visible).toBe(true);
-  });
-
   it('should set width to 700', () => {
     projectDataDialog.create(sysquePopupConfig);
     expect(sysquePopupConfig.width).toBe(700);

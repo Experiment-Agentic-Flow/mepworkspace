@@ -19,9 +19,6 @@ import { GlobalConstants } from '../constants/global-constants';
   styleUrls: ['./remove-system-category.component.scss'],
 })
 export class RemoveSystemCategoryComponent {
-  @Input() visible: boolean;
-  @Input() width: number;
-  @Input() height: number;
   @Input() data: RemoveSystem;
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
@@ -45,7 +42,6 @@ export class RemoveSystemCategoryComponent {
 
   closeWindow(): void {
     this.removeSystemFacade.closeWindow();
-    this.visible = false;
     this.close.emit();
   }
 

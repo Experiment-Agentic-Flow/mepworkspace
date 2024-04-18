@@ -9,7 +9,6 @@ import { PopupDialog } from '../popup-dialog.interface';
 export class FieldFabFamilyInformationDialog implements PopupDialog {
   create(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = FieldFabFamilyInformation;
-    sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 1210;
     sysquePopupConfig.height = 915;
     sysquePopupConfig.componentTitle = '';

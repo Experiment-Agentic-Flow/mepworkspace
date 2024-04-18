@@ -13,7 +13,6 @@ export class RemoveSystemCategoryDialog implements PopupDialog {
     const removeSystem = new RemoveSystem();
     removeSystem.msgSystemName = 'XYZ';
     sysquePopupConfig.data = removeSystem;
-    sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 505;
     sysquePopupConfig.height = 220;
     sysquePopupConfig.componentTitle = componentTitle;

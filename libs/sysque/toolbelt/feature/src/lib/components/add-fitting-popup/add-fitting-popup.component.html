@@ -1,5 +1,5 @@
-<sysque-popup-frame [componentTitle]="componentTitle">
+<sysque-frame [componentTitle]="componentTitle">
   <sysque-add-fitting-mode (notifyDoneClick)="onDoneClick()" *ngIf="!isManageMode"></sysque-add-fitting-mode>
 
   <sysque-manage-mode (notifyDoneClick)="onManageModeDoneClick()" *ngIf="isManageMode"></sysque-manage-mode>
-</sysque-popup-frame>
+</sysque-frame>

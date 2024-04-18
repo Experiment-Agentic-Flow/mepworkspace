@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConvertOptionsComponent } from './convert-options.component';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
@@ -6,19 +10,16 @@ import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/c
 import { DxButtonModule, DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { ConvertSystemInfo } from '../../../models/convertsystemInfo';
 import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
-
 import { ConvertOptionReturnCodes } from '../../../models/placecoupling-return-codes';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
-import { PanelDetails } from '../../../models/panel-detail';
 import { ConvertOptionState } from '../../../models/convert-option-state';
+
 describe('ConvertOptionsComponent', () => {
   let component: ConvertOptionsComponent;
   let fixture: ComponentFixture<ConvertOptionsComponent>;
   let convertSystemInfo: ConvertSystemInfo;
   let localStorageService: LocalStorageService;
-  let numberBoxItems: SysqueNumberBoxVM;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -44,11 +45,6 @@ describe('ConvertOptionsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should close window', () => {
-    component.closeWindow();
-    expect(component.visible).toBeFalsy();
-  });
-
   it('should show alert window', () => {
     component.showAlert();
     expect(component.warningMessage).toBe(
@@ -64,11 +60,6 @@ describe('ConvertOptionsComponent', () => {
   it('should get update ignore checkbox state', () => {
     component.onIgonreValueChanged({ detail: true });
     expect(component.isIgnore).toBe(true);
-  });
-
-  it('should save and close window', () => {
-    component.savedata({ event: true });
-    expect(component.visible).toBeFalsy();
   });
 
   it('should show button content as Place', () => {

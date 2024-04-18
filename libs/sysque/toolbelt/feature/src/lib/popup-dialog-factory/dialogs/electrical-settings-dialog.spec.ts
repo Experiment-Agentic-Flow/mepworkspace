@@ -31,7 +31,6 @@ describe('ElectricalSettingsDialog', () => {
 
     it('should set the correct properties for SysquePopupConfig', () => {
         electricalSettingsDialog.create(sysquePopupConfig);
-        expect(sysquePopupConfig.visible).toEqual(true);
         expect(sysquePopupConfig.width).toEqual(770);
         expect(sysquePopupConfig.height).toEqual(650);
         expect(sysquePopupConfig.componentTitle).toEqual('SysQue Settings');

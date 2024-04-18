@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AboutDialogComponent } from './about-dialog.component';
 import { DxButtonModule, DxPopupComponent } from 'devextreme-angular';
@@ -41,7 +45,6 @@ describe('AboutDialogComponent', () => {
   it('should close window', () => {
     const spy = jest.spyOn(mockAboutDialogFacade, 'closeWindow');
     component.closeWindow();
-    expect(component.visible).toBeFalsy();
     expect(spy).toHaveBeenCalled();
   });
 

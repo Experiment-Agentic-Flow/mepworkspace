@@ -19,10 +19,7 @@ import {
 })
 export class ImportScheduleComponent implements OnInit, OnDestroy {
   @Input() data: ImportScheduleInfo;
-  @Input() visible: boolean;
   @Input() componentTitle: string;
-  @Input() width: number;
-  @Input() height: number;
   @Output() close = new EventEmitter();
   validFileName: string;
   scheduleName: string = '';
@@ -93,7 +90,6 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
 
   showAlert(message: string, alertType: string) {
     this.importScheduleFacade.windowResize(this.alertHeight);
-    this.height = this.alertHeight;
     this.warningMessage = message;
     this.alertType = alertType;
   }
@@ -101,11 +97,9 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   hideAlert() {
     this.importScheduleFacade.windowResize(this.nonAlertHeight);
     this.warningMessage = '';
-    this.height = this.nonAlertHeight;
   }
 
   closeWindow() {
-    this.visible = false;
     this.close.emit();
   }
 
