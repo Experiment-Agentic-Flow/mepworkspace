@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
+using liveCount_e2e.Helper;
 
 namespace liveCount_e2e.Steps.DrawingsPageSteps
 {
@@ -57,19 +58,9 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [Then(@"Scale assigned to multiple drawings is retained for (.*)")]
     public void ThenScaleAssignedToMultipleDrawingsIsRetainedFor(string unitOfMeasure)
     {
-      string scaleText;
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          scaleText = imperialScales.oneEighthToOne;
-          break;
-        case "Metric (centimeters, meters)":
-          scaleText = metricScales.oneTo500;
-          break;
-        default:
-          throw new System.Exception("Invalid UnitOfMeasure");
-      }
-
+      string scaleText = UnitOfMeasureUtils.IsMetric(unitOfMeasure)
+        ? metricScales.oneTo500
+        : imperialScales.oneEighthToOne;
       _drawingsPage.WaitForDrawingScaleTextToBeVisibleInRow(scaleText, 0);
       _drawingsPage.WaitForDrawingScaleTextToBeVisibleInRow(scaleText, 1);
       _drawingsPage.WaitForDrawingScaleTextToBeVisibleInRow(scaleText, 2);
@@ -79,44 +70,23 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [Then(@"Scale assigned to single drawing for (.*) is retained")]
     public void ThenScaleAssignedToSingleDrawingForIsRetained(string unitOfMeasure)
     {
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          _drawingsPage.WaitForDrawingScaleTextToBeVisibleInRow(imperialScales.oneEighthToOne, 0);
-          break;
-
-        case "Metric (centimeters, meters)":
-          _drawingsPage.WaitForDrawingScaleTextToBeVisibleInRow(metricScales.oneTo500, 0);
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
+      string scaleText = UnitOfMeasureUtils.IsMetric(unitOfMeasure)
+        ? metricScales.oneTo500
+        : imperialScales.oneEighthToOne;
+      _drawingsPage.WaitForDrawingScaleTextToBeVisibleInRow(scaleText, 0);
     }
 
     [Then(@"The default list of (.*) scales is present")]
     public void ThenTheDefaultListOfScalesIsPresent(string unitOfMeasure)
     {
-      string[] ImperialDefaultScales = imperialDefaultScales.imperialDefaultScale;
-      string[] MetricDefaultScales = metricDefaultScales.metricDefaultScales;
-
       _drawingsPage.ClickNonActivatedScalesComboBox();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(0);
 
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(ImperialDefaultScales, _drawingsHelper.ReturnTextDrawingPageScaleDropdownOptions());
-          break;
+      var expectedScales = UnitOfMeasureUtils.IsMetric(unitOfMeasure)
+        ? metricDefaultScales.metricDefaultScales
+        : imperialDefaultScales.imperialDefaultScale;
 
-        case "Metric (centimeters, meters)":
-          Assert.Equal(MetricDefaultScales, _drawingsHelper.ReturnTextDrawingPageScaleDropdownOptions());
-          break;
-
-        default:
-          break;
-      }
+      Assert.Equal(expectedScales, _drawingsHelper.ReturnTextDrawingPageScaleDropdownOptions());
     }
 
     [Then(@"The set scale button is disabled")]
@@ -143,20 +113,8 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [When(@"the estimator sets scale for all drawings for (.*)")]
     public void WhenTheEstimatorSetsScaleForAllDrawingsFor(string unitOfMeasure)
     {
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          _drawingsHelper.SetSingleScaleMultipleDrawings(14);
-          break;
-
-        case "Metric (centimeters, meters)":
-          _drawingsHelper.SetSingleScaleMultipleDrawings(13);
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
+      int index = UnitOfMeasureUtils.IsMetric(unitOfMeasure) ? 13 : 14;
+      _drawingsHelper.SetSingleScaleMultipleDrawings(index);
     }
 
     [When(@"the estimator uploads multiple page drawing")]
