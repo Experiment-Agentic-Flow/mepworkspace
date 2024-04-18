@@ -74,7 +74,10 @@ export class TakeoffContentService {
       estimateId: estimateId,
       itemType: contentItem.itemType,
       componentProperties: {
-        installationType: contentItem.installationType
+        installationType: contentItem.installationType,
+        material: contentItem.material,
+        color: contentItem.color,
+        finish: contentItem.finish
       },
       labor: contentItem.laborHours,
       manufacturer: contentItem.manufacturerName,

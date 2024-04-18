@@ -1,5 +1,6 @@
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 import { Injectable } from '@angular/core';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 /**
@@ -17,12 +18,12 @@ export class DrawingGridConfig {
     });
   }
 
-  public getGridOptions() {
+    public getGridOptions() {
     return this.options;
   }
 
   private getGridColumns() {
-    const { selection, thumbnailPath, name, hasAnnotations, status, scale, uploaded } = this.columnDefinitions;
-    return [selection, thumbnailPath, name, hasAnnotations, status, scale, uploaded];
+    const { selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded } = this.columnDefinitions;
+    return [selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded];
   }
 }

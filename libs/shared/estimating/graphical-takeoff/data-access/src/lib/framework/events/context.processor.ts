@@ -193,8 +193,8 @@ export class ContextProcessor {
   }
 
   canToggleLock(contextInfo: ContextInfo) {
-    const { selectedObject } = contextInfo;
-    return this.annotationObjectInfo.supportsLock(selectedObject);
+    const { selectedObject, isLinkToEstimatingStep } = contextInfo;
+    return !isLinkToEstimatingStep && this.annotationObjectInfo.supportsLock(selectedObject);
   }
 
   canAddToRun(contextInfo: ContextInfo) {

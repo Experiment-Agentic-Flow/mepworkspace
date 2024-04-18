@@ -1,19 +1,14 @@
 import { Injectable } from '@angular/core';
-import { AssemblyItemView, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { createColumnOptions, createCustomRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
-import { StateService } from '../../../application-services/state.service';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {  
-   private access3DViewer = false;
 
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    this.stateService.access3DViewer$
-      .pipe(take(1))
-      .subscribe((access3DViewer) => (this.access3DViewer = access3DViewer));
+  constructor(private translocoService: TranslocoService) {
+ 
   }
 
   itemDescription = createColumnOptions({
@@ -37,7 +32,7 @@ export class AssemblyDetailsGridColumnDefinition {
   });
 
   base = createColumnOptions({
-    dataField: 'base',
+    dataField: 'calculationBase',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.base'),
     cssClass: 'read-only-cell',
     allowSorting: false,
@@ -49,7 +44,7 @@ export class AssemblyDetailsGridColumnDefinition {
 
   get quantity(): MEPColumnOptions {
   return createColumnOptions({
-    dataField: 'quantity.value',
+    dataField: 'quantity',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.qty'),
     allowResizing: false,
     allowSorting: false,
@@ -82,17 +77,6 @@ export class AssemblyDetailsGridColumnDefinition {
       })
     );
 
-    if (this.access3DViewer) {
-      validationRules.push(
-        createCustomRule({
-          message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assembly3DQuantityMessage'),
-          ignoreEmptyValue: false,
-          reevaluate: true,
-          validationCallback: this.validateQuantityForCountWith3D,
-        })
-      );
-    }
-
     return validationRules;
   }
 
@@ -100,17 +84,9 @@ export class AssemblyDetailsGridColumnDefinition {
     return eventArg.value > 0;
   }
 
-  validateQuantityForCountWith3D(eventArg): boolean {
-    const data: AssemblyItemView = eventArg.data;
-    if (data.measureType === MeasureType.Count && data.hasMateria3DImage) {
-      return eventArg.value >= data.quantity.oldValue;
-    }
-    return true;
-  }
-
   validateQuantityForCountItems(eventArg): boolean {
-    const data: AssemblyItemView = eventArg.data;
-    if (data.measureType === MeasureType.Count && !Number.isInteger(eventArg.value)) {
+    const data: AssemblyItemUi = eventArg.data;
+    if (data.calculationBase === CalculationBaseType.Count && !Number.isInteger(eventArg.value)) {
       return false;
     }
     return true;

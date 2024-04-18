@@ -328,4 +328,48 @@ describe('ContentListItemEffects', () => {
       expect(subject.itemDeleted$).toBeObservable(hot('-a', { a: ListItemActions.itemDeletedFailure() }));
     });
   });
+
+  describe('loadItems$', () => {
+    it('should dispatch an action to loadItemsSuccess when loading items is successful', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListItemEffects);
+
+      const contentListManagementServiceResponse = cold('a', { a: [{ id: '1', listId: '1234' }] });
+      const serviceSpy = jest.spyOn(serviceStub, 'loadListItems').mockReturnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: ListItemActions.loadItems({
+          listId: '1234',
+        }),
+      }) as any;
+
+      expect(subject.loadItems$).toBeObservable(
+        hot('-a', {
+          a: ListItemActions.loadItemsSuccess({
+            items: [{ id: '1', listId: '1234' } as ContentListItem],
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to loadItemsFailure when there has been error loading items', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListItemEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const listResponse = cold('#', {}, errorResponse);
+      jest.spyOn(serviceStub, 'loadListItems').mockReturnValue(listResponse);
+      actions$ = hot('-a', {
+        a: ListItemActions.loadItems({
+          listId: '1234',
+        }),
+      }) as any;
+
+      expect(subject.loadItems$).toBeObservable(hot('-a', { a: ListItemActions.loadItemsFailure({ listId: '1234' }) }));
+    });
+  });
 });

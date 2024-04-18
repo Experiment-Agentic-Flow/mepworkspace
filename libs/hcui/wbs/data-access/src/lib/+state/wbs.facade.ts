@@ -1,8 +1,9 @@
+import { WbsIndustry } from './../models/wbsIndustry';
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 import { Store } from '@ngrx/store';
-import { Observable, combineLatest, map } from 'rxjs';
+import { Observable, combineLatest, filter, map, take } from 'rxjs';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import * as WbsActions from './wbs.actions';
 import { WbsPartialState } from './wbs.reducer';
@@ -10,6 +11,7 @@ import { wbsQuery } from './wbs.selectors';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsRegion } from '../models/wbsRegion';
 import * as cloneDeep from 'lodash/cloneDeep';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
@@ -18,8 +20,7 @@ export class WbsFacade {
   additionalTreesToCreate$ = this.store.select(wbsQuery.getAdditionalTreesToCreate);
   allWbsReferenceData$ = this.store.select(wbsQuery.getAllWbsReferenceData);
   customerForestId$ = this.store.select(wbsQuery.getForestId);
-  customerWbsNodes$ = this.store.select(wbsQuery.getFilteredActiveNodes);
-  activeWbsNodes$ = this.store.select(wbsQuery.getActiveNodes);
+  wbsNodes$ = this.store.select(wbsQuery.getFilteredActiveNodes);
   deletedWbsNodes$ = this.store.select(wbsQuery.getDeletedNodes);
   isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
@@ -27,9 +28,32 @@ export class WbsFacade {
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
   selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
-  tagsForCategory$ = this.store.select(wbsQuery.getTagsForCategory);
 
-  constructor(private store: Store<WbsPartialState>) {}
+  tagCreatedSuccess$ = this.actions$.pipe(
+    ofType(WbsActions.bulkUpdateNodesSuccess),
+    filter((action) => !!action.nodes[0] && action.nodes[0].deleted == false),
+    map((action) => action.nodes[0])
+  );
+
+  tagCreatedFailure$ = this.actions$.pipe(
+    ofType(WbsActions.bulkUpdateNodesFailure),
+    filter((action) => !!action.nodes[0] && action.nodes[0].deleted == false),
+    map((action) => action.nodes[0])
+  );
+
+  tagDeletedSuccess$ = this.actions$.pipe(
+    ofType(WbsActions.bulkUpdateNodesSuccess),
+    filter((action) => !!action.nodes[0] && action.nodes[0].deleted == true),
+    map((action) => action.nodes[0])
+  );
+
+  tagDeletedFailure$ = this.actions$.pipe(
+    ofType(WbsActions.bulkUpdateNodesFailure),
+    filter((action) => !!action.nodes[0] && action.nodes[0].deleted == true),
+    map((action) => action.nodes[0])
+  );
+
+  constructor(private actions$: Actions, private store: Store<WbsPartialState>) {}
 
   bulkUpdateNodes(wbsNodes: WbsNode[], forestId: string, treeId: string) {
     this.store.dispatch(WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId }));
@@ -71,21 +95,23 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: wbsNodesExtended }));
   }
 
-  setSelectedCategory(selectedCategory: { id: string; name: string; treeName: string; forestId: string }) {
+  setSelectedCategory(selectedCategory: {
+    id: string;
+    name: string;
+    treeName: string;
+    forestId: string;
+    industry: DiscriminatorIndustry;
+  }) {
     this.store.dispatch(WbsActions.categorySelected({ category: selectedCategory }));
   }
 
-  loadTagsForCategory(categoryInfo: { forestId: string; treeId: string; deletedTags: boolean }) {
-    return this.store.dispatch(WbsActions.loadTagsForCategory({ categoryInfo: categoryInfo }));
-  }
-
-  getCompanyCategories(region: WbsRegion, tier: Tier): Observable<WbsTreeResponse[]> {
+  getCompanyCategories(region: WbsRegion, tier: Tier, companyIndustries: DiscriminatorIndustry[] = []): Observable<WbsTreeResponse[]> {
     return combineLatest([
       this.store.select(wbsQuery.getAllWbsReferenceData),
       this.store.select(wbsQuery.getCustomerTrees),
     ]).pipe(
       map(([wbsReferenceData, customerTrees]) => {
-        const referenceCategories = wbsReferenceData.filter(item => item.region === region && item.tier === tier);
+        const referenceCategories = wbsReferenceData.filter(item => item.region === region && item.tier === tier && companyIndustries.some((industry) => industry === item.industry));
         let companyCategories: WbsTreeResponse[] = [];
 
         referenceCategories.forEach((refCategory) => {

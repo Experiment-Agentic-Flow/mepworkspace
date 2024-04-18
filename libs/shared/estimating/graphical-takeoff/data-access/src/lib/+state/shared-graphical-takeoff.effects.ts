@@ -352,7 +352,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   }
 
   private getDrawingsWithAnnotations() {
-    this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
+    this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
       const estimateId = drawings[0]?.estimateId;
       if (estimateId) {
         this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));

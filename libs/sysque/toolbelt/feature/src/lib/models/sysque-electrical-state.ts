@@ -1,4 +1,7 @@
-import { NumberBoxType } from 'devextreme/ui/number_box';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { CheckBoxConfig } from 'libs/sysque/shared/ui/src/lib/models/check-box-config';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';

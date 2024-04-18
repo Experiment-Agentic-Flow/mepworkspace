@@ -356,4 +356,41 @@ describe('PrimaryDrawingFacade', () => {
       expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.commitTakeoff());
     });
   });
+
+  [true, false].forEach((testCase) => {
+    it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastSetIsPrimaryDrawingDisabled and broadcastedSetIsPrimaryDrawingDisabled$ should return the action payload', () => {
+      facade = TestBed.inject(SplitPrimaryDrawingFacade);
+      const emits = [];
+
+      facade.broadcastedSetIsPrimaryDrawingDisabled$.subscribe((primaryDrawingStatus) =>
+        emits.push(primaryDrawingStatus)
+      );
+
+      const mockPayload = {
+        isPrimaryDrawingDisabled: testCase,
+      };
+      actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastSetIsPrimaryDrawingDisabled(mockPayload));
+
+      expect(emits[0]).toEqual({
+        type: '[Split Primary Drawing Broadcast] Set Is Primary Drawing Disabled',
+        payload: mockPayload,
+      });
+    });
+  });
+
+  describe('setIsPrimaryDrawingLoaded', () => {
+    [true, false].forEach((testCase) => {
+      it('should dispach SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded with correct data when called', () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+        const subject = TestBed.inject(SplitPrimaryDrawingFacade);
+
+        subject.setIsPrimaryDrawingLoaded(testCase);
+
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase })
+        );
+      });
+    });
+  });
 });
