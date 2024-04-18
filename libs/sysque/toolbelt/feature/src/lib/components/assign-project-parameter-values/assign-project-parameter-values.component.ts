@@ -1,30 +1,51 @@
-import { Component, Input } from "@angular/core";
-import { AlertType } from "libs/sysque/shared/ui/src/lib/enums/alert-types";
-
+import { Component, Input } from '@angular/core';
+import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
+import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 @Component({
-    selector: 'sysque-assign-project-parameter-values',
-    templateUrl: './assign-project-parameter-values.component.html',
-    styleUrls: ['./assign-project-parameter-values.component.scss']
+  selector: 'sysque-assign-project-parameter-values',
+  templateUrl: './assign-project-parameter-values.component.html',
+  styleUrls: ['./assign-project-parameter-values.component.scss'],
 })
 export class AssignProjectParameterValuesComponent {
-    alertType = AlertType.Warning;
-    warningMessage = `test message for add project Parameter dialog`;
+  alertType = AlertType.Warning;
+  warningMessage = `test message for add project Parameter dialog`;
 
-    public projectParameterValues: AssignProjectParameterValuesVm[];
+  public projectParameterValues: AssignProjectParameterValuesVm[];
 
-    constructor() {
-        // generate 6 mock values
-        this.projectParameterValues = new Array<AssignProjectParameterValuesVm>(6).fill({size: 'A', value: 'Text'});
-    
-    }
+  constructor() {
+    // generate 6 mock values
+    this.projectParameterValues = new Array<AssignProjectParameterValuesVm>(6).fill({ size: 'A', value: 'Text' });
+  }
 
-    onParameterNameValueChange(arg0: any) {
-        throw new Error('Method not implemented.');
-        }
+  onParameterNameValueChange(newValue: string, item: AssignProjectParameterValuesVm) {
+    // to do
+    item.value = newValue;
+  }
 
+  public get importButtonValues(): ITextButton<void> {
+    return {
+      name: 'Import from Excel',
+      width: '100%',
+      isBordered: false,
+      click: () => {
+        console.log('Button clicked');
+      },
+    };
+  }
+
+  public get exportButtonValues(): ITextButton<void> {
+    return {
+      name: 'Export',
+      width: '100%',
+      isBordered: false,
+      click: () => {
+        console.log('Button clicked');
+      },
+    };
+  }
 }
 
 export class AssignProjectParameterValuesVm {
-    size:string;
-    value: string;
+  size: string;
+  value: string;
 }

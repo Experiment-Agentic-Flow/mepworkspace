@@ -7,26 +7,8 @@
         <div class="flex-inner-1">
           
             <div class="flex-inner-2" >
-                <div style="width: 178px; justify-content: flex-start; align-items: center; gap: 22px; display: inline-flex">
-                    <!-- <div style="height: 32px; padding: 1px; border-radius: 4px; flex-direction: column; justify-content: center; align-items: center; display: inline-flex">
-                        <div style="align-self: stretch; flex: 1 1 0; padding-left: 11px; padding-right: 11px; padding-top: 4px; padding-bottom: 4px; background: rgba(0, 0, 0, 0); border-radius: 3px; border: 1px rgba(0, 0, 0, 0) solid; flex-direction: column; justify-content: center; align-items: center; display: flex">
-                            <div style="width: 96px; height: 0px"></div>
-                            <div style="justify-content: center; align-items: center; gap: 8px; display: inline-flex">
-                            
-                                <div style="padding-bottom: 2px; justify-content: flex-start; align-items: center; gap: 10px; display: flex">
-
-                                    <modus-button  class="import-button" button-Style="borderless" color="#e0e1e9" size="medium"
-                                    show-caret="false">
-                                    Import from Excel
-                                </modus-button>
-                                </div>
-                            </div>
-                        </div>
-                    </div> -->
-                    <modus-button  class="import-button" button-Style="borderless" color="#e0e1e9" size="medium"
-                    show-caret="false">
-                    Import from Excel
-                </modus-button>
+                <div class="import-btn-inner">                    
+                <sysque-text-button [button]="importButtonValues" ></sysque-text-button>
                 </div>
                 <div class="content-container">
                     <div class="content-c-1">
@@ -58,32 +40,19 @@
                                     <div class="size-txt" >Size "{{item.size}}"</div>
                                 </div>
                                 <div class="size-value">
-                                <modus-text-input  #parameterName (valueChange)="onParameterNameValueChange(item.value)"></modus-text-input>
+                                <modus-text-input  #parameterName (valueChange)="onParameterNameValueChange(parameterName.value, item)" value="{{item.value}}"></modus-text-input>
                            </div>
                             </div> 
 
                         </div>
-                         </dx-list>   
-
-
-                    
-                  
+                         </dx-list>
                     </div>
-                    <!-- <div style="width: 14px; height: 256px; position: relative; border-top-left-radius: 7px; border-top-right-radius: 7px; overflow: hidden">
-                        <div style="width: 2px; height: 133px; left: 8px; top: 16px; position: absolute; background: rgba(0, 0, 0, 0.45); border-radius: 9999px"></div>
-                    </div> -->
                 </div>
-                <div style="align-self: stretch; justify-content: flex-end; align-items: center; gap: 22px; display: inline-flex">
-                    <div style="height: 32px; padding: 1px; border-radius: 4px; flex-direction: column; justify-content: center; align-items: center; display: inline-flex">
-                        <!-- <div style="align-self: stretch; flex: 1 1 0; padding-left: 11px; padding-right: 11px; padding-top: 4px; padding-bottom: 4px; background: rgba(0, 0, 0, 0); border-radius: 3px; border: 1px rgba(0, 0, 0, 0) solid; flex-direction: column; justify-content: center; align-items: center; display: flex">
-                            <div style="width: 96px; height: 0px"></div>
-                            <div style="justify-content: center; align-items: center; gap: 8px; display: inline-flex">
-                              
-                                <div style="padding-bottom: 2px; justify-content: flex-start; align-items: center; gap: 10px; display: flex">
-                                    <div style="text-align: center; color: rgba(0, 0, 0, 0.61); font-size: 14px; font-family: Segoe UI Variable; font-weight: 400; line-height: 20px; word-wrap: break-word">Export</div>
-                                </div>
-                            </div>
-                        </div> -->
+                <div class="export-btn-c">
+                    <div class="export-btn-inner">
+
+                        <sysque-text-button [button]="exportButtonValues" ></sysque-text-button>
+
                     </div>
                 </div>
             </div>
@@ -95,9 +64,7 @@
             </div>
         </div> 
         <div class="h-line"></div>
-
         <div class="b-inner-container">
-
             <div class="action-container">
                 <dx-button id="apply-button" class="apply" text="Apply">
                 </dx-button>
