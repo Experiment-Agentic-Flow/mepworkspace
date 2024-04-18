@@ -26,10 +26,9 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 
 import { StateService } from '../application-services/state.service';
-import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from '../services/assemblies.service';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
@@ -42,9 +41,6 @@ describe('AssembliesEffects', () => {
   let stateService: StateService;
   let assembliesFacade: AssembliesFacade;
 
-  const assembliesConfig: AssembliesConfig = <any>{
-    connectURI: 'https://assemblies.service',
-  };
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
     sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
   };
@@ -87,7 +83,6 @@ describe('AssembliesEffects', () => {
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
         { provide: ContentListManagerService, useFactory: () => MockService(ContentListManagerService) },
         { provide: MepToastService, useValue: MockService(MepToastService) },
-        { provide: AssembliesConfig, useFactory: () => assembliesConfig },
         { provide: Router, useFactory: () => router },
         {
           provide: MepAuthenticateFacade,
