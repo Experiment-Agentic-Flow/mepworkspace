@@ -15,7 +15,7 @@ export class PreviousDrawingsGridConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
-      disableCellEditor: (dataField, rowIndex, data) => this.disableCellEditor(dataField, rowIndex, data),
+      //disableCellEditor: (dataField, rowIndex, data) => this.disableCellEditor(dataField, rowIndex, data),
     });
   }
 
@@ -35,7 +35,7 @@ export class PreviousDrawingsGridConfig {
   }
 
   private getGridColumns() {
-    const {  blank1, blank2, name, blank3, blank4, scale, uploaded } = this.columnDefinitions;
-    return [ blank1, blank2, name, blank3, blank4, scale, uploaded];
+    const {  blank1, name, versionText, blank2,  scale, uploaded, blank3 } = this.columnDefinitions;
+    return [ blank1, name, versionText, blank2,  scale, uploaded, blank3];
   }
 }

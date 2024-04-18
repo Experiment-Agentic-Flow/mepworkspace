@@ -51,21 +51,9 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       dataField: 'blank1',  
       dataType: 'string',      
       cssClass: 'read-only-cell',
-      width: '10%',  
-      //visible: false,    
+      width: '20%',  
     });
   }
-
-  get blank2(): MEPColumnOptions {
-    return createColumnOptions({  
-      dataField: 'blank2',      
-      dataType: 'string',      
-      cssClass: 'read-only-cell',
-      width: '15%',   
-      //visible: false,   
-    });
-  }
-
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
@@ -95,26 +83,38 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
     });
   }
 
-  get blank3(): MEPColumnOptions {
-    return createColumnOptions({    
-      dataField: 'blank3',  
-      dataType: 'string',      
+  get versionText(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'versionText',
+      caption: this.translocoService.translate('drawingsFeature.newDrawingList.versionText'),
       cssClass: 'read-only-cell',
-      width: '10%',  
-      //visible: false,    
+      sortOrder: 'asc',
+      sortingMethod: this.sortingMethod,
+      allowSorting: true,
+      allowEditing: true,
+      allowSearch: true,
+      width: '10%',
+      calculateCellValue: (rowData: Drawing) => {
+        // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
+        let versionText = rowData?.versionText;
+        if ( ! versionText) {
+          versionText = this.formatVersionText(rowData?.versionNumber ?? 1);
+        }
+
+        return versionText;
+      },
     });
   }
 
-  get blank4(): MEPColumnOptions {
+  get blank2(): MEPColumnOptions {
     return createColumnOptions({  
-      dataField: 'blank4',      
+      dataField: 'blank2',      
       dataType: 'string',      
       cssClass: 'read-only-cell',
       width: '15%',   
-      //visible: false,   
     });
   }
-
+  
   get scale(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'scaleId',
@@ -122,7 +122,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       allowEditing: true,
       showEditorAlways: false,
       cssClass: 'editable-dropdown-cell',
-      width: '15%',
+      width: '10%',
       
       lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' },
       customizeText: (cellInfo) => {
@@ -146,6 +146,15 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
     });
   }
 
+  get blank3(): MEPColumnOptions {
+    return createColumnOptions({  
+      dataField: 'blank3',      
+      dataType: 'string',      
+      cssClass: 'read-only-cell',
+      width: '10%',   
+    });
+  }
+
   sortingMethod(value1, value2) {
     if (!value1 && value2) return -1;
     if (!value1 && !value2) return 0;
@@ -161,6 +170,10 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       .drawingNameExists(event.data.estimateId, event.value)
       .pipe(map((result) => !result))
       .toPromise();
+  }
+
+  formatVersionText(versionNumber: number): string { 
+    return this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', { versionNumber: versionNumber });
   }
 
   ngOnDestroy(): void {
