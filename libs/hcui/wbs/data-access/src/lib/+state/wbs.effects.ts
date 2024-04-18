@@ -6,7 +6,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Observable, of, zip } from 'rxjs';
-import { catchError, exhaustMap, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, exhaustMap, map, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import { ListNodesResponse, ServiceResponse } from 'trimble-connect-sdk';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
@@ -600,17 +600,16 @@ export class WbsEffects {
                   nodes: resultNodes,
                 });
               }
-              else {
-                const resultStatus = result.map((result) => result.status);
-
-                throw new Error(
-                  this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
-                    resultStatus: resultStatus
-                  })
-                );
-              }
             }),
             catchError((error) => {
+              const resultStatus = error.status;
+                const resultStatusText = error.statusText;
+
+                this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
+                  resultStatus: resultStatus,
+                  resultStatusText: resultStatusText,
+                });
+
               this.logsFacade.saveLog(`${error.message}`, 'error');
               return of(WbsActions.wbsError());
             })
