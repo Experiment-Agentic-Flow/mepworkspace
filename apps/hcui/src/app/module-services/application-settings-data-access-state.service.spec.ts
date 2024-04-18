@@ -10,7 +10,7 @@ describe('ApplicationSettingsDataAccessStateService', () => {
   };
 
   const customerFacade = <any>{
-    selectedCustomer$: of(),
+    customer$: of(),
     sku$: of(),
   };
 
@@ -24,10 +24,10 @@ describe('ApplicationSettingsDataAccessStateService', () => {
     });
   });
 
-  describe('selectedCustomer$', () => {
+  describe('customer$', () => {
     it('should set "customerName" to value of "accountName" on customer facade', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.selectedCustomer$ = of(<any>{ accountName: 'Account Name' });
+      customerFacade.customer$ = of(<any>{ accountName: 'Account Name' });
 
       const emits = [];
       const subject = TestBed.inject(ApplicationSettingsDataAccessStateService);

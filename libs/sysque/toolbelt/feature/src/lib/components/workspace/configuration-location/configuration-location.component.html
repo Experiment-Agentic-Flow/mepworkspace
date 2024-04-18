@@ -1,44 +1,45 @@
-<sysque-popup  
-  [(visible)]="visible"
-  [componentTitle]="componentTitle"
-  [width]="width"
-  [height]="height"
-  [dragEnabled]="dragEnabled"
-  [hideOnOutsideClick]="hideOnOutsideClick"
-  [showCloseButton]="showCloseButton"
-  (onHiding)="closeWindow()">
-<div class="content-container">
-  <div class="folder-label">
-    <label class="path-label">{{data.pathLabel}}</label>
-    <input #input type="text" [(ngModel)]="folderName" [ngClass]="[isDisabledPath ? 'path-file-disabled' : 'path-file-enabled']" [disabled]="isDisabledPath"/>
-    <button class="icon-button" (click)="onFileSelected()">
-      <img
-        class="icon"
-        src="assets/img/Save Search.png"
-        alt="Save Search"
+<sysque-frame [componentTitle]="componentTitle">
+  <div class="content-container">
+    <div class="folder-label">
+      <label class="path-label">{{ data.pathLabel }}</label>
+      <input
+        #input
+        type="text"
+        [(ngModel)]="folderName"
+        [ngClass]="[isDisabledPath ? 'path-file-disabled' : 'path-file-enabled']"
+        [disabled]="isDisabledPath"
       />
-    </button>
+      <button class="icon-button" (click)="onFileSelected()">
+        <img class="icon" src="assets/img/Save Search.png" alt="Save Search" />
+      </button>
+    </div>
+    <div style="margin-top: 20px; width: 100%">
+      <sysque-alert
+        [alertType]="alertType"
+        [message]="warningMessage"
+        [isDissmisible]="true"
+        [alertName]="alertName"
+        [showAlertName]="true"
+        *ngIf="showOrNotShow"
+        (closeButtonClicked)="onDismissClick()"
+      ></sysque-alert>
+    </div>
   </div>
-  <div style="margin-top: 20px; width: 100%;">
-      <sysque-alert [alertType]="alertType" [message]="warningMessage" [isDissmisible]="true" [alertName]="alertName" [showAlertName]="true"
-        *ngIf="showOrNotShow" (closeButtonClicked)="onDismissClick()"></sysque-alert>
-  </div>
-</div>
 
-<div class="bottom-container">
+  <div class="bottom-container">
     <dx-button
       id="revert-button"
       class="revert-container"
-      text="{{data.revertName}}"
+      text="{{ data.revertName }}"
       [disabled]="isDisabledButton"
       (onClick)="onRevertClick()"
     ></dx-button>
     <dx-button
       id="apply-button"
       class="apply-container-enabled"
-      text="{{data.applyName}}"
+      text="{{ data.applyName }}"
       [disabled]="isApplyDisabledButton"
       (onClick)="onApplyClick()"
     ></dx-button>
-</div>
-</sysque-popup>
+  </div>
+</sysque-frame>

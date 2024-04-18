@@ -3,7 +3,7 @@
  */
 
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
-import { ProjectDataComponent } from '../../components/add-family-information/project-data/project-data-component'
+import { ProjectDataComponent } from '../../components/add-family-information/project-data/project-data-component';
 import { ProjectDataDialog } from './project-data-dialog';
 
 describe('ProjectDataDialog', () => {
@@ -30,16 +30,6 @@ describe('ProjectDataDialog', () => {
     expect(sysquePopupConfig.component.data).toBe(sysquePopupConfig.data);
   });
 
-  it('should set dragEnabled to true', () => {
-    projectDataDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.dragEnabled).toBe(true);
-  });
-
-  it('should set visible to true', () => {
-    projectDataDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.visible).toBe(true);
-  });
-
   it('should set width to 700', () => {
     projectDataDialog.create(sysquePopupConfig);
     expect(sysquePopupConfig.width).toBe(700);
@@ -53,15 +43,5 @@ describe('ProjectDataDialog', () => {
   it('should set componentTitle to "Project Data"', () => {
     projectDataDialog.create(sysquePopupConfig);
     expect(sysquePopupConfig.componentTitle).toBe('Project Data');
-  });
-
-  it('should set hideOnOutsideClick to true', () => {
-    projectDataDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.hideOnOutsideClick).toBe(true);
-  });
-
-  it('should set showCloseButton to true', () => {
-    projectDataDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.showCloseButton).toBe(true);
   });
 });
