@@ -124,7 +124,7 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     DxProgressBarModule,
     DxDataGridModule,
     DxListModule,
-    DxRadioGroupModule
+    DxRadioGroupModule,
     SysqueTextButtonModule
   ],
   declarations: [
@@ -189,7 +189,7 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     RemoveSystemCategoryComponent,
     SysqueSystemCategoryOptionsComponent,
     ProjectDataComponent,
-    AssignProjectParameterValuesComponent
+    AssignProjectParameterValuesComponent,
     AddProjectParameterComponent,
   ],
   exports: [
@@ -249,7 +249,7 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     RemoveSystemCategoryComponent,
     SysqueSystemCategoryOptionsComponent,
     ProjectDataComponent,
-    AssignProjectParameterValuesComponent
+    AssignProjectParameterValuesComponent,
     AddProjectParameterComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
