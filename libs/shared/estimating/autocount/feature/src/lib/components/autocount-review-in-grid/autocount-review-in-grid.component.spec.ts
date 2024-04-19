@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Match, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { Match, MatchExtended, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   DxoTooltipTestDoubleComponent,
   DxSliderTestDoubleComponent,
@@ -46,10 +46,10 @@ describe('AutoCountReviewInGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        FormsModule
+        FormsModule,
       ],
       declarations: [
         AutoCountReviewInGridComponent,
@@ -105,12 +105,218 @@ describe('AutoCountReviewInGridComponent', () => {
       component.init('search-id', 'sub-search-id', 90);
 
       expect(component.autoDrawComponent.init).toHaveBeenCalledWith('search-id', 'sub-search-id', 90);
-      expect(component.selectedSearchId).toEqual('selected-search-id');
       expect(component.subSearchId).toEqual('sub-search-id');
       expect(component.drawingRotation).toEqual(90);
-      expect(component.allUncountedMatchesSelected).toEqual(true);
-      expect(component.isAnyMatchSelected).toEqual(true);
-      expect(component.remainingSelectionCount).toEqual(4);
+    });
+  });
+
+  describe('selectedSearchStartDate$', () => {
+    it('should emit the correct start date', (done) => {
+      autocountFacade.selectedSearch$ = of({
+        startDate: '2024-04-17T00:00:00',
+        isAutomated: false,
+      } as SearchResult);
+
+      createComponent();
+
+      component.selectedSearchStartDate$.subscribe((date) => {
+        expect(date).toEqual('2024-04-17T00:00:00');
+        done();
+      });
+    });
+
+    it('should not emit a value when start date is invalid', (done) => {
+      autocountFacade.selectedSearch$ = of({
+        startDate: 'invalid-date',
+        isAutomated: false,
+      } as SearchResult);
+
+      createComponent();
+
+      let emitted = false;
+      component.selectedSearchStartDate$.subscribe({
+        next: () => {
+          emitted = true;
+        },
+        complete: () => {
+          expect(emitted).toBeFalse();
+          done();
+        },
+      });
+    });
+  });
+
+  describe('searchTitle$', () => {
+    it('should call SearchResultService to get title of search result', () => {
+      const searchResult = { startDate: '1900-01-01', name: 'test' } as SearchResult;
+      autocountFacade.selectedSearch$ = of(searchResult);
+      createComponent();
+      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith(searchResult);
+    });
+
+    it('should emit the correct search title', (done) => {
+      autocountFacade.selectedSearch$ = of({
+        name: 'test-search',
+      } as SearchResult);
+
+      (searchResultService.getSearchTitle as jasmine.Spy).and.returnValue('test-search');
+
+      createComponent();
+
+      component.searchTitle$.subscribe((searchTitle) => {
+        expect(searchTitle).toEqual('test-search');
+        done();
+      });
+    });
+  });
+
+  describe('selectedSearchId$', () => {
+    it('should emit the selected search id', (done) => {
+      autocountFacade.selectedSearchId$ = of('selected-search-id');
+
+      createComponent();
+
+      component.selectedSearchId$.subscribe((searchId) => {
+        expect(searchId).toEqual('selected-search-id');
+        done();
+      });
+    });
+  });
+
+  describe('selectedSearch$', () => {
+    it('should emit the selected search', (done) => {
+      const searchResult = { startDate: '1900-01-01', name: 'test', isAutomated: true } as SearchResult;
+      autocountFacade.selectedSearch$ = of(searchResult);
+
+      createComponent();
+
+      component.selectedSearch$.subscribe((search) => {
+        expect(search).toEqual(searchResult);
+        done();
+      });
+    });
+  });
+
+  describe('isAutomatedSearch$', () => {
+    it('should emit true if search is automated', (done) => {
+      autocountFacade.selectedSearch$ = of({ isAutomated: true } as SearchResult);
+
+      createComponent();
+
+      component.isAutomatedSearch$.subscribe((isAutomated) => {
+        expect(isAutomated).toBeTrue();
+        done();
+      });
+    });
+
+    it('should emit false if search is NOT automated', (done) => {
+      autocountFacade.selectedSearch$ = of({ isAutomated: false } as SearchResult);
+
+      createComponent();
+
+      component.isAutomatedSearch$.subscribe((isAutomated) => {
+        expect(isAutomated).toBeFalse();
+        done();
+      });
+    });
+  });
+
+  describe('allUncountedMatchesSelected$', () => {
+    it('should emit the correct value', (done) => {
+      autocountFacade.areAllUncountedMatchesSelected$ = of(true);
+
+      createComponent();
+
+      component.allUncountedMatchesSelected$.subscribe((areAllSelected) => {
+        expect(areAllSelected).toBeTrue();
+        done();
+      });
+    });
+  });
+
+  describe('isAnyMatchSelected$', () => {
+    it('should emit the correct value', (done) => {
+      autocountFacade.isAnyUncountedMatchSelected$ = of(true);
+
+      createComponent();
+
+      component.isAnyMatchSelected$.subscribe((isAnySelected) => {
+        expect(isAnySelected).toBeTrue();
+        done();
+      });
+    });
+  });
+
+  describe('remainingSelectionCount$', () => {
+    it('should emit the correct value', (done) => {
+      autocountFacade.remainingSelectionCount$ = of(4);
+
+      createComponent();
+
+      component.remainingSelectionCount$.subscribe((count) => {
+        expect(count).toEqual(4);
+        done();
+      });
+    });
+  });
+
+  describe('uncountedMatches$', () => {
+    it('should emit the correct value', (done) => {
+      const matches = [
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.8,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: false,
+          selected: false,
+          imgDataURL: 'img-data-url',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.8,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: false,
+          selected: false,
+          imgDataURL: 'img-data-url',
+        },
+      ] as MatchExtended[];
+
+      autocountFacade.uncountedMatches$ = of(matches);
+
+      createComponent();
+
+      component.uncountedMatches$.subscribe((uncountedMatches) => {
+        expect(uncountedMatches).toEqual(matches);
+        done();
+      });
     });
   });
 
@@ -181,18 +387,6 @@ describe('AutoCountReviewInGridComponent', () => {
       createComponent().deleteSelectedMatches();
       expect(autocountFacade.deleteSelectedMatches).not.toHaveBeenCalled();
     });
-  });
-
-  describe('isValidDate', () => {
-    it('should be a valid date', () => {
-      expect(createComponent().isValidDate('11/02/2021 07:20')).toEqual(true);
-    });
-
-    [null, undefined, '', '_test_'].forEach((value) =>
-      it('should be an invalid date', () => {
-        expect(createComponent().isValidDate(value)).toBeFalsy();
-      })
-    );
   });
 
   describe('autoCountSelectAllResultsInput', () => {
@@ -292,7 +486,7 @@ describe('AutoCountReviewInGridComponent', () => {
       };
     });
 
-    it('should emit defineSecondarySearchArea and close modal window', () => {
+    it('should emit defineSecondarySearchArea and close modal window', async () => {
       const match = matches[0];
       autocountFacade.selectedSearchId$ = of(searchResult.searchId);
 
@@ -302,7 +496,7 @@ describe('AutoCountReviewInGridComponent', () => {
       const defineSecondarySearchAreaSpy = spyOn(component.defineSecondarySearchArea, 'emit');
 
       component.init(searchResult.searchId);
-      component.onDefineSecondarySearchArea(match);
+      await component.onDefineSecondarySearchArea(match);
 
       expect(defineSecondarySearchAreaSpy).toHaveBeenCalledWith({
         centerX: match.centerX,
@@ -313,13 +507,6 @@ describe('AutoCountReviewInGridComponent', () => {
         orientation: match.orientation,
       });
       expect(closedSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('getSearchTitle()', () => {
-    it('should call SearchResultService to get title of search result', () => {
-      createComponent().getSearchTitle({} as SearchResult);
-      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({} as any);
     });
   });
 });
