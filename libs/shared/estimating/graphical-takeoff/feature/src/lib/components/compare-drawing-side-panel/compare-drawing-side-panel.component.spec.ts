@@ -30,7 +30,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       drawingOverlays$: of([]),
       selectedDrawing$: of({ id: '1234' } as Drawing),
       deleteDrawingOverlay: jasmine.createSpy('deleteDrawingOverlay') as any,
-      allDrawings$: of([])
+      allActiveDrawings$: of([])
     });
 
     await TestBed.configureTestingModule({
@@ -271,7 +271,7 @@ describe('DrawingCompareSidePanelComponent', () => {
   describe('getDrawingName', () => {
     it('should set the overlay drawingname to deleted drawing if the overlay drawing has been deleted', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.allDrawings$ = of(<any>[{id:"initial_1234", name: "active-drawing" }]);
+      stateService.allActiveDrawings$ = of(<any>[{id:"initial_1234", name: "active-drawing" }]);
       
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
@@ -311,7 +311,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       describe('if the active drawing is NOT the revised in the overlay', () => {
         it('should set the overlay on the canvas using revised data', () => {
           const stateService = TestBed.inject(StateService);
-          stateService.allDrawings$ = of(<any>[{id:"initial_1234", name: "active-drawing" },{id:"test-revised-drawing-id", name: "overlay-drawing" }]);
+          stateService.allActiveDrawings$ = of(<any>[{id:"initial_1234", name: "active-drawing" },{id:"test-revised-drawing-id", name: "overlay-drawing" }]);
           
           const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
           const component = fixture.componentInstance;
@@ -362,7 +362,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       describe('if the active drawing is the revised in the overlay', () => {
         it('if the active drawing does NOT have a transform matrix, should set the overlay on the canvas using initial data and inverted revised transform matrix', () => {
           const stateService = TestBed.inject(StateService);
-          stateService.allDrawings$ = of(<any>[{id:"test-initial-drawing-id", name: "initial-drawing" },{id:"test-revised-drawing-id", name: "overlay-drawing" }]);
+          stateService.allActiveDrawings$ = of(<any>[{id:"test-initial-drawing-id", name: "initial-drawing" },{id:"test-revised-drawing-id", name: "overlay-drawing" }]);
           const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
           const component = fixture.componentInstance;
           component.overlaySettingsComponent = <any>{

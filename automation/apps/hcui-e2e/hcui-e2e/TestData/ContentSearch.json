@@ -449,7 +449,7 @@
   },
   //NA Electrical Length based trade service item - Sample Data2
   {
-    "SearchString": "Wire THHN - Aluminum Compact",
+    "SearchString": "THHN-2-RED-STR-AL-1000R",
     "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
@@ -742,5 +742,9 @@
     "WorkBreakdown": "WBS",
     "Supplier": "",
     "QuoteRequest": ""
+  },
+  // Edit linked annotation message
+  {
+    "ValidationMessage": "These values are linked to an annotation and can only be edited on the drawing"
   }
 ]

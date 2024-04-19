@@ -27,7 +27,7 @@ describe('NavigationStateService', () => {
               logout() {},
             }),
         },
-        { provide: CustomerFacade, useFactory: () => MockService(CustomerFacade, { selectedCustomer$: EMPTY }) },
+        { provide: CustomerFacade, useFactory: () => MockService(CustomerFacade, { customer$: EMPTY }) },
         {
           provide: LicenseFacade,
           useFactory: () =>
@@ -67,9 +67,9 @@ describe('NavigationStateService', () => {
     });
   });
 
-  it('should set companyName to the name of the selected customer', () => {
+  it('should set companyName to the name of the customer', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = cold('a', { a: { accountName: 'test' } });
+    customerFacade.customer$ = cold('a', { a: { accountName: 'test' } });
 
     const subject = TestBed.inject(NavigationStateService);
 
@@ -78,7 +78,7 @@ describe('NavigationStateService', () => {
 
   it('should set companyName to undefined if customer is undefined', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = cold('a', { a: undefined });
+    customerFacade.customer$ = cold('a', { a: undefined });
 
     const subject = TestBed.inject(NavigationStateService);
 
@@ -87,7 +87,7 @@ describe('NavigationStateService', () => {
 
   it('should set companyName to undefined if customer is undefined', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = cold('a', { a: undefined });
+    customerFacade.customer$ = cold('a', { a: undefined });
 
     const subject = TestBed.inject(NavigationStateService);
 

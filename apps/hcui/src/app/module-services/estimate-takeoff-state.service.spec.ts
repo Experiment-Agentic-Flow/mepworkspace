@@ -58,6 +58,12 @@ describe('EstimateTakeoffStateService', () => {
       get contentProviders$() {
         return EMPTY;
       },
+      get featureTopazExtendedAttributes$() {
+        return EMPTY;
+      },
+      get featureDevTopazDiscoveryNAMech$() {
+        return EMPTY;
+      }
     };
     const drawingFacadeStub = <any>{
       get selectedDrawing$() {
@@ -74,6 +80,7 @@ describe('EstimateTakeoffStateService', () => {
       get isUkLicenseFlag$() {
         return of(false);
       },
+      featureEstimateLevelWBS$: EMPTY,
       featureFlagData$: EMPTY,
       featureDevFavouritesNewUX$: EMPTY,
       featureSplitPrimaryDrawing$: EMPTY,
@@ -118,7 +125,7 @@ describe('EstimateTakeoffStateService', () => {
       get nodesLoaded$() {
         return EMPTY;
       },
-      get customerWbsNodes$() {
+      get wbsNodes$() {
         return EMPTY;
       },
       get allWbsReferenceData$() {
@@ -427,14 +434,14 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(expected);
   });
 
-  it('should set customerWbsNodes$ with the customerWbsNodes$ from WbsFacade', () => {
+  it('should set wbsNodes$ with the wbsNodes$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const expected = <any>[{ id: '1234' }];
-    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(expected));
+    spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
-    service.customerWbsNodes$.subscribe((res) => result.push(res));
+    service.wbsNodes$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
   });
@@ -1057,6 +1064,52 @@ describe('EstimateTakeoffStateService', () => {
       service.combinePrimaryDrawing();
 
       expect(splitPrimaryDrawingFacade.combinePrimaryDrawing).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('isTopazExtendedAttributesEnabled$', () => {
+    [true, false].forEach((testcase) => {
+      it('should set isTopazExtendedAttributesEnabled$ from featureTopazExtendedAttributes', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureTopazExtendedAttributes$ = of(testcase);
+
+        const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+        const emit = [];
+        subject.isTopazExtendedAttributesEnabled$.subscribe((result) => emit.push(result));
+
+        expect(emit[0]).toEqual(testcase);
+      });
+    });
+  });
+
+  describe('isTopazDiscoveryNaMechEnabled$', () => {
+    [true, false].forEach((testcase) => {
+      it('should set isTopazDiscoveryNaMechEnabled$ from featureDevTopazDiscoveryNAMech', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureDevTopazDiscoveryNAMech$ = of(testcase);
+
+        const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+        const emit = [];
+        subject.isTopazDiscoveryNaMechEnabled$.subscribe((result) => emit.push(result));
+
+        expect(emit[0]).toEqual(testcase);
+      });
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureEstimateLevelWBS$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureEstimateLevelWBS$ = of(testcase);
+
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureEstimateLevelWBS$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
     });
   });
 });

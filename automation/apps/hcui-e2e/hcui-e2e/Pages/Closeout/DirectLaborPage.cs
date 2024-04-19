@@ -11,9 +11,11 @@ namespace hcui_e2e.Pages.Closeout
     }
 
     #region By locators
+
     private By _byCost = By.CssSelector("[data-test-field=\"cost\"]");
     private By _byBurden = By.CssSelector("[data-test-field=\"burden\"]");
     private By _byFringe = By.CssSelector("[data-test-field=\"fringe\"]");
+    private By _byTextbox = By.CssSelector(".dx-texteditor-input-container .dx-texteditor-input");
     private By _byCostTxtBox = By.CssSelector("[aria-colindex = '1'] [class='dx-texteditor-input']");
     private By _byBurdenTxtBox = By.CssSelector("[aria-colindex = '2'] [class='dx-texteditor-input']");
     private By _byFringeTxtBox = By.CssSelector("[aria-colindex = '3'] [class='dx-texteditor-input']");
@@ -22,40 +24,57 @@ namespace hcui_e2e.Pages.Closeout
     private By _byTotalHours = By.CssSelector(".closeout-footer-value");
     private By _byTotalLaborCost = By.CssSelector(".closeout-footer-value");
     private By _byBackToLaborLink = By.CssSelector("#estimateCloseout #btnBackToLabor");
+
     #endregion By locators
 
-    #region methods 
+    #region methods
+
     public void EnterCost(string cost)
     {
       WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byCost);
-      ActionsHelper.SendKeys(_byCostTxtBox, cost + Keys.Tab);
+      ActionsHelper.SendKeys(_byTextbox, cost + Keys.Tab);
     }
+
     public void EnterBurden(string burden)
     {
-      ActionsHelper.SendKeys(_byBurdenTxtBox, burden + Keys.Tab);
+      ActionsHelper.IsElementEnabled(_byBurden);
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byBurden);
+      ActionsHelper.SendKeys(_byTextbox, burden + Keys.Tab);
     }
+
     public void EnterFringe(string fringe)
     {
-      ActionsHelper.SendKeys(_byFringeTxtBox, fringe + Keys.Tab);
+      ActionsHelper.IsElementEnabled(_byFringe);
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byFringe);
+      ActionsHelper.SendKeys(_byTextbox, fringe + Keys.Tab);
+      WaitHelper.PowerNap("large");
     }
+
     public void WaitUntilDirectLaborContentIsVisible() => ActionsHelper.IsElementVisible(_byDirectLaborContent);
+
     public string ReturnAverageRatePerManHour()
     {
       List<string> averageRatePerManHours = ActionsHelper.ReturnTextFromWebElementsCollection(_byAverageRatePerManHour);
       return averageRatePerManHours[0];
     }
+
     public string ReturnTotalHours()
     {
       List<string> totalHours = ActionsHelper.ReturnTextFromWebElementsCollection(_byTotalHours);
       return totalHours[1];
     }
+
     public string ReturnTotalLaborCost()
     {
       List<string> totalLaborCost = ActionsHelper.ReturnTextFromWebElementsCollection(_byTotalLaborCost);
       return totalLaborCost[2];
     }
+
     public void ClickBackToLaborLink() => ActionsHelper.Click(_byBackToLaborLink);
+
     #endregion methods
   }
 }
