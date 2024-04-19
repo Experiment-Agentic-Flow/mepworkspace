@@ -90,7 +90,9 @@ import { FieldFabFamilyInformation } from './components/add-family-information/f
 import { SystemManagerComponent } from './components/system-manager/system-manager.component';
 import { SystemManagerRowTemplateComponent } from './components/system-manager/system-manager-row-template/system-manager-row-template.component';
 import { AddNewSpecificationComponent } from './components/add-new-specification/add-new-specification.component';
-import {ProjectDataComponent} from './components/add-family-information/project-data/project-data-component';
+import { ProjectDataComponent } from './components/add-family-information/project-data/project-data-component';
+import { SysqueTextButtonModule } from '../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button.module';
+import { AssignProjectParameterValuesComponent } from './components/assign-project-parameter-values/assign-project-parameter-values.component';
 
 @NgModule({
   imports: [
@@ -120,6 +122,7 @@ import {ProjectDataComponent} from './components/add-family-information/project-
     DxProgressBarModule,
     DxDataGridModule,
     DxListModule,
+    SysqueTextButtonModule
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -182,7 +185,8 @@ import {ProjectDataComponent} from './components/add-family-information/project-
     AddNewSpecificationComponent,
     RemoveSystemCategoryComponent,
     SysqueSystemCategoryOptionsComponent,
-    ProjectDataComponent
+    ProjectDataComponent,
+    AssignProjectParameterValuesComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -240,7 +244,8 @@ import {ProjectDataComponent} from './components/add-family-information/project-
     AddNewSpecificationComponent,
     RemoveSystemCategoryComponent,
     SysqueSystemCategoryOptionsComponent,
-    ProjectDataComponent
+    ProjectDataComponent,
+    AssignProjectParameterValuesComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

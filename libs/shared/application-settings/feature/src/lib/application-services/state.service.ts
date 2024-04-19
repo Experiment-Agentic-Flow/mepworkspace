@@ -2,6 +2,6 @@ import { Observable } from 'rxjs';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 
 export abstract class StateService {
-  abstract selectedCustomer$: Observable<Customer>;
+  abstract customer$: Observable<Customer>;
   abstract hvacIndustryEnabled$: Observable<boolean>;
 }

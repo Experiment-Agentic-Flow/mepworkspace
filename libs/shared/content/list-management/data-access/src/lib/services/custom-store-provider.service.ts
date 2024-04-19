@@ -1,20 +1,13 @@
-import { HttpClient } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
-import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 import CustomStore from 'devextreme/data/custom_store';
 import { Observable, Observer } from 'rxjs';
 import { filter, map, raceWith, take } from 'rxjs/operators';
 import { ContentListItemFacade } from '../+state/list-item/content-list-item.facade';
-import { LoadQueryBuilder } from '../utils/load-query-builder';
 
 @Injectable()
 export class CustomStoreProviderService {
-  constructor(
-    @Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI,
-    private httpClient: HttpClient,
-    private listItemFacade: ContentListItemFacade
-  ) {}
+  constructor(private listItemFacade: ContentListItemFacade) {}
 
   createCustomStore(listIdResolver: () => string): CustomStore {
     const dataSource = new CustomStore({
@@ -22,30 +15,30 @@ export class CustomStoreProviderService {
       insert: (newItem: ResolvedListItem) => {
         this.listItemFacade.itemCreated(newItem);
         const success$ = this.listItemFacade.itemCreatedSuccess$.pipe(filter((item) => !!item));
-        const failure$ = this.listItemFacade.itemCreatedFailure$.pipe(
-          filter((failure) => failure.item === newItem)
-        );
+        const failure$ = this.listItemFacade.itemCreatedFailure$.pipe(filter((failure) => failure.item === newItem));
 
         return this.convertToPromise(success$, failure$);
       },
       update: (key, values: Partial<ContentListItem>) => {
         this.listItemFacade.itemUpdated(key, values);
         const success$ = this.listItemFacade.itemUpdatedSuccess$.pipe(filter((itemId) => itemId === key));
-        const failure$ = this.listItemFacade.itemUpdatedFailure$.pipe(
-          filter((itemId) => itemId === key)
-        );
+        const failure$ = this.listItemFacade.itemUpdatedFailure$.pipe(filter((itemId) => itemId === key));
         return this.convertToPromise(success$, failure$);
       },
       load: (loadOptions) => {
-        // HON-25728: Replace with use of ngrx
         const listId = listIdResolver();
-        const loadQuery = new LoadQueryBuilder(
-          `${this.listManagementBaseURI}/contentlist/lists`,
-          'items',
-          listId,
-          this.httpClient
+        this.listItemFacade.loadListItems(listId);
+        const success$ = this.listItemFacade.itemsLoadedSuccess$.pipe(
+          filter((items) => !!items),
+          map((items) => ({ data: items, totalCount: items.length }))
         );
-        return loadQuery.execute();
+        const failure$ = this.listItemFacade.itemsLoadedFailure$.pipe(
+          filter((key) => key === listId),
+          map(() => {
+            return { data: [], totalCount: 0 };
+          })
+        );
+        return this.convertToPromise(success$, failure$);
       },
     });
     return dataSource;
