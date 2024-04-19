@@ -154,7 +154,14 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
           Assert.Equal(countFromAuditTrailGrid.Trim('0', '.'), annotationCount);
         }
         else
+        {
+          _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+          _auditTrailPage.WaitForItemDescriptionToBeVisible();
+          _auditTrailPage.WaitForCountFieldToBeVisible();
+          _auditTrailPage.IsCountFieldEnabled();
+
           Assert.Equal(_auditTrailPage.ReturnTextForCount(lineItemRowindex).Trim('0', '.'), annotationCount);
+        }
     }
 
     public void VerifyLengthDataInAnnotationDetailsPanel(bool checkInSplit)
@@ -177,7 +184,13 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
           Assert.Equal(lengthFromAuditTrailGrid, _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(3).Split(" ft")[0]);
         }
         else
-          Assert.Equal(_auditTrailPage.ReturnTextForLength(lineItemRowindex), _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(3).Split(" ft")[0]);
+
+          _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      _auditTrailPage.WaitForLengthFieldToBeVisible();
+      _auditTrailPage.IsLengthFieldEnabled();
+
+      Assert.Equal(_auditTrailPage.ReturnTextForLength(lineItemRowindex), _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(3).Split(" ft")[0]);
     }
 
     public void VerifyDataInAnnotationDetailsPanel(string measureType, bool checkInSplit)

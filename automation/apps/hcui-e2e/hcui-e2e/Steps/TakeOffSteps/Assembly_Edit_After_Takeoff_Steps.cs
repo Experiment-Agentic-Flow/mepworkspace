@@ -81,5 +81,11 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _assembliesHelper.EditAssemblyQuantity(contentData[28].Quantity, 0, contentData[28].MeasureType);
     }
+
+    [When(@"the estimator opens the edit takeoff assembly slider")]
+    public void WhenTheEstimatorOpensTheEditTakeoffAssemblySlider()
+    {
+      _assembliesHelper.OpenAssemblyInSlider(0);
+    }
   }
 }

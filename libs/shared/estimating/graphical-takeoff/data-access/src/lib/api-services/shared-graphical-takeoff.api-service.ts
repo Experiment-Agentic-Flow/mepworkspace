@@ -39,4 +39,12 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   selectAnnotationsByGroupIds(groupIds: string[], isExternal: boolean = false): void {
     this.sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds(groupIds, isExternal);
   }
+  
+  activateAutoRenameDrawingTool(): void {
+    this.sharedGraphicalTakeoffFacade.activateAutoRenameDrawingTool();
+  }
+
+  resetActiveTool(): void {
+    this.sharedGraphicalTakeoffFacade.resetActiveTool();
+  }
 }

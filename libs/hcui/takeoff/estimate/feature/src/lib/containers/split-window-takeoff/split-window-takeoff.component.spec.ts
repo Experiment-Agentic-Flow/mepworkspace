@@ -1,19 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -21,6 +23,7 @@ describe('SplitWindowTakeoffComponent', () => {
   let stateService: jasmine.SpyObj<StateService>;
   let coreTakeoffFacade: CoreTakeoffFacade;
   let estimateTakeoffFacade: EstimateTakeoffFacade;
+  let takeoffPanelFacade: TakeoffPanelFacade;
 
   beforeEach(async () => {
     stateService = jasmine.createSpyObj<StateService>('StateService', [
@@ -50,6 +53,13 @@ describe('SplitWindowTakeoffComponent', () => {
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
     estimateTakeoffFacade.linkAnnotation$ = EMPTY;
     estimateTakeoffFacade.toggleTakeoff$ = EMPTY;
+    estimateTakeoffFacade.broadcastedSetIsPrimaryDrawingLoaded$ = new Subject<{
+      payload: { isPrimaryDrawingLoaded: boolean };
+    }>();
+
+    takeoffPanelFacade = MockService(TakeoffPanelFacade);
+    takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = EMPTY;
+    takeoffPanelFacade.isTakeoffPanelOpenForLinking$ = EMPTY;
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade);
     spyOnAllFunctions(coreTakeoffFacade);
@@ -59,14 +69,27 @@ describe('SplitWindowTakeoffComponent', () => {
         SplitWindowTakeoffComponent,
         MockComponent(TakeoffBottomPanelComponent),
         MockComponent(TakeoffToolbarComponent),
+        MockDirective(SpinnerDirective),
       ],
       imports: [RouterTestingModule],
       providers: [
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
+        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
       ],
-    });
+    })
+      .overrideComponent(SplitWindowTakeoffComponent, {
+        set: {
+          providers: [
+            {
+              provide: TakeoffPanelFacade,
+              useFactory: () => takeoffPanelFacade,
+            },
+          ],
+        },
+      })
+      .compileComponents();
     fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -232,13 +255,15 @@ describe('SplitWindowTakeoffComponent', () => {
     });
 
     [true, false].forEach((toggleTakeoff) => {
-      it('should toggle Takeoff when estimateTakeoffFacade.toggleTakeoff$ emits', () => {
-        const spy = spyOn(component.isTakeoffDisabled$, 'next');
+      it('should toggle Takeoff Bottom panel and Takeoff Toolbar when estimateTakeoffFacade.toggleTakeoff$ emits', () => {
+        const spyOnDisableToolbar = spyOn(component.isTakeoffToolbarDisabled$, 'next');
+        const spyOnDisableBottomPanel = spyOn(component.isTakeoffBottomPanelDisabled$, 'next');
         estimateTakeoffFacade.toggleTakeoff$ = of({ toggleTakeoff });
 
         component.ngOnInit();
 
-        expect(spy).toHaveBeenCalledOnceWith(toggleTakeoff);
+        expect(spyOnDisableToolbar).toHaveBeenCalledOnceWith(toggleTakeoff);
+        expect(spyOnDisableBottomPanel).toHaveBeenCalledOnceWith(toggleTakeoff);
       });
     });
   });
@@ -338,7 +363,7 @@ describe('SplitWindowTakeoffComponent', () => {
     });
   });
 
-  it('should set isTakeoffDisabled on true when estimateTakeoffFacade.linkAnnotation$ emits', () => {
+  it('should set isTakeoffToolbarDisabled on true when estimateTakeoffFacade.linkAnnotation$ emits', () => {
     const linkItem = {
       selectedLineItemId: 'selectedLineItemId',
       itemDescription: 'desc',
@@ -348,11 +373,96 @@ describe('SplitWindowTakeoffComponent', () => {
     estimateTakeoffFacade.linkAnnotation$ = of(linkItem);
 
     let emit = false;
-    component.isTakeoffDisabled$.subscribe(x => {
+    component.isTakeoffToolbarDisabled$.subscribe(x => {
       emit = x;
     })
     component.ngOnInit();
 
     expect(emit).toBeTruthy();
+  });
+
+  it('should set isTakeoffBottomPanelDisabled on true when estimateTakeoffFacade.linkAnnotation$ emits', () => {
+    const linkItem = {
+      selectedLineItemId: 'selectedLineItemId',
+      itemDescription: 'desc',
+      lineItemType: AnnotationGroupType.manualCountTakeoff,
+    };
+
+    estimateTakeoffFacade.linkAnnotation$ = of(linkItem);
+
+    let emit = false;
+    component.isTakeoffBottomPanelDisabled$.subscribe(x => {
+      emit = x;
+    })
+    component.ngOnInit();
+
+    expect(emit).toBeTruthy();
+  });
+
+  describe('isPrimaryDrawingDisabled', () => {
+    [
+      { isTakeoffPanelOpenForEditStatus: false, isTakeoffPanelOpenForLinking: false, expectedprimaryDrawingStatus: false },
+      { isTakeoffPanelOpenForEditStatus: true, isTakeoffPanelOpenForLinking: false, expectedprimaryDrawingStatus: true },
+      { isTakeoffPanelOpenForEditStatus: false, isTakeoffPanelOpenForLinking: true, expectedprimaryDrawingStatus: true },
+      { isTakeoffPanelOpenForEditStatus: true, isTakeoffPanelOpenForLinking: true, expectedprimaryDrawingStatus: true },
+    ].forEach((testCase) => {
+      it('should dispach EstimateTakeoffFacade.setIsPrimaryDrawingDisabled with correct values', () => {
+        const spy = spyOn(estimateTakeoffFacade, 'setIsPrimaryDrawingDisabled');
+        takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = of(testCase.isTakeoffPanelOpenForEditStatus);
+        takeoffPanelFacade.isTakeoffPanelOpenForLinking$ = of(testCase.isTakeoffPanelOpenForLinking);
+
+        component.ngOnInit();
+
+        expect(spy).toHaveBeenCalledWith(testCase.expectedprimaryDrawingStatus);
+      });
+    });
+
+    [
+      { isTakeoffPanelOpenForEditStatus: false, isTakeoffPanelOpenForLinking: false, expectedprimaryDrawingStatus: false },
+      { isTakeoffPanelOpenForEditStatus: true, isTakeoffPanelOpenForLinking: false, expectedprimaryDrawingStatus: true },
+      { isTakeoffPanelOpenForEditStatus: false, isTakeoffPanelOpenForLinking: true, expectedprimaryDrawingStatus: true },
+      { isTakeoffPanelOpenForEditStatus: true, isTakeoffPanelOpenForLinking: true, expectedprimaryDrawingStatus: true },
+    ].forEach((testCase) => {
+      it('should toggle isTakeoffToolbarDisabled with correct value', () => {
+        const spy = spyOn(component.isTakeoffToolbarDisabled$, 'next');
+        takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = of(testCase.isTakeoffPanelOpenForEditStatus);
+        takeoffPanelFacade.isTakeoffPanelOpenForLinking$ = of(testCase.isTakeoffPanelOpenForLinking);
+
+        component.ngOnInit();
+
+        expect(spy).toHaveBeenCalledOnceWith(testCase.expectedprimaryDrawingStatus);
+      });
+    });
+  });
+
+  describe('broadcastedSetIsPrimaryDrawingLoaded$', () => {
+    [true, false].forEach((testCase) => {
+      it('should set isPrimaryDrawingLoaded based on the action payload', () => {
+        component.isPrimaryDrawingLoaded = !testCase;
+
+        (
+          estimateTakeoffFacade.broadcastedSetIsPrimaryDrawingLoaded$ as Subject<{
+            payload: { isPrimaryDrawingLoaded: boolean };
+          }>
+        ).next({ payload: { isPrimaryDrawingLoaded: testCase } });
+
+        expect(component.isPrimaryDrawingLoaded).toEqual(testCase);
+      });
+    });
+
+    it('should show the spinner when isPrimaryDrawingLoaded is false', () => {
+      component.isPrimaryDrawingLoaded = true;
+
+      (
+        estimateTakeoffFacade.broadcastedSetIsPrimaryDrawingLoaded$ as Subject<{
+          payload: { isPrimaryDrawingLoaded: boolean };
+        }>
+      ).next({ payload: { isPrimaryDrawingLoaded: false } });
+  
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(true);
+      expect(spinner.mepSpinnerSize).toEqual('large');
+      expect(spinner.mepSpinnerPosition).toEqual('centre');
+    });
   });
 });

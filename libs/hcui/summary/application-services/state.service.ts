@@ -11,7 +11,7 @@ import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract allDrawings$:Observable<Drawing[]>;
+  abstract allActiveDrawings$:Observable<Drawing[]>;
   abstract alterActionContactStatus$: Observable<boolean>;
   abstract contacts$: Observable<Contact[]>;
   abstract contentViewType$: Observable<ContentViewType>;
@@ -21,7 +21,7 @@ export abstract class StateService {
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   abstract isContactsPanelVisible$: Observable<boolean>;
   abstract isContactsSpinnerVisible$: Observable<boolean>;
-  abstract selectedCustomer$: Observable<Customer>;
+  abstract customer$: Observable<Customer>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
   abstract sessionToken$: Observable<SessionToken>;
