@@ -104,9 +104,17 @@ namespace sxui_e2e.Steps
     {
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOM(_bOMFieldsAccubidClassic);
-      _bomDetailPage.ClickAddNewItemsButton();
+      _navigationPanelPage.ClickSearchLink();
       _searchHelper.EnterSearch(_searchFields.SearchInput);
-      _searchHelper.WaitForBOMDetailPageToLoad();
+      _searchPage.WaitUntilProjectsDropDownBoxIsVisible();
+      _searchPage.EnterProject(_scenarioContext.ScenarioInfo.Title);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _searchPage.ClickBomDropdown();
+      _searchPage.EnterBomName(_scenarioContext.ScenarioInfo.Title);
+
+      _searchPage.ClickModalAddButton();
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
   }
 }
