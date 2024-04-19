@@ -43,13 +43,8 @@ export class PreviousDrawingsComponent implements OnInit {
 
   constructor(
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade,
     private previousDrawingsGridConfig: PreviousDrawingsGridConfig,
-    private scalesService: ScalesService,
-    private toastService: ToastService,
     private translocoService: TranslocoService,
-    private readonly stateService: StateService,
-    private dialogService: MepDialogService,
     private router: Router
   ) {
   }
@@ -82,16 +77,12 @@ export class PreviousDrawingsComponent implements OnInit {
     this.gridOptions.selection.mode = 'multiple';
     this.gridOptions.selection.selectAll = this.selectAll;
     this.gridOptions.selection.selectAllMode = 'allPages';
-    //this.gridOptions.dataRowTemplate = 'drawingRowTemplate';
-
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
     this.gridOptions.showColumnHeaders = false;
-
-    this.gridOptions.onContentReady = ({ component }) => this.setSortingOrderInState(component);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
   }
 
@@ -134,7 +125,7 @@ export class PreviousDrawingsComponent implements OnInit {
     }
   }
 
-  private onEditorPreparing({ parentType, editorOptions, row, dataField, disabled }: any) {
+  private onEditorPreparing({ parentType, editorOptions, row, dataField }: any) {
     if (parentType === 'dataRow' && row.data?.isConverting) {
       editorOptions.disabled = true;
     }
@@ -164,20 +155,4 @@ export class PreviousDrawingsComponent implements OnInit {
       editorOptions.maxLength = 250;
     }
   }
-
-  setSortingOrderInState(component) {
-    // const state = component.state();
-    // const col = state.columns.find((c) => c.sortOrder);
-    // const { sortBy, sortOrder } = this.currentOrDefaultSortOrder;
-    // if (sortBy !== col.name || sortOrder !== col.sortOrder) {
-    //   this.currentOrDefaultSortOrder = {
-    //     sortBy: col.name,
-    //     sortOrder: col.sortOrder,
-    //   };
-    //   if (col.sortIndex === 0) {
-    //     this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
-    //   }
-    // }
-  }
-  
 }
