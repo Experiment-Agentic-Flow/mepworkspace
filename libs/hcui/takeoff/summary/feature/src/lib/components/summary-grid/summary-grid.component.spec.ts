@@ -69,11 +69,11 @@ describe('SummaryGridComponent', () => {
 
     const stateServiceStub = MockService(StateService, {
       contentViewType$: of(ContentViewType.NAMechanical),
-      selectedCustomer$: EMPTY,
+      customer$: EMPTY,
       selectedEstimateId$: EMPTY,
       selectedEstimate$: EMPTY,
       sessionToken$: EMPTY,
-      allDrawings$: EMPTY,
+      allActiveDrawings$: EMPTY,
       estimatePhysicalDrawings$: EMPTY,
       currencySymbol$: of('US'),
       estimateWbsTrees$: EMPTY,
@@ -1281,7 +1281,7 @@ describe('SummaryGridComponent', () => {
               };
               component.requestOptions.estimateId = 'estimateId';
               const stateService = TestBed.inject(StateService);
-              stateService.allDrawings$ = of([]);
+              stateService.allActiveDrawings$ = of([]);
               fixture.detectChanges();
 
               component.customizeExcelCell(exportArgs);
@@ -1308,7 +1308,7 @@ describe('SummaryGridComponent', () => {
               };
               component.requestOptions.estimateId = 'no-drawing-id';
               const stateService = TestBed.inject(StateService);
-              stateService.allDrawings$ = of([]);
+              stateService.allActiveDrawings$ = of([]);
               fixture.detectChanges();
 
               component.customizeExcelCell(exportArgs);
@@ -1329,7 +1329,7 @@ describe('SummaryGridComponent', () => {
               };
               component.requestOptions.estimateId = 'estimateId';
               const stateService = TestBed.inject(StateService);
-              stateService.allDrawings$ = of([<any>{ id: 'real-drawing-id', name: 'Real Drawing' }]);
+              stateService.allActiveDrawings$ = of([<any>{ id: 'real-drawing-id', name: 'Real Drawing' }]);
               fixture.detectChanges();
 
               component.customizeExcelCell(exportArgs);
@@ -1360,7 +1360,7 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  it('loadCellLookupData() should return the drawingName from allDrawings$ for "drawingId" case', () => {
+  it('loadCellLookupData() should return the drawingName from allActiveDrawings$ for "drawingId" case', () => {
     const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
     spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
       dataField: 'drawingId',
@@ -1379,7 +1379,7 @@ describe('SummaryGridComponent', () => {
       },
     ];
 
-    stateService.allDrawings$ = of(drawings);
+    stateService.allActiveDrawings$ = of(drawings);
     component.requestOptions.estimateId = estimateId;
 
     fixture.detectChanges();
@@ -1415,7 +1415,7 @@ describe('SummaryGridComponent', () => {
       },
     ];
 
-    stateService.allDrawings$ = of(drawings);
+    stateService.allActiveDrawings$ = of(drawings);
     stateService.estimatePhysicalDrawings$ = of(physicalDrawings);
     component.requestOptions.estimateId = estimateId;
 
@@ -2160,7 +2160,7 @@ describe('SummaryGridComponent', () => {
       describe('Create and send quote', () => {
         beforeEach(() => {
           const stateService = TestBed.inject(StateService);
-          stateService.selectedCustomer$ = of(<Customer>{ accountName: 'Account Name' });
+          stateService.customer$ = of(<Customer>{ accountName: 'Account Name' });
           stateService.selectedEstimate$ = of(<Estimate>{
             dueDate: new Date(1970, 1, 1),
             id: 'estimate-id-1',

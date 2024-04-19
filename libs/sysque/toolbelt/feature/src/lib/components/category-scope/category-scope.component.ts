@@ -3,6 +3,8 @@
  */
 
 import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
@@ -81,7 +83,7 @@ export class CategoryScopeComponent implements OnInit {
   public copiedItemNameList: string[] = [];
   public firstCategory: string;
 
-  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
+  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, private zone: NgZone, public cdr: ChangeDetectorRef) {}
 
   public ngOnInit(): void {
     if (this.categoryList$) {
@@ -580,6 +582,7 @@ export class CategoryScopeComponent implements OnInit {
         }
         this.tooltipTimeout = setTimeout(() => {
           this.fittingsList[i].tooltipVisible = true;
+          this.cdr.detectChanges();
         }, 3000);
       }
     }
@@ -592,10 +595,12 @@ export class CategoryScopeComponent implements OnInit {
           e?.relatedTarget?.classList?.contains('dx-popover-arrow')) &&
         index === i
       ) {
+        this.cdr.detectChanges();
         return;
       } else {
         clearTimeout(this.tooltipTimeout);
         this.fittingsList[index].tooltipVisible = false;
+        this.cdr.detectChanges();
       }
     }
   }

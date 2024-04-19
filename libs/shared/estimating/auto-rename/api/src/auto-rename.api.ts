@@ -13,10 +13,6 @@ export abstract class AutoRenameApi {
 
   abstract autoRenameCompleted$: Observable<void>;
 
-  abstract snapshotSelectionStarted$: Observable<void>
-
-  abstract snapshotSelectionCancelled$: Observable<void>
-
   abstract startAutoRename(activeDrawingImage: DrawingImage): void;
 
   abstract cancelAutoRename(): void;

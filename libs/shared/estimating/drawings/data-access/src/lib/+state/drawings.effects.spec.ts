@@ -43,6 +43,8 @@ import {
   DrawingsLoadError,
   EditDrawingName,
   EditDrawingNameError,
+  EditDrawingVersionText,
+  EditDrawingVersionTextError,  
   EditDrawingOrder,
   EditDrawingOrderError,
   EditDrawingOrderSuccess,
@@ -114,12 +116,12 @@ describe('DrawingsEffects', () => {
 
   beforeEach(() => {
     drawingsFacadeStub = MockService(DrawingsFacade, {
-      currentDrawings$: of([
+      currentActiveDrawings$: of([
         { id: 'drawing-1', order: 1 },
         { id: 'drawing-2', order: 2 },
         { id: 'drawing-3', order: 3 },
       ] as Drawing[]),
-      allDrawings$: of([
+      allActiveDrawings$: of([
         { id: 'drawing-1', order: 1 },
         { id: 'drawing-2', order: 2 },
         { id: 'drawing-3', order: 3 },
@@ -834,6 +836,57 @@ describe('DrawingsEffects', () => {
     });
   });
 
+  describe('editDrawingVersionText$', () => {
+    it('should call updateDrawing with correct params', () => {
+      actions$ = hot('a', { a: new EditDrawingVersionText('drawingId', 'new versionText', 'old versionText') });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingVersionText').and.returnValue(cold('a|', {}));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.editDrawingVersionText$.subscribe();
+      getTestScheduler().flush();
+
+      expect(updateSpy).toHaveBeenCalledWith('drawingId', 'new versionText');
+    });
+
+    it('should return a RevertDrawingVersionText action on error', () => {
+      actions$ = hot('a', { a: new EditDrawingVersionText('drawingId', 'new versionText', 'old versionText') });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'updateDrawingVersionText').and.returnValue(cold('#|', 'error'));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingVersionText$).toBeObservable(
+        hot('a', { a: new EditDrawingVersionTextError('drawingId', 'old versionText') })
+      );
+    });
+
+    it('should call the toast service on failure', () => {
+      actions$ = hot('a', { a: new EditDrawingVersionText('drawing-id', 'new versionText', 'old versionText') });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'updateDrawingVersionText').and.returnValue(cold('#|', 'error'));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceSpy = spyOn(toastServiceStub, 'error').and.callThrough();
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.editDrawingVersionText$.subscribe(
+        () => {},
+        () => {}
+      );
+
+      getTestScheduler().flush();
+
+      expect(toastServiceSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('editDrawingOrder$', () => {
     it('it should call the drawings service to update the order with the correct values', () => {
       actions$ = hot('a', { a: new EditDrawingOrder('drawing-a', 2, 1) });
@@ -1257,7 +1310,7 @@ describe('DrawingsEffects', () => {
 
     it('should not emit if no drawings', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
-      drawingFacade.currentDrawings$ = of([]);
+      drawingFacade.currentActiveDrawings$ = of([]);
       drawingFacade.selectedId$ = of('drawing-1');
       actions$ = hot('a', { a: new NextDrawing() });
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -1292,7 +1345,7 @@ describe('DrawingsEffects', () => {
 
     it('should not emit if no drawings', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
-      drawingFacade.currentDrawings$ = of([]);
+      drawingFacade.currentActiveDrawings$ = of([]);
       drawingFacade.selectedId$ = of('drawing-1');
       actions$ = hot('a', { a: new PreviousDrawing() });
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -1457,7 +1510,7 @@ describe('DrawingsEffects', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<Drawing>{ id: 'drawing1', connectFileId: 'file-id-1' });
       drawingsFacade.currentDrawingsSelection$ = of({ type: DrawingsSelectionOptions.all });
-      drawingsFacade.drawingsFilesAndFolders$ = of([
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([
         {
           id: 'folder-id-1',
           name: 'Folder1',
@@ -1493,7 +1546,7 @@ describe('DrawingsEffects', () => {
         name: 'Folder 1',
         id: 'folder-id-1',
       });
-      drawingsFacade.drawingsFilesAndFolders$ = of([
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([
         {
           id: 'folder-id-1',
           name: 'Folder1',
@@ -1531,7 +1584,7 @@ describe('DrawingsEffects', () => {
         name: 'Folder 2',
         id: 'folder-id-2',
       });
-      drawingsFacade.drawingsFilesAndFolders$ = of([
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([
         {
           id: 'folder-id-1',
           name: 'Folder1',
@@ -1593,7 +1646,7 @@ describe('DrawingsEffects', () => {
         name: 'Folder 2',
         id: 'folder-id-2',
       });
-      drawingsFacade.drawingsFilesAndFolders$ = of([
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([
         {
           id: 'file-id-1',
           name: 'File1',

@@ -13,9 +13,23 @@ describe('HcuiWbsFeatureModule', () => {
     expect(HcuiWbsFeatureModule).toBeDefined();
   });
 
-  it('empty path should not contain breadcrumbs', () => {
+  it('empty path should contain breadcrumbs', () => {
     const route = wbsFeatureRoutes.find((route) => route.path === '');
-    expect(route.data.breadcrumb).toEqual({ skip: true });
+
+    const wbsBreadcrumb: BreadcrumbData = {
+      name: 'companywbs',
+      path: '/mycontent/companywbs',
+    };
+
+    const activatedRouteSnapshot = {
+      data: {
+        breadcrumbData: [wbsBreadcrumb],
+        breadcrumbInformation: [{ key: 'Company Wbs', path: '/mycontent/companywbs' }],
+      },
+    };
+
+    const label = route.data.breadcrumb.label({}, activatedRouteSnapshot);
+    expect(label).toEqual([wbsBreadcrumb]);
   });
 
   it(`':wbsCategory' path should contain breadcrumbs`, () => {

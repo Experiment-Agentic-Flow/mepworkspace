@@ -50,13 +50,11 @@ describe('MenuProjectsConfig', () => {
     selectedProjectId$: of(undefined),
   };
 
-  let myAllEstimatesMenuServiceStub;
+  const myAllEstimatesMenuServiceStub = {
+    allEstimatesManagement$: of([{ id: 'menuAllEstimates' } as Menu]),
+  };
 
   beforeEach(() => {
-    myAllEstimatesMenuServiceStub = {
-      allEstimatesManagement$: of([]),
-    };
-
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
@@ -96,25 +94,7 @@ describe('MenuProjectsConfig', () => {
     expect(config).toBeTruthy();
   });
 
-  it('should get the home menu with projects', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDistributorManagement$ = of(false);
-
-    const config = TestBed.inject(MenuProjectsConfig);
-
-    const emissions = [];
-    config.menuOptions$.subscribe((v) => {
-      emissions.push(v);
-    });
-
-    expect(emissions[0].menuTop.length).toEqual(4);
-    expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
-    expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
-    expect(emissions[0].menuBottom.length).toEqual(2);
-  });
-
-  it('should get the home menu with all estimates, projects and documentmanager when allEstimatesManagement$ contains menuAllEstimates', () => {
-    myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
+  it('should get the home menu with all estimates, projects and documentmanager', () => {
     const config = TestBed.inject(MenuProjectsConfig);
 
     const emissions = [];
@@ -128,20 +108,6 @@ describe('MenuProjectsConfig', () => {
     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuBottom.length).toEqual(2);
   });
-
-  it('should get the home menu without all estimates when allEstimatesManagement$ is empty array', () => {
-    myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([]);
-    const config = TestBed.inject(MenuProjectsConfig);
-
-    const emissions = [];
-    config.menuOptions$.subscribe((v) => {
-      emissions.push(v);
-    });
-
-    expect(emissions[0].menuTop.length).toEqual(4);
-    expect(emissions[0].menuTop[0].id).not.toEqual('menuAllEstimates');
-  });
-
 
   using
     .cases([true, '123456'], [true, '123456'], [true, undefined], [true, null], [true, ''])
@@ -161,40 +127,16 @@ describe('MenuProjectsConfig', () => {
           emissions.push(v);
         });
 
-        expect(emissions[0].menuTop.length).toEqual(4);
-        expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
+        expect(emissions[0].menuTop.length).toEqual(5);
+        expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
         expect(emissions[0].menuBottom.length).toEqual(2);
       }
     );
 
   ['123456', null, ''].forEach((projectId) => {
     it(`should not include the attachments menu when projectId is ${projectId}`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDistributorManagement$ = of(false);
-
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of(projectId);
-
-      const config = TestBed.inject(MenuProjectsConfig);
-
-      const emissions = [];
-      config.menuOptions$.subscribe((v) => {
-        emissions.push(v);
-      });
-
-      expect(emissions[0].menuTop.length).toEqual(4);
-      expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
-      expect(emissions[0].menuTop[1]).toBeUndefined();
-      expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
-    });
-  });
-
-  ['123456', null, ''].forEach((projectId) => {
-    it(`should not include the attachments menu when projectId is ${projectId} when allEstimatesManagement$ contains menuAllEstimates`, () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.selectedProjectId$ = of(projectId);
-
-      myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
 
       const config = TestBed.inject(MenuProjectsConfig);
 
@@ -225,8 +167,8 @@ describe('MenuProjectsConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(3);
-    expect(emissions[0].menuTop[1]).toBeUndefined();
+    expect(emissions[0].menuTop.length).toEqual(4);
+    expect(emissions[0].menuTop[2]).toBeUndefined();
   });
 
   it('should append the projectId to the estimates link', () => {
@@ -240,9 +182,9 @@ describe('MenuProjectsConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(4);
-    expect(emissions[0].menuTop[2].link).toEqual('/123456/estimates');
-    expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
+    expect(emissions[0].menuTop.length).toEqual(5);
+    expect(emissions[0].menuTop[3].link).toEqual('/123456/estimates');
+    expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuBottom.length).toEqual(2);
   });
 });
