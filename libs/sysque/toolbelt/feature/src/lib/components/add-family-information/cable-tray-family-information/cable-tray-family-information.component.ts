@@ -265,7 +265,7 @@ export class CableTrayFamilyInformation implements OnInit {
     private setFamilyInformationData(data: AddFamilyInformationData, item: Item): void {
         item.serviceTypes = data.ServiceTypes;
         item.electricalType = data.ElectricalType;
-        item.isClearence = data.IsClearence;
+        item.isClearence = data.IsClearance;
         item.partType = data.PartType;
         if (this.isAddDefaultItem()) {
             item.fittingType = data.FittingType;
