@@ -15,22 +15,10 @@ export class DrawingGridConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
-      disableCellEditor: (dataField, rowIndex, data) => this.disableCellEditor(dataField, rowIndex, data),
     });
   }
 
-  disableCellEditor(dataField: string, rowIndex: number, rowData: any): boolean {
-    let disabled = false;
-    const drawing: Drawing = rowData;
-
-    if (drawing.activeVersionId) {
-      disabled = true;
-    }
-
-    return disabled;
-  }
-
-  public getGridOptions() {
+    public getGridOptions() {
     return this.options;
   }
 

@@ -1,4 +1,3 @@
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Injectable } from '@angular/core';
 import { BreadcrumbsStateService } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -13,15 +12,11 @@ export class BreadcrumbsApiStateService extends BreadcrumbsStateService {
   selectedProject$: Observable<ProjectResponse>;
   allUserProjects$: Observable<any>;
 
-  isEstimatesLandingPageEnabled$: Observable<boolean>;
-
-  constructor(private estimatesFacade: EstimatesFacade, private projectsFacade: ProjectsFacade, private licenseFacade: LicenseFacade) {
+  constructor(private estimatesFacade: EstimatesFacade, private projectsFacade: ProjectsFacade) {
     super();
 
     this.selectedProject$ = this.projectsFacade.selectedProject$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
-
-    this.isEstimatesLandingPageEnabled$ = this.licenseFacade.featureDevEstimatesLandingPage$;
   }
 }

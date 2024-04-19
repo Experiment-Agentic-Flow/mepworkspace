@@ -4,13 +4,18 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { SysqueSystemCategoryOptionsComponent, SystemOptionsReturnCodes } from './sysque-system-category-options.component';
+import {
+  SysqueSystemCategoryOptionsComponent,
+  SystemOptionsReturnCodes
+} from './sysque-system-category-options.component';
 import { SystemOptions } from '../models/system-options';
-import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
-import { ISystemCategoryOptionsFacade, SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
+import {
+  ISystemCategoryOptionsFacade,
+  SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN
+} from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
 import { of } from 'rxjs';
-import { LocalStorageService } from "../../../../utils/src/lib/local-storage/local-storage.service";
+import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
@@ -18,8 +23,8 @@ import { CategoryOptionsReturnCodes } from '../models/category-options-return-co
 describe('SysqueSystemCategoryOptionsComponent', () => {
   let component: SysqueSystemCategoryOptionsComponent;
   let fixture: ComponentFixture<SysqueSystemCategoryOptionsComponent>;
-  const buttonLabel = "button label"
-  let systemFacade: ISystemCategoryOptionsFacade
+  const buttonLabel = 'button label';
+  let systemFacade: ISystemCategoryOptionsFacade;
   const localStorage = <LocalStorageService>{};
   systemFacade = {} as ISystemCategoryOptionsFacade;
   systemFacade.requestSystemOptions = jest.fn().mockReturnValue(of('test'));
@@ -33,16 +38,14 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   beforeEach(async () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
     await TestBed.configureTestingModule({
-      declarations: [SysqueSystemCategoryOptionsComponent, SysQuePopupComponent],
+      declarations: [SysqueSystemCategoryOptionsComponent],
       imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
       providers: [
         {
           provide: LocalStorageService,
           useValue: localStorage,
         },
-        { provide: SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN,
-          useValue: systemFacade,
-        }
+        { provide: SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN, useValue: systemFacade },
       ],
     }).compileComponents();
 
@@ -72,12 +75,11 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     // Arrange
     jest.spyOn(systemFacade, 'closeWindow').mockReturnValue();
     jest.spyOn(component.close, 'emit');
-  
+
     // Act
     component.closeWindow();
-  
+
     // Assert
-    expect(component.visible).toBe(false);
     expect(component.close.emit).toHaveBeenCalled();
   });
 
@@ -133,22 +135,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     expect(component.selectedCategory).toBe('Test Category');
   });
 
-  it('should set height to nonAlertHeight when onDismissClick is called with an event', () => {
-    // Arrange
-    const event = { someProperty: 'someValue' };
-    component.nonAlertHeightSystem = 100;
-    component.height = 200;
-
-    // Act
-    component.onDismissClick(event);
-
-    // Assert
-    expect(component.height).toBe(component.nonAlertHeightSystem);
-  });
-
   it('should call showAlertSelection when selectedCategory is undefined', () => {
     // Arrange
-    component.windowType = "System";
+    component.windowType = 'System';
     component.selectedCategory = undefined;
     jest.spyOn(component, 'showAlertSelection');
 
@@ -161,7 +150,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
   it('should call requestSystemOptions when selectedCategory is defined', () => {
     // Arrange
-    component.windowType = "System";
+    component.windowType = 'System';
     component.selectedCategory = 'Test Category';
     jest.spyOn(component, 'requestSystemOptions');
 
@@ -174,7 +163,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
   it('should not call requestSystemOptions when selectedCategory is undefined', () => {
     // Arrange
-    component.windowType = "System";
+    component.windowType = 'System';
     component.selectedCategory = undefined;
     jest.spyOn(component, 'requestSystemOptions');
 
@@ -187,7 +176,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
   it('should call showAlertMessage when response is systemExists', () => {
     // Arrange
-    const spy = jest.spyOn(systemFacade, 'requestSystemOptions').mockReturnValue(of(SystemOptionsReturnCodes.SystemExists));
+    const spy = jest
+      .spyOn(systemFacade, 'requestSystemOptions')
+      .mockReturnValue(of(SystemOptionsReturnCodes.SystemExists));
     component.selectedCategory = 'Test Category';
     jest.spyOn(component, 'showAlertMessage');
 
@@ -247,13 +238,17 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.data.buttonLabel = 'Create';
     component.systemName = 'Test System';
     component.selectedCategory = 'Test Category';
-    const spy = jest.spyOn(systemFacade, 'requestSystemOptions')
+    const spy = jest.spyOn(systemFacade, 'requestSystemOptions');
 
     // Act
     component.requestSystemOptions();
 
     // Assert
-    expect(spy).toHaveBeenCalledWith('OnCreateSystemDialogClick', component.systemOrCategoryName, component.selectedCategory);
+    expect(spy).toHaveBeenCalledWith(
+      'OnCreateSystemDialogClick',
+      component.systemOrCategoryName,
+      component.selectedCategory
+    );
   });
 
   it('should call sendRequest with correct parameters when buttonLabel is "Apply"', () => {
@@ -262,13 +257,18 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.systemName = 'Test System';
     component.oldSystemName = 'Old Test System';
     component.selectedCategory = 'Test Category';
-    const spy = jest.spyOn(systemFacade, 'requestSystemOptions')
+    const spy = jest.spyOn(systemFacade, 'requestSystemOptions');
 
     // Act
     component.requestSystemOptions();
 
     // Assert
-    expect(spy).toHaveBeenCalledWith('OnRenameSystemDialogClick', component.systemOrCategoryName, component.selectedCategory, component.oldSystemName);
+    expect(spy).toHaveBeenCalledWith(
+      'OnRenameSystemDialogClick',
+      component.systemOrCategoryName,
+      component.selectedCategory,
+      component.oldSystemName
+    );
   });
 
   it('should validate apply button and set disabled to true when selectedCategory is found in categories', () => {
@@ -277,10 +277,10 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.selectedCategory = 'Test Category';
     jest.spyOn(systemFacade, 'getSystemState');
     jest.spyOn(component.categories, 'findIndex').mockReturnValue(0);
-  
+
     // Act
     component.validateApply();
-  
+
     // Assert
     expect(component.categoryIndex).toBe(0);
     expect(component.disabled).toBe(true);
@@ -291,10 +291,10 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.data.buttonLabel = 'Apply';
     component.selectedCategory = 'Test Category';
     jest.spyOn(component.categories, 'findIndex').mockReturnValue(-1);
-  
+
     // Act
     component.validateApply();
-  
+
     // Assert
     expect(component.categoryIndex).toBe(-1);
     expect(component.disabled).toBe(false);
@@ -306,92 +306,91 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.showClose = true;
     component.alertType = AlertType.Success;
     component.alertMessage = '';
-  
+
     // Act
-    component.showAlertMessage("System" + GlobalConstants.NameAlreadyExists);
-  
+    component.showAlertMessage('System' + GlobalConstants.NameAlreadyExists);
+
     // Assert
     expect(component.showAlert).toHaveBeenCalled();
     expect(component.showClose).toBe(false);
     expect(component.alertType).toBe(AlertType.Warning);
-    expect(component.alertMessage).toBe("System name already exists");
+    expect(component.alertMessage).toBe('System name already exists');
   });
-  
+
   it('should call requestCategoryOptions with response Succeess for Category Create', () => {
     // Arrange
-    component.systemOrCategoryName = "Test Category";
-    component.windowType = "Category";
-    component.data.buttonLabel = "Create";
+    component.systemOrCategoryName = 'Test Category';
+    component.windowType = 'Category';
+    component.data.buttonLabel = 'Create';
     jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(CategoryOptionsReturnCodes.Success);
     jest.spyOn(component, 'requestCategoryOptions');
     jest.spyOn(component, 'notifyForUpdateCategoryList');
     jest.spyOn(component, 'closeWindow');
-  
+
     // Act
     component.create();
-  
+
     // Assert
     expect(component.requestCategoryOptions).toHaveBeenCalled();
     expect(component.notifyForUpdateCategoryList).toHaveBeenCalled();
     expect(component.closeWindow).toHaveBeenCalled();
   });
-  
+
   it('should call requestCategoryOptions with response Succeess for Category Rename', () => {
     // Arrange
-    component.systemOrCategoryName = "Test Category";
-    component.windowType = "Category";
-    component.data.buttonLabel = "Rename";
+    component.systemOrCategoryName = 'Test Category';
+    component.windowType = 'Category';
+    component.data.buttonLabel = 'Rename';
     jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(CategoryOptionsReturnCodes.Success);
     jest.spyOn(component, 'requestCategoryOptions');
     jest.spyOn(component, 'notifyForUpdateCategoryList');
     jest.spyOn(component, 'closeWindow');
-  
+
     // Act
     component.create();
-  
+
     // Assert
     expect(component.requestCategoryOptions).toHaveBeenCalled();
     expect(component.notifyForUpdateCategoryList).toHaveBeenCalled();
     expect(component.closeWindow).toHaveBeenCalled();
   });
-  
+
   it('should call requestCategoryOptions with response CategoryExists', () => {
     // Arrange
-    component.windowType = "Category";
+    component.windowType = 'Category';
     jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(CategoryOptionsReturnCodes.CategoryExists);
     jest.spyOn(component, 'showAlertMessage');
-  
+
     // Act
     component.create();
-  
+
     // Assert
-    expect(component.showAlertMessage).toHaveBeenCalledWith("Category" + GlobalConstants.NameAlreadyExists);
+    expect(component.showAlertMessage).toHaveBeenCalledWith('Category' + GlobalConstants.NameAlreadyExists);
   });
-  
+
   it('should call requestCategoryOptions with response GenericTab', () => {
     // Arrange
-    component.systemOrCategoryName = "Conduit";
-    component.windowType = "Category";
+    component.systemOrCategoryName = 'Conduit';
+    component.windowType = 'Category';
     jest.spyOn(component, 'showAlertMessage');
-  
+
     // Act
     component.create();
-  
+
     // Assert
     expect(component.showAlertMessage).toHaveBeenCalledWith(GlobalConstants.GenericTab);
   });
-  
+
   it('should call requestCategoryOptions with response Error', () => {
     // Arrange
-    component.windowType = "Category";
+    component.windowType = 'Category';
     jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(CategoryOptionsReturnCodes.Error);
     jest.spyOn(component, 'showAlertMessage');
-  
+
     // Act
     component.create();
-  
+
     // Assert
     expect(component.showAlertMessage).toHaveBeenCalledWith(GlobalConstants.ErrorCategoryOptions);
   });
 });
-

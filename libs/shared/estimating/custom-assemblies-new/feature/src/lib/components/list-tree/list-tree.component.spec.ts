@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { Assembly, ListCategories } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import {
   defaultDialogOptions,
@@ -43,8 +43,6 @@ describe('ListTreeComponent', () => {
   };
 
   beforeEach(() => {
-    const config: AssembliesConfig = <any>{};
-
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.lists$ = new Subject<ContentList[]>();
     assembliesFacade.selectedList$ = new Subject<ContentList>();
@@ -78,7 +76,6 @@ describe('ListTreeComponent', () => {
         ListTreeComponent,
       ],
       providers: [
-        { provide: AssembliesConfig, useFactory: () => config },
         {
           provide: AssembliesFacade,
           useValue: assembliesFacade,

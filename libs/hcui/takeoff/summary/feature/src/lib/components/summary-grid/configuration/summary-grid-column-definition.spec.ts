@@ -300,6 +300,39 @@ describe('SummaryGridColumnDefinition', () => {
           },
         },
       },
+      {
+        propertyName: 'material',
+        expected: {
+          dataField: 'componentProperties.material',
+          alignment: 'left',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: true,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'color',
+        expected: {
+          dataField: 'componentProperties.color',
+          alignment: 'left',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: true,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'finish',
+        expected: {
+          dataField: 'componentProperties.finish',
+          alignment: 'left',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: true,
+          allowFiltering: true,
+        },
+      }
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {

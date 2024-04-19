@@ -18,9 +18,15 @@ export const itemUpdated = createAction(
   props<{ itemId: string; updates: Partial<ContentListItem> }>()
 );
 
-export const itemUpdatedSuccess = createAction('[Content List Management] Item Updated Success', props<{ itemId: string }>());
+export const itemUpdatedSuccess = createAction(
+  '[Content List Management] Item Updated Success',
+  props<{ itemId: string }>()
+);
 
-export const itemUpdatedFailure = createAction('[Content List Management] Item Updated Failure', props<{ itemId: string }>());
+export const itemUpdatedFailure = createAction(
+  '[Content List Management] Item Updated Failure',
+  props<{ itemId: string }>()
+);
 
 export const itemSelectedToAdd = createAction(
   '[Content List Management] Item Selected To Add',
@@ -49,3 +55,15 @@ export const itemDeleted = createAction(
 export const itemDeletedSuccess = createAction('[Content List Management] Item Deleted Success');
 
 export const itemDeletedFailure = createAction('[Content List Management] Item Deleted Failure');
+
+export const loadItems = createAction('[Content List Management] Load Items', props<{ listId: string }>());
+
+export const loadItemsSuccess = createAction(
+  '[Content List Management] List Items Success',
+  props<{ items: ContentListItem[] }>()
+);
+
+export const loadItemsFailure = createAction(
+  '[Content List Management] Load Items Failure',
+  props<{ listId: string }>()
+);

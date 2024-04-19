@@ -29,5 +29,13 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.selectAnnotationsByGroupIds({ groupIds, isExternal }));
   }
 
+  activateAutoRenameDrawingTool() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.activateAutoRenameDrawingTool());
+  }
+
+  resetActiveTool() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.resetActiveTool());
+  }
+
   constructor(private readonly store: Store) {}
 }
