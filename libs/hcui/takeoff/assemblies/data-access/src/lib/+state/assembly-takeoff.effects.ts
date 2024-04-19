@@ -112,7 +112,7 @@ export class AssemblyTakeoffEffects {
           count: action.assembly.count,
           length: action.assembly.length,
           isLinked: !!action.assembly.annotationGroupId,
-          isLengthAndCountAllowed: action.assembly.assemblyType === AssemblyType.LengthAndCount,
+          isLengthAndCount: action.assembly.assemblyType === AssemblyType.LengthAndCount,
           details: {
             catalog: action.assembly.catalog,
             description: action.assembly.description,

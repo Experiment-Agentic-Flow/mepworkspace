@@ -39,7 +39,7 @@ export const detailsLoaded = createAction(
     details: TakeoffDetail & { measureType: ItemMeasureType };
     length?: number;
     isLinked?: boolean;
-    isLengthAndCountAllowed?: boolean // This flag is being added to deal with assemblies being set to length only, when infact they are both length and count
+    isLengthAndCount?: boolean // HON-26282 - Investigate core takeoff supporting length and count measure
   }>()
 );
 
@@ -79,7 +79,7 @@ export const priceAndLaborCalculatedFailure = createAction('[Core Takeoff] Price
 
 export const measureTypeChanged = createAction(
   '[Core Takeoff] Measure Type Changed',
-  props<{ measureType: ItemMeasureType; isLengthAndCountAllowed?: boolean }>()
+  props<{ measureType: ItemMeasureType; isLengthAndCount?: boolean }>()
 );
 
 export const descriptionUpdated = createAction('[Core Takeoff] Description Updated', props<{ description: string }>());
