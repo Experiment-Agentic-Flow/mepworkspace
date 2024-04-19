@@ -1661,7 +1661,7 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-    it('should set workBreakdownTreeList on the estimateViewModel based on the current industry for the estimate when no TruEst_DEV_EstimateLevelWBS', () => {
+    it('should set workBreakdownTreeList on the estimateViewModel based on the current industry for the estimate', () => {
       const expectedEstimateIndustry = DiscriminatorIndustry.Mechanical;
       const expectedEstimateRegion = 'US';
       const referenceData: WbsReferenceData[] = [

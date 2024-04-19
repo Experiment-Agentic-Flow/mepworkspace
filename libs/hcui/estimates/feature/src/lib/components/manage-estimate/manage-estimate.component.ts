@@ -334,10 +334,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAppSettingsRequiredDataForNewEstimate() {
     this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.region = this.region;
-    if(!this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
-      //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
-      this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
-    }
+    //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
+    this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
   }
 
   mapViewModelToFormFields() {
