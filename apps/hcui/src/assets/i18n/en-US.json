@@ -483,7 +483,8 @@
       "general": "General",
       "expenses": "Expenses",
       "finalTotalMarkup": "Final Total Markups and Taxes",
-      "estimateExportButton": "Download Estimate"
+      "estimateExportButton": "Download Estimate",
+      "estimateGenerateQuotationButton": "Generate Quotation"
     },
     "grid": {
       "noData": "No data"
