@@ -15,6 +15,7 @@ namespace sxui_e2e.Pages
     private By _buttonSearch = By.Id("btnSearch");
     private By _gridCheckBox = By.CssSelector(".dx-checkbox-icon");
     private By _inputSearch = By.Id("contentSearchInput");
+    private By _modalButtonAddItem = By.Id("addItemsToBomSubmitBtn");
     private By _modalAddItemsDropDownBoxProjects = By.Id("dropDownAssignToProject");
     private By _modalAddNewBOMButtonAdd = By.Id("addNewBomSubmitBtn");
     private By _modalAddNewBOMDescription = By.Id("bomDescription");
@@ -24,6 +25,7 @@ namespace sxui_e2e.Pages
     private By _modalDropDownBOMSelection = By.Id("bomSelectionDropdown");
     private By _modalDropDownButtonProjects = By.CssSelector(".dx-dropdowneditor-button");
     private By _modalDropDownProjects = By.CssSelector(".project-item");
+    private By _modalAddItemBOMDropdown = By.CssSelector("[role='listbox'].scroll-host [role='option']");
 
     #endregion By Locators
 
@@ -38,8 +40,11 @@ namespace sxui_e2e.Pages
     public void ClickBomDropdown() => ActionsHelper.Click(_modalDropDownBOMSelection);
 
     public void ClickGridCheckBox(int index) => ActionsHelper.Click(_gridCheckBox, index: index);
+    public void ClickModalAddButton() => ActionsHelper.Click(_modalButtonAddItem);
 
     public void ClickSearchButton() => ActionsHelper.Click(_buttonSearch);
+
+    public void EnterBomName(string bomName) => ActionsHelper.ClickOnEqualText(_modalAddItemBOMDropdown, bomName);
 
     public void EnterNewBomDescription(string description) => ActionsHelper.SendKeys(_modalAddNewBOMDescription, description);
 
