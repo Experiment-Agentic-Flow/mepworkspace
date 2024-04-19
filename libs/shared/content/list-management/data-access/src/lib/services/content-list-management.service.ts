@@ -76,17 +76,15 @@ export class ContentListManagementService {
     return this.httpClient.patch<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
   }
 
-  loadListItems(listId: string, sourceFilters: string[]): Observable<ContentListItem[]> {
-    const queryParams = new URLSearchParams();
+  loadListItems(listId: string, sourceFilters: string[] = []): Observable<ContentListItem[]> {
+    let queryParams = '';
 
-    for (const sourceFilter of sourceFilters) {
-      queryParams.append('sourceFilters', sourceFilter);
+    if (sourceFilters.length > 0) {
+      queryParams = '?' + sourceFilters.map((filter) => `sourceFilters=${encodeURIComponent(filter)}`).join('&');
     }
 
     return this.httpClient
-      .get<{ data: ContentListItem[] }>(
-        `${this.listManagementBaseURI}/contentlist/lists/${listId}/items?${queryParams.toString()}`
-      )
+      .get<{ data: ContentListItem[] }>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items${queryParams}`)
       .pipe(map((response) => response.data));
   }
 

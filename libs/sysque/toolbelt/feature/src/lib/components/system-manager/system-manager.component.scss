@@ -1,15 +1,5 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
-::ng-deep #sysque-popup {
-  .component-title {
-    font-size: 20px;
-    line-height: 28px;
-    padding: 0px;
-    margin-top: 20px;
-    margin-left: 20px;
-  }
-}
-
 .info-container {
   position: relative;
   display: flex;
@@ -161,17 +151,6 @@
   border-radius: 4px;
   position: relative;
   height: 15%;
-}
-
-.add-button-container {
-  display: inline-flex;
-  align-items: center;
-  background-color: transparent;
-  border: none;
-  cursor: pointer;
-  padding-right: 0px;
-  margin-left: -5px;
-  position: absolute;
 }
 
 .export-button-container {

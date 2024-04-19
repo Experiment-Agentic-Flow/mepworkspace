@@ -1,19 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
-import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -51,6 +53,9 @@ describe('SplitWindowTakeoffComponent', () => {
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
     estimateTakeoffFacade.linkAnnotation$ = EMPTY;
     estimateTakeoffFacade.toggleTakeoff$ = EMPTY;
+    estimateTakeoffFacade.broadcastedSetIsPrimaryDrawingLoaded$ = new Subject<{
+      payload: { isPrimaryDrawingLoaded: boolean };
+    }>();
 
     takeoffPanelFacade = MockService(TakeoffPanelFacade);
     takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = EMPTY;
@@ -64,6 +69,7 @@ describe('SplitWindowTakeoffComponent', () => {
         SplitWindowTakeoffComponent,
         MockComponent(TakeoffBottomPanelComponent),
         MockComponent(TakeoffToolbarComponent),
+        MockDirective(SpinnerDirective),
       ],
       imports: [RouterTestingModule],
       providers: [
@@ -426,6 +432,37 @@ describe('SplitWindowTakeoffComponent', () => {
 
         expect(spy).toHaveBeenCalledOnceWith(testCase.expectedprimaryDrawingStatus);
       });
+    });
+  });
+
+  describe('broadcastedSetIsPrimaryDrawingLoaded$', () => {
+    [true, false].forEach((testCase) => {
+      it('should set isPrimaryDrawingLoaded based on the action payload', () => {
+        component.isPrimaryDrawingLoaded = !testCase;
+
+        (
+          estimateTakeoffFacade.broadcastedSetIsPrimaryDrawingLoaded$ as Subject<{
+            payload: { isPrimaryDrawingLoaded: boolean };
+          }>
+        ).next({ payload: { isPrimaryDrawingLoaded: testCase } });
+
+        expect(component.isPrimaryDrawingLoaded).toEqual(testCase);
+      });
+    });
+
+    it('should show the spinner when isPrimaryDrawingLoaded is false', () => {
+      component.isPrimaryDrawingLoaded = true;
+
+      (
+        estimateTakeoffFacade.broadcastedSetIsPrimaryDrawingLoaded$ as Subject<{
+          payload: { isPrimaryDrawingLoaded: boolean };
+        }>
+      ).next({ payload: { isPrimaryDrawingLoaded: false } });
+  
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(true);
+      expect(spinner.mepSpinnerSize).toEqual('large');
+      expect(spinner.mepSpinnerPosition).toEqual('centre');
     });
   });
 });
