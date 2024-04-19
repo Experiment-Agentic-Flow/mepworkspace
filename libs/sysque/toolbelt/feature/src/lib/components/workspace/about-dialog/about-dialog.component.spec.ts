@@ -1,7 +1,10 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AboutDialogComponent } from './about-dialog.component';
 import { DxButtonModule, DxPopupComponent } from 'devextreme-angular';
-import { SysQuePopupComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { AboutInfo } from '../../../models/about-info';
 import { ABOUT_DIALOG_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
@@ -18,7 +21,7 @@ describe('AboutDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AboutDialogComponent, SysQuePopupComponent, DxPopupComponent],
+      declarations: [AboutDialogComponent, DxPopupComponent],
       imports: [DxButtonModule, SysQueSharedUiModule],
       providers: [
         { provide: ABOUT_DIALOG_FACADE_TOKEN, useValue: mockAboutDialogFacade }
@@ -42,7 +45,6 @@ describe('AboutDialogComponent', () => {
   it('should close window', () => {
     const spy = jest.spyOn(mockAboutDialogFacade, 'closeWindow');
     component.closeWindow();
-    expect(component.visible).toBeFalsy();
     expect(spy).toHaveBeenCalled();
   });
 

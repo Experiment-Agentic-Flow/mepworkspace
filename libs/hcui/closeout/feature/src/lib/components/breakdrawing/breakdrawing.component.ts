@@ -50,12 +50,12 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
     this.currentColumnWidths = this.determineColumnWidths();
 
     this.dataSource$ = this.closeoutFacade.breakdown$.pipe(
-      withLatestFrom(this.stateService.allDrawings$, this.stateService.selectedEstimatePhysicalDrawings$),
+      withLatestFrom(this.stateService.allActiveDrawings$, this.stateService.selectedEstimatePhysicalDrawings$),
       map(
         // This code changes the state directly
         // While incorrect it would require a full refactor
         // As such the code was maintained as close to the original
-        ([breakdown, allDrawings, physicalDrawings]) => {
+        ([breakdown, allActiveDrawings, physicalDrawings]) => {
           let drawing: Drawing;
           let physicalDrawing: PhysicalDrawing;
           const clonedData = cloneDeep(breakdown);
@@ -66,7 +66,7 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
                 (physicalDrawing) => physicalDrawing.id === drawingBreakdown.drawingId
               );
             }
-            drawing = allDrawings.find((drawing) => drawing.id === drawingBreakdown.drawingId);
+            drawing = allActiveDrawings.find((drawing) => drawing.id === drawingBreakdown.drawingId);
 
             // set No Drawingname if the drawing was deleted
             drawingBreakdown.name = physicalDrawing

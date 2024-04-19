@@ -33,7 +33,7 @@ export class CompareDrawingsListGridConfig {
   }
 
   getColumns(): MEPColumnOptions[] {
-    const name = { ...this.columnDefinitions.name, width: '35%', sortOrder: undefined };
+    const name = { ...this.columnDefinitions.name, width: '60%', sortOrder: undefined };
     const scale = {
       ...this.columnDefinitions.scale,
       dataField: 'scale',
@@ -42,14 +42,14 @@ export class CompareDrawingsListGridConfig {
       cssClass: '',
       lookup: {},
       allowSorting: false,
-      width: '25%',
+      width: '15%',
       customCellTemplate: {
         templateName: 'scalesWithoutDropdownCellTemplate',
         component: ScalesWithoutDropdownCellTemplateComponent,
       },
     };
-    const hasAnnotations = { ...this.columnDefinitions.hasAnnotations, width: '15%' };
-    const uploaded = { ...this.columnDefinitions.uploaded, width: '25%' };
+    const hasAnnotations = { ...this.columnDefinitions.hasAnnotations, width: '10%' };
+    const uploaded = { ...this.columnDefinitions.uploaded, width: '15%' };
     return [name, scale, hasAnnotations, uploaded];
   }
 }

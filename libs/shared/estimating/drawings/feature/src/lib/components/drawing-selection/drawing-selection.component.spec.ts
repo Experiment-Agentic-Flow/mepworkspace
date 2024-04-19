@@ -21,7 +21,7 @@ describe('DrawingSelectionComponent', () => {
 
   beforeEach(async () => {
     drawingsFacadeStub = <any>{
-      allDrawings$: of([]),
+      allActiveDrawings$: of([]),
     };
     await TestBed.configureTestingModule({
       imports: [FormsModule, MockModule(NgSelectModule), 
@@ -61,7 +61,7 @@ describe('DrawingSelectionComponent', () => {
     fixture = TestBed.createComponent(DrawingSelectionComponent);
     component = fixture.componentInstance;
     const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.allDrawings$ = of(drawingList);
+    drawingsFacade.allActiveDrawings$ = of(drawingList);
     component.selectedDrawingId = 'id1';
     fixture.detectChanges();
     expect(component.selectedDrawing).toEqual({ id: 'id1', name: 'ABC' });
@@ -71,7 +71,7 @@ describe('DrawingSelectionComponent', () => {
     fixture = TestBed.createComponent(DrawingSelectionComponent);
     component = fixture.componentInstance;
     const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.allDrawings$ = of(drawingList);
+    drawingsFacade.allActiveDrawings$ = of(drawingList);
     component.selectedDrawingId = 'id1';
     fixture.detectChanges();
 

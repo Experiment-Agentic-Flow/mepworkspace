@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AngularSplitModule } from 'angular-split';
@@ -62,6 +62,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   };
   config: SplitterConfig;
   private trackingItems: AssemblyItemUi[] = [];
+  readonly itemsLimit = 100;
 
   constructor(
     private assembliesFacade: AssembliesFacade,
@@ -127,9 +128,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         this.leaveDialog = null;
         this.navigateAway$.next(dialogResult);
       });
-    }else {
+    } else {
       return true;
-    } 
+    }
 
     return this.navigateAway$;
   }
@@ -144,7 +145,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   private isValidAssembly(): boolean {
-    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim());
+    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim()) && this.assemblyItems.length <= this.itemsLimit;
   }
 
   setupBreadCrumbs() {

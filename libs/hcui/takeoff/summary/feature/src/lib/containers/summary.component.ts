@@ -66,7 +66,6 @@ export class SummaryComponent implements CanComponentDeactivate {
       this.stateService.selectedEstimate$,
       this.licenseFacade.featureProcurement$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
-      this.licenseFacade.featureTruEstDevTopazPriceUpdate$,
       this.licenseFacade.featureTruEstDevTopazPriceUpdateMock$
     ])
       .pipe(takeUntilDestroyed())
@@ -75,7 +74,6 @@ export class SummaryComponent implements CanComponentDeactivate {
           selectedEstimate,
           cxProcurementStatus,
           devTopazDiscoveryNAMechStatus,
-          devTopazDiscoveryPriceUpdate,
           featureTruEstDevTopazPriceUpdateMock,
         ]) => {
           const selectedEstimateIndustry = selectedEstimate.industry;
@@ -91,7 +89,6 @@ export class SummaryComponent implements CanComponentDeactivate {
             selectedEstimateIndustry,
             selectedEstimateRegion,
             devTopazDiscoveryNAMechStatus,
-            devTopazDiscoveryPriceUpdate,
           );
         }
       );
@@ -145,12 +142,7 @@ export class SummaryComponent implements CanComponentDeactivate {
     selectedEstimateIndustry: DiscriminatorIndustry,
     selectedEstimateRegion: Discriminator,
     devTopazDiscoveryNAMechStatus: boolean,
-    devTopazDiscoveryPriceUpdate: boolean
   ) {
-    if (devTopazDiscoveryPriceUpdate === false) {
-      this.updatePricesHidden$.next(true);
-      return;
-    }
     if (
       ((selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
         (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||

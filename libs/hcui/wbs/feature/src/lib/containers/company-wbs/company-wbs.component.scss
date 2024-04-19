@@ -5,6 +5,10 @@
   overflow: hidden;
   height: 100%;
   padding: 16px 16px 0;
+
+  &.hasBreadcrumbs {
+    height: calc(100% - 35px);
+  }
 }
 
 #companyWbsGrid {

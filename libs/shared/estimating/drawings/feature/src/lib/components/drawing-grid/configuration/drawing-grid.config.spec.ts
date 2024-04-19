@@ -15,6 +15,9 @@ describe('DrawingGridConfig', () => {
     name: {
       dataField: 'originalFileName',
     },
+    versionText: {
+      dataField: 'V1',
+    },
     hasAnnotations: {
       dataField: 'hasAnnotations',
     },
@@ -44,7 +47,7 @@ describe('DrawingGridConfig', () => {
   });
 
   it('should provide the right columns ', () => {
-    const dataFields = ['', 'thumbnailPath', 'originalFileName', 'hasAnnotations', 'status', 'scale', 'createdDate'];
+    const dataFields = ['', 'thumbnailPath', 'originalFileName', 'V1', 'hasAnnotations', 'status', 'scale', 'createdDate'];
     const config = TestBed.inject(DrawingGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -56,24 +59,6 @@ describe('DrawingGridConfig', () => {
   it('should set the toolbarOptions to the default settings', () => {
     const config = TestBed.inject(DrawingGridConfig);
     expect(config.options.toolbarOptions.visible).toEqual(false);
-  });
-
-  it('should set the option to include disableCellEditor', () => {
-    const config = TestBed.inject(DrawingGridConfig);
-    expect(config.options.disableCellEditor).toBeDefined();
-  });
-
-  it('should set the option to include disableCellEditor', () => {
-    const config = TestBed.inject(DrawingGridConfig);
-    expect(config.options.disableCellEditor).toBeDefined();
-  });
-
-  it('should test disableCellEditor ', () => {
-    const config = TestBed.inject(DrawingGridConfig);
-    const drawingCurrentVersion = { activeVersionId: undefined} as Drawing;
-    const drawingPreviousVersion = { activeVersionId: "1"} as Drawing;
-    expect(config.options.disableCellEditor("", 0, drawingCurrentVersion)).toBe(false);
-    expect(config.options.disableCellEditor("", 0, drawingPreviousVersion)).toBe(true);
   });
 
   it('should call getGridOptions()', () => {

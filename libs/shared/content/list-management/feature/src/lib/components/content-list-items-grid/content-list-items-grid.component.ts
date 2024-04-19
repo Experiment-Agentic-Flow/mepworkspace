@@ -1,5 +1,18 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, computed, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  Component,
+  EnvironmentInjector,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  computed,
+  effect,
+  inject,
+  runInInjectionContext,
+  signal
+} from '@angular/core';
 import {
   ContentListFacade,
   ContentListItemFacade,
@@ -9,19 +22,19 @@ import {
 import { ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
+  MepGridApi,
   MEPGridComponent,
   MEPGridOptions,
   createEditingOptions,
   createGridOptions,
   createSelectionOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { getDeleteToolbarItem, getPrimaryToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
-import { MepGridApi } from 'libs/shared/user-interface/mep-grid/src/lib/models/mep-grid-api';
+import { OperationToastService } from '../../services/operation-toast.service';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -30,6 +43,8 @@ import { MepGridApi } from 'libs/shared/user-interface/mep-grid/src/lib/models/m
   providers: [CustomStoreProviderService],
 })
 export class ContentListItemsGridComponent implements OnDestroy, OnInit {
+  private environmentInjector = inject(EnvironmentInjector);
+
   private readonly unsubscribe$ = new Subject<void>();
   private readonly selectedItemId = signal(null);
   private readonly isReadonlyContentList = signal(false);
@@ -47,32 +62,32 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
   @Input() listItemOptions: ListItemOptions;
   @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
+  @Output() itemEditingChanged: EventEmitter<boolean> = new EventEmitter();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
     private translocoService: TranslocoService,
-    private toastService: MepToastService,
     private dialogService: MepDialogService,
     private contentListItemFacade: ContentListItemFacade,
     private contentListFacade: ContentListFacade,
     private customStoreProviderService: CustomStoreProviderService,
-    private itemResolverProvider: ListItemResolverProvider
+    private itemResolverProvider: ListItemResolverProvider,
+    private operationToastService: OperationToastService
   ) {
-    // HON-25758 - Create generic OperationToastService
-    this.toastOnOperationFailure({
-      created: { stream$: this.contentListItemFacade.itemCreatedFailure$, translationKey: 'itemCreatedFailure' },
-      deleted: { stream$: this.contentListItemFacade.itemDeletedFailure$, translationKey: 'itemDeletedFailure' },
-      updated: { stream$: this.contentListItemFacade.itemUpdatedFailure$, translationKey: 'itemUpdatedFailure' },
+    this.operationToastService.toastOnOperationFailure({
+      created: { stream$: this.contentListItemFacade.itemCreatedFailure$, translationKey: 'contentListsGrid.itemCreatedFailure' },
+      deleted: { stream$: this.contentListItemFacade.itemDeletedFailure$, translationKey: 'contentListsGrid.itemDeletedFailure' },
+      updated: { stream$: this.contentListItemFacade.itemUpdatedFailure$, translationKey: 'contentListsGrid.itemUpdatedFailure' },
     });
 
-    this.toastOnOperationSuccess({
-      created: { stream$: this.contentListItemFacade.itemCreatedSuccess$, translationKey: 'itemCreatedSuccess' },
+    this.operationToastService.toastOnOperationSuccess({
+      created: { stream$: this.contentListItemFacade.itemCreatedSuccess$, translationKey: 'contentListsGrid.itemCreatedSuccess' },
       deleted: {
         stream$: this.contentListItemFacade.itemDeletedSuccess$,
-        translationKey: 'itemDeletedSuccess',
-        refresh: true,
+        translationKey: 'contentListsGrid.itemDeletedSuccess',
+        action: () => this.refreshGrid(),
       },
-      updated: { stream$: this.contentListItemFacade.itemUpdatedSuccess$, translationKey: 'itemUpdatedSuccess' },
+      updated: { stream$: this.contentListItemFacade.itemUpdatedSuccess$, translationKey: 'contentListsGrid.itemUpdatedSuccess' },
     });
   }
 
@@ -90,6 +105,16 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   onGridApiReady(gridApi) {
     this.mepGridApi = gridApi;
+
+    // The gridApi being used to drive this state is scoped to this component, meaning any related stage changes
+    // that need to propagate out of this component requires us to either:
+    // A. Declare an effect to monitor the signal and emit when changes occur
+    // B. Expose the signal directly is some fashion (perhaps the use of a component store would be a possibility)
+    runInInjectionContext(this.environmentInjector, () => {
+      effect(() => {
+        this.itemEditingChanged.emit(this.mepGridApi.isNewRowActive() || this.mepGridApi.isRowDirty());
+      });
+    });
   }
 
   private configureGridOptions() {
@@ -135,7 +160,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.setupToolbarOptions();
   }
 
-  // HON-25726: Create delete item dialog service to handle this responsibility
+  // HON-25726: Create delete item dialog service to handle this responsibility / standardize and reuse mep-dialog
   private deleteListItem() {
     const deleteItemTitle = `${featureScopeName}.contentListsGrid.deleteItemDialogTitle`;
     const deleteItemDescription = `${featureScopeName}.contentListsGrid.deleteItemDialogDescription`;
@@ -158,7 +183,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
 
   private deleteNewListItem() {
-    if (this.mepGridApi.newRowHasChanges()) {
+    if (this.mepGridApi.isRowDirty()) {
       this.isDeleteInProgress = true;
       const discardChangesConfirmationDialog = this.dialogService.discardChangesConfirmation();
       discardChangesConfirmationDialog.afterClosed$.subscribe((dialogResult) => {
@@ -177,33 +202,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   private refreshGrid() {
     this.mepGrid?.dxGrid?.instance.refresh();
-  }
-
-  private toastOnOperationFailure(operations: {
-    [operationKey: string]: { stream$: Observable<any>; translationKey: string };
-  }) {
-    for (const operation of Object.values(operations)) {
-      operation.stream$.pipe(takeUntilDestroyed()).subscribe(() => {
-        this.toastService.error(
-          this.translocoService.translate(`${featureScopeName}.contentListsGrid.${operation.translationKey}`)
-        );
-      });
-    }
-  }
-
-  private toastOnOperationSuccess(operations: {
-    [operationKey: string]: { stream$: Observable<any>; translationKey: string; refresh?: boolean };
-  }) {
-    for (const operation of Object.values(operations)) {
-      operation.stream$.pipe(takeUntilDestroyed()).subscribe(() => {
-        if (operation.refresh) {
-          this.refreshGrid();
-        }
-        this.toastService.success(
-          this.translocoService.translate(`${featureScopeName}.contentListsGrid.${operation.translationKey}`)
-        );
-      });
-    }
   }
 
   // HON-25599: Improve encapsulation of toolbar configuration
@@ -284,13 +282,12 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
 
   private canComponentDeactivate(): boolean | Observable<boolean> {
-    if(!this.mepGridApi || !this.mepGrid?.dxGrid) {
+    if (!this.mepGridApi || !this.mepGrid?.dxGrid) {
       return true;
     }
-
     this.mepGrid.dxGrid.instance.closeEditCell();
 
-    if (!this.mepGridApi.isNewRowActive() || !this.mepGridApi.newRowHasChanges() || this.mepGridApi.isNewRowValid()) {
+    if (!this.mepGridApi.isNewRowActive() || !this.mepGridApi.isRowDirty() || this.mepGridApi.isRowValid()) {
       return true;
     }
 

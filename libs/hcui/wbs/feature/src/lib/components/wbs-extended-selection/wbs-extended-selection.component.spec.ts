@@ -20,7 +20,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
   beforeEach(() => {
     const wbsFacadeStub = <any>{
-      customerWbsNodes$: of([
+      wbsNodes$: of([
         <WbsNodeExtended>{
           id: '9999',
           nodeName: 'node1',
@@ -338,7 +338,7 @@ describe('WbsExtendedSelectionComponent', () => {
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
     spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([]));
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.customerWbsNodes$ = of([]);
+    wbsFacade.wbsNodes$ = of([]);
     spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of([]));
 
     fixture.detectChanges();
@@ -434,7 +434,7 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ];
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.customerWbsNodes$ = of(wbsNodes);
+      wbsFacade.wbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       const selectedWbsNode: WbsNodeExtended = {
@@ -505,7 +505,7 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ];
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.customerWbsNodes$ = of(wbsNodes);
+      wbsFacade.wbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       const selectedWbsNode: WbsNodeExtended = {
@@ -595,7 +595,7 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ];
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.customerWbsNodes$ = of(wbsNodes);
+      wbsFacade.wbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       const selectedWbsNode: WbsNodeExtended = {
@@ -664,7 +664,7 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ];
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.customerWbsNodes$ = of(wbsNodes);
+      wbsFacade.wbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       const selectedWbsNode: WbsNodeExtended = {
@@ -752,7 +752,7 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ];
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.customerWbsNodes$ = of(wbsNodes);
+      wbsFacade.wbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       const selectedWbsNode: WbsNodeExtended = {
@@ -827,7 +827,7 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ];
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.customerWbsNodes$ = of(wbsNodes);
+      wbsFacade.wbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       const selectedWbsNode: WbsNodeExtended = {
@@ -904,7 +904,7 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ];
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.customerWbsNodes$ = of(wbsNodes);
+      wbsFacade.wbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       const selectedWbsNode: WbsNodeExtended = {
@@ -1143,7 +1143,7 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.customerWbsNodes$ = of(wbsNodes);
+      wbsFacade.wbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       const selectedNodes: WbsNodeExtended[] = [
@@ -1223,7 +1223,7 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.customerWbsNodes$ = of(wbsNodes);
+      wbsFacade.wbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       component.selectedKeys = [node1Id, '2'];
@@ -1294,7 +1294,7 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.customerWbsNodes$ = of(wbsNodes);
+      wbsFacade.wbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       component.selectedKeys = [node1Id, '2'];
@@ -1359,7 +1359,7 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.customerWbsNodes$ = of(wbsNodes);
+      wbsFacade.wbsNodes$ = of(wbsNodes);
       spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       component.selectedKeys = [node1Id, '2'];
@@ -1557,7 +1557,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
   it('should display the manageWbsEmpty if isSimpleMode is false and there are no active nodes', () => {
     const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.customerWbsNodes$ = of([]);
+    wbsFacade.wbsNodes$ = of([]);
 
     const fixture = TestBed.createComponent(WbsExtendedSelectionComponent);
     const component = fixture.componentInstance;
@@ -1683,7 +1683,7 @@ describe('WbsExtendedSelectionComponent', () => {
     ];
     const treeIdColors = [];
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.customerWbsNodes$ = of(wbsNodes);
+    wbsFacade.wbsNodes$ = of(wbsNodes);
     spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
     const fixture = TestBed.createComponent(WbsExtendedSelectionComponent);
     const component = fixture.componentInstance;
@@ -1692,7 +1692,7 @@ describe('WbsExtendedSelectionComponent', () => {
     expect(component.activeWbsNodesExtended).toEqual(expectedWbsNodes);
   });
 
-  it('should update activeWbsNodesExtended list when customerWbsNodes$ changes', () => {
+  it('should update activeWbsNodesExtended list when wbsNodes$ changes', () => {
     const treeId1 = '123';
     const treeId2 = '1234';
     const nameTree1 = 'Tree1';
@@ -1749,7 +1749,7 @@ describe('WbsExtendedSelectionComponent', () => {
       { treeId: treeId2, color: colorTree2 },
     ];
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.customerWbsNodes$ = new BehaviorSubject<WbsNode[]>(wbsNodes);
+    wbsFacade.wbsNodes$ = new BehaviorSubject<WbsNode[]>(wbsNodes);
     spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors)).and.returnValue(of(treeIdColors));
 
     const fixture = TestBed.createComponent(WbsExtendedSelectionComponent);
@@ -1778,7 +1778,7 @@ describe('WbsExtendedSelectionComponent', () => {
         isSelected: false,
       },
     ];
-    (wbsFacade.customerWbsNodes$ as BehaviorSubject<WbsNode[]>).next(wbsNodesUpdated);
+    (wbsFacade.wbsNodes$ as BehaviorSubject<WbsNode[]>).next(wbsNodesUpdated);
     fixture.detectChanges();
 
     expect(component.activeWbsNodesExtended).toEqual(expectedWbsNodesUpdated);
@@ -1830,7 +1830,7 @@ describe('WbsExtendedSelectionComponent', () => {
     spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.customerWbsNodes$ = of(activeNodes);
+    wbsFacade.wbsNodes$ = of(activeNodes);
 
     component.form = new FormBuilder().group({
       workBreakdowns: new FormBuilder().group({
@@ -1887,7 +1887,7 @@ describe('WbsExtendedSelectionComponent', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     spyOnProperty(wbsFacade, 'selectedNodesExtended$').and.returnValue(of(wbsNodes));
     spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors)).and.returnValue(of(treeIdColors));
-    wbsFacade.customerWbsNodes$ = new BehaviorSubject<WbsNode[]>(wbsNodes);
+    wbsFacade.wbsNodes$ = new BehaviorSubject<WbsNode[]>(wbsNodes);
     component.form = new FormBuilder().group({
       workBreakdowns: new FormBuilder().group({}),
     });
@@ -1970,7 +1970,7 @@ describe('WbsExtendedSelectionComponent', () => {
     spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.customerWbsNodes$ = of(activeNodes);
+    wbsFacade.wbsNodes$ = of(activeNodes);
     spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
     component.form = new FormBuilder().group({

@@ -1,0 +1,38 @@
+<sysque-frame [componentTitle]="componentTitle">
+  <div class="content-wrapper">
+    <div class="content-wrapper-table">
+      <div style="width: 100%; height: 400px">
+        <!-- project parameter table -->
+      </div>
+
+      <div class="add-button-container">
+        <dx-button (onClick)="onAddRowClick()">
+          <img style="margin-right: 10px" src="assets/img/slide_add.png" alt="logo" />
+          Add Row
+        </dx-button>
+      </div>
+      <div class="export-button-container">
+        <dx-button class="export-sys-btn">
+          <img style="margin-right: 10px" src="assets/img/addCircle.png" alt="logo" />
+          Add project Parameter
+        </dx-button>
+      </div>
+    </div>
+  </div>
+
+  <div class="window-alert">
+    <sysque-alert
+      [alertType]="alertType"
+      [message]="warningMessage"
+      [isDissmisible]="true"
+      [alertName]="'Caution1'"
+      [showAlertName]="true"
+      *ngIf="shouldShowAlert"
+    ></sysque-alert>
+  </div>
+
+  <div class="bottom-container">
+    <dx-button id="discard-button" class="discard-button" text="Discard"></dx-button>
+    <dx-button id="apply-button" class="apply-button" text="Apply"></dx-button>
+  </div>
+</sysque-frame>

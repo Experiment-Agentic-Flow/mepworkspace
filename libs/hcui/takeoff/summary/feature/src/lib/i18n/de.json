@@ -11,7 +11,10 @@
       "catalogNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",
       "size": "Abmessung",
-      "manufacturer": "Hersteller"
+      "manufacturer": "Hersteller",
+      "material": "Material",
+      "color": "Color",
+      "finish": "Finish"
     },
     "alternateItemTooltip": "Dies ist ein alternativer Artikel"
   },

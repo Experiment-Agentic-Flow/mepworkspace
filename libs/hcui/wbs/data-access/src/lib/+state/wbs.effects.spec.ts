@@ -1,7 +1,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DiscriminatorIndustry, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, EstimationSettings, Region } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -21,6 +21,7 @@ import * as WbsActions from './wbs.actions';
 import { WbsEffects } from './wbs.effects';
 import { WbsFacade } from './wbs.facade';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { WbsEstimateFilter } from '../models/wbsEstimateFilter';
 
 describe('WbsEffects', () => {
   let actions$;
@@ -44,6 +45,7 @@ describe('WbsEffects', () => {
 
   let wbsServiceStub: WbsService = <any>{
     loadReferenceData() {},
+    createEstimateWbs() {}
   };
 
   const wbsFacade: WbsFacade = <any>{
@@ -551,7 +553,7 @@ describe('WbsEffects', () => {
       ];
 
       expect(effects.loadNodes$).toBeObservable(
-        hot('a', { a: WbsActions.loadNodesSuccess({ payload: expectedNodes }) })
+        hot('a', { a: WbsActions.loadNodesSuccess({ tags: expectedNodes }) })
       );
       expect(listNodesSpy).toHaveBeenCalledTimes(1);
     });
@@ -958,6 +960,70 @@ describe('WbsEffects', () => {
       );
   });
 
+  describe('saveWbsForEstimate', () => {
+    it('should return saveWbsForEstimateSuccess action with the wbs estimate trees and estimate payload', () => {
+      const expectedPayload = {
+        wbsEstimateFilter: <WbsEstimateFilter>{
+          industry: DiscriminatorIndustry.Electrical,
+          region: <Region>'US',
+          customerForestId: 'testForest',
+          estimateId: 'estimate1'
+        },
+        estimate: <any>{
+          id: 'estimate1',
+          name: 'test estimate'
+        }
+      };
+
+      actions$ = hot('a', { a: WbsActions.saveWbsForEstimate({ wbsEstimateFilter: expectedPayload.wbsEstimateFilter, estimate: expectedPayload.estimate }) });
+
+      const trees = [
+        <any>{
+          treeId: 'testtreeId1',
+          name: 'testNodeName1',
+        },
+        <any>{
+          treeId: 'testtreeId2',
+          name: 'testNodeName2',
+        },
+      ];
+
+      const wbsService = TestBed.inject(WbsService);
+      const createEstimateWbsSpy = spyOn(wbsService, 'createEstimateWbs').and.returnValue(of(trees));
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.saveWbsForEstimate$).toBeObservable(
+        hot('a', { a: WbsActions.saveWbsForEstimateSuccess({ wbsEstimateTrees: trees, estimate: expectedPayload.estimate }) })
+      );
+      expect(createEstimateWbsSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return saveWbsForEstimateError action when there is an error on saving wbs for estimate', () => {
+      const expectedPayload = {
+        wbsEstimateFilter: <WbsEstimateFilter>{
+          industry: DiscriminatorIndustry.Electrical,
+          region: <Region>'US',
+          customerForestId: 'testForest',
+          estimateId: 'estimate1'
+        },
+        estimate: <any>{
+          id: 'estimate1',
+          name: 'test estimate'
+        }
+      };
+
+      actions$ = hot('a', { a: WbsActions.saveWbsForEstimate({ wbsEstimateFilter: expectedPayload.wbsEstimateFilter, estimate: expectedPayload.estimate }) });
+
+      const wbsService = TestBed.inject(WbsService);
+      spyOn(wbsService, 'createEstimateWbs').and.returnValue(cold('#', {}, 'error'));
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.saveWbsForEstimate$).toBeObservable(hot('a', { a: WbsActions.saveWbsForEstimateError() }));
+    });
+  });
+
   describe('checkAndCreateCustomerWbsForest$', () => {
     it('should return updateWbsForestAndTrees action when trees are available for the customer forest', () => {
       const organizerServiceStub = TestBed.inject(WbsOrganizerService);
@@ -1297,7 +1363,7 @@ describe('WbsEffects', () => {
 
       effects = TestBed.inject(WbsEffects);
 
-      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.bulkUpdateNodesFailure({ nodes: wbsNodes }) }));
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
@@ -1337,7 +1403,7 @@ describe('WbsEffects', () => {
 
       effects = TestBed.inject(WbsEffects);
 
-      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.bulkUpdateNodesFailure({ nodes: wbsNodes }) }));
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
@@ -1374,7 +1440,7 @@ describe('WbsEffects', () => {
 
       effects = TestBed.inject(WbsEffects);
 
-      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.bulkUpdateNodesFailure({ nodes: wbsNodes }) }));
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
@@ -1411,7 +1477,7 @@ describe('WbsEffects', () => {
 
       effects = TestBed.inject(WbsEffects);
 
-      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+      expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.bulkUpdateNodesFailure({ nodes: wbsNodes }) }));
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
@@ -1619,92 +1685,6 @@ describe('WbsEffects', () => {
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
       expect(logsFacadeSpy).toHaveBeenCalledWith(fakeError, 'error');
-    });
-  });
-
-  describe('loadTagsForCategory$', () => {
-    it('should return loadTagsForCategorySuccess action with the nodes payload', () => {
-      const forestId = 'testForest';
-      const treeId = 'testtreeId';
-      const expectedPayload = { forestId: forestId, treeId: treeId, deletedTags: false };
-
-      actions$ = hot('a', { a: WbsActions.loadTagsForCategory({ categoryInfo: expectedPayload }) });
-
-      const nodes = [
-        <any>{
-          forestId: forestId,
-          treeId: treeId,
-          name: 'testNodeName1',
-          id: '1',
-          deleted: undefined,
-        },
-        <any>{
-          forestId: forestId,
-          treeId: treeId,
-          name: 'testNodeName2',
-          id: '2',
-          deleted: false,
-          metadata: { isDefaultNodeCopy: true },
-        },
-      ];
-      const serviceResponse: TC.ServiceResponse<ListNodesResponse> = <any>{
-        data: { items: nodes },
-        response: <any>{ ok: true, status: 200, statusText: 'OK' },
-      };
-      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
-      const listNodesSpy = spyOn(wbsOrganizerService, 'listNodesWithRetry').and.returnValue(of(serviceResponse));
-
-      effects = TestBed.inject(WbsEffects);
-      const expectedNodes: WbsNode[] = [
-        {
-          forestId: nodes[0].forestId,
-          treeId: nodes[0].treeId,
-          nodeName: nodes[0].name,
-          id: nodes[0].id,
-          deleted: undefined,
-          isDefaultNodeCopy: false,
-        },
-        {
-          forestId: nodes[1].forestId,
-          treeId: nodes[1].treeId,
-          nodeName: nodes[1].name,
-          id: nodes[1].id,
-          deleted: false,
-          isDefaultNodeCopy: true,
-        },
-      ];
-
-      expect(effects.loadTagsForCategory$).toBeObservable(
-        hot('a', { a: WbsActions.loadTagsForCategorySuccess({ tags: expectedNodes }) })
-      );
-      expect(listNodesSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should return loadTagsForCategoryError action when there is an error on load nodes', () => {
-      const expectedPayload = { forestId: 'ForestTest', treeId: 'TreeTest', deletedTags: false };
-
-      actions$ = hot('a', { a: WbsActions.loadTagsForCategory({ categoryInfo: expectedPayload }) });
-
-      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
-      spyOn(wbsOrganizerService, 'listNodesWithRetry').and.returnValue(cold('#', {}, 'error'));
-
-      effects = TestBed.inject(WbsEffects);
-
-      expect(effects.loadTagsForCategory$).toBeObservable(hot('a', { a: WbsActions.loadTagsForCategoryError() }));
-    });
-
-    it('should return loadTagsForCategory action when there is an error with retry on true', () => {
-      const expectedPayload = { forestId: 'ForestTest', treeId: 'TreeTest', deletedTags: false };
-      actions$ = hot('a', { a: WbsActions.loadTagsForCategory({ categoryInfo: expectedPayload }) });
-
-      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
-      spyOn(wbsOrganizerService, 'listNodesWithRetry').and.returnValue(cold('#', {}, { retry: true }));
-
-      effects = TestBed.inject(WbsEffects);
-
-      expect(effects.loadTagsForCategory$).toBeObservable(
-        hot('a', { a: WbsActions.loadTagsForCategory({ categoryInfo: expectedPayload }) })
-      );
     });
   });
 });

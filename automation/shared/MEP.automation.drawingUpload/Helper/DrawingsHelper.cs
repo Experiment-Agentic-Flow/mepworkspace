@@ -67,18 +67,6 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.ClickDeleteDrawingsButton();
     }
 
-    public string[] ReturnScaleTextAllDrawings()
-    {
-      var count = _drawingsPage.ReturnCountOfAllDrawingsDisplayed();
-      string[] AllAssignedScales = new string[count];
-
-      for (var i = 0; i < count; i++)
-      {
-        AllAssignedScales[i] = _drawingsPage.ReturnTextAssignedDrawingScale(i).ToString();
-      }
-      return AllAssignedScales;
-    }
-
     public string[] ReturnTextActualDrawingNames()
     {
       var count = _drawingsPage.ReturnCountOfAllDrawingsDisplayed();
@@ -107,26 +95,16 @@ namespace MEP.automation.drawingUpload.Helper
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
       var count = _drawingsPage.ReturnCountOfAllDrawingScaleOptions();
-      var selector = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
-      string[] ScaleOptions = new string[count];
+      string[] scaleOptionTexts = new string[count];
 
-      IList<IWebElement> ScaleOptions1 = _webDriverManager.WebDriver.FindElements(selector);
-
-      for (var i = count - 1; i >= 0; i--)
+      for (var i = 0; i < count; i++)
       {
-        if (i > 12)
-        {
-          actions.MoveToElement((IWebElement)_drawingsPage.ScaleOptions.Last());
-          actions.Perform();
-        }
-        else
-        {
-          actions.MoveToElement((IWebElement)_drawingsPage.ScaleOptions.First());
-          actions.Perform();
-        }
-        ScaleOptions[i] = ScaleOptions1.ElementAt(i).Text;
+        actions.Reset();
+        actions.MoveToElement(_drawingsPage.ScaleOptions.ElementAt(i));
+        actions.Perform();
+        scaleOptionTexts[i] = _drawingsPage.ScaleOptions.ElementAt(i).Text;
       }
-      return ScaleOptions;
+      return scaleOptionTexts;
     }
 
     public void SetSingleScaleMultipleDrawings(int index)

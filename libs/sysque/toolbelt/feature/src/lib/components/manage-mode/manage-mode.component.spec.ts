@@ -92,6 +92,7 @@ describe('ManageModeComponent', () => {
           provide: ManageModeDestPanelFrameComponent,
           useValue: {
             removeItem: jest.fn(),
+            validateCopyCategory: jest.fn(),
           },
         },
       ],
@@ -176,6 +177,8 @@ describe('ManageModeComponent', () => {
         destSystemName: 'destSelectedSystem',
         category: 'someCategory',
         isDuplicate: true,
+        destCategory: 'DestCategory',
+        isDestCustomContent: 'false',
       },
     ];
     const duplicateItemsUpdateSpy = jest.spyOn(facade, 'updateLocalStorage');
@@ -203,6 +206,8 @@ describe('ManageModeComponent', () => {
         category: 'category',
         copiedItem: item1,
         isDuplicate: true,
+        destCategory: 'DestCategory',
+        isDestCustomContent: 'false',
       },
     ];
     jest.spyOn(component, 'getAlertInfo');
@@ -228,6 +233,8 @@ describe('ManageModeComponent', () => {
         category: 'category',
         copiedItem: item1,
         isDuplicate: false,
+        destCategory: 'DestCategory',
+        isDestCustomContent: 'false',
       },
     ];
     component.duplicateListIndex = 0;
@@ -256,6 +263,8 @@ describe('ManageModeComponent', () => {
       destSystemName: 'System2',
       category: 'Ladder Cable Tray',
       isDuplicate: false,
+      destCategory: 'DestCategory',
+      isDestCustomContent: 'false',
     };
     const mockItem2 = {
       isCancel: true,
@@ -266,6 +275,8 @@ describe('ManageModeComponent', () => {
       destSystemName: 'System2',
       category: 'Ladder Cable Tray',
       isDuplicate: false,
+      destCategory: 'DestCategory',
+      isDestCustomContent: 'false',
     };
     component.pasteItemInfoList = [mockItem1, mockItem2];
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
@@ -299,6 +310,8 @@ describe('ManageModeComponent', () => {
         destSystemName: '',
         category: '',
         isDuplicate: true,
+        destCategory: 'DestCategory',
+        isDestCustomContent: 'false',
       },
     ];
     const indexToUpdate = 0;
@@ -367,6 +380,8 @@ describe('ManageModeComponent', () => {
         category: 'category',
         copiedItem: item1,
         isDuplicate: true,
+        destCategory: 'DestCategory',
+        isDestCustomContent: 'false',
       },
     ];
     const updateItemsOnReplaceClickSpy = jest.spyOn(component, 'updateItemsOnReplaceClick');
@@ -381,6 +396,8 @@ describe('ManageModeComponent', () => {
         destSystemName: 'destSelectedSystem',
         category: 'someCategory',
         isDuplicate: true,
+        destCategory: 'DestCategory',
+        isDestCustomContent: 'false',
       },
     ];
 
@@ -408,6 +425,8 @@ describe('ManageModeComponent', () => {
         destSystemName: '',
         category: '',
         isDuplicate: true,
+        destCategory: 'DestCategory',
+        isDestCustomContent: 'false',
       },
     ];
     component.duplicateItemList = [
@@ -420,6 +439,8 @@ describe('ManageModeComponent', () => {
         destSystemName: 'destSelectedSystem',
         category: 'someCategory',
         isDuplicate: true,
+        destCategory: 'DestCategory',
+        isDestCustomContent: 'false',
       },
     ];
     const indexToUpdate = 0;
@@ -448,6 +469,8 @@ describe('ManageModeComponent', () => {
         destSystemName: '',
         category: '',
         isDuplicate: true,
+        destCategory: 'DestCategory',
+        isDestCustomContent: 'false',
       },
       {
         isReplace: false,
@@ -458,6 +481,8 @@ describe('ManageModeComponent', () => {
         destSystemName: '',
         category: '',
         isDuplicate: false,
+        isDestCustomContent: 'false',
+        destCategory: 'DestCategory'
       },
     ];
     const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');
@@ -490,6 +515,8 @@ describe('ManageModeComponent', () => {
         destSystemName: 'destSelectedSystem',
         category: 'someCategory',
         isDuplicate: true,
+        destCategory: 'DestCategory',
+        isDestCustomContent: 'false',
       },
     ];
     jest.spyOn(component.duplicateItemList, 'filter');
@@ -515,5 +542,160 @@ describe('ManageModeComponent', () => {
 
     // Assert
     expect(onShowDuplicateErrorSpy).not.toHaveBeenCalled();
+  });
+
+  it('should not call executeCopyCategoryLogic when event.newValue is empty', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.CopyCategory,
+      newValue: '',
+    });
+    const onShowDuplicateErrorSpy = jest.spyOn(component, 'executeCopyCategoryLogic');
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(onShowDuplicateErrorSpy).not.toHaveBeenCalled();
+  });
+
+  it('should call executeCopyCategoryLogic when event.newValue is not empty', () => {
+    //Arrange
+
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.CopyCategory,
+      newValue: JSON.stringify({ status: 'true', destSystem: 'System2' }),
+    });
+
+    const executeCopyCategoryLogicSpy = jest.spyOn(component, 'executeCopyCategoryLogic');
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(executeCopyCategoryLogicSpy).toHaveBeenCalled();
+  });
+
+  it('should not call showHangerSetUpAlert when event.newValue is empty', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ShowHangerSetUp,
+      newValue: '',
+    });
+    const showHangerSetUpAlertSpy = jest.spyOn(component, 'showHangerSetUpAlert');
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(showHangerSetUpAlertSpy).not.toHaveBeenCalled();
+  });
+
+  it('should call showHangerSetUpAlert when event.newValue is not empty', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ShowHangerSetUp,
+      newValue: 'true',
+    });
+    const showHangerSetUpAlertSpy = jest.spyOn(component, 'showHangerSetUpAlert');
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(showHangerSetUpAlertSpy).toHaveBeenCalled();
+  });
+
+  it('should execute copy category logic', () => {
+    // Arrange
+    component.isCopyCategory = false;
+    component.showDialog = false;
+
+    // Act
+    component.executeCopyCategoryLogic();
+
+    // Assert
+    expect(component.isCopyCategory).toBe(true);
+    expect(component.showDialog).toBe(true);
+    expect(component.popUpMsgContent).toBe(
+      GlobalConstants.CopyCategoryAlreadyExistPart +
+        ' ' +
+        component.destSelectedSystem +
+        '.' +
+        GlobalConstants.CopyCategoryDoReplaceExistingPart
+    );
+    expect(component.popUpMsgTitle).toBe(GlobalConstants.CopyCategoryDoReplaceExistingTitle);
+  });
+
+  it('should set showHangerAlert to false and update local storage on onNoClick call', () => {
+    // Arrange
+    component.showHangerAlert = true;
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+
+    // Act
+    component.onNoClick();
+
+    // Assert
+    expect(component.showHangerAlert).toBe(false);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.CopyCategoryIsHangerSetUp, false);
+  });
+
+  it('should set showHangerAlert to false on onYesClick call', () => {
+    // Arrange
+    component.showHangerAlert = true;
+
+    // Act
+    component.onYesClick();
+
+    // Assert
+    expect(component.showHangerAlert).toBe(false);
+  });
+
+  it('should set popUpMsgContent and popUpMsgTitle on showHangerSetUpAlert call', () => {
+    // Arrange
+    const expectedContent = GlobalConstants.HangerSetUpAlertBody;
+    const expectedTitle = GlobalConstants.HangerSetUpAlertTitle;
+
+    // Act
+    component.showHangerSetUpAlert();
+
+    // Assert
+    expect(component.popUpMsgContent).toBe(expectedContent);
+    expect(component.popUpMsgTitle).toBe(expectedTitle);
+  });
+
+  it('should execute copy category logic', () => {
+    // Arrange
+    component.isCopyCategory = false;
+    component.showDialog = false;
+    component.popUpMsgContent = '';
+    component.popUpMsgTitle = '';
+
+    // Act
+    component.executeCopyCategoryLogic();
+
+    // Assert
+    expect(component.isCopyCategory).toBe(true);
+    expect(component.showDialog).toBe(true);
+    expect(component.popUpMsgContent).toBe(
+      GlobalConstants.CopyCategoryAlreadyExistPart +
+        ' ' +
+        component.destSelectedSystem +
+        '.' +
+        GlobalConstants.CopyCategoryDoReplaceExistingPart
+    );
+    expect(component.popUpMsgTitle).toBe(GlobalConstants.CopyCategoryDoReplaceExistingTitle);
+  });
+
+  it('should call validateCopyCategory method on onCopyCategoryToDestSystem call', () => {
+    // Arrange
+    const validateCopyCategorySpy = jest.spyOn(component, 'onCopyCategoryToDestSystem');
+    const viewChild = { validateCopyCategory: jest.fn() } as any;
+    component.child = viewChild;
+    // Act
+    component.onCopyCategoryToDestSystem();
+
+    // Assert
+    expect(validateCopyCategorySpy).toHaveBeenCalled();
   });
 });

@@ -429,6 +429,7 @@ describe('AssembliesEffects', () => {
         id: '123',
         quantity: 1,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         sourceId: '1',
         source: ItemSourceType.Topaz,
         frequency: 0,
@@ -552,6 +553,7 @@ describe('AssembliesEffects', () => {
         source: ItemSourceType.Topaz,
         laborUnit: 3,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count
       } as AssemblyItemUi;
 
       stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
@@ -565,7 +567,7 @@ describe('AssembliesEffects', () => {
     });
 
     it('should dispatch addTopazItem on success of Search For Topaz Items default price and labor', () => {
-      const topazItems = [
+      const topazItem =
         {
           componentId: '1',
           product: {
@@ -579,8 +581,7 @@ describe('AssembliesEffects', () => {
           attributes: { measureType: MeasureType.Count, material: 'Steel' },
           references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
           componentGroup: 'Hardware',
-        },
-      ] as DiscoveryItemResponse[];
+        } as DiscoveryItemResponse;
 
       const assemblyItem = {
         id: '1',
@@ -591,16 +592,23 @@ describe('AssembliesEffects', () => {
         priceUnit: 1,
         sourceId: '1',
         laborUnit: 1,
+        source: "topaz",
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count
       } as AssemblyItemUi;
+
+      const assemblyItemToAdd = { id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: "topaz" } as AssemblyItemUi;
+      const assemblyItems = new Array(200).fill({}).map(() => ({ ...assemblyItem }));
+      const assemblyItemsToAdd = new Array(200).fill({}).map(() => ({ ...assemblyItemToAdd }));
+      const topazItems = new Array(100).fill({}).map(() => ({ ...topazItem }));
 
       stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
 
-      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1' } as AssemblyItemUi] }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: assemblyItemsToAdd }) });
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
+        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: assemblyItems }) })
       );
     });
 
@@ -668,6 +676,7 @@ describe('AssembliesEffects', () => {
         sourceId: '1',
         laborUnit: 3,
         calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
         source: ItemSourceType.Topaz,
       } as AssemblyItemUi;
 
@@ -1173,7 +1182,7 @@ describe('AssembliesEffects', () => {
       assembliesFacade.trackingAssemblyItems$ = of(trackingAssemblyItems);
     });
 
-    it('should dispatch saveAssemblySuccess action when create request success', () => {   
+    it('should dispatch saveAssemblySuccess action when create request success', () => {
       assembliesFacade.trackingAssemblyItems$ = of([]);
       const serviceStub = TestBed.inject(AssembliesService);
       const serviceSaveAssemblyItemsSpy = jest.spyOn(serviceStub, 'saveAssemblyItems').mockReturnValue(of(saveItemsResponse));
@@ -1193,7 +1202,7 @@ describe('AssembliesEffects', () => {
           frequency: undefined
         }
       }
-      
+
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',

@@ -18,7 +18,7 @@ describe('EstimateV2Guard', () => {
     };
 
     const stateServiceStub: StateService = <any>{
-      allDrawings$: of([]),
+      allActiveDrawings$: of([]),
     };
     const estimateFacadeStub: HcuiEstimatesFacade = <any>{};
     TestBed.configureTestingModule({
@@ -49,7 +49,7 @@ describe('EstimateV2Guard', () => {
   describe('routing decisions when estimate is version 2 and navigating to /estimate-takeoff', () => {
     it('should redirect to /graphical-takeoff if estimate is version 2 but there are digital drawings', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.allDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
+      stateService.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
       const next: ActivatedRouteSnapshot = <any>{
         routeConfig: { path: 'estimate-takeoff' },
         data: {
@@ -85,7 +85,7 @@ describe('EstimateV2Guard', () => {
 
     it('should activate route if estimate is version 2 and there are no digital drawings', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.allDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: false }]);
+      stateService.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: false }]);
       const next: ActivatedRouteSnapshot = <any>{
         routeConfig: { path: 'estimate-takeoff' },
         data: {
@@ -120,7 +120,7 @@ describe('EstimateV2Guard', () => {
   describe('routing decisions when estimate is version 2 and navigating to /graphical-takeoff', () => {
     it('should redirect to /estimate-takeoff if estimate is version 2 but there are no digital drawings', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.allDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: false }]);
+      stateService.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: false }]);
       const next: ActivatedRouteSnapshot = <any>{
         routeConfig: { path: 'graphical-takeoff' },
         data: {
@@ -156,7 +156,7 @@ describe('EstimateV2Guard', () => {
 
     it('should activate route if estimate is version 2 and there are digital drawings', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.allDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
+      stateService.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
       const next: ActivatedRouteSnapshot = <any>{
         routeConfig: { path: 'graphical-takeoff' },
         data: {
