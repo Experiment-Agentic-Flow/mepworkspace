@@ -111,52 +111,97 @@ describe('TakeoffMeasureReducer', () => {
       expect(result.measureType).toEqual(ItemMeasureType.Length);
     });
 
-    it('should update isLengthAndCountAllowed', () => {
+    it('should update isLengthAndCount', () => {
       const result = takeoffMeasureReducer(
         state,
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length, isLengthAndCountAllowed: true })
+        CoreTakeoffAction.measureTypeChanged({
+          measureType: ItemMeasureType.Length,
+          isLengthAndCount: true,
+        })
       );
-      expect(result.isLengthAndCountAllowed).toEqual(true);
+      expect(result.isLengthAndCount).toEqual(true);
     });
 
-    it('should clear the count when the existing value was set to 0', () => {
-      state.count = 0;
-      const result = takeoffMeasureReducer(
-        state,
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length })
-      );
+    describe('UnLinked', () => {
+      describe('Length changed to count', () => {
+        it('should clear the length', () => {
+          state.length = 1;
+          const result = takeoffMeasureReducer(
+            state,
+            CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count })
+          );
 
-      expect(result.count).toBeNull()
-    });
+          expect(result.length).toBeNull();
+        });
+      });
 
-    it('should NOT clear the count when the existing value was set to > 0', () => {
-      state.count = 1;
-      const result = takeoffMeasureReducer(
-        state,
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length })
-      );
+      describe('Count changed to length', () => {
+        it('should clear the count', () => {
+          state.count = 1;
+          const result = takeoffMeasureReducer(
+            state,
+            CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length })
+          );
 
-      expect(result.count).toEqual(1);
-    });
+          expect(result.count).toBeNull();
+        });
+      });
 
-    it('should clear the length when the existing value was set to 0', () => {
-      state.length = 0;
-      const result = takeoffMeasureReducer(
-        state,
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length })
-      );
+      describe('Count changed to Length + isLengthAndCount (LnC)', () => {
+        it('should maintain the current count value when the existing count value is >0', () => {
+          state.count = 1;
+          const result = takeoffMeasureReducer(
+            state,
+            CoreTakeoffAction.measureTypeChanged({
+              measureType: ItemMeasureType.Length,
+              isLengthAndCount: true,
+            })
+          );
 
-      expect(result.length).toBeNull()
-    });
+          expect(result.count).toEqual(1);
+        });
 
-    it('should NOT clear the length when the existing value was set to > 0', () => {
-      state.length = 1;
-      const result = takeoffMeasureReducer(
-        state,
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length })
-      );
+        it('should NOT maintain the current count value when the existing count value is 0', () => {
+          state.count = 0;
+          const result = takeoffMeasureReducer(
+            state,
+            CoreTakeoffAction.measureTypeChanged({
+              measureType: ItemMeasureType.Length,
+              isLengthAndCount: true,
+            })
+          );
 
-      expect(result.length).toEqual(1);
+          expect(result.count).toBeNull();
+        });
+
+        it('should clear the length value when the existing length value is 0', () => {
+          state.length = 0;
+          const result = takeoffMeasureReducer(
+            state,
+            CoreTakeoffAction.measureTypeChanged({
+              measureType: ItemMeasureType.Length,
+              isLengthAndCount: true,
+            })
+          );
+
+          expect(result.length).toBeNull();
+        });
+      });
+
+      describe('Length changed to Length + isLengthAndCount (LnC)', () => {
+        it('should maintain the current length value when the existing length value is >0', () => {
+          state.length = 1;
+          const result = takeoffMeasureReducer(
+            state,
+            CoreTakeoffAction.measureTypeChanged({
+              measureType: ItemMeasureType.Length,
+              isLengthAndCount: true,
+            })
+          );
+
+          expect(result.length).toEqual(1);
+        });
+      });
     });
   });
 
@@ -173,7 +218,7 @@ describe('TakeoffMeasureReducer', () => {
       expect(result.count).toEqual(1);
     });
 
-    it('should NOT update the count when the measureType is length and LengthAndCountAllowed is false', () => {
+    it('should NOT update the count when the measureType is length and isLengthAndCount is false', () => {
       state.count = 0;
       state.measureType = ItemMeasureType.Length;
       const result = takeoffMeasureReducer(state, CoreTakeoffAction.updateTakeoffCount({ quantity: 1 }));
@@ -227,7 +272,10 @@ describe('TakeoffMeasureReducer', () => {
       it('should NOT clear the isLinked flag while the overall takeoff quantity is > 0', () => {
         state.count = testCase.count;
         state.isLinked = true;
-        const result = takeoffMeasureReducer(state, CoreTakeoffAction.updateTakeoffLength({ quantity: testCase.length }));
+        const result = takeoffMeasureReducer(
+          state,
+          CoreTakeoffAction.updateTakeoffLength({ quantity: testCase.length })
+        );
 
         expect(result.isLinked).toBeTrue();
       });
@@ -253,18 +301,24 @@ describe('TakeoffMeasureReducer', () => {
     });
 
     it('should update the measure length and count', () => {
-      const result = takeoffMeasureReducer(state, CoreTakeoffAction.detailsLoaded({ length: 20, count: 5, details: { } } as any));
+      const result = takeoffMeasureReducer(
+        state,
+        CoreTakeoffAction.detailsLoaded({ length: 20, count: 5, details: {} } as any)
+      );
 
       expect(result.length).toBe(20);
       expect(result.count).toBe(5);
     });
 
-    it('should update isLengthAndCountAllowed', () => {
+    it('should update isLengthAndCount', () => {
       const result = takeoffMeasureReducer(
         state,
-        CoreTakeoffAction.detailsLoaded({ isLengthAndCountAllowed: true, details: { measureType: ItemMeasureType.Length } } as any)
+        CoreTakeoffAction.detailsLoaded({
+          isLengthAndCount: true,
+          details: { measureType: ItemMeasureType.Length },
+        } as any)
       );
-      expect(result.isLengthAndCountAllowed).toEqual(true);
+      expect(result.isLengthAndCount).toEqual(true);
     });
   });
 });

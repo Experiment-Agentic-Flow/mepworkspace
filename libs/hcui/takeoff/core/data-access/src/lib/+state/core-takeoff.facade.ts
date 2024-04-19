@@ -84,8 +84,8 @@ export class CoreTakeoffFacade {
     this.store.dispatch(CoreTakeoffAction.manufacturerUpdated({ manufacturer }));
   }
 
-  measureTypeChanged(measureType: ItemMeasureType, isLengthAndCountAllowed: boolean = false) {
-    this.store.dispatch(CoreTakeoffAction.measureTypeChanged({ measureType, isLengthAndCountAllowed }));
+  measureTypeChanged(measureType: ItemMeasureType, isLengthAndCount: boolean = false) {
+    this.store.dispatch(CoreTakeoffAction.measureTypeChanged({ measureType, isLengthAndCount: isLengthAndCount }));
   }
 
   generateNewItemId() {

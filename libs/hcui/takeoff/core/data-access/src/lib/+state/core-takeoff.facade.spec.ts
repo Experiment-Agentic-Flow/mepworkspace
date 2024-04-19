@@ -208,7 +208,7 @@ describe('CoreTakeoffFacade', () => {
   });
 
   describe('measureTypeChanged', () => {
-    it('should dispatch an action to update the measureType with isLengthAndCountAllowed defaulting to false when not specified', () => {
+    it('should dispatch an action to update the measureType with isLengthAndCount defaulting to false when not specified', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
@@ -216,11 +216,11 @@ describe('CoreTakeoffFacade', () => {
       subject.measureTypeChanged(ItemMeasureType.Count);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count, isLengthAndCountAllowed: false})
+        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count, isLengthAndCount: false})
       );
     });
 
-    it('should dispatch an action to update the measureType with isLengthAndCountAllowed set to the value when specified', () => {
+    it('should dispatch an action to update the measureType with isLengthAndCount set to the value when specified', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
@@ -228,7 +228,7 @@ describe('CoreTakeoffFacade', () => {
       subject.measureTypeChanged(ItemMeasureType.Length, true);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length, isLengthAndCountAllowed: true})
+        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length, isLengthAndCount: true})
       );
     });
   });

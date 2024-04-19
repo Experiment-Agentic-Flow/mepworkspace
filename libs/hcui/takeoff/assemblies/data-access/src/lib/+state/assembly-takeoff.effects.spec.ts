@@ -410,7 +410,7 @@ describe('AssemblyTakeoffEffects', () => {
           length: undefined,
           count: undefined,
           isLinked: false,
-          isLengthAndCountAllowed: false
+          isLengthAndCount: false
         })
       );
     });
@@ -441,7 +441,7 @@ describe('AssemblyTakeoffEffects', () => {
           length: 5,
           count: 2,
           isLinked: true,
-          isLengthAndCountAllowed: false
+          isLengthAndCount: false
         })
       );
     });
@@ -451,7 +451,7 @@ describe('AssemblyTakeoffEffects', () => {
       { assemblyType: AssemblyType.Length, expected: false },
       { assemblyType: AssemblyType.LengthAndCount, expected: true },
     ].forEach((testcase) => {
-      it('should map assembly loaded action into core details loaded action with isLengthAndCountAllowed set based on the assembly type', () => {
+      it('should map assembly loaded action into core details loaded action with isLengthAndCount set based on the assembly type', () => {
         const assembly = mockAssembly();
         assembly.assemblyType = testcase.assemblyType;
         const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -475,7 +475,7 @@ describe('AssemblyTakeoffEffects', () => {
             length: undefined,
             count: undefined,
             isLinked: false,
-            isLengthAndCountAllowed: testcase.expected,
+            isLengthAndCount: testcase.expected,
           })
         );
       });
