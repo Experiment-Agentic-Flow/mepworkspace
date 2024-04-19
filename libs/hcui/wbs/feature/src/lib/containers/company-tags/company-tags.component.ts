@@ -148,14 +148,16 @@ export class CompanyTagsComponent {
           this.wbsFacade.wbsNodes$.pipe(
             take(1),
             map((customerWbsNodes) => {
-              const tags: { id: string; name: string; forestId: string; treeId: string }[] = cloneDeep(
-                customerWbsNodes.map((tag) => ({
+              const tags = cloneDeep(customerWbsNodes);
+
+              tags.map((tag) => ({
                   id: tag.id,
                   name: tag.nodeName,
                   forestId: tag.forestId,
                   treeId: tag.treeId,
-                }))
+                })
               );
+
               this.sortTagsByName(tags);
 
               return {
