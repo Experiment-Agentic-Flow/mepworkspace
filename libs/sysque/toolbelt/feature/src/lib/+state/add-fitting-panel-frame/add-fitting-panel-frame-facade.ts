@@ -19,32 +19,31 @@ import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper//too
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { GlobalConstants } from "../../constants/global-constants";
 
-@Injectable({providedIn:'root'})
-export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
+@Injectable({ providedIn: 'root' })
+export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
 
-    constructor(private store:Store, private localStorageService:LocalStorageService, private backendService:BackendService, private stateManager: SystemStateManager){
+    constructor(private store: Store, private localStorageService: LocalStorageService, private backendService: BackendService, private stateManager: SystemStateManager) {
     }
-
     getDockedState(): SysqueElectricalState {
         return this.stateManager.getDockedModeState();
     }
-    
+
     getAddFittingState(): SysqueElectricalState {
         return this.stateManager.getAddFittingModeState();
     }
 
-    notifyGetFittingsListAction(systemName: string, categoryName: string):Item[] {
+    notifyGetFittingsListAction(systemName: string, categoryName: string): Item[] {
         const result = this.backendService.messageHandler.sendRequest('GetFittingsBySystemNameAndCategory', [systemName, categoryName]);
-        return result as Item[];       
+        return result as Item[];
     }
 
-    notifyGetCategoryListAction(systemName:string): Observable<TabDescription[]> {
-        if(!systemName){return;}
+    notifyGetCategoryListAction(systemName: string): Observable<TabDescription[]> {
+        if (!systemName) { return; }
         const result = this.backendService.messageHandler.sendRequest('GetCategories', [systemName]);
         return of(result as TabDescription[]);
-        
+
     }
-    
+
     selectCategories(): Observable<TabDescription[]> {
         return this.store.select(selectCategories);
     }
@@ -53,31 +52,31 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
         this.localStorageService.updateStorage(key, value);
     }
 
-    sendPopupRoutingAction(route:string, width:number, height:number){
-        this.store.dispatch(sendPopupRoutingAction({ route, width:width, height:height }));
+    sendPopupRoutingAction(route: string, width: number, height: number) {
+        this.store.dispatch(sendPopupRoutingAction({ route, width: width, height: height }));
     }
 
-    selectFitting():Observable<Item[]>{
-       return this.store.select(selectFittings);
+    selectFitting(): Observable<Item[]> {
+        return this.store.select(selectFittings);
     }
- 
+
     saveChanges(actionName: string): void {
         this.stateManager.saveChanges(actionName);
     }
 
-    resetFittingModeState(){
+    resetFittingModeState() {
         this.stateManager.resetFittingMode();
     }
 
-    resetManageState(){
+    resetManageState() {
         this.stateManager.resetManageMode();
     }
 
-    resetDockedState(){
+    resetDockedState() {
         this.stateManager.getDockedModeState();
     }
 
-    updateSystemList(){
+    updateSystemList() {
         const addFittingState = this.getAddFittingState()
         this.store.dispatch(InitializeSystemInfo());
         this.store.select(selectSystemInfo).subscribe((data) => {
@@ -91,12 +90,12 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
         return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     }
 
-    selectSystems():Observable<SystemInfo[]>{
+    selectSystems(): Observable<SystemInfo[]> {
         const state = this.stateManager.getAddFittingModeState();
         return of(state.systemList)
     }
 
-    getTooltipItemInfo(item: Item, category: string): TooltipItem[]{
+    getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
         return new TooltipItemInfo().getTooltipItemInfo(item, category);
     }
 }
