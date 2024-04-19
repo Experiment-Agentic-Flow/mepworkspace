@@ -14,6 +14,8 @@ import {
   DrawingsLoaded,
   EditDrawingName,
   EditDrawingNameError,
+  EditDrawingVersionText,
+  EditDrawingVersionTextError,
   EditDrawingOrder,
   EditDrawingOrderError,
   EditDrawingRotation,
@@ -533,6 +535,49 @@ describe('Drawings Reducer', () => {
           { id: 'drawing-1', name: 'drawing one' },
           { id: 'drawing-2', name: 'drawing two' },
           { id: 'drawing-3', name: 'drawing three' },
+        ])
+      );
+    });
+
+    it('EditDrawingVersionText - should set correct drawing versionText', () => {
+      const drawings = [
+        { id: 'drawing-1', versionText: 'drawing one' },
+        { id: 'drawing-2', versionText: 'drawing two' },
+        { id: 'drawing-3', versionText: 'drawing three' },
+      ];
+
+      const result = drawingsReducer(
+        <DrawingsState>{ drawingsList: drawings },
+        new EditDrawingVersionText('drawing-2', 'new versionText', 'drawing two')
+      );
+
+      expect(result.drawingsList.length).toBe(3);
+      expect(result.drawingsList).toEqual(
+        jasmine.arrayContaining(<Drawing[]>[
+          { id: 'drawing-1', versionText: 'drawing one' },
+          { id: 'drawing-2', versionText: 'new versionText' },
+          { id: 'drawing-3', versionText: 'drawing three' },
+        ])
+      );
+    });
+
+    it('RevertDrawingVersionText - should set correct drawing versionText', () => {
+      const drawings = [
+        { id: 'drawing-1', versionText: 'drawing one' },
+        { id: 'drawing-2', versionText: 'new versionText' },
+        { id: 'drawing-3', versionText: 'drawing three' },
+      ];
+
+      const result = drawingsReducer(
+        <DrawingsState>{ drawingsList: drawings },
+        new EditDrawingVersionTextError('drawing-2', 'drawing two')
+      );
+
+      expect(result.drawingsList).toEqual(
+        jasmine.arrayContaining(<Drawing[]>[
+          { id: 'drawing-1', versionText: 'drawing one' },
+          { id: 'drawing-2', versionText: 'drawing two' },
+          { id: 'drawing-3', versionText: 'drawing three' },
         ])
       );
     });

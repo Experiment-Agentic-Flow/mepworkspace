@@ -14,7 +14,7 @@ export class ApplicationSettingsDataAccessStateService extends StateService {
 
   constructor(private readonly customerFacade: CustomerFacade) {
     super();
-    this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer.accountName));
+    this.customerName$ = this.customerFacade.customer$.pipe(map((customer) => customer.accountName));
     this.hvacIndustryEnabled$ = of(true);
   }
 }

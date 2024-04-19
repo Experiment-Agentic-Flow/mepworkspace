@@ -30,7 +30,6 @@ describe('ProjectDataComponent', () => {
   });
 
   it('should have default values', () => {
-    expect(component.visible).toBeFalsy();
     expect(component.showCloseButton).toBeTruthy();
     expect(component.warningMessage).toBe('This is a warning message');
     expect(component.shouldShowAlert).toBeTruthy();
@@ -44,6 +43,22 @@ describe('ProjectDataComponent', () => {
   });
 
   it('should handle onAddRowClick', () => {
-    // Add your test logic for onAddRowClick here
+    const initialLength = component.projectDataList.length;
+    component.onAddRowClick();
+    expect(component.projectDataList.length).toBe(initialLength + 1);
+    const newRow = component.projectDataList[initialLength];
+    expect(newRow.value).toBe('');
+    expect(newRow.params).toEqual(['project1', 'project2', 'project3']);
+    expect(newRow.isPushed).toBe(false);
+  });
+
+  it('should return a button object with the correct properties', () => {
+    const button = component.addRowButtonValues;
+
+    expect(button.name).toBe('Add Row');
+    expect(button.width).toBe('100%');
+    expect(button.isBordered).toBeTruthy();
+    expect(button.imageSrc).toBe('assets/img/slide_add.png');
+    expect(typeof button.click).toBe('function');
   });
 });

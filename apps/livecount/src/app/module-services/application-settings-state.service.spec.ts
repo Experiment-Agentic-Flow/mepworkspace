@@ -7,7 +7,7 @@ import { hot } from 'jasmine-marbles';
 
 describe('ApplicationSettingsApiService', () => {
   const customerFacadeStub = <any>{
-    selectedCustomer$: EMPTY,
+    customer$: EMPTY,
   };
 
   const licenseFacade = <any>{

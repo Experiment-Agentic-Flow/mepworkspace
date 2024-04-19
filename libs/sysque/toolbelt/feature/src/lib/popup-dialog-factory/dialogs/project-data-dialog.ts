@@ -16,7 +16,5 @@ export class ProjectDataDialog implements PopupDialog {
     sysquePopupConfig.width = 600;
     sysquePopupConfig.height = 620;
     sysquePopupConfig.componentTitle = 'Project Data';
-    sysquePopupConfig.hideOnOutsideClick = true;
-    sysquePopupConfig.showCloseButton = true;
   }
 }

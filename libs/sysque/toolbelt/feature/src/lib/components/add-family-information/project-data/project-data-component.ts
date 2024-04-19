@@ -9,6 +9,7 @@ import {
 } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ProjectDataList } from '../../../models/project-data-info';
+import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 
 @Component({
   selector: 'sysque-project-data',
@@ -17,13 +18,7 @@ import { ProjectDataList } from '../../../models/project-data-info';
 })
 export class ProjectDataComponent implements OnInit {
   @Input() data: any;
-  @Input() visible: boolean = false;
-  @Input() applicationTitle: string;
   @Input() componentTitle: string;
-  @Input() width: number;
-  @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
   public showCloseButton = true;
   public warningMessage = 'This is a warning message';
   public shouldShowAlert = true;
@@ -62,10 +57,22 @@ export class ProjectDataComponent implements OnInit {
         value: 'project36',
         params: ['project16', 'project26', 'project36'],
         isPushed: false,
-      }
+      },
     ];
 
     this.facade.showWindow();
+  }
+
+  public get addRowButtonValues(): ITextButton<void> {
+    return {
+      name: 'Add Row',
+      width: '100%',
+      isBordered: true,
+      imageSrc: 'assets/img/slide_add.png',
+      click: () => {
+        this.onAddRowClick();
+      },
+    };
   }
 
   public onAddRowClick(): void {
