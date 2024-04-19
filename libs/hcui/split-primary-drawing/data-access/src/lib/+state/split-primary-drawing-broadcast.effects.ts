@@ -278,6 +278,19 @@ export class SplitPrimaryDrawingBroadcastEffects {
           )
         )
       ),
+      { dispatch: false }
+    );
+
+  broadcastIsPrimaryDrawingLoaded$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded),
+        map((action) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: action.isPrimaryDrawingLoaded })
+          );
+        })
+      ),
     { dispatch: false }
   );
 }

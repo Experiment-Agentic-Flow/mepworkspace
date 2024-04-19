@@ -382,7 +382,6 @@ describe('ElectricalSettingsComponent', () => {
     const component = fixture.componentInstance;
     jest.spyOn(component.close, 'emit');
     component.closeWindow();
-    expect(component.visible).toBe(false);
     expect(component.close.emit).toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-import { Component, HostListener } from '@angular/core';
+import { AfterViewInit, Component, HostListener } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -28,7 +28,7 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
   styleUrls: ['./split-primary-drawing.component.scss'],
   providers: [TakeoffAutomaticFittingService],
 })
-export class SplitPrimaryDrawingComponent {
+export class SplitPrimaryDrawingComponent implements AfterViewInit{
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   isSpinnerVisible = false;
   isDrawingCompareMode = false;
@@ -327,5 +327,10 @@ export class SplitPrimaryDrawingComponent {
     takeoffTool.tool.itemDescription = itemDescription;
 
     return takeoffTool;
+  }
+
+  ngAfterViewInit() {
+    //After the view is initialized we broadcast true to stop the spinner in the primary application
+    this.primaryDrawingFacade.setIsPrimaryDrawingLoaded(true);
   }
 }

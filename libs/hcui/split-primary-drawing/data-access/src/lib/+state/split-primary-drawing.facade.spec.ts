@@ -407,4 +407,20 @@ describe('PrimaryDrawingFacade', () => {
       });
     });
   });
+
+  describe('setIsPrimaryDrawingLoaded', () => {
+    [true, false].forEach((testCase) => {
+      it('should dispach SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded with correct data when called', () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+        const subject = TestBed.inject(SplitPrimaryDrawingFacade);
+
+        subject.setIsPrimaryDrawingLoaded(testCase);
+
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase })
+        );
+      });
+    });
+  });
 });

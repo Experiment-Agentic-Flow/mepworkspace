@@ -149,4 +149,8 @@ export class SplitPrimaryDrawingFacade {
   saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
     this.store.dispatch(SplitPrimaryDrawingActions.saveAnnotationGroups(annotationGroups));
   }
+
+  setIsPrimaryDrawingLoaded(isPrimaryDrawingLoaded: boolean) {
+    this.store.dispatch(SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded }));
+  }
 }
