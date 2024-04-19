@@ -1,3 +1,4 @@
+import { cloneDeep } from 'lodash';
 import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsCategoryGridComponent, WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
@@ -58,7 +59,9 @@ export class EstimateWbsComponent {
         this.isTranslationLoaded$ = of(true);
         this.gridOptions = this.estimateCategoryGridConfig.getGridOptions();
 
-        this.wbsList = estimateWbsTreeList.map((category) => ({
+        this.wbsList = cloneDeep(estimateWbsTreeList);
+
+        this.wbsList.map((category) => ({
           id: category.id,
           name: this.translocoService.translate('workBreakdownStructure.treeNames.' + category.name),
           treeName: category.name,

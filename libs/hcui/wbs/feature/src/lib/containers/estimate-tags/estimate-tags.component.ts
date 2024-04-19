@@ -50,7 +50,7 @@ export class EstimateTagsComponent {
         this.configureDataSource();
       });
 
-      this.wbsFacade.selectedCategory$
+    this.wbsFacade.selectedCategory$
       .pipe(takeUntilDestroyed())
       .subscribe((selectedCategory) => (this.categoryDetails = selectedCategory));
   }
@@ -63,15 +63,16 @@ export class EstimateTagsComponent {
           this.wbsFacade.wbsNodes$.pipe(
             take(1),
             map(nodes => nodes.filter(node => node.treeId === this.categoryDetails.id)),
-            map((customerWbsNodes) =>  {
-              const tags: { id: string; name: string; forestId: string; treeId: string }[] = cloneDeep(
-                customerWbsNodes.map((tag) => ({
-                  id: tag.id,
-                  name: tag.nodeName,
-                  forestId: tag.forestId,
-                  treeId: tag.treeId,
-                }))
-              );
+            map((customerWbsNodes) => {
+              const tags = cloneDeep(customerWbsNodes);
+
+              tags.map((tag) => ({
+                id: tag.id,
+                name: tag.nodeName,
+                forestId: tag.forestId,
+                treeId: tag.treeId,
+              }));
+
               this.sortTagsByName(tags);
 
               return {
