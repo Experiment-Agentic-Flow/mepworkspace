@@ -169,7 +169,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '10%',
+      width: '13%',
       allowSorting: true,
     });
   }
@@ -186,6 +186,16 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       },      
     });
   }
+
+  get blank1(): MEPColumnOptions {
+    return createColumnOptions({  
+      dataField: 'blank1',      
+      dataType: 'string',      
+      cssClass: 'read-only-cell',
+      width: '2%',   
+    });
+  }
+
   sortingMethod(value1, value2) {
     if (!value1 && value2) return -1;
     if (!value1 && !value2) return 0;
