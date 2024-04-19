@@ -11,6 +11,7 @@ namespace sxui_e2e.Pages
 
     #region Locators
 
+    private By _alternateItemIcon = By.CssSelector("img[src='assets/shared/images/alternate-item.svg']");
     private By _bomDeleteItem = By.Id("bom-delete-item");
     private By _breadcrumbBOMName = By.Id("bomName");
     private By _breadcrumbDropdown = By.CssSelector(".breadcrumb-ellipsis-content");
@@ -90,8 +91,9 @@ namespace sxui_e2e.Pages
     public void ClickCreateNewTab() => ActionsHelper.ClickShadowRoot(_tabParent, _modalTabCreateNew);
 
     public void ClickCreateQuoteButton() => ActionsHelper.Click(_buttonCreateQuote);
-    public void ClickEditBomLineButton() => ActionsHelper.Click(_buttonEditBomLine);
     public void ClickEditBomItemsSaveButton() => ActionsHelper.Click(_buttonSaveEditBomItems);
+
+    public void ClickEditBomLineButton() => ActionsHelper.Click(_buttonEditBomLine);
     public void ClickGetPricesButton() => ActionsHelper.Click(_buttonGetPricesButton);
 
     public void ClickKebabMenu() => ActionsHelper.Click(_kebabMenu);
@@ -111,7 +113,7 @@ namespace sxui_e2e.Pages
     public void EnterBOMNameSearch(string name) => ActionsHelper.SendKeys(_modalBOMNameSearch, name);
     public void EnterCostCode(string costCode) => ActionsHelper.SendKeys(_editBomItemsCostCode, costCode);
     public void EnterDescription(string description) => ActionsHelper.SendKeys(_modalBomDescription, description);
-
+    public bool IsAlternateItemIconVisible() => ActionsHelper.IsElementDisplayed(_alternateItemIcon);
     public void MoveScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_scrollbar, coords);
 
     public string ReturnBOMName() => ActionsHelper.ReturnText(_breadcrumbBOMName);
@@ -120,7 +122,7 @@ namespace sxui_e2e.Pages
 
     public string ReturnItemCount() => ActionsHelper.ReturnText(_itemsSelected);
 
-    public string ReturnItemDescription(int index) => ActionsHelper.ReturnText(_gridItemDescription, index: index);
+    public string ReturnItemDescription(int index=0) => ActionsHelper.ReturnText(_gridItemDescription, index: index);
 
     public string ReturnManufacturerName(int index) => ActionsHelper.ReturnText(_gridManufacturerName, index: index);
 
@@ -136,11 +138,11 @@ namespace sxui_e2e.Pages
 
     public string ReturnProjectNameFromDropdown() => ActionsHelper.ReturnText(_breadcrumbDropdownItem);
 
-    public string ReturnRequiredQuantity(int index) => ActionsHelper.ReturnText(_gridRequiredQuantity, index: index);
+    public string ReturnRequiredQuantity(int index=0) => ActionsHelper.ReturnText(_gridRequiredQuantity, index: index);
 
-    public string ReturnSupplierName() => ActionsHelper.ReturnText(_gridSupplierName);
+    public string ReturnSupplierName(int index= 0) => ActionsHelper.ReturnText(_gridSupplierName, index: index);
 
-    public string ReturnSupplierPrice() => ActionsHelper.ReturnText(_gridSupplierPrice);
+    public string ReturnSupplierPrice(int index=0) => ActionsHelper.ReturnText(_gridSupplierPrice, index: index);
     public void WaitUntilBOmDeleteItemButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_bomDeleteItem);
 
     public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_columnGrouping);
