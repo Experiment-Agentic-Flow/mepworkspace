@@ -56,7 +56,7 @@ export class PreviousDrawingsComponent implements OnInit {
 
   ngOnInit(): void {
     this.drawings$ = combineLatest([
-      this.drawingsFacade.currentDrawings$,
+      this.drawingsFacade.currentActiveAndInactiveDrawings$,
       this.drawingsFacade.convertingDrawings$,
     ]).pipe(
       map(([all, converting]) => [
