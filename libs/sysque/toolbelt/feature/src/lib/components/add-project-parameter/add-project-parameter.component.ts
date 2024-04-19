@@ -53,7 +53,7 @@ export class AddProjectParameterComponent {
     this.groupings = ['Grouping1', 'Grouping2', 'Grouping3'];
   }
 
-  onInitialized(e:any) {
+  onInitialized(e: any) {
     e.component.option('selectAllText', 'Categories');
   }
 
@@ -78,42 +78,39 @@ export class AddProjectParameterComponent {
 
   onCategoriesListSelectionChanged(e: any): void {
     if (e.addedItems.length === 0 && e.removedItems.length === 0) {
-        return;
+      return;
     }
 
     this.updateAddedItems(e.addedItems);
     this.updateRemovedItems(e.removedItems);
+  }
 
-}
+  onParameterTypeValueChanged(e: any) {
+    this.parameterVm.parameterType = e.value;
+  }
 
-onParameterTypeValueChanged(e: any) {  
-  this.parameterVm.parameterType = e.value;
-}
-
-private updateAddedItems(addedItems: any[]): void {
+  private updateAddedItems(addedItems: any[]): void {
     if (addedItems.length > 0) {
-        this.parameterVm.categories.push(...addedItems);
-        this.parameterVm.categories = [...new Set(this.parameterVm.categories)];
+      this.parameterVm.categories.push(...addedItems);
+      this.parameterVm.categories = [...new Set(this.parameterVm.categories)];
     }
-}
+  }
 
-private updateRemovedItems(removedItems: any[]): void {
+  private updateRemovedItems(removedItems: any[]): void {
     if (removedItems.length > 0) {
-        this.parameterVm.categories =   this.parameterVm.categories.filter(item => !removedItems.includes(item));
+      this.parameterVm.categories = this.parameterVm.categories.filter((item) => !removedItems.includes(item));
     }
-}
+  }
 }
 
 // please move this to a separate file
 // when we have a model for project parameter
 export class ProjectParameterVm {
-  parameterType: string="";
-  parameterName: string= "";
-  parameterDiscipline: string = "";
-  parameterCategory: string = "";
-  parameterGroup: string = "";
-  grouping: string = "";
-  categories: string[]=[];
+  parameterType: string = '';
+  parameterName: string = '';
+  parameterDiscipline: string = '';
+  parameterCategory: string = '';
+  parameterGroup: string = '';
+  grouping: string = '';
+  categories: string[] = [];
 }
-
-
