@@ -336,7 +336,6 @@ describe('AddFittingPanelFrameFacade', () => {
       specId: '',
       defaultFor: '',
       position: '',
-      position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       systemName: '',
@@ -353,7 +352,6 @@ describe('AddFittingPanelFrameFacade', () => {
       length: '',
       supportDiscipline: '',
       serviceTypes: []
-      itemPath: '',
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
