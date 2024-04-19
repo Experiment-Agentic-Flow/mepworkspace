@@ -28,7 +28,6 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     private static CommonAnnotationData _customStyleData;
     private static CommonAnnotationData _defaultStyleData;
     private static CommonAnnotationData _expectedAnnotationType;
-
     private static CommonAnnotationData _expectedStyleData;
     private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
 
