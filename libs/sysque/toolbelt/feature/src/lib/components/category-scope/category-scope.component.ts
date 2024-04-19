@@ -12,6 +12,7 @@ import {
   Inject,
   Input,
   NgZone,
+  OnDestroy,
   OnInit,
   Output,
   QueryList,
