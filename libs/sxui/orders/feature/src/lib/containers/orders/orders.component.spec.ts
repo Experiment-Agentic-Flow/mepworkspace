@@ -269,7 +269,7 @@ describe('OrdersComponent', () => {
     ordersFacadeStub.isUpdatedBomLineFailure$ = isUpdatedBomLineFailureSubject.asObservable();
 
     const stateServiceStub = MockService(StateService, {
-      selectedCustomer$: EMPTY,
+      customer$: EMPTY,
       selectedProject$: EMPTY,
       deleteOrderCompleted$: EMPTY,
       relationships$: EMPTY,
@@ -1157,7 +1157,7 @@ describe('OrdersComponent', () => {
         status: { value: OrderStatusEnum.Draft },
       } as OrderResponse);
       const stateService = TestBed.inject(StateService);
-      stateService.selectedCustomer$ = of(<Customer>{ accountName: 'accountName' });
+      stateService.customer$ = of(<Customer>{ accountName: 'accountName' });
     });
 
     describe('Button', () => {

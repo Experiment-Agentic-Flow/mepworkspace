@@ -1,24 +1,5 @@
 @import '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
-::ng-deep .dx-popup-content {
-  padding: 0px;
-  overflow: hidden !important;
-  height: 100%;
-  font-family: $primary-font;
-}
-
-::ng-deep #sysque-popup {
-  .component-title {
-    font-size: 20px;
-    line-height: 28px;
-    padding: 0px;
-    margin-top: 10px;
-    margin-left: 20px;
-    margin-bottom: 10px;
-    width: auto;
-  }
-}
-
 .content-wrapper {
   position: relative;
   border-radius: 7px;
@@ -53,20 +34,26 @@
 }
 
 .add-button-container {
-  display: inline-flex;
-  align-items: center;
-  background-color: transparent;
-  border: none;
-  cursor: pointer;
-  padding-right: 0px;
-  margin-left: 15px;
+  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.9));
+  font-family: $primary-font;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  display: flex;
+  flex-direction: row;
+  border-radius: 4px;
+  position: relative;
+  height: 15%;
 }
 
 .add-project-button-container {
   display: flex;
   justify-content: flex-end;
+  padding-top: 40px;
+  position: unset;
   right: 0;
-  margin-right: 15px;
+  margin-left: auto;
 }
 
 .window-alert {
@@ -74,6 +61,25 @@
   margin-top: -70px;
   padding-left: 10px;
   padding-right: 12px;
+}
+::ng-deep .sysque-alert-text {
+  font-family: $primary-font;
+  color: rgba(0, 0, 0, 0.9);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding-left: 10px;
+  margin-top: 20px;
+  margin-left: -44px;
+}
+::ng-deep .alert-name {
+  margin-top: -20px !important;
+  font-family: $primary-font;
+  color: rgba(0, 0, 0, 0.9);
+}
+
+::ng-deep .ticons {
+  margin-top: -19px !important;
 }
 
 .bottom-container {
@@ -168,6 +174,7 @@
   border: none !important;
   -webkit-box-shadow: none !important;
   box-shadow: none !important;
+  height: 30px !important;
 }
 
 .fixed_header tbody {
