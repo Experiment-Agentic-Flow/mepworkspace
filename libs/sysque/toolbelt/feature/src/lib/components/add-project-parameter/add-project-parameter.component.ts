@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component } from '@angular/core';
 import { DxListTypes } from 'devextreme-angular/ui/list';
 import { SingleMultipleAllOrNone } from 'devextreme/common';
@@ -9,26 +13,24 @@ import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types
   styleUrls: ['./add-project-parameter.component.scss'],
 })
 export class AddProjectParameterComponent {
-  path: string[] = ['Add Family', 'Project Data', 'Add Project Parameter'];
-  categories: string[] = [];
-  disciplines: string[] = [];
-  parameterCategories: string[] = [];
-  parameterGroups: string[] = [];
-  groupings: string[] = [];
+  public categories: string[] = [];
+  public disciplines: string[] = [];
+  public parameterCategories: string[] = [];
+  public parameterGroups: string[] = [];
+  public groupings: string[] = [];
+  public selectAllModeValue: DxListTypes.SelectAllMode = 'page';
+  public selectionModeValue: SingleMultipleAllOrNone = 'all';
+  public selectByClick = false;
+  public alertType = AlertType.Warning;
+  public warningMessage = `test message for add project Parameter dialog`;
+
   private parameterVm: ProjectParameterVm = new ProjectParameterVm();
-
-  selectAllModeValue: DxListTypes.SelectAllMode = 'page';
-  selectionModeValue: SingleMultipleAllOrNone = 'all';
-  selectByClick = false;
-
-  alertType = AlertType.Warning;
-  warningMessage = `test message for add project Parameter dialog`;
-
+  
   constructor() {
     this.initMockData();
   }
 
-  private initMockData() {
+  private initMockData():void {
     this.categories = [
       'A Long Name Category 1',
       'A Long Name Category 2',
@@ -53,30 +55,30 @@ export class AddProjectParameterComponent {
     this.groupings = ['Grouping1', 'Grouping2', 'Grouping3'];
   }
 
-  onInitialized(e: any) {
+  public onInitialized(e: any):void {
     e.component.option('selectAllText', 'Categories');
   }
 
-  onParameterNameValueChange(name: string) {
+  public onParameterNameValueChange(name: string):void {
     this.parameterVm.parameterName = name;
   }
-  onDisciplineValueChanged(e: any) {
+  public onDisciplineValueChanged(e: any):void {
     this.parameterVm.parameterDiscipline = e.value;
   }
 
-  onParameterCategoryValueChanged(e: any) {
+  public onParameterCategoryValueChanged(e: any):void {
     this.parameterVm.parameterCategory = e.value;
   }
 
-  onParameterGroupValueChanged(e: any) {
+  public onParameterGroupValueChanged(e: any):void {
     this.parameterVm.parameterGroup = e.value;
   }
 
-  onGroupingValueChanged(e: any) {
+  public onGroupingValueChanged(e: any):void {
     this.parameterVm.grouping = e.value;
   }
 
-  onCategoriesListSelectionChanged(e: any): void {
+  public onCategoriesListSelectionChanged(e: any): void {
     if (e.addedItems.length === 0 && e.removedItems.length === 0) {
       return;
     }
@@ -85,7 +87,7 @@ export class AddProjectParameterComponent {
     this.updateRemovedItems(e.removedItems);
   }
 
-  onParameterTypeValueChanged(e: any) {
+  public onParameterTypeValueChanged(e: any):void {
     this.parameterVm.parameterType = e.value;
   }
 
