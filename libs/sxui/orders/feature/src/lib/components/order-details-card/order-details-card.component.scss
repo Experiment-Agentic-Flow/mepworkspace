@@ -7,8 +7,14 @@
   .order-details {
     padding: 16px 16px 0;
 
-    #orderDetailsHeader {
-      line-height: 1.8;
+    .order-details-header-wrapper {
+      align-items: center;
+      flex-direction: row;
+      margin-bottom: 15px;
+
+      #orderDetailsHeader {
+        margin-bottom: 0;
+      }
     }
 
     #dropDownOrderStatusWrapper {
