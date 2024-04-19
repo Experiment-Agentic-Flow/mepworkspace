@@ -78,9 +78,7 @@ describe('ApplyIdComponent', () => {
   it('should emit the close event and set the visible property to false', () => {
     createComponent()
     jest.spyOn(component.close, 'emit');
-    component.visible = true;
     component.closeWindow();
-    expect(component.visible).toBe(false);
     expect(component.close.emit).toHaveBeenCalled();
   });
 

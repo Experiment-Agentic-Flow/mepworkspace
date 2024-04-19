@@ -30,7 +30,7 @@ export class SharedContentDistributorManagementStateService extends StateService
     this.showRelationsAdditionalColumns$ = of(environment.features.showRelationsAdditionalColumns);
     this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
 
-    this.companyName$ = customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
+    this.companyName$ = customerFacade.customer$.pipe(map((customer) => customer?.accountName));
 
     this.requestSupplierFromAddress = environment.requestSupplierFromAddress;
     this.requestSupplierFromName = environment.requestSupplierFromName;

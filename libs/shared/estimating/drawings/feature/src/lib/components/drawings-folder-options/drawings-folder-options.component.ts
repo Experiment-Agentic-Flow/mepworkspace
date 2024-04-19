@@ -13,9 +13,9 @@ import {
 export class DrawingFolderOptionsComponent {
   @Output() closeDropdown: EventEmitter<any> = new EventEmitter<any>();
 
-  drawingsFilesOrFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
+  activeDrawingsFilesAndFolders$ = this.drawingsFacade.activeDrawingsFilesAndFolders$;
   currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
-  unmanagedDrawings$ = this.drawingsFacade.unmanagedDrawings$;
+  unmanagedActiveDrawings$ = this.drawingsFacade.unmanagedActiveDrawings$;
 
   constructor(private drawingsFacade: DrawingsFacade) {}
 
