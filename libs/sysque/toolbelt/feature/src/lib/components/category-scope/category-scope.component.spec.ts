@@ -480,13 +480,58 @@ describe('CategoryScopeComponent', () => {
   it('should close all other context menus on context menu showing', () => {
     const contextMenu1 = { visible: true };
     const contextMenu2 = { visible: true };
-
+    const item: Item = {
+      name: 'Test Item',
+      imageDescriptionType: ImageDescriptionType.INN,
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: '',
+      itemPath: '',
+    };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
 
     component.contextMenus = contextMenus;
 
-    component.onContextMenuShowing({ component: contextMenu1 });
+    component.onContextMenuShowing({ component: contextMenu1 },item);
 
     expect(contextMenu1.visible).toBe(true);
     expect(contextMenu2.visible).toBe(false);

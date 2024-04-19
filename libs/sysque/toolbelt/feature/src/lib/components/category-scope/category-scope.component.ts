@@ -173,11 +173,12 @@ export class CategoryScopeComponent implements OnInit {
         break;
       }
     }
-    this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory, this.windowName, this.firstCategory);
+    this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.firstCategory, this.windowName, this.defaultCategory);
     this.isMenuUpdated = true;
   }
 
-  public onContextMenuShowing(event): void {
+  public onContextMenuShowing(event,item): void {
+    this.updateMenuItems(item);
     this.contextMenus.forEach((contextMenu) => {
       if (contextMenu !== event.component) {
         contextMenu.visible = false;

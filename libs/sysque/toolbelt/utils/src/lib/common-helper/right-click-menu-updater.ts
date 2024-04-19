@@ -10,16 +10,16 @@ export class RightClickMenuUpdater {
   private excludedShapes: string[] = ['CustomContent', 'BuildingLayout', 'Accessories', 'Equipment', 'Assemblies'];
   private windowName: string = '';
   public takeOffItems: SubMenuItems[] = [];
-  public menuItems: MenuItems[] = []; 
+  public menuItems: MenuItems[] = [];
 
-  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, firstCategory: string): MenuItems[] {
+  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string): MenuItems[] {
     if (!item) {
       return [];
     }
     this.windowName = windowName;
     switch (this.windowName) {
       case GlobalConstants.Dockable:
-        return this.menuItemsUpdateDockable(item, defaultCategory, firstCategory);
+        return this.menuItemsUpdateDockable(item, defaultCategory, selectedCategory);
       case GlobalConstants.AddFittings:
       case GlobalConstants.ManageMode:
         return this.menuItemsUpdateAddFittingsAndManageMode(item);
@@ -27,7 +27,7 @@ export class RightClickMenuUpdater {
     return this.menuItems;
   }
 
-  public menuItemsUpdateDockable(item: Item, defaultCategory: string, firstCategory: string): MenuItems[] {
+  public menuItemsUpdateDockable(item: Item, defaultCategory: string, selectedCategory: string): MenuItems[] {
     this.menuItems = [];
     if (!item.image) {
       this.menuItems.push(
@@ -42,7 +42,7 @@ export class RightClickMenuUpdater {
         this.dockableElectricalTypeItems(item);
         break;
       case GlobalConstants.AddDefaultItem:
-        this.dockableAddDefaultItems(item, defaultCategory, firstCategory);
+        this.dockableAddDefaultItems(item, defaultCategory, selectedCategory);
         break;
     }
     return this.menuItems;
@@ -84,7 +84,7 @@ export class RightClickMenuUpdater {
     }
   }
 
-  public dockableAddDefaultItems(item: Item, defaultCategory: string, firstCategory: string): void {
+  public dockableAddDefaultItems(item: Item, defaultCategory: string, selectedCategory: string): void {
     if (!item.isSysQueConnectOn && item.shape !== GlobalConstants.Assemblies) {
       this.menuItems.push({ text: GlobalConstants.CopyMenu });
     }
@@ -95,7 +95,7 @@ export class RightClickMenuUpdater {
       if (!this.excludedShapes.includes(item.shape)) {
         this.dockableForOtherShapes(item);
       } else {
-        this.dockableForSelectedShapes(item, defaultCategory, firstCategory);
+        this.dockableForSelectedShapes(item, defaultCategory, selectedCategory);
       }
     }
   }
@@ -119,8 +119,8 @@ export class RightClickMenuUpdater {
 
   private addTakeOffMenuItems(menuItemText: string): void {
     const menuItems = this.takeOffItems.length > 0 && this.takeOffItems[0].text !== ''
-      ? [{ text: menuItemText, items: this.takeOffItems }]
-      : [{ text: menuItemText }];
+        ? [{ text: menuItemText, items: this.takeOffItems }]
+        : [{ text: menuItemText }];
     this.menuItems.push(...menuItems);
   }
 
@@ -170,11 +170,11 @@ export class RightClickMenuUpdater {
     this.menuItems.push({ text: GlobalConstants.DownloadLatestFittingMenu });
   }
 
-  public dockableForSelectedShapes(item: Item, defaultCategory: string, firstCategory: string): void {
-    if (item.isHanger && !item.isDisabled && defaultCategory == GlobalConstants.BuildingLayoutCategory) {
+  public dockableForSelectedShapes(item: Item, defaultCategory: string, selectedCategory: string): void {
+    if (item.isHanger && !item.isDisabled && selectedCategory == GlobalConstants.BuildingLayoutCategory) {
       if (
-        firstCategory === GlobalConstants.ConduitCategory ||
-        firstCategory === GlobalConstants.FieldFabConduitCategory
+        defaultCategory === GlobalConstants.ConduitCategory ||
+        defaultCategory === GlobalConstants.FieldFabConduitCategory
       ) {
         this.menuItems.push({ text: GlobalConstants.TakeOffAsMultiRackHanger });
       }
