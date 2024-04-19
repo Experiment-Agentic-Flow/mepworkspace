@@ -482,7 +482,8 @@
       "general": "Allgemeine",
       "expenses": "Kosten",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
-      "estimateExportButton": "Offerte herunterladen"
+      "estimateExportButton": "Offerte herunterladen",
+      "estimateGenerateQuotationButton": "[Generate Quotation]"
     },
     "grid": {
       "noData": "Keine Daten"
