@@ -141,7 +141,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '10%',
+      width: '13%',
       allowSorting: true,
     });
   }
@@ -151,7 +151,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       dataField: 'blank3',      
       dataType: 'string',      
       cssClass: 'read-only-cell',
-      width: '8%',   
+      width: '10%',   
     });
   }
 

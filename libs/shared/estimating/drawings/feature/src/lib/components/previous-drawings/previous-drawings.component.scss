@@ -40,6 +40,10 @@
     color: $col_trimble_gray;
   }
 
+  ::ng-deep .dx-datagrid tr.dx-row.dx-data-row{
+    border: none;
+  }
+
   ::ng-deep .dx-datagrid-rowsview .dx-row:hover {
     & > td {
       background-color: $col_white;
@@ -61,29 +65,51 @@
       color: $col_gray_8;
     }
   }
+
+  ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td.editable-dropdown-cell .text-truncate {
+    height:45px;
+  }
+
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row {
     padding: 10px;
   }
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
     padding: 5px 0;
     height: 60px;
+    background: $col_neutral_gray_light;
+    border: none;
     //border: 1px solid red;
     &[aria-colindex="1"] > div {
-      border: 0px
+      border: 0px;
+      background-color: $col_neutral_gray_light;
     }
     &[aria-colindex="2"] > div {
       border-radius: 5px 0 0 5px;
-      border-left: 1px solid black;
+      border-left: 1px solid $col_neutral_gray_2;
+      & > input {
+        border: none;
+      }
+    }
+    &[aria-colindex="5"] > div {
+     height:48px !important;
+     border-top: 1px solid $col_neutral_gray_2 !important;
+     border-bottom: 1px solid $col_neutral_gray_2 !important;
+     border-right: none !important;
+     border-left: none !important;
+    }
+    &[aria-colindex="7"] > div {
+      border-radius: 0 5px 5px 0;
+      border-right: 1px solid $col_neutral_gray_2;
+    }
+    &[aria-colindex="8"] > div {
+      border: 0px;
+      background-color: $col_neutral_gray_light;
     }
     & > div {
       padding: 10px 0;
       height: 48px;
-      border-top: 1px solid black;
-      border-bottom: 1px solid black;
-      & > input {
-        height: 33px;
-        margin: 5px;
-      }
+      border-top: 1px solid $col_neutral_gray_2;
+      border-bottom: 1px solid $col_neutral_gray_2;     
     }
    
 
