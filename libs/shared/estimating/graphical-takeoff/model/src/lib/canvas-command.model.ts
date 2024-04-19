@@ -112,3 +112,7 @@ export enum COMMAND {
   drawingCompareReset = 'drawingCompareReset',
   manualRenameCurrentDrawing = 'manualRenameCurrentDrawing',
 }
+
+export enum TOOL_ID {
+  autoRenameDrawing = 'canvasToolAutoRenameDrawing',
+}

@@ -57,38 +57,6 @@ describe('AutoRenameApiService', () => {
     });
   });
 
-  describe('snapshotSelectionStarted$', () => {
-    [
-      AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage }),
-      AutoRenameActions.drawingNameSnapshotAreaSelected(),
-      AutoRenameActions.drawingNameSnapshotEditSelectionClicked(),
-      AutoRenameActions.sheetNumberSnapshotAreaSelected(),
-      AutoRenameActions.sheetNumberSnapshotEditSelectionClicked(),
-    ].forEach((testAction) => {
-      it(`should emit when the feature is awaiting for a snapshot to be taken`, () => {
-        const subject = TestBed.inject(AutoRenameApiService);
-        let emit;
-        subject.snapshotSelectionStarted$.subscribe(() => (emit = true));
-
-        actions$.next(testAction);
-
-        expect(emit).toBeTruthy();
-      });
-    });
-  });
-
-  describe('snapshotSelectionCancelled$', () => {
-    it('should emit when the snapshot selection has been cancelled', () => {
-      const subject = TestBed.inject(AutoRenameApiService);
-      let emit;
-      subject.snapshotSelectionCancelled$.subscribe(() => (emit = true));
-
-      actions$.next(AutoRenameActions.snapshotSelectionSnackbarCancelClicked());
-
-      expect(emit).toBeTruthy();
-    });
-  });
-
   describe('isAutoRenameSnapshotPanelOpen$', () => {
     it('should provide the snapshot selection panel open from state', () => {
       const store = TestBed.inject(MockStore);

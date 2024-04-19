@@ -1,4 +1,5 @@
 using liveCount_e2e.Helper;
+using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.ManualCountData;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -15,24 +16,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
   [Binding]
   internal class BasicDrawLinkedManualCountFeatureSteps
   {
-    #region Common Annotation Data
-
-    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
-    private CommonAnnotationData customStyleLayer = common[16];
-    private CommonAnnotationData defaultStyleLayer = common[15];
-    private CommonAnnotationData linked = common[13];
-    private CommonAnnotationData type = common[4];
-    private CommonAnnotationData user = common[0];
-
-    #endregion Common Annotation Data
-
-    #region Manual Count Data
-
-    private static List<ManualCountData> data = JsonConvert.DeserializeObject<List<ManualCountData>>(File.ReadAllText(@"TestData/ManualCountData/ManualCountData.json"));
-    private ManualCountData basicDraw = data[1];
-
-    #endregion Manual Count Data
-
     #region Canvas Coordinates
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
@@ -44,14 +27,34 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
 
     #endregion Canvas Coordinates
 
+    #region Common Annotation Data
+
+    private static CommonAnnotationData _customStyleData;
+    private static CommonAnnotationData _defaultStyleData;
+    private static CommonAnnotationData _expectedAnnotationType;
+    private static CommonAnnotationData _expectedLinkState;
+    private static CommonAnnotationData _expectedStyleData;
+    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
+
+    #endregion Common Annotation Data
+
+    #region Manual Count Data
+
+    private static ManualCountData _expectedTotalCount;
+    private static List<ManualCountData> data = JsonConvert.DeserializeObject<List<ManualCountData>>(File.ReadAllText(@"TestData/ManualCountData/ManualCountData.json"));
+
+    #endregion Manual Count Data
+
     #region Private Variables
 
+    private LC_AssertHelper _assertHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
 
     #endregion Private Variables
 
@@ -64,15 +67,24 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
       CanvasSetupHelper canvasSetupHelper,
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+      LC_AssertHelper assertHelper
     )
     {
+      _assertHelper = assertHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _expectedLinkState = common[13];
+      _defaultStyleData = common[15];
+      _customStyleData = common[16];
+      _expectedAnnotationType = common[4];
+      _expectedTotalCount = data[1];
     }
 
     #endregion Constructor
@@ -80,56 +92,33 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
     [Then(@"the estimator validates the linked five point manual count group on custom layer and custom style via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheLinkedFivePointManualCountGroupOnCustomLayerAndCustomStyleViaTheAnnotationPropertiesSidePanel()
     {
-      Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(linked.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
-      Assert.Equal(basicDraw.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
+      LinkedManualCount5PointPropertiesValidation();
     }
 
     [Then(@"the estimator validates the linked five point manual count group on default layer and style via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheLinkedFivePointManualCountGroupOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanel()
     {
-      Assert.Equal(defaultStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(linked.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
-      Assert.Equal(basicDraw.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
+      LinkedManualCount5PointPropertiesValidation();
     }
 
     [When(@"the estimator draws a five point linked manual count annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsAFivePointLinkedManualCountAnnotationOnCustomLayerWithCustomStyle()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-      };
+      _expectedStyleData = _customStyleData;
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      DrawBasicLinkedManualCountAnnotation();
     }
 
     [When(@"the estimator draws a five point linked manual count annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsAFivePointLinkedManualCountAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-      };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _expectedStyleData = _defaultStyleData;
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      DrawBasicLinkedManualCountAnnotation();
     }
 
     [When(@"the estimator locks the linked manual count annotation via the context menu")]
@@ -143,6 +132,29 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+    }
+
+    private void DrawBasicLinkedManualCountAnnotation()
+    {
+      int[] xyCoords =
+      {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+      };
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    private void LinkedManualCount5PointPropertiesValidation()
+    {
+      _assertHelper.CanvasStylePropertiesAssertHelperNoLine(_expectedStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _assertHelper.ManualCountTotalCountAssertHelper(_expectedTotalCount);
     }
   }
 }

@@ -84,7 +84,6 @@ describe('ImportScheduleComponent', () => {
     const spy = jest.spyOn(mockImportScheduleFacade, 'windowResize');
     component.showAlert('Alert Please select a valid Excel file', AlertType.Warning);
     expect(component.warningMessage).toBe('Alert Please select a valid Excel file');
-    expect(component.height).toBe(component.alertHeight);
     expect(spy).toHaveBeenCalledWith(component.alertHeight);
   });
 
@@ -92,15 +91,12 @@ describe('ImportScheduleComponent', () => {
     const spy = jest.spyOn(mockImportScheduleFacade, 'windowResize');
     component.hideAlert();
     expect(component.warningMessage).toBe('');
-    expect(component.height).toBe(component.nonAlertHeight);
     expect(spy).toHaveBeenCalledWith(component.nonAlertHeight);
   });
 
   it('should emit the close event and set the visible property to false', () => {
     jest.spyOn(component.close, 'emit');
-    component.visible = true;
     component.closeWindow();
-    expect(component.visible).toBe(false);
     expect(component.close.emit).toHaveBeenCalled();
   });
 

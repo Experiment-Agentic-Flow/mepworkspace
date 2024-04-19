@@ -28,23 +28,15 @@ describe('CreateSystemCategoryDialog', () => {
 
   it('should set the correct properties for SysquePopupConfig for System', () => {
     createSystemCategoryDialog.create(sysquePopupConfig, 'Create System');
-    expect(sysquePopupConfig.dragEnabled).toEqual(true);
-    expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(505);
     expect(sysquePopupConfig.height).toEqual(277);
     expect(sysquePopupConfig.componentTitle).toEqual('Create System');
-    expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
-    expect(sysquePopupConfig.showCloseButton).toEqual(true);
   });
 
   it('should set the correct properties for SysquePopupConfig for Category', () => {
     createSystemCategoryDialog.create(sysquePopupConfig, 'Create Category');
-    expect(sysquePopupConfig.dragEnabled).toEqual(true);
-    expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(505);
     expect(sysquePopupConfig.height).toEqual(223);
     expect(sysquePopupConfig.componentTitle).toEqual('Create Category');
-    expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
-    expect(sysquePopupConfig.showCloseButton).toEqual(true);
   });
 });

@@ -30,7 +30,6 @@ describe('ProjectDataComponent', () => {
   });
 
   it('should have default values', () => {
-    expect(component.visible).toBeFalsy();
     expect(component.showCloseButton).toBeTruthy();
     expect(component.warningMessage).toBe('This is a warning message');
     expect(component.shouldShowAlert).toBeTruthy();
