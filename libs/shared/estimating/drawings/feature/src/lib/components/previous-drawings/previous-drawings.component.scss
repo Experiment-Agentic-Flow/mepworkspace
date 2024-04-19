@@ -96,6 +96,10 @@
      border-bottom: 1px solid $col_neutral_gray_2 !important;
      border-right: none !important;
      border-left: none !important;
+     padding: 7px 0 7px 14px !important;
+    }
+    &[aria-colindex="6"] > div {
+      padding-left: 22px !important;
     }
     &[aria-colindex="7"] > div {
       border-radius: 0 5px 5px 0;
@@ -109,13 +113,12 @@
       padding: 10px 0;
       height: 48px;
       border-top: 1px solid $col_neutral_gray_2;
-      border-bottom: 1px solid $col_neutral_gray_2;     
+      border-bottom: 1px solid $col_neutral_gray_2;
+      &.text-truncate {
+        padding: 0 20px;
+      }   
     }
    
-
-    .text-truncate {
-      padding: 0 16px;
-    }
     &.editable-dropdown-cell .text-truncate {
       padding: 0 7px;
       border: 1px solid #e2e2e7;
