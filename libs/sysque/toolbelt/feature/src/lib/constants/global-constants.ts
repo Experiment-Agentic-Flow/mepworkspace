@@ -2,6 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { SafeResourceUrl } from "@angular/platform-browser";
+
 export class GlobalConstants {
 
     // dialogs names according to the tool-item.data.ts structure
@@ -169,6 +171,56 @@ export class GlobalConstants {
     public static SELECTED_TAG_WRONG_CATEGORY: string = "Selected Tag is not of the Correct Category.";
     //#endregion
 
+    //#region Family Information
+
+    //labels
+    public static ITEM_TYPE_LABEL: string = 'Item Type';
+    public static MANUFACTURER_LABEL: string = 'Manufacturer';
+    public static ID_LABEL: string = 'Id';
+    public static LENGTH_LABEL: string = 'Length';
+    public static SERVICE_TYPE_LABEL: string = 'Service Type';
+    public static MAX_BEND_ANGLE_LABEL: string = 'Max Bend Angle';
+    public static CONNECTORS_LABEL: string = 'Connectors';
+    public static SUPPORT_DISCIPLINE_LABEL: string = 'Support Discipline';
+    public static INSTANCE_DESCRIPTION_LABEL: string = 'Instance Description';
+    public static TYPE_DESCRIPTION_LABEL: string = 'Type Description';
+    public static PROJECT_DATA_LABEL: string = 'Project Data';
+    public static WALL_TYPE_LABEL: string = 'Wall Type';
+    public static SIZE_RANGE_LABEL: string = 'Size Range';
+    public static HANGER_LABEL: string = 'Hanger';
+
+    public static UNION: string = 'Union';
+    public static TRANSITION: string = 'Transition';
+    public static NORMAL: string = 'Normal';
+    public static MULTI_PORT: string = 'MultiPort';
+
+    public static ENABLED: string = 'Enabled';
+    public static DISABLED: string = 'Disabled';
+    public static ON: string = 'On';
+    public static OFF: string = 'Off';
+    public static YES: string = 'Yes';
+    public static NO: string = 'No';
+
+    public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME: string = 'GetAddFamilyInformation';
+    public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE: string = 'GetAddFamilyInformationDialogType';
+    public static FAMILY_INFIORMATION_ITEM: string = 'familyInformationItem';
+    public static INPUT_DATA_FROM_ITEM: string = 'inputDataFromItem';
+    public static FAMILY_INFORMATION_RESPONSE: string = 'familyInformationResponse';
+    public static FAMILY_INFORMATION_DIALOG_WAS_CREATED: string = 'addFamilyInformationDialogWasCreated';
+
+    public static IMPERIAL_HANGERS: string = '\\imperial\\hangers\\';
+    public static METRIC_HANGERS: string = '\\metric\\hangers\\';
+
+    public static ELECTRICAL_TYPE_ITEMS: string = 'ElectricalTypeItems';
+    public static ADD_DEFAULT_ITEM: string = 'AddDefaultItem';
+    public static METRIC: string = 'Metric';
+
+    //family information messages
+    public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN: string = "Please use updated families and try again.";
+    
+    
+    //#endregion
+
     // add to system messages 
     public static BACKUP_FAMILY: string = "Can't use backup family";
     public static NOT_METRIC_FAMILY: string = "Please verify whether family is in Metric or not before adding";
@@ -300,6 +352,7 @@ export class GlobalConstants {
     public static RemoveDefault: string = 'remove default';
     public static Copy: string = 'copy';
     public static Edit: string = 'edit';
+    public static Duplicate: string = 'duplicate';
     public static Enable: string = 'enable';
     public static Disable: string = 'disable';
     public static Delete: string = 'delete';
