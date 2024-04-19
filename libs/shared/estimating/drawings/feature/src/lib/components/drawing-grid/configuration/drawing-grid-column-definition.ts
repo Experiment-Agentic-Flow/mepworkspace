@@ -48,6 +48,16 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     });
   }
 
+
+  get highlighter(): MEPColumnOptions {
+    return createColumnOptions({  
+      dataField: 'blank1',      
+      dataType: 'string',      
+      cssClass: 'read-only-cell',
+      width: '1%',   
+    });
+  }
+
   get selection(): MEPColumnOptions {
     return <Partial<MEPColumnOptions>>{
       type: 'selection',
@@ -188,7 +198,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     });
   }
 
-  get blank1(): MEPColumnOptions {
+  get blank2(): MEPColumnOptions {
     return createColumnOptions({  
       dataField: 'blank1',      
       dataType: 'string',      

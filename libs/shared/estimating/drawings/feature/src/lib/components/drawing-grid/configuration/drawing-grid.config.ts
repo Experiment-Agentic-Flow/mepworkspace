@@ -23,7 +23,7 @@ export class DrawingGridConfig {
   }
 
   private getGridColumns() {
-    const { selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded, showHidePreviousVersions, blank1 } = this.columnDefinitions;
-    return [selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded, showHidePreviousVersions, blank1];
+    const {highlighter: blank1, selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded, showHidePreviousVersions, blank2 } = this.columnDefinitions;
+    return [blank1, selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded, showHidePreviousVersions, blank2];
   }
 }

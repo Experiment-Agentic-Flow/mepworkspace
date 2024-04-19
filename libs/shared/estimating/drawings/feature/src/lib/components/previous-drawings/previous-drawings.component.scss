@@ -42,6 +42,9 @@
 
   ::ng-deep .dx-datagrid tr.dx-row.dx-data-row{
     border: none;
+    &:nth-last-child(2) {
+      border-bottom: 1px solid $col_gray_1;
+    }
   }
 
   ::ng-deep .dx-datagrid-rowsview .dx-row:hover {
@@ -78,19 +81,26 @@
     height: 60px;
     background: $col_neutral_gray_light;
     border: none;
-    //border: 1px solid red;
-    &[aria-colindex="1"] > div {
+    &:first-child {
+      background-color: $col_trimble_blue_light !important;
+      & > div {
+        background-color: $col_trimble_blue_light !important;
+        border: none;
+      }
+    }
+   
+    &[aria-colindex="2"] > div {
       border: 0px;
       background-color: $col_neutral_gray_light;
     }
-    &[aria-colindex="2"] > div {
+    &[aria-colindex="3"] > div {
       border-radius: 5px 0 0 5px;
       border-left: 1px solid $col_neutral_gray_2;
       & > input {
         border: none;
       }
     }
-    &[aria-colindex="5"] > div {
+    &[aria-colindex="6"] > div {
      height:48px !important;
      border-top: 1px solid $col_neutral_gray_2 !important;
      border-bottom: 1px solid $col_neutral_gray_2 !important;
@@ -98,14 +108,14 @@
      border-left: none !important;
      padding: 7px 0 7px 14px !important;
     }
-    &[aria-colindex="6"] > div {
+    &[aria-colindex="7"] > div {
       padding-left: 22px !important;
     }
-    &[aria-colindex="7"] > div {
+    &[aria-colindex="8"] > div {
       border-radius: 0 5px 5px 0;
       border-right: 1px solid $col_neutral_gray_2;
     }
-    &[aria-colindex="8"] > div {
+    &[aria-colindex="9"] > div {
       border: 0px;
       background-color: $col_neutral_gray_light;
     }
