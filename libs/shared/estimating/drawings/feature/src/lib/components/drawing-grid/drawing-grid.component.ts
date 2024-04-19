@@ -671,13 +671,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
   }
 }
-// support for UI
-export interface GridRowDrawing extends Drawing {
-    previousVersions: {
-      drawings: Drawing[];
-      show: boolean;
-    }
-}
 
 export enum AddDrawingsMode {
   UploadDrawings,
