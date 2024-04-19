@@ -55,11 +55,11 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach((subscription) => subscription.unsubscribe())
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
   }
 
   showProtectiveDeviceSelector(): boolean {
-    return this.selectionItems !== undefined && this.selectionItems !== null
+    return this.selectionItems !== undefined && this.selectionItems !== null;
   }
 
   select(deviceData: DeviceData): void {
