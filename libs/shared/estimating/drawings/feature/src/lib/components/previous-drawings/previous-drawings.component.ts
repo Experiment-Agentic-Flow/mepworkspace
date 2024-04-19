@@ -84,6 +84,7 @@ export class PreviousDrawingsComponent implements OnInit {
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
     this.gridOptions.showColumnHeaders = false;
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
+    this.gridOptions.showBorders = false;
   }
 
   getScalesData(drawing) {

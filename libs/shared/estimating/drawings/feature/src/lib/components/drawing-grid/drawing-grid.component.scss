@@ -26,6 +26,25 @@
     border-left: none;
     border-right: none;
   }
+  ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row.row-expanded {
+    border: none;
+  }
+  ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row.row-expanded td {
+    border-top: none;
+    &:first-child  {
+      background-color: $col_trimble_blue_light !important;
+    }
+  }
+  ::ng-deep .dx-datagrid-borders .dx-datagrid-rowsview, .dx-datagrid-headers + .dx-datagrid-rowsview, .dx-datagrid-rowsview.dx-datagrid-after-headers {
+    border: none;
+  }
+  ::ng-deep .dx-datagrid .dx-column-lines.row-expanded > td {
+    background-color: $col_neutral_gray_light !important;
+    border-bottom: none;
+    & > div {
+      background: transparent !important;
+    }
+  }
   ::ng-deep .dx-editor-cell .dx-texteditor,
   .dx-editor-cell .dx-texteditor .dx-texteditor-input {
     border: 1px solid $col_gray_half;

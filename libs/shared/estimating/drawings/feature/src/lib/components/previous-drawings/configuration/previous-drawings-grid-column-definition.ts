@@ -46,6 +46,15 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
     });
   }
 
+  get highlighter(): MEPColumnOptions {
+    return createColumnOptions({    
+      dataField: 'highlighter',  
+      dataType: 'string',      
+      cssClass: 'read-only-cell',
+      width: '1%',  
+    });
+  }
+
   get blank1(): MEPColumnOptions {
     return createColumnOptions({    
       dataField: 'blank1',  

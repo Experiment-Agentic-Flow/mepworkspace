@@ -26,6 +26,7 @@ import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
+import { RowClickEvent } from 'devextreme/ui/tree_list';
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -298,6 +299,15 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
+    this.gridOptions.onRowClick = (event) => this.onRowClick(event);
+    this.gridOptions.onCellPrepared = (e) => {
+      if (!!e.row && e.row.data.previousVersions.expanded === true){
+        console.log('cell prepared', e);
+        const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
+        selectedRow.classList.add('row-expanded');
+      }
+      
+    }
 
     this.gridOptions.onContentReady = ({ component }) => this.setSortingOrderInState(component);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
@@ -442,12 +452,21 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       else{
         e.row.data.previousVersions.expanded = true;
         e.component.expandRow(e.component.getKeyByRowIndex(e.row.rowIndex));
+        const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
+        selectedRow.classList.add('row-expanded');
+        console.log(selectedRow);
       }
-     
-
-     
     }
+    // else if (e.row.data.previousVersions.expanded === true){
+    //   const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
+    //   selectedRow.classList.add('row-expanded');
+    // }
 
+
+  }
+
+  onRowClick(e: any) {
+    console.log(e);
   }
   
   getScalesData(drawing) {
