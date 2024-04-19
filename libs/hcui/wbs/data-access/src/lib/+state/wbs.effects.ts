@@ -252,49 +252,78 @@ export class WbsEffects {
   loadNodes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.loadNodes),
-      switchMap((action) => {
-        const loadNodesRequests: Observable<ServiceResponse<ListNodesResponse>>[] = [];
-        action.treesInformation.forEach((treeInformation) => {
-          loadNodesRequests.push(
-            this.organizerService.listNodesWithRetry(
-              treeInformation.forestId,
-              treeInformation.treeId,
-              treeInformation.deletedNodes
-            )
-          );
-        });
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
+      switchMap(([action, featureNewCompanyWBSPage]) => {
+        if(!featureNewCompanyWBSPage) {
+          const loadNodesRequests: Observable<ServiceResponse<ListNodesResponse>>[] = [];
+          action.treesInformation.forEach((treeInformation) => {
+            loadNodesRequests.push(
+              this.organizerService.listNodesWithRetry(
+                treeInformation.forestId,
+                treeInformation.treeId,
+                treeInformation.deletedNodes
+              )
+            );
+          });
 
-        return zip(...loadNodesRequests).pipe(
-          map((result) => {
-            let nodes: WbsNode[] = [];
-            result.forEach((nodeList) => {
-              nodes = nodes.concat(
-                nodeList.data.items.map(
-                  (item) =>
-                    <WbsNode>{
-                      forestId: item.forestId,
-                      id: item.id,
-                      nodeName: item.name,
-                      treeId: item.treeId,
-                      deleted: item.deleted,
-                      isDefaultNodeCopy:
-                        item.metadata != null && item.metadata['isDefaultNodeCopy'] != null
-                          ? item.metadata['isDefaultNodeCopy']
-                          : false,
+          return zip(...loadNodesRequests).pipe(
+            map((result) => {
+              let nodes: WbsNode[] = [];
+              result.forEach((nodeList) => {
+                nodes = nodes.concat(
+                  nodeList.data.items.map(
+                    (item) =>
+                      <WbsNode>{
+                        forestId: item.forestId,
+                        id: item.id,
+                        nodeName: item.name,
+                        treeId: item.treeId,
+                        deleted: item.deleted,
+                        isDefaultNodeCopy:
+                          item.metadata != null && item.metadata['isDefaultNodeCopy'] != null
+                            ? item.metadata['isDefaultNodeCopy']
+                            : false,
+                      }
+                  )
+                );
+              });
+              return WbsActions.loadNodesSuccess({ tags: nodes });
+            }),
+            catchError((error) => {
+              if (error.retry === true) {
+                return of(WbsActions.loadNodes({ treesInformation: action.treesInformation }));
+              }
+              this.logsFacade.saveLog(`${error.message}`, 'error');
+              return of(WbsActions.loadNodesError());
+            })
+          );
+        } else {
+          action.treesInformation.forEach((treeInformation) => {
+            this.wbsService.loadTags(treeInformation.forestId, treeInformation.treeId, treeInformation.deletedNodes).pipe(
+              map((result) => {
+                  const loadedTags: WbsNode[] = result.map((node) => {
+                    const nodeResult = <WbsNode>{
+                      forestId: node.forestId,
+                      id: node.id,
+                      nodeName: node.nodeName,
+                      treeId: node.treeId,
+                      deleted: node.deleted,
+                      isDefaultNodeCopy: node.isDefaultNodeCopy != null ? node.isDefaultNodeCopy : false,
                     }
-                )
-              );
-            });
-            return WbsActions.loadNodesSuccess({ tags: nodes });
-          }),
-          catchError((error) => {
-            if (error.retry === true) {
-              return of(WbsActions.loadNodes({ treesInformation: action.treesInformation }));
-            }
-            this.logsFacade.saveLog(`${error.message}`, 'error');
-            return of(WbsActions.loadNodesError());
+                    return nodeResult;
+                  });
+                  return WbsActions.loadNodesSuccess({ tags: loadedTags });
+              }),
+              catchError((error) => {
+                if (error.retry === true) {
+                  return of(WbsActions.loadNodes({ treesInformation: action.treesInformation }));
+                }
+                this.logsFacade.saveLog(`${error.message}`, 'error');
+                return of(WbsActions.loadNodesError());
+              })
+            );
           })
-        );
+        }
       })
     )
   );
@@ -394,7 +423,8 @@ export class WbsEffects {
   createAdditionalTreesForForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.createAdditionalTreesForForest),
-      switchMap((action) => {
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
+      switchMap(([action, featureNewCompanyWBSPage]) => {
         const additionalTrees: Observable<ServiceResponse<WbsTreeResponse>>[] = [];
         action.referenceTreeIdNameList.forEach((referenceTree) => {
           const treeToCreate: WbsTreeToCreate = {
@@ -495,10 +525,6 @@ export class WbsEffects {
                   forestId: action.forestId,
                   treeId: action.treeId,
                 });
-              } else {
-                this.showToasterMessage(action.nodes);
-                console.error(result);
-                return WbsActions.bulkUpdateNodesFailure({ nodes: action.nodes });
               }
             }),
             catchError((error) => {
@@ -507,7 +533,7 @@ export class WbsEffects {
               return of(WbsActions.bulkUpdateNodesFailure({ nodes: action.nodes }));
             })
           );
-        } else{
+        } else {
           return this.organizerService.bulkUpdateNodes(action.nodes, action.forestId, action.treeId).pipe(
             map((result) => {
               if (result.response.ok) {
