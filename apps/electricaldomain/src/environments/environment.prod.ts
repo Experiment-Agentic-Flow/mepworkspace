@@ -7,7 +7,8 @@ export const environment: IEnvironment = {
   cableLogic_URI: '',
   loadLogic_URI: '',
   distributionboardLogic_URI: '',
-  
+  protectivedeviceLogic_URI: '',
+
   authenticationURI: '',
   authorizationURI: '',
   clientIdQ: '',
