@@ -1057,4 +1057,12 @@ describe('SplitPrimaryDrawingComponent', () => {
       });
     })
   });
+
+  describe('ngAfterViewInit', () => {
+    it('should dispach SplitPrimaryDrawingFacade.setIsPrimaryDrawingLoaded with true', () => {
+      initComponent();
+
+      expect(splitPrimaryDrawingFacade.setIsPrimaryDrawingLoaded).toHaveBeenCalledOnceWith(true);
+    });
+  });
 });
