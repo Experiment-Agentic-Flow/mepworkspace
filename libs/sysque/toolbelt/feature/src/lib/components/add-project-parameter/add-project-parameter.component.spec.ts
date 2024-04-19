@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { AddProjectParameterComponent, ProjectParameterVm } from './add-project-parameter.component';
 
 describe('AddProjectParameterComponent', () => {
