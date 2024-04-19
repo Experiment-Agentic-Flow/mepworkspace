@@ -15,12 +15,8 @@ export class ImportScheduleDialog implements PopupDialog {
         sysquePopupConfig.data = new ImportScheduleInfo();
         (sysquePopupConfig.data as ImportScheduleInfo).scheduleName = GlobalConstants.ScheduleButton;
         (sysquePopupConfig.data as ImportScheduleInfo).buttonName = GlobalConstants.ImportScheduleButton;
-        sysquePopupConfig.dragEnabled = true;
-        sysquePopupConfig.visible = true;
         sysquePopupConfig.width = 493;
         sysquePopupConfig.height = 282;
         sysquePopupConfig.componentTitle = GlobalConstants.IMPORT_SCHEDULE_NAME_DIALOG;
-        sysquePopupConfig.hideOnOutsideClick = false;
-        sysquePopupConfig.showCloseButton = true;
     }
 }

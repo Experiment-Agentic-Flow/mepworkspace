@@ -4,7 +4,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CircuitParameterContainerComponent } from './circuit-parameter-container.component';
 import { ISpecificationSettingsFacade, SPECIFICATION_SETTINGS_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/specification-settings-facade-interface';
 import { of } from 'rxjs';
-import { SysQuePopupComponent } from '../../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { SpecificationStates } from '../../models/specification-states';
@@ -25,7 +24,7 @@ describe('CircuitParameterContainerComponent', () => {
     
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CircuitParameterContainerComponent, SysQuePopupComponent],
+      declarations: [CircuitParameterContainerComponent],
       imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
       providers: [
         { 

@@ -8,7 +8,7 @@ import { MockService } from 'ng-mocks';
 describe('SharedContentDistributorManagementStateService', () => {
   beforeEach(() => {
     const CustomerFacadeStub = <any>{
-      selectedCustomer$: of(),
+      customer$: of(),
     };
 
     const applicationSettingsFacadeStub = MockService(ApplicationSettingsFacade, {
@@ -38,7 +38,7 @@ describe('SharedContentDistributorManagementStateService', () => {
   describe('companyName$', () => {
     it('should provide the companyName', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.selectedCustomer$ = of(<any>{ accountName: 'accountName' });
+      customerFacade.customer$ = of(<any>{ accountName: 'accountName' });
 
       const subject = TestBed.inject(SharedContentDistributorManagementStateService);
       const emits = [];
@@ -49,7 +49,7 @@ describe('SharedContentDistributorManagementStateService', () => {
 
     it('should provide undefined companyName$ when customer is undefined', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.selectedCustomer$ = of(null);
+      customerFacade.customer$ = of(null);
 
       const subject = TestBed.inject(SharedContentDistributorManagementStateService);
       const emits = [];

@@ -6,7 +6,7 @@ import { ApplicationSettingsStateService } from './application-settings-state.se
 
 describe('ApplicationSettingsStateService', () => {
   const customerFacadeStub = <any>{
-    selectedCustomer$: of(),
+    customer$: of(),
   };
 
   beforeEach(() => {
