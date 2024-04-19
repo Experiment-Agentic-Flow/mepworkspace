@@ -29,15 +29,15 @@ export class InputData {
 export enum AddFamilyInformationTypeDialog {
     NoDialog = -1,
     ConduitDialog = 0,
-    CableTrayDialog,
-    FieldFabDialog,
-    UserCustomContentDialog,
-    AddHandAndMachineBendFamilyInformationDialog,
-    KickAddHandAndMachineBendFamilyInformationDialog,
-    AddJunctionboxFamilyInformationDialog,
-    AddDeviceEquipmentFamilyInformationDialog,
-    CableTrayHangerSpecificationDialog,
-    ConduitHangerSpecificationDialog
+    CableTrayDialog = 1,
+    FieldFabDialog = 2,
+    UserCustomContentDialog = 3,
+    AddHandAndMachineBendFamilyInformationDialog = 4,
+    KickAddHandAndMachineBendFamilyInformationDialog = 5,
+    AddJunctionBoxFamilyInformationDialog = 6,
+    AddDeviceEquipmentFamilyInformationDialog = 7,
+    CableTrayHangerSpecificationDialog = 8,
+    ConduitHangerSpecificationDialog = 9
 
 }
 
@@ -50,7 +50,7 @@ export interface FamilyInformationItem {
 export interface AddFamilyInformationData
 {   ServiceTypes: ServiceType[];
     ElectricalType: string;
-    IsClearence: boolean
+    IsClearance: boolean
     PartType: string;
     FittingType: string;
     Angle: string;
