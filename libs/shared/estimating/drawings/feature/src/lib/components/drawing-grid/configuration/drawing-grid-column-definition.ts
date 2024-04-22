@@ -51,7 +51,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
 
   get highlighter(): MEPColumnOptions {
     return createColumnOptions({  
-      dataField: 'blank1',      
+      dataField: 'highlighter',      
       dataType: 'string',      
       cssClass: 'read-only-cell',
       width: '1%',   
@@ -198,7 +198,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     });
   }
 
-  get blank2(): MEPColumnOptions {
+  get blank1(): MEPColumnOptions {
     return createColumnOptions({  
       dataField: 'blank1',      
       dataType: 'string',      

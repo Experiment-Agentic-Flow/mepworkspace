@@ -1,25 +1,24 @@
 import { TestBed } from '@angular/core/testing';
-import { DrawingGridColumnDefinition } from './previous-drawings-grid-column-definition';
-import { DrawingGridConfig } from './previous-drawings-grid.config';
+import { PreviousDrawingsGridColumnDefinition } from './previous-drawings-grid-column-definition';
+import { PreviousDrawingsGridConfig } from './previous-drawings-grid.config';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
-describe('DrawingGridConfig', () => {
-  const DrawingGridColumnDefinitionMock = {
-    selection: {
-      dataField: '',
+describe('PreviousDrawingsGridConfig', () => {
+  const PreviousDrawingGridColumnDefinitionMock = {
+    highlighter: {
+      dataField: 'highlighter',
     },
-
-    thumbnailPath: {
-      dataField: 'thumbnailPath',
+    blank1: {
+      dataField: 'blank1',
     },
     name: {
-      dataField: 'originalFileName',
+      dataField: 'name',
     },
-    hasAnnotations: {
-      dataField: 'hasAnnotations',
+    versionText: {
+      dataField: 'versionText',
     },
-    status: {
-      dataField: 'status',
+    blank2: {
+      dataField: 'blank2',
     },
     scale: {
       dataField: 'scale',
@@ -27,25 +26,34 @@ describe('DrawingGridConfig', () => {
     uploaded: {
       dataField: 'createdDate',
     },
+    showHidePreviousVersions: {
+      dataField: 'previousVersions',
+    },
+    blank3: {
+      dataField: 'blank3',
+    },
+    blank4: {
+      dataField: 'blank4',
+    },
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        DrawingGridConfig,
-        { provide: DrawingGridColumnDefinition, useValue: DrawingGridColumnDefinitionMock },
+        PreviousDrawingsGridConfig,
+        { provide: PreviousDrawingsGridColumnDefinition, useValue: PreviousDrawingGridColumnDefinitionMock },
       ],
     });
   });
 
   it('Should Create', () => {
-    const config = TestBed.inject(DrawingGridConfig);
+    const config = TestBed.inject(PreviousDrawingsGridConfig);
     expect(config).toBeTruthy();
   });
 
   it('should provide the right columns ', () => {
-    const dataFields = ['', 'thumbnailPath', 'originalFileName', 'hasAnnotations', 'status', 'scale', 'createdDate'];
-    const config = TestBed.inject(DrawingGridConfig);
+    const dataFields = ['highlighter','blank1', 'name', 'versionText', 'blank2', 'scale', 'createdDate', 'blank3', 'blank4'];
+    const config = TestBed.inject(PreviousDrawingsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
@@ -54,30 +62,12 @@ describe('DrawingGridConfig', () => {
   });
 
   it('should set the toolbarOptions to the default settings', () => {
-    const config = TestBed.inject(DrawingGridConfig);
+    const config = TestBed.inject(PreviousDrawingsGridConfig);
     expect(config.options.toolbarOptions.visible).toEqual(false);
   });
 
-  it('should set the option to include disableCellEditor', () => {
-    const config = TestBed.inject(DrawingGridConfig);
-    expect(config.options.disableCellEditor).toBeDefined();
-  });
-
-  it('should set the option to include disableCellEditor', () => {
-    const config = TestBed.inject(DrawingGridConfig);
-    expect(config.options.disableCellEditor).toBeDefined();
-  });
-
-  it('should test disableCellEditor ', () => {
-    const config = TestBed.inject(DrawingGridConfig);
-    const drawingCurrentVersion = { activeVersionId: undefined} as Drawing;
-    const drawingPreviousVersion = { activeVersionId: "1"} as Drawing;
-    expect(config.options.disableCellEditor("", 0, drawingCurrentVersion)).toBe(false);
-    expect(config.options.disableCellEditor("", 0, drawingPreviousVersion)).toBe(true);
-  });
-
   it('should call getGridOptions()', () => {
-    const config = TestBed.inject(DrawingGridConfig);
+    const config = TestBed.inject(PreviousDrawingsGridConfig);
     const spy = spyOn(config, 'getGridOptions').and.callThrough();
     config.getGridOptions();
     expect(spy).toHaveBeenCalled();

@@ -44,8 +44,6 @@ export class PreviousDrawingsComponent implements OnInit {
   constructor(
     private drawingsFacade: DrawingsFacade,
     private previousDrawingsGridConfig: PreviousDrawingsGridConfig,
-    private translocoService: TranslocoService,
-    private router: Router
   ) {
   }
 
@@ -78,10 +76,6 @@ export class PreviousDrawingsComponent implements OnInit {
     this.gridOptions.selection.selectAll = this.selectAll;
     this.gridOptions.selection.selectAllMode = 'allPages';
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.onRowUpdating = this.onRowUpdating;
-    this.gridOptions.onRowUpdated = this.onRowUpdated;
-    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
-    this.gridOptions.onCellClick = (event) => this.onCellClick(event);
     this.gridOptions.showColumnHeaders = false;
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.showBorders = false;
@@ -94,30 +88,6 @@ export class PreviousDrawingsComponent implements OnInit {
     return this.scalesData;
   }
 
-  onCellClick(e: any) {
-    if (e.rowType === 'data' && e.row.data?.isConverting) return;
-    if (e.rowType === 'data' && e.column.dataField === 'thumbnailPath') {
-      this.drawingsFacade.selectDrawing(e.key);
-      this.router.navigate(['/graphical-takeoff']);
-    }
-  }
-
-  onRowUpdating = (event) => {
-    const updatePropertyName = Object.keys(event.newData)[0];
-    if (updatePropertyName === 'name') {
-      this.newDrawingName = event.newData[updatePropertyName];
-      this.oldDrawingName = event.oldData[updatePropertyName];
-    }
-  };
-
-  onRowUpdated = (event) => {
-    if (this.newDrawingName) {
-      this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
-      this.newDrawingName = undefined;
-      this.oldDrawingName = undefined;
-    }
-  };
-
   onOptionChanged(e) {
     if (e?.name === 'editing') {
       if (e.value?.length === 1 && e.value[0].data?.status) {
@@ -126,34 +96,34 @@ export class PreviousDrawingsComponent implements OnInit {
     }
   }
 
-  private onEditorPreparing({ parentType, editorOptions, row, dataField }: any) {
-    if (parentType === 'dataRow' && row.data?.isConverting) {
-      editorOptions.disabled = true;
-    }
-    if (parentType === 'dataRow' && dataField === 'status') {
-      editorOptions.searchEnabled = false;
-      editorOptions.placeholder = this.translocoService.translate(
-        `${featureScopeName}.newDrawingList.drawingStatus.none`
-      );
-    } else if (parentType === 'dataRow' && dataField === 'scaleId') {
-      const scalesData = this.getScalesData(row.data);
-      editorOptions.searchEnabled = false;
-      const orphanedScale = this.scalesData.find((drawing) => drawing.id === row.data?.scaleId);
+  // private onEditorPreparing({ parentType, editorOptions, row, dataField }: any) {
+  //   if (parentType === 'dataRow' && row.data?.isConverting) {
+  //     editorOptions.disabled = true;
+  //   }
+  //   if (parentType === 'dataRow' && dataField === 'status') {
+  //     editorOptions.searchEnabled = false;
+  //     editorOptions.placeholder = this.translocoService.translate(
+  //       `${featureScopeName}.newDrawingList.drawingStatus.none`
+  //     );
+  //   } else if (parentType === 'dataRow' && dataField === 'scaleId') {
+  //     const scalesData = this.getScalesData(row.data);
+  //     editorOptions.searchEnabled = false;
+  //     const orphanedScale = this.scalesData.find((drawing) => drawing.id === row.data?.scaleId);
 
-      if (
-        (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations) ||
-        (!row.data?.imagePath && !row.data?.pngPath)
-      ) {
-        editorOptions.disabled = true;
-      } else if (row.data?.scale && row.data?.scaleId !== NOT_SET_SCALE_ID && !orphanedScale) {
-        editorOptions.dataSource = [row.data?.scale, ...scalesData];
-      } else {
-        editorOptions.dataSource = scalesData;
-      }
+  //     if (
+  //       (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations) ||
+  //       (!row.data?.imagePath && !row.data?.pngPath)
+  //     ) {
+  //       editorOptions.disabled = true;
+  //     } else if (row.data?.scale && row.data?.scaleId !== NOT_SET_SCALE_ID && !orphanedScale) {
+  //       editorOptions.dataSource = [row.data?.scale, ...scalesData];
+  //     } else {
+  //       editorOptions.dataSource = scalesData;
+  //     }
 
-      editorOptions.placeholder = this.translocoService.translate(`${featureScopeName}.newDrawingList.noScaleSelected`);
-    } else if (parentType === 'dataRow' && dataField === 'name') {
-      editorOptions.maxLength = 250;
-    }
-  }
+  //     editorOptions.placeholder = this.translocoService.translate(`${featureScopeName}.newDrawingList.noScaleSelected`);
+  //   } else if (parentType === 'dataRow' && dataField === 'name') {
+  //     editorOptions.maxLength = 250;
+  //   }
+  // }
 }

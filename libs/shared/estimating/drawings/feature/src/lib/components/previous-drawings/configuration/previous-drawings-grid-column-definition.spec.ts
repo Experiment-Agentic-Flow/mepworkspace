@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
 import { MockModule } from 'ng-mocks';
-import { DrawingGridColumnDefinition } from './previous-drawings-grid-column-definition';
+import { PreviousDrawingsGridColumnDefinition } from './previous-drawings-grid-column-definition';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 
-describe('DrawingGridColumnDefinition', () => {
+describe('PreviousDrawingsGridColumnDefinition', () => {
   beforeEach(() => {
     const scalesServiceStub = {
       scales$: of([]),
@@ -16,7 +16,8 @@ describe('DrawingGridColumnDefinition', () => {
       drawingNameExists() {},
     };
     const drawingsFacadeStub = {
-      allDrawings$: of(),
+      allDrawings$: EMPTY,
+      allActiveAndInactiveDrawings$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -30,7 +31,7 @@ describe('DrawingGridColumnDefinition', () => {
         }),
       ],
       providers: [
-        DrawingGridColumnDefinition,
+        PreviousDrawingsGridColumnDefinition,
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: DrawingsService, useFactory: () => drawingsServiceStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
@@ -41,12 +42,12 @@ describe('DrawingGridColumnDefinition', () => {
   describe('configure custom item columns', () => {
     const cases = [
       {
-        propertyName: 'selection',
-        expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '7%' },
+        propertyName: 'highlighter',
+        expected: { dataField: 'highlighter', dataType: 'string', cssClass: 'read-only-cell', width: '1%' },
       },
       {
-        propertyName: 'thumbnailPath',
-        expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '13%' },
+        propertyName: 'blank1',
+        expected: { dataField: 'blank1', dataType: 'string', cssClass: 'read-only-cell', width: '20%'},
       },
       {
         propertyName: 'name',
@@ -59,18 +60,17 @@ describe('DrawingGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'hasAnnotations',
-        expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '10%' },
+        propertyName: 'versionText',
+        expected: {
+          dataField: 'versionText',
+          allowSorting: true,
+          cssClass: 'read-only-cell',
+          width: '10%',
+        },
       },
       {
-        propertyName: 'status',
-        expected: {
-          dataField: 'status',
-          alignment: 'left',
-          showEditorAlways: false,
-          cssClass: 'editable-dropdown-cell',
-          width: '15%',
-        },
+        propertyName: 'blank2',
+        expected: { dataField: 'blank2', dataType: 'string', cssClass: 'read-only-cell', width: '15%'},
       },
       {
         propertyName: 'scale',
@@ -79,7 +79,7 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           showEditorAlways: false,
           cssClass: 'editable-dropdown-cell',
-          width: '15%',
+          width: '10%',
         },
       },
       {
@@ -89,8 +89,12 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '10%',
+          width: '13%',
         },
+      },
+      {
+        propertyName: 'blank3',
+        expected: { dataField: 'blank3', dataType: 'string', cssClass: 'read-only-cell', width: '10%'},
       },
     ];
     cases.forEach((testData) => {
@@ -100,7 +104,7 @@ describe('DrawingGridColumnDefinition', () => {
           return <any>'caption';
         };
 
-        const definitions = TestBed.inject(DrawingGridColumnDefinition);
+        const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
         Object.keys(testData.expected).forEach((key) => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
@@ -110,7 +114,7 @@ describe('DrawingGridColumnDefinition', () => {
 
   describe('Name calculateCellValue', () => {
     it(`should show first 250 characters if name exceeds 250 characters`, () => {
-      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
       const langLengthText =
         'This is a free online calculator which counts the number of characters or letters in a text, useful for your tweets on Twitter, as well as a multitude of other applications This is a free online calculator which counts the number of characters or test';
 
@@ -118,13 +122,13 @@ describe('DrawingGridColumnDefinition', () => {
     });
 
     it(`should show name if name not exceeds 250 characters`, () => {
-      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
 
       expect(definitions.name.calculateCellValue({ name: 'Test' })).toEqual('Test');
     });
 
     it(`should check rowData have name property`, () => {
-      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
 
       expect(definitions.name.calculateCellValue({ status: '' })).toBeUndefined();
     });
@@ -137,7 +141,7 @@ describe('DrawingGridColumnDefinition', () => {
           valueText: 'test-value-text',
         };
 
-        const subject = TestBed.inject(DrawingGridColumnDefinition);
+        const subject = TestBed.inject(PreviousDrawingsGridColumnDefinition);
         const result = subject.scale.customizeText(cellInfo);
 
         expect(result).toBe('test-value-text');
@@ -148,7 +152,7 @@ describe('DrawingGridColumnDefinition', () => {
           valueText: undefined,
         };
 
-        const subject = TestBed.inject(DrawingGridColumnDefinition);
+        const subject = TestBed.inject(PreviousDrawingsGridColumnDefinition);
         const result = subject.scale.customizeText(cellInfo);
 
         expect(result).toBe('drawingsFeature.newDrawingList.noScaleSelected');
@@ -158,42 +162,42 @@ describe('DrawingGridColumnDefinition', () => {
 
   describe('sortingMethod', () => {
     it('should return -1 when value1 is undefine', () => {
-      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
 
       const result = definitions.sortingMethod(undefined, 'test-2');
       expect(result).toBe(-1);
     });
 
     it('should return 0 when value 1 & value2 are undefine', () => {
-      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
 
       const result = definitions.sortingMethod(undefined, undefined);
       expect(result).toBe(0);
     });
 
     it('should return 1 when value2 is undefine', () => {
-      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
 
       const result = definitions.sortingMethod('test-1', undefined);
       expect(result).toBe(1);
     });
 
     it('should return zero if two strings are equal', () => {
-      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
 
       const result = definitions.sortingMethod('test-1', 'test-1');
       expect(result).toBe(0);
     });
 
     it('should return -1 if values are different by numeric ascending', () => {
-      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
 
       const result = definitions.sortingMethod('test 1', 'test 2');
       expect(result).toBe(-1);
     });
 
     it('should return 1 if values are different by numeric descending', () => {
-      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
 
       const result = definitions.sortingMethod('test 2', 'test 1');
       expect(result).toBe(1);
@@ -207,14 +211,14 @@ describe('DrawingGridColumnDefinition', () => {
         value: 'test-data',
       };
 
-      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
       definitions.drawings = <any>[{ id: 'test', name: 'test-data' }];
       const result = definitions.validateUniqueName(eventArg);
       expect(result).toBeTruthy();
     });
 
     it('should fail validation if the current drawing name already exist', () => {
-      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
       definitions.drawings = <any>[
         { id: 'test', name: 'test-data' },
         { id: 'test1', name: 'test-data1' },
@@ -239,7 +243,7 @@ describe('DrawingGridColumnDefinition', () => {
   });
 
   it(`should set isAlive to false on ngOnDestroy`, () => {
-    const definitions = TestBed.inject(DrawingGridColumnDefinition);
+    const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
     definitions.ngOnDestroy();
     expect(definitions.isAlive).toBeFalsy();
   });
