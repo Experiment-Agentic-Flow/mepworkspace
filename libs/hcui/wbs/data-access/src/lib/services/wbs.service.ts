@@ -42,9 +42,8 @@ export class WbsService {
     );;
   }
 
-  createTrees(forestId: string, treesToCreate: WbsTreeToCreate[]): Observable<WbsTreeResponse[]> {
+  createTrees(treesToCreate: WbsTreeToCreate[]): Observable<WbsTreeResponse[]> {
     const bodyRequest = {
-      forestId: forestId,
       treesToCreate: treesToCreate
     };
     return this.httpClient.post<WbsTreeResponse[]>(`${this.wbsReferenceDataURI}/wbs/createtrees`, bodyRequest).pipe(
