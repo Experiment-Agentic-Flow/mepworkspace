@@ -407,7 +407,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: ''
     };
-    menuUpdater.menuItemsUpdate(item, "Conduit", 'Dockable', defaultCategory);
+    menuUpdater.menuItemsUpdate(item,defaultCategory , 'Dockable', "Conduit",);
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
