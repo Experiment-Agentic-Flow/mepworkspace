@@ -11,6 +11,4 @@ export class AddToSystemReceiveController {
   public AddToSystemResult(response: AddToSystemReturnCodes): void {
     this.localStorageService.updateDispatchLocalStorage('addToSystemResponse', JSON.stringify(response));
   }
-
-  
 }
