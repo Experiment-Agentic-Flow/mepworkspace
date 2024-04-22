@@ -9,16 +9,13 @@ import { ABOUT_DIALOG_FACADE_TOKEN, IAboutDialogFacade } from '../../../../../..
 @Component({
   selector: 'sysque-about-dialog',
   templateUrl: './about-dialog.component.html',
-  styleUrls: ['./about-dialog.component.scss'],
+  styleUrls: ['./about-dialog.component.scss']
 })
 export class AboutDialogComponent implements OnInit {
+  @Input() componentTitle: string;
   @Input() data: AboutInfo;
-  @Input() visible: boolean;
-  @Input() title: string;
-  @Input() width: number;
-  @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
+
+
   @Output() close = new EventEmitter();
   showCloseButton = false;
   userEmail: string = 'dummyuser@trimble.com';
@@ -34,7 +31,6 @@ export class AboutDialogComponent implements OnInit {
 
   closeWindow() {
     this.aboutDialogFacade.closeWindow();
-    this.visible = false;
     this.close.emit();
   }
 

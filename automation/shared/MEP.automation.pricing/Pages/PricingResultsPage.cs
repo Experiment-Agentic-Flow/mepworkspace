@@ -14,6 +14,7 @@ namespace MEP.automation.pricing.Pages
 
     private By _byAcceptedPrice = By.CssSelector("[data-test-field='acceptedPrice']");
     private By _byAcceptedPriceColumnHeader = By.CssSelector("[data-test-header='acceptedPrice']");
+    private By _byAlternateItemIcon = By.CssSelector("img[src='assets/shared/images/alternate-item.svg']");
     private By _byApplySelectionsButton = By.Id("btnApplySelections");
     private By _byBudgetColumnHeader = By.CssSelector("[data-test-header='budget']");
     private By _byDistributorNotParticipating = By.CssSelector(".dx-datagrid-table > tbody > tr:nth-child(5) > td:nth-child(7) div img");
@@ -79,6 +80,7 @@ namespace MEP.automation.pricing.Pages
 
     public string ReturnTotalBudget() => ActionsHelper.ReturnText(_byTotalBudget);
 
+    public void WaitUntilAlternateItemIconVisible() => WaitHelper.WaitUntilElementIsVisible(_byAlternateItemIcon);
     public void WaitUntilItemDescriptionVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
 
     public void WaitUntilLowestPriceIconVisible() => WaitHelper.WaitUntilElementIsVisible(_byLowestPriceIcon);

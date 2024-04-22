@@ -49,7 +49,7 @@ Examples:
 Scenario: Exceed Required Quantity
 	Given the <user> has logged in
 	When the user creates an order
-    And the user changes the quantity to a larger quantity
+	And the user changes the quantity to a larger quantity
 	Then BOM greater quantities are accurate
 
 Examples:

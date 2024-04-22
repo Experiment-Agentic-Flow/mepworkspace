@@ -18,13 +18,8 @@ import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settin
 })
 export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   @Input() data: AnnotationSettingsInfo;
-  @Input() visible: boolean;
   @Input() componentTitle: string;
-  @Input() width: number;
-  @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
+
   @Output() close = new EventEmitter();
   @ViewChildren('child') childComponents!: QueryList<IAnnotationSettingsInterface>;
   alertType: string;
@@ -122,7 +117,6 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   }
 
   closeWindow() {
-    this.visible = false;
     this.close.emit();
   }
 
