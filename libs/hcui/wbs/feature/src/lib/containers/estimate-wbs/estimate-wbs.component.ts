@@ -59,9 +59,7 @@ export class EstimateWbsComponent {
         this.isTranslationLoaded$ = of(true);
         this.gridOptions = this.estimateCategoryGridConfig.getGridOptions();
 
-        this.wbsList = cloneDeep(estimateWbsTreeList);
-
-        this.wbsList.map((category) => ({
+        this.wbsList = cloneDeep(estimateWbsTreeList).map((category) => ({
           id: category.id,
           name: this.translocoService.translate('workBreakdownStructure.treeNames.' + category.name),
           treeName: category.name,
