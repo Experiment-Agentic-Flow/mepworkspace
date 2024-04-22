@@ -171,10 +171,10 @@ export class RightClickMenuUpdater {
   }
 
   public dockableForSelectedShapes(item: Item, defaultCategory: string, selectedCategory: string): void {
-    if (item.isHanger && !item.isDisabled && selectedCategory == GlobalConstants.BuildingLayoutCategory) {
+    if (item.isHanger && !item.isDisabled && defaultCategory == GlobalConstants.BuildingLayoutCategory) {
       if (
-        defaultCategory === GlobalConstants.ConduitCategory ||
-        defaultCategory === GlobalConstants.FieldFabConduitCategory
+        selectedCategory === GlobalConstants.ConduitCategory ||
+        selectedCategory === GlobalConstants.FieldFabConduitCategory
       ) {
         this.menuItems.push({ text: GlobalConstants.TakeOffAsMultiRackHanger });
       }
