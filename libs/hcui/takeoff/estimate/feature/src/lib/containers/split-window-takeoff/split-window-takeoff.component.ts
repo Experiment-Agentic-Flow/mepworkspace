@@ -26,6 +26,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   showAssembliesTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
   isSaveEditedAssembliesEnabled: boolean;
+  isPrimaryDrawingLoaded = false;
 
   private selectedEstimateId: string;
   private userId: string;
@@ -116,6 +117,11 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
         this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
       });
 
+    this.estimateTakeoffFacade.broadcastedSetIsPrimaryDrawingLoaded$
+      .pipe(take(1))
+      .subscribe((action) => {
+        this.isPrimaryDrawingLoaded = action.payload.isPrimaryDrawingLoaded;
+      });
   }
 
   private combinePrimaryDrawingWindow() {

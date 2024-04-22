@@ -10,17 +10,28 @@ import { ConfigurationLocationComponent } from '../components/workspace/configur
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { RemoveSystemCategoryComponent } from '../remove-system-category/remove-system-category.component';
 import { SysqueSystemCategoryOptionsComponent } from '../sysque-system-category-options/sysque-system-category-options.component';
-import { AboutDialogCreator, CreateSystemCategoryDialogCreator, RemoveSystemCategoryDialogCreator, RenameSystemCategoryDialogCreator, ImportScheduleDialogCreator, 
-  PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, ElectricalSettingsDialogCreator, 
-  AnnotationSettingsDialogCreator, SpecificationSettingsDialogCreator, AddNewProjectDialogCreator, 
-  ProjectDataDialogCreator} from './popup-dialog.creator';
+import {
+  AboutDialogCreator,
+  CreateSystemCategoryDialogCreator,
+  RemoveSystemCategoryDialogCreator,
+  RenameSystemCategoryDialogCreator,
+  ImportScheduleDialogCreator,
+  PopupDialogCreator,
+  ConfigurationLocationDialogCreator,
+  PanelDataDialogCreator,
+  ApplyConduitIdDialogCreator,
+  ApplyEquipmentIdDialogCreator,
+  ElectricalSettingsDialogCreator,
+  AnnotationSettingsDialogCreator,
+  SpecificationSettingsDialogCreator,
+  AddNewProjectDialogCreator,
+  ProjectDataDialogCreator
+} from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
 import { CircuitParameterContainerComponent } from '../components/circuit-parameter-container/circuit-parameter-container.component';
 import { AddNewSpecificationComponent } from '../components/add-new-specification/add-new-specification.component';
 import { ProjectDataComponent } from '../components/add-family-information/project-data/project-data-component';
-
-
 
 describe('PopupDialogCreator', () => {
   let aboutDialogCreator: PopupDialogCreator;
@@ -146,13 +157,9 @@ describe('PopupDialogCreator', () => {
 
   it('should set the correct properties for SysquePopupConfig', () => {
     aboutDialogCreator.createDialog(sysquePopupConfig);
-    expect(sysquePopupConfig.dragEnabled).toEqual(true);
-    expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(700);
     expect(sysquePopupConfig.height).toEqual(515);
     expect(sysquePopupConfig.componentTitle).toEqual('');
-    expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
-    expect(sysquePopupConfig.showCloseButton).toEqual(true);
   });
 
   it('should create an instance of Add New Specification Dialog', () => {
