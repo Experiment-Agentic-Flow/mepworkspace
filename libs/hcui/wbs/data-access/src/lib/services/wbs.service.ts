@@ -25,21 +25,38 @@ export class WbsService {
     return this.httpClient.post<WorkBreakdownTree[]>(`${this.wbsReferenceDataURI}/wbs/estimatewbs`, wbsFilter);
   }
 
-  createForest(customerForest: string, treeToCreate: WbsTreeToCreate): Observable<WbsTreeResponse> {
+  createForest(treeToCreate: WbsTreeToCreate): Observable<WbsTreeResponse> {
     const bodyRequest = {
-      customerForest: customerForest,
       treeToCreate: treeToCreate
     };
 
-    return this.httpClient.post<WbsTreeResponse>(`${this.wbsReferenceDataURI}/wbs/createforest`, bodyRequest);
+    return this.httpClient.post<WbsTreeResponse>(`${this.wbsReferenceDataURI}/wbs/createforest`, bodyRequest).pipe(
+      catchError((error) => {
+        if(error.status === 409) {
+          return this.refreshConnectActivations()
+          .pipe(concatMap(() => this.refreshClaimsCache()))
+          .pipe(switchMap(() => throwError({ retry: true })));
+        }
+        return throwError(error);
+      })
+    );;
   }
 
-  createTree(customerForest: string, treeToCreate: WbsTreeToCreate): Observable<WbsTreeResponse> {
+  createTrees(forestId: string, treesToCreate: WbsTreeToCreate[]): Observable<WbsTreeResponse[]> {
     const bodyRequest = {
-      customerForest: customerForest,
-      treeToCreate: treeToCreate
+      forestId: forestId,
+      treesToCreate: treesToCreate
     };
-    return this.httpClient.post<WbsTreeResponse>(`${this.wbsReferenceDataURI}/wbs/createtree`, bodyRequest);
+    return this.httpClient.post<WbsTreeResponse[]>(`${this.wbsReferenceDataURI}/wbs/createtrees`, bodyRequest).pipe(
+      catchError((error) => {
+        if(error.status === 409) {
+          return this.refreshConnectActivations()
+          .pipe(concatMap(() => this.refreshClaimsCache()))
+          .pipe(switchMap(() => throwError({ retry: true })));
+        }
+        return throwError(error);
+      })
+    );
   }
 
   loadTags(forestId: string, treeId: string, deletedTags: boolean): Observable<WbsNode[]>{
