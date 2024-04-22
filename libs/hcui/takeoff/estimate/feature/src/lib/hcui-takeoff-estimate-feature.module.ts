@@ -30,7 +30,6 @@ import {
   DxDataGridModule,
   DxNumberBoxModule,
   DxPopupModule,
-  DxToolbarModule,
   DxTooltipModule,
 } from 'devextreme-angular';
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
@@ -137,7 +136,9 @@ export const estimateTakeoffRoutes = (menuType) => [
       {
         path: 'estimate-assemblies',
         loadChildren: () =>
-          import('@hcworkspace/hcui/takeoff/estimate-assemblies/feature').then((m) => m.HcuiTakeoffEstimateAssembliesFeatureModule),
+          import('@hcworkspace/hcui/takeoff/estimate-assemblies/feature').then(
+            (m) => m.HcuiTakeoffEstimateAssembliesFeatureModule
+          ),
         data: {
           breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
@@ -155,7 +156,6 @@ export const estimateTakeoffRoutes = (menuType) => [
     RouterModule,
     FormsModule,
     ReactiveFormsModule,
-    DxToolbarModule,
     HcuiTakeoffEstimateUiModule.forRoot(),
     SharedContentUnifiedSearchFeatureModule,
     DxDataGridModule,
@@ -212,7 +212,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
     TakeoffBottomPanelComponent,
-    UnableToEditAssemblyPopup
+    UnableToEditAssemblyPopup,
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,
@@ -222,12 +222,6 @@ export const estimateTakeoffRoutes = (menuType) => [
       multi: true,
     },
   ],
-  exports: [
-    TakeoffAuditTrailComponent,
-    TakeoffReplaceItemComponent,
-    TakeoffBottomPanelComponent
-  ],
+  exports: [TakeoffAuditTrailComponent, TakeoffReplaceItemComponent, TakeoffBottomPanelComponent],
 })
-export class HcuiTakeoffEstimateFeatureModule {
-
-}
+export class HcuiTakeoffEstimateFeatureModule {}
