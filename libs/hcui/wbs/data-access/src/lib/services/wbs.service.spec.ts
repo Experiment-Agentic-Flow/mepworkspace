@@ -8,6 +8,7 @@ import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsFilter } from '../models/wbsFilter';
 import { of } from 'rxjs';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import { WbsTreeToCreate } from '../models/wbsTreeToCreate';
 
 describe('WbsService', () => {
   beforeEach(() =>
@@ -122,101 +123,6 @@ describe('WbsService', () => {
     expect(req.request.method).toEqual('POST');
   }));
 
-  it('should load the wbs tags when successfully fetched from API endpoint', fakeAsync(() => {
-    const wbsDataReferenceURI = 'http://wbsConfig.service';
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: WbsService = TestBed.inject(WbsService);
-
-    const forestId = 'testForestId';
-    const treeId = 'testTreeId';
-    const deletedTags = true;
-    const wbsTagsResponse: WbsNode[] = [
-      <WbsNode>{
-        id: 'testId',
-        forestId: forestId,
-        treeId: treeId,
-        nodeName: 'testTagName',
-        deleted: true
-      },
-      <WbsNode>{
-        id: 'testId',
-        forestId: forestId,
-        treeId: treeId,
-        nodeName: 'testTagName1',
-        deleted: false
-      }
-    ];
-
-    let tagsResponse = [];
-    subject.loadTags(forestId, treeId, deletedTags).subscribe(response => tagsResponse.push(response));
-
-    const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/loadtags/${forestId}/${treeId}/${deletedTags}`);
-    req.flush(wbsTagsResponse);
-
-    expect(tagsResponse[0]).toBeDefined();
-    expect(tagsResponse[0]).toEqual(wbsTagsResponse);
-    expect(req.request.method).toEqual('GET');
-  }));
-
-  it('loadTags should call refreshConnectActivations, refreshClaimsCache and throw retry boolean error set to true when the user does not have access to list the nodes for the specified tree', () => {
-    const wbsDataReferenceURI = 'http://wbsConfig.service';
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: WbsService = TestBed.inject(WbsService);
-
-    const forestId = 'testForestId';
-    const treeId = 'testTreeId';
-    const deletedTags = true;
-
-    const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
-    const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
-
-    let errors = [];
-    subject.loadTags(forestId, treeId, deletedTags).subscribe({
-      error: (result) => {
-        errors.push(result);
-      }
-    });
-
-    const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/loadtags/${forestId}/${treeId}/${deletedTags}`);
-    const message = 'Server Error';
-    const code = 403;
-    req.flush(null, { status: code, statusText: `${message}` });
-
-    expect(errors[0]).not.toBeUndefined();
-    expect(errors[0]).toEqual(<any>{ retry: true });
-    expect(refreshActivationsSpy).toHaveBeenCalledTimes(1);
-    expect(refreshCacheSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('loadTags should rethrow error in case the error does not have the 403 status code', () => {
-    const wbsDataReferenceURI = 'http://wbsConfig.service';
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: WbsService = TestBed.inject(WbsService);
-
-    const forestId = 'testForestId';
-    const treeId = 'testTreeId';
-    const deletedTags = true;
-
-    const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
-    const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
-
-    let errors = [];
-    subject.loadTags(forestId, treeId, deletedTags).subscribe({
-      error: (result) => {
-        errors.push(result);
-      }
-    });
-
-    const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/loadtags/${forestId}/${treeId}/${deletedTags}`);
-    const message = 'Internal Server Error';
-    const code = 500;
-    req.flush(null, { status: code, statusText: `${message}` });
-
-    expect(errors[0]).not.toBeUndefined();
-    expect(refreshActivationsSpy).not.toHaveBeenCalled();
-    expect(refreshCacheSpy).not.toHaveBeenCalled();
-  });
-
   it('should load the wbs trees when successfully fetched from API endpoint', fakeAsync(() => {
     const wbsDataReferenceURI = 'http://wbsConfig.service';
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -248,6 +154,312 @@ describe('WbsService', () => {
     expect(treeResponse[0]).toEqual(wbsTreesResponse);
     expect(req.request.method).toEqual('GET');
   }));
+
+  describe('loadTags', () => {
+    it('should call refreshConnectActivations, refreshClaimsCache and throw retry boolean error set to true when the user does not have access to list the nodes for the specified tree', () => {
+      const wbsDataReferenceURI = 'http://wbsConfig.service';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: WbsService = TestBed.inject(WbsService);
+
+      const forestId = 'testForestId';
+      const treeId = 'testTreeId';
+      const deletedTags = true;
+
+      const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
+      const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+
+      let errors = [];
+      subject.loadTags(forestId, treeId, deletedTags).subscribe({
+        error: (result) => {
+          errors.push(result);
+        }
+      });
+
+      const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/loadtags/${forestId}/${treeId}/${deletedTags}`);
+      const message = 'Server Error';
+      const code = 403;
+      req.flush(null, { status: code, statusText: `${message}` });
+
+      expect(errors[0]).not.toBeUndefined();
+      expect(errors[0]).toEqual(<any>{ retry: true });
+      expect(refreshActivationsSpy).toHaveBeenCalledTimes(1);
+      expect(refreshCacheSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should rethrow error in case the error does not have the 403 status code', () => {
+      const wbsDataReferenceURI = 'http://wbsConfig.service';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: WbsService = TestBed.inject(WbsService);
+
+      const forestId = 'testForestId';
+      const treeId = 'testTreeId';
+      const deletedTags = true;
+
+      const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
+      const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+
+      let errors = [];
+      subject.loadTags(forestId, treeId, deletedTags).subscribe({
+        error: (result) => {
+          errors.push(result);
+        }
+      });
+
+      const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/loadtags/${forestId}/${treeId}/${deletedTags}`);
+      const message = 'Internal Server Error';
+      const code = 500;
+      req.flush(null, { status: code, statusText: `${message}` });
+
+      expect(errors[0]).not.toBeUndefined();
+      expect(refreshActivationsSpy).not.toHaveBeenCalled();
+      expect(refreshCacheSpy).not.toHaveBeenCalled();
+    });
+
+    it('should load the wbs tags when successfully fetched from API endpoint', fakeAsync(() => {
+      const wbsDataReferenceURI = 'http://wbsConfig.service';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: WbsService = TestBed.inject(WbsService);
+
+      const forestId = 'testForestId';
+      const treeId = 'testTreeId';
+      const deletedTags = true;
+      const wbsTagsResponse: WbsNode[] = [
+        <WbsNode>{
+          id: 'testId',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'testTagName',
+          deleted: true
+        },
+        <WbsNode>{
+          id: 'testId',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'testTagName1',
+          deleted: false
+        }
+      ];
+
+      let tagsResponse = [];
+      subject.loadTags(forestId, treeId, deletedTags).subscribe(response => tagsResponse.push(response));
+
+      const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/loadtags/${forestId}/${treeId}/${deletedTags}`);
+      req.flush(wbsTagsResponse);
+
+      expect(tagsResponse[0]).toBeDefined();
+      expect(tagsResponse[0]).toEqual(wbsTagsResponse);
+      expect(req.request.method).toEqual('GET');
+    }));
+  });
+
+  describe('createTrees', () => {
+    it('should emit the wbs trees when successfully fetched from API endpoint', fakeAsync(() => {
+      const wbsDataReferenceURI = 'http://wbsConfig.service';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: WbsService = TestBed.inject(WbsService);
+
+      const forestId = 'forestId';
+      const treeId = 'treeId';
+      const treesToCreate: WbsTreeToCreate[] = [
+        <WbsTreeToCreate>{
+          forestId: forestId,
+          id: treeId,
+          treeName: 'treeName'
+        }
+      ];
+      const expectedTrees: WbsTreeResponse[] = [
+        <any>{
+          forestId: forestId,
+          id: treeId,
+          treeName: 'treeName'
+        }
+      ];
+
+      let treesResponse = [];
+      subject.createTrees(forestId, treesToCreate).subscribe(response => treesResponse.push(response));
+
+      const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/createtrees`);
+      req.flush(expectedTrees);
+
+      expect(treesResponse[0]).toBeDefined();
+      expect(treesResponse[0]).toEqual(expectedTrees);
+      expect(req.request.method).toEqual('POST');
+    }));
+
+    it('createTrees should rethrow error in case the error does not have the 409 status code', () => {
+      const wbsDataReferenceURI = 'http://wbsConfig.service';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: WbsService = TestBed.inject(WbsService);
+
+      const forestId = 'testForestId';
+      const treeId = 'testTreeId';
+
+      const treesToCreate: WbsTreeToCreate[] = [
+        <WbsTreeToCreate>{
+          forestId: forestId,
+          id: treeId,
+          treeName: 'treeName'
+        }
+      ];
+
+      const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
+      const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+
+      let errors = [];
+      subject.createTrees(forestId, treesToCreate).subscribe({
+        error: (result) => {
+          errors.push(result);
+        }
+      });
+
+      const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/createtrees`);
+      const message = 'Internal Server Error';
+      const code = 500;
+      req.flush(null, { status: code, statusText: `${message}` });
+
+      expect(errors[0]).not.toBeUndefined();
+      expect(refreshActivationsSpy).not.toHaveBeenCalled();
+      expect(refreshCacheSpy).not.toHaveBeenCalled();
+    });
+
+    it('createTrees should call refreshConnectActivations, refreshClaimsCache and throw retry boolean error set to true when the user does not have access to list the trees', () => {
+      const wbsDataReferenceURI = 'http://wbsConfig.service';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: WbsService = TestBed.inject(WbsService);
+
+      const forestId = 'testForestId';
+      const treeId = 'testTreeId';
+
+      const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
+      const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+
+      const treesToCreate: WbsTreeToCreate[] = [
+        <WbsTreeToCreate>{
+          forestId: forestId,
+          id: treeId,
+          treeName: 'treeName'
+        }
+      ];
+
+      let errors = [];
+      subject.createTrees(forestId, treesToCreate).subscribe({
+        error: (result) => {
+          errors.push(result);
+        }
+      });
+
+      const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/createtrees`);
+      const message = 'Server Error';
+      const code = 409;
+      req.flush(null, { status: code, statusText: `${message}` });
+
+      expect(errors[0]).not.toBeUndefined();
+      expect(errors[0]).toEqual(<any>{ retry: true });
+      expect(refreshActivationsSpy).toHaveBeenCalledTimes(1);
+      expect(refreshCacheSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('createForest', () => {
+    it('should emit the tree created in forest when successfully fetched from API endpoint', fakeAsync(() => {
+      const wbsDataReferenceURI = 'http://wbsConfig.service';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: WbsService = TestBed.inject(WbsService);
+
+      const forestId = 'forestId';
+      const treeId = 'treeId';
+      const treeToCreate: WbsTreeToCreate = {
+        forestId: forestId,
+        id: treeId,
+        treeName: 'treeName'
+      };
+
+      const expectedTree: WbsTreeResponse = <any>{
+        forestId: forestId,
+        id: treeId,
+        treeName: 'treeName'
+      };
+
+      let treeResponse = [];
+      subject.createForest(treeToCreate).subscribe(response => treeResponse.push(response));
+
+      const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/createforest`);
+      req.flush(expectedTree);
+
+      expect(treeResponse[0]).toBeDefined();
+      expect(treeResponse[0]).toEqual(expectedTree);
+      expect(req.request.method).toEqual('POST');
+    }));
+
+    it('should rethrow error in case the error does not have the 409 status code', () => {
+      const wbsDataReferenceURI = 'http://wbsConfig.service';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: WbsService = TestBed.inject(WbsService);
+
+      const forestId = 'testForestId';
+      const treeId = 'testTreeId';
+
+      const treeToCreate: WbsTreeToCreate = {
+        forestId: forestId,
+        id: treeId,
+        treeName: 'treeName'
+      };
+
+      const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
+      const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+
+      let errors = [];
+      subject.createForest(treeToCreate).subscribe({
+        error: (result) => {
+          errors.push(result);
+        }
+      });
+
+      const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/createforest`);
+      const message = 'Internal Server Error';
+      const code = 500;
+      req.flush(null, { status: code, statusText: `${message}` });
+
+      expect(errors[0]).not.toBeUndefined();
+      expect(refreshActivationsSpy).not.toHaveBeenCalled();
+      expect(refreshCacheSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call refreshConnectActivations, refreshClaimsCache and throw retry boolean error set to true when the user does not have access to the tree', () => {
+      const wbsDataReferenceURI = 'http://wbsConfig.service';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: WbsService = TestBed.inject(WbsService);
+
+      const forestId = 'testForestId';
+      const treeId = 'testTreeId';
+
+      const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
+      const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+
+      const treeToCreate: WbsTreeToCreate = {
+        forestId: forestId,
+        id: treeId,
+        treeName: 'treeName'
+      };
+
+      let errors = [];
+      subject.createForest(treeToCreate).subscribe({
+        error: (result) => {
+          errors.push(result);
+        }
+      });
+
+      const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/createforest`);
+      const message = 'Server Error';
+      const code = 409;
+      req.flush(null, { status: code, statusText: `${message}` });
+
+      expect(errors[0]).not.toBeUndefined();
+      expect(errors[0]).toEqual(<any>{ retry: true });
+      expect(refreshActivationsSpy).toHaveBeenCalledTimes(1);
+      expect(refreshCacheSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 
   it('refreshClaimsCache should make a GET request to refresh claims cache', () => {
     const subject: WbsService = TestBed.inject(WbsService);

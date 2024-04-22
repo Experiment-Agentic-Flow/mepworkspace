@@ -186,18 +186,10 @@ export class WbsEffects {
           treeToCreate.forestId = `${customerForest}_${this.environmentType}`;
           return this.wbsService.createForest(treeToCreate).pipe(
             map((result) => {
-              if (result) {
-                return WbsActions.createCustomerForestWbsSuccess({
-                  wbsTreeResponse: result,
-                  additionalTreesToCreate: additionalTreesForForest,
-                });
-              } else {
-                return WbsActions.wbsSetupError({
-                  message: this.translocoService.translate(
-                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailedStatus'
-                  ),
-                });
-              }
+              return WbsActions.createCustomerForestWbsSuccess({
+                wbsTreeResponse: result,
+                additionalTreesToCreate: additionalTreesForForest,
+              });
             }),
             catchError((error) => {
               if (error.retry === true) {
@@ -541,8 +533,7 @@ export class WbsEffects {
           const treeToCreate: WbsTreeToCreate = {
             forestId: action.forestId,
             id: referenceTree.treeId,
-            treeName: referenceTree.treeName,
-            accountPolicyClaim: action.customerId,
+            treeName: referenceTree.treeName
           };
           treesToCreate.push(treeToCreate);
           });
