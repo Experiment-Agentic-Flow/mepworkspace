@@ -10,6 +10,7 @@ import {
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ProjectDataList } from '../../../models/project-data-info';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 @Component({
   selector: 'sysque-project-data',
@@ -20,7 +21,7 @@ export class ProjectDataComponent implements OnInit {
   @Input() data: any;
   @Input() componentTitle: string;
   public showCloseButton = true;
-  public warningMessage = 'This is a warning message';
+  public warningMessage = 'This is a warning message.';
   public shouldShowAlert = true;
   public alertType = AlertType.Warning;
   projectDataList: ProjectDataList[] = [];
@@ -82,5 +83,13 @@ export class ProjectDataComponent implements OnInit {
       params: ['project1', 'project2', 'project3'],
       isPushed: false,
     });
+  }
+
+  modifyProjectData(item: ProjectDataList) {
+    //edit project data
+  }
+
+  deleteProjectData(projectDataItem: ProjectDataList) {
+    this.projectDataList = this.projectDataList.filter((x) => x !== projectDataItem);
   }
 }
