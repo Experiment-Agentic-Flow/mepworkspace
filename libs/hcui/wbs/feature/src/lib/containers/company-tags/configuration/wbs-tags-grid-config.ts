@@ -17,8 +17,7 @@ export class WbsTagsGridConfig {
       editing: createEditingOptions({
         mode: 'cell',
         allowAdding: true,
-        allowUpdating: false,
-        newRowHasExclusivity: false
+        allowUpdating: false
       }),
       errorRowEnabled: false,
       repaintChangesOnly: true,

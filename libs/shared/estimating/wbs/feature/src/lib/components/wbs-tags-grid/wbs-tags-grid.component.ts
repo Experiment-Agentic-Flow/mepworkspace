@@ -7,6 +7,7 @@ import {
   SharedUserInterfaceMepGridModule,
   MEPGridComponent,
   MEPToolbarOptions,
+  MepGridApi,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
@@ -29,6 +30,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
   readonly createTagDisabled$ = new BehaviorSubject(false);
   readonly disableDeleteTag$ = new BehaviorSubject(true);
   private readonly unsubscribe$ = new Subject<void>();
+  private mepGridApi: MepGridApi;
   isCellEditing = false;
   rowIndex: number;
 
@@ -51,8 +53,13 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     };
   }
 
+  onGridApiReady(gridApi) {
+    this.mepGridApi = gridApi;
+  }
+
   onEditCanceled(e) {
     this.createTagDisabled$.next(false);
+    this.disableDeleteTag$.next(true);
     this.isCellEditing = false;
   }
 
@@ -61,7 +68,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
       return;
     }
     this.createTagDisabled$.next(true);
-    this.disableDeleteTag$.next(true);
+    this.disableDeleteTag$.next(false);
     this.isCellEditing = true;
   }
 
@@ -73,6 +80,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
 
   onSaved() {
     this.createTagDisabled$.next(false);
+    this.disableDeleteTag$.next(true);
     this.isCellEditing = false;
   }
 
@@ -98,7 +106,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
           disableItem$: this.disableDeleteTag$,
           tooltipText$: this.deleteTooltip(),
           itemClicked: (action: MEPToolbarItem) => {
-            this.deleteTag();
+            this.onDeleteTagClicked();
           },
         },
         {
@@ -127,6 +135,24 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSaved = () => this.onSaved();
     this.gridOptions.onEditCanceled = (event) => this.onEditCanceled(event);
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
+    this.gridOptions.onCellClick = (event) => this.onCellClick(event);
+  }
+
+  onCellClick(e){
+    if (this.mepGridApi.isNewRowActive() ) {
+      e.event.stopImmediatePropagation();
+      if (e.component.hasEditData()) {
+        e.component.saveEditData();
+      }
+    }
+  }
+
+  private onDeleteTagClicked() {
+    if (this.mepGridApi.isNewRowActive()) {
+      this.deleteNewTag();
+    } else {
+      this.deleteTag();
+    }
   }
 
   private deleteTag() {
@@ -145,6 +171,10 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
         this.mepGrid?.dxGrid?.instance.deleteRow(this.rowIndex);
       }
     });
+  }
+
+  private deleteNewTag() {
+    this.mepGrid.dxGrid.instance.cancelEditData();
   }
 
   ngOnDestroy() {
