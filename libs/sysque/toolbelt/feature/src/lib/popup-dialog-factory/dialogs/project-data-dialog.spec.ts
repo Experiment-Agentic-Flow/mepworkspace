@@ -30,14 +30,14 @@ describe('ProjectDataDialog', () => {
     expect(sysquePopupConfig.component.data).toBe(sysquePopupConfig.data);
   });
 
-  it('should set width to 700', () => {
+  it('should set width to 600', () => {
     projectDataDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.width).toBe(700);
+    expect(sysquePopupConfig.width).toBe(600);
   });
 
-  it('should set height to 760', () => {
+  it('should set height to 620', () => {
     projectDataDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.height).toBe(760);
+    expect(sysquePopupConfig.height).toBe(620);
   });
 
   it('should set componentTitle to "Project Data"', () => {
