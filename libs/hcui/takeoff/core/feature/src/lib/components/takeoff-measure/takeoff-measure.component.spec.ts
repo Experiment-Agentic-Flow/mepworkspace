@@ -326,6 +326,28 @@ describe('TakeoffMeasureComponent', () => {
 
         expect(component.measureForm.valid).toBeTrue();
       });
+
+      it('should re-validate when disabled', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        const countDisableSpy = spyOn(component.measureForm.controls.count, 'disable');
+
+        component.ngOnChanges({ isCountDisabled: { currentValue: true } } as any);
+
+        expect(countDisableSpy).not.toHaveBeenCalledWith({ emitEvent: false });
+      });
+
+      it('should re-validate when enabled', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        const countEnableSpy = spyOn(component.measureForm.controls.count, 'enable');
+
+        component.ngOnChanges({ isCountDisabled: { currentValue: false } } as any);
+
+        expect(countEnableSpy).not.toHaveBeenCalledWith({ emitEvent: false });
+      });
     });
 
     describe('Value Changes', () => {
@@ -455,7 +477,7 @@ describe('TakeoffMeasureComponent', () => {
 
         component.ngOnChanges({ isCountDisabled: { currentValue: true } } as any);
 
-        expect(countDisableSpy).toHaveBeenCalledWith({ emitEvent: false });
+        expect(countDisableSpy).toHaveBeenCalledWith();
       });
 
       it('should enable the field when isCountDisabled is false', () => {
@@ -624,6 +646,28 @@ describe('TakeoffMeasureComponent', () => {
         fixture.detectChanges();
 
         expect(component.measureForm.valid).toBeTrue();
+      });
+
+      it('should re-validate when disabled', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        const lengthDisableSpy = spyOn(component.measureForm.controls.length, 'disable');
+
+        component.ngOnChanges({ isLengthDisabled: { currentValue: true } } as any);
+
+        expect(lengthDisableSpy).not.toHaveBeenCalledWith({ emitEvent: false });
+      });
+
+      it('should re-validate when enabled', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        const lengthEnableSpy = spyOn(component.measureForm.controls.length, 'enable');
+
+        component.ngOnChanges({ isLengthDisabled: { currentValue: false } } as any);
+
+        expect(lengthEnableSpy).not.toHaveBeenCalledWith({ emitEvent: false });
       });
     });
 
