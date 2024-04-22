@@ -1,4 +1,4 @@
-<div id="splitWindowTakeoffComponent" class="split-window-takeoff hasBreadcrumbs">
+<div id="splitWindowTakeoffComponent" class="split-window-takeoff hasBreadcrumbs" [mepSpinner]="!isPrimaryDrawingLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
   <div id="split-window-takeoff-toolbar" class="col-12">
     <mep-takeoff-toolbar
       [allowCombinePrimaryDrawing]="true"

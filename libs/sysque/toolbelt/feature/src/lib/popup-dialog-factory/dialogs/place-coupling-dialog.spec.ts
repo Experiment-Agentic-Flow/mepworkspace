@@ -1,4 +1,7 @@
-import { CovertSystemDialog } from './convert-system-dialog';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { ConvertOptionsComponent } from '../../components/workspace/convert-options/convert-options.component';
 import { ConvertOptions } from '../../models/convert-options-info';
@@ -49,16 +52,6 @@ describe('PlaceCouplingDialog', () => {
       expect(sysquePopupConfig.component.data).toBe(sysquePopupConfig.data);
     });
 
-    it('should set dragEnabled to true', () => {
-      placeCouplingDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.dragEnabled).toBe(true);
-    });
-
-    it('should set visible to true', () => {
-      placeCouplingDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.visible).toBe(true);
-    });
-
     it('should set width to 650', () => {
       placeCouplingDialog.create(sysquePopupConfig);
       expect(sysquePopupConfig.width).toBe(650);
@@ -72,16 +65,6 @@ describe('PlaceCouplingDialog', () => {
     it('should set componentTitle to "Place Couplings"', () => {
       placeCouplingDialog.create(sysquePopupConfig);
       expect(sysquePopupConfig.componentTitle).toBe('Place Couplings');
-    });
-
-    it('should set hideOnOutsideClick to false', () => {
-      placeCouplingDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.hideOnOutsideClick).toBe(false);
-    });
-
-    it('should set showCloseButton to true', () => {
-      placeCouplingDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.showCloseButton).toBe(true);
     });
   });
 });

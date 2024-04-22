@@ -1,12 +1,4 @@
-<sysque-popup
-  [(visible)]="visible"
-  [componentTitle]="componentTitle"
-  [width]="width"
-  [height]="height"
-  [dragEnabled]="dragEnabled"
-  [hideOnOutsideClick]="hideOnOutsideClick"
-  (onHiding)="closeWindow()"
->
+<sysque-frame [componentTitle]="componentTitle">
   <div class="content-container">
     <div class="tabs-container">
       <modus-tabs [tabs]="tabs" size="small" (tabChange)="onTabChange($event)"></modus-tabs>
@@ -134,4 +126,4 @@
       [disabled]="isApplyButtonDisabled"
     ></dx-button>
   </div>
-</sysque-popup>
+</sysque-frame>

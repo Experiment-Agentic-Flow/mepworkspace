@@ -359,4 +359,19 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       expect(translateSpy).toHaveBeenCalledOnceWith('splitPrimaryDrawingDataAccess.takeoff.takeoffFailure');
     });
   });
+
+  describe('broadcastIsPrimaryDrawingLoaded$', () => {
+    [true, false].forEach((testCase) => {
+      it(`should publish SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded with ${testCase} when setIsPrimaryDrawingLoaded is dispached`, () => {
+        actions$ = hot('a', {
+          a: SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }),
+        });
+
+        effects.broadcastIsPrimaryDrawingLoaded$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastServiceStub.publish).toHaveBeenCalledOnceWith(SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }));
+      })
+    });
+  })
 });
