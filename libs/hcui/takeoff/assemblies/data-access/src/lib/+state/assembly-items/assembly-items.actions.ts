@@ -4,17 +4,17 @@ import { createAction, props } from "@ngrx/store";
 
 export const assemblyLibraryItemAdded = createAction(
     '[Assembly Takeoff] Library Item Added',
-    props<{ itemId: string; catalog: string, inEditOrLinkingMode: boolean }>()
+    props<{ itemId: string; catalog: string }>()
   );
   
   export const assemblyFavoriteItemAdded = createAction(
     '[Assembly Takeoff] Favorite Item Added',
-    props<{ itemId: string; catalog: string, inEditOrLinkingMode: boolean  }>()
+    props<{ itemId: string; catalog: string }>()
   );
   
   export const assemblyCustomItemAdded = createAction(
     '[Assembly Takeoff] Custom Item Added',
-    props<{ item: AssemblyItem, inEditOrLinkingMode: boolean  }>()
+    props<{ item: AssemblyItem  }>()
   );
   
   export const assemblyItemDeleted = createAction(
@@ -39,5 +39,5 @@ export const assemblyLibraryItemAdded = createAction(
 
   export const assemblyItemDetailsLoaded = createAction(
     '[Assembly Takeoff] Assembly Item Details Loaded',
-    props<{ item: AssemblyItem, inEditOrLinkingMode: boolean }>()
+    props<{ item: AssemblyItem }>()
   );
