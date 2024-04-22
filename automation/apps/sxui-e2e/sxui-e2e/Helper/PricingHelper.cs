@@ -1,11 +1,11 @@
-using System.Collections.Generic;
-using System.IO;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.pricing.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData.PricingData;
+using System.Collections.Generic;
+using System.IO;
 
 namespace sxui_e2e.Helper
 {
@@ -17,10 +17,11 @@ namespace sxui_e2e.Helper
     private PricingFields _pricingFields;
     private PricingResultsPage _pricingResultsPage;
     private Spinners _spinners;
+    private Toast _toast;
     private WaitHelper _waitHelper;
 
     public PricingHelper(PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage,
-                         Spinners spinner, WaitHelper waitHelper, BOMDetailPage bOMDetailPage)
+                         Spinners spinner, WaitHelper waitHelper, BOMDetailPage bOMDetailPage, Toast toast)
     {
       _pickSuppliersPage = pickSuppliersPage;
       _pricingResultsPage = pricingResultsPage;
@@ -29,6 +30,7 @@ namespace sxui_e2e.Helper
       _pricingDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData/PricingData.json"));
       _pricingFields = _pricingDataAll[0];
       _bOMDetailPage = bOMDetailPage;
+      _toast = toast;
     }
 
     public void ApplyPickedSuppliers(string ordertype = "manual")
@@ -63,7 +65,7 @@ namespace sxui_e2e.Helper
       _pickSuppliersPage.ClickAlternatesSwitch();
       _pickSuppliersPage.WaitUntilAlternatesSwitchOnIsInvisible();
       _waitHelper.PowerNap("large");
-      SelectLowestPrice(ordertype);
+      RunGetPricesAndSelectLowestPrice(ordertype);
       _pricingResultsPage.ClickApplySelectionsButton();
     }
 
@@ -103,7 +105,7 @@ namespace sxui_e2e.Helper
       }
     }
 
-    public void SelectLowestPrice(string ordertype = "manual")
+    public void RunGetPricesAndSelectLowestPrice(string ordertype = "manual")
     {
       ApplyPickedSuppliers(ordertype);
       _pricingResultsPage.WaitUntilItemDescriptionVisible();
@@ -122,6 +124,13 @@ namespace sxui_e2e.Helper
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    public void ApplySelections()
+    {
+      _pricingResultsPage.ClickApplySelectionsButton();
+      WaitForBOMUpdate();
+      _toast.WaitForToastSuccessToBeVisible();
     }
   }
 }
