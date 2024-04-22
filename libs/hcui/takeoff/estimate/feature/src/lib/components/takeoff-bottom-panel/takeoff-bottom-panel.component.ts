@@ -18,6 +18,7 @@ export class TakeoffBottomPanelComponent implements OnInit {
   @Input() showNextButton = false;
   @Input() isAddTakeoffDisabled = false;
   @Input() allowCombinePrimaryDrawing = false;
+  @Input() isTakeoffBottomPanelDisabled = false;
 
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffBottomPanelType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
