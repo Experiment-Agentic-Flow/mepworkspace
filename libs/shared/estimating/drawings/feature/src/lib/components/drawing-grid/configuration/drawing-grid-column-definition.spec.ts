@@ -41,6 +41,10 @@ describe('DrawingGridColumnDefinition', () => {
   describe('configure custom item columns', () => {
     const cases = [
       {
+        propertyName: 'highlighter',
+        expected: { dataField: 'highlighter', dataType: 'string', cssClass: 'read-only-cell', width: '1%' },
+      },
+      {
         propertyName: 'selection',
         expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '7%' },
       },
@@ -70,7 +74,7 @@ describe('DrawingGridColumnDefinition', () => {
       },
       {
         propertyName: 'hasAnnotations',
-        expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '10%' },
+        expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '5%' },
       },
       {
         propertyName: 'status',
@@ -79,7 +83,7 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           showEditorAlways: false,
           cssClass: 'editable-dropdown-cell',
-          width: '15%',
+          width: '10%',
         },
       },
       {
@@ -89,7 +93,7 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           showEditorAlways: false,
           cssClass: 'editable-dropdown-cell',
-          width: '15%',
+          width: '10%',
         },
       },
       {
@@ -99,8 +103,12 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '10%',
+          width: '13%',
         },
+      },
+      {
+        propertyName: 'blank1',
+        expected: { dataField: 'blank1', dataType: 'string', cssClass: 'read-only-cell', width: '2%'},
       },
     ];
     cases.forEach((testData) => {
