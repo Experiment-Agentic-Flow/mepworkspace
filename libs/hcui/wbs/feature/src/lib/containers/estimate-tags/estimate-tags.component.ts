@@ -64,12 +64,14 @@ export class EstimateTagsComponent {
             take(1),
             map(nodes => nodes.filter(node => node.treeId === this.categoryDetails.id)),
             map((customerWbsNodes) => {
-              const tags = cloneDeep(customerWbsNodes).map((tag) => ({
-                id: tag.id,
-                name: tag.nodeName,
-                forestId: tag.forestId,
-                treeId: tag.treeId,
-              }));
+              const tags: { id: string; name: string; forestId: string; treeId: string }[] =
+                customerWbsNodes.map((tag) => ({
+                  id: tag.id,
+                  name: tag.nodeName,
+                  forestId: tag.forestId,
+                  treeId: tag.treeId,
+                })
+              );
 
               this.sortTagsByName(tags);
 
