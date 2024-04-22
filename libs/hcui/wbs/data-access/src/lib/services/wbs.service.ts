@@ -55,6 +55,10 @@ export class WbsService {
     )
   }
 
+  listTrees(forestId: string): Observable<WbsTreeResponse[]> {
+    return this.httpClient.get<WbsTreeResponse[]>(`${this.wbsReferenceDataURI}/wbs/listtrees/${forestId}`);
+  }
+
   updateWbsTags(tagsToUpdate: WbsNode[], forestId: string, treeId: string): Observable<WbsNode[]> {
     const bodyRequest = {
       tagsToUpdate: tagsToUpdate,

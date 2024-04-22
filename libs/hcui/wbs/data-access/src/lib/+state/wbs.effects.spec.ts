@@ -49,7 +49,8 @@ describe('WbsEffects', () => {
     updateWbsTags() {},
     loadTags() {},
     createforest() {},
-    createTree() {}
+    createTree() {},
+    listTrees() {}
   };
 
   const wbsFacade: WbsFacade = <any>{
@@ -618,13 +619,12 @@ describe('WbsEffects', () => {
           isDefaultNodeCopy: true,
         },
       ];
-      const serviceResponse: WbsNode[] = tags;
 
       const wbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'featureNewCompanyWBSPage$').and.returnValue(of(true));
 
       const wbsService = TestBed.inject(WbsService);
-      const loadTagsSpy = spyOn(wbsService, 'loadTags').and.returnValue(of(serviceResponse));
+      const loadTagsSpy = spyOn(wbsService, 'loadTags').and.returnValue(of(tags));
 
       effects = TestBed.inject(WbsEffects);
       const expectedTags: WbsNode[] = [
@@ -787,7 +787,7 @@ describe('WbsEffects', () => {
     );
   });
 
-  describe('setOrCreateCustomerTrees$', () => {
+  describe('setOrCreateCustomerTrees$ using Organizer service', () => {
     it('should return a setCustomerTrees action with the customerTrees when all the reference trees exist on checkExistingCustomerTrees', () => {
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
@@ -886,6 +886,111 @@ describe('WbsEffects', () => {
 
       const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
       spyOn(wbsOrganizerService, 'listTrees').and.returnValue(cold('#', {}, 'error'));
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = 'Failed to list Work Breakdown categories';
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+      const payloadError = { message: fakeError, error: 'error' };
+
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.setOrCreateCustomerTrees$).toBeObservable(
+        hot('a', { a: WbsActions.wbsSetupError({ message: payloadError.message, error: payloadError.error }) })
+      );
+    });
+  });
+
+  describe('setOrCreateCustomerTrees$ when featureNewCompanyWBSPage is true', () => {
+    it('should return a setCustomerTrees action with the customerTrees when all the reference trees exist on checkExistingCustomerTrees', () => {
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+        of(<any>{
+          tenant: 'test_customerId',
+        })
+      );
+      spyOnProperty(wbsStateService, 'featureNewCompanyWBSPage$').and.returnValue(of(true));
+
+      const wbsServiceStub = TestBed.inject(WbsService);
+      const referenceTree = { treeId: '1', treeName: 'testTree1' };
+      const treeResponse: WbsTreeResponse[] = [
+        <WbsTreeResponse>{
+          id: '1',
+          name: 'testTree1'
+      }];
+
+      const serviceSpy = spyOn(wbsServiceStub, 'listTrees').and.returnValue(of(treeResponse));
+
+      actions$ = hot('a', {
+        a: WbsActions.checkExistingCustomerTrees({ forestId: 'forestId', referenceTreeIdNameList: [referenceTree] }),
+      });
+
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.setOrCreateCustomerTrees$).toBeObservable(
+        hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: treeResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return a createAdditionalTreesForForest action with the trees to create and forest when reference trees do not exist on checkExistingCustomerTrees', () => {
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      const customerId = 'test_customerId';
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+        of(<any>{
+          tenant: customerId,
+        })
+      );
+      spyOnProperty(wbsStateService, 'featureNewCompanyWBSPage$').and.returnValue(of(true));
+
+      const wbsServiceStub = TestBed.inject(WbsService);
+      const referenceTree = { treeId: 'testTree1', treeName: 'Tree 1' };
+      const treeResponse: WbsTreeResponse[] = [
+        <WbsTreeResponse>{
+          id: referenceTree.treeId
+        }
+      ];
+      const serviceSpy = spyOn(wbsServiceStub, 'listTrees').and.returnValue(of(treeResponse));
+
+      const referenceTreeToCreate = { treeId: 'testTree2', treeName: 'Tree 2' };
+      actions$ = hot('a', {
+        a: WbsActions.checkExistingCustomerTrees({
+          forestId: 'forestId',
+          referenceTreeIdNameList: [referenceTree, referenceTreeToCreate],
+        }),
+      });
+
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.setOrCreateCustomerTrees$).toBeObservable(
+        hot('a', {
+          a: WbsActions.createAdditionalTreesForForest({
+            forestId: 'forestId',
+            referenceTreeIdNameList: [referenceTreeToCreate],
+            customerId: customerId,
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return wbsSetupError when there is an error from connect service on list trees', () => {
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+        of(<any>{
+          tenant: 'test_customerId',
+        })
+      );
+      spyOnProperty(wbsStateService, 'featureNewCompanyWBSPage$').and.returnValue(of(true));
+
+      actions$ = hot('a', {
+        a: WbsActions.checkExistingCustomerTrees({
+          forestId: 'forestId',
+          referenceTreeIdNameList: [{ treeId: '1', treeName: 'tree' }],
+        }),
+      });
+
+      const wbsService = TestBed.inject(WbsService);
+      spyOn(wbsService, 'listTrees').and.returnValue(cold('#', {}, 'error'));
 
       const translocoService = TestBed.inject(TranslocoService);
       const fakeError = 'Failed to list Work Breakdown categories';
@@ -1124,7 +1229,7 @@ describe('WbsEffects', () => {
     });
   });
 
-  describe('checkAndCreateCustomerWbsForest$', () => {
+  describe('checkAndCreateCustomerWbsForest$ using Organizer service', () => {
     it('should return updateWbsForestAndTrees action when trees are available for the customer forest', () => {
       const organizerServiceStub = TestBed.inject(WbsOrganizerService);
       const referenceTree1 = { treeId: 'testTree1', treeName: 'Tree 1' };
@@ -1182,6 +1287,81 @@ describe('WbsEffects', () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       spyOn(organizerServiceStub, 'listTrees').and.returnValue(of(serviceResponse));
+
+      const customerId = '1234';
+      const referenceTreeIdNameList = [<any>{}];
+      actions$ = hot('a', {
+        a: WbsActions.checkAndCreateCustomerWbsForest({
+          customerId: customerId,
+          referenceTreeIdNameList: referenceTreeIdNameList,
+        }),
+      });
+
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.checkAndCreateCustomerWbsForest$).toBeObservable(
+        hot('a', {
+          a: WbsActions.createCustomerWbsForest({
+            customerId: customerId,
+            referenceTreeIdNameList: referenceTreeIdNameList,
+          }),
+        })
+      );
+    });
+  });
+
+  describe('checkAndCreateCustomerWbsForest$ when featureNewCompanyWBSPage is true', () => {
+    it('should return updateWbsForestAndTrees action when trees are available for the customer forest', () => {
+      const wbsServiceStub = TestBed.inject(WbsService);
+      const wbsStateService = TestBed.inject(WbsStateService);
+      const referenceTree1 = { treeId: 'testTree1', treeName: 'Tree 1' };
+      const referenceTree2 = { treeId: 'testTree2', treeName: 'Tree 2' };
+      const treeResponse: WbsTreeResponse[] = [
+        <WbsTreeResponse>{
+          id: referenceTree1.treeId,
+        }
+      ];
+
+      spyOn(wbsServiceStub, 'listTrees').and.returnValue(of(treeResponse));
+      spyOnProperty(wbsStateService, 'featureNewCompanyWBSPage$').and.returnValue(of(true));
+
+      const customerId = '1234';
+      const referenceTreeIdNameList = [referenceTree1, referenceTree2];
+      actions$ = hot('a', {
+        a: WbsActions.checkAndCreateCustomerWbsForest({
+          customerId: customerId,
+          referenceTreeIdNameList: referenceTreeIdNameList,
+        }),
+      });
+      const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+
+      const forestId = `MepWbsCustomerForest_${customerId}_${environmentType}`;
+      const existingTrees = [
+        <any>{
+          id: referenceTree1.treeId,
+          forestId: forestId,
+        },
+      ];
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.checkAndCreateCustomerWbsForest$).toBeObservable(
+        hot('a', {
+          a: WbsActions.updateWbsForestAndTrees({
+            forestId: forestId,
+            existingTrees: existingTrees,
+            additionalTreeIdNameList: [referenceTree2],
+          }),
+        })
+      );
+    });
+
+    it('should return createCustomerWbsForest action when no tree is available for the customer forest', () => {
+      const wbsServiceStub = TestBed.inject(WbsService);
+      const wbsStateService = TestBed.inject(WbsStateService);
+      const treeResponse: WbsTreeResponse[] = [];
+
+      spyOn(wbsServiceStub, 'listTrees').and.returnValue(of(treeResponse));
+      spyOnProperty(wbsStateService, 'featureNewCompanyWBSPage$').and.returnValue(of(true));
 
       const customerId = '1234';
       const referenceTreeIdNameList = [<any>{}];
@@ -1613,10 +1793,8 @@ describe('WbsEffects', () => {
         },
       ];
 
-      const serviceResponse: WbsNode[] = tagsResponse;
-
       const wbsService = TestBed.inject(WbsService);
-      const updateWbsTagsSpy = spyOn(wbsService, 'updateWbsTags').and.returnValue(of(serviceResponse));
+      const updateWbsTagsSpy = spyOn(wbsService, 'updateWbsTags').and.returnValue(of(tagsResponse));
 
       actions$ = hot('a', {
         a: WbsActions.bulkUpdateNodes({ nodes: wbsTags, forestId: 'forestId', treeId: 'treeId' }),
@@ -1674,7 +1852,7 @@ describe('WbsEffects', () => {
 
       const wbsTags: WbsNode[] = [wbsTag, defaultTag, existingDefaultTag];
 
-      const tagsNodes: WbsNode[] = [
+      const tagsResponse: WbsNode[] = [
         <WbsNode>{
           forestId: wbsTag.forestId,
           treeId: wbsTag.treeId,
@@ -1698,10 +1876,8 @@ describe('WbsEffects', () => {
         },
       ];
 
-      const serviceResponse: WbsNode[] = tagsNodes;
-
       const wbsService = TestBed.inject(WbsService);
-      const updateWbsTagsSpy = spyOn(wbsService, 'updateWbsTags').and.returnValue(of(serviceResponse));
+      const updateWbsTagsSpy = spyOn(wbsService, 'updateWbsTags').and.returnValue(of(tagsResponse));
 
       actions$ = hot('a', {
         a: WbsActions.bulkUpdateNodes({ nodes: wbsTags, forestId: 'forestId', treeId: 'treeId' }),
@@ -1774,10 +1950,8 @@ describe('WbsEffects', () => {
         },
       ];
 
-      const serviceResponse: WbsNode[] = tagsResponse;
-
       const wbsService = TestBed.inject(WbsService);
-      const updateWbsTagsSpy = spyOn(wbsService, 'updateWbsTags').and.returnValue(of(serviceResponse));
+      const updateWbsTagsSpy = spyOn(wbsService, 'updateWbsTags').and.returnValue(of(tagsResponse));
 
       actions$ = hot('a', {
         a: WbsActions.bulkUpdateNodes({ nodes: wbsTags, forestId: 'forestId', treeId: 'treeId' }),

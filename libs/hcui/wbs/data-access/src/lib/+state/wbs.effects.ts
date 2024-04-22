@@ -58,36 +58,68 @@ export class WbsEffects {
   checkAndCreateCustomerWbsForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.checkAndCreateCustomerWbsForest),
-      switchMap((action) => {
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
+      switchMap(([action, featureNewCompanyWBSPage]) => {
         const customerForestId = `${this.WBS_CUSTOMER_KEY}_${action.customerId}_${this.environmentType}`;
-        return this.organizerService.listTrees(customerForestId).pipe(
-          map((result) => {
-            if (result.data.items.length > 0) {
-              const treesToCreate: { treeId: string; treeName: string }[] = [];
-              action.referenceTreeIdNameList.forEach((referenceTree) => {
-                if (result.data.items.find((tree) => tree.id === referenceTree.treeId) == null) {
-                  treesToCreate.push(referenceTree);
-                }
-              });
-              const existingTrees = result.data.items.map((tree) => {
-                const wbsTree = <WbsTreeResponse>tree;
-                wbsTree.forestId = customerForestId;
-                return wbsTree;
-              });
+        if(!featureNewCompanyWBSPage) {
+          return this.organizerService.listTrees(customerForestId).pipe(
+            map((result) => {
+              if (result.data.items.length > 0) {
+                const treesToCreate: { treeId: string; treeName: string }[] = [];
+                action.referenceTreeIdNameList.forEach((referenceTree) => {
+                  if (result.data.items.find((tree) => tree.id === referenceTree.treeId) == null) {
+                    treesToCreate.push(referenceTree);
+                  }
+                });
+                const existingTrees = result.data.items.map((tree) => {
+                  const wbsTree = <WbsTreeResponse>tree;
+                  wbsTree.forestId = customerForestId;
+                  return wbsTree;
+                });
 
-              return WbsActions.updateWbsForestAndTrees({
-                forestId: customerForestId,
-                additionalTreeIdNameList: treesToCreate,
-                existingTrees: existingTrees,
-              });
-            }
+                return WbsActions.updateWbsForestAndTrees({
+                  forestId: customerForestId,
+                  additionalTreeIdNameList: treesToCreate,
+                  existingTrees: existingTrees,
+                });
+              }
 
-            return WbsActions.createCustomerWbsForest({
-              customerId: action.customerId,
-              referenceTreeIdNameList: action.referenceTreeIdNameList,
-            });
-          })
-        );
+              return WbsActions.createCustomerWbsForest({
+                customerId: action.customerId,
+                referenceTreeIdNameList: action.referenceTreeIdNameList,
+              });
+            })
+          );
+        } else {
+          return this.wbsService.listTrees(customerForestId).pipe(
+            map((result) => {
+              if (result.length > 0) {
+                const treesToCreate: { treeId: string; treeName: string }[] = [];
+                action.referenceTreeIdNameList.forEach((referenceTree) => {
+                  if (result.find((tree) => tree.id === referenceTree.treeId) == null) {
+                    treesToCreate.push(referenceTree);
+                  }
+                });
+                const existingTrees = result.map((tree) => {
+                  const wbsTree = <WbsTreeResponse>tree;
+                  wbsTree.forestId = customerForestId;
+                  return wbsTree;
+                });
+
+                return WbsActions.updateWbsForestAndTrees({
+                  forestId: customerForestId,
+                  additionalTreeIdNameList: treesToCreate,
+                  existingTrees: existingTrees,
+                });
+              }
+
+              return WbsActions.createCustomerWbsForest({
+                customerId: action.customerId,
+                referenceTreeIdNameList: action.referenceTreeIdNameList,
+              });
+            })
+          );
+        }
       })
     )
   );
@@ -388,39 +420,72 @@ export class WbsEffects {
   setOrCreateCustomerTrees$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.checkExistingCustomerTrees),
-      withLatestFrom(this.wbsStateService.companySettings$),
-      switchMap(([action, companySettings]) => {
+      withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureNewCompanyWBSPage$),
+      switchMap(([action, companySettings, featureNewCompanyWBSPage]) => {
         const treesToCreate: { treeId: string; treeName: string }[] = [];
-        return this.organizerService.listTrees(action.forestId).pipe(
-          map((result) => {
-            action.referenceTreeIdNameList.forEach((referenceTree) => {
-              if (result.data.items.find((tree) => tree.id === referenceTree.treeId) == null) {
-                treesToCreate.push(referenceTree);
-              }
-            });
-
-            if (treesToCreate.length > 0) {
-              return WbsActions.createAdditionalTreesForForest({
-                forestId: action.forestId,
-                referenceTreeIdNameList: treesToCreate,
-                customerId: companySettings.tenant,
+        if(!featureNewCompanyWBSPage) {
+          return this.organizerService.listTrees(action.forestId).pipe(
+            map((result) => {
+              action.referenceTreeIdNameList.forEach((referenceTree) => {
+                if (result.data.items.find((tree) => tree.id === referenceTree.treeId) == null) {
+                  treesToCreate.push(referenceTree);
+                }
               });
-            }
-            return WbsActions.setCustomerTrees({
-              customerTrees: result.data.items,
-            });
-          }),
-          catchError((error) =>
-            of(
-              WbsActions.wbsSetupError({
-                message: this.translocoService.translate(
-                  'workBreakdownStructure.workBreakdownData.requestListWorkBreakdownCategoriesFailed'
-                ),
-                error,
-              })
+
+              if (treesToCreate.length > 0) {
+                return WbsActions.createAdditionalTreesForForest({
+                  forestId: action.forestId,
+                  referenceTreeIdNameList: treesToCreate,
+                  customerId: companySettings.tenant,
+                });
+              }
+              return WbsActions.setCustomerTrees({
+                customerTrees: result.data.items,
+              });
+            }),
+            catchError((error) =>
+              of(
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestListWorkBreakdownCategoriesFailed'
+                  ),
+                  error,
+                })
+              )
             )
-          )
-        );
+          );
+        } else {
+          return this.wbsService.listTrees(action.forestId).pipe(
+            map((result) => {
+              action.referenceTreeIdNameList.forEach((referenceTree) => {
+                if (result.find((tree) => tree.id === referenceTree.treeId) == null) {
+                  treesToCreate.push(referenceTree);
+                }
+              });
+
+              if (treesToCreate.length > 0) {
+                return WbsActions.createAdditionalTreesForForest({
+                  forestId: action.forestId,
+                  referenceTreeIdNameList: treesToCreate,
+                  customerId: companySettings.tenant,
+                });
+              }
+              return WbsActions.setCustomerTrees({
+                customerTrees: result,
+              });
+            }),
+            catchError((error) =>
+              of(
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestListWorkBreakdownCategoriesFailed'
+                  ),
+                  error,
+                })
+              )
+            )
+          );
+        }
       })
     )
   );

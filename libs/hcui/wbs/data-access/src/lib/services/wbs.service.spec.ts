@@ -7,6 +7,7 @@ import { CONNECT_ECOM_URI, ORGANIZER_URI, WBS_REFERENCE_DATA_BASE_URI } from '@h
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsFilter } from '../models/wbsFilter';
 import { of } from 'rxjs';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 
 describe('WbsService', () => {
   beforeEach(() =>
@@ -121,7 +122,7 @@ describe('WbsService', () => {
     expect(req.request.method).toEqual('POST');
   }));
 
-  it('should load the wbs tags  when successfully fetched from API endpoint', fakeAsync(() => {
+  it('should load the wbs tags when successfully fetched from API endpoint', fakeAsync(() => {
     const wbsDataReferenceURI = 'http://wbsConfig.service';
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: WbsService = TestBed.inject(WbsService);
@@ -215,6 +216,38 @@ describe('WbsService', () => {
     expect(refreshActivationsSpy).not.toHaveBeenCalled();
     expect(refreshCacheSpy).not.toHaveBeenCalled();
   });
+
+  it('should load the wbs trees when successfully fetched from API endpoint', fakeAsync(() => {
+    const wbsDataReferenceURI = 'http://wbsConfig.service';
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: WbsService = TestBed.inject(WbsService);
+
+    const forestId = 'testForestId';
+    const wbsTreesResponse: WbsTreeResponse[] = [
+      <WbsTreeResponse>{
+        forestId: forestId,
+        industry: DiscriminatorIndustry.Electrical,
+        id: 'treeId1',
+        name: 'tree1'
+      },
+      <WbsTreeResponse>{
+        forestId: forestId,
+        industry: DiscriminatorIndustry.Electrical,
+        id: 'treeId2',
+        name: 'tree2'
+      }
+    ];
+
+    let treeResponse = [];
+    subject.listTrees(forestId).subscribe(response => treeResponse.push(response));
+
+    const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/listtrees/${forestId}`);
+    req.flush(wbsTreesResponse);
+
+    expect(treeResponse[0]).toBeDefined();
+    expect(treeResponse[0]).toEqual(wbsTreesResponse);
+    expect(req.request.method).toEqual('GET');
+  }));
 
   it('refreshClaimsCache should make a GET request to refresh claims cache', () => {
     const subject: WbsService = TestBed.inject(WbsService);
