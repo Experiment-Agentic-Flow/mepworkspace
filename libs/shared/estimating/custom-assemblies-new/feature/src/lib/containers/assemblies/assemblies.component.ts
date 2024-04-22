@@ -40,7 +40,7 @@ export class AssembliesComponent {
   ) {
 
     const categories : ListCategories = {
-      rootIdentifier: 'Assemblies'
+      rootIdentifier: 'Estimating:Assemblies'
     };
 
     this.setSelectedCategories(categories);
