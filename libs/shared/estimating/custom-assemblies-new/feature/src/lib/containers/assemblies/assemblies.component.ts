@@ -39,7 +39,7 @@ export class AssembliesComponent {
     private assembliesFacade: AssembliesFacade
   ) {
 
-    const categories : ListCategories = {
+    const categories: ListCategories = {
       rootIdentifier: 'Estimating:Assemblies'
     };
 
