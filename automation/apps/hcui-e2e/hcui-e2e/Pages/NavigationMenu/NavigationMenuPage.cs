@@ -17,6 +17,7 @@ namespace hcui_e2e.Pages.NavigationMenu
     private By _bySummaryLink = By.CssSelector("#menuSummary");
     private By _byWorkBreakdownMenu = By.Id("menuCompanyWBS");
     private By _byMainMenu = By.Id("topNavigationHamburger");
+    private By _bySubContractorsLink = By.Id("menuSubContractors");
 
     public NavigationMenuPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
@@ -65,7 +66,10 @@ namespace hcui_e2e.Pages.NavigationMenu
     {
       ActionsHelper.Click(_byGeneralExpensesLink);
     }
-
+    public void ClickSubContractorsLink()
+    {
+      ActionsHelper.Click(_bySubContractorsLink);
+    }
     public void ClickSummaryLink()
     {
       ActionsHelper.Click(_bySummaryLink);
