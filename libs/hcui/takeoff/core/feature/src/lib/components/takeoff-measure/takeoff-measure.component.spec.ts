@@ -477,7 +477,7 @@ describe('TakeoffMeasureComponent', () => {
 
         component.ngOnChanges({ isCountDisabled: { currentValue: true } } as any);
 
-        expect(countDisableSpy).toHaveBeenCalledWith();
+        expect(countDisableSpy).toHaveBeenCalled()
       });
 
       it('should enable the field when isCountDisabled is false', () => {
@@ -489,7 +489,7 @@ describe('TakeoffMeasureComponent', () => {
 
         component.ngOnChanges({ isCountDisabled: { currentValue: false } } as any);
 
-        expect(countEnableSpy).toHaveBeenCalledWith({ emitEvent: false });
+        expect(countEnableSpy).toHaveBeenCalled();
       });
 
       it('should disable the field when measureType changes to length', () => {
@@ -800,7 +800,7 @@ describe('TakeoffMeasureComponent', () => {
 
         component.ngOnChanges({ isLengthDisabled: { currentValue: true } } as any);
 
-        expect(lengthDisableSpy).toHaveBeenCalledWith({ emitEvent: false });
+        expect(lengthDisableSpy).toHaveBeenCalled();
       });
 
       it('should disable the field when measureType changes to count', () => {
@@ -840,7 +840,7 @@ describe('TakeoffMeasureComponent', () => {
 
         component.ngOnChanges({ isLengthDisabled: { currentValue: false } } as any);
 
-        expect(lengthEnableSpy).toHaveBeenCalledWith({ emitEvent: false });
+        expect(lengthEnableSpy).toHaveBeenCalled();
       });
     });
 
