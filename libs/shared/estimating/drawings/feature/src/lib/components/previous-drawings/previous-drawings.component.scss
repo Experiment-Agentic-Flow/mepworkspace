@@ -24,6 +24,9 @@
     border-left: none;
     border-right: none;
   }
+  // ::ng-deep tr.dx-row.dx-column-lines.dx-master-detail-row.row-expanded{
+  //   border: none;
+  // }
   ::ng-deep .dx-editor-cell .dx-texteditor,
   .dx-editor-cell .dx-texteditor .dx-texteditor-input {
     border: 1px solid $col_gray_half;
@@ -96,8 +99,40 @@
     &[aria-colindex="3"] > div {
       border-radius: 5px 0 0 5px;
       border-left: 1px solid $col_neutral_gray_2;
-      & > input {
-        border: none;
+      &.dx-texteditor {
+        border-right: none;
+      }
+      &.dx-state-hover {
+        border-right: none;
+        box-shadow: none;
+        & .dx-texteditor-container {
+          box-shadow: 0 1px 0 0 $col_neutral_gray_2;
+        }
+      }
+      & .dx-texteditor-container {
+        margin: 7px;
+        height: 33px;
+        border: 1px solid $col_neutral_gray_1;
+        width: 350px;
+      }
+    }
+    &[aria-colindex="4"] > div {
+      &.dx-texteditor {
+        border-right: none;
+        border-left: none;
+      }
+      &.dx-state-hover {
+        border-right: none;
+        box-shadow: none;
+        & .dx-texteditor-container {
+          box-shadow: 0 1px 0 0 $col_neutral_gray_2;
+        }
+      }
+      & .dx-texteditor-container {
+        margin: 7px;
+        height: 33px;
+        border: 1px solid $col_neutral_gray_1;
+        width: 150px;
       }
     }
     &[aria-colindex="6"] > div {
@@ -124,6 +159,7 @@
       height: 48px;
       border-top: 1px solid $col_neutral_gray_2;
       border-bottom: 1px solid $col_neutral_gray_2;
+      font-size: 12px;
       &.text-truncate {
         padding: 0 20px;
       }   
@@ -131,7 +167,7 @@
    
     &.editable-dropdown-cell .text-truncate {
       padding: 0 7px;
-      border: 1px solid #e2e2e7;
+      border: 1px solid $col_gray_1;
       font-size: 12px;
       line-height: 34px;
       height: 36px;
