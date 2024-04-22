@@ -449,7 +449,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         e.row.data.previousVersions.expanded = false;
         e.component.collapseRow(e.component.getKeyByRowIndex(e.row.rowIndex));
       }
-      else{
+      else if (e.row.data.previousVersions.hasPreviousDrawings){
         e.row.data.previousVersions.expanded = true;
         e.component.expandRow(e.component.getKeyByRowIndex(e.row.rowIndex));
         const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
@@ -457,12 +457,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         console.log(selectedRow);
       }
     }
-    // else if (e.row.data.previousVersions.expanded === true){
-    //   const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
-    //   selectedRow.classList.add('row-expanded');
-    // }
-
-
   }
 
   onRowClick(e: any) {
