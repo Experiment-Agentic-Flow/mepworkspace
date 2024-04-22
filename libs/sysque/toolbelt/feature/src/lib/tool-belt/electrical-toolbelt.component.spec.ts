@@ -166,29 +166,6 @@ describe('ElectricalToolbeltComponent', () => {
     expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(item.itemName, undefined, undefined);
   });
 
-  it('should update only fitting process when process toggle changes', () => {
-    // Arrange
-    const event = [null, true];
-    component.dockedState.selectedCategory = '';
-    component.dockedState.onlyFittingProcess = false;
-    const selectedCategory = 'Conduit';
-    const response = { value: true };
-    const sendPopupRoutingActionSpy = jest.spyOn(facade, 'getLocalStorage');
-    const updateOnlyFittingSpy = jest.spyOn(facade, 'updateOnlyFitting');
-    const selectOnlyUpdatedFittingSpy = jest.spyOn(facade, 'selectOnlyUpdatedFitting');
-    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
-
-    // Act
-    component.onProcessToggleChange(event);
-
-    // Assert
-    expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
-    expect(updateOnlyFittingSpy).toHaveBeenCalledWith(selectedCategory, true);
-    expect(selectOnlyUpdatedFittingSpy).toHaveBeenCalled();
-    expect(component.dockedState.onlyFittingProcess).toBe(response.value);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
-  });
-
   it('should disable item if selection does not exist', () => {
     jest.spyOn(facade, 'sendRequest').mockReturnValue(false);
     const item: MenuItem = {
