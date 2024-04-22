@@ -183,7 +183,8 @@ export class WbsEffects {
             })
           );
         } else {
-          return this.wbsService.createForest(customerForest, treeToCreate).pipe(
+          treeToCreate.forestId = `${customerForest}_${this.environmentType}`;
+          return this.wbsService.createForest(treeToCreate).pipe(
             map((result) => {
               if (result) {
                 return WbsActions.createCustomerForestWbsSuccess({
@@ -500,8 +501,9 @@ export class WbsEffects {
       ofType(WbsActions.createAdditionalTreesForForest),
       withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
       switchMap(([action, featureNewCompanyWBSPage]) => {
-        const additionalTrees: Observable<ServiceResponse<WbsTreeResponse>>[] = [];
-        action.referenceTreeIdNameList.forEach((referenceTree) => {
+        if(!featureNewCompanyWBSPage) {
+          const additionalTrees: Observable<ServiceResponse<WbsTreeResponse>>[] = [];
+          action.referenceTreeIdNameList.forEach((referenceTree) => {
           const treeToCreate: WbsTreeToCreate = {
             forestId: action.forestId,
             id: referenceTree.treeId,
@@ -533,6 +535,40 @@ export class WbsEffects {
             );
           })
         );
+        } else {
+          let treesToCreate: WbsTreeToCreate[] = [];
+          action.referenceTreeIdNameList.forEach((referenceTree) => {
+          const treeToCreate: WbsTreeToCreate = {
+            forestId: action.forestId,
+            id: referenceTree.treeId,
+            treeName: referenceTree.treeName,
+            accountPolicyClaim: action.customerId,
+          };
+          treesToCreate.push(treeToCreate);
+          });
+          return this.wbsService.createTrees(action.forestId, treesToCreate).pipe(
+            map((result) => {
+              return WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: result });
+            }),
+            catchError((error) => {
+              if (error.retry === true) {
+                return of(
+                  WbsActions.checkExistingCustomerTrees({
+                    forestId: action.forestId,
+                    referenceTreeIdNameList: action.referenceTreeIdNameList,
+                  })
+                );
+              }
+              return of(
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestAdditionalWorkBreakdownCategoriesFailed'
+                  ),
+                  error,
+                })
+              );
+            })
+          )}
       })
     )
   );
