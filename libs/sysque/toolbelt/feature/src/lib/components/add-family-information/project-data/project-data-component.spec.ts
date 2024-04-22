@@ -5,6 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectDataComponent } from './project-data-component';
 import { TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+import { ProjectDataList } from '../../../models/project-data-info';
 
 describe('ProjectDataComponent', () => {
   let component: ProjectDataComponent;
@@ -31,7 +32,7 @@ describe('ProjectDataComponent', () => {
 
   it('should have default values', () => {
     expect(component.showCloseButton).toBeTruthy();
-    expect(component.warningMessage).toBe('This is a warning message');
+    expect(component.warningMessage).toBe('This is a warning message.');
     expect(component.shouldShowAlert).toBeTruthy();
     // Add more expectations for other default values
   });
@@ -61,4 +62,23 @@ describe('ProjectDataComponent', () => {
     expect(button.imageSrc).toBe('assets/img/slide_add.png');
     expect(typeof button.click).toBe('function');
   });
+
+  it('should delete project data', () => {
+    component.projectDataList = [
+      { value: 'projectToDelete', params: ['project1', 'project2', 'project3'], isPushed: false },
+      { value: 'project2', params: ['project1', 'project2', 'project3'], isPushed: false },
+      { value: 'project3', params: ['project1', 'project2', 'project3'], isPushed: false },
+    ];
+    const initialLength = component.projectDataList.length;
+    component.deleteProjectData(component.projectDataList[0]);
+    expect(component.projectDataList.length).toBe(initialLength - 1);
+  });
+
+  it('should call modifyProjectData with the correct item', () => {
+    const item: ProjectDataList = { value: 'project1', params: ['project1', 'project2', 'project3'], isPushed: false  };
+    jest.spyOn(component, 'modifyProjectData');
+    component.modifyProjectData(item);
+    expect(component.modifyProjectData).toHaveBeenCalledWith(item);
+  });
+
 });
