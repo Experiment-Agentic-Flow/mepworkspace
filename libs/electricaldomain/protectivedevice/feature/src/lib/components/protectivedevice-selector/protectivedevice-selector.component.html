@@ -1,0 +1,17 @@
+<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen
+    *ngIf="getFilteredResponse | async; let getFilteredResponse">
+    <div style="width:100%">
+        <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
+            <span class="common-toolbar-text">Protective Device Selector</span>
+            <span class="common-toolbar-spacer"></span>
+        </mat-toolbar>
+    </div>
+
+    <div class="common-nav-content-area" style="width:100%">
+        <div class="common-item-content-area">
+            <div *ngFor="let item of getFilteredResponse.items">
+                {{item.manufacturer}} + {{item.family}} + {{item.type}} + {{item.protection}}
+            </div>
+        </div>
+    </div>
+</div>

@@ -145,4 +145,8 @@ export class SplitPrimaryDrawingFacade {
   toggleTakeoff(toggleTakeoff: boolean) {
     this.store.dispatch(SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff }));
   }
+
+  setIsPrimaryDrawingLoaded(isPrimaryDrawingLoaded: boolean) {
+    this.store.dispatch(SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded }));
+  }
 }

@@ -14,8 +14,6 @@ export class CreateSystemCategoryDialog implements PopupDialog {
     const systemOptions = new SystemOptions();
     systemOptions.buttonLabel = 'Create';
     sysquePopupConfig.data = systemOptions;
-    sysquePopupConfig.dragEnabled = true;
-    sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 505;
     if (componentTitle === GlobalConstants.CREATE_CATEGORY_NAME_DIALOG) {
       sysquePopupConfig.height = 223;
@@ -23,7 +21,5 @@ export class CreateSystemCategoryDialog implements PopupDialog {
       sysquePopupConfig.height = 277;
     }
     sysquePopupConfig.componentTitle = componentTitle;
-    sysquePopupConfig.hideOnOutsideClick = false;
-    sysquePopupConfig.showCloseButton = true;
   }
 }
