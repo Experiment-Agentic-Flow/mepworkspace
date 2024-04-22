@@ -276,7 +276,7 @@ describe('WbsService', () => {
       ];
 
       let treesResponse = [];
-      subject.createTrees(forestId, treesToCreate).subscribe(response => treesResponse.push(response));
+      subject.createTrees(treesToCreate).subscribe(response => treesResponse.push(response));
 
       const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/createtrees`);
       req.flush(expectedTrees);
@@ -306,7 +306,7 @@ describe('WbsService', () => {
       const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
 
       let errors = [];
-      subject.createTrees(forestId, treesToCreate).subscribe({
+      subject.createTrees(treesToCreate).subscribe({
         error: (result) => {
           errors.push(result);
         }
@@ -342,7 +342,7 @@ describe('WbsService', () => {
       ];
 
       let errors = [];
-      subject.createTrees(forestId, treesToCreate).subscribe({
+      subject.createTrees(treesToCreate).subscribe({
         error: (result) => {
           errors.push(result);
         }

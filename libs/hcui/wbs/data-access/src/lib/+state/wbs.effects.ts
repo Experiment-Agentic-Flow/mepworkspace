@@ -537,7 +537,7 @@ export class WbsEffects {
           };
           treesToCreate.push(treeToCreate);
           });
-          return this.wbsService.createTrees(action.forestId, treesToCreate).pipe(
+          return this.wbsService.createTrees(treesToCreate).pipe(
             map((result) => {
               return WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: result });
             }),
