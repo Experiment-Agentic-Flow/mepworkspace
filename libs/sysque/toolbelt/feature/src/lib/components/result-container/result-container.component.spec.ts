@@ -272,7 +272,21 @@ describe('ResultContainerComponent', () => {
       position: '',
       specId: '',
       imageDescriptionType: ImageDescriptionType.IDS,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
 
     const item = component.setItemProperties();
