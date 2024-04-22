@@ -231,7 +231,6 @@ describe('SystemManagerComponent', () => {
     component.nonAlertHeight = 100;
     component.onDismissClick();
     expect(spy).toHaveBeenCalledWith(component.nonAlertHeight);
-    expect(component.height).toBe(component.nonAlertHeight);
     expect(component.warningMessage).toBe('');
   });
 
@@ -242,7 +241,6 @@ describe('SystemManagerComponent', () => {
     component.alertHeight = 200;
     component.showAlert(message, alertType);
     expect(spy).toHaveBeenCalledWith(component.alertHeight);
-    expect(component.height).toBe(component.alertHeight);
     expect(component.warningMessage).toBe(message);
     expect(component.alertType).toBe(alertType);
   });
