@@ -7,7 +7,7 @@ import { AssemblyLibrarySearchServiceNew } from '../services/assembly-library-se
 import { AssemblyLibrarySearchAdapterFactory } from './assembly-library-search-adapter.factory';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 import { of } from 'rxjs';
 
 describe('AssemblyLibrarySearchAdapterFactory', () => {
@@ -15,7 +15,7 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const assemblyLibrarySearchServiceNewStub = MockService(AssemblyLibrarySearchServiceNew);
     const toastServiceStub = MockService(MepToastService);
-    const licenseStub = MockService(LicenseFacade, {
+    const assembliesApiStub = MockService(AssembliesApi, {
       featureDevTrimbleCreatorReplacement$: of(false),
     });
 
@@ -34,7 +34,7 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: AssemblyLibrarySearchServiceNew, useFactory: () => assemblyLibrarySearchServiceNewStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseStub },
+        { provide: AssembliesApi, useFactory: () => assembliesApiStub },
       ],
     });
   });
@@ -50,13 +50,13 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
     const searchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
     const toastService = TestBed.inject(MepToastService);
     const translocoService = TestBed.inject(TranslocoService);
-    const licenseFacade = TestBed.inject(LicenseFacade);
+    const assembliesApi = TestBed.inject(AssembliesApi);
 
     const rootFolderPath = 'Electrical';
     const adapter = subject.createAdapter(rootFolderPath);
 
     expect(adapter).toEqual(
-      new AssemblyLibrarySearchAdapter(searchService, searchServiceNew, toastService, translocoService, rootFolderPath, licenseFacade)
+      new AssemblyLibrarySearchAdapter(searchService, searchServiceNew, toastService, translocoService, rootFolderPath, assembliesApi)
     );
   });
 });

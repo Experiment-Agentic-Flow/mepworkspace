@@ -4,7 +4,7 @@ import { LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcwork
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { Observable, forkJoin } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
@@ -42,17 +42,24 @@ export class AssemblyLibrarySearchServiceNew {
       `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`);
   }
 
-  getAssemblies(folderId: string, pageNumber: number, pageSize: number): Observable<AssemblyLibrarySearchResponse> {
+  getAssemblies(folderId: string, pageNumber: number, pageSize: number = 100): Observable<AssemblyLibrarySearchResponse> {
     let queryParams = new URLSearchParams();
     queryParams.append('ListId', folderId);
     queryParams.append('PageNumber', pageNumber.toString());
     queryParams.append('PageSize', pageSize.toString());
     return this.httpClient.get<any>(`${this.config.assemblyServiceURI}/assemblies?${queryParams.toString()}`).pipe(
-      map((files) => {
+      map((assembly) => {
+        if (!assembly || assembly.totalItems == 0) {
+          const emptyResponse: AssemblyLibrarySearchResponse = {
+            totalItems: 0,
+            items: []
+          };
+          return emptyResponse;
+        }
         const index = (pageNumber - 1) * pageSize;
         const searchResponse: AssemblyLibrarySearchResponse = {
-          totalItems: files.totalItems,
-          items: files.items.splice(index, pageSize).map((fileItem) => this.mapFileToAssembly(fileItem)),
+          totalItems: assembly.totalItems,
+          items: assembly.items.splice(index, pageSize).map((fileItem) => this.mapFileToAssembly(fileItem)),
         };
 
         return searchResponse;
@@ -70,9 +77,15 @@ export class AssemblyLibrarySearchServiceNew {
   }
 
   getAssemblyDetails(assemblyId): Observable<any> {
-    return this.getAssembly(assemblyId).pipe(
-      switchMap((assembly) => {
-        return this.loadAssemblyComponentDetails(assembly);
+    // Note: Workbench does not allow assembly to have > 100 items
+    // If > 100 items is desired, follow AssembliesService paging implementation
+    let pageNumber = 1;
+    return this.getAssemblyItems(assemblyId, pageNumber).pipe(
+      switchMap((assemblyItems) => {
+        if (!assemblyItems || assemblyItems.totalItems == 0) {
+          return of([]);
+        }
+        return this.loadAssemblyComponentDetails(assemblyItems);
       })
     );
   }
@@ -104,9 +117,11 @@ export class AssemblyLibrarySearchServiceNew {
     });
   }
 
-  getAssembly(assemblyId): Observable<LengthCountAssemblyDetail> {
+  getAssemblyItems(assemblyId: string, pageNumber: number, pageSize: number = 100): Observable<LengthCountAssemblyDetail> {
     let queryParams = new URLSearchParams();
     queryParams.append('AssemblyId', assemblyId);
+    queryParams.append('PageNumber', pageNumber.toString());
+    queryParams.append('PageSize', pageSize.toString());
     return this.httpClient.get<any>(`${this.config.assemblyServiceURI}/items?${queryParams.toString()}`);
   }
 }

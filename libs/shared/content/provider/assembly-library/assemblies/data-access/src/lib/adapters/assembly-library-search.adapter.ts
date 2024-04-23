@@ -13,7 +13,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Guid } from 'guid-typescript';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { TranslocoService } from '@ngneat/transloco';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 
 export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
@@ -30,9 +30,9 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private rootFolderPath: string | string[],
-    private licenseFacade: LicenseFacade,
+    private assembliesApi: AssembliesApi,
   ) {
-    this.licenseFacade.featureDevTrimbleCreatorReplacement$.subscribe((featureFlag) => {
+    this.assembliesApi.featureDevTrimbleCreatorReplacement$.subscribe((featureFlag) => {
       this.featureDevTrimbleCreatorReplacement = featureFlag;
     });
   }

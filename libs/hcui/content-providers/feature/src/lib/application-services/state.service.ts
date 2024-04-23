@@ -11,4 +11,5 @@ export abstract class StateService {
   abstract isFlagsLoaded$: Observable<boolean>;
   abstract laborUnits$: Observable<LaborUnits>;
   abstract isTopazExtendedAttributesEnabled$: Observable<boolean>;
+  abstract featureDevTrimbleCreatorReplacement$: Observable<boolean>;
 }

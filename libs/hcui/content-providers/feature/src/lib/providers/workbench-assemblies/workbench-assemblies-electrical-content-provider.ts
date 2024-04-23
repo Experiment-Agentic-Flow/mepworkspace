@@ -27,7 +27,6 @@ import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class WorkbenchAssembliesElectricalContentProvider implements ContentProvider {
@@ -43,9 +42,8 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
     private translocoService: TranslocoService,
     private stateService: StateService,
     private toastService: MepToastService,
-    private licenseFacade: LicenseFacade,
   ) {
-    this.licenseFacade.featureDevTrimbleCreatorReplacement$.subscribe((featureFlag) => {
+    this.stateService.featureDevTrimbleCreatorReplacement$.pipe(takeUntilDestroyed()).subscribe((featureFlag) => {
       this.featureDevTrimbleCreatorReplacement = featureFlag;
     });
 

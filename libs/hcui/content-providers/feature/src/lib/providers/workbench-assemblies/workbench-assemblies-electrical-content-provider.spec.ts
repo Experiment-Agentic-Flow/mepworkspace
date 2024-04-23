@@ -22,7 +22,6 @@ import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimatin
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('WorkbenchAssembliesElectricalContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
@@ -59,9 +58,6 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
-    });
-
-    const licenseStub = MockService(LicenseFacade, {
       featureDevTrimbleCreatorReplacement$: of(false),
     });
 
@@ -94,7 +90,6 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
         { provide: WorkbenchAssembliesSearchConfigFactory, useFactory: () => workbenchAssembliesSearchConfigFactory },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseStub },
       ],
     });
   });

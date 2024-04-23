@@ -1,0 +1,8 @@
+{
+  "name": "shared-content-provider-assembly-library-assemblies-api",
+  "$schema": "../../../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/content/provider/assembly-library/assemblies/api/src",
+  "prefix": "mep",
+  "tags": ["scope:assembly-library", "type:api"]
+}
