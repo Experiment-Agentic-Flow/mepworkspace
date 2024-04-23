@@ -11,3 +11,9 @@ div.row {
 div.col {
     display: table-cell;
 }
+
+.col-centre-align {
+    width: 1200px;
+    display: table-cell;
+    text-align: center;
+}
