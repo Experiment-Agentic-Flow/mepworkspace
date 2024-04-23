@@ -40,7 +40,7 @@ namespace hcui_e2e.Helpers.SearchReplace
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _searchAndReplacePage.ClickLibraryLink();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _searchAndReplacePage.ClickContentSourcesDropdownArrow();
       _searchAndReplacePage.SelectContentSource(contentSource);
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();

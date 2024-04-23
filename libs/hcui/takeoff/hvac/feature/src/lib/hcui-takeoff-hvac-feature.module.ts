@@ -18,13 +18,6 @@ import { SharedUserInterfaceMepDynamicFormModule } from '@hcworkspace/shared/use
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { HvacTakeoffToolbarComponent } from './components/hvac-takeoff-toolbar/hvac-takeoff-toolbar.component';
 
-export const takeoffHvacFeatureRoutes: Route[] = [
-  {
-    path: 'takeoff',
-    component: HvacTakeoffComponent,
-  },
-];
-
 @NgModule({
   imports: [
     CommonModule,
@@ -35,7 +28,6 @@ export const takeoffHvacFeatureRoutes: Route[] = [
     HcuiTakeoffHvacDataAccessModule,
     HcuiTakeoffCoreFeatureModule,
     SharedEstimatingUserInterfaceContentModule,
-    RouterModule.forChild(takeoffHvacFeatureRoutes),
     DxNumberBoxModule,
     SharedUserInterfaceMepDynamicFormModule,
     HcuiWbsFeatureModule,
