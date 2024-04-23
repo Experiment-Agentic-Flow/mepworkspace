@@ -360,7 +360,7 @@ describe('MenuUpdater', () => {
   });
 
   it('should add ""Delete", "Place hanger", "Take Off as MultiRack Hanger", "Download Latest Fitting" to menu for Dockable', () => {
-    const defaultCategory = "BuildingLayout";
+    const selectedCategory = "BuildingLayout";
     const item: Item = {
       itemType: "AddDefaultItem",
       isSysQueConnectOn: false,
@@ -407,7 +407,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: ''
     };
-    menuUpdater.menuItemsUpdate(item,defaultCategory , 'Dockable', "Conduit",);
+    menuUpdater.menuItemsUpdate(item,"Conduit" , 'Dockable', selectedCategory);
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
