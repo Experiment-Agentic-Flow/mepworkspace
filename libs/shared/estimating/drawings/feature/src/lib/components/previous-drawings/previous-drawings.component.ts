@@ -1,43 +1,21 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
-import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
-import { ScalesService } from '../../services/scales.service';
-import { featureScopeName } from '../../transloco.scope';
 import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
-import { AddDrawingsMode } from '../drawing-grid/drawing-grid.component';
 
 @Component({
   selector: 'mep-previous-drawings',
   templateUrl: './previous-drawings.component.html',
   styleUrls: ['./previous-drawings.component.scss'],
 })
-export class PreviousDrawingsComponent implements OnInit {
-  AddDrawingMode = AddDrawingsMode;
+export class PreviousDrawingsComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
-  private drawings: Drawing[];
-  disableDeleteDrawing$ = new BehaviorSubject(true);
-  newDrawingName: string;
-  oldDrawingName: string;
-  scalesData: Array<Scale> = [];
-  scalesMenuData;
-  scaleMultiplier = null;
-  selectAll = false;
-  userId: string = undefined;
-  selectedEstimateId: string;
-  selectedEstimateName: string;
-  currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
+  private previousDrawings: Drawing[];
 
   @Input() key: string;
 
@@ -53,77 +31,31 @@ export class PreviousDrawingsComponent implements OnInit {
       this.drawingsFacade.convertingDrawings$,
     ]).pipe(
       map(([all, converting]) => [
-        ...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)),
+        ...all.filter((d) => d.isDigitalDrawing),
         ...(converting as Drawing[]),
       ])
     );
 
     this.drawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawings) => {
-      this.drawings = drawings;
+      this.previousDrawings = drawings.filter((d) => d.activeVersionId === this.key);
       this.configureGridOptions();
     });
   }
 
   private configureGridOptions() {
     this.gridOptions = {...this.previousDrawingsGridConfig.getGridOptions()};
-    this.gridOptions.dataSource = this.drawings.filter((d) => d.activeVersionId === this.key);
+    this.gridOptions.dataSource = this.previousDrawings;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.keyExpr = 'id';
-    this.gridOptions.selection.mode = 'multiple';
-    this.gridOptions.selection.selectAll = this.selectAll;
-    this.gridOptions.selection.selectAllMode = 'allPages';
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.showColumnHeaders = false;
-    this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.showBorders = false;
   }
 
-  getScalesData(drawing) {
-    if (drawing?.hasAnnotations && drawing?.scale?.scaleType !== ScaleType.NoScale) {
-      return this.scalesData.filter((x) => x.scaleType !== ScaleType.NoScale);
-    }
-    return this.scalesData;
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
-
-  onOptionChanged(e) {
-    if (e?.name === 'editing') {
-      if (e.value?.length === 1 && e.value[0].data?.status) {
-        this.drawingsFacade.editDrawingStatus(e.value[0].key, e.value[0].data.status, e.previousValue[0]?.data.status);
-      }
-    }
-  }
-
-  // private onEditorPreparing({ parentType, editorOptions, row, dataField }: any) {
-  //   if (parentType === 'dataRow' && row.data?.isConverting) {
-  //     editorOptions.disabled = true;
-  //   }
-  //   if (parentType === 'dataRow' && dataField === 'status') {
-  //     editorOptions.searchEnabled = false;
-  //     editorOptions.placeholder = this.translocoService.translate(
-  //       `${featureScopeName}.newDrawingList.drawingStatus.none`
-  //     );
-  //   } else if (parentType === 'dataRow' && dataField === 'scaleId') {
-  //     const scalesData = this.getScalesData(row.data);
-  //     editorOptions.searchEnabled = false;
-  //     const orphanedScale = this.scalesData.find((drawing) => drawing.id === row.data?.scaleId);
-
-  //     if (
-  //       (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations) ||
-  //       (!row.data?.imagePath && !row.data?.pngPath)
-  //     ) {
-  //       editorOptions.disabled = true;
-  //     } else if (row.data?.scale && row.data?.scaleId !== NOT_SET_SCALE_ID && !orphanedScale) {
-  //       editorOptions.dataSource = [row.data?.scale, ...scalesData];
-  //     } else {
-  //       editorOptions.dataSource = scalesData;
-  //     }
-
-  //     editorOptions.placeholder = this.translocoService.translate(`${featureScopeName}.newDrawingList.noScaleSelected`);
-  //   } else if (parentType === 'dataRow' && dataField === 'name') {
-  //     editorOptions.maxLength = 250;
-  //   }
-  // }
 }

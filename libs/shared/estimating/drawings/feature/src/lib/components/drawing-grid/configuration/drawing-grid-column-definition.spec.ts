@@ -107,6 +107,14 @@ describe('DrawingGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'showHidePreviousVersions',
+        expected: {
+          dataField: 'previousVersions',
+          cssClass: 'read-only-cell',
+          width: '10%',
+        },
+      },
+      {
         propertyName: 'blank1',
         expected: { dataField: 'blank1', dataType: 'string', cssClass: 'read-only-cell', width: '2%'},
       },
