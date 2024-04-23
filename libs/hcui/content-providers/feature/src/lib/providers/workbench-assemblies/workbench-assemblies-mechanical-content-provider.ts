@@ -24,7 +24,8 @@ import {
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class WorkbenchAssembliesMechanicalContentProvider implements ContentProvider {
@@ -38,14 +39,15 @@ export class WorkbenchAssembliesMechanicalContentProvider implements ContentProv
     private assemblyLibrarySearchServiceNew: AssemblyLibrarySearchServiceNew,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
-    private licenseFacade: LicenseFacade,
+    private stateService: StateService,
+
   ) {
     this.searchConfigFactory
       .getSearchConfig(DiscriminatorIndustry.Mechanical)
       .subscribe((config) => {
         this.contentSearchConfig = config;
       });
-    this.licenseFacade.featureDevTrimbleCreatorReplacement$.subscribe((featureFlag) => {
+    this.stateService.featureDevTrimbleCreatorReplacement$.pipe(takeUntilDestroyed()).subscribe((featureFlag) => {
       this.featureDevTrimbleCreatorReplacement = featureFlag;
     });
   }

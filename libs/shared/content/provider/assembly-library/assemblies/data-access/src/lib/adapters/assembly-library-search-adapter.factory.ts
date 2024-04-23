@@ -5,7 +5,7 @@ import { AssemblyLibrarySearchService } from '../services/assembly-library-searc
 import { AssemblyLibrarySearchServiceNew } from '../services/assembly-library-search-new.service';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { TranslocoService } from '@ngneat/transloco';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 
 @Injectable({ providedIn: SharedContentProviderAssemblyLibraryAssembliesDataAccessModule })
 export class AssemblyLibrarySearchAdapterFactory {
@@ -14,7 +14,7 @@ export class AssemblyLibrarySearchAdapterFactory {
     private assemblyLibrarySearchServiceNew: AssemblyLibrarySearchServiceNew,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private licenseFacade: LicenseFacade,
+    private assembliesApi: AssembliesApi,
   ) {}
 
   createAdapter(rootFolderPath: string | string[]) {
@@ -24,7 +24,7 @@ export class AssemblyLibrarySearchAdapterFactory {
       this.toastService,
       this.translocoService,
       rootFolderPath,
-      this.licenseFacade
+      this.assembliesApi
     );
     return adapter;
   }

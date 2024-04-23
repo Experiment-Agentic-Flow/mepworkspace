@@ -17,6 +17,7 @@ export class ContentProvidersStateService extends StateService {
   isFlagsLoaded$: Observable<boolean>;
   laborUnits$: Observable<LaborUnits>;
   isTopazExtendedAttributesEnabled$: Observable<boolean>;
+  featureDevTrimbleCreatorReplacement$: Observable<boolean>;
 
   constructor(licenseFacade: LicenseFacade, estimateFacade: EstimatesFacade) {
     super();
@@ -34,5 +35,6 @@ export class ContentProvidersStateService extends StateService {
       )
     );
     this.isTopazExtendedAttributesEnabled$ = licenseFacade.featureTopazExtendedAttributes$;
+    this.featureDevTrimbleCreatorReplacement$ = licenseFacade.featureDevTrimbleCreatorReplacement$;
   }
 }

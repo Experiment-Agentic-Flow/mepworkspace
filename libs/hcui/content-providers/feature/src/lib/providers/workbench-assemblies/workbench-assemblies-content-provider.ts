@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { catchError, map, takeWhile } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import { AssemblyType, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -16,7 +16,6 @@ import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
@@ -30,12 +29,11 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     private translocoService: TranslocoService,
     private stateService: StateService,
     private toastService: MepToastService,
-    private licenseFacade: LicenseFacade,
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
     });
-    this.licenseFacade.featureDevTrimbleCreatorReplacement$.subscribe((featureFlag) => {
+    this.stateService.featureDevTrimbleCreatorReplacement$.pipe(takeUntilDestroyed()).subscribe((featureFlag) => {
       this.featureDevTrimbleCreatorReplacement = featureFlag;
     });
   }

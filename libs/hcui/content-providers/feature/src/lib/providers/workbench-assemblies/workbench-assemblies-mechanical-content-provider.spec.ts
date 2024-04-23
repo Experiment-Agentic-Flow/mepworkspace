@@ -17,7 +17,7 @@ import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { StateService } from '../../application-services/state.service';
 
 
 describe('WorkbenchAssembliesMechanicalContentProvider', () => {
@@ -50,11 +50,11 @@ describe('WorkbenchAssembliesMechanicalContentProvider', () => {
         });
       },
     });
-
-    const licenseStub = MockService(LicenseFacade, {
+    
+    const stateServiceStub = MockService(StateService, {
       featureDevTrimbleCreatorReplacement$: of(false),
     });
-
+    
     const workbenchAssembliesSearchConfigFactory = MockService(WorkbenchAssembliesSearchConfigFactory, {
       getSearchConfig: () =>
         of({
@@ -83,7 +83,7 @@ describe('WorkbenchAssembliesMechanicalContentProvider', () => {
         { provide: AssemblyLibrarySearchServiceNew, useFactory: () => assemblyLibrarySearchServiceNew },
         { provide: WorkbenchAssembliesSearchConfigFactory, useFactory: () => workbenchAssembliesSearchConfigFactory },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
-        { provide: LicenseFacade, useFactory: () => licenseStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });

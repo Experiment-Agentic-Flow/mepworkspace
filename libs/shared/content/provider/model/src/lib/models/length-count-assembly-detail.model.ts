@@ -9,7 +9,11 @@ export interface LengthCountAssemblyDetail {
   subgroup?: string;
   tradeDiscipline?: string;
   components?: LengthCountAssemblyComponent[];
-  items?: LengthCountAssemblyComponent[]; // New Workbench Endpoint - remove components
   path?: string;
   downloadUrl?: string;
+
+  // New Workbench Endpoint - remove components
+  items?: LengthCountAssemblyComponent[];
+  totalItems?: number;
+  totalPages?: number;
 }
