@@ -28,7 +28,7 @@ Scenario: Draw a polygon workspace with default name and scale on custom layer a
 
   Examples: 
     | regionIndustry | unitOfMeasure                | 
-    # | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
 @basicDrawPolygonWorkspace
@@ -45,7 +45,7 @@ Scenario: Draw a polygon workspace with custom name and default scale on default
     | LcSelenium     | Imperial (feet, inches)      | 
     # | LcSelenium     | Metric (centimeters, meters) |
 
-@basicDrawPolygonWorkspace
+@basicDrawPolygonWorkspace 
 Scenario: Draw a polygon workspace with default name and custom scale on custom layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -57,7 +57,7 @@ Scenario: Draw a polygon workspace with default name and custom scale on custom 
 
   Examples: 
     | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
+    #| LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
 @annotationLock @ignore
