@@ -53,6 +53,15 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     };
   }
 
+  onCellClick(e){
+    if (this.mepGridApi.isNewRowActive() ) {
+      e.event.stopImmediatePropagation();
+      if (e.component.hasEditData()) {
+        e.component.saveEditData();
+      }
+    }
+  }
+
   onGridApiReady(gridApi) {
     this.mepGridApi = gridApi;
   }
@@ -115,6 +124,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
           text: this.translocoService.translate('wbs.grid.toolbar.createTag'),
           disableItem$: this.createTagDisabled$,
           itemClicked: (action: MEPToolbarItem) => {
+            this.mepGrid?.dxGrid?.instance?.deselectAll();
             this.mepGrid?.dxGrid?.instance.addRow();
           },
         },
@@ -136,15 +146,6 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onEditCanceled = (event) => this.onEditCanceled(event);
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
-  }
-
-  onCellClick(e){
-    if (this.mepGridApi.isNewRowActive() ) {
-      e.event.stopImmediatePropagation();
-      if (e.component.hasEditData()) {
-        e.component.saveEditData();
-      }
-    }
   }
 
   private deleteTag() {

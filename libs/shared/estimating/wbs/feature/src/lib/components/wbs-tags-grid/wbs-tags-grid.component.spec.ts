@@ -105,6 +105,7 @@ describe('WbsTagsGridComponent', () => {
         addRow: jest.fn(),
         cancelEditData: jest.fn(),
         refresh: jest.fn(),
+        deselectAll: jest.fn(),
       }),
     } as DxDataGridComponent;
   }
@@ -145,12 +146,13 @@ describe('WbsTagsGridComponent', () => {
     );
   });
 
-  it('should add a new row when the create tag button is clicked', () => {
+  it('should deselect all rows and add a new row when the create tag button is clicked', () => {
     initializeComponent();
     component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
     component.gridOptions.toolbarOptions.items.find((item) => item.id === 'createWbsTag').itemClicked({});
 
     expect(component.mepGrid.dxGrid.instance.addRow).toHaveBeenCalled();
+    expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
   });
 
   describe('Disable create tag', () => {
@@ -471,5 +473,29 @@ describe('WbsTagsGridComponent', () => {
     component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteWbsTag').itemClicked({});
 
     expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+  });
+
+  it('should save data when there is an active row', () => {
+    initializeComponent();
+    const isNewRowActive = signal(true);
+    component.onGridApiReady({ isNewRowActive });
+
+    const event = {
+      event: {
+        stopImmediatePropagation: jest.fn()
+      },
+      component: {
+        hasEditData: () => {
+          return true;
+        },
+        saveEditData: jest.fn(),
+      },
+    };
+
+    fixture.detectChanges();
+
+    component.gridOptions.onCellClick(event as any);
+    expect(event.event.stopImmediatePropagation).toHaveBeenCalled();
+    expect(event.component.saveEditData).toHaveBeenCalled();
   });
 });
