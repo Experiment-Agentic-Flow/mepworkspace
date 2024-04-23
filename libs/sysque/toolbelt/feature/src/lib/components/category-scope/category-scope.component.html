@@ -9,7 +9,7 @@
         [items]="categoryList$ | async"
         [readOnly]="false"
         [disabled]="false"
-        [value]="defaultCategory"
+        [value]="selectedCategory"
         displayExpr="tabName"
         valueExpr="tabName"
         (onValueChanged)="onCategoryChanged($event)"
