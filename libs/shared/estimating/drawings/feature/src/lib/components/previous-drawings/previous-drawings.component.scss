@@ -50,6 +50,10 @@
     }
   }
 
+  ::ng-deep .dx-datagrid tr.dx-row.dx-data-row:nth-last-child(2) > td {
+    padding-bottom: 20px;
+  }
+
   ::ng-deep .dx-datagrid-rowsview .dx-row:hover {
     & > td {
       background-color: $col_white;
