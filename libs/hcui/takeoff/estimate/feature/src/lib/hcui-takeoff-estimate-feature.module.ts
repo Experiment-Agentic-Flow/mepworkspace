@@ -30,7 +30,6 @@ import {
   DxDataGridModule,
   DxNumberBoxModule,
   DxPopupModule,
-  DxToolbarModule,
   DxTooltipModule,
 } from 'devextreme-angular';
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
@@ -65,7 +64,6 @@ import { HcuiTakeoffRecommendedFeatureModule } from '@hcworkspace/hcui/takeoff/r
     RouterModule,
     FormsModule,
     ReactiveFormsModule,
-    DxToolbarModule,
     HcuiTakeoffEstimateUiModule.forRoot(),
     SharedContentUnifiedSearchFeatureModule,
     DxDataGridModule,
@@ -122,7 +120,7 @@ import { HcuiTakeoffRecommendedFeatureModule } from '@hcworkspace/hcui/takeoff/r
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
     TakeoffBottomPanelComponent,
-    UnableToEditAssemblyPopup
+    UnableToEditAssemblyPopup,
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,
@@ -139,6 +137,4 @@ import { HcuiTakeoffRecommendedFeatureModule } from '@hcworkspace/hcui/takeoff/r
     EstimateTakeoffComponent
   ],
 })
-export class HcuiTakeoffEstimateFeatureModule {
-
-}
+export class HcuiTakeoffEstimateFeatureModule {}

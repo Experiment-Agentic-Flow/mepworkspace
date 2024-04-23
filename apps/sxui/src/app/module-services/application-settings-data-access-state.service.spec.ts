@@ -7,7 +7,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('ApplicationSettingsDataAccessStateService', () => {
   const customerFacade = <any>{
-    selectedCustomer$: of(),
+    customer$: of(),
     sku$: of(),
   };
 
@@ -27,7 +27,7 @@ describe('ApplicationSettingsDataAccessStateService', () => {
 
   it('should provide the customerName', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = of(<any>{ accountName: 'Account Name' });
+    customerFacade.customer$ = of(<any>{ accountName: 'Account Name' });
 
     const emits = [];
     const subject = TestBed.inject(ApplicationSettingsDataAccessStateService);
