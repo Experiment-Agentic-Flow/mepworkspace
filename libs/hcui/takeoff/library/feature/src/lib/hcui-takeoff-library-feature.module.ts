@@ -13,16 +13,6 @@ import { LibraryTakeoffSearchComponent } from './container/library-takeoff-searc
 import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 
-export const takeoffLibraryFeatureRoutes: Route[] = [
-  {
-    path: 'library-takeoff',
-    component: LibraryTakeoffSearchComponent,
-    data: {
-      breadcrumb: { skip: true },
-    },
-  },
-];
-
 @NgModule({
   imports: [
     CommonModule,
@@ -31,7 +21,6 @@ export const takeoffLibraryFeatureRoutes: Route[] = [
     HcuiTakeoffLibraryDataAccessModule,
     HcuiTakeoffCoreFeatureModule,
     ReactiveFormsModule,
-    RouterModule.forChild(takeoffLibraryFeatureRoutes),
     SharedContentUnifiedSearchFeatureModule,
     SharedEstimatingUserInterfaceContentModule,
     TranslocoModule,

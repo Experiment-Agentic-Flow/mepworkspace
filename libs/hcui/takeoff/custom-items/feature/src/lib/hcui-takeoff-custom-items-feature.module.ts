@@ -20,16 +20,6 @@ import { CreateCustomItemDetailComponent } from './components/create-custom-item
 import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 
-export const takeoffCustomItemsFeatureRoutes: Route[] = [
-  {
-    path: 'customtakeoff',
-    component: CustomItemsTakeoffSearchComponent,
-    data: {
-      breadcrumb: { skip: true },
-    },
-  },
-];
-
 @NgModule({
   imports: [
     CommonModule,
@@ -43,7 +33,6 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
     ReactiveFormsModule,
     SharedEstimatingUserInterfaceContentModule,
     TranslocoLocaleModule,
-    RouterModule.forChild(takeoffCustomItemsFeatureRoutes),
     HcuiTakeoffAutomaticFittingsFeatureModule,
     HcuiWbsFeatureModule,
   ],
