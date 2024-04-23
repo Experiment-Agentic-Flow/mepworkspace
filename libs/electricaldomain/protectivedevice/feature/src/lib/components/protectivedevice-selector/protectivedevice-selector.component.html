@@ -10,7 +10,7 @@
     <div class="common-nav-content-area" style="width:100%">
         <div class="common-item-content-area">
             <div *ngFor="let item of selectionItems">
-                <modus-card height="150px" width="1000px" show-card-border="true" show-shadow-on-hover="true">
+                <modus-card height="150px" width="1200px" show-card-border="true" show-shadow-on-hover="true">
                     <h3 style="padding-left:25px;">{{getStringManufacturer()}}: {{item.manufacturer}}</h3>
 
                     <div class="table" style="padding:10px;">
@@ -30,11 +30,27 @@
                             </div>
                             <!-- 4th column -->
                             <div class="col" style="padding-left:45px;">
-                                <modus-button color="primary" (click)="select(item)">Select</modus-button>
+                                <modus-button color="primary" (click)="select(item)">
+                                    {{getStringSelect()}}
+                                </modus-button>
                             </div>
                         </div>
                     </div>
                 </modus-card>
+            </div>
+            <div class="table">
+                <!-- 1st row -->
+                <div class="row">
+                    <!-- 1st column -->
+                    <div class="col-centre-align">
+                        <modus-badge size="large" color="primary" type="text" style="vertical-align:bottom;">
+                            {{getPdCountString()}}
+                        </modus-badge>
+                        <modus-button *ngIf="showLoadMoreButton()" color="primary" (click)="showMore()">
+                            {{getStringShowMore()}}
+                        </modus-button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
