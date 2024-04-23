@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Input } from '@angular/core';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
@@ -7,8 +11,8 @@ import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types
   styleUrls: ['./assign-project-parameter-values.component.scss'],
 })
 export class AssignProjectParameterValuesComponent {
-  alertType = AlertType.Warning;
-  warningMessage = `test message for add project Parameter dialog`;
+  public alertType = AlertType.Warning;
+  public warningMessage = `test message for add project Parameter dialog`;
 
   public projectParameterValues: AssignProjectParameterValuesVm[];
 
@@ -17,7 +21,7 @@ export class AssignProjectParameterValuesComponent {
     this.projectParameterValues = new Array<AssignProjectParameterValuesVm>(6).fill({ size: 'A', value: 'Text' });
   }
 
-  onParameterNameValueChange(newValue: string, item: AssignProjectParameterValuesVm) {
+  public onParameterNameValueChange(newValue: string, item: AssignProjectParameterValuesVm): void {
     // to do
     item.value = newValue;
   }

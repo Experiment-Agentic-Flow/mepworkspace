@@ -75,7 +75,21 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     position: '',
     specId: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: ''
+    itemPath: '',
+    systemName: '',
+    isFromEdit: false,
+    isFromDuplicate: false,
+    electricalType: '',
+    isClearence: false,
+    partType: '',
+    isWall: false,
+    connectorCount: 0,
+    serviceTypeColor: '',
+    lineWeight: '',
+    linePattern: '',
+    length: '',
+    serviceTypes: [],
+    supportDiscipline: ''
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -103,7 +117,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   ]);
 
   constructor(
-    @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade) {}
+    @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade) { }
 
   ngOnInit(): void {
     this.subscribeToLocalStorageUpdates();
@@ -120,7 +134,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       if (data === GlobalConstants.SELECTED_TAB_TREE_VIEW) {
         this.resultInformation = [];
       }
-    });    
+    });
   }
 
   ngOnDestroy(): void {
@@ -272,7 +286,21 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       position: '',
       specId: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     return itemAdedd;
   }
