@@ -1653,33 +1653,33 @@ describe('OrderDetailsComponent', () => {
           describe('Non-Draft Order >', () => {
             [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach(
               (testOrderStatus) => {
-                // ['required-date'].forEach((field) => {
-                //   it(`should display ${field} field as required when the order status is ${testOrderStatus}`, () => {
-                //     const orderSubject = new Subject<OrderResponse>();
-                //     const ordersFacade = TestBed.inject(OrdersFacade);
-                //     ordersFacade.order$ = orderSubject.asObservable();
-                //
-                //     const projetSubject = new Subject<ProcurementProjectResponse>();
-                //     const stateService = TestBed.inject(StateService);
-                //     stateService.selectedProject$ = projetSubject.asObservable();
-                //
-                //     fixture = TestBed.createComponent(OrderDetailsComponent);
-                //
-                //     fixture.componentInstance.tabs = getTabValues();
-                //
-                //     fixture.detectChanges();
-                //     isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
-                //     fixture.detectChanges();
-                //
-                //     orderSubject.next({...mockOrder, status: {value: testOrderStatus}, requiredByDate: undefined});
-                //     projetSubject.next(mockSelectedProject);
-                //     fixture.detectChanges();
-                //
-                //     const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
-                //       .nativeElement as HTMLLabelElement;
-                //     expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
-                //   });
-                // });
+                ['required-date'].forEach((field) => {
+                  it(`should not display ${field} field as required when the order status is ${testOrderStatus}`, () => {
+                    const orderSubject = new Subject<OrderResponse>();
+                    const ordersFacade = TestBed.inject(OrdersFacade);
+                    ordersFacade.order$ = orderSubject.asObservable();
+
+                    const projetSubject = new Subject<ProcurementProjectResponse>();
+                    const stateService = TestBed.inject(StateService);
+                    stateService.selectedProject$ = projetSubject.asObservable();
+
+                    fixture = TestBed.createComponent(OrderDetailsComponent);
+
+                    fixture.componentInstance.tabs = getTabValues();
+
+                    fixture.detectChanges();
+                    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
+                    fixture.detectChanges();
+
+                    orderSubject.next({...mockOrder, status: {value: testOrderStatus}, requiredByDate: undefined});
+                    projetSubject.next(mockSelectedProject);
+                    fixture.detectChanges();
+
+                    const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
+                      .nativeElement as HTMLLabelElement;
+                    expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
+                  });
+                });
 
 
                 it('should display contact-email field as required when the "email order" option has been checked', () => {
