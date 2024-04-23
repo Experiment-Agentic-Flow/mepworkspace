@@ -81,6 +81,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   visibleColumnsList: { id: string; text: string }[] = [];
   hiddenColumnsList: { id: string; text: string }[] = [];
   isColumnOptionsChangesPending: boolean;
+  updatedVisibleColumnsList: { id: string; text: string }[] = [];
+  private visibleColumnsListChange$ = new BehaviorSubject<{ id: string; text: string }[]>([]);
 
   columnsToShow: string[];
   model3DProperties: string[];
@@ -144,7 +146,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       )
       .subscribe(() => {
         if (this.isColumnOptionsChangesPending) {
-          this.handleColumnOptionChanges(this.visibleColumnsList.map((col) => col.id));
+          this.handleColumnOptionChanges();
         } else {
           //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
           this.setUpColumnsByRowsItemType();
@@ -157,7 +159,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
           this.isGridLoaded = true;
         }
-
         this.updateVisibleAndHiddenList();
       });
 
@@ -269,6 +270,18 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.isGridEdited = isGridEdited;
     });
 
+    this.visibleColumnsListChange$.pipe(takeUntil(this.unsubscribe$)).subscribe((visibleColumnsList) => {
+      if (visibleColumnsList && this.mepGrid.dxGrid && this.mepGrid.dxGrid.dataSource instanceof DataSource) {
+        let visibleColumns = ['id'];
+        visibleColumns = visibleColumns.concat(
+          visibleColumnsList
+            .filter((col) => col.id !== 'documentName' && col.id !== this.rowSelector)
+            .map((col) => col.id)
+        );
+        this.mepGrid.dxGrid.dataSource.loadOptions().select = visibleColumns;
+        this.mepGrid.dxGrid.dataSource.reload();
+      }
+    });
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
@@ -429,8 +442,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
             columnName,
             'visible',
             this.columnsToShow.indexOf(columnName) > -1 &&
-              (this.selectedView.hiddenColumnsInfo?.length > 0
-                ? this.selectedView.hiddenColumnsInfo?.findIndex((col) => col === columnName) === -1
+              (this.selectedView?.hiddenColumnsInfo?.length > 0
+                ? this.selectedView?.hiddenColumnsInfo?.findIndex((col) => col === columnName) === -1
                 : true)
           );
         }
@@ -593,10 +606,22 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.mepGrid.dxGrid?.instance.state(gridState);
     this.mepGrid.groupByColumns = this.selectedView.groupInfo ? [...this.selectedView.groupInfo] : [];
     this.groupKeys = this.selectedView.groupInfo;
+    this.loadVisibleColumnsDetails();
     this.viewGroupingAndHiddenColumnInfo.emit({
       groupInfo: this.selectedView.groupInfo,
       hiddenColumnInfo: this.selectedView.hiddenColumnsInfo,
     });
+  }
+
+  loadVisibleColumnsDetails(){
+    if (!this.selectedView.isDefaultView) {
+      let visibleColumnsInView = this.selectedView.gridConfig?.columns
+        .filter((col) => col.visible)
+        .map((column) => {
+          return { text: column.name.includes(',') ? column.name : column.caption, id: column.name };
+        });
+      this.visibleColumnsListChange$.next(visibleColumnsInView);
+    }
   }
 
   saveCurrentGridState() {
@@ -651,28 +676,27 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         currentVisibleColumns.every((column, index) => column === visibleColumnsList[index])
       )
     ) {
-      if (this.mepGrid.dxGrid.dataSource instanceof DataSource) {
-        let visibleColumns = visibleColumnsList.filter((col) => col !== 'documentName');
-        this.mepGrid.dxGrid.dataSource.loadOptions().select = visibleColumns;
-        this.mepGrid.dxGrid.dataSource.reload();
-        this.visibleColumnsList = changes.visibleList;
-        this.isColumnOptionsChangesPending = true;
-      }
+      this.updatedVisibleColumnsList = changes.visibleList;
+      this.isColumnOptionsChangesPending = true;
+      this.visibleColumnsListChange$.next(this.updatedVisibleColumnsList);
     }
   }
 
-  handleColumnOptionChanges(visibleColumnsList: string[]) {
+  handleColumnOptionChanges() {
+    let columnList = this.updatedVisibleColumnsList.map((col) => col.id);
     let currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
       return col.name;
     });
-    this.handlePropertiesColumnConfigurations(currentVisibleColumns, visibleColumnsList);
-    this.handleColumnVisibilityAndOrder(visibleColumnsList);
+    this.handlePropertiesColumnConfigurations(currentVisibleColumns, columnList);
+    this.handleColumnVisibilityAndOrder(columnList);
     this.mepGrid.dxGrid.instance.repaint();
     this.quantityTakeoffManagerFacade.setGridEdited(true);
     this.viewGroupingAndHiddenColumnInfo.emit({
       groupInfo: this.isGroupingApplied ? this.groupKeys : undefined,
       hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
     });
+    this.updatedVisibleColumnsList = [];
+    this.isColumnOptionsChangesPending = false;
   }
 
   handlePropertiesColumnConfigurations(currentVisibleColumns: string[], visibleListColumn: string[]) {

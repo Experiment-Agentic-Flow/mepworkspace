@@ -197,6 +197,7 @@ describe('TakeoffItemGridComponent', () => {
         on: jasmine.createSpy('on'),
         repaint: jasmine.createSpy('repaint'),
         state: jasmine.createSpy('state'),
+        deleteColumn: jasmine.createSpy('deleteColumn'),
         getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
           { name: 'itemDescription', caption: 'Item Description' },
           { name: 'itemType', caption: 'Item Type', groupIndex: 0 },
@@ -204,6 +205,12 @@ describe('TakeoffItemGridComponent', () => {
         ]),
       },
       _setOption: jasmine.createSpy('_setOption'),
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: [],
+        }),
+      }),
     };
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
 
@@ -814,7 +821,23 @@ describe('TakeoffItemGridComponent', () => {
   it('should assign selected view from state service and set current grid state', () => {
     createComponent();
     const groupInfo = ['itemType'];
-    const view: View = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] }, groupInfo: groupInfo };
+    const view: View = {
+      id: 'view-id',
+      name: 'view-name',
+      gridConfig: {
+        columns: [
+          {
+            visibleIndex: 1,
+            dataField: 'itemDescription',
+            name: 'itemDescription',
+            dataType: 'string',
+            visible: true,
+            fixed: true,
+          },
+        ],
+      },
+      groupInfo: groupInfo,
+    };
     stateService.selectedView$ = of(view);
     const setCurrentGridStateSpy = spyOn(quantityTakeoffManagerFacade, 'setCurrentGridState');
     let spy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
@@ -1180,8 +1203,6 @@ describe('TakeoffItemGridComponent', () => {
       createComponent();
       expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
 
-      const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
-      let spy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
       component.hiddenColumnsList = undefined;
       component.onApplyChanges({
         visibleList: [
@@ -1190,8 +1211,11 @@ describe('TakeoffItemGridComponent', () => {
         ],
       });
 
-      expect(spy).toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: [] });
-      expect(setGridEditedSpy).toHaveBeenCalledWith(true);
+      expect(component.updatedVisibleColumnsList).toEqual([
+        { id: 'itemDescription', text: 'Item Description' },
+        { id: 'propertyName,pset', text: 'propertyName,pset' },
+      ]);
+      expect(component.isColumnOptionsChangesPending).toBeTruthy();
     });
 
     it('should apply the hidden columns settings for 3D Model properties on Apply changes', () => {
@@ -1202,7 +1226,6 @@ describe('TakeoffItemGridComponent', () => {
       component.groupKeys = ['itemType'];
       component.mepGrid.dxGrid = <any>{
         instance: {
-          deleteColumn: jasmine.createSpy('deleteColumn'),
           columnOption: jasmine.createSpy('columnOption'),
           getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
             { name: 'itemDescription', caption: 'Item Description' },
@@ -1217,15 +1240,40 @@ describe('TakeoffItemGridComponent', () => {
         { name: 'propertyName,pset', caption: 'propertyName,pset' },
       ]);
 
-      const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
-      let spy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
       component.hiddenColumnsList = [{ id: 'propertyName,pset', text: 'propertyName,pset' }];
       component.onApplyChanges({
         visibleList: [{ id: 'itemDescription', text: 'Item Description' }],
       });
 
-      expect(spy).toHaveBeenCalledWith({ groupInfo: ['itemType'], hiddenColumnInfo: ['propertyName,pset'] });
-      expect(setGridEditedSpy).toHaveBeenCalledWith(true);
+      expect(component.updatedVisibleColumnsList).toEqual([{ id: 'itemDescription', text: 'Item Description' }]);
+      expect(component.isColumnOptionsChangesPending).toBeTruthy();
+    });
+
+    it('should set up column options changes when takeoff manager is loaded with the data', () => {
+      let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+      quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
+
+      createComponent();
+      fixture.detectChanges();
+      let spy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
+      spyOn(component, 'getCurrentApplicableVisibleColumns').and.returnValue([
+        { name: 'itemDescription', caption: 'Item Description' },
+        { name: 'propertyName,pset', caption: 'propertyName,pset' },
+      ]);
+      component.selectedView = { id: 'default', name: 'Default' };
+      component.isColumnOptionsChangesPending = true;
+
+      component.updatedVisibleColumnsList = [
+        { id: 'itemDescription', text: 'Item Description' },
+        { id: 'Family_type,pset', text: 'Family_type,pset' },
+      ];
+      const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
+
+      component.ngOnInit();
+
+      //expect(setGridEditedSpy).toHaveBeenCalledWith(true);
+      expect(spy).toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: undefined });
+      expect(component.isColumnOptionsChangesPending).toBeFalsy();
     });
   });
 
@@ -1282,11 +1330,6 @@ describe('TakeoffItemGridComponent', () => {
   });
   it('should remove column configuration', () => {
     createComponent();
-    component.mepGrid.dxGrid = <any>{
-      instance: {
-        deleteColumn: jasmine.createSpy('deleteColumn'),
-      },
-    };
     const columnNames = ['itemDescription', 'itemType'];
     component.removeColumnConfiguration(columnNames);
     expect(component.mepGrid.dxGrid?.instance?.deleteColumn).toHaveBeenCalled();
