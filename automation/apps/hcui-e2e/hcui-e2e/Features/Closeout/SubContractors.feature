@@ -4,7 +4,7 @@ Tests to verify Closeout - Sub-Contractors
 
 Scenario:Add Sub-Contractor Group and Quote
   Given the estimator for <regionIndustry> has logged in
-  And the estimator takeoff an item and navigates to closeout
+  And the estimator navigates to closeout subcontractors page
   When the estimator adds a sub-contractor group and quote
   Then the sub-contractor group should be added and totals should be calculated
 
@@ -14,7 +14,7 @@ Examples:
 
 Scenario:Delete Sub-Contractor Quote
   Given the estimator for <regionIndustry> has logged in
-  And the estimator takeoff an item and navigates to closeout
+  And the estimator navigates to closeout subcontractors page
   And the estimator adds a sub-contractor group and quote
   When the estimator deletes the quote
   Then the sub-contractor quote should be deleted
@@ -25,7 +25,7 @@ Examples:
 
 Scenario:Delete Sub-Contractor Group
   Given the estimator for <regionIndustry> has logged in
-  And the estimator takeoff an item and navigates to closeout
+  And the estimator navigates to closeout subcontractors page
   And the estimator adds a sub-contractor group and quote
   When the estimator deletes the sub-contractor group
   Then the sub-contractor group should be deleted

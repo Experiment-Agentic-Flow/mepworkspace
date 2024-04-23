@@ -15,16 +15,14 @@ namespace hcui_e2e.Steps.CloseoutSteps
   [Binding]
   public class SubContractorsSteps
   {
-    private NavigationMenuPage _navigationMenuPage;
     private SubContractorsHelper _subContractorsHelper;
     private SubContractorsPage _subContractorsPage;
     private FinalPricingPage _finalPricingPage;
     private ProjectHelper _projectHelper;
     private NavigationHelper _navigationHelper;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/SubContractors.json"));
-    public SubContractorsSteps(NavigationMenuPage navigationMenuPage, SubContractorsHelper subContractorsHelper, SubContractorsPage subContractorsPage, FinalPricingPage finalPricingPage, ProjectHelper projectHelper, NavigationHelper navigationHelper)
+    public SubContractorsSteps(SubContractorsHelper subContractorsHelper, SubContractorsPage subContractorsPage, FinalPricingPage finalPricingPage, ProjectHelper projectHelper, NavigationHelper navigationHelper)
     {
-      _navigationMenuPage = navigationMenuPage;
       _subContractorsHelper = subContractorsHelper;
       _subContractorsPage = subContractorsPage;
       _finalPricingPage = finalPricingPage;
@@ -35,7 +33,6 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [When(@"the estimator adds a sub-contractor group and quote")]
     public void WhenTheEstimatorAddsASub_ContractorGroupAndQuote()
     {
-      _navigationMenuPage.ClickSubContractorsLink();
       _subContractorsHelper.AddSubContractorsGroup(closeoutDataList[0]);
       _subContractorsHelper.AddQuote(closeoutDataList[0]);
       _subContractorsHelper.EnterAndUseQuoteValues(closeoutDataList[0]);

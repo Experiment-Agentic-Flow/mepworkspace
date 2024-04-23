@@ -1,9 +1,5 @@
 using hcui_e2e.Helpers.Common;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using hcui_e2e.Pages.NavigationMenu;
 using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Steps.CloseoutSteps
@@ -12,9 +8,11 @@ namespace hcui_e2e.Steps.CloseoutSteps
   public class CloseoutSteps
   {
     private CommonHelper _commonHelper;
-    public CloseoutSteps(CommonHelper commonHelper)
+    private NavigationMenuPage _navigationMenuPage;
+    public CloseoutSteps(CommonHelper commonHelper,NavigationMenuPage navigationMenuPage)
     {
       _commonHelper = commonHelper;
+      _navigationMenuPage = navigationMenuPage;
     }
 
     [Given(@"the estimator takeoff an item and navigates to closeout")]
@@ -22,5 +20,12 @@ namespace hcui_e2e.Steps.CloseoutSteps
     {
       _commonHelper.CommonStepsToTakeoffCustomItemAndNavigateToCloseout();
     }
+    [Given(@"the estimator navigates to closeout subcontractors page")]
+    public void GivenTheEstimatorNavigatesToCloseoutSubcontractorsPage()
+    {
+      _commonHelper.CommonStepsToNavigateToCloseout();
+      _navigationMenuPage.ClickSubContractorsLink();
+    }
+
   }
 }
