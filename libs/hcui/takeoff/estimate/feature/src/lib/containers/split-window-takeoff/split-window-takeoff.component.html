@@ -1,26 +1,18 @@
-<div id="splitWindowTakeoffComponent" class="split-window-takeoff hasBreadcrumbs">
-  <div id="split-window-takeoff-toolbar" class="col-12">
-    <mep-takeoff-toolbar
-      [allowCombinePrimaryDrawing]="true"
-      [isSaveEditedAssembliesEnabled]="isSaveEditedAssembliesEnabled"
-      [showHvacTakeoff]="showHvacTakeoff$ | async"
-      [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
-      [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
-      [isAddTakeoffDisabled]=" (isTakeoffToolbarDisabled$ | async)"
-      (searchClicked)="onTakeOffToolbarSearch()"
-      (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
-      (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
-      (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
-      (hvacTakeoffClicked)="onTakeoffToolbarHvacTakeoff()"
-      (assembliesTakeoffClicked)="onTakeoffToolbarAssembliesTakeoff()"
-      (estimateAssembliesTakeoffClicked)="onTakeoffToolbarEstimateAssembliesTakeoff()"
-    >
-    </mep-takeoff-toolbar>
-  </div>
-  <div class="col-12 takeoff-container"  [ngClass]="{'disabled-takeoff-panel': (isTakeoffBottomPanelDisabled$ | async) === true}">
+<div
+  id="splitWindowTakeoffComponent"
+  class="split-window-takeoff hasBreadcrumbs"
+  [mepSpinner]="!isPrimaryDrawingLoaded"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
+  <div id="split-window-takeoff-toolbar" class="col-12 takeoff-container">
     <mep-takeoff-bottom-panel
+      [allowCombinePrimaryDrawing]="true"
+      [isAddTakeoffDisabled]="isTakeoffToolbarDisabled$ | async"
+      (onTakeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"
       [isPanelOpen]="true"
       [activePanel]="activeBottomPanel"
+      [isTakeoffBottomPanelDisabled]="isTakeoffBottomPanelDisabled$ | async"
       (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
     >
     </mep-takeoff-bottom-panel>

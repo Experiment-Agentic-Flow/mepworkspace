@@ -112,7 +112,7 @@ namespace hcui_e2e.Helpers.SearchReplace
     public void SearchAndSelectTradeServiceItem(EstimateLineItemData item)
     {
       FirstCommonStepsBeforeReplace(item.Source);
-      _searchAndReplacePage.EnterDataInContentSourceSearchTextbox(item.CatalogNumber);
+      _searchAndReplacePage.EnterDataInContentSourceSearchTextbox(item.SearchString);
       _searchAndReplacePage.ClickSearchButton();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _searchAndReplacePage.ClickFirstDataRowTradeService();

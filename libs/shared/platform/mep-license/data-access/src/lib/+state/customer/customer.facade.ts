@@ -10,7 +10,6 @@ import { customerQuery } from './customer.selectors';
 export class CustomerFacade {
   loaded$ = this.store.select(customerQuery.getLoaded);
   allCustomer$ = this.store.select(customerQuery.getAllCustomer);
-  selectedCustomer$ = this.store.select(customerQuery.getSelectedCustomer);
   customerCount$ = this.store.select(customerQuery.getCustomerCount);
   customerSelected$ = this.store.select(customerQuery.customerSelected);
   customer$ = this.store.select(customerQuery.getCustomer);
