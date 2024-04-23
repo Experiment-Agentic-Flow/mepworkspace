@@ -727,7 +727,7 @@ export class WbsEffects {
             }),
             catchError((error) => {
               const resultStatus = error.status;
-              const resultStatusText = error.detail;
+              const resultStatusText = error.statusText;
               this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
                 resultStatus: resultStatus,
                 resultStatusText: resultStatusText
