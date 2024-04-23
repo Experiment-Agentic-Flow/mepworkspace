@@ -59,96 +59,6 @@ import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/libra
 import { UnableToEditAssemblyPopup } from './components/unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 import { HcuiTakeoffRecommendedFeatureModule } from '@hcworkspace/hcui/takeoff/recommended/feature';
 
-export const estimateTakeoffRoutes = (menuType) => [
-  {
-    path: '',
-    component: EstimateTakeoffComponent,
-    children: [
-      {
-        path: 'library',
-        loadChildren: () =>
-          import('@hcworkspace/hcui/takeoff/library/feature').then((m) => m.HcuiTakeoffLibraryFeatureModule),
-        data: {
-          breadcrumb: { skip: true },
-          estimatesGuard: { redirectTo: 'estimates' },
-          menuType: menuType.estimates,
-          menuItemIds: ['menuEstimateTakeoff'],
-        },
-      },
-      {
-        path: 'favorite',
-        loadChildren: () =>
-          import('@hcworkspace/hcui/takeoff/favorites/feature').then((m) => m.HcuiTakeoffFavoritesFeatureModule),
-        data: {
-          breadcrumb: { skip: true },
-          estimatesGuard: { redirectTo: 'estimates' },
-          menuType: menuType.estimates,
-          menuItemIds: ['menuEstimateTakeoff'],
-        },
-      },
-      {
-        path: 'audit-trail',
-        children: [
-          {
-            path: '',
-            component: TakeoffAuditTrailComponent,
-          },
-        ],
-        data: {
-          breadcrumb: { skip: true },
-          estimatesGuard: { redirectTo: 'estimates' },
-          menuType: menuType.estimates,
-          menuItemIds: ['menuEstimateTakeoff'],
-        },
-      },
-      {
-        path: 'hvac',
-        loadChildren: () =>
-          import('@hcworkspace/hcui/takeoff/hvac/feature').then((m) => m.HcuiTakeoffHvacFeatureModule),
-        data: {
-          breadcrumb: { skip: true },
-          estimatesGuard: { redirectTo: 'estimates' },
-          menuType: menuType.estimates,
-          menuItemIds: ['menuEstimateTakeoff'],
-        },
-      },
-      {
-        path: 'assembly',
-        loadChildren: () =>
-          import('@hcworkspace/hcui/takeoff/assemblies/feature').then((m) => m.HcuiTakeoffAssembliesFeatureModule),
-        data: {
-          breadcrumb: { skip: true },
-          estimatesGuard: { redirectTo: 'estimates' },
-          menuType: menuType.estimates,
-          menuItemIds: ['menuEstimateTakeoff'],
-        },
-      },
-      {
-        path: 'custom-items',
-        loadChildren: () =>
-          import('@hcworkspace/hcui/takeoff/custom-items/feature').then((m) => m.HcuiTakeoffCustomItemsFeatureModule),
-        data: {
-          breadcrumb: { skip: true },
-          estimatesGuard: { redirectTo: 'estimates' },
-          menuType: menuType.estimates,
-          menuItemIds: ['menuEstimateTakeoff'],
-        },
-      },
-      {
-        path: 'estimate-assemblies',
-        loadChildren: () =>
-          import('@hcworkspace/hcui/takeoff/estimate-assemblies/feature').then((m) => m.HcuiTakeoffEstimateAssembliesFeatureModule),
-        data: {
-          breadcrumb: { skip: true },
-          estimatesGuard: { redirectTo: 'estimates' },
-          menuType: menuType.estimates,
-          menuItemIds: ['menuEstimateTakeoff'],
-        },
-      },
-    ],
-  },
-];
-
 @NgModule({
   imports: [
     CommonModule,
@@ -225,7 +135,8 @@ export const estimateTakeoffRoutes = (menuType) => [
   exports: [
     TakeoffAuditTrailComponent,
     TakeoffReplaceItemComponent,
-    TakeoffBottomPanelComponent
+    TakeoffBottomPanelComponent,
+    EstimateTakeoffComponent
   ],
 })
 export class HcuiTakeoffEstimateFeatureModule {
