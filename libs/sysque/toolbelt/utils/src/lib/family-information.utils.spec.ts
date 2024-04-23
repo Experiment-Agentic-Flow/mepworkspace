@@ -2,7 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString } from './family-information.utils';
+import { connectorDescription } from 'libs/sysque/toolbelt/feature/src/lib/models/family-information-model';
+import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, getCableTrayConnectors } from './family-information.utils';
 import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
 
 describe('Family Information Utils', () => {
@@ -26,4 +27,28 @@ describe('Family Information Utils', () => {
 
         expect(convertCableTraySysqueSizeRangeVMToString(input)).toEqual(expectedOutput);
     });
+
+    it('should return cable tray connectors', () => {
+        const expectedOutput = [ {
+            connector: 'Plain End',
+            connectsTo: 'Female End',
+            notation: 200
+    
+        },
+        {
+            connector: 'Female End',
+            connectsTo: 'Plain End',
+            notation: 201
+        },
+        {
+            connector: 'Flanged End',
+            connectsTo: 'Flanged End',
+            notation: 202
+        }
+    
+    ] as connectorDescription[];
+    
+            expect(getCableTrayConnectors()).toEqual(expectedOutput);
+        });
+            
 });
