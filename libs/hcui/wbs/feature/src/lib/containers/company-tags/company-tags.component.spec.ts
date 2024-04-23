@@ -1,6 +1,6 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { CompanyTagsComponent } from './company-tags.component';
-import { WbsTagsGridConfig } from './configuration/wbs-tags-grid-config';
+import { CompanyTagsGridConfig } from './configuration/company-tags-grid-config';
 import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -20,10 +20,10 @@ describe('CompanyTagsComponent', () => {
     selector: 'mep-wbs-tags-grid',
     standalone: true,
   })
-  class WbsTagsGridComponentStub { }
+  class CompanyTagsGridComponentStub { }
 
   beforeEach(() => {
-    const gridConfigStub = MockService(WbsTagsGridConfig, {
+    const gridConfigStub = MockService(CompanyTagsGridConfig, {
       getGridOptions: () =>
         (<any>{
           columns: [],
@@ -63,7 +63,7 @@ describe('CompanyTagsComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         CompanyTagsComponent,
-        WbsTagsGridComponentStub,
+        CompanyTagsGridComponentStub,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -73,7 +73,7 @@ describe('CompanyTagsComponent', () => {
         }),
       ],
       providers: [
-        { provide: WbsTagsGridConfig, useValue: gridConfigStub },
+        { provide: CompanyTagsGridConfig, useValue: gridConfigStub },
         { provide: WbsTagsGridColumnDefinition, useValue: MockService(WbsTagsGridColumnDefinition) },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         {
@@ -99,10 +99,10 @@ describe('CompanyTagsComponent', () => {
     })
       .overrideComponent(CompanyTagsComponent, {
         set: {
-          imports: [WbsTagsGridComponentStub, CommonModule],
+          imports: [CompanyTagsGridComponentStub, CommonModule],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
           providers: [
-            { provide: WbsTagsGridConfig, useValue: gridConfigStub },
+            { provide: CompanyTagsGridConfig, useValue: gridConfigStub },
             { provide: WbsTagsGridColumnDefinition, useValue: MockService(WbsTagsGridColumnDefinition) },
           ],
         },
@@ -131,8 +131,8 @@ describe('CompanyTagsComponent', () => {
           allowFiltering: false,
         },
       ];
-      const wbsCategoryGridConfig: WbsTagsGridConfig = TestBed.inject(WbsTagsGridConfig);
-      wbsCategoryGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
+      const companyTagsGridConfig: CompanyTagsGridConfig = TestBed.inject(CompanyTagsGridConfig);
+      companyTagsGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
         columns: columns,
         editing: {
           mode: 'cell',
@@ -152,7 +152,7 @@ describe('CompanyTagsComponent', () => {
 
       fixture.detectChanges();
 
-      expect(wbsCategoryGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
+      expect(companyTagsGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
       expect(component.gridOptions.columns.length).toEqual(columns.length);
       expect(component.gridOptions.columns).toEqual(columns);
     });
@@ -220,8 +220,8 @@ describe('CompanyTagsComponent', () => {
           allowFiltering: false,
         },
       ];
-      const wbsCategoryGridConfig: WbsTagsGridConfig = TestBed.inject(WbsTagsGridConfig);
-      wbsCategoryGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
+      const companyTagsGridConfig: CompanyTagsGridConfig = TestBed.inject(CompanyTagsGridConfig);
+      companyTagsGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
         columns: columns,
         editing: {
           mode: 'cell',
@@ -646,7 +646,7 @@ describe('CompanyTagsComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
       };
       wbsFacade.selectedCategory$ = of(categoryDetails);
-     
+
       const expectedDeletedTag: WbsNode = {
         id: deletedTag.id,
         nodeName: deletedTag.nodeName,
