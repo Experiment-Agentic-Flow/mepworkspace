@@ -968,7 +968,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: 'supplier',
-      valid: true
+      valid: false
     },
     {
       status: OrderStatusEnum.Draft,
@@ -1012,7 +1012,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: 'supplier',
-      valid: false
+      valid: true
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -1034,7 +1034,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: 'supplier',
-      valid: false
+      valid: true
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -1045,7 +1045,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: 'supplier',
-      valid: true
+      valid:  true
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -1078,7 +1078,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: null,
-      valid: false
+      valid: true
     },
     {
       status: OrderStatusEnum.Declined,
@@ -1100,7 +1100,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: null,
-      valid: false
+      valid: true
     },
     {
       status: OrderStatusEnum.Declined,
@@ -1144,7 +1144,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: null,
-      valid: false
+      valid: true
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -1166,7 +1166,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: null,
-      valid: false
+      valid: true
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -1575,7 +1575,7 @@ describe('OrderDetailsComponent', () => {
 
         describe('Required Field >', () => {
           describe('Draft Order >', () => {
-            ['contact-email', 'required-date'].forEach((field) => {
+            ['contact-email'].forEach((field) => {
               it(`should NOT display ${field} as required when the order status is draft`, () => {
                 const orderSubject = new Subject<OrderResponse>();
                 const ordersFacade = TestBed.inject(OrdersFacade);
@@ -1587,7 +1587,6 @@ describe('OrderDetailsComponent', () => {
 
                 fixture.detectChanges();
                 isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
-                if(field === 'required-date')
 
                 fixture.detectChanges();
 
@@ -1655,7 +1654,7 @@ describe('OrderDetailsComponent', () => {
             [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach(
               (testOrderStatus) => {
                 ['required-date'].forEach((field) => {
-                  it(`should display ${field} field as required when the order status is ${testOrderStatus}`, () => {
+                  it(`should not display ${field} field as required when the order status is ${testOrderStatus}`, () => {
                     const orderSubject = new Subject<OrderResponse>();
                     const ordersFacade = TestBed.inject(OrdersFacade);
                     ordersFacade.order$ = orderSubject.asObservable();
@@ -1678,7 +1677,7 @@ describe('OrderDetailsComponent', () => {
 
                     const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
                       .nativeElement as HTMLLabelElement;
-                    expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+                    expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
                   });
                 });
 
@@ -1758,7 +1757,7 @@ describe('OrderDetailsComponent', () => {
           });
 
           describe('Quote >', () => {
-            ['contact-email', 'required-date', 'supplier'].forEach((field) => {
+            ['contact-email', 'supplier'].forEach((field) => {
               it(`should display ${field} as required when the "email quote" option has been checked and ${field} is empty`, () => {
                 const orderSubject = new Subject<OrderResponse>();
                 const ordersFacade = TestBed.inject(OrdersFacade);
@@ -1769,8 +1768,6 @@ describe('OrderDetailsComponent', () => {
 
                 fixture.detectChanges();
                 isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
-                if(field === 'required-date')
-                fixture.detectChanges();
 
                 orderSubject.next({...mockOrder, phaseType:PhaseTypeEnum.Quote, requiredByDate: null, isEmailToSupplier: true, contactEmails: [], supplierName: null});
 
@@ -2357,12 +2354,12 @@ describe('OrderDetailsComponent', () => {
 
       describe('Required Field >', () => {
         ['required-date'].forEach((selector) => {
-          it('should display fields as required', () => {
+          it('should not display fields as required', () => {
             fixture.detectChanges();
 
             const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${selector}']`))
               .nativeElement as HTMLLabelElement;
-            expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+            expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
           });
         });
       });
