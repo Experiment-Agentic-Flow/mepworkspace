@@ -26,11 +26,7 @@ export class WbsService {
   }
 
   createForest(treeToCreate: WbsTreeToCreate): Observable<WbsTreeResponse> {
-    const bodyRequest = {
-      treeToCreate: treeToCreate
-    };
-
-    return this.httpClient.post<WbsTreeResponse>(`${this.wbsReferenceDataURI}/wbs/createforest`, bodyRequest).pipe(
+    return this.httpClient.post<WbsTreeResponse>(`${this.wbsReferenceDataURI}/wbs/createforest`, treeToCreate).pipe(
       catchError((error) => {
         if(error.status === 409) {
           return this.refreshConnectActivations()
@@ -43,10 +39,7 @@ export class WbsService {
   }
 
   createTrees(treesToCreate: WbsTreeToCreate[]): Observable<WbsTreeResponse[]> {
-    const bodyRequest = {
-      treesToCreate: treesToCreate
-    };
-    return this.httpClient.post<WbsTreeResponse[]>(`${this.wbsReferenceDataURI}/wbs/createtrees`, bodyRequest).pipe(
+    return this.httpClient.post<WbsTreeResponse[]>(`${this.wbsReferenceDataURI}/wbs/createtrees`, treesToCreate).pipe(
       catchError((error) => {
         if(error.status === 409) {
           return this.refreshConnectActivations()
