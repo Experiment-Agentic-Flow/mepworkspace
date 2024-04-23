@@ -69,7 +69,7 @@ export class RightClickMenuUpdater {
 
   public dockableElectricalTypeItems(item: Item): void {
     if (!item.isSysQueConnectOn) {
-      this.menuItems.push({ text: GlobalConstants.CopyMenu }, { text: GlobalConstants.Duplicate });
+      this.menuItems.push({ text: GlobalConstants.CopyMenu }, { text: GlobalConstants.DuplicateMenu });
 
       if (!item.isEditViewSettings) {
         this.menuItems.push({ text: GlobalConstants.EditMenu }, { text: GlobalConstants.DeleteMenu });

@@ -36,6 +36,8 @@ describe('CategoryScopeComponent', () => {
     getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
     updateLocalStorage: jest.fn().mockReturnValue([]),
     deleteItem: jest.fn().mockRejectedValue(DeleteItemReturnCodes.Success),
+    getAddFamilyInformationDialogType: jest.fn().mockReturnValue(''),
+    createAddFamilyInformationBasedOnItemType: jest.fn().mockReturnValue([])
   };
 
   const fittingItem1: Item = {
@@ -84,6 +86,20 @@ describe('CategoryScopeComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
+    systemName: '',
+    isFromEdit: false,
+    isFromDuplicate: false,
+    electricalType: '',
+    isClearence: false,
+    partType: '',
+    isWall: false,
+    connectorCount: 0,
+    serviceTypeColor: '',
+    lineWeight: '',
+    linePattern: '',
+    length: '',
+    serviceTypes: [],
+    supportDiscipline: ''
   };
 
   const fittingItem2: Item = {
@@ -132,6 +148,20 @@ describe('CategoryScopeComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
+    systemName: '',
+    isFromEdit: false,
+    isFromDuplicate: false,
+    electricalType: '',
+    isClearence: false,
+    partType: '',
+    isWall: false,
+    connectorCount: 0,
+    serviceTypeColor: '',
+    lineWeight: '',
+    linePattern: '',
+    length: '',
+    serviceTypes: [],
+    supportDiscipline: ''
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -178,6 +208,20 @@ describe('CategoryScopeComponent', () => {
     bendType: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
+    systemName: '',
+    isFromEdit: false,
+    isFromDuplicate: false,
+    electricalType: '',
+    isClearence: false,
+    partType: '',
+    isWall: false,
+    connectorCount: 0,
+    serviceTypeColor: '',
+    lineWeight: '',
+    linePattern: '',
+    length: '',
+    serviceTypes: [],
+    supportDiscipline: ''
   };
 
   beforeEach(() => {
@@ -275,6 +319,20 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -329,6 +387,20 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -383,6 +455,20 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -437,6 +523,20 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -525,6 +625,20 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
@@ -647,6 +761,20 @@ describe('CategoryScopeComponent', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     component.updateMenuItems(item);
 
@@ -706,6 +834,20 @@ describe('CategoryScopeComponent', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     component.updateMenuItems(item);
 
@@ -760,6 +902,20 @@ describe('CategoryScopeComponent', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     component.updateMenuItems(item);
 
@@ -1126,6 +1282,54 @@ describe('CategoryScopeComponent', () => {
     expect(component.caseErrorEnableDisable).toHaveBeenCalled();
   });
 
+  it('should handle Edit', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Edit } };
+    const index = 0;
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(fittingItem1.isFromEdit).toEqual(true);
+  });
+
+  it('should handle Duplicate', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Duplicate } };
+    const index = 0;
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(fittingItem1.isFromDuplicate).toEqual(true);
+  });
+
+  it('should handle Edit', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Edit } };
+    const index = 0;
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(fittingItem1.isFromEdit).toEqual(true);
+  });
+
+  it('should handle Duplicate', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Duplicate } };
+    const index = 0;
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(fittingItem1.isFromDuplicate).toEqual(true);
+  });
+
   //#region manage mode styling tests
   it('should have the category-container-manage-mode class when in manage mode', () => {
     component.manageMode = true;
@@ -1311,5 +1515,35 @@ describe('CategoryScopeComponent', () => {
     });
 
     expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
+  });
+
+  it('should hadle handleStorageEvent', () => {
+    const response = {
+      Data: {
+        ServiceTypes: [],
+        ElectricalType: '',
+        IsClearence: false,
+        PartType: '',
+        FittingType: '',
+        Angle: '',
+        IsWall: false,
+        BendType: '',
+        ConnectorCount: 0,
+        ServiceTypeColor: '',
+        LineWeight: '',
+        LinePattern: '',
+        Length: ''
+      },
+      ReturnCode: 0,
+      DialogType: 0
+    };
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationResponse',
+      newValue: JSON.stringify(response),
+    });
+
+    component.handleStorageEvent(event);
+
+    expect(mockCategoryScopeFacade.createAddFamilyInformationBasedOnItemType).toBeCalledWith(response.DialogType);
   });
 });

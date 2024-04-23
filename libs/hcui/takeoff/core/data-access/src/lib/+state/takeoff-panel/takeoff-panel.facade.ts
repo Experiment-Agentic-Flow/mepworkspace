@@ -16,9 +16,6 @@ import * as TakeoffPanelQuery from './takeoff-panel.selectors';
 export class TakeoffPanelFacade {
   isTakeoffPanelBusy$: Observable<boolean>;
   isTakeoffPanelOpen$: Observable<boolean>;
-  isTakeoffPanelOpenForEdit$: Observable<boolean>;
-  isTakeoffPanelOpenForLinking$: Observable<boolean>;
-  isInLinkingMode$: Observable<boolean>;
 
   commitTakeoff$: Observable<void>;
   cancelTakeoff$: Observable<void>;
@@ -28,9 +25,6 @@ export class TakeoffPanelFacade {
   constructor(private store: Store<any>, private actions$: Actions) {
     this.isTakeoffPanelBusy$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelBusy);
     this.isTakeoffPanelOpen$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelOpen);
-    this.isTakeoffPanelOpenForEdit$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelOpenForEdit);
-    this.isTakeoffPanelOpenForLinking$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelOpenForLinking);
-    this.isInLinkingMode$ = this.store.select(TakeoffPanelQuery.getIsInLinkingMode);
     this.commitTakeoff$ = this.actions$.pipe(ofType(CoreTakeoffAction.commitTakeoff));
     this.cancelTakeoff$ = this.actions$.pipe(ofType(CoreTakeoffAction.cancelTakeoff));
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);

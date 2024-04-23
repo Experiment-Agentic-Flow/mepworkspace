@@ -10,7 +10,6 @@ export const environment: IEnvironment = {
   applicationId: 'craft-table',
   aptrinsicKey: 'AP-DWFABTWVGCBM-2',
   assetURI: 'https://services.trimbleplatform.com/asset',
-  assemblyURI: 'https://services.trimbleplatform.com/assemblyservices',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',

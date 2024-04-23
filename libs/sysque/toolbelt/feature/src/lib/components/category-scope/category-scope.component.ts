@@ -12,13 +12,14 @@ import {
   Inject,
   Input,
   NgZone,
+  OnDestroy,
   OnInit,
   Output,
   QueryList,
   ViewChild,
   ViewChildren,
 } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
@@ -36,13 +37,14 @@ import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { IImageLabel } from '../../models/image-label-interface';
 import { ITooltip } from '../../../../../../shared/ui/src/lib/components/sysque-tooltip/sysque-tooltip-types';
+import { AddFamilyInformationTypeDialog, FamilyInformationItem } from '../../models/family-information-model';
 
 @Component({
   selector: 'sysque-category-scope',
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
 })
-export class CategoryScopeComponent implements OnInit {
+export class CategoryScopeComponent implements OnInit, OnDestroy {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() manageMode: boolean;
@@ -83,6 +85,10 @@ export class CategoryScopeComponent implements OnInit {
   public copiedItemNameList: string[] = [];
   public defaultCategory: string;
 
+  private dialogType$: Observable<AddFamilyInformationTypeDialog>;
+  private dialogTypeSubscription: Subscription;
+  private item: Item;
+
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, private zone: NgZone, public cdr: ChangeDetectorRef) {}
 
   public ngOnInit(): void {
@@ -93,6 +99,7 @@ export class CategoryScopeComponent implements OnInit {
         }
       });
     }
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -211,7 +218,15 @@ export class CategoryScopeComponent implements OnInit {
         break;
       }
       case GlobalConstants.Edit: {
-        this.categoryFacade.createAddFamilyInformationBasedOnItemType();
+        item.isFromEdit = true;
+        this.categoryFacade.updateLocalStorage(GlobalConstants.FAMILY_INFIORMATION_ITEM, item);
+        this.categoryFacade.getAddFamilyInformationDialogType(item);
+        break;
+      }
+      case GlobalConstants.Duplicate: {
+        item.isFromDuplicate = true;
+        this.categoryFacade.updateLocalStorage(GlobalConstants.FAMILY_INFIORMATION_ITEM, item);
+        this.categoryFacade.getAddFamilyInformationDialogType(item);
         break;
       }
       case GlobalConstants.Delete: {
@@ -617,5 +632,19 @@ export class CategoryScopeComponent implements OnInit {
 
   public addFittingClickedNotification(): void {
     this.categoryFacade.updateLocalStorage(GlobalConstants.ADD_FITTING_MODE_CLICKED, true);
+  }
+
+  public handleStorageEvent(event: StorageEvent): void {
+    if (event.key === 'familyInformationResponse') {
+      if (event.newValue === '') {
+        return;
+      }
+      const response = JSON.parse(event.newValue) as FamilyInformationItem;
+      this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
+    }
+  }
+
+  public ngOnDestroy(): void {
+    this.dialogTypeSubscription?.unsubscribe();
   }
 }

@@ -1,5 +1,5 @@
 import { SimpleChange } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
@@ -251,5 +251,19 @@ describe('EditAssemblyPanelComponent', () => {
         'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
       );
     });
+  });
+
+  describe('Disable Save', () => {
+    it('should disable the save button when first loaded', fakeAsync(() => {
+      const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+      const takeoffForm = { setErrors: () => {} };
+      fixture.componentInstance.detailComponent  = { takeoffForm } as any;
+
+      spyOn(takeoffForm, 'setErrors');
+      fixture.componentInstance.ngAfterViewInit();
+      tick(101);
+      
+      expect(takeoffForm.setErrors).toHaveBeenCalled();
+    }));
   });
 });
