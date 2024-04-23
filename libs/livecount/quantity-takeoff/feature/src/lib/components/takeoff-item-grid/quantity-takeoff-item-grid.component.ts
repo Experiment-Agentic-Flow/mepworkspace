@@ -147,6 +147,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       .subscribe(() => {
         if (this.isColumnOptionsChangesPending) {
           this.handleColumnOptionChanges();
+          this.updateVisibleAndHiddenList();
+          this.viewGroupingAndHiddenColumnInfo.emit({
+            groupInfo: this.isGroupingApplied ? this.groupKeys : undefined,
+            hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
+          });
         } else {
           //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
           this.setUpColumnsByRowsItemType();
@@ -158,8 +163,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           this.hasAnnotation = false;
           this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
           this.isGridLoaded = true;
+          this.updateVisibleAndHiddenList();
         }
-        this.updateVisibleAndHiddenList();
       });
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
@@ -613,7 +618,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     });
   }
 
-  loadVisibleColumnsDetails(){
+  loadVisibleColumnsDetails() {
     if (!this.selectedView.isDefaultView) {
       let visibleColumnsInView = this.selectedView.gridConfig?.columns
         .filter((col) => col.visible)
@@ -691,10 +696,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.handleColumnVisibilityAndOrder(columnList);
     this.mepGrid.dxGrid.instance.repaint();
     this.quantityTakeoffManagerFacade.setGridEdited(true);
-    this.viewGroupingAndHiddenColumnInfo.emit({
-      groupInfo: this.isGroupingApplied ? this.groupKeys : undefined,
-      hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
-    });
     this.updatedVisibleColumnsList = [];
     this.isColumnOptionsChangesPending = false;
   }
