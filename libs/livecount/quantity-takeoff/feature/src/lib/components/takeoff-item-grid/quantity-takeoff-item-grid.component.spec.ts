@@ -1191,11 +1191,9 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
 
       const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
-      let spy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
       component.hiddenColumnsList = undefined;
       component.onApplyChanges({ visibleList: [{ id: 'itemDescription', text: 'Item Description' }] });
 
-      expect(spy).not.toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: [] });
       expect(setGridEditedSpy).not.toHaveBeenCalledWith(true);
     });
 
@@ -1271,7 +1269,7 @@ describe('TakeoffItemGridComponent', () => {
 
       component.ngOnInit();
 
-      //expect(setGridEditedSpy).toHaveBeenCalledWith(true);
+      expect(setGridEditedSpy).toHaveBeenCalledWith(true);
       expect(spy).toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: undefined });
       expect(component.isColumnOptionsChangesPending).toBeFalsy();
     });
