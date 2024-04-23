@@ -3,18 +3,18 @@ import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feat
 import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable()
-export class WbsCategoryGridConfig {
+export class CompanyCategoryGridConfig {
   constructor(private wbsGridColumnDefinition: WbsGridColumnDefinition) {}
 
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
-      columns: this.getWbsCategoryGridColumns(),
+      columns: this.getCompanyCategoryGridColumns(),
       editing: {
         mode: 'cell',
       },
     });
 
-  private getWbsCategoryGridColumns() {
+  private getCompanyCategoryGridColumns() {
     return [this.wbsGridColumnDefinition.name, this.wbsGridColumnDefinition.industry];
   }
 }
