@@ -674,7 +674,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   async saveOrder(isConvertedToOrder = false, sendAfterSave = false) {
     const number = this.order.number;
-
     this.isBusy = true;
 
     if(this.orderDetailsComponent.supplierWasChanged && !isConvertedToOrder) {
