@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, ViewContainerRef, Inject, Input, OnInit, ViewChild, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Inject, Input, OnInit } from '@angular/core';
 import { MenuItem, ToolGroup, ToolItem } from '../models/tool-item-group';
 import { RotationDirection } from '../models/rotation-direction';
 import { ShiftAction } from '../models/shift-action';
@@ -16,17 +16,14 @@ import {
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
 import { BooleanObject } from '../models/boolean-object';
-import { ImportScheduleComponent } from '../components/tools/import-schedule/import-schedule.component';
-import { NgComponentOutlet } from '@angular/common';
 
 @Component({
   selector: 'sysque-electrical-toolbelt',
   templateUrl: './electrical-toolbelt.component.html',
   styleUrls: ['./electrical-toolbelt.component.scss'],
 })
-export class ElectricalToolbeltComponent implements OnInit, AfterViewInit {
+export class ElectricalToolbeltComponent implements OnInit {
   @Input() toolItems: ToolGroup[];
-  @ViewChild(NgComponentOutlet, { read: ViewContainerRef }) ngComponentOutlet: ViewContainerRef;
   rotationValue: number;
   rotationDirection: RotationDirection;
   shiftAction: ShiftAction;
@@ -40,23 +37,11 @@ export class ElectricalToolbeltComponent implements OnInit, AfterViewInit {
   processStatus$: Observable<BooleanObject>;
   dockedState = new SysqueElectricalState();
   selectedCategory: string = '';
-  dynamicComponent: any;
   public selectedItem: ToolItem;
-  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade, private cdr: ChangeDetectorRef) {}
+  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade) {}
 
   ngOnInit(): void {
     this.initializeProcessOnlyStatus();
-  }
-
-  ngAfterViewInit(){
-    // Create the coomponent dynamically, this will be tested on the installer MEPSYS-5810
-    this.dynamicComponent = ImportScheduleComponent;
-    const componentInstance = this.ngComponentOutlet.createComponent(this.dynamicComponent).instance as ImportScheduleComponent;
-    componentInstance.data = {
-      scheduleName : GlobalConstants.ScheduleButton,
-      buttonName : GlobalConstants.ImportButton
-    };
-    this.cdr.detectChanges();
   }
 
   private initializeProcessOnlyStatus() {

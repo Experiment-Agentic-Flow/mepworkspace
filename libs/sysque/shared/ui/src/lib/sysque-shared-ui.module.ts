@@ -20,9 +20,10 @@ import {
   DxCheckBoxModule,
   DxTextBoxModule,
   DxTextAreaModule,
+  DxDataGridModule
 } from 'devextreme-angular';
 
-import { SysQuePopupComponent } from './components/sysque-popup/sysque-popup.component';
+import { SysQuePopupComponent } from './components/sysque-frame/sysque-frame.component';
 import { SysqueSelectBoxComponent } from './components/sysque-select-box/sysque-select-box.component';
 import { SysqueCheckBoxContainerComponent } from './components/sysque-check-box-container/sysque-check-box-container.component';
 import { FormsModule } from '@angular/forms';
@@ -43,6 +44,7 @@ import { SysqueDropdownServiceTypeComponent } from './components/sysque-dropdown
 import { SysqueTextBoxDescriptionComponent } from './components/sysque-text-area-description/sysque-text-area-description.component';
 import { SysqueToggleButtonComponent } from './components/sysque-switch-button/sysque-switch-button.component';
 import { SysqueDropdownConnectorsComponent } from './components/sysque-dropdown-connectors/sysque-dropdown-connectors.component';
+import { SysqueDatagridSizeRangeComponent } from './components/sysque-datagrid-size-range/sysque-datagrid-size-range.component';
 
 @NgModule({
   imports: [
@@ -62,6 +64,7 @@ import { SysqueDropdownConnectorsComponent } from './components/sysque-dropdown-
     DxCheckBoxModule,
     DxTextBoxModule,
     DxTextAreaModule,
+    DxDataGridModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
@@ -87,6 +90,7 @@ import { SysqueDropdownConnectorsComponent } from './components/sysque-dropdown-
     SysqueTextBoxDescriptionComponent,
     SysqueToggleButtonComponent,
     SysqueDropdownConnectorsComponent,
+    SysqueDatagridSizeRangeComponent
   ],
   exports: [
     SysQuePopupComponent,
@@ -112,7 +116,8 @@ import { SysqueDropdownConnectorsComponent } from './components/sysque-dropdown-
     SysqueDropdownServiceTypeComponent,
     SysqueTextBoxDescriptionComponent,
     SysqueToggleButtonComponent,
-    SysqueDropdownConnectorsComponent
+    SysqueDropdownConnectorsComponent,
+    SysqueDatagridSizeRangeComponent
   ],
 })
 export class SysQueSharedUiModule {}

@@ -36,12 +36,15 @@ export interface Diversity {
   lockDefinedLoads?: boolean;
   boardDiversities?: DiversityDictionary;
   demandThreshold?: DemandThreshold;
+  voltageDropReserveInPercent?: number;
 }
 
 export interface DiversityOptions {
   diversityMode?: SelectionOptions<DiversityMode>;
   boardDiversities?: DiversityOptionsDictionary;
   demandThreshold?: DemandThresholdOptions;
+  voltageDropReserveInPercent?: NumberOptions;
+  supplySecondaryV1Actual?: number;
 }
 
 export enum DiversityMode {

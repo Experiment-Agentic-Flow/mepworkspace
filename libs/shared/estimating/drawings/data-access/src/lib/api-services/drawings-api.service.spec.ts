@@ -25,14 +25,14 @@ describe('DrawingsApiService', () => {
     });
   });
 
-  describe('allDrawings$', () => {
+  describe('allActiveDrawings$', () => {
     it('should provide all drawings for the current estimate', () => {
       const allDrawings = [{ id: '1'}, { id: '2'}];
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of(allDrawings as any);
+      drawingsFacade.allActiveDrawings$ = of(allDrawings as any);
       const subject = TestBed.inject(DrawingsApiService);
       let drawings;
-      subject.allDrawings$.subscribe((allDrawings) => (drawings = allDrawings));
+      subject.allActiveDrawings$.subscribe((allDrawings) => (drawings = allDrawings));
 
       expect(drawings).toEqual(allDrawings);
     });

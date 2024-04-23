@@ -1,7 +1,6 @@
-import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
-import { ChangeDetectorRef, Component, EventEmitter, Inject, OnInit, Output, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { combineLatest, merge, Observable, Subject } from 'rxjs';
+import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -11,13 +10,12 @@ import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contact
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
-import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import isEqual from 'lodash.isequal';
 import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
-import { RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
-import { of } from 'rxjs';
-import { DOCUMENT } from "@angular/common";
+import { RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import { DOCUMENT } from '@angular/common';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -33,6 +31,9 @@ export class OrderDetailsComponent implements OnInit {
   @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
   @Output() syncOrderValidationChnaged = new EventEmitter<boolean>();
   @Output() deleteOrder = new EventEmitter();
+  @Input() relationships: RelationshipResponse[] = [];
+  @Input() vendorCode: string;
+  @Input() erpJobCode: string;
 
   orderContacts$: Observable<Partial<Contact>[]>;
   allContacts$: Observable<Partial<Contact>[]>;
@@ -46,19 +47,16 @@ export class OrderDetailsComponent implements OnInit {
   isQuote = false;
   enableERPValidation = false;
   sameAddressIsCheck: boolean;
-  erpJobCode: string;
-  vendorCode: string;
   isChecked: boolean;
   isBillingValid: boolean;
   isDeliveryValid: boolean;
   deliveryMethods: string[];
   tooltipText: string;
-  relationships: RelationshipResponse[] = [];
   billingPanelExpanded = true;
   isStatusDisabled: boolean;
   tabs = [];
   isDeliveryActive: boolean = false;
-  today = new Date();
+  today = new Date().setHours(0, 0, 0, 0);
 
   private unsubscribe$ = new Subject<void>();
   private setupTabsCompleted: boolean = false;
@@ -220,54 +218,10 @@ export class OrderDetailsComponent implements OnInit {
       });
 
     this.ordersFacade.isLoadOrderSuccess$.pipe(take(1)).subscribe((response) => {
-      this.getErpJobCode(response.orderResponse);
-      this.loadRelationships().then((relationships) => {
-        this.relationships = relationships;
-
-        if(response.orderResponse.phaseType === PhaseTypeEnum.Quote) {
-          this.relationships = this.relationships.filter((relationship) => relationship.status === RelationshipStatus.Approved);
-        }
-
-        if(response.orderResponse.phaseType === PhaseTypeEnum.Order && !response.orderResponse.erpSync.vendorCode) {
-          this.vendorCode = this.relationships.find((relationship) => relationship.distributor.id === response.orderResponse.supplierId)?.erpVendorCode;
-        } else {
-          this.vendorCode = response.orderResponse.erpSync.vendorCode;
-        }
-
         if(!this.supplierControl.value && this.isQuote && this.isDraft) {
           this.statusControl.disable();
           this.isStatusDisabled = true;
         }
-
-        if(response.orderResponse.supplierName) {
-          this.stateService.loadContacts(1, 100, response.orderResponse.supplierId);
-        }
-      });
-    });
-  }
-
-  async loadRelationships(): Promise<RelationshipResponse[]> {
-    let relationships: RelationshipResponse[] = [];
-    const response = await this.loadRelationshipsByPage();
-    relationships = [...response.relationships];
-
-    for (let index = 2; index <= response.totalPages; index++) {
-      const nextPageResponse = await this.loadRelationshipsByPage(index);
-      relationships = [...relationships, ...nextPageResponse.relationships];
-    }
-
-    return relationships;
-  }
-
-  async loadRelationshipsByPage(pageNumber = 1): Promise<{relationships: RelationshipResponse[], totalPages: number}> {
-    return new Promise((resolve) => {
-      this.stateService.loadRelationships(pageNumber, 100, '');
-
-      this.stateService.relationships$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-        if(response && response.items && response.totalPages) {
-          resolve({ relationships: response.items, totalPages: response.totalPages });
-        }
-      });
     });
   }
 
@@ -430,15 +384,29 @@ export class OrderDetailsComponent implements OnInit {
     return null;
   }
 
+  requiredDateValidator(control: AbstractControl) {
+    const value = control?.value;
+    const isEmpty = !value || (typeof value === 'string' && value.trim() === '');
+    if (isEmpty && this.isRequiredByDateValidationEnabled()) {
+      return { required: true };
+    }
+    return null;
+  }
+
+
   minDateValidator(control: AbstractControl) {
     const value = control?.value;
     const isFutureDate = value < new Date();
 
-    if (isFutureDate === true && this.isFormValidationEnabled()) {
+    if (isFutureDate === true && this.isRequiredByDateValidationEnabled()) {
       return { futureDate: true };
     }
 
     return null;
+  }
+
+  isRequiredByDateValidationEnabled(): boolean {
+    return this.isEmailToSupplierControl?.value || this.isDraft || this.order.isDigital;
   }
 
   maxLenghtValidator(control: AbstractControl) {
@@ -483,7 +451,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   isRequiredByDateMissing(): boolean{
-    return (this.order.isDigital || !this.isDraft || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
+    return (this.order.isDigital || this.isDraft || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
   }
 
   supplierHasValue(): boolean{
@@ -492,23 +460,6 @@ export class OrderDetailsComponent implements OnInit {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-  }
-
-  private getErpJobCode(order: OrderResponse) {
-    let erpJobCode = order?.erpSync?.erpJobCode;
-
-    if(erpJobCode) {
-      this.erpJobCode = erpJobCode;
-    } else {
-      this.stateService.getProject(order.projectId);
-
-      this.stateService.selectedProject$.pipe(
-          filter((selectedProject) => selectedProject != null),
-          takeUntil(this.unsubscribe$)
-        ).subscribe((selectedProject) => {
-          this.erpJobCode = (selectedProject as ProcurementProjectResponse)?.procurement?.erpJobCode;
-        });
-    }
   }
 
   private setupOrderForm() {
@@ -523,7 +474,7 @@ export class OrderDetailsComponent implements OnInit {
       status: null,
       isEmailToSupplier: false,
       contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
-      requiredByDate: [null, [this.requiredValidator.bind(this), this.minDateValidator.bind(this)]],
+      requiredByDate: [null, [this.requiredDateValidator.bind(this), this.minDateValidator.bind(this)]],
       glCode: [null, [ERPFieldRequiredValidator]],
       vendorCode: [null, [ERPFieldRequiredValidator]],
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
@@ -621,6 +572,8 @@ export class OrderDetailsComponent implements OnInit {
 
       if(orderDate === minDate){
         order.requiredByDate = null;
+
+        this.detailsChanged.emit(this.order)
       }
     }
   }

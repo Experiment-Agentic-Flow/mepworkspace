@@ -59,7 +59,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -116,7 +130,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -175,7 +203,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -234,7 +276,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -292,7 +348,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -352,7 +422,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -412,7 +496,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -472,7 +570,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -531,7 +643,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -589,7 +715,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -649,7 +789,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -711,7 +865,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -770,7 +938,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -832,7 +1014,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -892,7 +1088,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -950,7 +1160,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -1009,7 +1233,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -1070,7 +1308,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -1131,7 +1383,21 @@ describe('MenuUpdater', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 

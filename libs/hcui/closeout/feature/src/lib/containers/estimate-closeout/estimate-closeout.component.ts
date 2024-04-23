@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { filter, startWith, takeWhile } from 'rxjs/operators';
+import { filter, startWith, take, takeWhile } from 'rxjs/operators';
 import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
@@ -10,6 +10,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Component({
   selector: 'mep-estimate-closeout',
@@ -27,6 +28,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   isOnFinalPricing = false;
   selectedEstimate: Estimate;
   selectedEstimateId: string;
+  hasQuotationbyAreaReportEnabled: boolean;
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
@@ -48,7 +50,8 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     private aptrinsic: AptrinsicService,
     private closeoutFacade: CloseoutFacade,
     private router: Router,
-    private stateService: CloseoutStateService
+    private stateService: CloseoutStateService,
+    private licenseFacade: LicenseFacade
   ) {
     this.router.events
       .pipe(
@@ -59,28 +62,28 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       .subscribe((navEvent: NavigationEnd) => {
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
+
+    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(
+      featureFlags => this.hasQuotationbyAreaReportEnabled = featureFlags.TruEst_DEV_QuotationbyAreaReport);
   }
 
   ngOnInit(): void {
     this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
-      this.closeoutFacade.loadTotalLaborFromLineItem(selectedEstimateId);
-      this.closeoutFacade.loadTotalPriceFromLineItem(selectedEstimateId);
+      this.closeoutFacade.loadTotalLaborAndTotalPriceFromLineItem(selectedEstimateId);
       this.closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
     });
 
     combineLatest([
-      this.closeoutFacade.lineItemTotalLabor$,
-      this.closeoutFacade.lineItemTotalPrice$,
-      this.closeoutFacade.lineItemDrawingBreakdowns$,
-      this.closeoutFacade.lineItemWbsBreakdowns$,
+      this.closeoutFacade.lineItemTotalLaborAndTotalPrice$,
+      this.closeoutFacade.lineItemBreakdowns$
     ])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([totalLabor, totalPrice, drawingBreakdowns, wbsBreakdowns]) => {
-        totalLabor = totalLabor ?? 0;
-        totalPrice = totalPrice ?? 0;
-        drawingBreakdowns = drawingBreakdowns ?? [];
-        wbsBreakdowns = wbsBreakdowns ?? [];
+      .subscribe(([lineItemTotalLaborAndTotalPrice, lineItemBreakdowns]) => {
+        let totalLabor = lineItemTotalLaborAndTotalPrice.totalLabor ?? 0;
+        let totalPrice = lineItemTotalLaborAndTotalPrice.totalPrice ?? 0;
+        let drawingBreakdowns = lineItemBreakdowns.drawingBreakdowns ?? [];
+        let wbsBreakdowns = lineItemBreakdowns.wbsBreakdowns ?? [];
 
         const lineItemPayload: BreakdownsPayload = {
           drawingBreakdowns: drawingBreakdowns,

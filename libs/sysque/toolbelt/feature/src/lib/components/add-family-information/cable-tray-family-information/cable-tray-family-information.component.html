@@ -13,47 +13,77 @@
                         <div class="panel-l4"></div>
                     </div>
                     <div class="left-container">
-                        <div class="label-item">A long component name</div>
+                        <div class="label-item">{{title}}</div>
                         <div class="image-and-properties-container">
                             <div class="image-container">
-                                <img src="" alt="item image" />
+                                <img [src]="image" alt="item image" class="image" />
                             </div>
                             <sysque-properties-list class="properties-list-container"
                                 [propertiesListItems]="propertiesListItems">
                             </sysque-properties-list>
                         </div>
                         <div class="service-type-container">
-                            <sysque-dropdown-service-type 
-                                [data]="serviceTypeData"
-                                [serviceTypeName]="serviceTypeName">
-                            </sysque-dropdown-service-type>
+                            <div *ngIf="isLengthVisible">
+                                <sysque-number-box-options-line
+                                    [numberBoxItems]="lengthItems" 
+                                    [showSpinButtons]="lengthSpinButtons">
+                                </sysque-number-box-options-line>
+                            </div>
+                            <div *ngIf="isServiceTypeVisible">
+                                 <sysque-dropdown-service-type 
+                                    [data]="serviceTypeData" 
+                                    [serviceTypeName]="serviceTypeName"
+                                    [placeholder]="serviceTypePlaceholder">
+                                 </sysque-dropdown-service-type>
+                            </div>
+                        </div>
+                        <div class="angle-container">
+                            <div *ngIf="isAngleVisible">
+                                <sysque-number-box-options-line
+                                    [numberBoxItems]="angleItems" 
+                                    [showSpinButtons]="angleSpinButtons">
+                                </sysque-number-box-options-line>
+                            </div>
                         </div>
                         <div class="connectors-container">
-                            <sysque-dropdown-connectors
-                                [title]="connectorsTitle"
-                                [connectors]="connectorsItems">
-                            </sysque-dropdown-connectors>
+                            <div *ngIf="areConnectorsVisible">
+                                <sysque-dropdown-connectors 
+                                    [title]="connectorsTitle" 
+                                    [connectors]="connectorsItems">
+                                </sysque-dropdown-connectors>
+                            </div>
+                            <div *ngIf="isWallTypeVisible">
+                                <sysque-switch-button 
+                                    [buttonInfo]="wallTypeButtonInfo">
+                                 </sysque-switch-button>
+                            </div>
+                            <div *ngIf="isHangerVisible">
+                                <sysque-switch-button 
+                                    [buttonInfo]="hangerButtonInfo"
+                                    (switchClicked)="onHangerSwitchClicked($event)">
+                                </sysque-switch-button>
+                            </div>
+                        </div>
+                        <div class="support-discipline-container">
+                            <div *ngIf="isSupportDisciplineVisible">
+                                <sysque-text-area-description [label]="supportDisciplineLabel"
+                                    [description]="supportDiscipline"
+                                    [height]="30">
+                                </sysque-text-area-description>
+                            </div>
                         </div>
                         <div class="instance-description-container">
-                            <sysque-text-area-description 
-                                [label]="instanceDescriptionLabel" 
+                            <sysque-text-area-description [label]="instanceDescriptionLabel"
                                 [description]="instanceDescription">
                             </sysque-text-area-description>
                         </div>
                         <div class="type-description-container">
-                            <sysque-text-area-description 
-                            [label]="typeDescriptionLabel" 
-                            [description]="typeDescription">
-                        </sysque-text-area-description>
+                            <sysque-text-area-description [label]="typeDescriptionLabel"
+                                [description]="typeDescription">
+                            </sysque-text-area-description>
                         </div>
                         <div class="project-data-container">
-                            <sysque-switch-button 
-                                [buttonInfo]="projectDataButtonInfo">
-                            </sysque-switch-button>
-                        </div>
-                        <div class="wall-type-container">
-                            <sysque-switch-button 
-                                [buttonInfo]="wallTypeButtonInfo">
+                            <sysque-switch-button [buttonInfo]="projectDataButtonInfo">
                             </sysque-switch-button>
                         </div>
                     </div>
@@ -64,8 +94,11 @@
                         <div class="panel-l3"></div>
                         <div class="panel-l4"></div>
                     </div>
-                    <!-- content right- mock -->
-                    <div style="height:644px ; width: 506px;"></div>
+                    <div class="right-container">
+                        <sysque-datagrid-size-range #sizeGrid [dataGrid]="dataGrid"
+                            (selectedSizeRangeItems)="selectedSizeRangeData">
+                        </sysque-datagrid-size-range>
+                    </div>
                 </div>
             </div>
         </div>
@@ -76,10 +109,7 @@
             *ngIf="warningMessage"></sysque-alert>
     </div>
     <div class="action-container">
-        <dx-button id="discard-button" class="discard" text="Discard">
-        </dx-button>
-
-        <dx-button id="apply-button" class="apply" text="Apply">
+        <dx-button id="apply-button" class="done" (onClick)="doneClick()" text="Done">
         </dx-button>
     </div>
 </div>

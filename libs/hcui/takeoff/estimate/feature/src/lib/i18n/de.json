@@ -37,6 +37,8 @@
     "itemIs": "Artikel ist",
     "itemType": "Artikeltyp",
     "installationType": "Installation Type",
+    "color": "Color",
+    "finish": "Finish",
     "manufacturer": "Hersteller",
     "quantityIs": "Menge ist",
     "size": "Abmessung",

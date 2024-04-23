@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { SharedEstimatesDataAccessModule } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SharedEstimatesModelModule } from '@hcworkspace/shared/estimating/estimates/model';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { HcuiEstimatesEffects } from './+state/estimates.effects';
@@ -12,13 +11,12 @@ import { SignalREffects } from 'ngrx-signalr-core';
 @NgModule({
   imports: [
     CommonModule,
-    SharedEstimatesModelModule,
     SharedEstimatesDataAccessModule,
     StoreModule.forFeature(ESTIMATES_FEATURE_KEY, reducer, { initialState: hcuiInitialState }),
     EffectsModule.forFeature([HcuiEstimatesEffects, SignalREffects]),
   ],
   providers: [HcuiEstimatesFacade],
-  exports: [SharedEstimatesModelModule, SharedEstimatesDataAccessModule],
+  exports: [SharedEstimatesDataAccessModule],
 })
 export class HcuiEstimatesDataAccessModule {
 

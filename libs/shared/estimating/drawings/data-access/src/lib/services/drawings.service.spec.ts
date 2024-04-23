@@ -44,7 +44,7 @@ describe('DrawingService', () => {
 
       subject.getDrawingsForEstimate('estimate-id').subscribe((drawings) => {});
 
-      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id`);
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id?includePreviousVersions=true`);
       expect(req.request.method).toEqual('GET');
 
       req.flush({ data: [] });
@@ -58,7 +58,7 @@ describe('DrawingService', () => {
         expect(drawings).toEqual(<any>[{ name: 'drawing' }]);
       });
 
-      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id`);
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id?includePreviousVersions=true`);
       req.flush([{ name: 'drawing' }]);
     });
 
@@ -77,13 +77,29 @@ describe('DrawingService', () => {
       });
     });
 
+    describe('updateDrawingVersionText', () => {
+      it('should send a patch request to replace drawing versionText', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject.updateDrawingVersionText('drawing-1', 'new versionText').subscribe((drawings) => {});
+
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([{ op: 'replace', path: '/versionText', value: 'new versionText' }]);
+
+        req.flush([]);
+      });
+    });
+
+
     describe('swapDrawings', () => {
       it('should send a patch request to swap drawing1 with drawing2 and changing the name if drawing 1 ', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject
-          .swapDrawings('drawing-1', 'drawing-2', 'drawing-1_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+          .swapDrawings(false, 'drawing-1', 'drawing-2', 'drawing-1_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
           .subscribe();
 
         const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawingcompare/drawing-2`);

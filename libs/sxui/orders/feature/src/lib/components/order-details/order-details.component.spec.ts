@@ -351,6 +351,7 @@ describe('OrderDetailsComponent', () => {
 
   it('should update form after order details have been received', () => {
     component.orderForm.patchValue = jasmine.createSpy('patchValue');
+    component.erpJobCode = 'erpJobCode';
 
     orderBehaviorSubject$.next({
       accountNumber: 'account-no-1',
@@ -378,6 +379,7 @@ describe('OrderDetailsComponent', () => {
         address1: 'address-1'
       } as CivicAddress,
       lastModified: new Date(),
+      modifiedBy: 'modifiedBy',
       phaseType: "Order",
       deliveryMethod: DeliveryMethodEnum.Delivery
     });
@@ -409,62 +411,8 @@ describe('OrderDetailsComponent', () => {
         supplier: 'supplier-name-1',
         deliveryMethod: DeliveryMethodEnum.Delivery
       },
-      jasmine.anything()
+        { emitEvent: false }
     );
-  });
-
-  [
-    null,
-    '',
-    undefined
-  ].forEach((erpJobCode) =>
-  it('should update the erpJobCode value from form with the erpJobCod from project procurement', () => {
-    const fixture = TestBed.createComponent(OrderDetailsComponent);
-    const component = fixture.componentInstance;
-
-    component.tabs = getTabValues();
-
-    fixture.detectChanges();
-
-    mockOrder.erpSync = {
-      erpJobCode: erpJobCode
-    } as ErpSync;
-
-    orderBehaviorSubject$.next(mockOrder);
-    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
-    selectedProjectBehaviorSubject$.next({
-      id: "id",
-      name: "name",
-      rootId: "rootId",
-      procurement: {
-        erpJobCode: "erpJobCode",
-        estimator: "estimator",
-        projectManager: "projectManager",
-        accountProjectId: "accountProjectId",
-        internalProjectId: "internalProjectId",
-        suppliers: []
-      }
-    })
-
-    expect(component.erpJobCode).toEqual('erpJobCode');
-  }));
-
-  it('should update the erpJobCode value from form with the erpJobCode from database', () => {
-    const fixture = TestBed.createComponent(OrderDetailsComponent);
-    const component = fixture.componentInstance;
-
-    component.tabs = getTabValues();
-
-    fixture.detectChanges();
-
-    mockOrder.erpSync = {
-      erpJobCode: '1234'
-    } as ErpSync;
-
-    orderBehaviorSubject$.next(mockOrder);
-    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
-
-    expect(component.erpJobCode).toEqual('1234');
   });
 
   it('should show status as label for digital orders', () => {
@@ -509,6 +457,7 @@ describe('OrderDetailsComponent', () => {
       totalQuantity: 10,
       isDigital: true,
       lastModified: new Date(),
+      modifiedBy: 'modifiedBy',
       phaseType: "Order",
       deliveryMethod: DeliveryMethodEnum.Delivery
     });
@@ -575,6 +524,7 @@ describe('OrderDetailsComponent', () => {
       totalQuantity: 10,
       isDigital: false,
       lastModified: new Date(),
+      modifiedBy: 'modifiedBy',
       phaseType: "Order",
       deliveryMethod: DeliveryMethodEnum.Pickup
     });
@@ -1018,7 +968,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: 'supplier',
-      valid: true
+      valid: false
     },
     {
       status: OrderStatusEnum.Draft,
@@ -1062,7 +1012,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: 'supplier',
-      valid: false
+      valid: true
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -1084,7 +1034,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: 'supplier',
-      valid: false
+      valid: true
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -1095,7 +1045,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: 'supplier',
-      valid: true
+      valid:  true
     },
     {
       status: OrderStatusEnum.Submitted,
@@ -1128,7 +1078,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: null,
-      valid: false
+      valid: true
     },
     {
       status: OrderStatusEnum.Declined,
@@ -1150,7 +1100,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: null,
-      valid: false
+      valid: true
     },
     {
       status: OrderStatusEnum.Declined,
@@ -1194,7 +1144,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: null,
-      valid: false
+      valid: true
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -1216,7 +1166,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: null,
       erpJobCode: null,
       supplier: null,
-      valid: false
+      valid: true
     },
     {
       status: OrderStatusEnum.Ordered,
@@ -1369,6 +1319,7 @@ describe('OrderDetailsComponent', () => {
   describe('Load Order', () => {
     it('should populate the order form with the values from the order and project model', () => {
       component.orderForm.patchValue = jasmine.createSpy('patchValue');
+      component.erpJobCode = 'erpJobCode';
 
       const expected = mockCustomOrder;
       const expectedProject = mockSelectedProject;
@@ -1440,19 +1391,16 @@ describe('OrderDetailsComponent', () => {
       const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
-      const stateServiceStub = spyOn(stateService, 'loadContacts');
-      spyOn(stateService, 'loadRelationships');
 
       mockOrder.phaseType = PhaseTypeEnum.Quote;
       ordersFacade.order$ = of(mockOrder);
       stateService.contacts$ = of(mockContacts);
-      stateService.relationships$ = of(mockRelaionships);
+      component.relationships = mockRelaionships.items;
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       tick(100);
 
-      expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
       expect(component.relationships.length).toEqual(2);
     }));
 
@@ -1461,18 +1409,16 @@ describe('OrderDetailsComponent', () => {
       const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
-      const stateServiceStub = spyOn(stateService, 'loadContacts');
       spyOn(stateService, 'loadRelationships');
 
       ordersFacade.order$ = of(mockOrder);
       stateService.contacts$ = of(mockContacts);
-      stateService.relationships$ = of(mockRelaionships);
+      component.relationships = mockRelaionships.items;
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       tick(100);
 
-      expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
       expect(component.allContacts$).not.toBeNull();
       component.allContacts$.subscribe((result) => {
         expect(result.length).toEqual(2);
@@ -1486,12 +1432,11 @@ describe('OrderDetailsComponent', () => {
       const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
-      const stateServiceStub = spyOn(stateService, 'loadContacts');
       spyOn(stateService, 'loadRelationships');
 
       ordersFacade.order$ = of(mockOrder);
       stateService.contacts$ = of(mockContacts);
-      stateService.relationships$ = of(mockRelaionships);
+      component.relationships = mockRelaionships.items;
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
@@ -1499,7 +1444,6 @@ describe('OrderDetailsComponent', () => {
 
       component.contactEmailsControl.setValue(['email-1']);
 
-      expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
       expect(component.allContacts$).not.toBeNull();
       component.allContacts$.subscribe((result) => {
         expect(result.length).toEqual(1);
@@ -1512,18 +1456,16 @@ describe('OrderDetailsComponent', () => {
       const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
-      const stateServiceStub = spyOn(stateService, 'loadContacts');
       spyOn(stateService, 'loadRelationships');
 
       ordersFacade.order$ = of(mockOrder);
       stateService.contacts$ = of(null);
-      stateService.relationships$ = of(mockRelaionships);
+      component.relationships = mockRelaionships.items;
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       tick(100);
 
-      expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
       component.allContacts$.subscribe((result) => {
         expect(result).toEqual([]);
       });
@@ -1633,7 +1575,7 @@ describe('OrderDetailsComponent', () => {
 
         describe('Required Field >', () => {
           describe('Draft Order >', () => {
-            ['contact-email', 'required-date'].forEach((field) => {
+            ['contact-email'].forEach((field) => {
               it(`should NOT display ${field} as required when the order status is draft`, () => {
                 const orderSubject = new Subject<OrderResponse>();
                 const ordersFacade = TestBed.inject(OrdersFacade);
@@ -1645,7 +1587,6 @@ describe('OrderDetailsComponent', () => {
 
                 fixture.detectChanges();
                 isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
-                if(field === 'required-date')
 
                 fixture.detectChanges();
 
@@ -1713,7 +1654,7 @@ describe('OrderDetailsComponent', () => {
             [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach(
               (testOrderStatus) => {
                 ['required-date'].forEach((field) => {
-                  it(`should display ${field} field as required when the order status is ${testOrderStatus}`, () => {
+                  it(`should not display ${field} field as required when the order status is ${testOrderStatus}`, () => {
                     const orderSubject = new Subject<OrderResponse>();
                     const ordersFacade = TestBed.inject(OrdersFacade);
                     ordersFacade.order$ = orderSubject.asObservable();
@@ -1736,7 +1677,7 @@ describe('OrderDetailsComponent', () => {
 
                     const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
                       .nativeElement as HTMLLabelElement;
-                    expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+                    expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
                   });
                 });
 
@@ -1816,7 +1757,7 @@ describe('OrderDetailsComponent', () => {
           });
 
           describe('Quote >', () => {
-            ['contact-email', 'required-date', 'supplier'].forEach((field) => {
+            ['contact-email', 'supplier'].forEach((field) => {
               it(`should display ${field} as required when the "email quote" option has been checked and ${field} is empty`, () => {
                 const orderSubject = new Subject<OrderResponse>();
                 const ordersFacade = TestBed.inject(OrdersFacade);
@@ -1827,8 +1768,6 @@ describe('OrderDetailsComponent', () => {
 
                 fixture.detectChanges();
                 isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
-                if(field === 'required-date')
-                fixture.detectChanges();
 
                 orderSubject.next({...mockOrder, phaseType:PhaseTypeEnum.Quote, requiredByDate: null, isEmailToSupplier: true, contactEmails: [], supplierName: null});
 
@@ -2052,9 +1991,8 @@ describe('OrderDetailsComponent', () => {
 
               spyOn(stateService, 'loadRelationships');
               mockRelaionships.totalItems = mockRelaionships.totalPages = 2;
-              stateService.relationships$ = of(mockRelaionships);
+              component.relationships = mockRelaionships.items;
 
-              component.loadRelationships();
               tick(100);
 
               expect(component.relationships).not.toBeNull();
@@ -2066,7 +2004,7 @@ describe('OrderDetailsComponent', () => {
               const stateService = TestBed.inject(StateService);
 
               spyOn(stateService, 'loadRelationships');
-              stateService.relationships$ = of(mockRelaionships);
+              component.relationships = mockRelaionships.items;
               fixture.detectChanges();
 
               isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
@@ -2076,26 +2014,6 @@ describe('OrderDetailsComponent', () => {
               expect(supplierList.length).toBe(2);
               expect(supplierList[0].distributor.name).toBe("Distributor one");
               expect(supplierList[1].distributor.name).toBe("Distributor two");
-            }));
-
-            it('should get the right vendorCode, base on the distributorId from order', fakeAsync(() => {
-              const fixture = TestBed.createComponent(OrderDetailsComponent);
-              const component = fixture.componentInstance;
-              const stateService = TestBed.inject(StateService);
-
-              spyOn(stateService, 'loadRelationships');
-              stateService.relationships$ = of(mockRelaionships);
-              mockOrder = {
-                phaseType: PhaseTypeEnum.Order,
-                erpSync: { vendorCode: undefined } as ErpSync,
-                supplierId: 'distributor-id-1'
-              } as OrderResponse;
-
-              fixture.detectChanges();
-              isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
-              tick(100);
-
-              expect(component.vendorCode).toBe('1234');
             }));
 
             it('should publish a validation passed if the email order option has not been checked and required fields are empty', () => {
@@ -2436,12 +2354,12 @@ describe('OrderDetailsComponent', () => {
 
       describe('Required Field >', () => {
         ['required-date'].forEach((selector) => {
-          it('should display fields as required', () => {
+          it('should not display fields as required', () => {
             fixture.detectChanges();
 
             const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${selector}']`))
               .nativeElement as HTMLLabelElement;
-            expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+            expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
           });
         });
       });

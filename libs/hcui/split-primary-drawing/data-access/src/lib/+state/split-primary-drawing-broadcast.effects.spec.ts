@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { TranslocoService } from '@ngneat/transloco';
@@ -359,4 +359,53 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       expect(translateSpy).toHaveBeenCalledOnceWith('splitPrimaryDrawingDataAccess.takeoff.takeoffFailure');
     });
   });
+
+  describe('broadcastSaveAnnotationGroups$', () => {
+    it('should publish broadcastSaveAnnotationGroups action when saveAnnotationGroups action has been dispatched', () => {
+
+      const linkedGroupToSave1 = {
+        id: 'linked-group-to-save-id-1',
+        estimateLineItemId: 'takeoff-to-save-id-1',
+      } as AnnotationGroup;
+      const unlinkedGroupToSave = {
+        id: 'unlinked-group-to-save-id-1',
+        estimateLineItemId: undefined,
+      } as AnnotationGroup;
+
+      const data = [
+        {
+          annotationGroup: linkedGroupToSave1,
+          crudOperation: CrudOperation.save,
+        },
+        {
+          annotationGroup: unlinkedGroupToSave,
+          crudOperation: CrudOperation.save,
+        },
+      ] as AnnotationGroupSaveObject[];
+
+      const action = SplitPrimaryDrawingActions.saveAnnotationGroups(data);
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastSaveAnnotationGroups$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroups(data)
+      );
+    });
+  });
+  describe('broadcastIsPrimaryDrawingLoaded$', () => {
+    [true, false].forEach((testCase) => {
+      it(`should publish SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded with ${testCase} when setIsPrimaryDrawingLoaded is dispached`, () => {
+        actions$ = hot('a', {
+          a: SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }),
+        });
+
+        effects.broadcastIsPrimaryDrawingLoaded$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastServiceStub.publish).toHaveBeenCalledOnceWith(SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }));
+      })
+    });
+  })
 });

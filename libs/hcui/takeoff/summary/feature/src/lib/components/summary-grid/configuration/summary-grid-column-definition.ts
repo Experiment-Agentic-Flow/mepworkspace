@@ -119,6 +119,30 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'manufacturer',
       caption: this.translocoService.translate('summary.grid.manufacturer'),
+      allowFiltering: true,
+    });
+  }
+
+  get material(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'componentProperties.material',
+      caption: this.translocoService.translate('summary.grid.material'),
+      allowFiltering: true,
+    });
+  }
+
+  get color(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'componentProperties.color',
+      caption: this.translocoService.translate('summary.grid.color'),
+      allowFiltering: true,
+    });
+  }
+
+  get finish(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'componentProperties.finish',
+      caption: this.translocoService.translate('summary.grid.finish'),
       allowGrouping: true,
       allowFiltering: true,
     });

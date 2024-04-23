@@ -2,6 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { SafeResourceUrl } from "@angular/platform-browser";
+
 export class GlobalConstants {
 
     // dialogs names according to the tool-item.data.ts structure
@@ -27,6 +29,7 @@ export class GlobalConstants {
     public static SYSTEM_MANAGER_DIALOG: string = "System Manager";
     public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Settings";
     public static ADD_NEW_PROJECT_DIALOG: string = "Add New Project";
+    public static PROJECT_DATA_DIALOG: string = "Check for Exceeding Max Angle";
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
@@ -38,6 +41,7 @@ export class GlobalConstants {
     public static ADD_FITTING_INFO: string = "addToSystemResponse";
     public static MANAGE_MODE_SYSTEM_STATE: string = "manageModeSystemState";
     public static SYSTEM_CREATION_SUCCESS: string = "systemCreationSuccess";
+    public static CATEGORY_CREATION_SUCCESS: string = "categoryCreationSuccess";
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
     public static PANEL_DATA_RESPONSE: string = 'applyPanelDataResponse';
@@ -50,6 +54,7 @@ export class GlobalConstants {
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
     public static SYSTEM_DELETED_SUCCESS: string = "systemDeletedSuccess";
     public static SYSTEM_RENAMED_SUCCESS: string = "systemRenamedSuccess";
+    public static CATEGORY_RENAMED_SUCCESS: string = "categoryRenamedSuccess";
     public static PLACECOUPLING_RESPONSE: string = "PlaceCouplingResponse";
     public static CONVERTSYSTEM_RESPONSE: string = "ConvertSystemResponse";
     public static CONVERT_OPTION_TITLE: string = "convertOptionTitle";
@@ -166,6 +171,56 @@ export class GlobalConstants {
     public static SELECTED_TAG_WRONG_CATEGORY: string = "Selected Tag is not of the Correct Category.";
     //#endregion
 
+    //#region Family Information
+
+    //labels
+    public static ITEM_TYPE_LABEL: string = 'Item Type';
+    public static MANUFACTURER_LABEL: string = 'Manufacturer';
+    public static ID_LABEL: string = 'Id';
+    public static LENGTH_LABEL: string = 'Length';
+    public static SERVICE_TYPE_LABEL: string = 'Service Type';
+    public static MAX_BEND_ANGLE_LABEL: string = 'Max Bend Angle';
+    public static CONNECTORS_LABEL: string = 'Connectors';
+    public static SUPPORT_DISCIPLINE_LABEL: string = 'Support Discipline';
+    public static INSTANCE_DESCRIPTION_LABEL: string = 'Instance Description';
+    public static TYPE_DESCRIPTION_LABEL: string = 'Type Description';
+    public static PROJECT_DATA_LABEL: string = 'Project Data';
+    public static WALL_TYPE_LABEL: string = 'Wall Type';
+    public static SIZE_RANGE_LABEL: string = 'Size Range';
+    public static HANGER_LABEL: string = 'Hanger';
+
+    public static UNION: string = 'Union';
+    public static TRANSITION: string = 'Transition';
+    public static NORMAL: string = 'Normal';
+    public static MULTI_PORT: string = 'MultiPort';
+
+    public static ENABLED: string = 'Enabled';
+    public static DISABLED: string = 'Disabled';
+    public static ON: string = 'On';
+    public static OFF: string = 'Off';
+    public static YES: string = 'Yes';
+    public static NO: string = 'No';
+
+    public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME: string = 'GetAddFamilyInformation';
+    public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE: string = 'GetAddFamilyInformationDialogType';
+    public static FAMILY_INFIORMATION_ITEM: string = 'familyInformationItem';
+    public static INPUT_DATA_FROM_ITEM: string = 'inputDataFromItem';
+    public static FAMILY_INFORMATION_RESPONSE: string = 'familyInformationResponse';
+    public static FAMILY_INFORMATION_DIALOG_WAS_CREATED: string = 'addFamilyInformationDialogWasCreated';
+
+    public static IMPERIAL_HANGERS: string = '\\imperial\\hangers\\';
+    public static METRIC_HANGERS: string = '\\metric\\hangers\\';
+
+    public static ELECTRICAL_TYPE_ITEMS: string = 'ElectricalTypeItems';
+    public static ADD_DEFAULT_ITEM: string = 'AddDefaultItem';
+    public static METRIC: string = 'Metric';
+
+    //family information messages
+    public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN: string = "Please use updated families and try again.";
+    
+    
+    //#endregion
+
     // add to system messages 
     public static BACKUP_FAMILY: string = "Can't use backup family";
     public static NOT_METRIC_FAMILY: string = "Please verify whether family is in Metric or not before adding";
@@ -209,6 +264,7 @@ export class GlobalConstants {
     public static SystemName = 'System Name';
     public static System = 'System';
     public static Category = 'Category';
+    public static CreateCategoryReuqestName = 'CreateCategory';
 
     //Keys for message handler
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
@@ -230,7 +286,6 @@ export class GlobalConstants {
     public static OnFolderPickerClick: string = 'OnFolderPickerClick'
     public static GetFittingsBySystemNameAndCategory: string = 'GetFittingsBySystemNameAndCategory'
     public static GetRootPath: string = 'GetRootPath'
-    public static GetHangerAndClearanceValues: string = 'GetHangerAndClearanceValues'
     public static GetCircuitList: string = 'GetCircuitList'
     public static GetProjectList: string = 'GetProjectList'
     public static GetWireSpecList: string = 'GetWireSpecList'
@@ -269,6 +324,8 @@ export class GlobalConstants {
     public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
     public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
     public static LogicToExecuteForPasteItems: string = 'LogicToExecuteForPasteItems'
+    public static LogicToExecuteForCopyCategory: string = 'LogicToExecuteForCopyCategory'
+    public static CheckForDuplicateItemsInDestForCopyCategory: string = 'CheckForDuplicateItemsInDestForCopyCategory'
     public static CheckIfClearanceTypeMatchForBothSystems: string = 'CheckIfClearanceTypeMatchForBothSystems'
     public static CheckForDuplicateItems: string = 'CheckForDuplicateItems'
     public static GetProjectsList: string = 'GetProjectsList'
@@ -295,6 +352,7 @@ export class GlobalConstants {
     public static RemoveDefault: string = 'remove default';
     public static Copy: string = 'copy';
     public static Edit: string = 'edit';
+    public static Duplicate: string = 'duplicate';
     public static Enable: string = 'enable';
     public static Disable: string = 'disable';
     public static Delete: string = 'delete';
@@ -309,12 +367,24 @@ export class GlobalConstants {
     public static ShowInEnclosingFolderLabel: string = "Show in Enclosing Folder"
 
     //keys for copy fittings
-    public static CopiedItems : string="copiedItems";
-    public static DuplicateItemsUpdate: string = "duplicateItemsUpdate";
-    public static ReplaceItemsUpdate: string = "replaceItemsUpdate";
-    public static SrcCopiedItems: string ="srcCopiedItems";
-    public static IsCustomContent: string = "isCustomContent";
-    public static CanExecutePasteLogic: string = "canExecutePasteLogic";
+    public static CopiedItems = "copiedItems";
+    public static DuplicateItemsUpdate = "duplicateItemsUpdate";
+    public static ReplaceItemsUpdate = "replaceItemsUpdate";
+    public static SrcCopiedItems ="srcCopiedItems";
+    public static IsCustomContent = "isCustomContent";
+    public static CanExecutePasteLogic = "canExecutePasteLogic";
+    public static ReplaceItemTitle = 'Replace Item';
+    public static ReplaceItemContent = 'Do you wish to replace the ';
+    public static FittingsBelogsTo = "Fittings belong to '";
+    public static PleasePasteIn = "' tab. Please paste in '";   
+
+    //Keys for copy category
+     public static CopyCategoryReplaceDuplicate: string = "copyCategoryReplaceDuplicate";
+    public static  CopyCategoryIsHangerSetUp: string = "copyCategoryIsHangerSetUp";
+    public static  ShowHangerSetUp: string = "showHangerSetUp";
+    public static  BuildingLayout: string = "buildinglayout";
+    public static  CopyCategory: string = "copyCategory";
+
     
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
@@ -351,10 +421,26 @@ export class GlobalConstants {
     public static SelectDockableDataSelectConduitBody: string = 'Selection has cable trays, please select conduits only and try again.';
     public static SelectDockableDataSelectCableBody: string = 'Selection has conduits, please select cable trays only and try again.';
 
+    //Keys for messages for copy fitting in manage mode
     public static CustomContentFitting = 'Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
     public static BothSelectedSystemSame: string = 'Fittings are copied from selected system. Please paste in another system.';
     public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
     public static DoReplaceExistingItem: string = "'already exists. Do you want to replace?";
+    public static CategoryMismatched: string = "Fittings belong to '" ;
+    public static CategoryMismatchedPart: string = "' tab.Please paste in '" ;
+    public static CategoryMismatchedPart2: string = "' tab.";
+
+    //Keys for messages for copy category in manage mode
+    public static CopyCategoryClearanceSystemTypeMisMatchTitle: string ='Cannot paste in different type trays';
+    public static CopyCategorySameSystem: string = 'The selected category already exists in the destination system.';
+    public static CopyCategoryAlreadyExistPart: string = 'Some straight(s) or fitting(s) already exist in';
+    public static CopyCategoryMismatched: string =  'The selected items must be copied to the ';
+    public static CopyCategoryMismatchedPart: string = ' category.';
+    public static CopyCategoryDoReplaceExistingPart: string = 'Do you want to replace?';
+    public static CopyCategoryDoReplaceExistingTitle : string='Some fitting(s) exist';
+    public static CopyCategoryDoReplaceExistingBody: string = "'Do you wish to replace the' ";
+    public static HangerSetUpAlertBody: string = 'To use the hangers in this system you will need to set them up, would you like to do this now?';
+    public static HangerSetUpAlertTitle: string = 'Specification details missing';
 
     public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
     public static TitleForDeleteFitting: string = 'Delete Process';
@@ -362,8 +448,11 @@ export class GlobalConstants {
     public static BodyForDeleteFitting: string = 'Do you want to delete?';
     public static BodyForUnableDelete: string = "Can't delete ";
     public static BodyForErrorDelete: string = 'Error encountered while deleting. Please try again.';
+    public static ErrorCategoryOptions = 'Some error occurred. Please try again.';
     public static SystemExportSuccess: string = "SysQue Systems exported successfully";
     public static NoSysQueSystem: string = 'Please select SysQue Systems';
+    public static NameAlreadyExists = ' name already exists';
+    public static GenericTab = 'Generic Tab name not allowed in CustomContent';
 
     // Keys for System Manager
     public static ContainmentKey: string = 'Containment';
@@ -413,5 +502,6 @@ export const dialogMap = new Map<string, string>([
     ["cable-tray-family-information-dialog", GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG],
     ["field_fab-family-information-dialog", GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
     ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG],
-    ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG]
+    ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG],
+    ["exceeding-max-angle", GlobalConstants.PROJECT_DATA_DIALOG]
 ])

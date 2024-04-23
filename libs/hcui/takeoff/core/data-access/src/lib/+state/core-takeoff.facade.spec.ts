@@ -208,7 +208,7 @@ describe('CoreTakeoffFacade', () => {
   });
 
   describe('measureTypeChanged', () => {
-    it('should dispatch an action to update the measureType', () => {
+    it('should dispatch an action to update the measureType with isLengthAndCount defaulting to false when not specified', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
@@ -216,7 +216,19 @@ describe('CoreTakeoffFacade', () => {
       subject.measureTypeChanged(ItemMeasureType.Count);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count })
+        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count, isLengthAndCount: false})
+      );
+    });
+
+    it('should dispatch an action to update the measureType with isLengthAndCount set to the value when specified', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      subject.measureTypeChanged(ItemMeasureType.Length, true);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length, isLengthAndCount: true})
       );
     });
   });

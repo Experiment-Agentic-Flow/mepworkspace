@@ -61,7 +61,7 @@ describe('LibraryTakeoffEffects', () => {
   });
 
   describe('recommendedContentLoading$', () => {
-    it('should dispatch a contentLoadingForLinking action when recommended content has been selected for takeoff', () => {
+    it('should dispatch a contentLoading action when recommended content has been selected for takeoff', () => {
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
 
       actions$.next(LibraryTakeoffAction.takeoffRecommendedLibraryContent({ 
@@ -72,7 +72,7 @@ describe('LibraryTakeoffEffects', () => {
       const emits = [];
       effect.recommendedContentLoading$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingForLinking(selectedContent));
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading(selectedContent));
     });
   });
 
@@ -330,7 +330,10 @@ describe('LibraryTakeoffEffects', () => {
         contentCatalog: 'catalog',
         availableSizes: [{ size: '1x1', unitPrice: 1, laborHours: 0 }],
         itemSize: '1x1',
-        installationType: 'installation-type'
+        installationType: 'installation-type',
+        material: 'material',
+        color: 'color',
+        finish: 'finish',
       } as LibraryTakeoffState;
 
       const storeMock = TestBed.inject(MockStore);
@@ -350,7 +353,10 @@ describe('LibraryTakeoffEffects', () => {
               sizeString: '1x1',
               sizes: ['1x1'],
               componentProperties: {
-                installationType: 'installation-type'
+                installationType: 'installation-type',
+                material: 'material',
+                color: 'color',
+                finish: 'finish',
               }
             },
           } as any)

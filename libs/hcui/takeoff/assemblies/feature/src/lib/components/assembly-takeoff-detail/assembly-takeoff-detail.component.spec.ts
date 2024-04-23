@@ -387,8 +387,18 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
       assemblyTypeSubject.next(AssemblyType.LengthAndCount);
 
-      expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length);
+      expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length, true);
       expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledTimes(1);
+    });
+
+    it('should allow count values to be specified when the assembly type changes to Length and Count', () => {
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      spyOn(coreTakeoffFacade, 'measureTypeChanged');
+      setupFixture();
+
+      assemblyTypeSubject.next(AssemblyType.LengthAndCount);
+
+      expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length, true);
     });
 
     it('should call measureTypeChanged with a measure type of count on the coreTakeoffFacade if the assembly type changes and the type is count', () => {

@@ -76,5 +76,8 @@
   #noDataInfographic {
     left: 57%;
     top: 48%;
+    .infographic-content {
+      padding: 28px; // HON-26123 - Resolve compact info-graphic
+    }
   }
 }

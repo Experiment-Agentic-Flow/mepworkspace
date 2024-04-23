@@ -26,3 +26,21 @@ export const toggleAddImageNoProjectPopup = createAction(
   '[SharedGraphicalTakeoff Page] Toggle Add Image No Project Popup',
   (showAddImageNoProjectPopup: boolean) => ({ showAddImageNoProjectPopup })
 );
+
+// select Annotations By Takeoff Ids action
+export const selectAnnotationsByTakeoffIds = createAction(
+  '[SharedGraphicalTakeoff Page] Select Annotations By Takeoff Ids',
+  props<{ takeoffIds: string[]; isExternal?: boolean }>()
+);
+
+// select Annotations By Group Ids action
+export const selectAnnotationsByGroupIds = createAction(
+  '[SharedGraphicalTakeoff Page] Select Annotations By Group Ids',
+  props<{ groupIds: string[]; isExternal?: boolean }>()
+);
+
+export const activateAutoRenameDrawingTool = createAction(
+  '[SharedGraphicalTakeoff Page] Activate Auto Rename Drawing Tool'
+);
+
+export const resetActiveTool = createAction('[SharedGraphicalTakeoff Page] Reset Active Tool');

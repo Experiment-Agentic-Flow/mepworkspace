@@ -108,5 +108,29 @@
     "ExpectedRequiredQuantity": "0",
     "ExpectedOrderedQuantity": "0",
     "ExpectedOutstandingQuantity": "0"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "1",
+    "ItemLesserExpectedOutstandingQuantity": "600",
+    "ExpectedNumberOfItems": "9 items selected",
+    "ExpectedManufacturer": "Arlington",
+    "ExpectedCatalogNumber": "SG38",
+    "ExpectedDescription": "Flex / AC-90 / MC Connector Saddle Type",
+    "ExpectedRequiredQuantity": "678",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "678"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "",
+    "ItemLesserExpectedOutstandingQuantity": "",
+    "ExpectedNumberOfItems": "",
+    "ExpectedManufacturer": "SELECTA ACORN FASTENERS",
+    "ExpectedCatalogNumber": "SCW812",
+    "ExpectedDescription": "SELF-DRILLING SCREW",
+    "ExpectedRequiredQuantity": "65",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "65",
+    "ExpectedSupplierName": "SX - Test Distributor - Manual",
+    "ExpectedSupplierPrice": "2.12"
   }
 ]

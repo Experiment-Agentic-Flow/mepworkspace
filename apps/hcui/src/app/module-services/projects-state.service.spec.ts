@@ -111,17 +111,4 @@ describe('ProjectsFeatureStateService', () => {
 
     expect(disconnectDuplicateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
   });
-
-  [false, true, undefined].forEach((flagValue) => {
-    it('should set featureDuplicateEstimate$ flag', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDuplicateEstimate$ = of(flagValue);
-      const subject = TestBed.inject(ProjectsFeatureStateService);
-
-      const emits = [];
-      subject.featureDuplicateEstimate$.subscribe((e) => emits.push(e));
-
-      expect(emits[0]).toEqual(flagValue);
-    });
-  });
 });

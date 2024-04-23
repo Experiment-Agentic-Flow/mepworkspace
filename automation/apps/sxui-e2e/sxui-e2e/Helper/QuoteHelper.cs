@@ -88,6 +88,7 @@ public class QuoteHelper
     _bOMDetailPage.ClickCheckbox();
     _bOMDetailPage.WaitUntilCreateQuoteButtonClickable();
     _bOMDetailPage.ClickCreateQuoteButton();
+    _spinner.WaitForBigBlueSpinnerToBeInvisible();
     _quoteDetailPage.WaitUntilSaveButtonClickable();
     QuoteNumber = _quoteDetailPage.ReturnQuoteNumber();
   }

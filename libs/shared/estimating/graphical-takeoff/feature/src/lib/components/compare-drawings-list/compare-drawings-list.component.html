@@ -12,13 +12,13 @@
       </div>
       <div>
         <mep-tree-view-folders 
-          [filesOrFolders]="drawingsFilesOrFolders$ | async" 
+          [filesOrFolders]="activeDrawingsFilesAndFolders$ | async" 
           [showCheckboxes]="false"
           [selectedFolderId]="(currentDrawingsSelection$ | async)?.type === 'folder' ? (currentDrawingsSelection$ | async)?.id : null" 
           (onFolderSelected)="onFolderSelectionChanged($event)"
         ></mep-tree-view-folders>
       </div>
-      <div class="unmanaged-drawings-button" *ngIf="(unmanagedDrawings$ | async)?.length > 0"
+      <div class="unmanaged-drawings-button" *ngIf="(unmanagedActiveDrawings$ | async)?.length > 0"
         (click)="onUnmanagedDrawingSelection()">
         <span>{{ t('drawings.unmanagedDrawings') }}</span>
         <i *ngIf="(currentDrawingsSelection$ | async)?.type === 'unmanaged'"

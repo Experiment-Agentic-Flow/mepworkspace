@@ -139,7 +139,7 @@ describe('AutocountSidePanelComponent', () => {
 
     stateService = MockService(StateService);
     stateService.activeDrawing$ = NEVER;
-    stateService.allDrawings$ = NEVER;
+    stateService.allActiveDrawings$ = NEVER;
 
     autocountImageService = MockService(AutocountImageService);
     spyOn(autocountImageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve(['__test__']));
@@ -254,7 +254,7 @@ describe('AutocountSidePanelComponent', () => {
 
       autocountFacade.activeDrawingSearches$ = of(searches);
       stateService.activeDrawing$ = of({} as Drawing);
-      stateService.allDrawings$ = of([]);
+      stateService.allActiveDrawings$ = of([]);
 
       initComponent();
 
@@ -275,7 +275,7 @@ describe('AutocountSidePanelComponent', () => {
       ];
 
       stateService.activeDrawing$ = of(actualDrawing);
-      stateService.allDrawings$ = hot('-a|', { a: drawings });
+      stateService.allActiveDrawings$ = hot('-a|', { a: drawings });
 
       initComponent();
 
@@ -291,7 +291,7 @@ describe('AutocountSidePanelComponent', () => {
       ];
 
       stateService.activeDrawing$ = of(undefined);
-      stateService.allDrawings$ = hot('-a|', { a: drawings });
+      stateService.allActiveDrawings$ = hot('-a|', { a: drawings });
 
       initComponent();
 

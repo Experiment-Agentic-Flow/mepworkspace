@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -36,7 +36,7 @@ export class AssemblyTakeoffEffects {
   recommendedAssemblyTakeoffLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly),
-      map((action) => CoreTakeoffAction.contentLoadingForLinking({ catalog: action.catalog, itemId: action.itemId }))
+      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
 
@@ -96,7 +96,6 @@ export class AssemblyTakeoffEffects {
               return AssemblyItemAction.assemblyItemDetailsLoaded(
                 {
                   item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent),
-                  inEditOrLinkingMode: action.inEditOrLinkingMode
                 });
             }),
             catchError((error) => {
@@ -115,6 +114,7 @@ export class AssemblyTakeoffEffects {
           count: action.assembly.count,
           length: action.assembly.length,
           isLinked: !!action.assembly.annotationGroupId,
+          isLengthAndCount: action.assembly.assemblyType === AssemblyType.LengthAndCount,
           details: {
             catalog: action.assembly.catalog,
             description: action.assembly.description,

@@ -21,7 +21,8 @@ import {
   DxTooltipModule,
   DxContextMenuModule,
   DxTextBoxModule,
-  DxDataGridModule
+  DxDataGridModule,
+  DxRadioGroupModule
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -90,6 +91,10 @@ import { FieldFabFamilyInformation } from './components/add-family-information/f
 import { SystemManagerComponent } from './components/system-manager/system-manager.component';
 import { SystemManagerRowTemplateComponent } from './components/system-manager/system-manager-row-template/system-manager-row-template.component';
 import { AddNewSpecificationComponent } from './components/add-new-specification/add-new-specification.component';
+import { ProjectDataComponent } from './components/add-family-information/project-data/project-data-component';
+import { SysqueTextButtonModule } from '../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button.module';
+import { AssignProjectParameterValuesComponent } from './components/assign-project-parameter-values/assign-project-parameter-values.component';
+import { AddProjectParameterComponent } from './components/add-project-parameter/add-project-parameter.component';
 
 @NgModule({
   imports: [
@@ -119,6 +124,8 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     DxProgressBarModule,
     DxDataGridModule,
     DxListModule,
+    DxRadioGroupModule,
+    SysqueTextButtonModule
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -180,7 +187,10 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     SystemManagerRowTemplateComponent,
     AddNewSpecificationComponent,
     RemoveSystemCategoryComponent,
-    SysqueSystemCategoryOptionsComponent
+    SysqueSystemCategoryOptionsComponent,
+    ProjectDataComponent,
+    AssignProjectParameterValuesComponent,
+    AddProjectParameterComponent,
   ],
   exports: [
     ShiftSegmentComponent,
@@ -237,7 +247,10 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
     SystemManagerRowTemplateComponent,
     AddNewSpecificationComponent,
     RemoveSystemCategoryComponent,
-    SysqueSystemCategoryOptionsComponent
+    SysqueSystemCategoryOptionsComponent,
+    ProjectDataComponent,
+    AssignProjectParameterValuesComponent,
+    AddProjectParameterComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

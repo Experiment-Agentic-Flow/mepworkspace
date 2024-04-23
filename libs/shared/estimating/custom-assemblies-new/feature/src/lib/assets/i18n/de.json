@@ -13,7 +13,7 @@
     "deleteButtonDisabledTooltip": "Wählen Sie eine zu löschende Baugrupe aus",
     "successDelete": "Baugruppe wurde gelöscht",
     "failureDelete": "Baugruppe wurde nicht gelöscht",
-    "failureDuplicate": "Assembly was not duplicated",
+    "failureDuplicate": "[Assembly was not duplicated]",
     "successSaveAssembly": "Baugruppe wurde gespeichert",
     "failureSaveAssembly": "Baugruppe wurde nicht gespeichert",
     "failureSaveAssemblyEditAssembly": "[Assembly name was not saved]",
@@ -22,7 +22,8 @@
     "permanentlyDeleteAssembly": "Bestätigen Sie, dass Sie diese Baugruppe löschen möchten",
     "assemblyMovedSuccess": "Baugruppe wurde erfolgreich verschoben",
     "assemblyMovedFailure": "Baugruppe wurde nicht erfolgreich verschoben",
-    "disabledSaveButtonTooltip": "Der Name der Baugruppe und mindestens ein Artikel sind in der Baugruppe erforderlich",
+    "disabledSaveButtonNoNameTooltip": "Der Name der Baugruppe und mindestens ein Artikel sind in der Baugruppe erforderlich",
+    "disabledSaveButtonLimitTooltip": "[Assembly cannot have more than {{limit}} items]",
     "saveButton": "Speichern",
     "closeButton": "Schliessen",
     "listMovedSuccess": "Ordner wurde erfolgreich verschoben",
@@ -56,7 +57,8 @@
     "addButtonTooltip": "Element zur Baugruppe hinzufügen",
     "addButtonDisabledTooltip": "Wählen Sie einen Artile zum Hinzufügen zur Baugruppe aus",
     "successAddItem": "Element erfolgreich zur Baugruppe hinzugefügt",
-    "failureAddItem": "Element konnte nicht zur Baugruppe hinzugefügt werden"
+    "failureAddItem": "Element konnte nicht zur Baugruppe hinzugefügt werden",
+    "addItemFailMessage":"[Item was not added.  Maximum number of items in an assembly is {{limit}}.]"
   },
   "assemblyDetails": {
     "nameLabel": "Baugruppenname",
