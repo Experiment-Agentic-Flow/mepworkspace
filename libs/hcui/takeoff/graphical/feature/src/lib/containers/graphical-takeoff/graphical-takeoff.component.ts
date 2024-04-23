@@ -114,6 +114,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         if (this.takeoffBottomPanel.activeToolbarItem !== ToolbarOptions.AuditTrail) {
           this.takeoffBottomPanel.activeToolbarItem = ToolbarOptions.AuditTrail;
+          this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
         }
       });
   }
