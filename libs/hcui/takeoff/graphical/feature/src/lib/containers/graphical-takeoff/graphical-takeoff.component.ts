@@ -16,7 +16,6 @@ import {
   LegacyAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -34,6 +33,8 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -120,14 +121,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    combineLatest([
-      this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$,
-      this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$,
-    ])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([isTakeoffPanelOpenForEdit, isTakeoffPanelOpenForLinking]) => {
-        this.disableGraphicalTakeoff = isTakeoffPanelOpenForEdit || isTakeoffPanelOpenForLinking;
-      });
+    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+      this.disableGraphicalTakeoff = takeoff.isLinked || takeoff.mode === TakeoffMode.Edit;
+    });
 
     // Takeoff / Annotations orchestration streams.
     // Alternatively these could be handled via graphical orchestration effects rather than here within the container
@@ -307,15 +303,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.closeAndDisableBottomPanel();
 
-      if (!(<any>takeoff).isInEditMode && !(<any>takeoff).isInLinkingMode) {
+      if (takeoff.mode === TakeoffMode.Add && !takeoff.isLinked) {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
+        this.takeoffAutomaticFittingService.initFittingsGeneration(takeoff.measureType, takeoff.isAssembly === true);
       }
-      this.takeoffAutomaticFittingService.initFittingsGeneration(takeoff.measureType, takeoff.isAssembly === true);
     });
   }
 
   private resetOnTakeoffFinished() {
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+      this.disableGraphicalTakeoff = false;
       this.openAndEnableBottomPanel();
       this.canvasManager.cancelRun(true);
       this.takeoffAutomaticFittingService.finalizeFittingGeneration();
@@ -323,12 +320,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private resetRunOnTakeoffMeasureChanged() {
-    this.coreTakeoffFacade.measureTypeChanged$
-      .pipe(withLatestFrom(this.coreTakeoffFacade.activeTakeoff$), takeUntil(this.unsubscribe$))
+    this.coreTakeoffFacade.measureTypeChanged$.pipe(
+        withLatestFrom(this.coreTakeoffFacade.activeTakeoff$), 
+        filter(([_, takeoff]) => takeoff.mode === TakeoffMode.Add), 
+        takeUntil(this.unsubscribe$))
       .subscribe(([action, takeoff]) => {
-        if (!(<any>takeoff).isInEditMode) {
-          this.setTakeoffTool(takeoff.id, action.measureType, takeoff.description);
-        }
+        this.setTakeoffTool(takeoff.id, action.measureType, takeoff.description);
         this.takeoffAutomaticFittingService.updateFittingsGeneration(action.measureType);
       });
   }
@@ -344,22 +341,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {
-    combineLatest([this.stateService.currentAnnotationLinkedQty$, this.coreTakeoffFacade.isInLinkingMode$])
+    this.stateService.currentAnnotationLinkedQty$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([qty, inLinkingMode]) => {
-        if (!inLinkingMode) {
+      .subscribe((qty) => {
           this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount || null);
-        }
       });
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
-    combineLatest([this.stateService.currentAnnotationLinkedQty$, this.coreTakeoffFacade.isInLinkingMode$])
+    this.stateService.currentAnnotationLinkedQty$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([qty, inLinkingMode]) => {
-        if (!inLinkingMode) {
+      .subscribe((qty) => {
           this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
-        }
       });
   }
 

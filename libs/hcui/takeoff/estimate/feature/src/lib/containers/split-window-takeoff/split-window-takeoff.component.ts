@@ -1,7 +1,8 @@
 import { Component, DestroyRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { BehaviorSubject, Subject, combineLatest, filter, take, takeUntil, withLatestFrom } from 'rxjs';
@@ -12,7 +13,6 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
   selector: 'mep-split-window-takeoff',
   templateUrl: './split-window-takeoff.component.html',
   styleUrls: ['./split-window-takeoff.component.scss'],
-  providers: [TakeoffPanelFacade],
 })
 export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
@@ -32,8 +32,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private coreTakeofFacade: CoreTakeoffFacade,
-    private takeoffPanelFacade: TakeoffPanelFacade
+    private coreTakeofFacade: CoreTakeoffFacade
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
@@ -62,16 +61,11 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       this.isTakeoffBottomPanelDisabled$.next(toggleTakeoff.toggleTakeoff);
     });
 
-    combineLatest([
-      this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$,
-      this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$,
-    ])
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe(([isTakeoffPanelOpenForEdit, isTakeoffPanelOpenForLinking]) => {
-        let isPrimaryDrawingDisabled = isTakeoffPanelOpenForEdit || isTakeoffPanelOpenForLinking;
-        this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(isPrimaryDrawingDisabled);
-        this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
-      });
+    this.coreTakeofFacade.takeoffStarted$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
+      let isPrimaryDrawingDisabled = takeoff.mode === TakeoffMode.Edit || takeoff.isLinked;
+      this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(isPrimaryDrawingDisabled);
+      this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
+    });
 
     this.estimateTakeoffFacade.broadcastedSetIsPrimaryDrawingLoaded$.pipe(take(1)).subscribe((action) => {
       this.isPrimaryDrawingLoaded = action.payload.isPrimaryDrawingLoaded;
