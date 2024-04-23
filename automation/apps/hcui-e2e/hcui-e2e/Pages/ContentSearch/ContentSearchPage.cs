@@ -14,6 +14,7 @@ namespace hcui_e2e.Pages.ContentSearch
 
     private By _byAllAssemblySourcesDisplayed = By.CssSelector(".ng-option-label");
     private By _byAllContentSourcesDisplayed = By.CssSelector(".ng-option-label");
+    private By _byAssemblyEditValidationMessage = By.CssSelector("#detailsSection > div > mep-assembly-takeoff-detail > form > div:nth-child(2) > mep-takeoff-measure > form > label");
     private By _byAssemblyLink = By.Id("assembliesTakeoff");
     private By _byAssemblySearchInput = By.Id("contentSearchInput");
     private By _byAssemblySources = By.Id("content-sources");
@@ -78,15 +79,15 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_byContentSources);
 
-    public void ClickFavoritesFirstItem(int index)
+    public void ClickFavoritesFirstItem(int index = 1)
     {
-      if (index == 0)
+      if (index == 1)
       {
-        ActionsHelper.Click(_byFavoritesFirstItem);
+        ActionsHelper.Click(_byFavoritesFirstItem, index: 1);
       }
       else
       {
-        ActionsHelper.Click(_byFavoritesFirstItem, index: index);
+        ActionsHelper.Click(_byFavoritesFirstItem);
       }
     }
 
@@ -170,6 +171,8 @@ namespace hcui_e2e.Pages.ContentSearch
       ActionsHelper.Clear(_byLengthTxtBox);
       ActionsHelper.SendKeys(_byLengthTxtBox, data, 0);
     }
+
+    public string ReturnTextAssemblyEditValidationMessage() => ActionsHelper.ReturnText(_byAssemblyEditValidationMessage);
 
     public string ReturnTextForAssemblyDescription() => ActionsHelper.ReturnAttributeValue(_byDescription, "title");
 

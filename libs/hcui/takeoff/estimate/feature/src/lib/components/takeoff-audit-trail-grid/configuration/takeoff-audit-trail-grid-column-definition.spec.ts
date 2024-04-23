@@ -28,7 +28,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       estimateWbsTrees$: EMPTY,
       isAutomaticFittingsEnabled$: EMPTY,
       featureLineItemAttachments$: EMPTY,
-      allDrawings$: EMPTY,
+      allActiveDrawings$: EMPTY,
       selectedEstimatePhysicalDrawings$: EMPTY,
     });
 
@@ -104,6 +104,50 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         propertyName: 'manufacturer',
         expected: {
           dataField: 'manufacturer',
+          allowSorting: false,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'installationType',
+        expected: {
+          dataField: 'componentProperties.installationType',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          alignment: 'left',
+          allowSorting: false,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'material',
+        expected: {
+          dataField: 'componentProperties.material',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          alignment: 'left',
+          allowSorting: false,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'color',
+        expected: {
+          dataField: 'componentProperties.color',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          alignment: 'left',
+          allowSorting: false,
+          allowFiltering: true,
+        },
+      },
+      {
+        propertyName: 'finish',
+        expected: {
+          dataField: 'componentProperties.finish',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          alignment: 'left',
           allowSorting: false,
           allowFiltering: true,
         },
@@ -466,7 +510,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         drawingId: '20',
       };
       const stateService = TestBed.inject(StateService);
-      stateService.allDrawings$ = of([]);
+      stateService.allActiveDrawings$ = of([]);
       stateService.selectedEstimatePhysicalDrawings$ = of(selectedEstimatePhysicalDrawings);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
@@ -495,7 +539,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         drawingId: '2',
       };
       const stateService = TestBed.inject(StateService);
-      stateService.allDrawings$ = of(drawings);
+      stateService.allActiveDrawings$ = of(drawings);
       stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
@@ -516,7 +560,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         drawingId: '20',
       };
       const stateService = TestBed.inject(StateService);
-      stateService.allDrawings$ = of(drawings);
+      stateService.allActiveDrawings$ = of(drawings);
       stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate').and.returnValue('No drawing');
@@ -574,7 +618,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
         ];
         const stateService = TestBed.inject(StateService);
-        stateService.allDrawings$ = of(drawings);
+        stateService.allActiveDrawings$ = of(drawings);
         stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
 
         const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);

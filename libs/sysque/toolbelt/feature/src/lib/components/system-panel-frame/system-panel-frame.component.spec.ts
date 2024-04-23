@@ -21,6 +21,7 @@ import { PanelDetails } from '../../models/panel-detail';
 import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 import { CircuitList } from '../../models/paneldata-info';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
@@ -46,9 +47,6 @@ describe('SystemPanelFrameComponent', () => {
   facade.selectWireFillList = jest.fn().mockReturnValue(of([]));
   facade.getCircuitList = jest.fn().mockReturnValue(of([]));
   facade.selectCircuitList = jest.fn().mockReturnValue(of([]));
-  facade.getHangerAndClearanceValues = jest.fn().mockReturnValue(of({}));
-  facade.selectHangerAndClearanceValues = jest.fn().mockReturnValue(of({}));
-  facade.checkPanelType = jest.fn().mockReturnValue(of(''));
   facade.selectPanelType = jest.fn().mockReturnValue(of(''));
   facade.getProjectList = jest.fn().mockReturnValue(of([]));
   facade.selectProjectList = jest.fn().mockReturnValue(of([]));
@@ -64,6 +62,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.getFittings = jest.fn().mockReturnValue(of([]));
   facade.getConfigurationLocation = jest.fn();
   facade.applyPanelDataLogic = jest.fn();
+  facade.checkPanelType = jest.fn().mockReturnValue(true);
 
   beforeEach(async () => {
     event = new StorageEvent('storage');
@@ -95,7 +94,18 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should handle value changes', () => {
-    const event = { value: 'test' };
+    const event = { value: 'test' };  
+    const systemList : SystemInfo[] = [{
+      name: 'test',
+      unitType: '',
+      id: '',
+      inVisibility: '',
+      systemShape: '',
+      isHangerEnabled: false,
+      isClearance: false
+    }]
+     
+    component.dockedState.systemList = systemList;
     component.onValueChanged(event);
     expect(component.system).toBe('test');
     expect(component.menuItems[1].disabled).toBe(false);
@@ -995,7 +1005,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.disableApplyBtn).toBe(true);
   });
 
-
   it('should call updateLocalStorage when the event key is in ADD_FITTING_MODE_CLICKED', () => {
     const event = new StorageEvent('storage', {
       key: GlobalConstants.ADD_FITTING_MODE_CLICKED,
@@ -1003,5 +1012,21 @@ describe('SystemPanelFrameComponent', () => {
     const updateSystemListSpy = jest.spyOn(facade, 'updateLocalStorage');
     component.storageEventListener(event);
     expect(updateSystemListSpy).toHaveBeenCalled();
+  });
+
+  it('should update dockedState.categoryList when the event key is in CATEGORY_CREATION_SUCCESS', () => {
+    const mockCategories: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
+    ];
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
+    jest.spyOn(facade, 'selectCategories').mockReturnValue(of(mockCategories));
+
+    component.storageEventListener(mockEvent);
+
+    expect(component.dockedState.categoryList).toEqual(mockCategories);
   });
 });

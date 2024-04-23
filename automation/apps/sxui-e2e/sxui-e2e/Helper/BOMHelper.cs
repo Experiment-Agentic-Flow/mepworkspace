@@ -23,10 +23,11 @@ namespace sxui_e2e.Helper
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
     private Toast _toast;
+    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
     public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailsPage projectDetailPage, ScenarioContext scenarioContext,
-            Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage,
+            Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage, WaitHelper waitHelper,
             WebDriverManager webDriverManager, Toast toast)
     {
       _bomDetailPage = bOMDetailPage;
@@ -36,6 +37,7 @@ namespace sxui_e2e.Helper
       _projectsPage = projectsPage;
       _scenarioContext = scenarioContext;
       _spinner = spinner;
+      _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
       _toast = toast;
     }
@@ -62,8 +64,8 @@ namespace sxui_e2e.Helper
       _bomListPage.UploadFile(bOMFields.Folder, bOMFields.FileName);
       _bomListPage.ClickCreateBOMButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible(Times.TWO_MINUTES);
-      _spinner.WaitForSmallBlueSpinnerToBeVisible();
-      _spinner.WaitForSmallBlueSpinnerToBeInvisible();
+      _spinner.WaitForMiniBlueSpinnerToBeVisible();
+      _spinner.WaitForMiniBlueSpinnerToBeInvisible();
       WaitForToast();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
@@ -94,7 +96,6 @@ namespace sxui_e2e.Helper
       _projectDetailPage.ClickShowAllBomsButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _bomListPage.WaitUntilBreadcrumbBOMListIsVisible();
-      _webDriverManager.WebDriver.Navigate().Refresh();
       DeleteBomFromBomList();
     }
 
@@ -143,7 +144,7 @@ namespace sxui_e2e.Helper
       _toast.WaitForToastSuccessToBeInvisible();
     }
 
-    private void CheckboxWaitThenClick(int index = 0)
+    internal void CheckboxWaitThenClick(int index = 0)
     {
       _bomDetailPage.WaitUntilCheckBoxClickable();
       _bomDetailPage.ClickCheckbox(index);

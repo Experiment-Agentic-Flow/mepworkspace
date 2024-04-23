@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -34,6 +34,11 @@ export class SplitPrimaryDrawingFacade {
   }>;
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
   activeTakeoff$ = this.store.select(primaryDrawingQuery.getActiveTakeoff);
+  broadcastedSetIsPrimaryDrawingDisabled$: Observable<{
+    payload: {
+      isPrimaryDrawingDisabled: boolean;
+    };
+  }>;
 
   constructor(private store: Store<PrimaryDrawingPartialState>, private actions$: Actions) {
     this.linkLineItemAnnotationCompleted$ = this.actions$.pipe(
@@ -67,6 +72,10 @@ export class SplitPrimaryDrawingFacade {
 
     this.broadcastedSelectAnnotationByEstimateLineItemId$ = this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId)
+    );
+
+    this.broadcastedSetIsPrimaryDrawingDisabled$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSetIsPrimaryDrawingDisabled)
     );
   }
 
@@ -135,5 +144,13 @@ export class SplitPrimaryDrawingFacade {
 
   toggleTakeoff(toggleTakeoff: boolean) {
     this.store.dispatch(SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff }));
+  }
+
+  saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(SplitPrimaryDrawingActions.saveAnnotationGroups(annotationGroups));
+  }
+
+  setIsPrimaryDrawingLoaded(isPrimaryDrawingLoaded: boolean) {
+    this.store.dispatch(SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded }));
   }
 }

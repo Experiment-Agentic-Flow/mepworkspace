@@ -8,7 +8,6 @@ import { CoreTakeoffPartialState } from '../core-takeoff.reducer';
 import * as TakeoffActions from '../core-takeoff.actions';
 import * as TakeoffMeasureActions from './takeoff-measure.actions';
 import { TakeoffMeasureFacade } from './takeoff-measure.facade';
-import { getIsInEditMode } from './takeoff-measure.selectors';
 import { ta } from 'date-fns/locale';
 
 describe('TakeoffMeasureFacade', () => {
@@ -32,7 +31,7 @@ describe('TakeoffMeasureFacade', () => {
 
     takeoffMeasureFacade.countUpdated(123);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.countUpdated({ count: 123 }));
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.countUpdated({ quantity: 123 }));
   });
 
   it('lengthUpdated() should dispatch lengthUpdated action', () => {
@@ -43,7 +42,7 @@ describe('TakeoffMeasureFacade', () => {
 
     takeoffMeasureFacade.lengthUpdated(123);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.lengthUpdated({ length: 123 }));
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.lengthUpdated({ quantity: 123 }));
   });
 
   it('measureTypeSelected() should dispatch measureTypeSelected action', () => {

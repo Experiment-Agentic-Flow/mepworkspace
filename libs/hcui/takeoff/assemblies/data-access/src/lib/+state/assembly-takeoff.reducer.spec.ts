@@ -7,7 +7,6 @@ import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './as
 import { Assembly } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as AssemblyItemsAction from './assembly-items/assembly-items.actions';
-import test from 'node:test';
 
 describe('AssemblyTakeoffReducer', () => {
   let state: AssemblyTakeoffState;
@@ -421,6 +420,53 @@ describe('AssemblyTakeoffReducer', () => {
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
   });
+
+  [SharedAssemblyTakeoffAction.takeoffAssembly, AssemblyAction.assemblySelected ].forEach(testAction => {
+    describe(testAction.type, () => {
+      it('should set isExistingAssembly to false', () => {
+        const result = assemblyTakeoffReducer(state, testAction({ } as any));
+
+        expect(result.isExistingAssembly).toBeFalse();
+      })
+
+      it('should set isRecommendedAssembly to false', () => {
+        state.isRecommendedAssembly = true;
+        const result = assemblyTakeoffReducer(state, testAction({ } as any));
+
+        expect(result.isRecommendedAssembly).toBeFalse();
+      })
+    })
+  });
+
+  describe('assemblySelectedForEdit', () => {
+    it('should set isExistingAssembly to true', () => {
+      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.assemblySelectedForEdit({ } as any));
+
+      expect(result.isExistingAssembly).toBeTrue();
+    })
+
+    it('should set isRecommendedAssembly to false', () => {
+      state.isRecommendedAssembly = true;
+      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.assemblySelectedForEdit({ } as any));
+
+      expect(result.isRecommendedAssembly).toBeFalse();
+    })
+  })
+
+  describe('takeoffRecommendedAssembly', () => {
+    it('should set isRecommendedAssembly to true', () => {
+      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.takeoffRecommendedAssembly({ } as any));
+
+      expect(result.isRecommendedAssembly).toBeTrue();
+    })
+
+    it('should set isExistingAssembly to false', () => {
+      state.isExistingAssembly = true;
+      const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.takeoffRecommendedAssembly({ } as any));
+
+      expect(result.isExistingAssembly).toBeFalse();
+    })
+  })
 
   describe('frequencyChanged', () => {
     it('should update matching assembly length items when how often (frequency) grid column is changed', () => {
@@ -926,7 +972,7 @@ describe('AssemblyTakeoffReducer', () => {
 
       const result = assemblyTakeoffReducer(
         testState,
-        AssemblyItemsAction.assemblyCustomItemAdded({ item: { itemId: 'item-id'} as any, inEditOrLinkingMode : false})
+        AssemblyItemsAction.assemblyCustomItemAdded({ item: { itemId: 'item-id'} as any})
       );
 
       expect(result.assemblyItems[0].frequency).toEqual(1);
@@ -963,7 +1009,6 @@ describe('AssemblyTakeoffReducer', () => {
             quantity: 1,
             itemId: '161718',
           },
-          inEditOrLinkingMode : false
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -1017,7 +1062,6 @@ describe('AssemblyTakeoffReducer', () => {
             quantity: 1,
             itemId: '161718',
           },
-          inEditOrLinkingMode : false
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -1043,15 +1087,22 @@ describe('AssemblyTakeoffReducer', () => {
 
     [
       {
-        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count,
-        assemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length
+        currentItemsMeasureType: ItemMeasureType.Length, itemMeasureType: ItemMeasureType.Count,
+        assemblyType: AssemblyType.Length, isEditing: true, expectedMeasureType: ItemMeasureType.Length
       },
       { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
-        assemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count
+        assemblyType: AssemblyType.Count, isEditing: true, expectedMeasureType: ItemMeasureType.Count
+      },
+      {
+        currentItemsMeasureType: ItemMeasureType.Length, itemMeasureType: ItemMeasureType.Count,
+        assemblyType: AssemblyType.Length, isRecommended: true, expectedMeasureType: ItemMeasureType.Length
+      },
+      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.Count, isRecommended: true, expectedMeasureType: ItemMeasureType.Count
       },
     ].forEach((test) => {
-      it(`should add a custom item and change the item's measure type from ${test.itemMeasureType} to ${test.assemblyType}
-        the same as the assembly type if in edit mode and the assembly is linked`, () => {
+      it(`should add a custom item and change the item's measure type from '${test.itemMeasureType}' to '${test.assemblyType}'
+        so that it matches the assembly type when performing ${test.isEditing ? 'edit' : 'recommended'} takeoff that is linked`, () => {
         const testState: AssemblyTakeoffState = {
           ...state,
           assemblyItems: [
@@ -1060,7 +1111,9 @@ describe('AssemblyTakeoffReducer', () => {
             <any>{ measureType: test.currentItemsMeasureType, quantity: 4, frequency: 2, itemId: '131415' },
           ],
           assemblyType: test.assemblyType,
-          annotationGroupId: '1234',
+          annotationGroupId: '1234', // Linked
+          isExistingAssembly: test.isEditing,
+          isRecommendedAssembly: test.isRecommended
         };
 
         const result = assemblyTakeoffReducer(
@@ -1079,7 +1132,6 @@ describe('AssemblyTakeoffReducer', () => {
               quantity: 1,
               itemId: '161718',
             },
-            inEditOrLinkingMode : true
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1108,13 +1160,21 @@ describe('AssemblyTakeoffReducer', () => {
     [
       {
         currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count,
-        assemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Count
+        assemblyType: AssemblyType.LengthAndCount, isEditing: true, expectedMeasureType: ItemMeasureType.Count
       },
       { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
-        assemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length
+        assemblyType: AssemblyType.LengthAndCount, isEditing: true, expectedMeasureType: ItemMeasureType.Length
+      },
+      {
+        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count,
+        assemblyType: AssemblyType.LengthAndCount, isRecommended: true, expectedMeasureType: ItemMeasureType.Count
+      },
+      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.LengthAndCount, isRecommended: true, expectedMeasureType: ItemMeasureType.Length
       },
     ].forEach((test) => {
-      it(`should add an assembly item and keep the measure type as is, if the assembly type is length and count if in edit mode and the assembly is linked`, () => {
+      it(`should add an assembly item and keep the measure type as is when the assembly type is 'length and count'
+          and performing ${test.isEditing ? 'edit' : 'recommended'} takeoff that is linked`, () => {
         const testState: AssemblyTakeoffState = {
           ...state,
           assemblyItems: [
@@ -1123,7 +1183,9 @@ describe('AssemblyTakeoffReducer', () => {
             <any>{ measureType: test.currentItemsMeasureType, quantity: 4, frequency: 2, itemId: '131415' },
           ],
           assemblyType: test.assemblyType,
-          annotationGroupId: '1234',
+          annotationGroupId: '1234', // Linked
+          isExistingAssembly: test.isEditing,
+          isRecommendedAssembly: test.isRecommended
         };
 
         const result = assemblyTakeoffReducer(
@@ -1141,8 +1203,7 @@ describe('AssemblyTakeoffReducer', () => {
               measureType: test.itemMeasureType,
               quantity: 1,
               itemId: '161718',
-            },
-            inEditOrLinkingMode : true
+            }
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1189,6 +1250,7 @@ describe('AssemblyTakeoffReducer', () => {
           ],
           assemblyType: test.assemblyType,
           annotationGroupId: '',
+          isExistingAssembly: true,
         };
 
         const result = assemblyTakeoffReducer(
@@ -1206,8 +1268,7 @@ describe('AssemblyTakeoffReducer', () => {
               measureType: test.itemMeasureType,
               quantity: 1,
               itemId: '161718',
-            },
-            inEditOrLinkingMode : true
+            }
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1246,6 +1307,7 @@ describe('AssemblyTakeoffReducer', () => {
           <any>{ measureType: ItemMeasureType.Length, quantity: 4, frequency: 2, itemId: '131415' },
         ],
         assemblyType: AssemblyType.Length,
+        isExistingAssembly: false //!!
       };
 
       const result = assemblyTakeoffReducer(
@@ -1264,7 +1326,6 @@ describe('AssemblyTakeoffReducer', () => {
             quantity: 1,
             itemId: '161718',
           },
-          inEditOrLinkingMode : false
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -1289,7 +1350,8 @@ describe('AssemblyTakeoffReducer', () => {
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
 
-    it('should add an assembly item and update the assemblyType if added item changes the assembly list type and update the totalQuantity if a length item', () => {
+    it(`should add an assembly item and update the assemblyType if added item changes the assembly list type and update
+        the totalQuantity if a length item`, () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyLength: 10,
@@ -1300,6 +1362,7 @@ describe('AssemblyTakeoffReducer', () => {
           <any>{ measureType: ItemMeasureType.Length, quantity: 4, frequency: 2, itemId: '131415' },
         ],
         assemblyType: AssemblyType.Length,
+        isExistingAssembly: false
       };
 
       const result = assemblyTakeoffReducer(
@@ -1316,8 +1379,7 @@ describe('AssemblyTakeoffReducer', () => {
             measureType: ItemMeasureType.Length,
             quantity: 8,
             itemId: '161718',
-          },
-          inEditOrLinkingMode : false
+          }
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -1344,14 +1406,21 @@ describe('AssemblyTakeoffReducer', () => {
     [
       {
         currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count,
-        assemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length
+        assemblyType: AssemblyType.Length, isEditing: true, expectedMeasureType: ItemMeasureType.Length
       },
       { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
-        assemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count
+        assemblyType: AssemblyType.Count, isEditing: true, expectedMeasureType: ItemMeasureType.Count
+      },
+      {
+        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count,
+        assemblyType: AssemblyType.Length, isRecommended: true, expectedMeasureType: ItemMeasureType.Length
+      },
+      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.Count, isRecommended: true, expectedMeasureType: ItemMeasureType.Count
       },
     ].forEach((test) => {
       it(`should add an assembly item and change the items measure type from ${test.itemMeasureType} to ${test.assemblyType}
-        the same as the assembly type if in edit mode and the assembly is linked`, () => {
+        to match the assembly type when performing ${test.isEditing ? 'edit' : 'recommended'} takeoff that is linked`, () => {
         const testState: AssemblyTakeoffState = {
           ...state,
           assemblyItems: [
@@ -1361,6 +1430,8 @@ describe('AssemblyTakeoffReducer', () => {
           ],
           assemblyType: test.assemblyType,
           annotationGroupId: '1234',
+          isExistingAssembly: test.isEditing,
+          isRecommendedAssembly: test.isRecommended
         };
 
         const result = assemblyTakeoffReducer(
@@ -1379,7 +1450,6 @@ describe('AssemblyTakeoffReducer', () => {
               quantity: 1,
               itemId: '161718',
             },
-            inEditOrLinkingMode : true
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1424,6 +1494,7 @@ describe('AssemblyTakeoffReducer', () => {
           ],
           assemblyType: test.assemblyType,
           annotationGroupId: '1234',
+          isExistingAssembly: true
         };
 
         const result = assemblyTakeoffReducer(
@@ -1442,7 +1513,6 @@ describe('AssemblyTakeoffReducer', () => {
               quantity: 1,
               itemId: '161718',
             },
-            inEditOrLinkingMode : true
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1489,6 +1559,7 @@ describe('AssemblyTakeoffReducer', () => {
           ],
           assemblyType: test.assemblyType,
           annotationGroupId: '',
+          isExistingAssembly: true
         };
 
         const result = assemblyTakeoffReducer(
@@ -1506,8 +1577,7 @@ describe('AssemblyTakeoffReducer', () => {
               measureType: test.itemMeasureType,
               quantity: 1,
               itemId: '161718',
-            },
-            inEditOrLinkingMode : true
+            }
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1544,6 +1614,7 @@ describe('AssemblyTakeoffReducer', () => {
           <any>{ measureType: ItemMeasureType.Length, quantity: 4, frequency: 2, itemId: '131415' },
         ],
         assemblyType: AssemblyType.Length,
+        isExistingAssembly: false //!!
       };
 
       const result = assemblyTakeoffReducer(
@@ -1562,7 +1633,6 @@ describe('AssemblyTakeoffReducer', () => {
             quantity: null,
             itemId: '161718',
           },
-          inEditOrLinkingMode : false
         })
       );
       expect(result.assemblyItems).toEqual([

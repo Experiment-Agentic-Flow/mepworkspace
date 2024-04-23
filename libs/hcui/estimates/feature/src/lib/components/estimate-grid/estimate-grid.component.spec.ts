@@ -5,7 +5,6 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -106,16 +105,15 @@ describe('HcuiEstimateGridComponent', () => {
 
     const stateServiceStub = <any>{
       selectedProjectId$: of(''),
-      resetUsedWorkBreakdowns: () => {},
-      featureFlagData$: of({ TruEst_DEV_DuplicateEstimate: true } as FeatureToggleData),
+      resetUsedWorkBreakdowns: () => { },
     };
 
     const estimatesFacadeStub: HcuiEstimatesFacade = <any>{
       allEstimates$: of(estimates),
       loaded$: of(),
-      selectEstimate() {},
-      deleteEstimate() {},
-      loadAll() {},
+      selectEstimate() { },
+      deleteEstimate() { },
+      loadAll() { },
     };
 
     TestBed.configureTestingModule({

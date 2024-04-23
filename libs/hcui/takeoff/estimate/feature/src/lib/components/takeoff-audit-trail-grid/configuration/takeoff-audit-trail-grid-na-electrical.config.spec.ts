@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
@@ -10,9 +9,11 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-g
 describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   let userIdSubject: ReplaySubject<string>;
+  let isTopazExtendedAttributesEnabledSubject: ReplaySubject<boolean>;
   beforeEach(() => {
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
+    isTopazExtendedAttributesEnabledSubject = new ReplaySubject(1);
 
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
@@ -20,6 +21,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(true),
       featureDevEditAssemblyAfterTO$: of(true),
+      isTopazExtendedAttributesEnabled$: isTopazExtendedAttributesEnabledSubject.asObservable()
     };
 
     const columnDefinitionsStub = {
@@ -28,6 +30,9 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       size: { dataField: 'sizeString', name: 'sizeString' },
       installationType: { dataField: 'installationType', name: 'installationType'},
       manufacturer: { dataField: 'manufacturer', name: 'manufacturer' },
+      material: { dataField: 'material', name: 'material'},
+      color: { dataField: 'color', name: 'color'},
+      finish: { dataField: 'finish', name: 'finish'},
       workBreakdownExtendedColumns: [
         { dataField: 'wbs-extended-1', name: 'wbs-extended-1' },
         { dataField: 'wbs-extended-2', name: 'wbs-extended-2' },
@@ -68,12 +73,51 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
 
   it('should provide currency to TakeoffAuditTrail grid for NA Electrical', () => {
     currencySymbolSubject.next('$e');
+    isTopazExtendedAttributesEnabledSubject.next(true);
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
     expect(config.options.currencySymbol).toEqual('$e');
   });
 
-  it('should provide the right columns to TakeoffAuditTrail grid for NA Electrical', () => {
+  it('should provide the right columns to TakeoffAuditTrail grid for NA Electrical when isTopazExtendedAttributesEnabled is true', () => {
+    const columnNames = [
+      'catalogNumber',
+      'itemDescription',
+      'sizeString',
+      'installationType',
+      'manufacturer',
+      'material',
+      'color',
+      'finish',
+      'wbs-extended-1',
+      'wbs-extended-2',
+      'drawingId',
+      'countlength',
+      'attachments',
+      'unitPrice',
+      'discountMultiplier',
+      'netPrice',
+      'labor',
+      'priceQuantity',
+      'laborQuantity',
+      'priceTotal',
+      'laborTotal',
+      'origin',
+      'catalog',
+    ];
+
+    currencySymbolSubject.next('$e');
+    isTopazExtendedAttributesEnabledSubject.next(true);
+
+    const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
+
+    expect(config.options.columns.length).toEqual(columnNames.length);
+    columnNames.forEach((name, index) => {
+      expect(config.options.columns[index].name).toEqual(name);
+    });
+  });
+
+  it('should provide the right columns to TakeoffAuditTrail grid for NA Electrical when isTopazExtendedAttributesEnabled is false', () => {
     const columnNames = [
       'catalogNumber',
       'itemDescription',
@@ -96,6 +140,9 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       'origin',
       'catalog',
     ];
+
+    currencySymbolSubject.next('$e');
+    isTopazExtendedAttributesEnabledSubject.next(false);
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
 

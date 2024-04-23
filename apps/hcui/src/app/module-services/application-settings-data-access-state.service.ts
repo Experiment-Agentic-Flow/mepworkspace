@@ -19,7 +19,7 @@ export class ApplicationSettingsDataAccessStateService extends AppSettingsStateS
     private licenseFacade: LicenseFacade
   ) {
     super();
-    this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
+    this.customerName$ = this.customerFacade.customer$.pipe(map((customer) => customer?.accountName));
     this.applicationId$ = of(environment.applicationId);
     this.hvacIndustryEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   }

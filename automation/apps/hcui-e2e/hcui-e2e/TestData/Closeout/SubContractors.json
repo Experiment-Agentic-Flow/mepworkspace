@@ -1,0 +1,14 @@
+[
+  //Add Sub-Contractor Group and Quote
+  {
+    "SubContractorGroup": "Group1",
+    "SubContractorName": "Quote1",
+    "Lumpsum": "6.00",
+    "Tax": "2",
+    "Overhead": "3",
+    "Markup": "2",
+    "TotalCostSubgroup": "$6.43",
+    "TotalLaborHours": "0.000",
+    "ProjectTotal": "$6.43"
+  }
+]

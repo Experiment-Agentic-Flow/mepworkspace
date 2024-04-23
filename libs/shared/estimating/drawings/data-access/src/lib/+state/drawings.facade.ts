@@ -21,6 +21,7 @@ import {
   DeleteDrawingOverlay,
   DeleteDrawings,
   EditDrawingName,
+  EditDrawingVersionText,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
@@ -63,7 +64,7 @@ export class DrawingsFacade {
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
 
-  selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawings);
+  selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawing);
 
   isDigitalDrawing$ = this.store.select(drawingsQuery.getIsDigitalDrawing);
 
@@ -81,7 +82,14 @@ export class DrawingsFacade {
 
   suggestedScale$ = this.store.select(drawingsQuery.getSuggestedScale);
 
-  allDrawings$ = this.store.select(drawingsQuery.getAllDrawings).pipe(
+  allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
+    withLatestFrom(this.stateService.selectedEstimateId$),
+    map(([drawings, estId]) => {
+      return drawings.filter((drawing) => drawing.estimateId === estId);
+    })
+  );
+  
+  allActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getAllActiveAndInactiveDrawings).pipe(
     withLatestFrom(this.stateService.selectedEstimateId$),
     map(([drawings, estId]) => {
       return drawings.filter((drawing) => drawing.estimateId === estId);
@@ -112,11 +120,17 @@ export class DrawingsFacade {
 
   currentDrawingsSelection$ = this.store.select(drawingsQuery.getCurrentDrawingsSelection);
 
-  currentDrawings$ = this.store.select(drawingsQuery.getCurrentDrawings);
+  currentActiveDrawings$ = this.store.select(drawingsQuery.getCurrentActiveDrawings);
 
-  drawingsFilesAndFolders$ = this.store.select(drawingsQuery.getDrawingsFilesAndFolders);
+  currentActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getCurrentActiveAndInactiveDrawings);
 
-  unmanagedDrawings$ = this.store.select(drawingsQuery.getUnmanagedDrawings);
+  activeDrawingsFilesAndFolders$ = this.store.select(drawingsQuery.getActiveDrawingsFilesAndFolders);
+
+  activeAndInactiveDrawingsFilesAndFolders$ = this.store.select(drawingsQuery.getActiveAndInactiveDrawingsFilesAndFolders);
+
+  unmanagedActiveDrawings$ = this.store.select(drawingsQuery.getUnmanagedActiveDrawings);
+
+  unmanagedActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getUnmanagedActiveAndInactiveDrawings);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(
@@ -140,7 +154,7 @@ export class DrawingsFacade {
 
   loadAll(estimateId: string) {
     this.store
-      .select(drawingsQuery.getAllDrawings)
+      .select(drawingsQuery.getAllActiveDrawings)
       .pipe(take(1))
       .subscribe((allDrawings) => {
         const loadDrawingsAction = new LoadDrawings(estimateId);
@@ -199,6 +213,10 @@ export class DrawingsFacade {
     this.store.dispatch(new EditDrawingName(drawingId, newName, oldName));
   }
 
+  editDrawingVersionText(drawingId: string, newVersionText: string, oldVersionText: string) {
+    this.store.dispatch(new EditDrawingVersionText(drawingId, newVersionText, oldVersionText));
+  }
+    
   editDrawingOrder(drawingId: string, newOrder: number, oldOrder: number) {
     this.store.dispatch(new EditDrawingOrder(drawingId, newOrder, oldOrder));
   }

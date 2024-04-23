@@ -8,6 +8,7 @@ import { SystemCategoryOptionsFacade } from './sysque-system-category-options-fa
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Store } from '@ngrx/store';
 import { BackendService } from '../../../../../utils/src';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 describe('SystemCategoryOptionsFacade', () => {
   let facade: SystemCategoryOptionsFacade;
@@ -33,7 +34,7 @@ describe('SystemCategoryOptionsFacade', () => {
         {
           provide: BackendService,
           useClass: backendService,
-        },
+        }
       ],
     });
 
@@ -61,6 +62,29 @@ describe('SystemCategoryOptionsFacade', () => {
     const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
     facade.requestSystemOptions('test', systemName, selectedCategory, oldSystemName);
     expect(selectSpy).toHaveBeenCalledWith('test', [systemName, oldSystemName, selectedCategory]);
+  });
+
+  it('should request category options Create', () => {
+    const systemName = 'test1';
+    const newCategoryName = 'test2';
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
+    const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+
+    facade.requestCategoryOptions('CreateCategory', newCategoryName, systemName);
+
+    expect(selectSpy).toHaveBeenCalledWith('CreateCategory', [newCategoryName, systemName]);
+  });
+
+  it('should request category options Rename', () => {
+    const systemName = 'test1';
+    const newCategoryName = 'test2';
+    const oldCategoryName = 'oldTest';
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
+    const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+
+    facade.requestCategoryOptions('test', newCategoryName, systemName, oldCategoryName);
+
+    expect(selectSpy).toHaveBeenCalledWith('test', [newCategoryName, systemName, oldCategoryName]);
   });
 
   it('should close window', () => {

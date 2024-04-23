@@ -7,6 +7,7 @@ import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog
 import {
   defaultCancelWarningConfirmationDialog,
   defaultDeleteConfirmationDialog,
+  defaultDiscardChangesConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
   MEPDialogOptions,
@@ -40,6 +41,11 @@ export class MepDialogService {
 
   cancelWarningConfirmation() {
     const mepDialogOptions = this.translateDialogOptions(defaultCancelWarningConfirmationDialog);
+    return this.showDialog(mepDialogOptions);
+  }
+
+  discardChangesConfirmation() {
+    const mepDialogOptions = this.translateDialogOptions(defaultDiscardChangesConfirmationDialog);
     return this.showDialog(mepDialogOptions);
   }
 

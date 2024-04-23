@@ -92,6 +92,19 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _assertHelper.AreaAssertHelper(_expectedAreaData);
     }
 
+    [When(@"the estimator draws an unlinked area annotation on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationOnCustomLayerWithCustomStyle()
+    {
+      DrawCustomUnlinkedArea();
+    }
+
+    [When(@"the estimator draws an unlinked area annotation on default layer with default style")]
+    public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      DrawDefaultUnlinkedArea(); ;
+    }
+
     [When(@"the estimator upload a single page drawing and draws an unlinked area annotation on custom layer with custom style")]
     public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsAnUnlinkedAreaAnnotationOnCustomLayerWithCustomStyle()
     {

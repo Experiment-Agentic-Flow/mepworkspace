@@ -4,7 +4,7 @@ import { NavigationStart, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -17,15 +17,14 @@ import {
   SnackbarNames,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  NextTakeoff,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CompareDrawingsComponent,
   DrawingCanvasSnackbarService,
@@ -43,6 +42,7 @@ import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackb
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -53,16 +53,12 @@ import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
 
-  let activeCanvasService: ActiveCanvasService;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationsFacade: AnnotationsFacade;
   let autocountFacade: AutocountFacade;
@@ -74,6 +70,7 @@ describe('GraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let toolsProvider: ToolsProvider;
   let takeoffPanelFacade: TakeoffPanelFacade;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -98,9 +95,8 @@ describe('GraphicalTakeoffComponent', () => {
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
-      isInLinkingMode$: EMPTY,
     });
-        
+
     stateService = MockService(StateService, {
       selectedEstimate$: of(<any>{ industry: undefined }),
       currentAnnotation$: of(<any>{ id: '12345' }),
@@ -143,8 +139,6 @@ describe('GraphicalTakeoffComponent', () => {
     spyOnAllFunctions(graphicalTakeoffFacade);
 
     takeoffPanelFacade = MockService(TakeoffPanelFacade, {
-      isTakeoffPanelOpenForEdit$: of(false),
-      isTakeoffPanelOpenForLinking$: of(false),
       isTakeoffPanelOpen$: of(false),
     });
     spyOnAllFunctions(takeoffPanelFacade);
@@ -162,11 +156,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-
-    activeCanvasService = MockService(ActiveCanvasService, {
-      nextTakeoff$: of(null),
-    });
-    spyOnAllFunctions(activeCanvasService);
 
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
@@ -227,7 +216,18 @@ describe('GraphicalTakeoffComponent', () => {
 
     const autoRenameApi = MockService(AutoRenameApi, {
       isAutoRenameSnapshotPanelOpen$: EMPTY,
-    })
+    });
+
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get nextTakeoff() {
+        return undefined;
+      },
+      get nextTakeoff$() {
+        return of(undefined);
+      },
+      clearNextTakeoff: jasmine.createSpy('clearNextTakeoff'),
+      setNextTakeoff: jasmine.createSpy('setNextTakeoff'),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -253,36 +253,38 @@ describe('GraphicalTakeoffComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
-        { provide: AutoRenameApi, useValue: autoRenameApi },
-        { provide: StateService, useValue: stateService },
-        { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
-        { provide: NavigationFacade, useValue: navigationFacade },
-        { provide: MepToastService, useValue: toastService },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
-        { provide: LocalStorageService, useValue: localStorageService },
-        { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
-        { provide: CanvasManager, useValue: canvasManager },
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AutocountFacade, useValue: autocountFacade },
-        { provide: ToolsProvider, useValue: toolsProvider },
+        { provide: AutoRenameApi, useValue: autoRenameApi },
+        { provide: CanvasManager, useValue: canvasManager },
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
-        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
+        { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
+        { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
+        { provide: LocalStorageService, useValue: localStorageService },
+        { provide: MepToastService, useValue: toastService },
+        { provide: NavigationFacade, useValue: navigationFacade },
+        { provide: StateService, useValue: stateService },
         { provide: TakeoffAutomaticFittingService, useValue: takeoffAutomaticFittingService },
+        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
+        { provide: ToolsProvider, useValue: toolsProvider },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
       ],
-    })
-      .overrideComponent(GraphicalTakeoffComponent, {
-        set: {
-          providers: [
-            {
-              provide: TakeoffPanelFacade,
-              useFactory: () => takeoffPanelFacade,
-            },
-          ],
-        },
-      })
-      .compileComponents();
+    }).overrideComponent(GraphicalTakeoffComponent, {
+      set: {
+        providers: [
+          {
+            provide: TakeoffPanelFacade,
+            useFactory: () => takeoffPanelFacade,
+          },
+          {
+            provide: TakeoffAutomaticFittingService,
+            useFactory: () => takeoffAutomaticFittingService,
+          },
+        ],
+      },
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -336,9 +338,9 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('showRecommendedTakeoff$', () => {
     [
-      {industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: true, expected: true},
-      {industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: false, expected: false},
-      {industry: DiscriminatorIndustry.Mechanical, showRecommendedTakeoff: true, expected: false},
+      { industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: true, expected: true },
+      { industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: false, expected: false },
+      { industry: DiscriminatorIndustry.Mechanical, showRecommendedTakeoff: true, expected: false },
     ].forEach((testCase) => {
       it(`should return ${testCase.expected} if the recommmendedTakeoff enabled flag is set ${testCase.showRecommendedTakeoff} and the selected estimate is of type ${testCase.industry} `, () => {
         stateService.featureRecommendedTakeoff$ = of(testCase.showRecommendedTakeoff);
@@ -359,29 +361,36 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('disableGraphicalTakeoff', () => {
-    [
-      { isTakeoffPanelOpenForEdit: false, isTakeoffPanelOpenForLinking: false, expected: false },
-      { isTakeoffPanelOpenForEdit: true, isTakeoffPanelOpenForLinking: false, expected: true },
-      { isTakeoffPanelOpenForEdit: false, isTakeoffPanelOpenForLinking: true, expected: true },
-      { isTakeoffPanelOpenForEdit: true, isTakeoffPanelOpenForLinking: true, expected: true },
-    ].forEach((testCase) => {
-      it(`should set to ${testCase.expected} if isTakeoffPanelOpenForEdit is ${testCase.isTakeoffPanelOpenForEdit}
-      and isTakeoffPanelOpenForLinking is ${testCase.isTakeoffPanelOpenForLinking} `, () => {
-        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-        takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = of(testCase.isTakeoffPanelOpenForEdit);
-        takeoffPanelFacade.isTakeoffPanelOpenForLinking$ = of(testCase.isTakeoffPanelOpenForLinking);
+  describe('Disable Graphical Takeoff', () => {
+    it(`should be disabled when editing existing takeoff`, () => {
+      const coreTakeoffFacadse = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacadse.takeoffStarted$ = of({ mode: TakeoffMode.Edit, isLinked: false } as any);
 
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+      createComponent();
 
-        expect(component.disableGraphicalTakeoff).toEqual(testCase.expected);
-      });
+      expect(component.disableGraphicalTakeoff).toEqual(true);
+    });
+   
+    it(`should be disabled when starting takeoff that has been pre-linked with annotations`, () => {
+      const coreTakeoffFacadse = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacadse.takeoffStarted$ = of({ mode: TakeoffMode.Add, isLinked: true } as any);
+
+      createComponent()
+
+      expect(component.disableGraphicalTakeoff).toEqual(true);
+    });
+
+    it(`should be enabled when starting takeoff that is not pre-linked with annotations`, () => {
+      const coreTakeoffFacadse = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacadse.takeoffStarted$ = of({ mode: TakeoffMode.Add, isLinked: false } as any);
+
+      createComponent()
+
+      expect(component.disableGraphicalTakeoff).toEqual(false);
     });
   });
 
-  describe('Takeoff / Annotations Orchestration', () => {
+  describe('Takeoff Annotation Orchestration', () => {
     describe('measureTypeChanged$', () => {
       it('should reset takeoff, create a new annotation group and call takeoffAutomaticFittingService', fakeAsync(() => {
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -396,6 +405,7 @@ describe('GraphicalTakeoffComponent', () => {
         takeoffSubject.next(<any>{
           id: '12345',
           measureType: ItemMeasureType.Count,
+          mode: TakeoffMode.Add
         });
         measureTypeChangedSubject.next({ measureType: ItemMeasureType.Length });
 
@@ -437,143 +447,114 @@ describe('GraphicalTakeoffComponent', () => {
       }));
     });
 
-    describe('setAutocountSnackbarBottom', () => {
-      it('closeAndDisableBottomPanel should call setAutocountSnackbarBottom with the default collapsed bottom panel height', () => {
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
-        fixture.detectChanges();
-
-        component.closeAndDisableBottomPanel();
-
-        expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(46,false);
-      });
-
-      it('applyLatestSplitSize should call setAutocountSnackbarBottom with the panel height from local storage as a percentage', () => {
-        const localStorageService = TestBed.inject(LocalStorageService);
-        spyOn(localStorageService, 'get').and.returnValue(50);
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
-        fixture.detectChanges();
-
-        component.ngOnInit();
-
-        expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(50,true);
-      });
-
-      it('onDragEnd should call setAutocountSnackbarBottom with the size from the splitter control as a percentage', () => {
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
-        fixture.detectChanges();
-
-        const event = {
-          sizes: [32, 68]
-        }
-
-        component.onDragEnd(event);
-
-        expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(68,true);
-      });
-     
-      [
-        {dragPercentage: 65, expectedOffset: 45},
-        {dragPercentage: 55, expectedOffset: 35},
-        {dragPercentage: 45, expectedOffset: 25},
-        {dragPercentage: 35, expectedOffset: 15},
-        {dragPercentage: 25, expectedOffset: 10},
-      ].forEach((testCase) => {
-        it(`should set the autoTakeoffSnackbar bottom to the percentage of the bottom half of the splitter 
-        minus an offset of ${testCase.expectedOffset} when the splitter is dragged above ${testCase.dragPercentage} percent`, () => {
-          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
-
-          component.setAutocountSnackbarBottom(testCase.dragPercentage,true);
-          
-          expect(component.autoTakeoffSnackbarBottom).toEqual('calc(' + testCase.dragPercentage + '% - ' + testCase.expectedOffset + 'px)');
-        });
-      });
-
-      it('should set the autoTakeoffSnackbar bottom to the pixel value + 20 when the splitter is collapsed', () => {
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
-
-          component.setAutocountSnackbarBottom(100,false);
-          
-          expect(component.autoTakeoffSnackbarBottom).toEqual('120px');
-      });
-    });
-
     describe('takeoffStarted$', () => {
       let fixture: ComponentFixture<GraphicalTakeoffComponent>;
       let component: GraphicalTakeoffComponent;
+      let takeoffStartedSubject = new Subject<ActiveTakeoff>();
 
       beforeEach(() => {
         stateService.userId$ = of('user123');
         stateService.userName$ = of('Test user');
+        takeoffStartedSubject = new Subject<any>();
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.takeoffStarted$ = takeoffStartedSubject.asObservable();
+        stateService.selectedEstimateId$ = of('EST_123');
 
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        stateService.selectedEstimateId$ = of('EST_123');
-        spyOn(component, 'closeAndDisableBottomPanel');
         component.activeDrawing = {
           id: 'Draw1',
           isDigitalDrawing: true,
         };
       });
 
-      it('should call takeoffAutomaticFittingService.initFittingsGeneration with takeoff item is assembly on true', () => {
-        stateService.featureAutomaticFittings$ = of(true);
+      describe('Automatic fittings' ,() => {
+        beforeEach(() => {
+          stateService.featureAutomaticFittings$ = of(true);
+          fixture.detectChanges();
+        });
 
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        it('should initialize automatic fittings when adding takeoff that is not prelinked to annotations', () => {
+          takeoffStartedSubject.next({ 
+            id: '1', 
+            measureType: ItemMeasureType.Length, 
+            isAssembly: true, 
+            isLinked: false, 
+            mode: TakeoffMode.Add } as ActiveTakeoff);
+  
+          expect(takeoffAutomaticFittingService.initFittingsGeneration).toHaveBeenCalled()
+        });
+
+        it('should initialize automatic fittings with the takeoff measure and assembly information', () => {
+          takeoffStartedSubject.next({ 
+            id: '1', 
+            measureType: ItemMeasureType.Length, 
+            isAssembly: true, 
+            isLinked: false, 
+            mode: TakeoffMode.Add } as ActiveTakeoff);
+  
+          expect(takeoffAutomaticFittingService.initFittingsGeneration).toHaveBeenCalledWith(
+            ItemMeasureType.Length,
+            true
+          );
+        })
+  
+        it('should NOT initialize automatic fittings when adding takeoff that is prelinked to annotations', () => {
+          takeoffStartedSubject.next({ 
+            id: '1', 
+            measureType: ItemMeasureType.Length, 
+            isAssembly: true, 
+            isLinked: true, 
+            mode: TakeoffMode.Add } as ActiveTakeoff);
+  
+          expect(takeoffAutomaticFittingService.initFittingsGeneration).not.toHaveBeenCalled();
+        });
+
+        it('should NOT initialize automatic fittings when editing takeoff', () => {
+          takeoffStartedSubject.next({ 
+            id: '1', 
+            measureType: ItemMeasureType.Length, 
+            isAssembly: true, 
+            isLinked: false, 
+            mode: TakeoffMode.Edit } as ActiveTakeoff);
+  
+          expect(takeoffAutomaticFittingService.initFittingsGeneration).not.toHaveBeenCalled()
+        });
+      })
+
+      it('should for digital drawings close the bottom panel, reset takeoff and create a new annotation group', () => {
+        spyOn(component, 'closeAndDisableBottomPanel');
         fixture.detectChanges();
 
-        takeoffSubject.next({ id: '1', measureType: ItemMeasureType.Length, isAssembly: true } as ActiveTakeoff);
-
-        expect(takeoffAutomaticFittingService.initFittingsGeneration).toHaveBeenCalledWith(
-          ItemMeasureType.Length,
-          true
-        );
-      });
-
-      it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group when the canvas is visible and call takeoffAutomaticFittingService', () => {
-        fixture.detectChanges();
-
-        takeoffSubject.next({
+        takeoffStartedSubject.next({
           id: 'test-takeoff-id',
           measureType: ItemMeasureType.Count,
           description: 'test description',
+          mode: TakeoffMode.Add
         } as ActiveTakeoff);
 
         expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        
         const expectedTakeoffTool = {
           ...toolsProvider.manualCountTakeoffAnnotation,
           tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
         };
         expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'test-takeoff-id');
-        expect(takeoffAutomaticFittingService.initFittingsGeneration).toHaveBeenCalledWith(
-          ItemMeasureType.Count,
-          false
-        );
       });
 
-      it(`for non digital drawing - should close the bottom panel but not create a new annotation group`, () => {
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        const component = fixture.componentInstance;
-        stateService.selectedEstimateId$ = of('EST_123');
+      it(`should for non digital drawing close the bottom panel but not create a new annotation group`, () => {
         spyOn(component, 'closeAndDisableBottomPanel');
         component.activeDrawing = {
           id: 'Draw1',
           isDigitalDrawing: false,
         };
+
         fixture.detectChanges();
 
-        takeoffSubject.next({
+        takeoffStartedSubject.next({
           id: '12345',
           measureType: ItemMeasureType.Count,
+          mode: TakeoffMode.Add
         } as ActiveTakeoff);
 
         expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
@@ -581,12 +562,6 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       it(`should not call settakeofftool when in edit mode`, () => {
-        stateService.userId$ = of('user123');
-        stateService.userName$ = of('Test user');
-
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        const component = fixture.componentInstance;
-        stateService.selectedEstimateId$ = of('EST_123');
         spyOn(component, 'closeAndDisableBottomPanel');
         component.activeDrawing = {
           id: 'Draw1',
@@ -595,29 +570,17 @@ describe('GraphicalTakeoffComponent', () => {
 
         fixture.detectChanges();
 
-        takeoffSubject.next({
+        takeoffStartedSubject.next({
           id: 'test-takeoff-id',
           measureType: ItemMeasureType.Count,
           description: 'test description',
-          isInEditMode: true,
+          mode: TakeoffMode.Edit,
         } as any);
 
-        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
-        const expectedTakeoffTool = {
-          ...toolsProvider.manualCountTakeoffAnnotation,
-          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
-        };
         expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
       });
 
       it(`should not call settakeofftool when in linking mode`, () => {
-        stateService.userId$ = of('user123');
-        stateService.userName$ = of('Test user');
-
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        const component = fixture.componentInstance;
-        stateService.selectedEstimateId$ = of('EST_123');
-        spyOn(component, 'closeAndDisableBottomPanel');
         component.activeDrawing = {
           id: 'Draw1',
           isDigitalDrawing: true,
@@ -625,18 +588,14 @@ describe('GraphicalTakeoffComponent', () => {
 
         fixture.detectChanges();
 
-        takeoffSubject.next({
+        takeoffStartedSubject.next({
           id: 'test-takeoff-id',
           measureType: ItemMeasureType.Count,
           description: 'test description',
-          isInLinkingMode: true,
+          mode: TakeoffMode.Add,
+          isLinked: true,
         } as any);
 
-        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
-        const expectedTakeoffTool = {
-          ...toolsProvider.manualCountTakeoffAnnotation,
-          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
-        };
         expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
       });
     });
@@ -658,14 +617,13 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('Count Annotation Drawn', () => {
-      it('should set annotation quantities if there exists or are set to null', () => {
+      it('should set annotation quantities if they exist or are set to null', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationLinkedQty$ = quantitySubject.asObservable();
 
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const updateCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
-        coreTakeoffFacade.isInLinkingMode$ = of(false);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -678,23 +636,6 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateCountSpy).toHaveBeenCalledWith(null);
       });
 
-      it('should not set annotation quantities if in linking mode', () => {
-        const quantitySubject = new BehaviorSubject<any>(undefined);
-        stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
-        stateService.currentAnnotationLinkedQty$ = quantitySubject.asObservable();
-
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        const updateCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
-        coreTakeoffFacade.isInLinkingMode$ = of(true);
-
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        fixture.detectChanges();
-
-        quantitySubject.next({ countedCount: 1 });
-        quantitySubject.next({});
-        expect(updateCountSpy).not.toHaveBeenCalled();
-      });
-
       it('should update the takeoff count when a count annotation is drawn', () => {
         const quantitySubject = new BehaviorSubject<any>({ countedCount: 0 });
 
@@ -703,7 +644,6 @@ describe('GraphicalTakeoffComponent', () => {
 
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const updateCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
-        coreTakeoffFacade.isInLinkingMode$ = of(false);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -714,27 +654,10 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateCountSpy).toHaveBeenCalledWith(1);
         expect(updateCountSpy).toHaveBeenCalledWith(2);
       });
-
-      it('should re-subscribe to annotation quantities when annotations are re-initialized', () => {
-        const annotationsSubject = new BehaviorSubject<any>({ id: 'annotation-group-A' });
-        const quantitySubject = new BehaviorSubject<any>(undefined);
-
-        stateService.currentAnnotation$ = annotationsSubject.asObservable();
-        stateService.currentAnnotationLinkedQty$ = quantitySubject.asObservable();
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.isInLinkingMode$ = of(false);
-
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        fixture.detectChanges();
-
-        annotationsSubject.next({ id: 'annotation-group-B' });
-
-        expect(quantitySubject.observers.length).toEqual(2);
-      });
     });
 
     describe('Length Annotation Drawn', () => {
-      it('should set annotation length quantities if there exists or are set to null', () => {
+      it('should set annotation length quantities if they exist or are set to null', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
 
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
@@ -742,7 +665,6 @@ describe('GraphicalTakeoffComponent', () => {
 
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const updateLengthSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
-        coreTakeoffFacade.isInLinkingMode$ = of(false);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -755,23 +677,6 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateLengthSpy).toHaveBeenCalledWith(null);
       });
 
-      it('should not set annotation quantities if in linking mode', () => {
-        const quantitySubject = new BehaviorSubject<any>(undefined);
-        stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
-        stateService.currentAnnotationLinkedQty$ = quantitySubject.asObservable();
-
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        const updateLengthSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
-        coreTakeoffFacade.isInLinkingMode$ = of(true);
-
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        fixture.detectChanges();
-
-        quantitySubject.next({ countedLength: 1 });
-        quantitySubject.next({});
-        expect(updateLengthSpy).not.toHaveBeenCalled();
-      });
-
       it('should update the takeoff length when a length annotation is drawn', () => {
         const quantitySubject = new BehaviorSubject<any>({ countedLength: 0 });
 
@@ -780,7 +685,6 @@ describe('GraphicalTakeoffComponent', () => {
 
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const updateLengthSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
-        coreTakeoffFacade.isInLinkingMode$ = of(false);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -791,22 +695,79 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateLengthSpy).toHaveBeenCalledWith(1);
         expect(updateLengthSpy).toHaveBeenCalledWith(2);
       });
+    });
+  });
 
-      it('should re-subscribe to annotation quantities when annotations are re-initialized', () => {
-        const annotationsSubject = new BehaviorSubject<any>({ id: 'annotation-group-A' });
-        const quantitySubject = new BehaviorSubject<any>(undefined);
-
-        stateService.currentAnnotation$ = annotationsSubject.asObservable();
-        stateService.currentAnnotationLinkedQty$ = quantitySubject.asObservable();
-
+  describe('setAutocountSnackbarBottom', () => {
+      it('closeAndDisableBottomPanel should call setAutocountSnackbarBottom with the default collapsed bottom panel height', () => {
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
         fixture.detectChanges();
 
-        annotationsSubject.next({ id: 'annotation-group-B' });
+        component.closeAndDisableBottomPanel();
 
-        expect(quantitySubject.observers.length).toEqual(2);
+        expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(46, false);
       });
-    });
+
+      it('applyLatestSplitSize should call setAutocountSnackbarBottom with the panel height from local storage as a percentage', () => {
+        const localStorageService = TestBed.inject(LocalStorageService);
+        spyOn(localStorageService, 'get').and.returnValue(50);
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
+        fixture.detectChanges();
+
+        component.ngOnInit();
+
+        expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(50, true);
+      });
+
+      it('onDragEnd should call setAutocountSnackbarBottom with the size from the splitter control as a percentage', () => {
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
+        fixture.detectChanges();
+
+        const event = {
+          sizes: [32, 68],
+        };
+
+        component.onDragEnd(event);
+
+        expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(68, true);
+      });
+
+      [
+        { dragPercentage: 65, expectedOffset: 45 },
+        { dragPercentage: 55, expectedOffset: 35 },
+        { dragPercentage: 45, expectedOffset: 25 },
+        { dragPercentage: 35, expectedOffset: 15 },
+        { dragPercentage: 25, expectedOffset: 10 },
+      ].forEach((testCase) => {
+        it(`should set the autoTakeoffSnackbar bottom to the percentage of the bottom half of the splitter 
+        minus an offset of ${testCase.expectedOffset} when the splitter is dragged above ${testCase.dragPercentage} percent`, () => {
+          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          component.setAutocountSnackbarBottom(testCase.dragPercentage, true);
+
+          expect(component.autoTakeoffSnackbarBottom).toEqual(
+            'calc(' + testCase.dragPercentage + '% - ' + testCase.expectedOffset + 'px)'
+          );
+        });
+      });
+
+      it('should set the autoTakeoffSnackbar bottom to the pixel value + 20 when the splitter is collapsed', () => {
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.setAutocountSnackbarBottom(100, false);
+
+        expect(component.autoTakeoffSnackbarBottom).toEqual('120px');
+      });
   });
 
   describe('showAssembliesTakeoff$', () => {
@@ -1451,7 +1412,7 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('Auto Rename Panel', () => {
     it('should close the bottom panel when the auto rename panel is open', () => {
-      const autoRenameApi = TestBed.inject(AutoRenameApi)
+      const autoRenameApi = TestBed.inject(AutoRenameApi);
       autoRenameApi.isAutoRenameSnapshotPanelOpen$ = of(true);
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -1463,7 +1424,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should open the bottom panel when auto rename panel is closed', () => {
-      const autoRenameApi = TestBed.inject(AutoRenameApi)
+      const autoRenameApi = TestBed.inject(AutoRenameApi);
       autoRenameApi.isAutoRenameSnapshotPanelOpen$ = of(false);
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -1841,7 +1802,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffApi.clearNextTakeoff).toHaveBeenCalled();
     });
 
     it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked', () => {
@@ -2040,7 +2001,7 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('setDetailWhenIsLinkToEstimateStep()', () => {
     it('should not show annotation link snackbar when takeoff is not progress', () => {
-      activeCanvasService.nextTakeoff$ = of(null);
+      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(of(null));
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -2050,10 +2011,12 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should not show annotation link snackbar when takeoff is progress, but linking is not progress', () => {
-      activeCanvasService.nextTakeoff$ = of({
-        takeoffId: 'takeoffId',
-        isLinkToEstimatingStep: false,
-      } as NextTakeoff);
+      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
+        of({
+          takeoffId: 'takeoffId',
+          isLinkToEstimatingStep: false,
+        } as NextTakeoff)
+      );
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -2063,10 +2026,12 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should show annotation link snackbar when linking is in progress', () => {
-      activeCanvasService.nextTakeoff$ = of({
-        takeoffId: 'takeoffId',
-        isLinkToEstimatingStep: true,
-      } as NextTakeoff);
+      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
+        of({
+          takeoffId: 'takeoffId',
+          isLinkToEstimatingStep: true,
+        } as NextTakeoff)
+      );
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -2076,9 +2041,11 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should set disableBottomPanel$ and isCanvasToolbarDisabled with true when nextTakeoff is defined', () => {
-      activeCanvasService.nextTakeoff$ = of({
-        takeoffId: 'takeoffId',
-      } as NextTakeoff);
+      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
+        of({
+          takeoffId: 'takeoffId',
+        } as NextTakeoff)
+      );
 
       createComponent();
 
@@ -2093,7 +2060,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should set disableBottomPanel$ and isAnnotationDetailsPanelOpen with false when nextTakeoff is undefined', () => {
-      activeCanvasService.nextTakeoff$ = of(null);
+      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(of(null));
 
       createComponent();
 
@@ -2296,7 +2263,7 @@ describe('GraphicalTakeoffComponent', () => {
         tool: { ...toolsProvider.lengthTakeoffAnnotation.tool },
       };
 
-      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledOnceWith({
+      expect(sharedGraphicalTakeoffApi.setNextTakeoff).toHaveBeenCalledOnceWith({
         takeoffId: '1',
         command: expectedTakeoffTool,
         isLinkToEstimatingStep: true,
@@ -2317,7 +2284,7 @@ describe('GraphicalTakeoffComponent', () => {
         tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
       };
 
-      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledOnceWith({
+      expect(sharedGraphicalTakeoffApi.setNextTakeoff).toHaveBeenCalledOnceWith({
         takeoffId: '1',
         command: expectedTakeoffTool,
         isLinkToEstimatingStep: true,

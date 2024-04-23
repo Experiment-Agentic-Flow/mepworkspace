@@ -1,5 +1,12 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 export interface SysqueNumberBoxVM{
     label: string;
     value: number;
     isMetric?: boolean;
+    isAngle?: boolean;
+    height?: string;
+    width?: string;
   }

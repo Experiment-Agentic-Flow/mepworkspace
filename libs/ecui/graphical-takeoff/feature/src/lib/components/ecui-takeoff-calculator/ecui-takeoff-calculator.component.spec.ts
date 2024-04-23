@@ -1,24 +1,32 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { StateService } from './../../application-services/state.service'
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { StateService } from './../../application-services/state.service';
 
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { GraphicalTakeoffUtils, PassesChange, TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorService, TakeoffCalculatorMessageKey, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { MultiWindowService } from 'ngx-multi-window';
-import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
-import { StateService as SharedTakeoffCalulatorFeatureStateService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature'
+import {
+  PassesChange,
+  StateService as SharedTakeoffCalulatorFeatureStateService,
+  TakeoffCalculatorComponent,
+  TakeoffCalculatorMessageKey,
+  TakeoffCalculatorResult,
+  TakeoffCalculatorService,
+  TakeoffVariable,
+} from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { Pass, PassType } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
+import { MultiWindowService } from 'ngx-multi-window';
 import { EcuiTakeoffCalculatorComponent } from './ecui-takeoff-calculator.component';
-import { Pass, PassType } from "libs/ecui/shared/estimates/feature/src/lib/data/pass";
 
 describe('EcuiTakeoffCalculatorComponent', () => {
   let component: EcuiTakeoffCalculatorComponent;
@@ -26,9 +34,10 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   let takeoffCalculatorService: TakeoffCalculatorService;
   let multiWindowService: MultiWindowService;
   let canvasManager: CanvasManager;
+  let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let messageSpy;
   let stateService: StateService;
-  let sharedTakeoffCalulatorFeatureStateService: SharedTakeoffCalulatorFeatureStateService
+  let sharedTakeoffCalulatorFeatureStateService: SharedTakeoffCalulatorFeatureStateService;
 
   const unitTypeDto1 = new UnitTypeDto('1', 'Length', 1);
   const unitTypeDto2 = new UnitTypeDto('2', 'Area', 2);
@@ -42,11 +51,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   }
 
   const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
-    [
-      createUnitDto('sqft', 'Square Feet', unitTypeDto2.id),
-      createUnitDto('ft', 'Feet', unitTypeDto1.id),
-    ],
-    [ unitTypeDto1, unitTypeDto2 ],
+    [createUnitDto('sqft', 'Square Feet', unitTypeDto2.id), createUnitDto('ft', 'Feet', unitTypeDto1.id)],
+    [unitTypeDto1, unitTypeDto2],
     'Number'
   );
 
@@ -61,10 +67,10 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       return of([]);
     },
     getBaseLengthUnit: () => {
-      return "ft";
+      return 'ft';
     },
     getBaseAreaUnit: () => {
-      return "sqft";
+      return 'sqft';
     },
   };
 
@@ -72,11 +78,11 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
   beforeEach(async () => {
     stateService = MockService(StateService);
-    stateService.annotationGroupType$ = EMPTY,
-    stateService.selectedAnnotationGroup$ = EMPTY,
-    stateService.toggleAnnotationDetailsPanel = jasmine.createSpy('toggleAnnotationDetailsPanel'),
-    stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup'),
-    stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
+    (stateService.annotationGroupType$ = EMPTY),
+      (stateService.selectedAnnotationGroup$ = EMPTY),
+      (stateService.toggleAnnotationDetailsPanel = jasmine.createSpy('toggleAnnotationDetailsPanel')),
+      (stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup')),
+      (stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup'));
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
 
     sharedTakeoffCalulatorFeatureStateService = MockService(SharedTakeoffCalulatorFeatureStateService);
@@ -91,7 +97,15 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     spyOnAllFunctions(takeoffCalculatorService);
     multiWindowService = MockService(MultiWindowService);
     let estimate = new Estimate('1');
-    const message = { messageId: '1', sendTime: 1, senderId: '', event: 'estimateItemSelected', recipientId: '12', type: 0, data: { estimateId: estimate.id }}
+    const message = {
+      messageId: '1',
+      sendTime: 1,
+      senderId: '',
+      event: 'estimateItemSelected',
+      recipientId: '12',
+      type: 0,
+      data: { estimateId: estimate.id },
+    };
     messageSpy = spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
     const windows = [
       {
@@ -107,12 +121,15 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     canvasManager = MockService(CanvasManager);
     //spyOnAllFunctions(canvasManager);
 
-
+    graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      selectAnnotationsByGroupIds: jasmine.createSpy('selectAnnotationsByGroupIds'),
+      selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
+    });
 
     const formulaRepositoryStub = <any>{
       getById() {
         return of([]);
-      }
+      },
     };
 
     let store = {};
@@ -122,12 +139,10 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       },
       setItem: (key: string, value: string) => {
         store[key] = `${value}`;
-      }
+      },
     };
-    spyOn(localStorage, 'getItem')
-      .and.callFake(mockLocalStorage.getItem);
-    spyOn(localStorage, 'setItem')
-      .and.callFake(mockLocalStorage.setItem);
+    spyOn(localStorage, 'getItem').and.callFake(mockLocalStorage.getItem);
+    spyOn(localStorage, 'setItem').and.callFake(mockLocalStorage.setItem);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -135,8 +150,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -144,7 +159,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         SliderPanelTestDoubleComponent,
         MockComponent(TakeoffCalculatorComponent),
         MockComponent(BsComponentModalComponent),
-        MockComponent(SpinnerComponent)
+        MockComponent(SpinnerComponent),
       ],
       providers: [
         { provide: StateService, useValue: stateService },
@@ -152,6 +167,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
       ],
@@ -268,20 +284,20 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.UpdatePass, expected);
   });
 
-  it("message service should get all messages",()=>{
+  it('message service should get all messages', () => {
     createComponent();
     let message = {
-          messageId: '1',
-          sendTime: 1,
-          senderId: '',
-          event: 'estimateItemAddedSuccessfully',
-          recipientId: '12',
-          type: 0,
-          data: 'test',
-        };
+      messageId: '1',
+      sendTime: 1,
+      senderId: '',
+      event: 'estimateItemAddedSuccessfully',
+      recipientId: '12',
+      type: 0,
+      data: 'test',
+    };
     messageSpy.and.returnValue(of(message));
     component.estimateItemAddInProgress = true;
-    component.selectedAnnotationGroup =  {id : '1', annotations: [{ groupType: undefined }] } as AnnotationGroup;
+    component.selectedAnnotationGroup = { id: '1', annotations: [{ groupType: undefined }] } as AnnotationGroup;
     component.ngOnInit();
 
     message = {
@@ -296,14 +312,13 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     messageSpy.and.returnValue(of(message));
     component.ngOnInit();
     expect(component.keepAnnotationSelected).toBeFalsy();
+  });
 
-  })
-
-  it("on Empty Estimate Item Selection on grid, should show item picker",()=>{
+  it('on Empty Estimate Item Selection on grid, should show item picker', () => {
     createComponent();
     const estimate = new Estimate('1');
-    localStorage.setItem("estimate", JSON.stringify(estimate.toDto()));
-    localStorage.setItem(estimate.id+"-parentTabId",'parent Id 1');
+    localStorage.setItem('estimate', JSON.stringify(estimate.toDto()));
+    localStorage.setItem(estimate.id + '-parentTabId', 'parent Id 1');
     component.onEmptyEstimateItemSelected();
 
     component.onEmptyEstimateItemSelected();
@@ -312,13 +327,21 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
     const setParentTabIdSpy = spyOn(component, 'setParentTabId');
 
-    const message = { messageId: '1', sendTime: 1, senderId: '2', event: 'estimateItemSelected', recipientId: '12', type: 0, data: estimate }
+    const message = {
+      messageId: '1',
+      sendTime: 1,
+      senderId: '2',
+      event: 'estimateItemSelected',
+      recipientId: '12',
+      type: 0,
+      data: estimate,
+    };
     component.onEmptyEstimateItemSelected(message);
     expect(component.parentTabId).toEqual('2');
     expect(setParentTabIdSpy).toHaveBeenCalledWith(estimate.id);
-  })
+  });
 
-  it("should show Add Item Popup, on clicking item picker",()=>{
+  it('should show Add Item Popup, on clicking item picker', () => {
     createComponent();
     component.estimateAddItemPopup = undefined;
 
@@ -360,7 +383,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   //   expect(component.estimateItemAddInProgress).toBeTruthy();
   // });
 
-  it("should select annotation and set value to text inputs",()=>{
+  it('should select annotation and set value to text inputs', () => {
     createComponent();
     const translocoService = TestBed.inject(TranslocoService);
     const formulaRepository = TestBed.inject(FormulaRepository);
@@ -378,20 +401,29 @@ describe('EcuiTakeoffCalculatorComponent', () => {
               linkGroupId: 'PENDING',
             },
             takeoffId: '1',
-          }
+          },
         ],
       } as AnnotationGroup,
     ];
     const mockAnnotationsSaved = {
       annotationGroupIds: ['test-1-group-id', 'test-2-group-id'],
-      correlationId: '1'
-    }
+      correlationId: '1',
+    };
 
     sharedTakeoffCalulatorFeatureStateService.annotationGroups$ = of(mockAnnotationGroups);
     sharedTakeoffCalulatorFeatureStateService.annotationsSaved$ = of(mockAnnotationsSaved);
 
-    component.takeoffCalculator = new TakeoffCalculatorComponent(translocoService, null, formulaRepository, null, null, null, sharedTakeoffCalulatorFeatureStateService, unitRepositoryStub);
-    component.selectedAnnotationGroup =  {id : '1', annotations: [{ groupType: undefined }] } as AnnotationGroup;
+    component.takeoffCalculator = new TakeoffCalculatorComponent(
+      translocoService,
+      null,
+      formulaRepository,
+      null,
+      null,
+      null,
+      sharedTakeoffCalulatorFeatureStateService,
+      unitRepositoryStub
+    );
+    component.selectedAnnotationGroup = { id: '1', annotations: [{ groupType: undefined }] } as AnnotationGroup;
 
     const variable = new Variable();
     variable.id = '1';
@@ -426,12 +458,12 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   });
 
   it('should respond to changes to linked annotations', () => {
-    const changeValue = {takeoffId: "some id", annotationsBefore: [], annotationsAfter: []};
+    const changeValue = { takeoffId: 'some id', annotationsBefore: [], annotationsAfter: [] };
     createComponent();
     fixture.detectChanges();
 
     //const spy = spyOn(component.stateService, "unlinkTakeoffs");
-    component.processTakeoffCalculatorServiceChange("dummy", {});
+    component.processTakeoffCalculatorServiceChange('dummy', {});
     expect(component.stateService.unlinkTakeoffs).toHaveBeenCalledTimes(0);
     //expect(spy).toHaveBeenCalledTimes(0);
 
@@ -439,39 +471,43 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     expect(component.stateService.unlinkTakeoffs).toHaveBeenCalledTimes(0);
     //expect(spy).toHaveBeenCalledTimes(0);
 
-    changeValue.annotationsBefore = ["123"];
+    changeValue.annotationsBefore = ['123'];
     component.processTakeoffCalculatorServiceChange(TakeoffCalculatorMessageKey.AnnotationsChanged, [changeValue]);
     expect(component.stateService.unlinkTakeoffs).toHaveBeenCalledTimes(1);
     //expect(spy).toHaveBeenCalledTimes(1);
 
     //const spy2 = spyOn(component.stateService, "linkAnnotationGroup");
-    changeValue.annotationsBefore = ["123"];
-    changeValue.annotationsAfter = ["123", "abc"];
+    changeValue.annotationsBefore = ['123'];
+    changeValue.annotationsAfter = ['123', 'abc'];
     component.processTakeoffCalculatorServiceChange(TakeoffCalculatorMessageKey.AnnotationsChanged, [changeValue]);
     expect(component.stateService.linkAnnotationGroup).toHaveBeenCalledTimes(1);
     //expect(spy2).toHaveBeenCalledTimes(1);
 
-    component.processTakeoffCalculatorServiceChange(TakeoffCalculatorMessageKey.AnnotationsChanged, JSON.stringify([changeValue]));
+    component.processTakeoffCalculatorServiceChange(
+      TakeoffCalculatorMessageKey.AnnotationsChanged,
+      JSON.stringify([changeValue])
+    );
 
-
-    component.onSelectAnnotationGroup("123");
-
+    component.onSelectAnnotationGroup('123');
   });
 
   it('should respond to changes to passes', () => {
-    const estimateItemId = "ei1";
-    const changeValue: PassesChange = new PassesChange(estimateItemId, {passNumber_1: new Pass(PassType.Add, 1)});
+    const estimateItemId = 'ei1';
+    const changeValue: PassesChange = new PassesChange(estimateItemId, { passNumber_1: new Pass(PassType.Add, 1) });
     createComponent();
     fixture.detectChanges();
 
-    component.setSelectedEstimateItem(new EstimateItem("1", estimateItemId));
+    component.setSelectedEstimateItem(new EstimateItem('1', estimateItemId));
 
     changeValue.estimateItemId = component.selectedEstimateItem.id;
 
     component.processTakeoffCalculatorServiceChange(TakeoffCalculatorMessageKey.PassesChanged, changeValue);
     expect(component.passes).toBeTruthy();
 
-    component.processTakeoffCalculatorServiceChange(TakeoffCalculatorMessageKey.PassesChanged, JSON.stringify(changeValue));
+    component.processTakeoffCalculatorServiceChange(
+      TakeoffCalculatorMessageKey.PassesChanged,
+      JSON.stringify(changeValue)
+    );
     expect(component.passes).toBeTruthy();
 
     component.onReviewPass(undefined);

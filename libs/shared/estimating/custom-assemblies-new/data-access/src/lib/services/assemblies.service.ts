@@ -1,4 +1,3 @@
-import { AssembliesConfig } from '../config/assemblies.config';
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { map, mergeMap } from 'rxjs/operators';
@@ -14,15 +13,16 @@ import {
   ReplaceAssemblyRequest,
   ReplaceAssemblyResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies-new/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssembliesService {
-  constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(ASSEMBLY_BASE_URI) private assemblyBaseURI, private httpClient: HttpClient) { }
 
   private getAssemblies(listId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyResponse>> {
-    return this.httpClient.get<PageResponse<AssemblyResponse>>(`${this.assembliesConfig.assemblyURI}/assemblies?listId=${listId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<AssemblyResponse>>(`${this.assemblyBaseURI}/assemblies?listId=${listId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   getAllAssemblies(listId: string): Observable<AssemblyResponse[]> {
@@ -40,14 +40,14 @@ export class AssembliesService {
           return of([firstAssembliesPage]);
         }
 
-        const assembliesRequests = [];
+        const assembliesRequests: Observable<PageResponse<AssemblyResponse>>[] = [];
 
         for (let page = 2; page <= firstAssembliesPage.totalPages; page++) {
           assembliesRequests.push(this.getAssemblies(listId, page));
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstAssembliesPage), ...assembliesRequests]);  //TODO - deprecated
+        return forkJoin([of(firstAssembliesPage), ...assembliesRequests]);
       }),
 
       // extractItemsFromPages method checks if are duplicates in responses
@@ -64,7 +64,7 @@ export class AssembliesService {
   }
 
   private getItems(assemblyId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyItemUi>> {
-    return this.httpClient.get<PageResponse<AssemblyItemUi>>(`${this.assembliesConfig.assemblyURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<AssemblyItemUi>>(`${this.assemblyBaseURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   getAllItems(assemblyId: string): Observable<AssemblyItemUi[]> {
@@ -82,14 +82,14 @@ export class AssembliesService {
           return of([firstItemsPage]);
         }
 
-        const itemsRequests = [];
+        const itemsRequests: Observable<PageResponse<AssemblyItemUi>>[] = [];
 
         for (let page = 2; page <= firstItemsPage.totalPages; page++) {
           itemsRequests.push(this.getItems(assemblyId, page));
         }
-        
+
         //combine all requests together, including the first page result
-        return forkJoin([of(firstItemsPage), ...itemsRequests]) //TODO - deprecated
+        return forkJoin([of(firstItemsPage), ...itemsRequests])
       }),
 
       // extractItemsFromPages method checks if are duplicates in responses
@@ -123,19 +123,19 @@ export class AssembliesService {
     return itemsList;
   }
 
-  createAssembly(request: CreateAssemblyRequest) : Observable<CreateAssemblyResponse> {
-    return this.httpClient.post<CreateAssemblyResponse>(`${this.assembliesConfig.assemblyURI}/assemblies`, request);
+  createAssembly(request: CreateAssemblyRequest): Observable<CreateAssemblyResponse> {
+    return this.httpClient.post<CreateAssemblyResponse>(`${this.assemblyBaseURI}/assemblies`, request);
   }
 
-  editAssembly(assemblyId: string, request: ReplaceAssemblyRequest) : Observable<ReplaceAssemblyResponse> {
-    return this.httpClient.put<ReplaceAssemblyResponse>(`${this.assembliesConfig.assemblyURI}/assemblies/${assemblyId}`, request);
+  editAssembly(assemblyId: string, request: ReplaceAssemblyRequest): Observable<ReplaceAssemblyResponse> {
+    return this.httpClient.put<ReplaceAssemblyResponse>(`${this.assemblyBaseURI}/assemblies/${assemblyId}`, request);
   }
 
   deleteAssembly(assemblyId: string) {
-    return this.httpClient.delete<any>(`${this.assembliesConfig.assemblyURI}/assemblies/${assemblyId}`);
+    return this.httpClient.delete<any>(`${this.assemblyBaseURI}/assemblies/${assemblyId}`);
   }
 
-  saveAssemblyItems(request : ItemsRequest) : Observable<ItemsResponse> {
-    return this.httpClient.post<ItemsResponse>(`${this.assembliesConfig.assemblyURI}/items/`, request);
+  saveAssemblyItems(request: ItemsRequest): Observable<ItemsResponse> {
+    return this.httpClient.post<ItemsResponse>(`${this.assemblyBaseURI}/items/`, request);
   }
 }

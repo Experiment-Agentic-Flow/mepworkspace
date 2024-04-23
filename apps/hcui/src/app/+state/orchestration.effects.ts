@@ -5,7 +5,7 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { catchError, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -25,18 +25,18 @@ import {
   EstimateLineItemSummaryService,
   SummaryActionTypes,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsEstimateFilter, WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsActionTypes } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Guid } from 'guid-typescript';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -185,6 +185,47 @@ export class OrchestrationEffects {
     )
   );
 
+  createWbsForEstimates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.createEstimateWithWbs),
+      withLatestFrom(this.wbsFacade.customerForestId$),
+      map(([action, customerForestId ]) => {
+        const estimate = action.estimate;
+        estimate.id = action.estimate.id ?? Guid.create().toString();
+        var wbsEstimateFilter: WbsEstimateFilter = {
+          industry: action.estimate.industry,
+          region: action.estimate.region,
+          customerForestId: customerForestId,
+          estimateId: estimate.id
+        };
+
+        return WbsActions.saveWbsForEstimate({ wbsEstimateFilter: wbsEstimateFilter, estimate: estimate });
+      })
+    )
+  );
+
+  createEstimateWhenWbsWasCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.saveWbsForEstimateSuccess),
+      map((action) => {
+        const newEstimate = action.estimate;
+        newEstimate.id = action.estimate.id;
+        newEstimate.workBreakdownTreeList = action.wbsEstimateTrees;
+
+        return EstimateActions.createEstimate({ estimate: newEstimate });
+      }
+    )
+  ));
+
+  failedEstimateWithWbsCreation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.saveWbsForEstimateError),
+      map((action) => {
+        return HcuiEstimateActions.failedEstimateWithWbsCreation();
+      })
+    )
+  );
+
   clearDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.clearSelectedEstimate),
@@ -227,15 +268,17 @@ export class OrchestrationEffects {
   createEstimateWhenNewProjectWasCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
-      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
-      filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Create),
-      mergeMap(([action, pendingEstimate, pendingEstimateMode]) => {
+      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$, this.licenseFacade.featureEstimateLevelWBS$),
+      filter(([action, pendingEstimate, pendingEstimateMode, featureEstimateLevelWBS]) => pendingEstimateMode === PendingEstimateMode.Create),
+      mergeMap(([action, pendingEstimate, pendingEstimateMode, featureEstimateLevelWBS]) => {
         const newPendingEstimate = { ...pendingEstimate };
         newPendingEstimate.projectId = action.payload.id;
         pendingEstimate = newPendingEstimate;
         return [
           ProjectsActions.selectProject(action.payload.id),
-          EstimateActions.createEstimate({ estimate: pendingEstimate }),
+          featureEstimateLevelWBS ?
+            HcuiEstimateActions.createEstimateWithWbs({ estimate: pendingEstimate })
+            : EstimateActions.createEstimate({ estimate: pendingEstimate })
         ];
       })
     )
@@ -276,14 +319,13 @@ export class OrchestrationEffects {
   duplicateEstimateSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.duplicateEstimateSuccess),
-      withLatestFrom(this.licenseFacade.featureDuplicateEstimate$),
-      filter(([_, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
-      mergeMap(() => {
+      mergeMap((action) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          ItemManagerActions.clearSelectedFavorite()
+          ItemManagerActions.clearSelectedFavorite(),
+          ProjectsActions.selectProject(action.duplicateEstimateInformation.estimate.projectId)
         ];
       })
     )
