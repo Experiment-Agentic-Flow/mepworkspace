@@ -141,7 +141,7 @@ export class WbsEffects {
         const customerForest = `${this.WBS_CUSTOMER_KEY}_${action.customerId}`;
         const treeToCreate: WbsTreeToCreate = <any>{
           id: firstTreeInForest.treeId,
-          treeName: firstTreeInForest.treeName,
+          name: firstTreeInForest.treeName,
           accountPolicyClaim: action.customerId,
         };
         if(!featureNewCompanyWBSPage) {
@@ -499,7 +499,7 @@ export class WbsEffects {
           const treeToCreate: WbsTreeToCreate = {
             forestId: action.forestId,
             id: referenceTree.treeId,
-            treeName: referenceTree.treeName,
+            name: referenceTree.treeName,
             accountPolicyClaim: action.customerId,
           };
           additionalTrees.push(this.organizerService.createTreeWithRetry(treeToCreate));
@@ -533,7 +533,7 @@ export class WbsEffects {
           const treeToCreate: WbsTreeToCreate = {
             forestId: action.forestId,
             id: referenceTree.treeId,
-            treeName: referenceTree.treeName
+            name: referenceTree.treeName
           };
           treesToCreate.push(treeToCreate);
           });

@@ -90,7 +90,7 @@ describe('WbsOrganizerService', () => {
     const wbsTreeToCreate: WbsTreeToCreate = {
       forestId: '',
       id: '3',
-      treeName: 'Work Breakdown',
+      name: 'Work Breakdown',
       accountPolicyClaim: 'accounIdClaim',
     };
     service.createCustomerForest(WBS_FOREST, wbsTreeToCreate).subscribe((serviceResponse) => {
@@ -118,7 +118,7 @@ describe('WbsOrganizerService', () => {
     const wbsTreeToCreate: WbsTreeToCreate = {
       forestId: '',
       id: '3',
-      treeName: 'Work Breakdown',
+      name: 'Work Breakdown',
       accountPolicyClaim: 'accounIdClaim',
     };
     expect(() => service.createCustomerForest('forestId1001', wbsTreeToCreate)).toThrowError(fakeError);
@@ -144,7 +144,7 @@ describe('WbsOrganizerService', () => {
       const wbsTreeToCreate: WbsTreeToCreate = {
         forestId: '',
         id: '3',
-        treeName: 'Work Breakdown',
+        name: 'Work Breakdown',
         accountPolicyClaim: 'accounIdClaim',
       };
       expect(() => service.createCustomerForest('forestId1000', wbsTreeToCreate)).toThrowError(fakeError);
@@ -165,7 +165,7 @@ describe('WbsOrganizerService', () => {
     const wbsTreeToCreate: WbsTreeToCreate = {
       forestId: '',
       id: treeId,
-      treeName: 'Work Breakdown',
+      name: 'Work Breakdown',
       accountPolicyClaim: 'accounIdClaim',
     };
     expect(() => service.createCustomerForest('testForestId', wbsTreeToCreate)).toThrowError(fakeError);
@@ -305,7 +305,7 @@ describe('WbsOrganizerService', () => {
     const wbsTreeToCreate: WbsTreeToCreate = {
       forestId: forestId,
       id: treeId,
-      treeName: treeName,
+      name: treeName,
       accountPolicyClaim: accountPolicyClaim,
     };
     service.createTree(wbsTreeToCreate).subscribe((result) => {
@@ -368,7 +368,7 @@ describe('WbsOrganizerService', () => {
     const wbsTreeToCreate: WbsTreeToCreate = {
       forestId: forestId,
       id: treeId,
-      treeName: treeName,
+      name: treeName,
       accountPolicyClaim: accountPolicyClaim,
     };
     service.createTreeWithRetry(wbsTreeToCreate).subscribe((result) => {
@@ -410,7 +410,7 @@ describe('WbsOrganizerService', () => {
     const wbsTreeToCreate: WbsTreeToCreate = {
       forestId: 'testForest',
       id: 'testtreeId',
-      treeName: 'testreename',
+      name: 'testreename',
       accountPolicyClaim: 'test_account',
     };
     service.createTreeWithRetry(wbsTreeToCreate).subscribe({
@@ -439,7 +439,7 @@ describe('WbsOrganizerService', () => {
     const wbsTreeToCreate: WbsTreeToCreate = {
       forestId: 'testForest',
       id: 'testtreeId',
-      treeName: 'testreename',
+      name: 'testreename',
       accountPolicyClaim: 'test_account',
     };
     service.createTreeWithRetry(wbsTreeToCreate).subscribe({
