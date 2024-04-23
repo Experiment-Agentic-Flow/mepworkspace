@@ -106,7 +106,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
           disableItem$: this.disableDeleteTag$,
           tooltipText$: this.deleteTooltip(),
           itemClicked: (action: MEPToolbarItem) => {
-            this.onDeleteTagClicked();
+            this.deleteTag();
           },
         },
         {
@@ -135,46 +135,28 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSaved = () => this.onSaved();
     this.gridOptions.onEditCanceled = (event) => this.onEditCanceled(event);
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
-    this.gridOptions.onCellClick = (event) => this.onCellClick(event);
-  }
-
-  onCellClick(e){
-    if (this.mepGridApi.isNewRowActive() ) {
-      e.event.stopImmediatePropagation();
-      if (e.component.hasEditData()) {
-        e.component.saveEditData();
-      }
-    }
-  }
-
-  private onDeleteTagClicked() {
-    if (this.mepGridApi.isNewRowActive()) {
-      this.deleteNewTag();
-    } else {
-      this.deleteTag();
-    }
   }
 
   private deleteTag() {
-    const dialogOptions = createDialogOptions({
-      title: this.translocoService.translate('wbs.deleteTag'),
-      message: this.translocoService.translate('wbs.deleteTagDialogDescription'),
-      primaryButtonText: this.translocoService.translate('wbs.yesDeleteTag'),
-      secondaryButtonText: this.translocoService.translate('wbs.noCancel'),
-      dialogWidth: '445px',
-      useInnerHTML: true,
-    });
+    if (this.mepGridApi.isNewRowActive()) {
+      this.mepGrid.dxGrid.instance.cancelEditData();
+    } else {
+      const dialogOptions = createDialogOptions({
+        title: this.translocoService.translate('wbs.deleteTag'),
+        message: this.translocoService.translate('wbs.deleteTagDialogDescription'),
+        primaryButtonText: this.translocoService.translate('wbs.yesDeleteTag'),
+        secondaryButtonText: this.translocoService.translate('wbs.noCancel'),
+        dialogWidth: '445px',
+        useInnerHTML: true,
+      });
 
-    const result = this.dialogService.customDialog(dialogOptions);
-    result.afterClosed$.subscribe((deleteConfirmed) => {
-      if (deleteConfirmed) {
-        this.mepGrid?.dxGrid?.instance.deleteRow(this.rowIndex);
-      }
-    });
-  }
-
-  private deleteNewTag() {
-    this.mepGrid.dxGrid.instance.cancelEditData();
+      const result = this.dialogService.customDialog(dialogOptions);
+      result.afterClosed$.subscribe((deleteConfirmed) => {
+        if (deleteConfirmed) {
+          this.mepGrid?.dxGrid?.instance.deleteRow(this.rowIndex);
+        }
+      });
+    }
   }
 
   ngOnDestroy() {
