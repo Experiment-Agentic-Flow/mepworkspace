@@ -36,7 +36,7 @@ export class SummaryFeatureStateService extends StateService {
   estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   isContactsPanelVisible$: Observable<boolean>;
   isContactsSpinnerVisible$: Observable<boolean>;
-  selectedCustomer$: Observable<Customer>;
+  customer$: Observable<Customer>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
@@ -96,7 +96,7 @@ export class SummaryFeatureStateService extends StateService {
 
     this.contentViewType$ = contentViewTypeService.viewType$;
 
-    this.selectedCustomer$ = customerFacade.selectedCustomer$;
+    this.customer$ = customerFacade.customer$;
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
   }

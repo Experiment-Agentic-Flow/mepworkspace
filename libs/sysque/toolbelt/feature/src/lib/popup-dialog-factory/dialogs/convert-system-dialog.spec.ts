@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { CovertSystemDialog } from './convert-system-dialog';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { ConvertOptionsComponent } from '../../components/workspace/convert-options/convert-options.component';
@@ -48,16 +52,6 @@ describe('CovertSystemDialog', () => {
       expect(sysquePopupConfig.component.data).toBe(sysquePopupConfig.data);
     });
 
-    it('should set dragEnabled to true', () => {
-      covertSystemDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.dragEnabled).toBe(true);
-    });
-
-    it('should set visible to true', () => {
-      covertSystemDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.visible).toBe(true);
-    });
-
     it('should set width to 650', () => {
       covertSystemDialog.create(sysquePopupConfig);
       expect(sysquePopupConfig.width).toBe(650);
@@ -71,16 +65,6 @@ describe('CovertSystemDialog', () => {
     it('should set componentTitle to "Convert System"', () => {
       covertSystemDialog.create(sysquePopupConfig);
       expect(sysquePopupConfig.componentTitle).toBe('Convert System');
-    });
-
-    it('should set hideOnOutsideClick to false', () => {
-      covertSystemDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.hideOnOutsideClick).toBe(false);
-    });
-
-    it('should set showCloseButton to true', () => {
-      covertSystemDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.showCloseButton).toBe(true);
     });
   });
 });

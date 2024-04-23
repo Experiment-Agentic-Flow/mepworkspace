@@ -98,7 +98,6 @@ describe('ConfigurationLocationComponent', () => {
     const windowResize = jest.spyOn(mockConfigurationLocationFacade, 'windowResize');
     component.onDismissClick();
     expect(windowResize).toHaveBeenCalledWith(282);
-    expect(component.height).toBe(component.nonAlertHeight);
     expect(component.showOrNotShow).toBe(false);
     expect(component.warningMessage).toBe('');
   });

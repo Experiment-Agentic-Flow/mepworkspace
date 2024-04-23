@@ -125,7 +125,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.orderIds = orderIds;
     });
 
-    this.stateService.selectedCustomer$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedCustomer) => {
+    this.stateService.customer$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedCustomer) => {
       this.contractorName = selectedCustomer.accountName;
     });
 

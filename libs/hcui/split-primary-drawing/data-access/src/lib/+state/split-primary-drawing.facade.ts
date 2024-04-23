@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -144,5 +144,13 @@ export class SplitPrimaryDrawingFacade {
 
   toggleTakeoff(toggleTakeoff: boolean) {
     this.store.dispatch(SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff }));
+  }
+
+  saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(SplitPrimaryDrawingActions.saveAnnotationGroups(annotationGroups));
+  }
+
+  setIsPrimaryDrawingLoaded(isPrimaryDrawingLoaded: boolean) {
+    this.store.dispatch(SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded }));
   }
 }

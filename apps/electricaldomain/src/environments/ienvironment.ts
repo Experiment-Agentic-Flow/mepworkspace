@@ -6,6 +6,7 @@ export interface IEnvironment {
   readonly cableLogic_URI: string;
   readonly loadLogic_URI: string;
   readonly distributionboardLogic_URI: string;
+  readonly protectivedeviceLogic_URI: string;
 
   readonly authenticationURI: string;
   readonly authorizationURI: string;

@@ -1,6 +1,5 @@
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using MEP.automation.core.Values;
 using MEP.automation.navigation.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
@@ -161,31 +160,6 @@ namespace sxui_e2e.Helper
       }
     }
 
-    public void FillOutOrder(string ordertype = "manual")
-    {
-      _bOMDetailPage.WaitUntilStatusBackgroundInvisible();
-      _bOMDetailPage.WaitUntilBOMGroupingVisible();
-      _bOMDetailPage.ClickCheckbox(0);
-      _bOMDetailPage.ClickOrderButton();
-      _spinner.WaitForBigBlueSpinnerToBeVisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _orderDetailPage.WaitUntilTotalOrderCostVisible();
-      _orderDetailPage.WaitUntilPurchaseOrderNumberVisible();
-      _orderDetailPage.WaitUntilItemDescriptionIsVisible();
-      _waitHelper.PowerNap("large");
-
-      if (ordertype == "manual")
-      {
-        EnterEmailContact(_orderFieldsData.ContactEmail);
-      }
-      else if (ordertype == "erpsync")
-      {
-        EnterEmailContact(_orderFieldsDataErp.ContactEmail);
-        _orderDetailPage.EnterGlCode(_orderFieldsDataErp.GLCode);
-      }
-      EnterDeliveryDetails(_orderFieldsData);
-    }
-
     public void FindOrder(string expectedOrder)
     {
       _myQuotesOrdersPage.ClickSearchBox();
@@ -263,6 +237,31 @@ namespace sxui_e2e.Helper
       _toast.WaitForToastSuccessToBeVisible();
       _orderDetailPage.WaitUntilSendOrderToastSuccessVisible();
       _orderDetailPage.WaitUntilSendOrderToastSuccessInVisible();
+    }
+
+    public void StartOrderAndFillOutOrder(string ordertype = "manual")
+    {
+      _bOMDetailPage.WaitUntilStatusBackgroundInvisible();
+      _bOMDetailPage.WaitUntilBOMGroupingVisible();
+      _bOMDetailPage.ClickCheckbox(0);
+      _bOMDetailPage.ClickOrderButton();
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _orderDetailPage.WaitUntilTotalOrderCostVisible();
+      _orderDetailPage.WaitUntilPurchaseOrderNumberVisible();
+      _orderDetailPage.WaitUntilItemDescriptionIsVisible();
+      _waitHelper.PowerNap("large");
+
+      if (ordertype == "manual")
+      {
+        EnterEmailContact(_orderFieldsData.ContactEmail);
+      }
+      else if (ordertype == "erpsync")
+      {
+        EnterEmailContact(_orderFieldsDataErp.ContactEmail);
+        _orderDetailPage.EnterGlCode(_orderFieldsDataErp.GLCode);
+      }
+      EnterDeliveryDetails(_orderFieldsData);
     }
   }
 }
