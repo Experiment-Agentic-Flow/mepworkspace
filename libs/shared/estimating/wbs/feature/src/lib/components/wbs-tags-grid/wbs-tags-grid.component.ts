@@ -135,6 +135,16 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSaved = () => this.onSaved();
     this.gridOptions.onEditCanceled = (event) => this.onEditCanceled(event);
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
+    this.gridOptions.onCellClick = (event) => this.onCellClick(event);
+  }
+
+  onCellClick(e){
+    if (this.mepGridApi.isNewRowActive() ) {
+      e.event.stopImmediatePropagation();
+      if (e.component.hasEditData()) {
+        e.component.saveEditData();
+      }
+    }
   }
 
   private deleteTag() {

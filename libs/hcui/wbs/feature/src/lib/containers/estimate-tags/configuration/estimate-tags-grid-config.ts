@@ -16,7 +16,8 @@ export class EstimateTagsGridConfig {
       editing: createEditingOptions({
         mode: 'cell',
         allowAdding: true,
-        allowUpdating: false
+        allowUpdating: false,
+        newRowHasExclusivity: false
       }),
       errorRowEnabled: false,
       repaintChangesOnly: true,
