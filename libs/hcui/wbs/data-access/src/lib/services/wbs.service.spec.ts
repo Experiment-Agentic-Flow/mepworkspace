@@ -264,7 +264,7 @@ describe('WbsService', () => {
         <WbsTreeToCreate>{
           forestId: forestId,
           id: treeId,
-          treeName: 'treeName'
+          name: 'treeName'
         }
       ];
       const expectedTrees: WbsTreeResponse[] = [
@@ -298,7 +298,7 @@ describe('WbsService', () => {
         <WbsTreeToCreate>{
           forestId: forestId,
           id: treeId,
-          treeName: 'treeName'
+          name: 'treeName'
         }
       ];
 
@@ -337,7 +337,7 @@ describe('WbsService', () => {
         <WbsTreeToCreate>{
           forestId: forestId,
           id: treeId,
-          treeName: 'treeName'
+          name: 'treeName'
         }
       ];
 
@@ -371,7 +371,7 @@ describe('WbsService', () => {
       const treeToCreate: WbsTreeToCreate = {
         forestId: forestId,
         id: treeId,
-        treeName: 'treeName'
+        name: 'treeName'
       };
 
       const expectedTree: WbsTreeResponse = <any>{
@@ -402,7 +402,7 @@ describe('WbsService', () => {
       const treeToCreate: WbsTreeToCreate = {
         forestId: forestId,
         id: treeId,
-        treeName: 'treeName'
+        name: 'treeName'
       };
 
       const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
@@ -439,7 +439,7 @@ describe('WbsService', () => {
       const treeToCreate: WbsTreeToCreate = {
         forestId: forestId,
         id: treeId,
-        treeName: 'treeName'
+        name: 'treeName'
       };
 
       let errors = [];
