@@ -1862,8 +1862,6 @@ describe('OrdersComponent', () => {
             dialogConfirmation.next(true);
             isSaveOrderFailure.next(true);
 
-
-
             expect(ordersFacade.deleteOrderLine).not.toHaveBeenCalled();
             expect(ordersFacade.saveOrder).toHaveBeenCalled();
             expect(toastService.error).toHaveBeenCalled();
