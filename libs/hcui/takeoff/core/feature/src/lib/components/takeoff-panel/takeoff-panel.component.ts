@@ -8,26 +8,27 @@ import {
   Output,
   QueryList,
   ViewChild,
+  signal
 } from '@angular/core';
-import { FormBuilder, FormControlStatus, FormGroup, FormGroupDirective } from '@angular/forms';
+import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, startWith, takeUntil, tap } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
 
 @Component({
   selector: 'mep-takeoff-panel',
   templateUrl: './takeoff-panel.component.html',
   styleUrls: ['./takeoff-panel.component.scss'],
-  providers: [TakeoffPanelFacade]
+  providers: [TakeoffPanelFacade],
 })
 export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @ContentChildren(MEPFormTemplateDirective) mepTemplateDirectives: QueryList<MEPFormTemplateDirective>;
   @ViewChild(FormGroupDirective) formGroupRef!: FormGroupDirective;
   @Input() panelWidth: string = '382';
   @Input() title: string = '';
-  @Input() inEditMode: boolean = false;
 
   @Output() committed = new EventEmitter<void>();
 
@@ -36,11 +37,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   get detailsTemplate() {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'details');
   }
-
   isPanelBusy$: Observable<boolean>;
   isOpen = false;
   takeoffPanelForm: FormGroup;
-  isAnyFormControlInvalid$: Observable<boolean>;
+  isFormInvalid = signal(false);
+  isEditMode = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -50,13 +51,20 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.isPanelBusy$ = this.takeoffPanelFacade.isTakeoffPanelBusy$;
     this.setupTakeoffForm();
   }
-
+  
   ngOnInit(): void {
-    this.isAnyFormControlInvalid$ = this.takeoffPanelForm.statusChanges.pipe(
-      startWith('INVALID' as FormControlStatus),
-      filter((status) => status !== 'PENDING'),
-      map((status) => status === 'INVALID')
-    );
+    // Purposely subscribing to status updates immediately instead of a binding within the template.
+    // When we subscribe from within the template we become a late subscriber and miss status changes from projected content.
+    this.takeoffPanelForm.statusChanges
+      .pipe(
+        filter((status) => status !== 'PENDING'),
+        map((status) => status === 'INVALID'),
+        distinctUntilChanged(),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((isFormInvalid) => {
+        this.isFormInvalid.set(isFormInvalid);
+      });
 
     this.toggleVisibilityOnOpenChange();
 
@@ -69,8 +77,9 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     });
 
     this.takeoffPanelFacade.activeTakeoff$
-      .pipe(distinctUntilChanged((prev, curr) => prev?.id === curr?.id))
-      .subscribe(() => {
+      .pipe(distinctUntilChanged((prev, curr) => prev?.id === curr?.id), takeUntil(this.unsubscribe$))
+      .subscribe((takeoff) => {
+        this.isEditMode = takeoff.mode === TakeoffMode.Edit;
         this.takeoffPanelForm.markAsPristine();
         this.takeoffPanelForm.markAsUntouched();
       });

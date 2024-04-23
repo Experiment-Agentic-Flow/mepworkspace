@@ -17,6 +17,6 @@ export const mepCredentialServiceStub: MepCredentialService = <any>{
 };
 
 export const customerFacadeStub = <any>{
-  selectedCustomer$: of(undefined),
+  customer$: of(undefined),
   customerSelected$: of<boolean>(true),
 };

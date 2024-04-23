@@ -30,7 +30,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
-import { filter, map, mapTo, skip, switchMap, take, takeUntil } from 'rxjs/operators';
+import { filter, map, mapTo, skip, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
@@ -655,6 +655,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           take(1)
         )
         .subscribe(() => {
+          this.isBusy = true;
           this.deleteBomLines(bomLineIds);
         });
   }
@@ -677,23 +678,43 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   private deleteBomLines(bomLineIds: string[]) {
-    this.projectsFacade.deleteBomLines(bomLineIds);
+    let hasComplete = false;
+    let hasFailed = false;
+    for(let index = 0; index <= bomLineIds.length; index = index + 100)
+      {
+        const batch = bomLineIds.slice(index, index + 100);
+        this.projectsFacade.deleteBomLines({Ids: batch});
+      }
 
     this.projectsFacade.isDeleteBomLinesSuccess$
       .pipe(
-        take(1),
+        takeWhile(_ => !hasComplete),
         filter((isSuccess) => !!isSuccess),
-        switchMap(() => this.projectsFacade.bomLines$),
-        take(1),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((bomLines) => {
-        this.gridOptions.dataSource = this.mapResponse(bomLines.items);
-        this.displaySuccessMessage();
+      .subscribe(() => {
+        bomLineIds = bomLineIds.slice(100);
+        if (bomLineIds.length === 0) {
+          this.loadAllBomLines(this.selectedBom.id).then((bomLines) => {
+            this.gridOptions.dataSource = this.mapResponse(bomLines);
+            hasComplete = true;
+            this.isBusy = false;
+            hasFailed ? this.displayErrorMessage() : this.displaySuccessMessage();
+          });
+        }
       });
 
-    this.projectsFacade.isDeleteBomLinesFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.displayErrorMessage();
+    this.projectsFacade.isDeleteBomLinesFailure$.pipe(takeWhile(_ => !hasComplete)).subscribe(() => {
+      hasFailed = true;
+      bomLineIds = bomLineIds.slice(100);
+      if (bomLineIds.length === 0) {
+        this.loadAllBomLines(this.selectedBom.id).then((bomLines) => {
+          this.gridOptions.dataSource = this.mapResponse(bomLines);
+          hasComplete = true;
+          this.isBusy = false;
+          this.displayErrorMessage();
+        });
+      }
     });
   }
 

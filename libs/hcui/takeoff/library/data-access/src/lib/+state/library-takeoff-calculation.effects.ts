@@ -16,7 +16,7 @@ export class LibraryTakeoffCalculationEffects {
       withLatestFrom(this.coreTakeoffFacade.activeTakeoff$, this.store.select(LibraryTakeoffQuery.getContentCatalog)),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
-          contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0
+          contentCatalog === activeTakeoff.catalog && action.updatedValue != null && action.updatedValue != undefined
       ),
       switchMap(([action, takeoff]) => {
         return of(
@@ -38,7 +38,7 @@ export class LibraryTakeoffCalculationEffects {
       withLatestFrom(this.coreTakeoffFacade.activeTakeoff$, this.store.select(LibraryTakeoffQuery.getContentCatalog)),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
-          contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0
+          contentCatalog === activeTakeoff.catalog && action.updatedValue != null && action.updatedValue != undefined
       ),
       switchMap(([action, takeoff]) => {
         return of(
