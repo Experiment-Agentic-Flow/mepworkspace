@@ -13,7 +13,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
     const toggleFacade = MockService(AutomaticFittingsToggleFacade);
 
     const coreTakeoffFacadeStub = {
-      get measureReadOnly$() {
+      get isMeasureLinked$() {
         return of();
       },
     };
@@ -99,7 +99,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
 
   it('should display the automatic fittings toggle disabled', () => {
     const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    spyOnProperty(coreTakeoffFacade, 'measureReadOnly$').and.returnValue(of(true));
+    spyOnProperty(coreTakeoffFacade, 'isMeasureLinked$').and.returnValue(of(true));
     const fixture = setupFixture();
 
     const toggle = fixture.debugElement
@@ -111,7 +111,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
 
   it('should display the automatic fittings toggle not disabled', () => {
     const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    spyOnProperty(coreTakeoffFacade, 'measureReadOnly$').and.returnValue(of(false));
+    spyOnProperty(coreTakeoffFacade, 'isMeasureLinked$').and.returnValue(of(false));
     const fixture = setupFixture();
 
     const toggle = fixture.debugElement
