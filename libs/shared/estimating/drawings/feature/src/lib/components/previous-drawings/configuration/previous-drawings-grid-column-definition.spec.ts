@@ -89,12 +89,12 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '13%',
+          width: '8%',
         },
       },
       {
         propertyName: 'blank3',
-        expected: { dataField: 'blank3', dataType: 'string', cssClass: 'read-only-cell', width: '10%'},
+        expected: { dataField: 'blank3', dataType: 'string', cssClass: 'read-only-cell', width: '16%'},
       },
     ];
     cases.forEach((testData) => {

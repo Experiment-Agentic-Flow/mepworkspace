@@ -1,23 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 import { PreviousDrawingsComponent } from './previous-drawings.component';
 import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
-import { act } from '@ngrx/effects';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('PreviousDrawingsComponent', () => {
   let component: PreviousDrawingsComponent;
   let fixture: ComponentFixture<PreviousDrawingsComponent>;
-  let stateService: StateService;
   let drawingsFacade: DrawingsFacade;
 
   const previousDrawingsGridConfigMock = {
@@ -105,8 +99,6 @@ describe('PreviousDrawingsComponent', () => {
     fixture = TestBed.createComponent(PreviousDrawingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-
-    
   }
 
   it('should create', () => {
@@ -114,9 +106,9 @@ describe('PreviousDrawingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {   
+  describe('ngOnInit', () => {
     const scaleId = 'drawingsFeature.newDrawingList.noScaleSelected';
-    
+
     it('should configure grid options and the datasource to a list of previous drawings for the specified active drawing', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.currentActiveAndInactiveDrawings$ = <any>(
@@ -137,14 +129,14 @@ describe('PreviousDrawingsComponent', () => {
       component.key = 'drawing-id-1';
       component.ngOnInit();
       const emissions = [];
-      
+
       component.drawings$.subscribe((v) => emissions.push(v));
 
       fixture.detectChanges();
       expect(component.gridOptions.dataSource).toEqual([
-          { id: 'drawing-id-2', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true, activeVersionId: 'drawing-id-1' },
-          { id: 'drawing-id-3', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true, activeVersionId: 'drawing-id-1' },
-          { id: 'drawing-id-7', scaleId: scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true, activeVersionId: 'drawing-id-1' },
+        { id: 'drawing-id-2', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true, activeVersionId: 'drawing-id-1' },
+        { id: 'drawing-id-3', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true, activeVersionId: 'drawing-id-1' },
+        { id: 'drawing-id-7', scaleId: scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true, activeVersionId: 'drawing-id-1' },
       ]);
       expect(component.gridOptions).toEqual(jasmine.objectContaining(partialExpectedGridOptions));
     });

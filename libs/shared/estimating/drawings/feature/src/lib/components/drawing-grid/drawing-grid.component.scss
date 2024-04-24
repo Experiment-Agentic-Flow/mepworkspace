@@ -38,7 +38,7 @@
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row.row-expanded td {
     border-top: none;
     &:first-child  {
-      background-color: $col_trimble_blue_light !important;
+      background: linear-gradient(90deg, $col_trimble_blue_light 50%,  $col_neutral_gray_light 50%);
     }
   }
   ::ng-deep .dx-datagrid-borders .dx-datagrid-rowsview, .dx-datagrid-headers + .dx-datagrid-rowsview, .dx-datagrid-rowsview.dx-datagrid-after-headers {

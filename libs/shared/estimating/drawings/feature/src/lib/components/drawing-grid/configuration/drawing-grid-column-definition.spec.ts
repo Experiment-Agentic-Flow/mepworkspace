@@ -103,7 +103,7 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '13%',
+          width: '8%',
         },
       },
       {
@@ -111,12 +111,12 @@ describe('DrawingGridColumnDefinition', () => {
         expected: {
           dataField: 'previousVersions',
           cssClass: 'read-only-cell',
-          width: '10%',
+          width: '16%',
         },
       },
       {
         propertyName: 'blank1',
-        expected: { dataField: 'blank1', dataType: 'string', cssClass: 'read-only-cell', width: '2%'},
+        expected: { dataField: 'blank1', dataType: 'string', cssClass: 'read-only-cell', width: '1%'},
       },
     ];
     cases.forEach((testData) => {

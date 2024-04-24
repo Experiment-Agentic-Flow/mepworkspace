@@ -7,10 +7,14 @@
     gap: 8px;
     width: fit-content;
     color: $col_trimble_blue;
-    font-weight: 700;
+    font-weight: $font-weight-bold;
+    margin-top: 25px;
+    margin-left: 20px;
+    line-height: 20px;
   
     .ticons {
       font-size: 20px;
+      margin-top: 3px;
     }
   
     .show-hide-text {
