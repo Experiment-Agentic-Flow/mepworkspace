@@ -482,6 +482,23 @@ describe('TakeoffItemGridComponent', () => {
 
     component.selectedRow = row1;
     component.isGroupingApplied = true;
+    component.selectedView = {
+      id: 'default',
+      name: 'Default',
+      gridConfig: {
+        columns: [
+          {
+            visibleIndex: 2,
+            dataField: 'itemDescription',
+            name: 'itemDescription',
+            dataType: 'string',
+            visible: true,
+            fixed: true,
+          },
+        ],
+      },
+      hiddenColumnsInfo: ['count'],
+    };
     component.setUpColumnsByRowsItemType();
     expect(component.gridOptions.columns.length).toEqual(3);
     expect(component.gridOptions.columns[1].visible).toBeTruthy();

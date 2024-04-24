@@ -5,7 +5,6 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -14,11 +13,12 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 describe('ManageEstimateComponent', () => {
   let component: ManageEstimateComponent;
@@ -60,6 +60,7 @@ describe('ManageEstimateComponent', () => {
       companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
       featureFlagData$: of({
         TruEst_DEV_DuplicateEstimate: false,
+        TruEst_DEV_EstimateLevelWBS: false
       }),
       estimateWbsReferenceTrees$: EMPTY,
       featureMCAALabor$: EMPTY,
@@ -76,10 +77,10 @@ describe('ManageEstimateComponent', () => {
 
     const estimatesFacadeStub = {
       createEstimate() { },
-      editEstimate() { },
-      editEstimateFromAllEstimatesPage() { },
-      manageEstimateWithNewProject() { },
-      duplicateEstimate() { },
+      editEstimate() {},
+      editEstimateFromAllEstimatesPage() {},
+      manageEstimateWithNewProject() {},
+      duplicateEstimate() {},
       isActionResultSuccessfull$: of(true),
     };
 
@@ -1658,55 +1659,55 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateViewModel.industry).toEqual('Mechanical');
         expect(component.estimateViewModel.region).toEqual('US');
       });
+    });
 
-      it('should set workBreakdownTreeList on the estimateViewModel based on the current industry for the estimate', () => {
-        const expectedEstimateIndustry = DiscriminatorIndustry.Mechanical;
-        const expectedEstimateRegion = 'US';
-        const referenceData: WbsReferenceData[] = [
-          <any>{
-            color: 'red',
-            treeId: 'treeId1',
-            treeName: 'WorkBreakdown',
-            industry: DiscriminatorIndustry.Electrical,
-            region: expectedEstimateRegion,
-          },
-          <any>{
-            color: 'red',
-            treeId: 'treeId2',
-            treeName: 'WorkBreakdown',
-            industry: expectedEstimateIndustry,
-            region: expectedEstimateRegion,
-          },
-          <any>{
-            color: 'red',
-            treeId: 'treeId3',
-            treeName: 'WorkBreakdown',
-            industry: DiscriminatorIndustry.HVAC,
-            region: expectedEstimateRegion,
-          },
-        ];
+    it('should set workBreakdownTreeList on the estimateViewModel based on the current industry for the estimate', () => {
+      const expectedEstimateIndustry = DiscriminatorIndustry.Mechanical;
+      const expectedEstimateRegion = 'US';
+      const referenceData: WbsReferenceData[] = [
+        <any>{
+          color: 'red',
+          treeId: 'treeId1',
+          treeName: 'WorkBreakdown',
+          industry: DiscriminatorIndustry.Electrical,
+          region: expectedEstimateRegion,
+        },
+        <any>{
+          color: 'red',
+          treeId: 'treeId2',
+          treeName: 'WorkBreakdown',
+          industry: expectedEstimateIndustry,
+          region: expectedEstimateRegion,
+        },
+        <any>{
+          color: 'red',
+          treeId: 'treeId3',
+          treeName: 'WorkBreakdown',
+          industry: DiscriminatorIndustry.HVAC,
+          region: expectedEstimateRegion,
+        },
+      ];
 
-        const expectedWbsTreeList = [
-          <WorkBreakdownTree>{
-            color: 'red',
-            id: 'treeId2',
-            name: 'WorkBreakdown',
-          },
-        ];
+      const expectedWbsTreeList = [
+        <WorkBreakdownTree>{
+          color: 'red',
+          id: 'treeId2',
+          name: 'WorkBreakdown',
+        },
+      ];
 
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
-        stateServiceStub.companySettings$ = of(<any>{ region: expectedEstimateRegion, industry: 'HVAC' });
-        initComponent();
-        component.estimateViewModel = {} as HcuiEstimateViewModel;
-        component.currentIndustry = { type: expectedEstimateIndustry, name: expectedEstimateIndustry.toString() };
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
+      stateServiceStub.companySettings$ = of(<any>{ region: expectedEstimateRegion, industry: 'HVAC' });
+      initComponent();
+      component.estimateViewModel = {} as HcuiEstimateViewModel;
+      component.currentIndustry = { type: expectedEstimateIndustry, name: expectedEstimateIndustry.toString() };
 
-        component.setAppSettingsRequiredDataForNewEstimate();
+      component.setAppSettingsRequiredDataForNewEstimate();
 
-        expect(component.estimateViewModel.industry).toEqual(expectedEstimateIndustry);
-        expect(component.estimateViewModel.region).toEqual(expectedEstimateRegion);
-        expect(component.estimateViewModel.workBreakdownTreeList).toEqual(expectedWbsTreeList);
-      });
+      expect(component.estimateViewModel.industry).toEqual(expectedEstimateIndustry);
+      expect(component.estimateViewModel.region).toEqual(expectedEstimateRegion);
+      expect(component.estimateViewModel.workBreakdownTreeList).toEqual(expectedWbsTreeList);
     });
 
     describe('get() showWarningForInvalidEstimateName', () => {
@@ -2672,148 +2673,13 @@ describe('ManageEstimateComponent', () => {
     expect(component.selectedEstimateForCopy).toEqual(component.doNotCopyFromEstimateOption);
   });
 
-  describe('Create estimate from a template when isCopyFromEstimateEnabled, featureDuplicateEstimate are true, isNewEstimate and selectedEstimateForCopy is different from doNotCopyFromEstimateOption', () => {
-    it('should duplicate the estimate in the same project ', () => {
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{
-        region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        tenant: '121',
-        selectedIndustries: [DiscriminatorIndustry.Electrical],
-      });
-      stateServiceStub.featureFlagData$ = of(<any>{
-        TruEst_DEV_DuplicateEstimate: true,
-      });
-
-      initComponent();
-      spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-
-      fixture.detectChanges();
-
-      component.estimateViewModel = {} as HcuiEstimateViewModel;
-      const selectedEstimateId = 'testId';
-      component.selectedEstimateForCopy = { id: selectedEstimateId, name: 'Estimate 1' } as HcuiEstimateViewModel;
-      component.currentStatus = { type: 'draft', name: 'Draft' };
-      component.isNewEstimate = true;
-
-      component.onSubmit();
-
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(
-        selectedEstimateId,
-        component.estimateViewModel,
-        false,
-        undefined,
-        <any>{
-          projectId: undefined,
-        }
-      );
-    });
-
-    it('should duplicate the estimate in an existing project', () => {
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{
-        region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        tenant: '121',
-        selectedIndustries: [DiscriminatorIndustry.Electrical],
-      });
-      stateServiceStub.featureFlagData$ = of(<any>{
-        TruEst_DEV_DuplicateEstimate: true,
-      });
-
-      initComponent();
-      spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-      component.isProjectSelectionEnabled = true;
-      component.isNewEstimate = true;
-
-      fixture.detectChanges();
-
-      component.estimateViewModel = {} as HcuiEstimateViewModel;
-      const selectedEstimateId = 'testId';
-      component.selectedEstimateForCopy = { id: selectedEstimateId, name: 'Estimate 1' } as HcuiEstimateViewModel;
-      component.currentStatus = { type: 'draft', name: 'Draft' };
-      var selectedProject = {
-        id: '112',
-        name: 'project1',
-      };
-      component.selectedProject = selectedProject;
-      component.selectedProjectId = selectedProject.id;
-
-      component.onSubmit();
-
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(
-        selectedEstimateId,
-        component.estimateViewModel,
-        false,
-        undefined,
-        <any>{
-          projectId: selectedProject.id,
-        }
-      );
-    });
-
-    it('should duplicate the estimate in a new project', () => {
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{
-        region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        tenant: '121',
-        selectedIndustries: [DiscriminatorIndustry.Electrical],
-      });
-      stateServiceStub.featureFlagData$ = of(<any>{
-        TruEst_DEV_DuplicateEstimate: true,
-      });
-      const trimbleConnectLicenseId = 'connectlicenseid1';
-      stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
-      const userId = 'userId1';
-      stateServiceStub.userId$ = of(userId);
-
-      initComponent();
-      spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-      component.isProjectSelectionEnabled = true;
-
-      fixture.detectChanges();
-
-      component.estimateViewModel = {} as HcuiEstimateViewModel;
-      const estName = 'est1';
-      component.estimateForm.get('estimateName').setValue(estName);
-      const selectedEstimateId = 'testId';
-      component.selectedEstimateForCopy = { id: selectedEstimateId, name: 'Estimate 1' } as HcuiEstimateViewModel;
-      component.currentStatus = { type: 'draft', name: 'Draft' };
-      component.selectedProject = {
-        isCreateNewProjectOption: true,
-      };
-      component.selectedProjectId = undefined;
-      component.isNewEstimate = true;
-
-      component.onSubmit();
-
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(
-        selectedEstimateId,
-        component.estimateViewModel,
-        true,
-        'userId1',
-        <any>{
-          projectId: undefined,
-          projectName: estName,
-          trimbleConnectLicenseId: trimbleConnectLicenseId,
-        }
-      );
-    });
-
+  describe('Create a new estimate with/without a template', () => {
     [
-      { selectedEstimate: undefined },
-      { selectedEstimate: null },
-      { selectedEstimate: <any>{ id: undefined } },
-      { selectedEstimate: <any>{ id: null } },
+      { isNewEstimate: true, selectedEstimateForCopy: { id: 'id1', name: 'Estimate 1' } as HcuiEstimateViewModel },
+      { isNewEstimate: true, selectedEstimateForCopy: null },
+      { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
     ].forEach((testData) => {
-      it(`should not duplicate the estimate if selectedEstimateForCopy is ${testData.selectedEstimate} `, () => {
+      it('should call duplicate function when the estimate is in the same project ', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
         const stateServiceStub: StateService = TestBed.inject(StateService);
@@ -2824,7 +2690,157 @@ describe('ManageEstimateComponent', () => {
           selectedIndustries: [DiscriminatorIndustry.Electrical],
         });
         stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_DuplicateEstimate: true,
+          TruEst_DEV_EstimateLevelWBS: true,
+        });
+
+        initComponent();
+        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+
+        fixture.detectChanges();
+
+        component.estimateViewModel = {} as HcuiEstimateViewModel;
+        component.selectedEstimateForCopy = testData.selectedEstimateForCopy;
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.isNewEstimate = testData.isNewEstimate;
+
+        component.onSubmit();
+
+        expect(duplicateEstimateSpy).toHaveBeenCalledWith(
+          testData.selectedEstimateForCopy?.id,
+          component.estimateViewModel,
+          false,
+          undefined,
+          <any>{
+            projectId: undefined,
+          }
+        );
+      });
+    });
+
+    [
+      { isNewEstimate: true, selectedEstimateForCopy: { id: 'id1', name: 'Estimate 1' } as HcuiEstimateViewModel },
+      { isNewEstimate: true, selectedEstimateForCopy: null },
+      { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
+    ].forEach((testData) => {
+      it('should call duplicate function when the estimate is in an existing project', () => {
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.companySettings$ = of(<any>{
+          region: 'US',
+          industry: DiscriminatorIndustry.Electrical,
+          tenant: '121',
+          selectedIndustries: [DiscriminatorIndustry.Electrical],
+        });
+        stateServiceStub.featureFlagData$ = of(<any>{
+          TruEst_DEV_EstimateLevelWBS: true,
+        });
+
+        initComponent();
+        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+        component.isProjectSelectionEnabled = true;
+        component.isNewEstimate = testData.isNewEstimate;
+
+        fixture.detectChanges();
+
+        component.estimateViewModel = {} as HcuiEstimateViewModel;
+        component.selectedEstimateForCopy = testData.selectedEstimateForCopy;
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        var selectedProject = {
+          id: '112',
+          name: 'project1',
+        };
+        component.selectedProject = selectedProject;
+        component.selectedProjectId = selectedProject.id;
+
+        component.onSubmit();
+
+        expect(duplicateEstimateSpy).toHaveBeenCalledWith(
+          testData.selectedEstimateForCopy?.id,
+          component.estimateViewModel,
+          false,
+          undefined,
+          <any>{
+            projectId: selectedProject.id,
+          }
+        );
+      });
+    });
+
+    [
+      { isNewEstimate: true, selectedEstimateForCopy: { id: 'id1', name: 'Estimate 1' } as HcuiEstimateViewModel },
+      { isNewEstimate: true, selectedEstimateForCopy: null },
+      { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
+    ].forEach((testData) => {
+      it('should call duplicate function when the estimate is in a new project', () => {
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.companySettings$ = of(<any>{
+          region: 'US',
+          industry: DiscriminatorIndustry.Electrical,
+          tenant: '121',
+          selectedIndustries: [DiscriminatorIndustry.Electrical],
+        });
+        stateServiceStub.featureFlagData$ = of(<any>{
+          TruEst_DEV_EstimateLevelWBS: true,
+        });
+        const trimbleConnectLicenseId = 'connectlicenseid1';
+        stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
+        const userId = 'userId1';
+        stateServiceStub.userId$ = of(userId);
+
+        initComponent();
+        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+        component.isProjectSelectionEnabled = true;
+
+        fixture.detectChanges();
+
+        component.estimateViewModel = {} as HcuiEstimateViewModel;
+        const estName = 'est1';
+        component.estimateForm.get('estimateName').setValue(estName);
+        component.selectedEstimateForCopy = testData.selectedEstimateForCopy;
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.selectedProject = {
+          isCreateNewProjectOption: true,
+        };
+        component.selectedProjectId = undefined;
+        component.isNewEstimate = testData.isNewEstimate;
+
+        component.onSubmit();
+
+        expect(duplicateEstimateSpy).toHaveBeenCalledWith(
+          testData.selectedEstimateForCopy?.id,
+          component.estimateViewModel,
+          true,
+          'userId1',
+          <any>{
+            projectId: undefined,
+            projectName: estName,
+            trimbleConnectLicenseId: trimbleConnectLicenseId,
+          }
+        );
+      });
+    });
+
+    [
+      { selectedEstimate: undefined },
+      { selectedEstimate: null },
+      { selectedEstimate: <any>{ id: undefined } },
+      { selectedEstimate: <any>{ id: null } },
+    ].forEach((testData) => {
+      it(`should not call the duplicate function if selectedEstimateForCopy is ${testData.selectedEstimate} and TruEst_DEV_EstimateLevelWBS is false`, () => {
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.companySettings$ = of(<any>{
+          region: 'US',
+          industry: DiscriminatorIndustry.Electrical,
+          tenant: '121',
+          selectedIndustries: [DiscriminatorIndustry.Electrical],
+        });
+        stateServiceStub.featureFlagData$ = of(<any>{
+          TruEst_DEV_EstimateLevelWBS: false,
         });
 
         initComponent();

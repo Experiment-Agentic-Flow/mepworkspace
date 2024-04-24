@@ -40,7 +40,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
     drawingsFacadeStub = MockService(DrawingsFacade, {
       selectedId$: EMPTY,
       selectedDrawing$: EMPTY,
-      allDrawings$: EMPTY,
+      allActiveDrawings$: EMPTY,
     });
 
     mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
@@ -340,7 +340,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
       expect(result).toEqual(drawing);
     });
     it('should set allDocumentNames$ with the allDocumentNames$ from DrawingsFacade', () => {
-      drawingsFacadeStub.allDrawings$ = of([drawing]);
+      drawingsFacadeStub.allActiveDrawings$ = of([drawing]);
       modelsFacade.models$ = of([model3D]);
       const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
       let expectedResult: { id: string; name: string }[] = [

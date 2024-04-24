@@ -435,7 +435,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       let currentVisibleColumns = [...this.quantityTakeoffItemDetailColumns, ...this.columnsToShow];
       //set the visible index of the columns only for the visible columns in order
       currentVisibleColumns.forEach((column) => {
-        this.mepGrid.dxGrid.instance.columnOption(column, 'visibleIndex', currentVisibleColumns.indexOf(column));
+        this.mepGrid.dxGrid.instance.columnOption(
+          column,
+          'visibleIndex',
+          this.selectedView.gridConfig?.columns?.length > 0
+            ? this.selectedView.gridConfig.columns?.findIndex((col) => col === column)
+            : currentVisibleColumns.indexOf(column)
+        );
       });
     }
     //before grid initialization, update the grid option

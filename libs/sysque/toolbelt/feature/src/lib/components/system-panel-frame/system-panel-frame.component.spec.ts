@@ -337,7 +337,7 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.menuItems[2].disabled).toBe(true);
   });
 
-  it('should set defaultCategory and notify fitting list action if categories exist', () => {
+  it('should set selectedCategory and notify fitting list action if categories exist', () => {
     const mockCategories: TabDescription[] = [{ tabName: 'Category1', tabType: 'default', isCustomContent: 'false' }];
     component.categoryList$ = of(mockCategories);
 
@@ -348,7 +348,7 @@ describe('SystemPanelFrameComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.defaultCategory).toBe('Category1');
+    expect(component.selectedCategory).toBe('Category1');
     expect(component.facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, 'Category1');
     expect(component.dockedState.selectedCategory).toBe('Category1');
     expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(
@@ -357,7 +357,7 @@ describe('SystemPanelFrameComponent', () => {
     );
   });
 
-  it('should not set defaultCategory or notify fitting list action if categories are empty', () => {
+  it('should not set selectedCategory or notify fitting list action if categories are empty', () => {
     const mockCategories: TabDescription[] = [];
     component.categoryList$ = of(mockCategories);
 
@@ -368,7 +368,7 @@ describe('SystemPanelFrameComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.defaultCategory).toBeUndefined();
+    expect(component.selectedCategory).toBeUndefined();
   });
 
   it('should call checkIfMissingFamilies return no root path', () => {
@@ -722,15 +722,15 @@ describe('SystemPanelFrameComponent', () => {
     component.categoryList$ = of(mockCategories);
     component.fittingsList$ = fittingsList$;
     component.system = 'system';
-    component.defaultCategory = 'category';
+    component.selectedCategory = 'category';
     component.fittingsList = [];
     jest.spyOn(facade, 'notifyGetFittingsListAction');
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(component.dockedState);
 
     component.setDefaultCategoryAndFittingList();
 
-    expect(component.defaultCategory).toBe('test');
-    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, component.defaultCategory);
+    expect(component.selectedCategory).toBe('test');
+    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, component.selectedCategory);
     expect(component.dockedState.selectedCategory).toBe('test');
     expect(component.showClearance).toBe(true);
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);

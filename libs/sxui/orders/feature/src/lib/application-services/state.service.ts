@@ -7,7 +7,7 @@ import { ContactResponse, Paginated, RelationshipResponse } from '@hcworkspace/s
 
 export abstract class StateService {
   abstract selectedProject$: Observable<ProjectResponse>;
-  abstract selectedCustomer$: Observable<Customer>;
+  abstract customer$: Observable<Customer>;
   abstract sessionToken$: Observable<SessionToken>;
   abstract isSendToERPEnabled$: Observable<boolean>;
   abstract isDigitalOrdersEnabled$: Observable<boolean>;

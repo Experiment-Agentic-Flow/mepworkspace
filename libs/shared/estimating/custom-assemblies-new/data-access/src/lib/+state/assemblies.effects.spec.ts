@@ -26,10 +26,9 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 
 import { StateService } from '../application-services/state.service';
-import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from '../services/assemblies.service';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
@@ -42,9 +41,6 @@ describe('AssembliesEffects', () => {
   let stateService: StateService;
   let assembliesFacade: AssembliesFacade;
 
-  const assembliesConfig: AssembliesConfig = <any>{
-    connectURI: 'https://assemblies.service',
-  };
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
     sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
   };
@@ -87,7 +83,6 @@ describe('AssembliesEffects', () => {
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
         { provide: ContentListManagerService, useFactory: () => MockService(ContentListManagerService) },
         { provide: MepToastService, useValue: MockService(MepToastService) },
-        { provide: AssembliesConfig, useFactory: () => assembliesConfig },
         { provide: Router, useFactory: () => router },
         {
           provide: MepAuthenticateFacade,
@@ -567,7 +562,7 @@ describe('AssembliesEffects', () => {
     });
 
     it('should dispatch addTopazItem on success of Search For Topaz Items default price and labor', () => {
-      const topazItems = [
+      const topazItem =
         {
           componentId: '1',
           product: {
@@ -581,8 +576,7 @@ describe('AssembliesEffects', () => {
           attributes: { measureType: MeasureType.Count, material: 'Steel' },
           references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
           componentGroup: 'Hardware',
-        },
-      ] as DiscoveryItemResponse[];
+        } as DiscoveryItemResponse;
 
       const assemblyItem = {
         id: '1',
@@ -593,17 +587,23 @@ describe('AssembliesEffects', () => {
         priceUnit: 1,
         sourceId: '1',
         laborUnit: 1,
+        source: "topaz",
         calculationBase: CalculationBaseType.Count,
         measureType: MeasureType.Count
       } as AssemblyItemUi;
 
+      const assemblyItemToAdd = { id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: "topaz" } as AssemblyItemUi;
+      const assemblyItems = new Array(200).fill({}).map(() => ({ ...assemblyItem }));
+      const assemblyItemsToAdd = new Array(200).fill({}).map(() => ({ ...assemblyItemToAdd }));
+      const topazItems = new Array(100).fill({}).map(() => ({ ...topazItem }));
+
       stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
 
-      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1' } as AssemblyItemUi] }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: assemblyItemsToAdd }) });
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
+        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: assemblyItems }) })
       );
     });
 
@@ -1177,7 +1177,7 @@ describe('AssembliesEffects', () => {
       assembliesFacade.trackingAssemblyItems$ = of(trackingAssemblyItems);
     });
 
-    it('should dispatch saveAssemblySuccess action when create request success', () => {   
+    it('should dispatch saveAssemblySuccess action when create request success', () => {
       assembliesFacade.trackingAssemblyItems$ = of([]);
       const serviceStub = TestBed.inject(AssembliesService);
       const serviceSaveAssemblyItemsSpy = jest.spyOn(serviceStub, 'saveAssemblyItems').mockReturnValue(of(saveItemsResponse));
@@ -1197,7 +1197,7 @@ describe('AssembliesEffects', () => {
           frequency: undefined
         }
       }
-      
+
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',

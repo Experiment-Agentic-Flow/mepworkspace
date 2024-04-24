@@ -101,6 +101,9 @@
       "itemDescription": "Item Description",
       "size": "Size",
       "manufacturer": "Manufacturer",
+      "material": "Material",
+      "color": "Color",
+      "finish": "Finish",
       "vendor": "Supplier",
       "supplier": "Supplier",
       "quoteRequest": "Quote Request",
@@ -292,6 +295,7 @@
     "convertDrawing": "Failed to process drawing",
     "deleteDrawingError": "Failed to delete drawing:",
     "editDrawingName": "Failed to update the drawing name to ",
+    "editDrawingVersionTextUpdateError": "Failed to update the drawing version text to {{versionText}}",
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
     "editDrawingRotation": "Failed to update the drawing rotation to ",
@@ -479,7 +483,8 @@
       "general": "General",
       "expenses": "Expenses",
       "finalTotalMarkup": "Final Total Markups and Taxes",
-      "estimateExportButton": "Download Estimate"
+      "estimateExportButton": "Download Estimate",
+      "estimateGenerateQuotationButton": "Generate Quotation"
     },
     "grid": {
       "noData": "No data"
@@ -1012,7 +1017,8 @@
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
       "addTagFail": "Failed to add tag",
       "deleteTagFail": "Failed to delete tag",
-      "addTagSuccess": "Tag successfully added"
+      "addTagSuccess": "Tag successfully added",
+      "deleteTagSuccess": "Tag successfully deleted"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Tag name is required",

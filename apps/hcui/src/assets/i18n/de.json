@@ -101,6 +101,9 @@
       "itemDescription": "Artikel Bezeichnung",
       "size": "Abmessung",
       "manufacturer": "Hersteller",
+      "material": "Material",
+      "color": "Color",
+      "finish": "Finish",
       "vendor": "Lieferant",
       "supplier": "Lieferant",
       "quoteRequest": "Angebotsanfrage",
@@ -479,7 +482,8 @@
       "general": "Allgemeine",
       "expenses": "Kosten",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
-      "estimateExportButton": "Offerte herunterladen"
+      "estimateExportButton": "Offerte herunterladen",
+      "estimateGenerateQuotationButton": "[Generate Quotation]"
     },
     "grid": {
       "noData": "Keine Daten"

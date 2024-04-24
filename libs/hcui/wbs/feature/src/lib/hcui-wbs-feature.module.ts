@@ -1,3 +1,4 @@
+import { WbsNodesResolverService } from './../../../../takeoff/estimate/feature/src/lib/services/wbs-nodes-resolver.service';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
@@ -30,6 +31,7 @@ import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';
 import { EstimateWbsComponent } from './containers/estimate-wbs/estimate-wbs.component';
 import { featureScopeFactory } from '@hcworkspace/shared/estimating/wbs/feature';
+import { EstimateTagsComponent } from './containers/estimate-tags/estimate-tags.component';
 
 export const wbsFeatureRoutes: Route[] = [
   {
@@ -38,7 +40,12 @@ export const wbsFeatureRoutes: Route[] = [
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+        showBreadcrumb: true
+      },
       featureFlagGuard: {
         name: 'TruEst_DEV_NewCompanyWBSPage',
         redirectTo: 'mycontent',
@@ -46,6 +53,9 @@ export const wbsFeatureRoutes: Route[] = [
       },
       menuType: 'Home',
       menuItemIds: ['menuCompanyWBS'],
+    },
+    resolve: {
+      breadcrumbData: CompanyWbsBreadcrumbResolver,
     },
   },
   {
@@ -91,6 +101,25 @@ export const estimateWbsRoutes: Route[] = [
       menuItemIds: ['menuEstimateWBS']
     },
   },
+  {
+    path: ':wbsEstimateCategory',
+    component: EstimateTagsComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: {
+        name: 'TruEst_DEV_EstimateLevelWBS',
+        redirectTo: '/all-estimates',
+        useDefaultRedirect: false,
+      },
+      menuType: 'Estimates',
+      menuItemIds: ['menuEstimateWBS']
+    },
+    resolve: {
+      WbsNodesResolverService
+    },
+  },
 ];
 
 @NgModule({
@@ -128,10 +157,10 @@ export const estimateWbsRoutes: Route[] = [
     WbsAuditTrailExtendedCellTemplateComponent,
     WbsExtendedEditCellTemplateComponent,
   ],
-  providers: [ {
+  providers: [{
     provide: TRANSLOCO_SCOPE,
     useFactory: featureScopeFactory,
     multi: true,
   }]
 })
-export class HcuiWbsFeatureModule {}
+export class HcuiWbsFeatureModule { }

@@ -16,6 +16,7 @@ import {
   WorkBreakDown,
   Paginated,
   BatchResponse,
+  BatchDeleteRequest,
   RefreshItemPriceView,
   RefreshItemPricesRequest,
 } from '@hcworkspace/sxui/procurement-projects/model';
@@ -389,9 +390,9 @@ describe('ProjectsFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
 
-      subject.deleteBomLines(['bom-line-id-1', 'bom-line-id-2']);
+      subject.deleteBomLines({Ids: ['bom-line-id-1', 'bom-line-id-2']});
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.deleteBomLines({ bomLineIds: ['bom-line-id-1', 'bom-line-id-2'] }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.deleteBomLines({operation: {Ids: ['bom-line-id-1', 'bom-line-id-2']}}));
     });
   });
 
