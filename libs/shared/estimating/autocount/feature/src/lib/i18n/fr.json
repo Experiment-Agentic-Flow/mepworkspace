@@ -45,8 +45,9 @@
   },
   "searchResult": {
     "autoCountLabel": "Comptage automatique",
-    "primarySearchLabel": "Recherche primaire:",
-    "secondarySearchLabel": "Recherche secondaire:",
+    "primarySearchLabel": "Recherche primaire: ",
+    "secondarySearchLabel": "Recherche secondaire: ",
+    "automatedSearchLabel": "Recherche automatisée: ",
     "confidenceLabel": "Confiance",
     "closeButton": "Fermer",
     "drawAndContinue": "Dessiner & Continuer",
@@ -57,6 +58,7 @@
     "selectAllResults": "Sélectionner tous les résultats",
     "deleteSelectedResults": "Supprimer les résultats sélectionnés",
     "editSearchButton": "Modifier la recherche",
+    "editSearchButtonDisabledTooltip": "Les recherches trouvées à l'aide du processus Automate Takeoff ne peuvent pas être modifiées",
     "styleLabel": "Style",
     "layerLabel": "Calque"
   },

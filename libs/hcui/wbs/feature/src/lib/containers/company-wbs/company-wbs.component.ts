@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { WbsCategoryGridComponent, WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { WbsCategoryGridConfig } from './configuration/wbs-category-grid-config';
+import { CompanyCategoryGridConfig } from './configuration/company-category-grid-config';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
@@ -22,7 +22,7 @@ import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estim
   standalone: true,
   imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule, WbsCategoryGridComponent],
   providers: [
-    WbsCategoryGridConfig,
+    CompanyCategoryGridConfig,
     WbsGridColumnDefinition,
     {
       provide: TRANSLOCO_SCOPE,
@@ -38,7 +38,7 @@ export class CompanyWbsComponent {
   isTranslationLoaded$: Observable<boolean> = of(false);
 
   constructor(
-    private wbsCategoryGridConfig: WbsCategoryGridConfig,
+    private companyCategoryGridConfig: CompanyCategoryGridConfig,
     private wbsFacade: WbsFacade,
     private wbsStateService: WbsStateService,
     private translocoService: TranslocoService,
@@ -48,9 +48,9 @@ export class CompanyWbsComponent {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
 
     combineLatest([
-      this.wbsStateService.companySettings$, 
-      this.wbsStateService.featureProFixedWBS$, 
-      this.wbsStateService.featureHvacIndustry$, 
+      this.wbsStateService.companySettings$,
+      this.wbsStateService.featureProFixedWBS$,
+      this.wbsStateService.featureHvacIndustry$,
       this.translocoService.selectTranslate('grid.name', {}, this.translationScope)
     ]).pipe(
       takeUntilDestroyed(),
@@ -61,7 +61,7 @@ export class CompanyWbsComponent {
       })
     ).subscribe((companyCategories) => {
       this.isTranslationLoaded$ = of(true);
-      this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
+      this.gridOptions = this.companyCategoryGridConfig.getGridOptions();
 
       this.wbsList = companyCategories.map((category) => ({
         id: category.id,
