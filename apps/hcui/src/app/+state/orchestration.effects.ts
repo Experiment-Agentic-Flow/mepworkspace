@@ -319,12 +319,13 @@ export class OrchestrationEffects {
   duplicateEstimateSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.duplicateEstimateSuccess),
-      mergeMap(() => {
+      mergeMap((action) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          ItemManagerActions.clearSelectedFavorite()
+          ItemManagerActions.clearSelectedFavorite(),
+          ProjectsActions.selectProject(action.duplicateEstimateInformation.estimate.projectId)
         ];
       })
     )
