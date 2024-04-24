@@ -9,7 +9,7 @@
         [items]="categoryList$ | async"
         [readOnly]="false"
         [disabled]="false"
-        [value]="defaultCategory"
+        [value]="selectedCategory"
         displayExpr="tabName"
         valueExpr="tabName"
         (onValueChanged)="onCategoryChanged($event)"
@@ -68,7 +68,7 @@
         class="context-menu"
         [dataSource]="defaultItems"
         target="#target-button-{{ key }}-{{ i }}"
-        (onShowing)="onContextMenuShowing($event)"
+        (onShowing)="onContextMenuShowing($event,item)"
         (onShown)="updateMenuItems(item)"
         (onItemClick)="onContextMenuItemClick($event, item, i)"
       >
