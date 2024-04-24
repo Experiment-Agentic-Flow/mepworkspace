@@ -11,7 +11,6 @@ import { environment } from '../../environments/environment';
 export class ProjectsFeatureStateService extends HcuiStateService {
   license$: Observable<any>;
   estimatesForProjectStatus$: Observable<HcuiProjectStatus>;
-  hasEstimatesWithoutAProject$: Observable<boolean>;
   userId$: Observable<string>;
   isProjectAddressVisible$: Observable<boolean>;
 
@@ -19,7 +18,6 @@ export class ProjectsFeatureStateService extends HcuiStateService {
     super();
 
     this.estimatesForProjectStatus$ = this.hcuiEstimatesFacade.estimatesForProjectStatus$;
-    this.hasEstimatesWithoutAProject$ = this.hcuiEstimatesFacade.hasEstimatesWithoutAProject$;
     this.license$ = this.licenseFacade.license$;
     this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
     this.isProjectAddressVisible$ = of(environment.features.isProjectAddressVisible);

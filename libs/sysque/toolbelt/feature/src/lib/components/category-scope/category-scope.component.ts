@@ -49,7 +49,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() manageMode: boolean;
   @Output() categoryChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Input() defaultCategory: string;
+  @Input() selectedCategory: string;
   @Input() fittingsList: Item[];
   @Input() selectedSystem: any;
   @Input() key: string;
@@ -83,7 +83,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public tooltipTimeout: any;
   public showTooltip: boolean = true;
   public copiedItemNameList: string[] = [];
-  public firstCategory: string;
+  public defaultCategory: string;
 
   private dialogType$: Observable<AddFamilyInformationTypeDialog>;
   private dialogTypeSubscription: Subscription;
@@ -95,7 +95,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     if (this.categoryList$) {
       this.categoryList$.subscribe((categories) => {
         if (categories && categories.length > 0) {
-          this.firstCategory = categories[0].tabName;
+          this.defaultCategory = categories[0].tabName;
         }
       });
     }
@@ -180,11 +180,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
-    this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory, this.windowName);
+    this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory, this.windowName, this.selectedCategory);
     this.isMenuUpdated = true;
   }
 
-  public onContextMenuShowing(event): void {
+  public onContextMenuShowing(event,item): void {
+    this.updateMenuItems(item);
     this.contextMenus.forEach((contextMenu) => {
       if (contextMenu !== event.component) {
         contextMenu.visible = false;
@@ -277,13 +278,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public updateTootltip(itemName: string, i: number): void {
-    this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
+    this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.selectedCategory);
     for (let index = 0; index < this.fittings.length; index++) {
       if (this.fittings[index].name === itemName) {
         this.fittingsList[i] = this.fittings[index];
         this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(
           this.fittingsList[i],
-          this.firstCategory
+          this.defaultCategory
         );
       }
     }
@@ -301,12 +302,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   //#region Set/Remove default & enable/disable logic
 
   public setRemoveDefaultLogic($event, item: Item, i: number): void {
-    if (!item.name || !this.defaultCategory || !this.selectedSystem) {
+    if (!item.name || !this.selectedCategory || !this.selectedSystem) {
       this.caseErrorDefault();
       return;
     }
     const menuItemProperties: MenuItemProperties = {
-      categoryName: this.defaultCategory,
+      categoryName: this.selectedCategory,
       systemName: this.selectedSystem,
       itemName: item.name,
     };
@@ -342,11 +343,11 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public updateItemsList(): void {
-    this.fittingsList = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
+    this.fittingsList = this.categoryFacade.getFittings(this.selectedSystem, this.selectedCategory);
     for (let index = 0; index < this.fittingsList.length; index++) {
       this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(
         this.fittingsList[index],
-        this.firstCategory
+        this.defaultCategory
       );
     }
   }
@@ -380,12 +381,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   //#region Enable/Disable logic
 
   public enableDisableFittingLogic($event, item: Item, i: number): void {
-    if (!item.name || !this.defaultCategory || !this.selectedSystem) {
+    if (!item.name || !this.selectedCategory || !this.selectedSystem) {
       this.caseErrorEnableDisable();
       return;
     }
     const menuItemProperties: MenuItemProperties = {
-      categoryName: this.defaultCategory,
+      categoryName: this.selectedCategory,
       systemName: this.selectedSystem,
       itemName: item.name,
     };
@@ -528,8 +529,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public caseNotAvailableDelete(): void {
     this.isError = true;
-    this.dialogTitle = GlobalConstants.TitleForUnableDelete + this.defaultCategory + ' is required.';
-    this.dialogBody = GlobalConstants.BodyForUnableDelete + this.defaultCategory;
+    this.dialogTitle = GlobalConstants.TitleForUnableDelete + this.selectedCategory + ' is required.';
+    this.dialogBody = GlobalConstants.BodyForUnableDelete + this.selectedCategory;
     this.buttonOkOrYes = 'OK';
     this.isButtonNoDisabled = true;
   }
@@ -543,12 +544,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public deleteItemYes(): void {
-    if (!this.itemName || !this.defaultCategory || !this.selectedSystem) {
+    if (!this.itemName || !this.selectedCategory || !this.selectedSystem) {
       this.caseErrorDelete();
       return;
     }
     const menuItemProperties: MenuItemProperties = {
-      categoryName: this.defaultCategory,
+      categoryName: this.selectedCategory,
       systemName: this.selectedSystem,
       itemName: this.itemName,
     };
@@ -580,7 +581,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public onCategoryChanged(e: any): void {
-    this.defaultCategory = e.value;
+    this.selectedCategory = e.value;
     this.categoryChanged.emit(e);
   }
 
@@ -622,7 +623,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public getTooltipInputData(item: Item, key: string): ITooltip {
     return {
-      tooltipItems: this.categoryFacade.getTooltipItemInfo(item, this.firstCategory),
+      tooltipItems: this.categoryFacade.getTooltipItemInfo(item, this.defaultCategory),
       fittingName: item.name,
       target: '#s_' + item.displayPosition + '-' + key,
       isHidden: item.tooltipVisible,
