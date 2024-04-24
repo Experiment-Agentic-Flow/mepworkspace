@@ -91,7 +91,7 @@ export class WbsEffects {
             })
           );
         } else {
-          return this.wbsService.listTrees(customerForestId).pipe(
+          return this.wbsService.listCategories(customerForestId).pipe(
             map((result) => {
               if (result.length > 0) {
                 const treesToCreate: { treeId: string; treeName: string }[] = [];
@@ -448,7 +448,7 @@ export class WbsEffects {
             )
           );
         } else {
-          return this.wbsService.listTrees(action.forestId).pipe(
+          return this.wbsService.listCategories(action.forestId).pipe(
             map((result) => {
               action.referenceTreeIdNameList.forEach((referenceTree) => {
                 if (result.find((tree) => tree.id === referenceTree.treeId) == null) {
@@ -533,11 +533,12 @@ export class WbsEffects {
           const treeToCreate: WbsTreeToCreate = {
             forestId: action.forestId,
             id: referenceTree.treeId,
-            name: referenceTree.treeName
+            name: referenceTree.treeName,
+            accountPolicyClaim: action.customerId
           };
           treesToCreate.push(treeToCreate);
           });
-          return this.wbsService.createTrees(treesToCreate).pipe(
+          return this.wbsService.createCategories(treesToCreate).pipe(
             map((result) => {
               return WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: result });
             }),
