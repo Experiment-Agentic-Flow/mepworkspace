@@ -60,7 +60,7 @@
       [manageMode]="false"
       [categoryList$]="categoryList$"
       [fittingsList]="fittingsList$ | async"
-      [defaultCategory]="addFittingState.selectedCategory"
+      [selectedCategory]="addFittingState.selectedCategory"
       [key]="'adf'"
       (categoryChanged)="onCategoryChanged($event)"
       (showInEnclosingFolder)="showInEnclosingFolder($event)"

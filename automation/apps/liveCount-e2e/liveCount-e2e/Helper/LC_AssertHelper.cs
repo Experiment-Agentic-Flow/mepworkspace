@@ -3,6 +3,7 @@ using liveCount_e2e.TestData.CircleData;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.Dimension;
 using liveCount_e2e.TestData.NoteData;
+using liveCount_e2e.TestData.PolygonData;
 using liveCount_e2e.TestData.LinkedLength.MoveLinkedLength;
 using liveCount_e2e.TestData.LengthData;
 using liveCount_e2e.TestData.ManualCountData;
@@ -12,6 +13,7 @@ using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.quantityTakeoff.Configs;
 using System.Collections.Generic;
 using Xunit;
+using liveCount_e2e.TestData.WorkspaceData;
 
 namespace liveCount_e2e.Helper
 {
@@ -160,6 +162,21 @@ namespace liveCount_e2e.Helper
       Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(noteData.noteText, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteText());
+    }
+
+    public void PolygonAssertHelper(PolygonData polygonData)
+    {
+      Assert.Equal(polygonData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(polygonData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+    }
+
+    public void WorkspaceAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type, string expectedName, string expectedScale)
+    {
+      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(expectedName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
+      Assert.Equal(expectedScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
     }
   }
 }
