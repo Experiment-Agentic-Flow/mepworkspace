@@ -9,14 +9,19 @@ import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/too
 import { MenuItemProperties } from "../../models/menu-item-properties";
 import { GlobalConstants } from '../../constants/global-constants';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { AddFamilyInformationTypeDialog, InputData } from '../../models/family-information-model';
 
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
+  let receiveMessageHandlerMock: any ;
   let localStorageServiceMock: any;
   let backendServiceMock: any;
   let storeMock: any;
 
   beforeEach(() => {
+    receiveMessageHandlerMock = {
+      registerController: jest.fn(),
+    };
     localStorageServiceMock = {
       localStorageUpdate$: new BehaviorSubject<string>('test'),
       getLocalStorageUpdateForCopiedItems: jest.fn(),
@@ -24,7 +29,6 @@ describe('CategoryScopeFacade', () => {
       getStorage: jest.fn(),
       updateStorage: jest.fn(),
       updateDispatchLocalStorage: jest.fn(),
-
     };
     backendServiceMock = {
       downloadFitting: jest.fn(),
@@ -39,7 +43,7 @@ describe('CategoryScopeFacade', () => {
     storeMock = {
       dispatch: jest.fn()
     }
-    facade = new CategoryScopeFacade(localStorageServiceMock, backendServiceMock, storeMock);
+    facade = new CategoryScopeFacade(receiveMessageHandlerMock, localStorageServiceMock, backendServiceMock, storeMock);
   });
 
   it('should return the localStorageUpdate$ BehaviorSubject', () => {
@@ -48,6 +52,7 @@ describe('CategoryScopeFacade', () => {
   });
 
   it('should update the menu items', () => {
+    const firstCategory = 'Conduit';
     const item: Item = {
       descriptionInstance: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
       descriptionType: '',
@@ -90,22 +95,38 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '', 
+      position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     }
-    const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
-    expect(result).toEqual(expect.arrayContaining([
-      expect.objectContaining({ text: 'Copy' }),
-      expect.objectContaining({ text: 'Duplicate' }),
-      expect.objectContaining({ text: 'Edit' }),
-      expect.objectContaining({ text: 'Delete' }),
-      expect.objectContaining({ text: 'Download Latest Fitting' })
-    ]));
+    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
+    expect(result).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Duplicate' }),
+        expect.objectContaining({ text: 'Edit' }),
+        expect.objectContaining({ text: 'Delete' }),
+        expect.objectContaining({ text: 'Download Latest Fitting' }),
+      ]));
   });
 
   it('should add "Copy", "Edit" and "Download Latest Fitting" to menu items', () => {
     const defaultCategory = "Conduit";
+    const firstCategory = 'Conduit';
     const item: Item = {
       itemType: "ElectricalTypeItems",
       isSysQueConnectOn: false,
@@ -148,11 +169,25 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '', 
+      position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
+    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable", firstCategory);
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -165,6 +200,7 @@ describe('CategoryScopeFacade', () => {
 
   it('should add "Copy", "Take Off", "Take Off-Cut In" to menu items', () => {
     const defaultCategory = "Conduit";
+    const firstCategory = 'Conduit';
     const item: Item = {
       itemType: "AddDefaultItem",
       isSysQueConnectOn: false,
@@ -207,11 +243,25 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '', 
+      position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
+    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable", firstCategory);
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -224,6 +274,7 @@ describe('CategoryScopeFacade', () => {
 
   it('should add "Edit", "Delete", "Set as default", "Disable" to menu items for other shape', () => {
     const defaultCategory = "Conduit";
+    const firstCategory = "Conduit";
     const item: Item = {
       itemType: "AddDefaultItem",
       isSysQueConnectOn: false,
@@ -266,11 +317,25 @@ describe('CategoryScopeFacade', () => {
       offSetType: '',
       specId: '',
       defaultFor: '',
-      position: '', 
+      position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
+    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable", firstCategory);
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -283,6 +348,7 @@ describe('CategoryScopeFacade', () => {
   });
 
   it('should update the menu items with "Copy"', () => {
+    const firstCategory = 'Conduit';
     const item: Item = {
       descriptionInstance: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
       descriptionType: '',
@@ -325,14 +391,26 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '', 
+      position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     }
-    const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
-    expect(result).toEqual(expect.arrayContaining([
-      expect.objectContaining({ text: 'Copy' })
-    ]));
+    const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable", firstCategory);
+    expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
   });
 
   it('should call backendService.downloadFitting with the correct item when downloadFitting is called', () => {
@@ -386,9 +464,23 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '', 
+      position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, "Conduit");
@@ -464,9 +556,23 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: '', 
+      bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -543,9 +649,23 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: '', 
+      bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     const item2: Item = {
       descriptionInstance: '',
@@ -589,9 +709,23 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: '', 
+      bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     const copiedItems = [{item1}, {item2}];
     jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue(copiedItems);
@@ -628,10 +762,83 @@ describe('CategoryScopeFacade', () => {
     jest.spyOn(storeMock, 'dispatch').mockImplementation(sendPopupRoutingActionSpy);
 
     // Act
-    facade.createAddFamilyInformationBasedOnItemType();
+    facade.createAddFamilyInformationBasedOnItemType( AddFamilyInformationTypeDialog.CableTrayDialog);
 
     // Assert
     expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
   });
 
+  it('getAddFamilyInformationDialogType', () => {
+    // Arrange
+    const item: Item = {
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
+    };
+    const inputData = new InputData(item);
+    jest.spyOn(storeMock, 'dispatch');
+    jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue("selectedSystem");
+
+    // Act
+    facade.getAddFamilyInformationDialogType(item);
+
+    // Assert
+    expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
+
+  });
 });

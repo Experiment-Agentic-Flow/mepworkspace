@@ -1,7 +1,7 @@
 <ng-container *ngIf="order">
   <div class="order-details-card" id="orderDetailsCard" *transloco="let t; read: 'orders'" [formGroup]="orderForm">
     <div class="order-details" id="orderDetails">
-      <div class="fx-layout-row">
+      <div class="fx-layout-row order-details-header-wrapper">
         <h2 id="orderDetailsHeader">{{ t('orderDetails') }}</h2>
         <div id="dropDownOrderStatusWrapper" #statusTooltipTarget>
           <ng-select
@@ -32,11 +32,11 @@
             {{ t('statusDisabledTooltip')}}
           </dx-tooltip>
         </div>
-        
+
         <div class="last-edit-container" id="lastEdit">
           <mep-grid-last-edit [lastModifiedDate]="order.lastModified" [modifiedBy]="order.modifiedBy"></mep-grid-last-edit>
         </div>
-          
+
       </div>
       <div class="pair-wrapper fx-layout-row" id="orderDetailsPairWrapper">
         <div class="pair fx-flex-15">
