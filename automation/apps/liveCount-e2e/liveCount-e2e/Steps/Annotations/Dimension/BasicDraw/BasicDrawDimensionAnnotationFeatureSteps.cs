@@ -22,6 +22,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     #region Data
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy150CanvasCoordinates = coordinates[12];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
     private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
@@ -123,7 +124,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [When(@"the estimator selects the dimension annotation")]
     public void WhenTheEstimatorSelectsTheDimensionAnnotation()
     {
-      int[] xyCoords = { 85, 115 };
+      int[] xyCoords = { xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
@@ -171,8 +172,8 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     private void DrawCustomDimension()
     {
       int[] xyCoords1 = {
-        85, 85,
-        85, 200
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
       };
 
       _expectedDimensionLengthData = _imperialDimensionData;
@@ -194,7 +195,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     {
       int[] xyCoords1 = {
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
       };
 
       _expectedDimensionLengthData = _imperialDimensionData;
