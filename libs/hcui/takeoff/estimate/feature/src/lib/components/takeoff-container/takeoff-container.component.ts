@@ -7,11 +7,11 @@ import { Observable, combineLatest, filter, map, take, withLatestFrom } from 'rx
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-takeoff-bottom-panel',
-  templateUrl: './takeoff-bottom-panel.component.html',
-  styleUrls: ['./takeoff-bottom-panel.component.scss'],
+  selector: 'mep-takeoff-container',
+  templateUrl: './takeoff-container.component.html',
+  styleUrls: ['./takeoff-container.component.scss'],
 })
-export class TakeoffBottomPanelComponent implements OnInit {
+export class TakeoffContainerComponent implements OnInit {
   @Input() activePanel: TakeoffBottomPanelType;
   @Input() isPanelOpen = true;
   @Input() isQuantityReadOnly: boolean;

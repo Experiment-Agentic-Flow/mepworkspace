@@ -2,9 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
@@ -12,11 +13,8 @@ import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { TakeoffContainerComponent } from '../../components/takeoff-container/takeoff-container.component';
 import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -46,9 +44,9 @@ describe('SplitWindowTakeoffComponent', () => {
     stateService.isPrimaryDrawingDetached$ = EMPTY;
     stateService.isPrimaryDrawingDetachable$ = EMPTY;
     stateService.selectedEstimateId$ = EMPTY;
-    stateService.disconnectTakeoffHub.and.callFake(() => { });
+    stateService.disconnectTakeoffHub.and.callFake(() => {});
     stateService.currentAnnotationLinkedQty$ = EMPTY;
-    stateService.combinePrimaryDrawing.and.callFake(() => { });
+    stateService.combinePrimaryDrawing.and.callFake(() => {});
 
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
     estimateTakeoffFacade.linkAnnotation$ = EMPTY;
@@ -58,14 +56,14 @@ describe('SplitWindowTakeoffComponent', () => {
     }>();
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade, {
-      takeoffStarted$: EMPTY
+      takeoffStarted$: EMPTY,
     });
     spyOnAllFunctions(coreTakeoffFacade);
 
     await TestBed.configureTestingModule({
       declarations: [
         SplitWindowTakeoffComponent,
-        MockComponent(TakeoffBottomPanelComponent),
+        MockComponent(TakeoffContainerComponent),
         MockComponent(TakeoffToolbarComponent),
         MockDirective(SpinnerDirective),
       ],
@@ -183,8 +181,6 @@ describe('SplitWindowTakeoffComponent', () => {
     });
   });
 
-
-
   describe('onSelectItemIdFromAuditTrail', () => {
     it('should call selectAnnotationByEstimateLineItemId method in order to select annotation corresponding to selected audit trail item', () => {
       const selectedLineItemId = 'test_id';
@@ -220,9 +216,9 @@ describe('SplitWindowTakeoffComponent', () => {
     estimateTakeoffFacade.linkAnnotation$ = of(linkItem);
 
     let emit = false;
-    component.isTakeoffToolbarDisabled$.subscribe(x => {
+    component.isTakeoffToolbarDisabled$.subscribe((x) => {
       emit = x;
-    })
+    });
     component.ngOnInit();
 
     expect(emit).toBeTruthy();
@@ -238,9 +234,9 @@ describe('SplitWindowTakeoffComponent', () => {
     estimateTakeoffFacade.linkAnnotation$ = of(linkItem);
 
     let emit = false;
-    component.isTakeoffBottomPanelDisabled$.subscribe(x => {
+    component.isTakeoffBottomPanelDisabled$.subscribe((x) => {
       emit = x;
-    })
+    });
     component.ngOnInit();
 
     expect(emit).toBeTruthy();
@@ -303,7 +299,7 @@ describe('SplitWindowTakeoffComponent', () => {
           payload: { isPrimaryDrawingLoaded: boolean };
         }>
       ).next({ payload: { isPrimaryDrawingLoaded: false } });
-  
+
       const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
       expect(spinner.mepSpinner).toEqual(true);
       expect(spinner.mepSpinnerSize).toEqual('large');
@@ -312,7 +308,16 @@ describe('SplitWindowTakeoffComponent', () => {
   });
 
   describe('onTakeoffToolbarMenuClicked', () => {
-    [TakeoffBottomPanelType.Assemblies, TakeoffBottomPanelType.AuditTrail, TakeoffBottomPanelType.CustomItem, TakeoffBottomPanelType.EstimateAssemblies, TakeoffBottomPanelType.Favorites, TakeoffBottomPanelType.HVAC, TakeoffBottomPanelType.Library, TakeoffBottomPanelType.Recommended].forEach((testCase) => {
+    [
+      TakeoffBottomPanelType.Assemblies,
+      TakeoffBottomPanelType.AuditTrail,
+      TakeoffBottomPanelType.CustomItem,
+      TakeoffBottomPanelType.EstimateAssemblies,
+      TakeoffBottomPanelType.Favorites,
+      TakeoffBottomPanelType.HVAC,
+      TakeoffBottomPanelType.Library,
+      TakeoffBottomPanelType.Recommended,
+    ].forEach((testCase) => {
       it(`should set the ${testCase} bottom panel`, () => {
         component.activeBottomPanel = undefined;
 

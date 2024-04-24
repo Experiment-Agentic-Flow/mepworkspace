@@ -7,7 +7,7 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { BehaviorSubject, Subject, combineLatest, filter, take, takeUntil, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { TakeoffContainerComponent } from '../../components/takeoff-container/takeoff-container.component';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -15,7 +15,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
   styleUrls: ['./split-window-takeoff.component.scss'],
 })
 export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
-  @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
+  @ViewChild(TakeoffContainerComponent) takeoffBottomPanel: TakeoffContainerComponent;
 
   private readonly destroy: DestroyRef = inject(DestroyRef);
 

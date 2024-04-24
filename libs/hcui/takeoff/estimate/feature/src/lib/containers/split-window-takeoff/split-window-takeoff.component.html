@@ -6,7 +6,7 @@
   mepSpinnerPosition="centre"
 >
   <div id="split-window-takeoff-toolbar" class="col-12 takeoff-container">
-    <mep-takeoff-bottom-panel
+    <mep-takeoff-container
       [allowCombinePrimaryDrawing]="true"
       [isAddTakeoffDisabled]="isTakeoffToolbarDisabled$ | async"
       (onTakeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"
@@ -15,6 +15,6 @@
       [isTakeoffBottomPanelDisabled]="isTakeoffBottomPanelDisabled$ | async"
       (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
     >
-    </mep-takeoff-bottom-panel>
+    </mep-takeoff-container>
   </div>
 </div>
