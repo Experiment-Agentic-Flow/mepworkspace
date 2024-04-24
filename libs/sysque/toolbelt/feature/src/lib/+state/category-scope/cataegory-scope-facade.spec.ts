@@ -29,7 +29,6 @@ describe('CategoryScopeFacade', () => {
       getStorage: jest.fn(),
       updateStorage: jest.fn(),
       updateDispatchLocalStorage: jest.fn(),
-
     };
     backendServiceMock = {
       downloadFitting: jest.fn(),
@@ -53,6 +52,7 @@ describe('CategoryScopeFacade', () => {
   });
 
   it('should update the menu items', () => {
+    const firstCategory = 'Conduit';
     const item: Item = {
       descriptionInstance: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
       descriptionType: '',
@@ -113,18 +113,20 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: ''
     }
-    const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
-    expect(result).toEqual(expect.arrayContaining([
-      expect.objectContaining({ text: 'Copy' }),
-      expect.objectContaining({ text: 'Duplicate' }),
-      expect.objectContaining({ text: 'Edit' }),
-      expect.objectContaining({ text: 'Delete' }),
-      expect.objectContaining({ text: 'Download Latest Fitting' })
-    ]));
+    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
+    expect(result).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Duplicate' }),
+        expect.objectContaining({ text: 'Edit' }),
+        expect.objectContaining({ text: 'Delete' }),
+        expect.objectContaining({ text: 'Download Latest Fitting' }),
+      ]));
   });
 
   it('should add "Copy", "Edit" and "Download Latest Fitting" to menu items', () => {
     const defaultCategory = "Conduit";
+    const firstCategory = 'Conduit';
     const item: Item = {
       itemType: "ElectricalTypeItems",
       isSysQueConnectOn: false,
@@ -185,7 +187,7 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
+    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable", firstCategory);
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -198,6 +200,7 @@ describe('CategoryScopeFacade', () => {
 
   it('should add "Copy", "Take Off", "Take Off-Cut In" to menu items', () => {
     const defaultCategory = "Conduit";
+    const firstCategory = 'Conduit';
     const item: Item = {
       itemType: "AddDefaultItem",
       isSysQueConnectOn: false,
@@ -258,7 +261,7 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
+    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable", firstCategory);
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -271,6 +274,7 @@ describe('CategoryScopeFacade', () => {
 
   it('should add "Edit", "Delete", "Set as default", "Disable" to menu items for other shape', () => {
     const defaultCategory = "Conduit";
+    const firstCategory = "Conduit";
     const item: Item = {
       itemType: "AddDefaultItem",
       isSysQueConnectOn: false,
@@ -331,7 +335,7 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
+    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable", firstCategory);
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -344,6 +348,7 @@ describe('CategoryScopeFacade', () => {
   });
 
   it('should update the menu items with "Copy"', () => {
+    const firstCategory = 'Conduit';
     const item: Item = {
       descriptionInstance: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
       descriptionType: '',
@@ -404,10 +409,8 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: ''
     }
-    const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
-    expect(result).toEqual(expect.arrayContaining([
-      expect.objectContaining({ text: 'Copy' })
-    ]));
+    const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable", firstCategory);
+    expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
   });
 
   it('should call backendService.downloadFitting with the correct item when downloadFitting is called', () => {
@@ -838,5 +841,4 @@ describe('CategoryScopeFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
 
   });
-
 });
