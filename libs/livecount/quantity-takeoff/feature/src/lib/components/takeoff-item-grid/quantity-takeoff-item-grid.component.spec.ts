@@ -434,7 +434,6 @@ describe('TakeoffItemGridComponent', () => {
   it('should SET UP Takeoff manager columns when group row is expanded', () => {
     createComponent();
     fixture.detectChanges();
-
     component.gridOptions.columns = [
       {
         dataField: 'itemDescription',
@@ -471,7 +470,7 @@ describe('TakeoffItemGridComponent', () => {
     ];
 
     let row1 = { id: '1', itemDescription: 'item', itemType: 'window', origin: OriginType.manual, estimateId: '1' };
-    let row = { key: '1', items: [row1] };
+    let row = { key: 'window', items: [row1] };
     dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
@@ -501,7 +500,6 @@ describe('TakeoffItemGridComponent', () => {
       hiddenColumnsInfo: ['count'],
     };
     component.setUpColumnsByRowsItemType();
-
     expect(component.gridOptions.columns.length).toEqual(3);
     expect(component.gridOptions.columns[1].visible).toBeTruthy();
     expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(12);
@@ -932,7 +930,7 @@ describe('TakeoffItemGridComponent', () => {
       ],
       filterValue: null,
       pageIndex: 0,
-      pageSize: 100,
+      pageSize: 50,
       searchText: '',
     } as any;
 
@@ -950,7 +948,7 @@ describe('TakeoffItemGridComponent', () => {
       ],
       filterValue: null,
       pageIndex: 0,
-      pageSize: 100,
+      pageSize: 50,
       searchText: '',
     } as any;
 
