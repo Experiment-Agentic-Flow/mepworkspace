@@ -180,7 +180,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '13%',
+      width: '8%',
       allowSorting: true,
     });
   }
@@ -190,7 +190,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       dataField: 'previousVersions',
       caption: '',
       cssClass: 'read-only-cell',     
-      width: '10%', 
+      width: '16%', 
       customCellTemplate: {
         templateName: 'showHidePreviousVersionsCelltemplate',
         component: ShowHidePreviousVersionsCellTemplateComponent,
@@ -203,7 +203,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       dataField: 'blank1',      
       dataType: 'string',      
       cssClass: 'read-only-cell',
-      width: '2%',   
+      width: '1%',   
     });
   }
 

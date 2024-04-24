@@ -23,10 +23,7 @@
   ::ng-deep .dx-datagrid .dx-column-lines > td {
     border-left: none;
     border-right: none;
-  }
-  // ::ng-deep tr.dx-row.dx-column-lines.dx-master-detail-row.row-expanded{
-  //   border: none;
-  // }
+  }  
   ::ng-deep .dx-editor-cell .dx-texteditor,
   .dx-editor-cell .dx-texteditor .dx-texteditor-input {
     border: 1px solid $col_gray_half;
@@ -89,9 +86,9 @@
     background: $col_neutral_gray_light;
     border: none;
     &:first-child {
-      background-color: $col_trimble_blue_light !important;
+      background: linear-gradient(90deg, $col_trimble_blue_light 50%,  $col_neutral_gray_light 50%);
       & > div {
-        background-color: $col_trimble_blue_light !important;
+        background: linear-gradient(90deg, $col_trimble_blue_light 20%,  $col_neutral_gray_light 20%);
         border: none;
       }
     }
@@ -254,9 +251,6 @@
 }
 
 ::ng-deep .dx-overlay-wrapper {
-  //.dx-overlay-content{
-  //  padding: 0;
-  //}
   .dx-list-item {
     font-size: 14px;
     height: 34px;
