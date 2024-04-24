@@ -95,6 +95,7 @@ import { ProjectDataComponent } from './components/add-family-information/projec
 import { SysqueTextButtonModule } from '../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button.module';
 import { AssignProjectParameterValuesComponent } from './components/assign-project-parameter-values/assign-project-parameter-values.component';
 import { AddProjectParameterComponent } from './components/add-project-parameter/add-project-parameter.component';
+import { ImportSystemsComponent } from './components/import-systems/import-systems.component';
 
 @NgModule({
   imports: [
@@ -191,6 +192,7 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     ProjectDataComponent,
     AssignProjectParameterValuesComponent,
     AddProjectParameterComponent,
+    ImportSystemsComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -250,7 +252,8 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     SysqueSystemCategoryOptionsComponent,
     ProjectDataComponent,
     AssignProjectParameterValuesComponent,
-    AddProjectParameterComponent
+    AddProjectParameterComponent,
+    ImportSystemsComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

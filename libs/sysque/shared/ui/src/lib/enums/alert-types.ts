@@ -10,5 +10,6 @@ export enum AlertType {
   SuccessNextLine = 'success2',
   ErrorNextLine = 'error2',
   WarningNextLine = 'warning2',
-  InfoNextLine = 'info2'
+  InfoNextLine = 'info2',
+  DuplicateSystemsFound = 'duplicateSystemsFound',
 }

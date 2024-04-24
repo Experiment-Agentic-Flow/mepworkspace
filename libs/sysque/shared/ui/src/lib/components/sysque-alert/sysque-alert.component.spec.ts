@@ -70,4 +70,33 @@ describe('SysqueAlertComponent', () => {
     component.alertType = AlertType.InfoNextLine;
     expect(component.getClassType()).toBe('sysque-alert-content info msg-multi');
   });
+
+  it('should return correct width for each alert type', () => {
+    component.alertType = AlertType.Success;
+    expect(component.getWidth()).toEqual('60px');
+
+    component.alertType = AlertType.Error;
+    expect(component.getWidth()).toEqual('60px');
+
+    component.alertType = AlertType.Warning;
+    expect(component.getWidth()).toEqual('50px');
+
+    component.alertType = AlertType.Info;
+    expect(component.getWidth()).toEqual('40px');
+
+    component.alertType = AlertType.SuccessNextLine;
+    expect(component.getWidth()).toEqual('60px');
+
+    component.alertType = AlertType.ErrorNextLine;
+    expect(component.getWidth()).toEqual('60px');
+
+    component.alertType = AlertType.WarningNextLine;
+    expect(component.getWidth()).toEqual('50px');
+
+    component.alertType = AlertType.InfoNextLine;
+    expect(component.getWidth()).toEqual('40px');
+
+    component.alertType = AlertType.DuplicateSystemsFound;
+    expect(component.getWidth()).toEqual('250px');
+  });
 });

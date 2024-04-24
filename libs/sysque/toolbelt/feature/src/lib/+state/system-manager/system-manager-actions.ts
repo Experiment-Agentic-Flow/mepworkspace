@@ -25,3 +25,20 @@ export const GetReturnCodeAfterExportSuccess = createAction(
   SystemManagerActionNames.GetVisibleInvisibleSystemsSuccess(),
   props<{ returnCodeExport: SystemManagerExportReturnCodes }>()
 );
+
+
+export const BrowseClick = createAction(
+  SystemManagerActionNames.BrowseClick()
+);
+
+export const BrowseClickSuccess = createAction(
+  SystemManagerActionNames.BrowseClickSuccess(),
+  props<{ response: string }>()
+);
+
+export const openImportSystemDialogAction = createAction(
+  SystemManagerActionNames.openImportSystemDialogAction(),
+  props<{ width: number; height: number }>()
+);
+
+export const openImportSystemDialogActionSuccess = createAction( SystemManagerActionNames.openImportSystemDialogActionSuccess() );

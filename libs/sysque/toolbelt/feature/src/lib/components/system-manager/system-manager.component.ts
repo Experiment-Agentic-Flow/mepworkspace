@@ -2,10 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import {
   ISystemManagerFacade,
-  SYSTEM_MANAGER_FACADE_TOKEN
+  SYSTEM_MANAGER_FACADE_TOKEN,
 } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SystemManagerRowVm } from '../../models/system-manager-row-vm';
@@ -15,16 +15,22 @@ import { SystemManagerInfo } from '../../models/system-manager-model';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { Observable, Subscription } from 'rxjs';
 // This component contains the implementation of the System Manager dialog
 @Component({
   selector: 'system-manager',
   templateUrl: './system-manager.component.html',
   styleUrls: ['./system-manager.component.scss'],
 })
-export class SystemManagerComponent implements OnInit {
+export class SystemManagerComponent implements OnInit, OnDestroy {
   @Input() data: SystemManagerInfo;
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
+
+  //#region Public members
+
   public systemsChecked: string[] = [];
   public isChecked = false;
   public exportButtonClicked = false;
@@ -38,35 +44,44 @@ export class SystemManagerComponent implements OnInit {
   public alertHeight = 800;
   public nonAlertHeight = 750;
 
-  constructor(
-    @Inject(SYSTEM_MANAGER_FACADE_TOKEN) private systemManagerFacade: ISystemManagerFacade) {}
+  //#endregion
+
+  //#region Private members
+
+  //Members used for the import button
+  private selectedFileName: string;
+  private selectedFilePath$: Observable<string>;
+  private selectedFileNameSub: Subscription;
+  private validFileName: string;
+  private filePath: string;
+
+  //#endregion
+
+  constructor(@Inject(SYSTEM_MANAGER_FACADE_TOKEN) private systemManagerFacade: ISystemManagerFacade) {}
+
+  //#region Public methods
 
   ngOnInit(): void {
+    window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.systemManagerFacade.showWindow();
 
-    // Call the facade to make a request to backend to take the information needed for visible&invisible systems from XML file
-    this.systemManagerFacade.getVisibleInvisibleSystems().subscribe((response) => {
-      let dataSource: SystemManagerRowVm[] = [];
-      let countRow = 0;
-      response.forEach((system) => {
-        dataSource.push({
-          index: countRow.toString(),
-          label: system.name,
-          order: system.id,
-          switchValue: system.inVisibility === 'true',
-          shape: system.systemShape,
-        });
-        countRow += 1;
-      });
-      this.visibleInvisibleSystems = dataSource;
-    });
+    // Get the visible and invisible systems
+    this.getVisibleInvisibleSystems();
 
     // Get the menu items for the left panel
     this.getShapes();
   }
 
+  ngOnDestroy(): void {
+    if (this.selectedFileNameSub) {
+      this.selectedFileNameSub.unsubscribe();
+    }
+  }
 
-  public get addButtonValues(): ITextButton<void>{
+  /**
+   * This method is used to get the values for the add button
+   */
+  public get addButtonValues(): ITextButton<void> {
     return {
       name: this.data.addButton,
       width: '100%',
@@ -76,7 +91,49 @@ export class SystemManagerComponent implements OnInit {
         console.log('Button clicked');
       },
     };
-  } 
+  }
+
+  /**
+   * This method is used to get the values for the export button
+   */
+  public get exportSystemsButtonValues(): ITextButton<void> {
+    return {
+      name: this.data.exportButton,
+      width: '100%',
+      imageSrc: 'assets/img/export_system_icon.png',
+      click: () => {
+        this.onExportClick();
+      },
+    };
+  }
+
+  /**
+   * This method is used to get the values for the cancel request button
+   */
+  public get cancelRequestButtonValues(): ITextButton<void> {
+    return {
+      name: this.data.cancelRequestButton,
+      width: '100%',
+      imageSrc: 'assets/img/export_system_icon.png',
+      click: () => {
+        this.onCancelRequestClick();
+      },
+    };
+  }
+
+  /**
+   * This method is used to get the values for the import button
+   */
+  public get importSystemsButtonValues(): ITextButton<void> {
+    return {
+      name: this.data.importButton,
+      width: '100%',
+      imageSrc: 'assets/img/import_system_icon.png',
+      click: () => {
+        this.onImportClick();
+      },
+    };
+  }
 
   public handleItemClick(event: { itemData: { name: string } }): void {
     // This will handle the event click of an item from the left panel
@@ -135,6 +192,47 @@ export class SystemManagerComponent implements OnInit {
     }
     if (!detail && this.systemsChecked.includes(label)) {
       this.systemsChecked = this.systemsChecked.filter((system) => system !== label);
+    }
+  }
+
+  /**
+   * This method is used to handle the click event of the import button
+   * Get the file path and check if is valid
+   * If the file is valid, update the local storage with the file path and open the import systems dialog
+   */
+  public onImportClick(): void {
+    // Browse the file and get the file path
+    this.selectedFilePath$ = this.systemManagerFacade.browseFile();
+    this.selectedFileNameSub = this.selectedFilePath$.subscribe((response) => {
+      // Check if the file path is invalid
+      if (response === SystemManagerExportReturnCodes[SystemManagerExportReturnCodes.InvalidFileSelection]) {
+        return;
+      }
+
+      this.filePath = response;
+      this.selectedFileName = response.split('\\').pop();
+      const fileExtension = this.selectedFileName.split('.').pop();
+      const allowedExtension = '.SYSELECTRICAL';
+
+      // Check if the selected file is a SYSELECTRICAL file
+      if (allowedExtension !== `.${fileExtension}`) {
+        // Clear the selected file name
+        this.validFileName = '';
+
+        // Show a toast notification with an error message
+        this.showAlert('Please select a valid SYSELECTRICAL file', AlertType.Warning);
+      } else {
+        this.validFileName = this.selectedFileName;
+      }
+    });
+    if (this.validFileName) {
+      // Update the local storage with the file path
+      this.systemManagerFacade.updateLocalStorage(GlobalConstants.IMPORT_SYSTEMS_FILE, this.filePath);
+
+      // Create a new popup dialog configuration
+      let sysquePopupConfig = new SysquePopupConfig();
+      createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
+      this.systemManagerFacade.openImportSystemDialog(sysquePopupConfig.width, sysquePopupConfig.height);
     }
   }
 
@@ -213,6 +311,23 @@ export class SystemManagerComponent implements OnInit {
     this.alertType = alertType;
   }
 
+  /**
+   * Used to handle the storage event listener
+   * @param event the storage event
+   */
+  public storageEventListener(event: StorageEvent): void {
+    if (!event) return;
+
+    //If the event key is IMPORT_SYSTEMS_SUCCESS, then the visibleInvisibleSystems object will be updated
+    if (event.key === GlobalConstants.IMPORT_SYSTEMS_SUCCESS) {
+      this.getVisibleInvisibleSystems();
+    }
+  }
+
+  //#endregion
+
+  //#region Private methods
+
   private pushToTemporaryMenuSystems(temporaryMenuSystems: SystemManagerRowVm[], system: SystemManagerRowVm): void {
     // Method used to push a system in the given object
     temporaryMenuSystems.push({
@@ -223,4 +338,28 @@ export class SystemManagerComponent implements OnInit {
       shape: system.shape,
     });
   }
+
+  /**
+   * Get the visible and invisible systems from the backend
+   */
+  private getVisibleInvisibleSystems() {
+    // Call the facade to make a request to backend to take the information needed for visible&invisible systems from XML file
+    this.systemManagerFacade.getVisibleInvisibleSystems().subscribe((response) => {
+      let dataSource: SystemManagerRowVm[] = [];
+      let countRow = 0;
+      response?.forEach((system) => {
+        dataSource.push({
+          index: countRow.toString(),
+          label: system.name,
+          order: system.id,
+          switchValue: system.inVisibility === 'true',
+          shape: system.systemShape,
+        });
+        countRow += 1;
+      });
+      this.visibleInvisibleSystems = dataSource;
+    });
+  }
+
+  //#endregion
 }
