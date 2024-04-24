@@ -36,7 +36,7 @@ describe('DrawingGridConfig', () => {
 
   const LicenseFacadeStub = {
     featureFlagData$: of({
-      CT_TrimbleCreatorReplacement: true,
+      TruEst_LC_DrawingVersioning: true,
     })
   };
 
