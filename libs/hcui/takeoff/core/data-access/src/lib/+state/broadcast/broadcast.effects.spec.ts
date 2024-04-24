@@ -7,6 +7,7 @@ import * as TakeoffMeasureAction from '../takeoff-measure/takeoff-measure.action
 import * as TakeoffPricingAction from '../takeoff-pricing/takeoff-pricing.actions';
 import * as BroadcastEvent from './broadcast.actions';
 import { BroadcastEffects } from './broadcast.effects';
+import * as CoreTakeoffAction from '../core-takeoff.actions';
 
 describe('BroadcastEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -25,26 +26,36 @@ describe('BroadcastEffects', () => {
   });
 
   describe('takeoffCountChanged$', () => {
-    it('should dispatch a takeoffCountChanged action with the updated count from a takeoffCountUpdated action', () => {
-      actions$.next(TakeoffMeasureAction.countUpdated({ count: 35 }));
-      const effect = TestBed.inject(BroadcastEffects);
+    [
+      TakeoffMeasureAction.countUpdated({ quantity: 35 }),
+      CoreTakeoffAction.updateTakeoffCount({ quantity: 35 }),
+    ].forEach((testAction) => {
+      it('should notify consumers that the takeoff count has changed with the updated quantity', () => {
+        actions$.next(testAction);
+        const effect = TestBed.inject(BroadcastEffects);
 
-      const emits = [];
-      effect.takeoffCountChanged$.subscribe((action) => emits.push(action));
+        const emits = [];
+        effect.takeoffCountChanged$.subscribe((action) => emits.push(action));
 
-      expect(emits).toEqual([BroadcastEvent.takeoffCountChanged({ updatedValue: 35 })]);
+        expect(emits).toEqual([BroadcastEvent.takeoffCountChanged({ updatedValue: 35 })]);
+      });
     });
   });
 
   describe('takeoffLengthChanged$', () => {
-    it('should dispatch a takeoffLengthChanged action with the updated length from a takeoffLengthUpdated action', () => {
-      actions$.next(TakeoffMeasureAction.lengthUpdated({ length: 35.23 }));
-      const effect = TestBed.inject(BroadcastEffects);
+    [
+      TakeoffMeasureAction.lengthUpdated({ quantity: 35 }),
+      CoreTakeoffAction.updateTakeoffLength({ quantity: 35 }),
+    ].forEach((testAction) => {
+      it('should notify consumers that the takeoff length has changed with the updated quantity', () => {
+        actions$.next(testAction);
+        const effect = TestBed.inject(BroadcastEffects);
 
-      const emits = [];
-      effect.takeoffLengthChanged$.subscribe((action) => emits.push(action));
+        const emits = [];
+        effect.takeoffLengthChanged$.subscribe((action) => emits.push(action));
 
-      expect(emits).toEqual([BroadcastEvent.takeoffLengthChanged({ updatedValue: 35.23 })]);
+        expect(emits).toEqual([BroadcastEvent.takeoffLengthChanged({ updatedValue: 35 })]);
+      });
     });
   });
 
@@ -144,4 +155,3 @@ describe('BroadcastEffects', () => {
     });
   });
 });
-

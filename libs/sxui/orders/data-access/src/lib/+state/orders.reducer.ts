@@ -77,7 +77,6 @@ const ordersReducer = createReducer(
     orderSummaries: {
       ...action.orderSummaries,
       items: [
-        ...(state.orderSummaries?.items || []),
         ...(action.orderSummaries?.items || [])
       ]
     }

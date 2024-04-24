@@ -20,7 +20,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   wbsTreeList$ = this.store.select(hcuiEstimatesQuery.getWbsTreeList);
   pendingEstimate$ = this.store.select(hcuiEstimatesQuery.getPendingEstimate);
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
-  hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject);
   duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
   managedEstimate$ = this.store.select(hcuiEstimatesQuery.getManagedEstimate);
   managedEstimatePageFrom$ = this.store.select(hcuiEstimatesQuery.getManagedEstimatePageFrom);
@@ -42,10 +41,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   loadByProjectId(projectId: string) {
     this.store.dispatch(HcuiEstimateActions.loadEstimatesByProjectId({ projectId: projectId }));
-  }
-
-  checkEstimatesWithoutProject() {
-    this.store.dispatch(HcuiEstimateActions.checkEstimatesWithoutProject());
   }
 
   duplicateEstimate(

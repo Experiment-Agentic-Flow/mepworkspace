@@ -54,7 +54,6 @@ describe('HcuiEstimatesFacade', () => {
       estimatesNavigationList: {},
       isSpinnerVisible: false,
       isActionResultSuccessfull: false,
-      hasEstimatesWithoutProject: false,
       managedEstimate: null,
     };
     TestBed.configureTestingModule({
@@ -66,46 +65,6 @@ describe('HcuiEstimatesFacade', () => {
         }),
         { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
       ],
-    });
-  });
-
-  describe('hasEstimatesWithoutAProject$', () => {
-    it('hasEstimatesWithoutAProject$ should return true if there are estimates without a project', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
-          return of(true);
-        }
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(HcuiEstimatesFacade);
-      const emits = [];
-
-      subject.hasEstimatesWithoutAProject$.subscribe((result) => {
-        emits.push(result);
-      });
-
-      expect(emits[0]).toEqual(true);
-    });
-
-    it('hasEstimatesWithoutAProject$ should return false if there are not estimates without a project', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
-          return of(false);
-        }
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(HcuiEstimatesFacade);
-      const emits = [];
-
-      subject.hasEstimatesWithoutAProject$.subscribe((result) => {
-        emits.push(result);
-      });
-
-      expect(emits[0]).toEqual(false);
     });
   });
 
@@ -260,16 +219,6 @@ describe('HcuiEstimatesFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(
         HcuiEstimateActions.loadEstimatesByProjectId({ projectId: 'projectId' })
       );
-    });
-
-    it('should dispatch a checkEstimatesWithoutProject action when checkEstimatesWithoutProject is called', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
-
-      const subject = TestBed.inject(HcuiEstimatesFacade);
-      subject.checkEstimatesWithoutProject();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(HcuiEstimateActions.checkEstimatesWithoutProject());
     });
 
     it('should dispatch a getEstimateData action when getEstimateData is called', () => {

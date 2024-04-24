@@ -24,7 +24,7 @@ import { Observable, Subscription } from 'rxjs';
   templateUrl: './system-manager.component.html',
   styleUrls: ['./system-manager.component.scss'],
 })
-export class SystemManagerComponent implements OnInit, OnDestroy {
+export class SystemManagerComponent implements OnInit {
   @Input() data: SystemManagerInfo;
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
@@ -70,12 +70,6 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
     // Get the menu items for the left panel
     this.getShapes();
-  }
-
-  ngOnDestroy(): void {
-    if (this.selectedFileNameSub) {
-      this.selectedFileNameSub.unsubscribe();
-    }
   }
 
   /**
@@ -243,7 +237,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // If the export button was not clicked for the firt time it will call the facade to apply the logic for export button clicked
+    // If the export button was not clicked for the first time it will call the facade to apply the logic for export button clicked
     this.systemManagerFacade.onExportClick(this.systemsChecked).subscribe((response) => {
       if (response === SystemManagerExportReturnCodes.Success) {
         this.showAlert(GlobalConstants.SystemExportSuccess, AlertType.Success);

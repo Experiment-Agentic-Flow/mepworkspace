@@ -1,7 +1,7 @@
-@PolygonWorkspaceAnnotation @ignore
+@PolygonWorkspaceAnnotation
 Feature: Basic Draw Polygon Workspace Annotation
 
-@basicDrawPolygonWorkspace
+@basicDrawPolygonWorkspace @ignore
 Scenario: Draw a Polygon workspace with default name and scale on default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -16,7 +16,7 @@ Scenario: Draw a Polygon workspace with default name and scale on default layer 
   | LcSelenium     | Metric (centimeters, meters) |
 
 
-@basicDrawPolygonWorkspace
+@basicDrawPolygonWorkspace @ignore
 Scenario: Draw a polygon workspace with default name and scale on custom layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -38,14 +38,14 @@ Scenario: Draw a polygon workspace with custom name and default scale on default
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a polygon workspace with custom name and default scale on default layer with default style 
   And the estimator selects the annotation
-  Then the estimator validates the polygon workspace with custom name and default scale drawn on default layer and style via the Annotation Properties Side Panel
+  Then the estimator validates the polygon workspace with custom name and default scale drawn on default layer and style via the Annotation Properties Side Panel '<unitOfMeasure>'
 
   Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+    # | LcSelenium     | Metric (centimeters, meters) |
 
-@basicDrawPolygonWorkspace
+@basicDrawPolygonWorkspace 
 Scenario: Draw a polygon workspace with default name and custom scale on custom layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -57,10 +57,10 @@ Scenario: Draw a polygon workspace with default name and custom scale on custom 
 
   Examples: 
     | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
+    #| LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@annotationLock
+@annotationLock @ignore
 Scenario: Lock polygon workspace annotation via the context menu
   Given the estimator for LcSelenium has logged in
   When the estimator locks the polygon workspace annotation via the context menu
