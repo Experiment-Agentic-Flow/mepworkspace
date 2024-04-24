@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Route } from '@angular/router';
 import { AppShellComponent, NoAccessComponent, PopupRoutingComponent } from '@hcworkspace/sysque/toolbelt/feature';
 import { AuthGuard } from './auth-guard';

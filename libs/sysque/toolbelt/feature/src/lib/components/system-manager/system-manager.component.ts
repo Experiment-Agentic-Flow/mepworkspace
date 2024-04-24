@@ -227,6 +227,9 @@ export class SystemManagerComponent implements OnInit {
       let sysquePopupConfig = new SysquePopupConfig();
       createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
       this.systemManagerFacade.openImportSystemDialog(sysquePopupConfig.width, sysquePopupConfig.height);
+
+      // Clear the selected file name
+      this.selectedFileNameSub.unsubscribe();
     }
   }
 
@@ -245,6 +248,8 @@ export class SystemManagerComponent implements OnInit {
         this.showAlert(GlobalConstants.NoSysQueSystem, AlertType.Warning);
       }
     });
+
+    console.log('Export button clicked', this.visibleInvisibleSystems)
   }
 
   public onCancelRequestClick(): void {
@@ -341,7 +346,7 @@ export class SystemManagerComponent implements OnInit {
     this.systemManagerFacade.getVisibleInvisibleSystems().subscribe((response) => {
       let dataSource: SystemManagerRowVm[] = [];
       let countRow = 0;
-      response?.forEach((system) => {
+      response.forEach((system) => {
         dataSource.push({
           index: countRow.toString(),
           label: system.name,
