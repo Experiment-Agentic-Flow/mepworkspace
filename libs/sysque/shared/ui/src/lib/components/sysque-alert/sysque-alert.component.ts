@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AlertType } from '../../enums/alert-types';
 
@@ -14,26 +18,26 @@ export class SysqueAlertComponent implements OnInit {
   @Input() alertName?: string;
   @Input() showAlertName: boolean;
 
-  imagePath: string;
-  classList: string;
-  altText: string;
+  public imagePath: string;
+  public classList: string;
+  public altText: string;
 
   @Output() closeButtonClicked = new EventEmitter();
 
-  ngOnInit() {
+  public ngOnInit(): void {
     this.alertName = '';
   }
 
-  onCloseButtonClicked() {
+  public onCloseButtonClicked(): void {
     this.closeButtonClicked.emit();
   }
 
-  onDismissClick() {
+  public onDismissClick(): void {
     this.hideAlert();
     this.closeButtonClicked.emit(true);
   }
 
-  hideAlert() {
+  public hideAlert(): void {
     this.message = '';
     this.imagePath = '';
     this.classList = '';
@@ -43,7 +47,7 @@ export class SysqueAlertComponent implements OnInit {
     this.isDissmisible = false;
   }
 
-  getClassType() {
+  public getClassType(): string {
     this.alertName = '';
     const alertTypeToClassMap = {
       [AlertType.Success]: 'success msg-single',
@@ -54,6 +58,7 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.ErrorNextLine]: 'error msg-multi',
       [AlertType.WarningNextLine]: 'warning msg-multi',
       [AlertType.InfoNextLine]: 'info msg-multi',
+      [AlertType.DuplicateSystemsFound]: 'warning msg-single'
     };
 
     const alertImageToClassMap = {
@@ -64,7 +69,8 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.SuccessNextLine]: 'assets/img/Success.png',
       [AlertType.ErrorNextLine]: 'assets/img/Error.png',
       [AlertType.WarningNextLine]: 'assets/img/warning.png',
-      [AlertType.InfoNextLine]: 'assets/img/Information.png'
+      [AlertType.InfoNextLine]: 'assets/img/Information.png',
+      [AlertType.DuplicateSystemsFound]: 'assets/img/warning.png'
     };
 
     const alertAltToClassMap = {
@@ -75,7 +81,8 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.SuccessNextLine]: 'success',
       [AlertType.ErrorNextLine]: 'error',
       [AlertType.WarningNextLine]: 'warning',
-      [AlertType.InfoNextLine]: 'info'
+      [AlertType.InfoNextLine]: 'info',
+      [AlertType.DuplicateSystemsFound]: 'warning'
     };
 
     const alertTypeToModifierName = {
@@ -86,7 +93,8 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.SuccessNextLine]: 'Success',
       [AlertType.ErrorNextLine]: 'Failure',
       [AlertType.WarningNextLine]: 'Alert',
-      [AlertType.InfoNextLine]: 'Hint'
+      [AlertType.InfoNextLine]: 'Hint',
+      [AlertType.DuplicateSystemsFound]: 'Duplicate Systems Found'
     };
 
     const classList = alertTypeToClassMap[this.alertType];
@@ -101,5 +109,20 @@ export class SysqueAlertComponent implements OnInit {
     }
     
     return this.classList;
+  }
+
+  public getWidth(): string{
+    const alertNameWidth = {
+      [AlertType.Success]: '60px',
+      [AlertType.Error]: '60px',
+      [AlertType.Warning]: '50px',
+      [AlertType.Info]: '40px',
+      [AlertType.SuccessNextLine]: '60px',
+      [AlertType.ErrorNextLine]: '60px',
+      [AlertType.WarningNextLine]: '50px',
+      [AlertType.InfoNextLine]: '40px',
+      [AlertType.DuplicateSystemsFound]: '250px'
+    };
+    return alertNameWidth[this.alertType];
   }
 }

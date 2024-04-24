@@ -12,6 +12,8 @@ import { SystemManagerInfo } from '../../models/system-manager-model';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
@@ -24,7 +26,10 @@ describe('SystemManagerComponent', () => {
       showWindow: jest.fn(),
       getVisibleInvisibleSystems: jest.fn().mockReturnValue(of([])),
       onExportClick: jest.fn(),
-      onWindowResize: jest.fn()
+      onWindowResize: jest.fn(),
+      browseFile: jest.fn().mockReturnValue(of('')),
+      updateLocalStorage: jest.fn(),
+      openImportSystemDialog: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -245,7 +250,7 @@ describe('SystemManagerComponent', () => {
     expect(component.alertType).toBe(alertType);
   });
 
-  it('should return a button object with the correct properties', () => {
+  it('should return add button object with the correct properties', () => {
     component.data = new SystemManagerInfo();
     component.data.addButton = 'Add Button';
     const button = component.addButtonValues;
@@ -255,5 +260,84 @@ describe('SystemManagerComponent', () => {
     expect(button.isBordered).toBeTruthy();
     expect(button.imageSrc).toBe('assets/img/slide_add.png');
     expect(typeof button.click).toBe('function');
+  });
+
+  it('should return export systems button object with the correct properties', () => {
+    component.data = new SystemManagerInfo();
+    component.data.exportButton = 'Export Systems';
+    const button = component.exportSystemsButtonValues;
+
+    expect(button.name).toBe(component.data.exportButton);
+    expect(button.width).toBe('100%');
+    expect(button.imageSrc).toBe('assets/img/export_system_icon.png');
+    expect(typeof button.click).toBe('function');
+  });
+
+  it('should return cancel request button object with the correct properties', () => {
+    component.data = new SystemManagerInfo();
+    component.data.cancelRequestButton = 'Cancel Request';
+    const button = component.cancelRequestButtonValues;
+
+    expect(button.name).toBe(component.data.cancelRequestButton);
+    expect(button.width).toBe('100%');
+    expect(button.imageSrc).toBe('assets/img/export_system_icon.png');
+    expect(typeof button.click).toBe('function');
+  });
+
+  it('should return import systems button object with the correct properties', () => {
+    component.data = new SystemManagerInfo();
+    component.data.importButton = 'Import systems';
+    const button = component.importSystemsButtonValues;
+
+    expect(button.name).toBe(component.data.importButton);
+    expect(button.width).toBe('100%');
+    expect(button.imageSrc).toBe('assets/img/import_system_icon.png');
+    expect(typeof button.click).toBe('function');
+  });
+
+  it('`should get a valid file name and create the dialog for import systems on onImportClick click`', () => {
+    const filePath = "a\b\c\test-file.SYSELECTRICAL"
+    const spy1 = jest.spyOn(systemManagerFacade, 'browseFile').mockReturnValue(of(filePath));
+    const spy2 = jest.spyOn(systemManagerFacade, 'updateLocalStorage');
+    const sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
+
+
+    component.onImportClick();
+
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, filePath);
+    expect(systemManagerFacade.openImportSystemDialog).toHaveBeenCalledWith(
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  });
+
+  it('should return early if event is null or undefined', () => {
+    const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
+    spy.mockClear();
+
+    component.storageEventListener(null);
+
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should call getVisibleInvisibleSystems if event.key is IMPORT_SYSTEMS_SUCCESS', () => {
+    const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
+    const event = { key: GlobalConstants.IMPORT_SYSTEMS_SUCCESS } as StorageEvent;
+
+    component.storageEventListener(event);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should not call getVisibleInvisibleSystems if event.key is not IMPORT_SYSTEMS_SUCCESS', () => {
+    const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
+    spy.mockClear();
+    const event = { key: 'someOtherKey' } as StorageEvent;
+
+    component.storageEventListener(event);
+
+    expect(spy).not.toHaveBeenCalled();
   });
 });

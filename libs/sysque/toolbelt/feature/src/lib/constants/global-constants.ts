@@ -28,6 +28,7 @@ export class GlobalConstants {
     public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Settings";
     public static ADD_NEW_PROJECT_DIALOG: string = "Add New Project";
     public static PROJECT_DATA_DIALOG: string = "Check for Exceeding Max Angle";
+    public static IMPORT_SYSTEMS_DIALOG = "Import Systems";
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
@@ -47,6 +48,8 @@ export class GlobalConstants {
     public static ADD_TO_SYSTEM_ALERT: string = "addToSystemAlert";
     public static CONFIGURATION_LOCATION: string = 'configurationLocation';
     public static PROJECT_CREATION_SUCCESS: string = "addNewProjectSuccess";
+    public static IMPORT_SYSTEMS_FILE = "ImportSystemsFile";
+    public static IMPORT_SYSTEMS_SUCCESS = "importSystemsSuccess";
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
@@ -59,6 +62,7 @@ export class GlobalConstants {
     public static PANEL_LIST: string = "panelList";
     public static PROJECT_LIST: string = "projectList";
     public static SCOPE: string = "scope";
+    public static STORAGE = 'storage';
     public static ELEMENT_SELECTION_STATUS: string = "ElementSelectionStatus";
     public static DOCKABLE_PANEL_DATA_RESPONSE: string = 'dockableApplyPanelDataResponse';
     public static ADD_FITTING_MODE_CLICKED: string = "addFittingModeClicked";
@@ -258,6 +262,7 @@ export class GlobalConstants {
     public static OnImportClick: string = 'OnImportClick'
     public static OnBrowseClick: string = 'OnBrowseClick'
     public static ChangeHeight: string = 'ChangeHeight'
+    public static ChangeHeightAndWidth = 'ChangeHeightAndWidth'
     public static OnApplyButtonClick: string = 'OnApplyButtonClick'
     public static OnToolBeltItemClick: string = 'OnToolBeltItemClick'
     public static ShowWindow: string = 'ShowWindow'
@@ -283,6 +288,10 @@ export class GlobalConstants {
     public static GetVisibleInvisibleSystems: string = 'GetVisibleInvisibleSystems'
     public static OnExportButtonClicked: string = 'OnExportButtonClicked'
     public static ConfigurationLocationDialogName: string = 'Change Configuration Location';
+    public static GetAllImportSystems = 'GetAllImportSystems';
+    public static GetSystemsFromConfiguration = 'GetSystemsFromConfiguration';
+    public static OnImportSystemsClick = 'OnImportSystemsClick';
+    public static ImportSystemsLogic = 'ImportSystemsLogic';
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -326,7 +335,7 @@ export class GlobalConstants {
     public static PleasePasteIn = "' tab. Please paste in '";   
 
     //Keys for copy category
-     public static CopyCategoryReplaceDuplicate: string = "copyCategoryReplaceDuplicate";
+    public static CopyCategoryReplaceDuplicate: string = "copyCategoryReplaceDuplicate";
     public static  CopyCategoryIsHangerSetUp: string = "copyCategoryIsHangerSetUp";
     public static  ShowHangerSetUp: string = "showHangerSetUp";
     public static  BuildingLayout: string = "buildinglayout";
@@ -405,21 +414,40 @@ export class GlobalConstants {
     public static ContainmentKey: string = 'Containment';
     public static AllSystemKey: string = 'All Systems';
     public static DialogName: string = 'System Manager';
-    public static ImportButton: string = 'Import System(s)';
-    public static ExportButton: string = 'Export System(s)';
-    public static CancelRequestButton: string = 'Cancel Request';
-    public static AddSystemButton: string = 'Add System';
     public static ColumnsName: string[] = ['Order', 'Visible', 'Description'];
 
     // Keys for Change Configuration Location
     public static PathLabel: string = 'Current path';
-    public static ApplyButton: string = 'Apply';
-    public static RevertButton: string = 'Revert to default';
 
-    // Keys for Import Schedule
+    //#region Import System(s) Dialog
+
+    public static ImportSystemTitle = 'Import System(s)';
+    public static DuplicateSystemsFound = 'Duplicate Systems Found';
+    public static CreateUniqueSystemNames = 'Create unique system names to import the duplicate systems';
+    public static ImportSystemFailed = 'Import System(s) failed';
+    public static CheckSystemName = 'Please verify system name(s)';
+    public static SystemNameExistsInConfiguration = 'System name already exist in Configuration';
+    public static NameAlreadyInUse = 'Name is already in use';
+    public static Exist = 'exist';
+    public static Alphabet = 'alphabet';
+    public static Duplicate = 'duplicate';
+    public static Same = 'same';
+
+    //#endregion
+   
+    //#region Buttons name
+
     public static ScheduleButton = "Schedule name";
     public static ImportScheduleButton = "Import";
-   
+    public static ApplyButton: string = 'Apply';
+    public static RevertButton: string = 'Revert to default';
+    public static ImportButton: string = 'Import System(s)';
+    public static ExportButton: string = 'Export System(s)';
+    public static CancelRequestButton: string = 'Cancel Request';
+    public static AddSystemButton: string = 'Add System';
+    public static CancelButton: string = 'Cancel';
+
+    //#endregion
 }
 
 // map between routing and the dialog name
@@ -450,5 +478,6 @@ export const dialogMap = new Map<string, string>([
     ["field_fab-family-information-dialog", GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
     ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG],
     ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG],
-    ["exceeding-max-angle", GlobalConstants.PROJECT_DATA_DIALOG]
+    ["exceeding-max-angle", GlobalConstants.PROJECT_DATA_DIALOG],
+    ["import-systems-dialog", GlobalConstants.IMPORT_SYSTEMS_DIALOG]
 ])

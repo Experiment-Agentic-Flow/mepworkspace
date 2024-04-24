@@ -68,7 +68,8 @@ import { SYSTEM_MANAGER_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/sr
 import { ADD_NEW_SPECIFICATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-new-specification-facade-interface';
 import { AddFittingModeFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/add-fitting-mode/add-fitting-mode-facade';
 import { CableTraySystemFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/cable-tray-system/cable-tray-system-facade';
-
+import { IMPORT_SYSTEMS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/import-systems-facade-interface';
+import { ImportSystemsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/import-systems/import-systems-facade';
 
 @NgModule({
   declarations: [AppComponent],
@@ -156,7 +157,8 @@ import { CableTraySystemFacade } from 'libs/sysque/toolbelt/feature/src/lib/+sta
         { provide: SYSTEM_MANAGER_FACADE_TOKEN, useClass: SystemManagerFacade},
         { provide: ADD_NEW_SPECIFICATION_FACADE_TOKEN, useClass: AddNewSpecificationFacade },
         { provide: ADD_FITTING_MODE_FACADE_TOKEN, useClass: AddFittingModeFacade },
-        { provide: CABLE_TRAY_SYSTEM_FACADE_TOKEN, useClass: CableTraySystemFacade }   
+        { provide: CABLE_TRAY_SYSTEM_FACADE_TOKEN, useClass: CableTraySystemFacade },
+        { provide: IMPORT_SYSTEMS_FACADE_TOKEN, useClass: ImportSystemsFacade}
       ],
     bootstrap: [AppComponent],    
 })

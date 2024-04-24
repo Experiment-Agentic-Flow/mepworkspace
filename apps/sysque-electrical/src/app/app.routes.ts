@@ -17,7 +17,7 @@ export const appRoutes: Route[] = [
       {
         path: 'no-access',
         component: NoAccessComponent
-      },  
+      },
       
       {
         path: '**',

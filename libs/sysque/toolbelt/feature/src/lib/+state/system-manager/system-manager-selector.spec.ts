@@ -7,6 +7,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as systemManagerReducer from './system-manager-reducer';
 import { selectExportReturnCodes, selectVisibleInvisibleSystems } from './system-manager-selector';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
+import { selectFileName } from '../import-schedule/import-schedule-selector';
 
 describe('SystemManagerSelectors', () => {
   let store: MockStore<systemManagerReducer.SystemManagerState>;
@@ -47,5 +48,10 @@ describe('SystemManagerSelectors', () => {
   it('should select the return code for export', () => {
     const result = selectExportReturnCodes.projector(state);
     expect(result).toEqual(state.returnCodeExport);
+  });
+
+  it('should select the file name', () => {
+    const result = selectFileName.projector(state);
+    expect(result).toEqual(state.fileName);
   });
 });

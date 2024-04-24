@@ -1,0 +1,81 @@
+<sysque-frame [componentTitle]="componentTitle">
+  <div
+    [ngClass]="{
+      'content-duplicate': areDuplicates,
+      'no-content-duplicate': !areDuplicates
+    }"
+  >
+    <div class="systems">
+      <div class="system-container" *ngFor="let system of systemsList">
+        <div
+          [ngClass]="{
+            'system-name-duplicate': areDuplicates,
+            'system-name-no-duplicate': !areDuplicates
+          }"
+        >
+          {{ system.name }}
+        </div>
+        <div [ngClass]="!system.errorMessage ? 'error-hidden' : 'error-visible'">
+          <span id="e_{{system.id}}" class="error-icon"> &#9888; </span>
+          <dx-tooltip
+            target="#e_{{system.id}}"
+            position="top"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [hideOnOutsideClick]="false"
+          >
+            <div>{{ system.errorMessage }}</div>
+          </dx-tooltip>
+        </div>
+        <div class="input-container" *ngIf="isDuplicate(system.name)">
+          <input
+            class="input-text"
+            [ngClass]="!system.errorMessage ? 'input-text-no-error' : 'input-text-error'"
+            type="text"
+            [(ngModel)]="system.newName"
+            placeholder="System Name"
+            pattern="[a-zA-Z].*"
+            (input)="onUserInputChanged(system)"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="alert-container">
+    <sysque-alert
+      [alertType]="alertType"
+      [message]="alertMessage"
+      [isDissmisible]="showClose"
+      [alertName]="alertName"
+      [showAlertName]="true"
+      *ngIf="showAlert"
+      (closeButtonClicked)="onDismissClick()"
+    ></sysque-alert>
+  </div>
+  <div
+    [ngClass]="{
+      'bottom-container-duplicate': areDuplicates,
+      'bottom-container-no-duplicate': !areDuplicates
+    }"
+  >
+    <dx-button
+      [ngClass]="{
+        'button-cancel-duplicate': areDuplicates,
+        'button-cancel-no-duplicate': !areDuplicates
+      }"
+      text="{{ cancelButtonName }}"
+      (click)="closeWindow()"
+    >
+    </dx-button>
+    <dx-button
+      [ngClass]="{
+        'button-import-duplicate': areDuplicates,
+        'button-import-no-duplicate': !areDuplicates
+      }"
+      text="{{ importButtonName }}"
+      [disabled]="!inputCompleted"
+      (click)="import()"
+    >
+    </dx-button>
+  </div>
+</sysque-frame>
