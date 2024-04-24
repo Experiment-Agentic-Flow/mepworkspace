@@ -63,22 +63,6 @@ describe('Customer Selectors', () => {
     });
   });
 
-  describe('getSelectedCustomer()', () => {
-    it('should return the selected Entity', () => {
-      const result = customerQuery.getSelectedCustomer(storeState);
-      const selId = getCustomerId(result);
-
-      expect(selId).toBe('456');
-    });
-
-    it('should return undefined if the selected customer id is not in the customer list', () => {
-      storeState.customer.selectedId = 'not correct';
-
-      const result = customerQuery.getSelectedCustomer(storeState);
-      expect(result).toEqual(undefined);
-    });
-  });
-
   describe('getCustomerCount()', () => {
     it('should return the customer count', () => {
       const result = customerQuery.getCustomerCount(storeState);
@@ -168,6 +152,13 @@ describe('Customer Selectors', () => {
       };
       const result = customerQuery.getSku(storeState);
       expect(result).toEqual(null);
+    });
+  });
+
+  describe('getSelectedId()', () => {
+    it('should return the selectedId', () => {
+      const result = customerQuery.getSelectedId(storeState);
+      expect(result).toBe('456');
     });
   });
 });

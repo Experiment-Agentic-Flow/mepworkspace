@@ -10,15 +10,6 @@
       "options": {
         "lintFilePatterns": ["libs/data-models/estimate-models/**/*.ts", "libs/data-models/estimate-models/**/*.html"]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/data-models/estimate-models/src/test.ts",
-        "tsConfig": "libs/data-models/estimate-models/tsconfig.spec.json",
-        "karmaConfig": "libs/data-models/estimate-models/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/estimate-models"]
     }
   },
   "generators": {

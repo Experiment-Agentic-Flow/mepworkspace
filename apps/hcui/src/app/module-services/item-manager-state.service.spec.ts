@@ -30,7 +30,7 @@ describe('ItemManagerStateService', () => {
   };
 
   const customerFacade = <any>{
-    selectedCustomer$: of({}),
+    customer$: of({}),
   };
 
   const contentViewTypeService = MockService(ContentViewTypeService, {

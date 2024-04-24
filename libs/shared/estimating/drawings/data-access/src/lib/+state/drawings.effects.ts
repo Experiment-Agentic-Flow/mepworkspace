@@ -43,6 +43,9 @@ import {
   EditDrawingName,
   EditDrawingNameError,
   EditDrawingNameSuccess,
+  EditDrawingVersionText,
+  EditDrawingVersionTextError,
+  EditDrawingVersionTextSuccess,
   EditDrawingOrder,
   EditDrawingOrderError,
   EditDrawingOrderSuccess,
@@ -300,6 +303,21 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
+  editDrawingVersionText$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<EditDrawingVersionText>(DrawingsActionTypes.EditDrawingVersionText),
+      concatMap((action) => {
+        return this.drawingService.updateDrawingVersionText(action.drawingId, action.newVersionText).pipe(
+          mapTo(new EditDrawingVersionTextSuccess()),
+          catchError((err) => {
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingVersionTextUpdateError', { versionText: action.newVersionText }));
+            return of(new EditDrawingVersionTextError(action.drawingId, action.oldVersionText));
+          })
+        );
+      })
+    )
+  );
+
   swapDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType<SwapDrawings>(DrawingsActionTypes.SwapDrawings),
@@ -481,7 +499,7 @@ export class DrawingsEffects implements OnInitEffects {
   nextDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<NextDrawing>(DrawingsActionTypes.NextDrawing),
-      withLatestFrom(this.drawingFacade.currentDrawings$, this.drawingFacade.selectedId$),
+      withLatestFrom(this.drawingFacade.currentActiveDrawings$, this.drawingFacade.selectedId$),
       filter(([, drawings]) => drawings.length > 0),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
@@ -494,7 +512,7 @@ export class DrawingsEffects implements OnInitEffects {
   previousDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<PreviousDrawing>(DrawingsActionTypes.PreviousDrawing),
-      withLatestFrom(this.drawingFacade.currentDrawings$, this.drawingFacade.selectedId$),
+      withLatestFrom(this.drawingFacade.currentActiveDrawings$, this.drawingFacade.selectedId$),
       filter(([, drawings]) => drawings.length > 0),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
@@ -652,7 +670,7 @@ export class DrawingsEffects implements OnInitEffects {
       withLatestFrom(
         this.drawingFacade.selectedDrawing$,
         this.drawingFacade.currentDrawingsSelection$,
-        this.drawingFacade.drawingsFilesAndFolders$
+        this.drawingFacade.activeDrawingsFilesAndFolders$
       ),
       switchMap(([, selectedDrawing, currentDrawingsSelection, drawingsFilesAndFolders]) => {
         if (currentDrawingsSelection.type === DrawingsSelectionOptions.all) {

@@ -27,7 +27,7 @@ describe('DrawingTabComponent', () => {
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade, {
-      currentDrawings$: of([]),
+      currentActiveDrawings$: of([]),
       drawingsListFilterText$: of(''),
     });
     spyOnAllFunctions(drawingsFacade);
@@ -85,7 +85,7 @@ describe('DrawingTabComponent', () => {
 
   describe('currentFilteredDrawingsWithScale$', () => {
     it('should return unfiltered list with drawings', (done) => {
-      drawingsFacade.currentDrawings$ = of(<Drawing[]>[
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
         { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
         { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } },
         { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } },
@@ -103,7 +103,7 @@ describe('DrawingTabComponent', () => {
     });
 
     it('should return filtered list with drawings', (done) => {
-      drawingsFacade.currentDrawings$ = of(<Drawing[]>[
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
         { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
         { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } },
         { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } },
@@ -179,7 +179,7 @@ describe('DrawingTabComponent', () => {
 
     it('should scroll to selected drawing if it exists among filtered drawings', fakeAsync(() => {
       const selectedDrawing = { id: 'test-drawing-id' } as Drawing;
-      drawingsFacade.currentDrawings$ = of([{ id: 'another-drawing-id' }, selectedDrawing] as Drawing[]);
+      drawingsFacade.currentActiveDrawings$ = of([{ id: 'another-drawing-id' }, selectedDrawing] as Drawing[]);
       createComponent();
       component.selectedDrawing = selectedDrawing;
 
@@ -196,8 +196,8 @@ describe('DrawingTabComponent', () => {
 
     it('should scroll to selected drawing again if current drawings change while menu is open', fakeAsync(() => {
       const selectedDrawing = { id: 'test-drawing-id' } as Drawing;
-      const currentDrawings$ = new BehaviorSubject<Drawing[]>([{ id: 'some-drawing-id' }] as Drawing[]);
-      drawingsFacade.currentDrawings$ = currentDrawings$;
+      const currentActiveDrawings$ = new BehaviorSubject<Drawing[]>([{ id: 'some-drawing-id' }] as Drawing[]);
+      drawingsFacade.currentActiveDrawings$ = currentActiveDrawings$;
       createComponent();
       component.selectedDrawing = selectedDrawing;
 
@@ -211,7 +211,7 @@ describe('DrawingTabComponent', () => {
       tick();
       (cdkVirtualScrollViewport.scrollToIndex as jasmine.Spy).calls.reset();
 
-      currentDrawings$.next([
+      currentActiveDrawings$.next([
         { id: 'another-drawing-id1' },
         { id: 'another-drawing-id-2' },
         selectedDrawing,
@@ -222,7 +222,7 @@ describe('DrawingTabComponent', () => {
 
     it('should not scroll if selected drawing is not among filtered drawings', fakeAsync(() => {
       const selectedDrawing = { id: 'test-drawing-id' } as Drawing;
-      drawingsFacade.currentDrawings$ = of([{ id: 'another-drawing-id' }] as Drawing[]);
+      drawingsFacade.currentActiveDrawings$ = of([{ id: 'another-drawing-id' }] as Drawing[]);
       createComponent();
       component.selectedDrawing = selectedDrawing;
 
@@ -323,7 +323,7 @@ describe('DrawingTabComponent', () => {
   describe('clearDrawingSearch', () => {
     it('should display tooltip on the clear drawing search button', fakeAsync(() => {
       drawingsFacade.drawingsListFilterText$ = of('testText');
-      drawingsFacade.drawingsFilesAndFolders$ = of([{ id: 'drawing1' } as ConnectFileOrFolderItem]);
+      drawingsFacade.activeDrawingsFilesAndFolders$ = of([{ id: 'drawing1' } as ConnectFileOrFolderItem]);
       createComponent();
       component.isDropdownOpen = true;
       fixture.detectChanges();

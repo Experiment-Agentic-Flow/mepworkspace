@@ -1,6 +1,6 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { CompanyTagsComponent } from './company-tags.component';
-import { WbsTagsGridConfig } from './configuration/wbs-tags-grid-config';
+import { CompanyTagsGridConfig } from './configuration/company-tags-grid-config';
 import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -20,10 +20,10 @@ describe('CompanyTagsComponent', () => {
     selector: 'mep-wbs-tags-grid',
     standalone: true,
   })
-  class WbsTagsGridComponentStub {}
+  class CompanyTagsGridComponentStub { }
 
   beforeEach(() => {
-    const gridConfigStub = MockService(WbsTagsGridConfig, {
+    const gridConfigStub = MockService(CompanyTagsGridConfig, {
       getGridOptions: () =>
         (<any>{
           columns: [],
@@ -41,11 +41,13 @@ describe('CompanyTagsComponent', () => {
       selectedCategory$: EMPTY,
       tagCreatedSuccess$: of(false),
       tagCreatedFailure$: of(false),
-      bulkUpdateNodes() {},
+      tagDeletedSuccess$: of(false),
+      tagDeletedFailure$: of(false),
+      bulkUpdateNodes() { },
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() {},
+      translate() { },
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -55,13 +57,13 @@ describe('CompanyTagsComponent', () => {
     };
 
     const toastService: MepToastService = <any>{
-      success() {},
+      success() { },
     };
 
     TestBed.configureTestingModule({
       imports: [
         CompanyTagsComponent,
-        WbsTagsGridComponentStub,
+        CompanyTagsGridComponentStub,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -71,7 +73,7 @@ describe('CompanyTagsComponent', () => {
         }),
       ],
       providers: [
-        { provide: WbsTagsGridConfig, useValue: gridConfigStub },
+        { provide: CompanyTagsGridConfig, useValue: gridConfigStub },
         { provide: WbsTagsGridColumnDefinition, useValue: MockService(WbsTagsGridColumnDefinition) },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         {
@@ -97,10 +99,10 @@ describe('CompanyTagsComponent', () => {
     })
       .overrideComponent(CompanyTagsComponent, {
         set: {
-          imports: [WbsTagsGridComponentStub, CommonModule],
+          imports: [CompanyTagsGridComponentStub, CommonModule],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
           providers: [
-            { provide: WbsTagsGridConfig, useValue: gridConfigStub },
+            { provide: CompanyTagsGridConfig, useValue: gridConfigStub },
             { provide: WbsTagsGridColumnDefinition, useValue: MockService(WbsTagsGridColumnDefinition) },
           ],
         },
@@ -129,8 +131,8 @@ describe('CompanyTagsComponent', () => {
           allowFiltering: false,
         },
       ];
-      const wbsCategoryGridConfig: WbsTagsGridConfig = TestBed.inject(WbsTagsGridConfig);
-      wbsCategoryGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
+      const companyTagsGridConfig: CompanyTagsGridConfig = TestBed.inject(CompanyTagsGridConfig);
+      companyTagsGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
         columns: columns,
         editing: {
           mode: 'cell',
@@ -150,7 +152,7 @@ describe('CompanyTagsComponent', () => {
 
       fixture.detectChanges();
 
-      expect(wbsCategoryGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
+      expect(companyTagsGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
       expect(component.gridOptions.columns.length).toEqual(columns.length);
       expect(component.gridOptions.columns).toEqual(columns);
     });
@@ -218,8 +220,8 @@ describe('CompanyTagsComponent', () => {
           allowFiltering: false,
         },
       ];
-      const wbsCategoryGridConfig: WbsTagsGridConfig = TestBed.inject(WbsTagsGridConfig);
-      wbsCategoryGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
+      const companyTagsGridConfig: CompanyTagsGridConfig = TestBed.inject(CompanyTagsGridConfig);
+      companyTagsGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
         columns: columns,
         editing: {
           mode: 'cell',
@@ -430,6 +432,9 @@ describe('CompanyTagsComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
       });
 
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -451,6 +456,7 @@ describe('CompanyTagsComponent', () => {
 
       // Tag created, promise should resolve
       expect(expected).toEqual(expectedNewTag);
+      expect(toastService.success).toHaveBeenCalled();
     }));
 
     it('should provide a failure response when the creation of the tag is failing', fakeAsync(() => {
@@ -494,6 +500,316 @@ describe('CompanyTagsComponent', () => {
       result.catch((res) => (expected = res));
 
       // Tag created, promise should resolve
+      expect(expected).toEqual(new Error('Failure'));
+    }));
+  });
+
+  describe('custom store remove', () => {
+    it('should call onDeleteTag', () => {
+      const wbsFacade = TestBed.inject(WbsFacade);
+      wbsFacade.selectedCategory$ = new BehaviorSubject({
+        id: '1',
+        name: 'category1',
+        treeName: 'wbsCategory1',
+        forestId: 'companyForest1',
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      const spyOnDeleteTag = spyOn(component, 'onDeleteTag');
+
+      const tagId = 'id';
+      (component.gridOptions.dataSource as CustomStore).remove(tagId);
+
+      expect(spyOnDeleteTag).toHaveBeenCalledOnceWith(tagId);
+    });
+
+    it('should provide a success response when a company tag has been deleted', fakeAsync(() => {
+      const deletedTag: WbsNode = {
+        id: '1',
+        nodeName: 'rewbs1',
+        treeId: 'tr1',
+        forestId: 'fr1',
+        deleted: false,
+      };
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+
+      wbsFacade.wbsNodes$ = of([
+        <any>{
+          id: '1',
+          nodeName: 'rewbs1',
+          treeId: 'tr1',
+          forestId: 'fr1',
+          deleted: false,
+        },
+        <any>{
+          id: '2',
+          nodeName: 'rewbs2',
+          treeId: 'tr2',
+          forestId: 'fr1',
+          deleted: false,
+        }]);
+
+      const tagDeletedSuccessSubject = new BehaviorSubject(null);
+      wbsFacade.tagDeletedSuccess$ = tagDeletedSuccessSubject.asObservable();
+      const tagDeletedFailureSubject = new BehaviorSubject(null);
+      wbsFacade.tagDeletedFailure$ = tagDeletedFailureSubject.asObservable();
+      wbsFacade.selectedCategory$ = of({
+        id: '1',
+        name: 'categor1',
+        treeName: 'wbsCategory1',
+        forestId: 'fr1',
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
+      const expectedDeletedTag: WbsNode = {
+        id: deletedTag.id,
+        nodeName: deletedTag.nodeName,
+        treeId: deletedTag.treeId,
+        forestId: deletedTag.forestId,
+        deleted: true,
+      };
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      (component.gridOptions.dataSource as CustomStore).remove(deletedTag.id);
+
+      tick(100);
+
+      tagDeletedSuccessSubject.next(deletedTag);
+      tick();
+
+      expect(bulkUpdateNodespy).toHaveBeenCalledWith(
+        [expectedDeletedTag],
+        expectedDeletedTag.forestId,
+        expectedDeletedTag.treeId
+      );
+      expect(toastService.success).toHaveBeenCalled();
+    }));
+
+    it('should delete the tag and provide a success response when a tag has been deleted', fakeAsync(() => {
+      const deletedTag: WbsNode = {
+        id: '1234',
+        nodeName: 'rewbs1',
+        treeId: 'tr1',
+        forestId: 'forestId1',
+        deleted: false,
+      };
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+
+      wbsFacade.wbsNodes$ = of([
+        <any>{
+          id: '1',
+          nodeName: 'rewbs1',
+          treeId: 'tr1',
+          forestId: 'forestId3',
+          deleted: false,
+        },
+        <any>{
+          id: '1234',
+        nodeName: 'rewbs1',
+        treeId: 'tr1',
+        forestId: 'forestId1',
+        deleted: false,
+        }]);
+
+      const expectedDefaultNodeCopies = [
+          <WbsNode>{ id: '123', nodeName: 'node1', treeId: 'tr1', forestId: 'forestId3' },
+          <WbsNode>{ id: '2', nodeName: 'a2', treeId: 't2', forestId: 'forestId3' },
+          <WbsNode>{ id: '3', nodeName: 'a3', treeId: 't3', forestId: 'forestId3' },
+        ];
+      wbsFacade.defaultNodeCopies$ = of(expectedDefaultNodeCopies);
+
+      const tagDeletedSuccessSubject = new BehaviorSubject(null);
+      wbsFacade.tagDeletedSuccess$ = tagDeletedSuccessSubject.asObservable();
+      const tagDeletedFailureSubject = new BehaviorSubject(null);
+      wbsFacade.tagDeletedFailure$ = tagDeletedFailureSubject.asObservable();
+      const categoryDetails = {
+        id: '1',
+        name: 'categor1',
+        treeName: 'wbsCategory1',
+        forestId: 'forestId3',
+        industry: DiscriminatorIndustry.Electrical,
+      };
+      wbsFacade.selectedCategory$ = of(categoryDetails);
+
+      const expectedDeletedTag: WbsNode = {
+        id: deletedTag.id,
+        nodeName: deletedTag.nodeName,
+        treeId: deletedTag.treeId,
+        forestId: categoryDetails.forestId,
+        deleted: false,
+        isDefaultNodeCopy: true
+      };
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      (component.gridOptions.dataSource as CustomStore).remove(deletedTag.id);
+
+      tick(100);
+
+      tagDeletedSuccessSubject.next(deletedTag);
+      tick();
+
+      expect(bulkUpdateNodespy).toHaveBeenCalledWith(
+        [expectedDeletedTag],
+        expectedDeletedTag.forestId,
+        expectedDeletedTag.treeId
+      );
+      expect(toastService.success).toHaveBeenCalled();
+    }));
+
+    it('should provide a success response when a default tag has been deleted', fakeAsync(() => {
+      const deletedTag: WbsNode = {
+        id: '123',
+        nodeName: 'node1',
+        treeId: 'tr1',
+        forestId: 'forestId4',
+        deleted: false,
+      };
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      wbsFacade.wbsNodes$ = of([
+        <any>{
+          id: '1',
+          nodeName: 'rewbs1',
+          treeId: 'tr1',
+          forestId: 'forestId3',
+          deleted: false,
+        },
+        <any>{
+          id: '123',
+          nodeName: 'node1',
+          treeId: 'tr1',
+          forestId: 'forestId4',
+          deleted: false,
+        },
+      ]);
+
+      const expectedDefaultNodeCopies = [
+          <WbsNode>{ id: '123', nodeName: 'node1', treeId: 'tr1', forestId: 'forestId3' },
+          <WbsNode>{ id: '2', nodeName: 'a2', treeId: 't2', forestId: 'forestId3' },
+          <WbsNode>{ id: '3', nodeName: 'a3', treeId: 't3', forestId: 'forestId3' },
+        ];
+      wbsFacade.defaultNodeCopies$ = of(expectedDefaultNodeCopies);
+
+      const tagDeletedSuccessSubject = new BehaviorSubject(null);
+      wbsFacade.tagDeletedSuccess$ = tagDeletedSuccessSubject.asObservable();
+      const tagDeletedFailureSubject = new BehaviorSubject(null);
+      wbsFacade.tagDeletedFailure$ = tagDeletedFailureSubject.asObservable();
+      wbsFacade.selectedCategory$ = of({
+        id: '1',
+        name: 'categor1',
+        treeName: 'wbsCategory1',
+        forestId: 'forestId3',
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
+      const expectedDeletedTag: WbsNode = {
+        id: expectedDefaultNodeCopies[0].id,
+        nodeName: expectedDefaultNodeCopies[0].nodeName,
+        treeId: expectedDefaultNodeCopies[0].treeId,
+        forestId: expectedDefaultNodeCopies[0].forestId,
+        deleted: true
+      };
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      (component.gridOptions.dataSource as CustomStore).remove(deletedTag.id);
+
+      tick(100);
+
+      tagDeletedSuccessSubject.next(deletedTag);
+      tick();
+
+      expect(bulkUpdateNodespy).toHaveBeenCalledWith(
+        [expectedDeletedTag],
+        expectedDeletedTag.forestId,
+        expectedDeletedTag.treeId
+      );
+      expect(toastService.success).toHaveBeenCalled();
+    }));
+
+    it('should provide a failure response when the delete of the tag failed', fakeAsync(() => {
+      const deletedTag: WbsNode = {
+        id: '1',
+        nodeName: 'rewbs1',
+        treeId: 'tr1',
+        forestId: 'fr3',
+        deleted: false,
+      };
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      wbsFacade.wbsNodes$ = of([
+        <any>{
+          id: '1',
+          nodeName: 'rewbs1',
+          treeId: 'tr1',
+          forestId: 'fr1',
+          deleted: false,
+        },
+        <any>{
+          id: '2',
+          nodeName: 'rewbs2',
+          treeId: 'tr2',
+          forestId: 'fr2',
+          deleted: false,
+        }]);
+
+      const tagDeletedSuccessSubject = new BehaviorSubject(null);
+      wbsFacade.tagDeletedSuccess$ = tagDeletedSuccessSubject.asObservable();
+      const tagDeletedFailureSubject = new BehaviorSubject(null);
+      wbsFacade.tagDeletedFailure$ = tagDeletedFailureSubject.asObservable();
+      wbsFacade.selectedCategory$ = of({
+        id: '1',
+        name: 'categor1',
+        treeName: 'wbsCategory1',
+        forestId: 'fr1',
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      const result = (component.gridOptions.dataSource as CustomStore).remove(deletedTag.id);
+
+      tick(100);
+
+      tagDeletedFailureSubject.next(deletedTag);
+      tick();
+
+      let expected;
+      result.catch((res) => (expected = res));
+
       expect(expected).toEqual(new Error('Failure'));
     }));
   });

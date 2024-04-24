@@ -53,11 +53,6 @@ import {
   AssetManagerConfig as AssetManagerConfigOld,
   SharedAssembliesDataAccessModule as SharedAssembliesDataAccessModuleOld, 
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import {
-  AssembliesConfigService,
-  SharedAssembliesDataAccessModule,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -72,14 +67,14 @@ import { applicationSettingsConfig } from './app/module-configs/application-sett
 import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
 import { loggerConfig } from './app/module-configs/logger.config';
 import { navigationConfig } from './app/module-configs/navigation.config';
-import { assembliesConfig, assembliesConfigOld } from './app/module-configs/assemblies.config';
+import { assembliesConfigOld } from './app/module-configs/assemblies.config';
 import { discoveryDataAccessConfig } from './app/module-configs/discovery-data-access.config';
 import { logrocketDataAccessConfig } from './app/module-configs/logrocket-data-access.config';
 import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { StateService as SharedAssembliesDataAccessStateServiceInterfaceOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { SharedAssembliesDataAccessModule, StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
   AssembliesGuard as AssembliesGuardOld,
   AssemblyItemsUpdateMonitor as AssemblyItemsUpdateMonitorOld,
@@ -158,8 +153,7 @@ bootstrapApplication(AppComponent, {
       SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
       SharedPlatformGainsightUtilModule,
       SharedAssembliesDataAccessModuleOld.forRoot(assembliesConfigOld),
-      SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
-      EstimateModelsModule,
+      SharedAssembliesDataAccessModule,
       SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
       CtuiContentProvidersFeatureModule,
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
@@ -201,10 +195,6 @@ bootstrapApplication(AppComponent, {
     {
       provide: AssembliesConfigServiceOld,
       useValue: assembliesConfigOld,
-    },
-    {
-      provide: AssembliesConfigService,
-      useValue: assembliesConfig,
     },
     {
       provide: AssetManagerConfigOld,

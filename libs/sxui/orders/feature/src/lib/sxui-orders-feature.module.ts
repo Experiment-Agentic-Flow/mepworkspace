@@ -45,6 +45,7 @@ import { QuotesOrdersListResolver } from './services/quotes-orders-list-resolver
 import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
 import { OrderDetailsCardComponent } from "./components/order-details-card/order-details-card.component";
 import { OrderItemsCardComponent } from "./components/order-items-card/order-items-card.component";
+import { SharedUserInterfaceMepLastEditModule } from '@hcworkspace/shared/user-interface/mep-last-edit';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -99,7 +100,8 @@ export const ordersFeatureRoutes: Route[] = [
     MatExpansionModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepAppliedResultFilterModule,
-    SxuiOrdersDataAccessModule
+    SxuiOrdersDataAccessModule,
+    SharedUserInterfaceMepLastEditModule
   ],
   declarations: [
     OrdersComponent,

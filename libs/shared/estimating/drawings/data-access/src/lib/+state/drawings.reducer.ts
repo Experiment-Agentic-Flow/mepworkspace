@@ -333,6 +333,20 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+    case DrawingsActionTypes.EditDrawingVersionText: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'versionText', action.newVersionText),
+      };
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingVersionTextError: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'versionText', action.oldVersionText),
+      };
+      break;
+    }
     case DrawingsActionTypes.EditDrawingStatus: {
       state = {
         ...state,
@@ -652,6 +666,7 @@ function getUpdatedSelectedIds(
 }
 
 export function getDigitalDrawingIdOrDefault(drawingList: Drawing[]): string {
+  drawingList = drawingList.filter(drawing => !drawing.activeVersionId); // remove previous versions
   const firstDigital = drawingList.find((d) => d.isDigitalDrawing);
   const firstDigitalOrDefault = firstDigital || drawingList[0];
   return firstDigitalOrDefault?.id;

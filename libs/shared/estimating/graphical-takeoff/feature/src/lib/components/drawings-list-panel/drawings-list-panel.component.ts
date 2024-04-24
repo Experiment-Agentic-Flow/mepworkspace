@@ -37,22 +37,22 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
     private translocoService: TranslocoService
   ) {
     combineLatest([
-      this.stateService.currentDrawings$,
-      this.stateService.allDrawings$,
+      this.stateService.currentActiveDrawings$,
+      this.stateService.allActiveDrawings$,
       this.stateService.drawingsListFilterText$,
     ])
       .pipe(
         takeUntilDestroyed(),
-        map(([currentDrawings, allDrawings, filterText]) => {
-          this.allDrawingsCount = allDrawings.length;
+        map(([currentActiveDrawings, allActiveDrawings, filterText]) => {
+          this.allDrawingsCount = allActiveDrawings.length;
           this.drawingSearchText = filterText;
           let filtered: Drawing[] = [];
 
-          if (currentDrawings && currentDrawings.length > 0) {
+          if (currentActiveDrawings && currentActiveDrawings.length > 0) {
             if (!filterText) {
-              filtered = currentDrawings;
+              filtered = currentActiveDrawings;
             } else {
-              filtered = currentDrawings.filter((drawing) =>
+              filtered = currentActiveDrawings.filter((drawing) =>
                 drawing.name.toLowerCase().includes(filterText.toLowerCase())
               );
             }

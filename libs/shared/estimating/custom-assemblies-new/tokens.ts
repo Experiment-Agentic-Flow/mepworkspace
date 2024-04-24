@@ -1,5 +1,6 @@
 import { InjectionToken, inject } from '@angular/core';
-import { PLATFORM_SERVICES_URI } from '@hcworkspace/shared/platform/tokens';
+import { PLATFORM_SERVICES_URI, ENVIRONMENT_TYPE,
+   ENVIRONMENT_REGION, TRIMBLE_CLOUD_API_URI_FACTORY } from '@hcworkspace/shared/platform/tokens';
 
 export const LIST_MANAGER_BASE_URI = new InjectionToken<string>('LIST_MANAGER_BASE_URI', {
   providedIn: 'root',
@@ -12,6 +13,22 @@ export const LIST_MANAGER_BASE_URI = new InjectionToken<string>('LIST_MANAGER_BA
 });
 
 export const LIST_MANAGER_HOST_OVERRIDE_URI = new InjectionToken<string>('LIST_MANAGER_HOST_OVERRIDE_URI', {
+  providedIn: 'root',
+  factory: () => '',
+});
+
+export const ASSEMBLY_BASE_URI = new InjectionToken<string>('ASSEMBLY_BASE_URI', {
+  providedIn: 'root',
+  factory: () => {
+    const serviceHostOverrideURI = inject(ASSEMBLY_HOST_OVERRIDE_URI);
+    const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY);
+    let cloudApiURI = `${uriFactory(inject(ENVIRONMENT_TYPE), inject(ENVIRONMENT_REGION))}/estimation-mep`;
+
+    return `${serviceHostOverrideURI || cloudApiURI}/assemblies/v1`;
+  },
+});
+
+export const ASSEMBLY_HOST_OVERRIDE_URI = new InjectionToken<string>('ASSEMBLY_HOST_OVERRIDE_URI', {
   providedIn: 'root',
   factory: () => '',
 });

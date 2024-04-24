@@ -99,6 +99,9 @@
       "exportSelectedItems": "Exporter les articles sélectionnés",
       "itemType": "Type d'article",
       "itemDescription": "Description de l'article",
+      "material": "Matériel",
+      "color": "Couleur",
+      "finish": "Finition",
       "size": "Dimensions",
       "manufacturer": "Fabricant",
       "vendor": "Fournisseur",
@@ -479,7 +482,8 @@
       "general": "Frais",
       "expenses": "généraux",
       "finalTotalMarkup": "Total final des suppléments et des taxes",
-      "estimateExportButton": "Télécharger l'offre"
+      "estimateExportButton": "Télécharger l'offre",
+      "estimateGenerateQuotationButton": "Générer un devis"
     },
     "grid": {
       "noData": "Pas de données"
@@ -1012,7 +1016,8 @@
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
       "addTagFail": "Erreur lors de l'ajout d'une étiquette",
       "deleteTagFail": "Erreur lors de la suppression d'une étiquette",
-      "addTagSuccess": "Etiquette ajoutée avec succès"
+      "addTagSuccess": "Etiquette ajoutée avec succès",
+      "deleteTagSuccess": "Étiquette supprimée avec succès"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",
