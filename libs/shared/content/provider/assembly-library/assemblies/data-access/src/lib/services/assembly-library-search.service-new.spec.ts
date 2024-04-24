@@ -33,7 +33,7 @@ describe('AssemblyLibrarySearchService', () => {
     it('should get root folders based on the path', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const listManagerBaseURI = TestBed.inject(LIST_MANAGER_BASE_URI);
-      const assemblies = 'Assemblies';
+      const assemblies = 'Estimating%3AAssemblies';
       const rootFolders: AssemblyLibraryFolderResponse[] = [
         {
           id: 'id',
@@ -71,7 +71,7 @@ describe('AssemblyLibrarySearchService', () => {
     it('should get folders by the parent id', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const listManagerBaseURI = TestBed.inject(LIST_MANAGER_BASE_URI);
-      const assemblies = 'Assemblies';
+      const assemblies = 'Estimating%3AAssemblies';
       const parentId = 'parent-id';
       const folders: AssemblyLibraryFolderResponse[] = [
         {
@@ -800,7 +800,7 @@ describe('AssemblyLibrarySearchService', () => {
           },
         ],
       });
-    }); 
+    });
   });
 
   describe('getAssemblyItems', () => {

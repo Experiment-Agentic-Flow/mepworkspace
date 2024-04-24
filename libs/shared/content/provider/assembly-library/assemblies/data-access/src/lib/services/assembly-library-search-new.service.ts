@@ -28,7 +28,7 @@ export class AssemblyLibrarySearchServiceNew {
 
   getRootFolders(): Observable<AssemblyLibraryFolderResponse[]> {
     let queryParams = new URLSearchParams();
-    queryParams.append('Categories', 'Assemblies');
+    queryParams.append('Categories', 'Estimating:Assemblies');
     return this.httpClient.get<AssemblyLibraryFolderResponse[]>(
       `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`
     ).pipe(map((response) => response.sort((a, b) => a.description.localeCompare(b.description))));
@@ -36,7 +36,7 @@ export class AssemblyLibrarySearchServiceNew {
 
   getFoldersByParentId(parentId: string): Observable<AssemblyLibraryFolderResponse[]> {
     let queryParams = new URLSearchParams();
-    queryParams.append('Categories', 'Assemblies');
+    queryParams.append('Categories', 'Estimating:Assemblies');
     queryParams.append('ParentId', parentId);
     return this.httpClient.get<AssemblyLibraryFolderResponse[]>(
       `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`);
