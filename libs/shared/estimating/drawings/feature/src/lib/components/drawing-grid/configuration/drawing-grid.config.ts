@@ -13,13 +13,13 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 })
 export class DrawingGridConfig {
   options: MEPGridOptions;
-  useTrimbleCreatorReplacement = false;
+  useDrawingVersioning = false;
 
   constructor(
     private columnDefinitions: DrawingGridColumnDefinition,
     private licenseFacade: LicenseFacade
   ) {
-    this.licenseFacade.featureFlagData$.subscribe((data) => { this.useTrimbleCreatorReplacement = data.CT_TrimbleCreatorReplacement });
+    this.licenseFacade.featureFlagData$.subscribe((data) => { this.useDrawingVersioning = data.TruEst_LC_DrawingVersioning });
 
     this.options = createGridOptions({
       columns: this.getGridColumns(),
@@ -33,7 +33,7 @@ export class DrawingGridConfig {
 
   private getGridColumns() {
     const { selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded } = this.columnDefinitions;
-    if (this.useTrimbleCreatorReplacement) {
+    if (this.useDrawingVersioning) {
       return [selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded];
     } else {
       return [selection, thumbnailPath, name, hasAnnotations, status, scale, uploaded];
