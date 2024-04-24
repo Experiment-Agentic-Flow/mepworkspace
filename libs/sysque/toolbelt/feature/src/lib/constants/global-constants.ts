@@ -365,6 +365,36 @@ export class GlobalConstants {
     public static RenameCategory: string = "Rename Category"
     public static CopyCategoryToSystem: string = "Copy Category to System"
     public static ShowInEnclosingFolderLabel: string = "Show in Enclosing Folder"
+    public static TakeOffAsMultiRackHanger: string = 'Take Off as MultiRack Hanger';
+    public static PlaceHanger: string = 'Place Hanger';
+    public static Dockable: string = 'Dockable';
+    public static AddFittings: string = 'AddFittings';
+    public static ManageMode: string = 'ManageMode';
+    public static CopyMenu: string = 'Copy';
+    public static DeleteMenu: string = 'Delete';
+    public static DownloadLatestFittingMenu: string = 'Download Latest Fitting';
+    public static ElectricalTypeItems: string = 'ElectricalTypeItems';
+    public static AddDefaultItem: string = 'AddDefaultItem';
+    public static DuplicateMenu: string = 'Duplicate';
+    public static CustomContent: string = 'CustomContent';
+    public static TakeOff = 'Take Off';
+    public static Assemblies: string = 'Assemblies';
+    public static MultiPort: string = 'MultiPort';
+    public static TwoPointSaddle: string = 'Two Point Saddle';
+    public static Kick90 = 'Kick 90';
+    public static TakeOffCutIn = 'Take Off-Cut In';
+    public static LadderCableTrayTee = 'LadderCableTrayTee';
+    public static ChannelCableTrayTee = 'ChannelCableTrayTee';
+    public static Saddle = 'saddle';
+    public static ConduitCategory = 'Conduit';
+    public static Stub = 'stub';
+    public static EnableMenu = 'Enable';
+    public static EditMenu = 'Edit';
+    public static RemoveDefaultMenu = 'Remove default';
+    public static SetAsDefaultMenu = 'Set as default';
+    public static DisableMenu = 'Disable';
+    public static BuildingLayoutCategory = 'BuildingLayout';
+    public static FieldFabConduitCategory = 'FieldFabConduit';
 
     //keys for copy fittings
     public static CopiedItems = "copiedItems";

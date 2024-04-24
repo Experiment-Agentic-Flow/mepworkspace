@@ -250,7 +250,7 @@ describe('CategoryScopeComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set firstCategory if categoryList$ is not null and contains items on ngOnInit', () => {
+  it('should set defaultCategory if categoryList$ is not null and contains items on ngOnInit', () => {
     const mockCategories: TabDescription[] = [
       { tabName: 'Category 1', tabType: 'test', isCustomContent: 'test' },
       { tabName: 'Category 2', tabType: 'test', isCustomContent: 'test' },
@@ -260,7 +260,7 @@ describe('CategoryScopeComponent', () => {
 
     component.ngOnInit();
 
-    expect(component.firstCategory).toBe('Category 1');
+    expect(component.defaultCategory).toBe('Category 1');
   });
 
   it('should emit category changes', () => {
@@ -580,13 +580,72 @@ describe('CategoryScopeComponent', () => {
   it('should close all other context menus on context menu showing', () => {
     const contextMenu1 = { visible: true };
     const contextMenu2 = { visible: true };
-
+    const item: Item = {
+      name: 'Test Item',
+      imageDescriptionType: ImageDescriptionType.INN,
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: '',
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
+    };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
 
     component.contextMenus = contextMenus;
 
-    component.onContextMenuShowing({ component: contextMenu1 });
+    component.onContextMenuShowing({ component: contextMenu1 },item);
 
     expect(contextMenu1.visible).toBe(true);
     expect(contextMenu2.visible).toBe(false);
@@ -909,7 +968,7 @@ describe('CategoryScopeComponent', () => {
   it('should handle "remove default"', () => {
     component.fittingsList = [fittingItem1];
     component.selectedSystem = 'Test System';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.RemoveDefault } };
     const index = 0;
     jest.spyOn(component, 'setRemoveDefaultLogic');
@@ -923,7 +982,7 @@ describe('CategoryScopeComponent', () => {
   it('should handle SetRemoveDefaultStatesReturnCodes.SetAsDefault or SetRemoveDefaultStatesReturnCodes.RemoveAsDefault', () => {
     component.fittingsList = [fittingItem1];
     component.selectedSystem = 'Test System';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
     jest
@@ -940,7 +999,7 @@ describe('CategoryScopeComponent', () => {
 
   it('should handle SetRemoveDefaultStatesReturnCodes.NotAvailable', () => {
     component.selectedSystem = 'Test System';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
     jest
@@ -955,7 +1014,7 @@ describe('CategoryScopeComponent', () => {
 
   it('should handle SetRemoveDefaultStatesReturnCodes.NoSystemDef', () => {
     component.selectedSystem = 'Test System';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
     jest
@@ -970,7 +1029,7 @@ describe('CategoryScopeComponent', () => {
 
   it('should handle SetRemoveDefaultStatesReturnCodes.Error', () => {
     component.selectedSystem = 'Test System';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
     jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(FittingDefaultReturnCodes.Error);
@@ -984,7 +1043,7 @@ describe('CategoryScopeComponent', () => {
   it('should handle "delete"', () => {
     component.fittingsList = [fittingItem1];
     component.selectedSystem = 'Test System';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Delete } };
     const index = 0;
     jest.spyOn(component, 'deleteItemlogic');
@@ -1011,7 +1070,7 @@ describe('CategoryScopeComponent', () => {
   it('should handle option YES for delete with parameters null', () => {
     component.itemName = null;
     component.selectedSystem = null;
-    component.defaultCategory = null;
+    component.selectedCategory = null;
     jest.spyOn(component, 'caseErrorDelete');
 
     component.deleteItemYes();
@@ -1022,7 +1081,7 @@ describe('CategoryScopeComponent', () => {
   it('should handle option YES for delete with parameters not null', () => {
     component.itemName = 'Test Name';
     component.selectedSystem = 'Test System';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     component.rightClickOption = GlobalConstants.Delete;
     jest.spyOn(component, 'responsesOfDelete');
     const spy = jest.spyOn(component, 'updateManageDest');
@@ -1038,8 +1097,7 @@ describe('CategoryScopeComponent', () => {
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
     component.itemName = 'Test Name';
-    component.defaultCategory = 'Test Category';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     const spy = jest.spyOn(component, 'updateItemsList');
 
     component.responsesOfDelete(DeleteItemReturnCodes.Success);
@@ -1052,8 +1110,7 @@ describe('CategoryScopeComponent', () => {
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
     component.itemName = 'Test Name';
-    component.defaultCategory = 'Test Category';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     const spy = jest.spyOn(component, 'caseNotAvailableDelete');
 
     component.responsesOfDelete(DeleteItemReturnCodes.NotAvailable);
@@ -1065,8 +1122,7 @@ describe('CategoryScopeComponent', () => {
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
     component.itemName = 'Test Name';
-    component.defaultCategory = 'Test Category';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     const spy = jest.spyOn(component, 'caseErrorDelete');
 
     component.responsesOfDelete(DeleteItemReturnCodes.Error);
@@ -1169,7 +1225,7 @@ describe('CategoryScopeComponent', () => {
   it('should handle "disable"', () => {
     component.fittingsList = [fittingItem1];
     component.selectedSystem = 'Test System';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Disable } };
     const index = 0;
     jest.spyOn(component, 'enableDisableFittingLogic');
@@ -1183,7 +1239,7 @@ describe('CategoryScopeComponent', () => {
   it('should handle FittingEnableDisableReturnCodes.SetAsDefault or FittingEnableDisableReturnCodes.RemoveAsDefault', () => {
     component.fittingsList = [fittingItem1];
     component.selectedSystem = 'Test System';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Enable } };
     const index = 0;
     jest
@@ -1200,7 +1256,7 @@ describe('CategoryScopeComponent', () => {
 
   it('should handle FittingEnableDisableReturnCodes.NoSystemDef', () => {
     component.selectedSystem = 'Test System';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Enable } };
     const index = 0;
     jest
@@ -1215,7 +1271,7 @@ describe('CategoryScopeComponent', () => {
 
   it('should handle FittingEnableDisableReturnCodes.Error', () => {
     component.selectedSystem = 'Test System';
-    component.defaultCategory = 'Test Category';
+    component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Enable } };
     const index = 0;
     jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(FittingEnableDisableReturnCodes.Error);
@@ -1434,7 +1490,7 @@ describe('CategoryScopeComponent', () => {
       isHidden: true
     });
 
-    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.firstCategory);
+    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
   });
 
   it('should handle when tooltipVisible is false', () => {
@@ -1458,7 +1514,7 @@ describe('CategoryScopeComponent', () => {
       isHidden: false
     });
 
-    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.firstCategory);
+    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
   });
 
   it('should hadle handleStorageEvent', () => {
