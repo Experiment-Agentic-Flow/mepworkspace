@@ -25,8 +25,8 @@ export class WbsService {
     return this.httpClient.post<WorkBreakdownTree[]>(`${this.wbsReferenceDataURI}/wbs/estimatewbs`, wbsFilter);
   }
 
-  createForest(treeToCreate: WbsTreeToCreate): Observable<WbsTreeResponse> {
-    return this.httpClient.post<WbsTreeResponse>(`${this.wbsReferenceDataURI}/wbs/createforest`, treeToCreate).pipe(
+  createForest(categoryToCreate: WbsTreeToCreate): Observable<WbsTreeResponse> {
+    return this.httpClient.post<WbsTreeResponse>(`${this.wbsReferenceDataURI}/wbs/forest`, categoryToCreate).pipe(
       catchError((error) => {
         if(error.status === 409) {
           return this.refreshConnectActivations()
@@ -38,8 +38,8 @@ export class WbsService {
     );;
   }
 
-  createTrees(treesToCreate: WbsTreeToCreate[]): Observable<WbsTreeResponse[]> {
-    return this.httpClient.post<WbsTreeResponse[]>(`${this.wbsReferenceDataURI}/wbs/createtrees`, treesToCreate).pipe(
+  createCategories(categoriesToCreate: WbsTreeToCreate[]): Observable<WbsTreeResponse[]> {
+    return this.httpClient.post<WbsTreeResponse[]>(`${this.wbsReferenceDataURI}/wbs/categories`, categoriesToCreate).pipe(
       catchError((error) => {
         if(error.status === 409) {
           return this.refreshConnectActivations()
@@ -51,8 +51,8 @@ export class WbsService {
     );
   }
 
-  loadTags(forestId: string, treeId: string, deletedTags: boolean): Observable<WbsNode[]>{
-    return this.httpClient.get<WbsNode[]>(`${this.wbsReferenceDataURI}/wbs/loadtags/${forestId}/${treeId}/${deletedTags}`).pipe(
+  loadTags(forestId: string, categoryId: string, deletedTags: boolean): Observable<WbsNode[]>{
+    return this.httpClient.get<WbsNode[]>(`${this.wbsReferenceDataURI}/wbs/tags/${forestId}/${categoryId}/${deletedTags}`).pipe(
       catchError((error) => {
         if (error.status === 403) {
           return this.refreshConnectActivations()
@@ -64,17 +64,17 @@ export class WbsService {
     )
   }
 
-  listTrees(forestId: string): Observable<WbsTreeResponse[]> {
-    return this.httpClient.get<WbsTreeResponse[]>(`${this.wbsReferenceDataURI}/wbs/listtrees/${forestId}`);
+  listCategories(forestId: string): Observable<WbsTreeResponse[]> {
+    return this.httpClient.get<WbsTreeResponse[]>(`${this.wbsReferenceDataURI}/wbs/categories/${forestId}`);
   }
 
-  updateWbsTags(tagsToUpdate: WbsNode[], forestId: string, treeId: string): Observable<WbsNode[]> {
+  updateWbsTags(tagsToUpdate: WbsNode[], forestId: string, categoryId: string): Observable<WbsNode[]> {
     const bodyRequest = {
       tagsToUpdate: tagsToUpdate,
       forestId: forestId,
-      treeId: treeId
+      categoryId: categoryId
     };
-    return this.httpClient.post<WbsNode[]>(`${this.wbsReferenceDataURI}/wbs/updatetags`, bodyRequest);
+    return this.httpClient.post<WbsNode[]>(`${this.wbsReferenceDataURI}/wbs/tags`, bodyRequest);
   }
 
   refreshClaimsCache() {
