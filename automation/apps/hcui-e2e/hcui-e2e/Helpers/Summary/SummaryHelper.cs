@@ -38,6 +38,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.WaitForShowOnlyRowsWithNotificationToBeVisible();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
+      _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
     }
 
     public void ApplyEmptyPriceNotification()
@@ -48,6 +49,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickMissingPriceButton();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
+      _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
     }
 
     public void ClearEmptyPriceByClickingShowAllRows()
@@ -55,6 +57,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickMissingPriceButton();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
+      _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
     }
 
     public void ClearEmptyLaborByClickingShowAllRows()
@@ -62,6 +65,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickMissingLaborButton();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
+      _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
     }
 
     public void ClearEmptyPriceOrLaborNotificationByClickingClear()
