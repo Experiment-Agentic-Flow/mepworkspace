@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -355,6 +355,36 @@ describe('PrimaryDrawingFacade', () => {
 
       expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.commitTakeoff());
     });
+  });
+
+
+  it('should dispatch saveAnnotationGroups action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    const linkedGroupToSave1 = {
+      id: 'linked-group-to-save-id-1',
+      estimateLineItemId: 'takeoff-to-save-id-1',
+    } as AnnotationGroup;
+    const unlinkedGroupToSave = {
+      id: 'unlinked-group-to-save-id-1',
+      estimateLineItemId: undefined,
+    } as AnnotationGroup;
+
+    const data = [
+      {
+        annotationGroup: linkedGroupToSave1,
+        crudOperation: CrudOperation.save,
+      },
+      {
+        annotationGroup: unlinkedGroupToSave,
+        crudOperation: CrudOperation.save,
+      },
+    ] as AnnotationGroupSaveObject[];
+
+    facade.saveAnnotationGroups(data);
+
+    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.saveAnnotationGroups(data));
   });
 
   [true, false].forEach((testCase) => {

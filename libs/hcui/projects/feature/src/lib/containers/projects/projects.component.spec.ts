@@ -59,7 +59,6 @@ describe('ProjectsComponent', () => {
     const stateServiceStub = <any>{
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
       clearSelectedEstimate() {},
-      hasEstimatesWithoutAProject$: of(true),
       userId$: EMPTY,
       featureDuplicateEstimate$: EMPTY,
       disconnectDuplicateEstimateHub() {},
@@ -116,7 +115,6 @@ describe('ProjectsComponent', () => {
     it('should set the toolbar items', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translationSpy = spyOn(translocoService, 'translate').and.returnValues(
-        'No projects link',
         'Create Estimate'
       );
       fixture = TestBed.createComponent(ProjectsHcuiComponent);
@@ -131,40 +129,11 @@ describe('ProjectsComponent', () => {
           itemClicked: (action: MEPToolbarItem) => {
             component.createEstimate();
           },
-        },
-        {
-          ...defaultLinkToolbarItem,
-          text: 'No projects link',
-          id: 'estimatesWithoutProjectsLink',
-          url: '/estimates/noproject',
-          location: 'after',
-          hideItem$: new BehaviorSubject(false),
-        },
+        }
       ];
 
       expect(component.toolbarItems[0].id).toEqual(expectedToolbarItems[0].id);
-      expect(component.toolbarItems[1].id).toEqual(expectedToolbarItems[1].id);
       expect(translationSpy).toHaveBeenCalled();
-    });
-
-    it('should set hideEstimatesWithoutAProjectLink$ to true when stateService.hasEstimatesWithoutAProject$ emits false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.hasEstimatesWithoutAProject$ = of(false);
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(component.hideEstimatesWithoutAProjectLink$.value).toEqual(true);
-    });
-
-    it('should set hideEstimatesWithoutAProjectLink$ to false when stateService.hasEstimatesWithoutAProject$ emits true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.hasEstimatesWithoutAProject$ = of(true);
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(component.hideEstimatesWithoutAProjectLink$.value).toEqual(false);
     });
 
     it('should clear the selected estimate', () => {
@@ -253,7 +222,6 @@ describe('ProjectsComponent', () => {
     it('should set the toolbat items', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translationSpy = spyOn(translocoService, 'translate').and.returnValues(
-        'No projects link',
         'Create Estimate'
       );
 
@@ -265,47 +233,14 @@ describe('ProjectsComponent', () => {
           itemClicked: (action: MEPToolbarItem) => {
             component.createEstimate();
           },
-        },
-        {
-          ...defaultLinkToolbarItem,
-          text: 'No projects link',
-          id: 'estimatesWithoutProjectsLink',
-          url: '/noproject/estimates',
-          location: 'after',
-          hideItem$: new BehaviorSubject(false),
-        },
+        }
       ];
 
       component.setHcuiToolbarItems();
       const result = component.toolbarItems;
 
       expect(result[0].id).toEqual(expectedToolbarItems[0].id);
-      expect(result[1].id).toEqual(expectedToolbarItems[1].id);
-      expect(translationSpy).toHaveBeenCalledTimes(2);
-    });
-
-    it('should set hideItem$ to true if hideEstimatesWithoutAProjectLink$ emits true', () => {
-      component.hideEstimatesWithoutAProjectLink$.next(false);
-      component.setHcuiToolbarItems();
-      fixture.detectChanges();
-
-      let expected;
-      component.toolbarItems[1].hideItem$.subscribe((disabled) => (expected = disabled));
-      component.hideEstimatesWithoutAProjectLink$.next(true);
-
-      expect(expected).toEqual(true);
-    });
-
-    it('should set hideItem$ to false if hideEstimatesWithoutAProjectLink$ emits false', () => {
-      component.hideEstimatesWithoutAProjectLink$.next(true);
-      component.setHcuiToolbarItems();
-      fixture.detectChanges();
-
-      let expected;
-      component.toolbarItems[1].hideItem$.subscribe((disabled) => (expected = disabled));
-      component.hideEstimatesWithoutAProjectLink$.next(false);
-
-      expect(expected).toEqual(false);
+      expect(translationSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should call createEstimate on item clicked', () => {
