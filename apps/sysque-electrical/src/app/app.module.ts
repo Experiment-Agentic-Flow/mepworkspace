@@ -224,7 +224,6 @@ import { ImportSystemsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state
     { provide: ADD_NEW_SPECIFICATION_FACADE_TOKEN, useClass: AddNewSpecificationFacade },
     { provide: ADD_FITTING_MODE_FACADE_TOKEN, useClass: AddFittingModeFacade },
     { provide: CABLE_TRAY_SYSTEM_FACADE_TOKEN, useClass: CableTraySystemFacade },
-    { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useClass: AddFamilyInformationFacade },
     { provide: IMPORT_SYSTEMS_FACADE_TOKEN, useClass: ImportSystemsFacade },
   ],
   bootstrap: [AppComponent],
