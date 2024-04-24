@@ -17,8 +17,10 @@ import { DeviceData, GetFilteredRequest, ProtectivedeviceFacade } from '../../..
 })
 export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   subscriptions: Subscription[] = []
+
+  totalItems: number | undefined; 
   selectionItems: Array<DeviceData> | undefined;
-  lastAddedPage: number | undefined;
+  lastAddedPage: number | undefined; 
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade) {
     this.initialize();
@@ -27,14 +29,18 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   initialize(): void {
     //console.log('initialize in mep-protectivedevice-selector');
 
-    var subscription1$ = this.protectivedeviceFacade.getFilteredResponse$.pipe().subscribe(getFilteredResponse => {
+    let subscription1$ = this.protectivedeviceFacade.getFilteredResponse$.pipe().subscribe(getFilteredResponse => {
       //console.log('%cIn getFilteredResponse$.pipe() in mep-protectivedevice-selector', 'background: black; color: LightGreen');
       if (getFilteredResponse !== null && getFilteredResponse !== undefined) {
+        if (this.totalItems === undefined) {
+          this.totalItems = getFilteredResponse.totalItems;
+        }
+        
         if (this.selectionItems === undefined) {
           this.selectionItems = getFilteredResponse.items;
         }
         else {
-          this.selectionItems.concat(getFilteredResponse.items);
+          this.selectionItems = this.selectionItems.concat(getFilteredResponse.items);
         }
 
         this.lastAddedPage = getFilteredResponse.pageIndex;
@@ -49,7 +55,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     getFilteredRequest = {
       regulation: Regulation.UkAmendment2,
       pageIndex: 0,
-      pageSize: 10
+      pageSize: 1000
     };
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
   }
@@ -64,6 +70,20 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
   select(deviceData: DeviceData): void {
     console.log(`${deviceData.manufacturer} - ${deviceData.family} - ${deviceData.type} - ${deviceData.protection} was selected`);
+  }
+
+  showLoadMoreButton(): boolean {
+    return this.selectionItems!.length < this.totalItems!;
+  }
+
+  showMore(): void {
+    let getFilteredRequest = {} as GetFilteredRequest;
+    getFilteredRequest = {
+      regulation: Regulation.UkAmendment2,
+      pageIndex: this.lastAddedPage! + 1,
+      pageSize: 1000
+    };
+    this.protectivedeviceFacade.getFiltered(getFilteredRequest);
   }
 
   //
@@ -108,5 +128,29 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
     // nl string
     //return "Beveiliging";
+  }
+
+  getStringSelect(): string {
+    // en string
+    return "Select";
+
+    // nl string
+    //return "Select";
+  }
+
+  getStringShowMore(): string {
+    // en string
+    return "Show more";
+
+    // nl string
+    //return "Show more";
+  }
+
+  getPdCountString(): string {
+    // en string
+    return `Showing ${this.selectionItems!.length} of ${this.totalItems}`;
+
+    // nl string
+    //return `Showing ${this.selectionItems!.length} of ${this.totalItems}`;
   }
 }
