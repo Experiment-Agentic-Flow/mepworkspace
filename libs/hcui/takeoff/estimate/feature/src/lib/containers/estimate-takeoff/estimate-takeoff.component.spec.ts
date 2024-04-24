@@ -12,7 +12,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffReplaceItemComponent } from '../../components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
-import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { TakeoffContainerComponent } from '../../components/takeoff-container/takeoff-container.component';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 
 describe('EstimateTakeoffComponent', () => {
@@ -42,25 +42,30 @@ describe('EstimateTakeoffComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      declarations: [EstimateTakeoffComponent, MockComponent(TakeoffBottomPanelComponent), MockComponent(TakeoffReplaceItemComponent)],
+      declarations: [
+        EstimateTakeoffComponent,
+        MockComponent(TakeoffContainerComponent),
+        MockComponent(TakeoffReplaceItemComponent),
+      ],
       providers: [
         { provide: StateService, useFactory: () => stateService },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
       ],
-    }).overrideComponent(EstimateTakeoffComponent, {
-      set: {
-        providers: [
-          {
-            provide: CoreTakeoffFacade,
-            useFactory: () => coreTakeoffFacade,
-          },
-        ],
-      },
     })
+      .overrideComponent(EstimateTakeoffComponent, {
+        set: {
+          providers: [
+            {
+              provide: CoreTakeoffFacade,
+              useFactory: () => coreTakeoffFacade,
+            },
+          ],
+        },
+      })
 
       .compileComponents();
 
@@ -79,7 +84,10 @@ describe('EstimateTakeoffComponent', () => {
   });
 
   describe('Linked Takeoff', () => {
-    [{ isLinked: true, isDisabled: true }, { isLinked: true, isDisabled: true }].forEach((testCase) => {
+    [
+      { isLinked: true, isDisabled: true },
+      { isLinked: true, isDisabled: true },
+    ].forEach((testCase) => {
       it(`should disable Graphical Takeoff when takeoff is started and linked is ${testCase.isLinked} `, () => {
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         coreTakeoffFacade.takeoffStarted$ = of({ isLinked: testCase.isLinked } as any);
@@ -90,7 +98,7 @@ describe('EstimateTakeoffComponent', () => {
 
         expect(component.disableTakeoff).toBe(testCase.isDisabled);
       });
-    })
+    });
   });
 
   it('should call loadCustomItems when the replacement is successful', () => {
@@ -105,7 +113,16 @@ describe('EstimateTakeoffComponent', () => {
   });
 
   describe('onTakeoffToolbarMenuClicked', () => {
-    [TakeoffBottomPanelType.Assemblies, TakeoffBottomPanelType.AuditTrail, TakeoffBottomPanelType.CustomItem, TakeoffBottomPanelType.EstimateAssemblies, TakeoffBottomPanelType.Favorites, TakeoffBottomPanelType.HVAC, TakeoffBottomPanelType.Library, TakeoffBottomPanelType.Recommended].forEach((testCase) => {
+    [
+      TakeoffBottomPanelType.Assemblies,
+      TakeoffBottomPanelType.AuditTrail,
+      TakeoffBottomPanelType.CustomItem,
+      TakeoffBottomPanelType.EstimateAssemblies,
+      TakeoffBottomPanelType.Favorites,
+      TakeoffBottomPanelType.HVAC,
+      TakeoffBottomPanelType.Library,
+      TakeoffBottomPanelType.Recommended,
+    ].forEach((testCase) => {
       it(`should set the ${testCase} bottom panel`, () => {
         component.activeBottomPanel = undefined;
 
@@ -139,5 +156,4 @@ describe('EstimateTakeoffComponent', () => {
       expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
     });
   });
-
 });

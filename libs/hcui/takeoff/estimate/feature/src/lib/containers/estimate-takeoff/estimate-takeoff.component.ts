@@ -7,16 +7,16 @@ import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { TakeoffContainerComponent } from '../../components/takeoff-container/takeoff-container.component';
 
 @Component({
   selector: 'mep-estimate-takeoff',
   templateUrl: './estimate-takeoff.component.html',
   styleUrls: ['./estimate-takeoff.component.scss'],
-  providers: [TakeoffPanelFacade]
+  providers: [TakeoffPanelFacade],
 })
 export class EstimateTakeoffComponent implements OnInit, OnDestroy {
-  @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
+  @ViewChild(TakeoffContainerComponent) takeoffBottomPanel: TakeoffContainerComponent;
 
   isDestroyed$ = new Subject<void>();
 
@@ -28,7 +28,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
     private router: Router,
     private stateService: StateService,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
-    private coreTakeoffFacade: CoreTakeoffFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade
   ) {
     this.router.events
       .pipe(
@@ -47,7 +47,9 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.isDestroyed$)).subscribe((takeoff) => {
       this.disableTakeoff = takeoff.isLinked;
     });
-    this.stateService.featureSaveEditedAssembly$.pipe(take(1)).subscribe((feature) => this.isSaveEditedAssembliesEnabled = feature);
+    this.stateService.featureSaveEditedAssembly$
+      .pipe(take(1))
+      .subscribe((feature) => (this.isSaveEditedAssembliesEnabled = feature));
   }
 
   private setActiveBottomPanel(panel: TakeoffBottomPanelType) {

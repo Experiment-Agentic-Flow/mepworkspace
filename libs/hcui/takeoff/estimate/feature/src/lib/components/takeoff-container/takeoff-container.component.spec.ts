@@ -23,11 +23,11 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
+import { TakeoffContainerComponent } from './takeoff-container.component';
 
-describe('TakeoffBottomPanelComponent', () => {
-  let component: TakeoffBottomPanelComponent;
-  let fixture: ComponentFixture<TakeoffBottomPanelComponent>;
+describe('TakeoffContainerComponent', () => {
+  let component: TakeoffContainerComponent;
+  let fixture: ComponentFixture<TakeoffContainerComponent>;
   let stateService: StateService;
   let coreTakeoffFacade: CoreTakeoffFacade;
 
@@ -46,7 +46,7 @@ describe('TakeoffBottomPanelComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [
-        TakeoffBottomPanelComponent,
+        TakeoffContainerComponent,
         MockComponent(TakeoffToolbarComponent),
         MockComponent(TakeoffAuditTrailComponent),
         MockComponent(HvacTakeoffComponent),
@@ -75,7 +75,7 @@ describe('TakeoffBottomPanelComponent', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+    fixture = TestBed.createComponent(TakeoffContainerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
@@ -160,7 +160,7 @@ describe('TakeoffBottomPanelComponent', () => {
 
   describe('Favorites', () => {
     const setupFixture = () => {
-      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      fixture = TestBed.createComponent(TakeoffContainerComponent);
       component = fixture.componentInstance;
       component.activePanel = TakeoffBottomPanelType.Favorites;
       fixture.detectChanges();
@@ -226,7 +226,7 @@ describe('TakeoffBottomPanelComponent', () => {
 
   describe('Recommended Takeoff', () => {
     const setupFixture = () => {
-      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      fixture = TestBed.createComponent(TakeoffContainerComponent);
       component = fixture.componentInstance;
       component.activePanel = TakeoffBottomPanelType.Recommended;
       fixture.detectChanges();
@@ -242,7 +242,7 @@ describe('TakeoffBottomPanelComponent', () => {
 
   describe('Assemblies', () => {
     const setupFixture = () => {
-      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      fixture = TestBed.createComponent(TakeoffContainerComponent);
       component = fixture.componentInstance;
       component.activePanel = TakeoffBottomPanelType.Assemblies;
       fixture.detectChanges();
@@ -257,7 +257,7 @@ describe('TakeoffBottomPanelComponent', () => {
 
   describe('Custom Items', () => {
     const setupFixture = () => {
-      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      fixture = TestBed.createComponent(TakeoffContainerComponent);
       component = fixture.componentInstance;
       component.activePanel = TakeoffBottomPanelType.CustomItem;
       fixture.detectChanges();
@@ -272,7 +272,7 @@ describe('TakeoffBottomPanelComponent', () => {
 
   describe('Estimate Assemblies', () => {
     const setupFixture = () => {
-      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      fixture = TestBed.createComponent(TakeoffContainerComponent);
       component = fixture.componentInstance;
       component.activePanel = TakeoffBottomPanelType.EstimateAssemblies;
       fixture.detectChanges();
@@ -288,7 +288,7 @@ describe('TakeoffBottomPanelComponent', () => {
   describe('Audit Trail', () => {
     let takeoffAuditTrailComponent: TakeoffAuditTrailComponent;
     beforeEach(() => {
-      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      fixture = TestBed.createComponent(TakeoffContainerComponent);
       component = fixture.componentInstance;
       component.activePanel = TakeoffBottomPanelType.AuditTrail;
       fixture.detectChanges();
@@ -313,7 +313,7 @@ describe('TakeoffBottomPanelComponent', () => {
       const eventMock = <any>{
         id: '123456',
       };
-      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      fixture = TestBed.createComponent(TakeoffContainerComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
