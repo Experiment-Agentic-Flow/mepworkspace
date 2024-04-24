@@ -61,7 +61,7 @@ describe('LibraryTakeoffEffects', () => {
   });
 
   describe('recommendedContentLoading$', () => {
-    it('should dispatch a contentLoadingForLinking action when recommended content has been selected for takeoff', () => {
+    it('should dispatch a contentLoading action when recommended content has been selected for takeoff', () => {
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
 
       actions$.next(LibraryTakeoffAction.takeoffRecommendedLibraryContent({ 
@@ -72,7 +72,7 @@ describe('LibraryTakeoffEffects', () => {
       const emits = [];
       effect.recommendedContentLoading$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingForLinking(selectedContent));
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading(selectedContent));
     });
   });
 

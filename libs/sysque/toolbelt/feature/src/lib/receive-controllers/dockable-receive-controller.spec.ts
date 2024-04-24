@@ -6,6 +6,7 @@ import { DockableReceiveController } from './dockable-receive-controller';
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../constants/global-constants';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
+import { FamilyInformationItem } from '../models/family-information-model';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
@@ -44,4 +45,14 @@ describe('DockableReceiveController', () => {
     );
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE, response);
   });
+
+  it('should update the family information response in local storage', () => {
+    const response = {} as FamilyInformationItem;
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    controller.CableTrayFamilyInformationResult(response);
+
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  });
+
 });

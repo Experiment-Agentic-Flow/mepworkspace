@@ -122,7 +122,7 @@ describe('CustomItemsTakeoffEffects', () => {
   });
 
   describe('loadingRecommendedCustomItem$', () => {
-    it('should dispatch a CoreTakeoffAction.contentLoadingForLinking action when content has been selected for takeoff', () => {
+    it('should dispatch a CoreTakeoffAction.contentLoading action when content has been selected for takeoff', () => {
       const content = {
         catalog: Catalog.Custom,
         itemId: 'itemId',
@@ -144,7 +144,7 @@ describe('CustomItemsTakeoffEffects', () => {
       effect.loadingRecommendedCustomItem$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        CoreTakeoffAction.contentLoadingForLinking({ catalog: content.catalog, itemId: content.itemId })
+        CoreTakeoffAction.contentLoading({ catalog: content.catalog, itemId: content.itemId })
       );
     });
   });
