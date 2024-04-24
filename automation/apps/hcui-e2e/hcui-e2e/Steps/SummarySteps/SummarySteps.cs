@@ -243,6 +243,8 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
       _navigationMenuPage.ClickSummaryLink();
+      _summaryPage.WaitForSummaryGridToBeVisible();
+      _summaryPage.WaitForSummaryToolBarToBeVisible();
     }
 
     [Given(@"the estimator navigate to summary page after takeoff multiple Trade Service item in Fullscreen Takeoff")]
@@ -252,6 +254,8 @@ namespace hcui_e2e.Steps.SummarySteps
       _tradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
       _commonHelper.Takeoff(_lengthBasedTradeService, quantity, true);
       _navigationMenuPage.ClickSummaryLink();
+      _summaryPage.WaitForSummaryGridToBeVisible();
+      _summaryPage.WaitForSummaryToolBarToBeVisible();
     }
 
     [Given(@"the estimator navigate to summary page after takeoff a count based Trade Service item in Graphical Takeoff")]
@@ -259,6 +263,8 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical();
       _navigationMenuPage.ClickSummaryLink();
+      _summaryPage.WaitForSummaryGridToBeVisible();
+      _summaryPage.WaitForSummaryToolBarToBeVisible();
     }
 
     [Given(@"the estimator navigate to summary page after takeoff multiple Trade Service item in Graphical Takeoff")]
@@ -266,6 +272,8 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       _commonHelper.CommonStepsToTakeoffMultipleTradeserviceitemsInGraphical();
       _navigationMenuPage.ClickSummaryLink();
+      _summaryPage.WaitForSummaryGridToBeVisible();
+      _summaryPage.WaitForSummaryToolBarToBeVisible();
     }
 
     [Given(@"the estimator navigate to summary page after takeoff a count based Assembly item in Fullscreen Takeoff")]
@@ -273,6 +281,8 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInFullscreen();
       _navigationMenuPage.ClickSummaryLink();
+      _summaryPage.WaitForSummaryGridToBeVisible();
+      _summaryPage.WaitForSummaryToolBarToBeVisible();
     }
 
     [When(@"the estimator edits net price for the content search item")]
@@ -340,6 +350,8 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       _commonHelper.CommonStepsToTakeoffAMultipleCustomItemsInGraphical();
       _navigationMenuPage.ClickSummaryLink();
+      _summaryPage.WaitForSummaryGridToBeVisible();
+      _summaryPage.WaitForSummaryToolBarToBeVisible();
     }
 
     [Then(@"the summary grid is displayed with no WBS grouping header")]
