@@ -4,6 +4,12 @@ import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-ac
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { SplitPrimaryDrawingUpdateOrchestratorEffects } from './split-primary-drawing-update.orchestrator.effects';
+import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import {
+  AnnotationGroupSaveObject,
+  AnnotationGroup
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SplitPrimaryDrawingUpdateOrchestratorEffects', () => {
   let actions$;
@@ -38,6 +44,42 @@ describe('SplitPrimaryDrawingUpdateOrchestratorEffects', () => {
       });
 
       expect(effects.broadcastUpdateLineItemByChangingAnnotationGroup$).toBeObservable(expected);
+    });
+  });
+
+
+  describe('broadcastSaveAnnotationGroups$', () => {
+    it('should call AnnotationActions.saveAnnotationGroups on SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroups action ', () => {
+      const unlinkedGroupToDelete = {
+        id: 'unlinked-group-to-delete-id-1',
+        estimateLineItemId: undefined,
+      } as AnnotationGroup;
+
+      const unlinkedGroupToSave = {
+        id: 'unlinked-group-to-save-id-1',
+        estimateLineItemId: undefined,
+      } as AnnotationGroup;
+
+      const payload = [
+        {
+          annotationGroup: unlinkedGroupToSave,
+          crudOperation: CrudOperation.save,
+        },
+        {
+          annotationGroup: unlinkedGroupToDelete,
+          crudOperation: CrudOperation.delete,
+        },
+      ] as AnnotationGroupSaveObject[];
+
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroups(payload),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationActions.saveAnnotationGroups(payload),
+      });
+
+      expect(effects.broadcastSaveAnnotationGroups$).toBeObservable(expected);
     });
   });
 });

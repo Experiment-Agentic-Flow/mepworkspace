@@ -1,26 +1,32 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LoadComponent } from './load.component';
-import { StoreModule } from '@ngrx/store';
 import { LoadFacade } from '../../../../../data-access/src';
 import { RouterModule } from '@angular/router';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { MockService } from 'ng-mocks';
+import { provideMockStore } from '@ngrx/store/testing';
 
 describe('LoadComponent', () => {
   let component: LoadComponent;
   let fixture: ComponentFixture<LoadComponent>;
+  let loadFacadeStub: LoadFacade;
 
   beforeEach(async () => {
+    loadFacadeStub = MockService(LoadFacade);
     await TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({}), RouterModule.forRoot([]), LoadComponent, BrowserAnimationsModule],
-      providers: [LoadFacade]
+      imports: [LoadComponent, BrowserAnimationsModule, RouterModule.forRoot([])],
+      providers: [{provide: LoadFacade, loadFacadeStub}, provideMockStore()]
     }).compileComponents();
-
+  });
+   
+  function createComponent(){
     fixture = TestBed.createComponent(LoadComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }
 
   it('should create', () => {
+    createComponent();
     expect(component).toBeTruthy();
   });
 });

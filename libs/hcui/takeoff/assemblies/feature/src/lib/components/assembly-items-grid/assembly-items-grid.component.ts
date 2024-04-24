@@ -18,6 +18,8 @@ import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-assembly-items',
@@ -48,7 +50,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   hasAllLengthItems = false;
   isInEditMode = false;
   isInLinkingMode = false;
-  isTakeoffMeasureReadOnly = false;
+  isLinked = false;
 
   featureDisableEditorOnCertainCells = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
   featurePreventDeletingRequiredItem = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
@@ -61,9 +63,15 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService,
     private dialogService: MepDialogService) {
+
+      this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe(takeoff => {
+        this.isInEditMode = takeoff.mode === TakeoffMode.Edit;
+        this.isInLinkingMode = takeoff.isLinked;
+      });
   }
 
   ngOnInit() {
+    
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
 
     this.gridOptions = createGridOptions({
@@ -88,26 +96,18 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       this.licenseFacade.featureFlagData$,
       this.assemblyItemsFacade.assemblyItems$, 
       this.assemblyFacade.assemblyType$, 
-      this.coreTakeoffFacade.isInEditMode$, 
-      this.coreTakeoffFacade.measureReadOnly$,
-      this.coreTakeoffFacade.isInLinkingMode$
+      this.coreTakeoffFacade.activeTakeoff$,
     ]).pipe(      
       takeUntil(this.unsubscribe$))
       .subscribe(([
         featureFlagData,
         items, 
         assemblyType, 
-        isInEditMode, 
-        isTakeoffMeasureReadOnly,
-        isInLinkingMode
+        activeTakeoff,
       ]) => {
         this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
         this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
-
-        this.isInEditMode = isInEditMode === true;
-        this.isInLinkingMode = isInLinkingMode === true;
-
-        this.initReadOnly(isTakeoffMeasureReadOnly === true);
+        this.initReadOnly(activeTakeoff.isLinked);
 
         this.initFromAssemblyType(assemblyType);
         this.initFromAssemblyItems(items);
@@ -116,11 +116,11 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       });
   }
 
-  initReadOnly(isTakeoffMeasureReadOnly: boolean) {
-    if (isTakeoffMeasureReadOnly != this.isTakeoffMeasureReadOnly)
-      this.handleIsMeasureReadonlyChanged(isTakeoffMeasureReadOnly);
+  initReadOnly(isLinked: boolean) {
+    if (isLinked != this.isLinked)
+      this.handleIsMeasureReadonlyChanged(isLinked);
 
-    this.isTakeoffMeasureReadOnly = isTakeoffMeasureReadOnly;
+    this.isLinked = isLinked;
   }  
 
   initFromAssemblyType(assemblyType: AssemblyType) {
@@ -170,7 +170,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   measureIsNotEditable() {
-    return (this.isInEditMode && this.isTakeoffMeasureReadOnly) || this.isInLinkingMode;
+    return (this.isInEditMode && this.isLinked) || this.isInLinkingMode;
   }
   
   disableCellEditor(dataField: string, rowIndex: number, rowData: any): boolean {
@@ -322,7 +322,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   private handleIsMeasureReadonlyChanged(readonly: boolean) {
     
-    if ( ! this.featureDisableEditorOnCertainCells) {
+    if (!this.featureDisableEditorOnCertainCells) {
 
       // This code disables measureType editing on a whole column, but 
       // we do disabling of measureType on a per-cell basis now 

@@ -33,6 +33,8 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -69,6 +71,11 @@ describe('Orchestration effects', () => {
       getRegionalWbsReferenceDataByTierAndIndustry() {},
     };
 
+    const licenseFacadeStub: LicenseFacade = <any>{
+      featureProFixedWBS$: EMPTY,
+      featureEstimateLevelWBS$: EMPTY
+    };
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -88,6 +95,7 @@ describe('Orchestration effects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -166,10 +174,13 @@ describe('Orchestration effects', () => {
   });
 
   describe('createEstimateWhenNewProjectWasCreated$', () => {
-    it('should dispatch actions to selectProject and createEstimate when createProjectFromEstimateCreationSuccess is dispatched', () => {
+    it('should dispatch actions to selectProject and createEstimate when createProjectFromEstimateCreationSuccess is dispatched and no featureEstimateLevelWBS', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
       estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureEstimateLevelWBS$ = of(false);
 
       actions$ = hot('a', {
         a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
@@ -181,6 +192,112 @@ describe('Orchestration effects', () => {
         hot('(ab)', {
           a: ProjectsActions.selectProject('test'),
           b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
+        })
+      );
+    });
+    it('should dispatch actions to selectProject and createEstimateWithWbs when createProjectFromEstimateCreationSuccess is dispatched and featureEstimateLevelWBS', () => {
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
+      estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureEstimateLevelWBS$ = of(true);
+
+      actions$ = hot('a', {
+        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.createEstimateWhenNewProjectWasCreated$).toBeObservable(
+        hot('(ab)', {
+          a: ProjectsActions.selectProject('test'),
+          b: HcuiEstimateActions.createEstimateWithWbs({ estimate: <any>{ projectId: 'test' } }),
+        })
+      );
+    });
+  });
+
+  describe('createWbsForEstimates$', () => {
+    it('should dispatch a saveWbsForEstimate action when createEstimateWithWbs is dispatched', () => {
+      const CUSTOMER_FOREST_ID = 'customerForestId';
+      const ESTIMATE_ID = 'estimateId';
+      const wbsFacade = TestBed.inject(WbsFacade);
+      wbsFacade.customerForestId$ = of(CUSTOMER_FOREST_ID);
+
+      actions$ = hot('a', {
+        a: HcuiEstimateActions.createEstimateWithWbs({
+        estimate:{ id: ESTIMATE_ID, region: 'US', industry: DiscriminatorIndustry.Electrical } as HcuiEstimateViewModel
+        }),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.createWbsForEstimates$).toBeObservable(
+        hot('a', {
+          a: WbsActions.saveWbsForEstimate({
+            wbsEstimateFilter: {
+              industry: DiscriminatorIndustry.Electrical,
+              region: 'US',
+              customerForestId: CUSTOMER_FOREST_ID,
+              estimateId: ESTIMATE_ID
+            },
+            estimate: <any>{
+              id: ESTIMATE_ID,
+              region: 'US',
+              industry: DiscriminatorIndustry.Electrical
+            }
+          }),
+        })
+      );
+    });
+
+    it('should dispatch a createEstimate action when saveWbsForEstimateSuccess is dispatched', () => {
+      actions$ = hot('a', {
+        a: WbsActions.saveWbsForEstimateSuccess({ wbsEstimateTrees: <WorkBreakdownTree[]>[{
+          id: 'treeId',
+          name: 'treeName',
+          color: 'red',
+          description: 'estimateId'
+        }],
+        estimate: <any>{
+          id: 'estimateId',
+          industry: DiscriminatorIndustry.Electrical,
+          region: 'US',
+          workBreakdownTreeList: []
+        } }),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.createEstimateWhenWbsWasCreated$).toBeObservable(
+        hot('a', {
+          a: EstimateActions.createEstimate({
+            estimate: <any>{
+              id: 'estimateId',
+              industry: DiscriminatorIndustry.Electrical,
+              region: 'US',
+              workBreakdownTreeList: [{
+                id: 'treeId',
+                name: 'treeName',
+                color: 'red',
+                description: 'estimateId'
+              }]
+            }
+          })
+        })
+      );
+    });
+
+    it('should dispatch a failedEstimateWithWbsCreation action when saveWbsForEstimateError is dispatched', () => {
+      actions$ = hot('a', {
+        a: WbsActions.saveWbsForEstimateError()});
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.failedEstimateWithWbsCreation$).toBeObservable(
+        hot('a', {
+          a: HcuiEstimateActions.failedEstimateWithWbsCreation()
         })
       );
     });
@@ -677,18 +794,25 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it(`should dispatch ${LayersActions.initializeEstimateTree}
-        and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
-        and ${ItemManagerActions.clearSelectedFavorite}
+  it(`should dispatch ${LayersActions.initializeEstimateTree},
+        ${AnnotationsActions.updateCurrentAdderOrElevationValue},
+        ${ItemManagerActions.clearSelectedFavorite}
+        and ${ProjectsActions.selectProject}
         actions on ${HcuiEstimateActions.duplicateEstimateSuccess}`, () => {
-    actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: <any>{} }) });
+    const projectId = 'proj1';
+    actions$ = hot('a', {
+      a: HcuiEstimateActions.duplicateEstimateSuccess({
+        duplicateEstimateInformation: <any>{ estimate: <any>{ projectId: projectId } },
+      }),
+    });
     const subject = TestBed.inject(OrchestrationEffects);
 
     expect(subject.duplicateEstimateSuccess$).toBeObservable(
-      cold('(abc)', {
+      cold('(abcd)', {
         a: LayersActions.initializeEstimateTree(),
         b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         c: ItemManagerActions.clearSelectedFavorite(),
+        d: ProjectsActions.selectProject(projectId),
       })
     );
   });
@@ -697,7 +821,11 @@ describe('Orchestration effects', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
 
-    actions$ = hot('--a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: <any>{} }) });
+    actions$ = hot('--a', {
+      a: HcuiEstimateActions.duplicateEstimateSuccess({
+        duplicateEstimateInformation: <any>{ estimate: <any>{ projectId: '12' } },
+      }),
+    });
 
     const subject = TestBed.inject(OrchestrationEffects);
     subject.duplicateEstimateSuccess$.subscribe();

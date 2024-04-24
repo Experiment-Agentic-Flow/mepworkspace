@@ -404,4 +404,24 @@ describe('BomService', () => {
       expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/boms/${bomId}`);
     });
   });
+
+  describe('batchDeleteBomLines', () => {
+    it('should delete bom lines', () => {
+      TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
+      const bomLineIds = ['bom-line-id-1', 'bom-line-id-2', 'bom-line-id-3'];
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(BomService);
+
+      const results = [];
+      subject.batchDeleteBomLines({Ids: bomLineIds}).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/bomLines:batchDelete`);
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/bomLines:batchDelete`);
+    });
+  });
 });

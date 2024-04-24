@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
-import { DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
+import { DevExtremeModule, DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
@@ -36,6 +36,8 @@ describe('CategoryScopeComponent', () => {
     getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
     updateLocalStorage: jest.fn().mockReturnValue([]),
     deleteItem: jest.fn().mockRejectedValue(DeleteItemReturnCodes.Success),
+    getAddFamilyInformationDialogType: jest.fn().mockReturnValue(''),
+    createAddFamilyInformationBasedOnItemType: jest.fn().mockReturnValue([])
   };
 
   const fittingItem1: Item = {
@@ -84,6 +86,20 @@ describe('CategoryScopeComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
+    systemName: '',
+    isFromEdit: false,
+    isFromDuplicate: false,
+    electricalType: '',
+    isClearence: false,
+    partType: '',
+    isWall: false,
+    connectorCount: 0,
+    serviceTypeColor: '',
+    lineWeight: '',
+    linePattern: '',
+    length: '',
+    serviceTypes: [],
+    supportDiscipline: ''
   };
 
   const fittingItem2: Item = {
@@ -132,6 +148,20 @@ describe('CategoryScopeComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
+    systemName: '',
+    isFromEdit: false,
+    isFromDuplicate: false,
+    electricalType: '',
+    isClearence: false,
+    partType: '',
+    isWall: false,
+    connectorCount: 0,
+    serviceTypeColor: '',
+    lineWeight: '',
+    linePattern: '',
+    length: '',
+    serviceTypes: [],
+    supportDiscipline: ''
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -178,6 +208,20 @@ describe('CategoryScopeComponent', () => {
     bendType: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
+    systemName: '',
+    isFromEdit: false,
+    isFromDuplicate: false,
+    electricalType: '',
+    isClearence: false,
+    partType: '',
+    isWall: false,
+    connectorCount: 0,
+    serviceTypeColor: '',
+    lineWeight: '',
+    linePattern: '',
+    length: '',
+    serviceTypes: [],
+    supportDiscipline: ''
   };
 
   beforeEach(() => {
@@ -186,12 +230,13 @@ describe('CategoryScopeComponent', () => {
 
   afterEach(() => {
     jest.clearAllTimers();
+    clearTimeout(component.tooltipTimeout);
   });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CategoryScopeComponent],
-      imports: [DxSelectBoxModule],
+      imports: [DxSelectBoxModule, DevExtremeModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade }],
     }).compileComponents();
@@ -274,6 +319,20 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -328,6 +387,20 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -382,6 +455,20 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -436,6 +523,20 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -501,19 +602,23 @@ describe('CategoryScopeComponent', () => {
     expect(component.fittingsList[1].tooltipVisible).toBe(false); // because tooltipVisible will be set to true after 500ms
   });
 
-  it('should set tooltipVisible to true for the fitting at index i after 1000ms', () => {
+  it('should set tooltipVisible to true for the fitting at index i after 3000ms', () => {
+    const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
     const i = 1;
     component.fittingsList = [fittingItem1, fittingItem2];
     component.showTooltip = true;
 
     component.tooltipMouseEnter(i);
-    jest.advanceTimersByTime(1000);
+    jest.advanceTimersByTime(3000);
 
     expect(component.fittingsList[0].tooltipVisible).toBe(false);
     expect(component.fittingsList[1].tooltipVisible).toBe(true);
+    jest.runAllTimers();
+    expect(cdrSpy).toHaveBeenCalled();
   });
 
   it('should hide tooltip for the specified fitting item on mouse leave', () => {
+    const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
     const event = {
       relatedTarget: {
         classList: {
@@ -526,10 +631,12 @@ describe('CategoryScopeComponent', () => {
 
     component.tooltipMouseLeave(event, index);
 
-    expect(component.fittingsList[index].tooltipVisible).toBe(true);
+    expect(component.fittingsList[index].tooltipVisible).toBe(false);
+    expect(cdrSpy).toHaveBeenCalled();
   });
 
   it('should hide tooltip for all fitting items except the specified one on mouse leave', () => {
+    const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
     const event = {
       relatedTarget: {
         classList: {
@@ -544,6 +651,7 @@ describe('CategoryScopeComponent', () => {
 
     expect(component.fittingsList[0].tooltipVisible).toBe(false);
     expect(component.fittingsList[1].tooltipVisible).toBe(false);
+    expect(cdrSpy).toHaveBeenCalled();
   });
 
   it('should add "Copy" and "Duplicate" to defaultItems for key Dockable', () => {
@@ -594,6 +702,20 @@ describe('CategoryScopeComponent', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     component.updateMenuItems(item);
 
@@ -653,6 +775,20 @@ describe('CategoryScopeComponent', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     component.updateMenuItems(item);
 
@@ -707,6 +843,20 @@ describe('CategoryScopeComponent', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: ''
     };
     component.updateMenuItems(item);
 
@@ -1076,6 +1226,54 @@ describe('CategoryScopeComponent', () => {
     expect(component.caseErrorEnableDisable).toHaveBeenCalled();
   });
 
+  it('should handle Edit', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Edit } };
+    const index = 0;
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(fittingItem1.isFromEdit).toEqual(true);
+  });
+
+  it('should handle Duplicate', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Duplicate } };
+    const index = 0;
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(fittingItem1.isFromDuplicate).toEqual(true);
+  });
+
+  it('should handle Edit', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Edit } };
+    const index = 0;
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(fittingItem1.isFromEdit).toEqual(true);
+  });
+
+  it('should handle Duplicate', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Duplicate } };
+    const index = 0;
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(fittingItem1.isFromDuplicate).toEqual(true);
+  });
+
   //#region manage mode styling tests
   it('should have the category-container-manage-mode class when in manage mode', () => {
     component.manageMode = true;
@@ -1213,5 +1411,83 @@ describe('CategoryScopeComponent', () => {
     component.addFittingClickedNotification();
 
     expect(updateLocalStorageSpy).toHaveBeenCalled();
+  });
+
+  it('should return correct tooltip data', () => {
+    const item: Item = {
+      ...fittingItem1,
+      name: 'Test Name',
+      displayPosition: 'Test Position',
+      tooltipVisible: true
+    };
+    const key = 'key1';
+
+    const expectedTooltipItems = [];
+    mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
+
+    const result = component.getTooltipInputData(item, key);
+
+    expect(result).toEqual({
+      tooltipItems: expectedTooltipItems,
+      fittingName: 'Test Name',
+      target: '#s_Test Position-key1',
+      isHidden: true
+    });
+
+    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.firstCategory);
+  });
+
+  it('should handle when tooltipVisible is false', () => {
+    const item: Item = {
+      ...fittingItem1,
+      name: 'Test Name',
+      displayPosition: 'Test Position',
+      tooltipVisible: false
+    };
+    const key = 'key1';
+
+    const expectedTooltipItems = [];
+    mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
+
+    const result = component.getTooltipInputData(item, key);
+
+    expect(result).toEqual({
+      tooltipItems: expectedTooltipItems,
+      fittingName: 'Test Name',
+      target: '#s_Test Position-key1',
+      isHidden: false
+    });
+
+    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.firstCategory);
+  });
+
+  it('should hadle handleStorageEvent', () => {
+    const response = {
+      Data: {
+        ServiceTypes: [],
+        ElectricalType: '',
+        IsClearence: false,
+        PartType: '',
+        FittingType: '',
+        Angle: '',
+        IsWall: false,
+        BendType: '',
+        ConnectorCount: 0,
+        ServiceTypeColor: '',
+        LineWeight: '',
+        LinePattern: '',
+        Length: ''
+      },
+      ReturnCode: 0,
+      DialogType: 0
+    };
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationResponse',
+      newValue: JSON.stringify(response),
+    });
+
+    component.handleStorageEvent(event);
+
+    expect(mockCategoryScopeFacade.createAddFamilyInformationBasedOnItemType).toBeCalledWith(response.DialogType);
   });
 });

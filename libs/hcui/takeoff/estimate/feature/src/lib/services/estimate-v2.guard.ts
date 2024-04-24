@@ -18,9 +18,9 @@ export class EstimateV2Guard  {
   canActivate(
     next: ActivatedRouteSnapshot
   ): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
-    return this.stateService.allDrawings$.pipe(
-      switchMap((allDrawings) => {
-        const hasDigitalDrawing = allDrawings?.some((d) => d.isDigitalDrawing);
+    return this.stateService.allActiveDrawings$.pipe(
+      switchMap((allActiveDrawings) => {
+        const hasDigitalDrawing = allActiveDrawings?.some((d) => d.isDigitalDrawing);
 
         // Else: redirect to new graphical or new estimate takeoff
         if (next.routeConfig.path.includes('graphical-takeoff')) {

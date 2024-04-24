@@ -52,7 +52,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       activeDrawingScale$: EMPTY,
       drawingsListFilterText$: EMPTY,
       selectedDrawing$: EMPTY,
-      currentDrawings$: EMPTY,
+      currentActiveDrawings$: EMPTY,
     });
     spyOnAllFunctions(drawingsFacade);
 
@@ -445,14 +445,14 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  describe('currentDrawings$', () => {
+  describe('currentActiveDrawings$', () => {
     it('should emit current drawings', (done) => {
-      drawingsFacade.currentDrawings$ = of(<Drawing[]>[{ id: 'drawing-id-1' }]);
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[{ id: 'drawing-id-1' }]);
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .currentDrawings$.pipe(take(1))
-        .subscribe((currentDrawings) => {
-          expect(currentDrawings).toEqual(<Drawing[]>[{ id: 'drawing-id-1' }]);
+        .currentActiveDrawings$.pipe(take(1))
+        .subscribe((currentActiveDrawings) => {
+          expect(currentActiveDrawings).toEqual(<Drawing[]>[{ id: 'drawing-id-1' }]);
           done();
         });
     });

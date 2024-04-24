@@ -168,7 +168,7 @@ describe('ContentListManagementService', () => {
   });
 
   describe('loadListItems', () => {
-    it('should get list items based on list id', () => {
+    it('should get list items based on list id and source filters', () => {
       const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
 
       const listId = 'list-id';
@@ -191,6 +191,33 @@ describe('ContentListManagementService', () => {
       const testRequest = httpTestingController.expectOne(
         `${listManagementURI}/contentlist/lists/${listId}/items?sourceFilters=source-1&sourceFilters=source-2`
       );
+      testRequest.flush({ data });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(emits[0]).toEqual(data);
+    });
+
+    it('should get list items based on list id', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+
+      const listId = 'list-id';
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+
+      const data = [
+        {
+          description: 'item-description',
+          sourceIdentifier: 'item-id',
+          itemProps: { prop: 'item-prop' },
+          source: 'source',
+          sourceName: 'source-name',
+        },
+      ];
+
+      subject.loadListItems(listId).subscribe((response) => emits.push(response));
+
+      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/lists/${listId}/items`);
       testRequest.flush({ data });
 
       expect(testRequest.request.method).toEqual('GET');

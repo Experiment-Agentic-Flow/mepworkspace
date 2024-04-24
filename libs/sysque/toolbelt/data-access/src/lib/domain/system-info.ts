@@ -8,4 +8,6 @@ export interface SystemInfo {
     id: string
     inVisibility: string
     systemShape: string
+    isHangerEnabled: boolean
+    isClearance: boolean
   }
