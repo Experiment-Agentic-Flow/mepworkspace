@@ -8,6 +8,7 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { BehaviorSubject, Observable, Subject, combineLatest, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 
 
 @Component({
@@ -25,17 +26,19 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   showAssembliesTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
   isSaveEditedAssembliesEnabled: boolean;
+  isPrimaryDrawingLoaded = false;
 
   private selectedEstimateId: string;
   private userId: string;
   private unsubscribe$ = new Subject<void>();
-  isTakeoffDisabled$ = new BehaviorSubject(false);
+  isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
+  isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
   constructor(
     private stateService: StateService,
     private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private coreTakeofFacade: CoreTakeoffFacade
+    private coreTakeofFacade: CoreTakeoffFacade,
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
@@ -91,12 +94,29 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     this.updateTakeoffLengthOnAnnotationDrawn();
 
     this.estimateTakeoffFacade.linkAnnotation$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
-      this.isTakeoffDisabled$.next(true);
+      this.isTakeoffToolbarDisabled$.next(true);
+      this.isTakeoffBottomPanelDisabled$.next(true);
+
     });
 
     this.estimateTakeoffFacade.toggleTakeoff$.pipe(takeUntilDestroyed(this.destroy))
       .subscribe((toggleTakeoff) => {
-        this.isTakeoffDisabled$.next(toggleTakeoff.toggleTakeoff);
+        this.isTakeoffToolbarDisabled$.next(toggleTakeoff.toggleTakeoff);
+        this.isTakeoffBottomPanelDisabled$.next(toggleTakeoff.toggleTakeoff);
+      });
+
+      this.coreTakeofFacade.takeoffStarted$
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe((takeoff) => {
+        let isPrimaryDrawingDisabled = takeoff.mode === TakeoffMode.Edit || takeoff.isLinked;
+        this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(isPrimaryDrawingDisabled);
+        this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
+      });
+
+    this.estimateTakeoffFacade.broadcastedSetIsPrimaryDrawingLoaded$
+      .pipe(take(1))
+      .subscribe((action) => {
+        this.isPrimaryDrawingLoaded = action.payload.isPrimaryDrawingLoaded;
       });
   }
 

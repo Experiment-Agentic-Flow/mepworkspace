@@ -101,6 +101,9 @@
       "itemDescription": "Item Description",
       "size": "Size",
       "manufacturer": "Manufacturer",
+      "material": "Material",
+      "color": "Colour",
+      "finish": "Finish",
       "vendor": "Supplier",
       "supplier": "Supplier",
       "quoteRequest": "Quote Request",
@@ -478,7 +481,8 @@
       "general": " ",
       "expenses": "Overheads",
       "finalTotalMarkup": "Final Total Markups and Taxes",
-      "estimateExportButton": "Download Estimate"
+      "estimateExportButton": "Download Estimate",
+      "estimateGenerateQuotationButton": "Generate Quotation"
     },
     "grid": {
       "noData": "No data"
@@ -1012,7 +1016,8 @@
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
       "addTagFail": "Failed to add tag",
       "deleteTagFail": "Failed to delete tag",
-      "addTagSuccess": "Tag successfully added"
+      "addTagSuccess": "Tag successfully added",
+      "deleteTagSuccess": "Tag successfully deleted"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Tag name is required",

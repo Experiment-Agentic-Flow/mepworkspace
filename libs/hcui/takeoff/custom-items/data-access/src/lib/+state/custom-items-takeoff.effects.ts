@@ -68,11 +68,11 @@ export class CustomItemsTakeoffEffects {
       )
     )
   );
-
+  
   loadingRecommendedCustomItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.recommendedContentSelected),
-      map((action) => CoreTakeoffAction.contentLoadingForLinking({ catalog: action.content.catalog, itemId: action.content.itemId })
+      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.content.catalog, itemId: action.content.itemId })
       )
     )
   );
@@ -81,7 +81,6 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.recommendedContentSelected),
       // Delay to ensure isAnyFormControlInvalid$ enables the takeoff panel form commit button when valid
-      delay(100),
       map((action) =>
         CoreTakeoffAction.detailsLoaded({
           count: !!action.annotationCount ? action.annotationCount : undefined,
@@ -104,7 +103,7 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(CustomItemsTakeoffSearchActions.contentSelected, CustomItemsTakeoffAction.recommendedContentSelected),
       // Delay to ensure price is loaded after details are loaded
-      delay(100),
+      //delay(100),
       map((action) =>
         CoreTakeoffAction.pricingLoaded({
           price: action.content.unitPrice,
@@ -118,7 +117,7 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(CustomItemsTakeoffSearchActions.contentSelected, CustomItemsTakeoffAction.recommendedContentSelected),
       // Delay to ensure labor is loaded after details are loaded
-      delay(100),
+      //delay(100),
       map((action) =>
         CoreTakeoffAction.laborLoaded({
           labor: action.content.labor,

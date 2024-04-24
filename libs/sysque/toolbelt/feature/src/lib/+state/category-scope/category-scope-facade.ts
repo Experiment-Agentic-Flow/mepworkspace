@@ -20,23 +20,29 @@ import { createDialog } from "../../popup-dialog-factory/popup-dialog.facade";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
 import { Store } from "@ngrx/store";
 import { sendPopupRoutingAction } from '../../+state/toolbelt.actions';
+import { GetAddFamilyInformationDialogType } from "../add-family-information/add-family-information-actions";
+import { AddFamilyInformationTypeDialog, InputData } from "../../models/family-information-model";
+import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
+import { AddFittingsReceiveController } from "../../receive-controllers/add-fittings-receive-controller";
 
 @Injectable({
     providedIn: 'root'
 })
 export class CategoryScopeFacade implements ICategoryScopeFacade {
-    constructor(private localStorageService: LocalStorageService, private backendService: BackendService, private store: Store) { }
+    constructor(private readonly receiveMessageHandler: ReceiveMessageHandler, private localStorageService: LocalStorageService, private backendService: BackendService, private store: Store) { 
+        this.receiveMessageHandler.registerController(new AddFittingsReceiveController(this.localStorageService))
+    }
 
     getLocalStorageUpdate(): BehaviorSubject<string> {
         return this.localStorageService.localStorageUpdate$;
     }
-    
-    updateLocalStorage(key:string,value:any): void {
-         this.localStorageService.updateDispatchLocalStorage(key, value);
+
+    updateLocalStorage(key: string, value: any): void {
+        this.localStorageService.updateDispatchLocalStorage(key, value);
     }
 
-    menuItemsUpdate(item: Item, defaultCategory: string, windowName: string): any{
-        return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName);
+    menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory : string): any{
+        return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory);
     }
 
     downloadFitting(itemId: string): boolean {
@@ -47,11 +53,11 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     }
 
-    getTooltipItemInfo(item: Item, category: string): TooltipItem[]{
+    getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
         return new TooltipItemInfo().getTooltipItemInfo(item, category);
     }
 
-    setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes{
+    setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes {
         return this.backendService.setRemoveDefaultFitting(menuItemFitting, isDefault);
     }
 
@@ -59,40 +65,43 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         this.localStorageService.localStorageUpdate$.next(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
     }
 
-    enableDisableFitting(menuItemFitting: MenuItemProperties): FittingEnableDisableReturnCodes{
+    enableDisableFitting(menuItemFitting: MenuItemProperties): FittingEnableDisableReturnCodes {
         return this.backendService.enableDisableFitting(menuItemFitting);
     }
 
     getLocalStorageUpdateForCopiedItems(): string[] {
-       return this.localStorageService.getStorage(GlobalConstants.CopiedItems);
+        return this.localStorageService.getStorage(GlobalConstants.CopiedItems);
     }
 
-    deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes{
+    deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes {
         return this.backendService.deleteItem(menuItemProperties);
     }
 
-    createAddFamilyInformationBasedOnItemType(): void{
-        //TODO
-        //will be implemented in the next PRs
-        //call add family information service: GetAddFamilyInformation (item Item) : (updatedItem: Item, dialog: AddFamilyTypeDialog, message:  AddFamilyInformationReturnCodes)
-        //based on AddFamilyTypeDialog show the needed dialog
-        //for the moment we create only the cable tray family information dialog
+    getSystemState(): any {
+        return this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    }
+
+    public getAddFamilyInformationDialogType(item: Item): void {
+        //set selected system 
+        const selectedSystem = this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE).selectedSystem ?? '';
+        item.systemName = selectedSystem;
+        //dispatch action to get dialog type
+        let inputData = new InputData(item);
+        this.store.dispatch(GetAddFamilyInformationDialogType({ data: inputData }));
+    }
+
+    public createAddFamilyInformationBasedOnItemType(dialogType: AddFamilyInformationTypeDialog): void {
         let sysquePopupConfig = new SysquePopupConfig();
-        // switch (AddFamilyTypeDialog){
-        //     case AddFamilyTypeDialog.CableTrayDialog:
+        switch (dialogType) {
+            case AddFamilyInformationTypeDialog.CableTrayDialog:
                 createDialog(sysquePopupConfig, GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG);
                 this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
-        //         break;
-        //     case AddFamilyTypeDialog.ConduitDialog:
-        //         //create dialog for conduit
-        //         break;
-        //         case AddFamilyTypeDialog.FieldFab:
-        //         //create dialog for field fab
-        //         break;
-        //    // etc
-        //    default:
-        //         break;
-        // }
-       
+            case AddFamilyInformationTypeDialog.ConduitDialog:
+            // createDialog(sysquePopupConfig, GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG);
+            // this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+            default:
+                break;
+        }
+
     }
 }

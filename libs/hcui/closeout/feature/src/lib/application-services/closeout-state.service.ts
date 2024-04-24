@@ -11,7 +11,7 @@ export abstract class CloseoutStateService {
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
   abstract estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
-  abstract allDrawings$: Observable<Drawing[]>;
+  abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
 
   abstract exportEstimate(selectedEstimateId: Estimate);

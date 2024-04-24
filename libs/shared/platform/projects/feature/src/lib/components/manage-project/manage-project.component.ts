@@ -387,12 +387,12 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   private getAddressFromForm(civicAddressForm: FormGroup) {
     return {
-      address: civicAddressForm.value.address1,
-      addressLine2: civicAddressForm.value.address2,
-      city: civicAddressForm.value.city,
-      state: civicAddressForm.value.stateProvince,
-      country: civicAddressForm.value.country,
-      postalCode: civicAddressForm.value.postalCode,
+      address: civicAddressForm.value.address1 ?? '',
+      addressLine2: civicAddressForm.value.address2 ?? '',
+      city: civicAddressForm.value.city ?? '',
+      state: civicAddressForm.value.stateProvince ?? '',
+      country: civicAddressForm.value.country ?? '',
+      postalCode: civicAddressForm.value.postalCode ?? '',
     } as AddressRequest;
   }
 

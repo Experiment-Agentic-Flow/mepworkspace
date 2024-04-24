@@ -1,11 +1,10 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
-import { HcuiEstimatesFacade, manageEstimate } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
   DRAFT,
   EstimateInfo,
@@ -22,6 +21,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -252,7 +252,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedProject = this.createNewProjectOption;
     }
 
-
     this.lastDuplicateEstimateId = localStorage.getItem('lastDuplicateEstimateId-' + this.userId);
 
     if (this.lastDuplicateEstimateId) {
@@ -262,7 +261,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     } else {
       this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
     }
-
   }
 
   onShowing() {
@@ -408,6 +406,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (isTemplateEstimateSelected && this.isNewEstimate) {
       this.handleCreateEstimateFromTemplate();
     } else {
+      if(this.isNewEstimate && this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+        this.handleCreateEstimateFromTemplate();
+        return;
+      }
+
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
         this.estimateFacade.manageEstimateWithNewProject(
           this.estimateViewModel,
@@ -552,7 +555,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     this.estimateFacade.duplicateEstimate(
-      this.selectedEstimateForCopy.id,
+      this.selectedEstimateForCopy?.id,
       this.estimateViewModel,
       generateNewProject,
       this.userId,
