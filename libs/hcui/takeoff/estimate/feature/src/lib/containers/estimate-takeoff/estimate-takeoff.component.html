@@ -1,12 +1,12 @@
 <div class="estimate-takeoff hasBreadcrumbs" id="estimateTakeoffFeature">
   <div class="col-12 takeoff-container">
     <mep-takeoff-bottom-panel
-            [showNextButton]="false"
-            (onTakeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"
-            [allowCombinePrimaryDrawing]="false"
-            [activePanel]="activeBottomPanel"
-          >
-          </mep-takeoff-bottom-panel>
+      [isAddTakeoffDisabled]="disableTakeoff"
+      (onTakeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"
+      [allowCombinePrimaryDrawing]="false"
+      [activePanel]="activeBottomPanel"
+    >
+    </mep-takeoff-bottom-panel>
   </div>
   <div>
     <mep-takeoff-replace-item (replacementSuccess)="onReplacementSuccess()"></mep-takeoff-replace-item>

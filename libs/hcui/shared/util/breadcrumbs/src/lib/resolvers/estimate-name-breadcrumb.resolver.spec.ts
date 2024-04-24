@@ -40,7 +40,7 @@ describe('EstimateNameBreadcrumbResolver', () => {
 
     const expectedBreadcrumbsData: BreadcrumbData = {
       name: estimate.name,
-      path: 'estimate-takeoff/audit-trail',
+      path: 'estimate-takeoff',
     };
 
     let result: any;
