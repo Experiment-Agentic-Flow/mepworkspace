@@ -121,13 +121,11 @@ const estimatesReducer = createReducer(
     const estimateInfoIndex = state.allEstimatesInfo.findIndex((estimate: Estimate) => estimate.id === action.id);
 
     const oldEstimatesInfo = [...state.allEstimatesInfo];
-
     oldEstimatesInfo.splice(estimateInfoIndex, 1);
 
     return {
       ...state,
       selectedEstimate: null,
-
       allEstimatesInfo: oldEstimatesInfo,
     };
   }),
