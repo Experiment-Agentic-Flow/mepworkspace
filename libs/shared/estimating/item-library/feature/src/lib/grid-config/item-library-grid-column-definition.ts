@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import {
   MEPColumnOptions,
   createColumnOptions,
+  createRangeRule,
   createRequiredRule,
   defaultRequiredRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -34,7 +35,9 @@ export class ItemLibraryGridColumnDefinition {
         sortIndex: 0,
         sortOrder: 'asc',
         validationRules: [
-          createRequiredRule({ message: this.translocoService.translate(`${featureScopeName}.columns.description.requiredError`) }),
+          createRequiredRule({
+            message: this.translocoService.translate(`${featureScopeName}.columns.description.requiredError`),
+          }),
         ],
       }),
 
@@ -65,11 +68,18 @@ export class ItemLibraryGridColumnDefinition {
       createColumnOptions({
         alignment: 'right',
         allowEditing: true,
-        caption: `${this.translocoService.translate(`${featureScopeName}.columns.price`)}`,
+        caption: `${this.translocoService.translate(`${featureScopeName}.columns.price.caption`)}`,
         dataField: 'itemProps.unitPrice',
         dataType: 'number',
         cellTemplate: 'precisionTwoCell',
-        editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0},
+        editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
+        validationRules: [
+          createRangeRule({
+            min: 0.0,
+            max: 99999.0,
+            message:`${this.translocoService.translate(`${featureScopeName}.columns.price.maxRangeError`)}`,
+          }),
+        ],
       }),
 
       createColumnOptions({
