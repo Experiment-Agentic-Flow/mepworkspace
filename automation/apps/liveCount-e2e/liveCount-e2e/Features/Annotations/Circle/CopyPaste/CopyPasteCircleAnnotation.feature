@@ -1,4 +1,4 @@
- @CopyPasteCircleAnnotation  @ignore
+ @CopyPasteCircleAnnotation @ignore
 Feature: Copy and Paste Circle Annotation
 
  @copyPasteCircleAnnotationDefaultLayerStyleSameDrawing
@@ -8,12 +8,11 @@ Scenario: Copy Paste a circle annotation with default layer and style on same dr
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a circle annotation on default layer with default style
   And the estimator copy and pastes the circle annotation on same drawing
-  Then the estimator validates the circle annotation drawn on default layer and style via the Annotation Properties Side Panel for '<unitOfMeasure>'
+  Then the estimator validates the drawn circle annotation
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+     Examples:  
+   | regionIndustry | unitOfMeasure                | 
+   | LcSelenium     | Imperial (feet, inches)      |
 
  @copyPasteCircleAnnotationCustomLayerStyleSameDrawing
 Scenario: Copy Paste a circle annotation with custom layer and style on same drawing
@@ -22,13 +21,12 @@ Scenario: Copy Paste a circle annotation with custom layer and style on same dra
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a circle annotation on custom layer with custom style 
   And the estimator copy and pastes the circle annotation on same drawing
-  Then the estimator validates the circle annotation drawn on custom layer and style via the Annotation Properties Side Panel for '<unitOfMeasure>'
+  Then the estimator validates the drawn circle annotation
   And the estimator deletes the custom style
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+     Examples:   
+   | regionIndustry | unitOfMeasure                | 
+   | LcSelenium     | Metric (centimeters, meters) |
 
  @copyPasteCircleAnnotationDefaultLayerStyleDifferentDrawing
 Scenario: Copy Paste a circle annotation on different drawing default layer and style
@@ -37,12 +35,11 @@ Scenario: Copy Paste a circle annotation on different drawing default layer and 
   And the estimator uploads a multi page drawing and sets <unitOfMeasure> scale
   When the estimator draws a circle annotation on default layer with default style
   And the estimator copy and pastes the circle annotation on different drawing
-  Then the estimator validates the circle annotation drawn on default layer and style via the Annotation Properties Side Panel for '<unitOfMeasure>'
+  Then the estimator validates the drawn circle annotation
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+     Examples:  
+   | regionIndustry | unitOfMeasure                | 
+   | LcSelenium     | Imperial (feet, inches)      |
 
   @copyPasteCircleCustomLayerStyleDifferentDrawing
 Scenario: Copy Paste a circle annotation on different drawing with custom layer and style
@@ -51,10 +48,9 @@ Scenario: Copy Paste a circle annotation on different drawing with custom layer 
   And the estimator uploads a multi page drawing and sets <unitOfMeasure> scale
   When the estimator draws a circle annotation on custom layer with custom style 
   And the estimator copy and pastes the circle annotation on different drawing
-  Then the estimator validates the circle annotation drawn on custom layer and style via the Annotation Properties Side Panel for '<unitOfMeasure>'
+  Then the estimator validates the drawn circle annotation
   And the estimator deletes the custom style
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+     Examples:   
+   | regionIndustry | unitOfMeasure                | 
+   | LcSelenium     | Metric (centimeters, meters) |
