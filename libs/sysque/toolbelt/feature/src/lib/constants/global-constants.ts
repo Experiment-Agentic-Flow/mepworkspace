@@ -28,7 +28,11 @@ export class GlobalConstants {
     public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Settings";
     public static ADD_NEW_PROJECT_DIALOG: string = "Add New Project";
     public static PROJECT_DATA_DIALOG: string = "Check for Exceeding Max Angle";
-
+    public static FIELDFAB_MARKS_DIALOG: string = "Field fab";
+    public static CONDUITRUN_EDIT_DIALOG: string = "Conduit Run Edit";
+    public static ALIGN_COUPLINGS_DIALOG: string = "Align Couplings";
+    public static OBJECT_UNITE_DIALOG: string = "Object Unite";
+    
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
     public static SELECTED_TAB_CURATE_SEARCH: string = "Curate Search";
@@ -450,5 +454,9 @@ export const dialogMap = new Map<string, string>([
     ["field_fab-family-information-dialog", GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
     ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG],
     ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG],
-    ["exceeding-max-angle", GlobalConstants.PROJECT_DATA_DIALOG]
+    ["exceeding-max-angle", GlobalConstants.PROJECT_DATA_DIALOG],
+    ["field-fab-marks",GlobalConstants.FIELDFAB_MARKS_DIALOG],
+    ["conduit-run-edit",GlobalConstants.CONDUITRUN_EDIT_DIALOG],
+    ["align-couplings",GlobalConstants.ALIGN_COUPLINGS_DIALOG],
+    ["object-unite", GlobalConstants.OBJECT_UNITE_DIALOG]
 ])
