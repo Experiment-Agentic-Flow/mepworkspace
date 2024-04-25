@@ -67,6 +67,7 @@ describe('CompareDrawingsComponent', () => {
       swapDrawings() {},
       selectDrawing() {},
       selectedEstimateId$: of('selectedEstimate'),
+      featureDrawingVersioningEnabled$: of(false),
       saveDrawingOverlay() {},
       replaceDrawingOverlay() {},
     };
