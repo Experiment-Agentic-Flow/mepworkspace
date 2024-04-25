@@ -15,7 +15,6 @@ export interface HcuiEstimatesState extends EstimatesState {
   estimatesForProjectStatus?: HcuiProjectStatus;
   pendingEstimate?: HcuiEstimate;
   pendingEstimateMode?: PendingEstimateMode;
-  hasEstimatesWithoutProject?: boolean;
   duplicateEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
   isOnManageEstimate?: boolean;
 }
@@ -29,7 +28,6 @@ export const hcuiInitialState: HcuiEstimatesState = {
   estimatesForProjectStatus: null,
   pendingEstimate: null,
   pendingEstimateMode: PendingEstimateMode.None,
-  hasEstimatesWithoutProject: false,
   duplicateEstimateInformation: null,
   isOnManageEstimate: false,
 };
@@ -70,10 +68,6 @@ const estimatesReducer = createReducer(
       allEstimatesInfo: updatedAllEstimatesInfo,
     };
   }),
-  on(HcuiEstimateActions.setHasEstimatesWithoutProject, (state, action) => ({
-    ...state,
-    hasEstimatesWithoutProject: action.hasEstimatesWithoutProject,
-  })),
   on(HcuiEstimateActions.duplicateEstimate, (state) => ({
     ...state,
     duplicateEstimateInformation: undefined,

@@ -45,8 +45,9 @@
   },
   "searchResult": {
     "autoCountLabel": "Auto Count",
-    "primarySearchLabel": "Primaire zoekopdracht:",
-    "secondarySearchLabel": "Secundaire zoekopdracht:",
+    "primarySearchLabel": "Primaire zoekopdracht: ",
+    "secondarySearchLabel": "Secundaire zoekopdracht: ",
+    "automatedSearchLabel": "Automatische zoekopdracht: ",
     "confidenceLabel": "Betrouwbaarheid",
     "closeButton": "Sluiten",
     "drawAndContinue": "Tekenen en doorgaan",
@@ -57,6 +58,7 @@
     "selectAllResults": "Alle resultaten selecteren",
     "deleteSelectedResults": "Geselecteerde resultaten verwijderen",
     "editSearchButton": "Zoekopdracht bewerken",
+    "editSearchButtonDisabledTooltip": "Zoekopdrachten die zijn gevonden met behulp van het Automatisch hoeveelheden bepalen proces kunnen niet worden bewerkt",
     "styleLabel": "Stijl",
     "layerLabel": "Laag"
   },

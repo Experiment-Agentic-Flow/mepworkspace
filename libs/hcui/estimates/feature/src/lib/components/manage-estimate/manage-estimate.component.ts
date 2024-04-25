@@ -334,10 +334,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAppSettingsRequiredDataForNewEstimate() {
     this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.region = this.region;
-    if (!this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
-      //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
-      this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
-    }
+    //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
+    this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
   }
 
   mapViewModelToFormFields() {
@@ -408,6 +406,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (isTemplateEstimateSelected && this.isNewEstimate) {
       this.handleCreateEstimateFromTemplate();
     } else {
+      if(this.isNewEstimate && this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+        this.handleCreateEstimateFromTemplate();
+        return;
+      }
+
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
         this.estimateFacade.manageEstimateWithNewProject(
           this.estimateViewModel,
@@ -419,9 +422,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       if (this.isNewEstimate) {
         this.storeSelectedIndustry();
         this.estimateStateService.setProjectId(this.selectedProjectId);
-        this.featureFlags.TruEst_DEV_EstimateLevelWBS
-          ? this.estimateFacade.createEstimateWithWbs(this.estimateViewModel)
-          : this.estimateFacade.createEstimate(this.estimateViewModel);
+        this.estimateFacade.createEstimate(this.estimateViewModel);
       } else {
         this.estimateFacade.editEstimate(this.estimateViewModel);
       }
@@ -549,7 +550,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     this.estimateFacade.duplicateEstimate(
-      this.selectedEstimateForCopy.id,
+      this.selectedEstimateForCopy?.id,
       this.estimateViewModel,
       generateNewProject,
       this.userId,

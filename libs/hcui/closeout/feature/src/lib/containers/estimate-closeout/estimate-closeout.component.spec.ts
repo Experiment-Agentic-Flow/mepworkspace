@@ -15,6 +15,8 @@ import { Router, Routes } from '@angular/router';
 import { Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 
 describe('EstimateCloseoutComponent', () => {
   let routes: Routes;
@@ -31,7 +33,7 @@ describe('EstimateCloseoutComponent', () => {
     updateTotals() {},
     loadBreakdownUsingLineItemData() {},
     updateTotalsUsingLineItemData() {},
-
+    
     get lineItemTotalLaborAndTotalPrice$() {
       return of();
     },
@@ -50,6 +52,10 @@ describe('EstimateCloseoutComponent', () => {
     get isBusy$() {
       return of();
     },
+  };
+
+  const licenseFacadeStub = <LicenseFacade>{
+    featureFlagData$: of({}),
   };
 
   const closeoutStateService = <any>{
@@ -92,6 +98,7 @@ describe('EstimateCloseoutComponent', () => {
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     }).compileComponents();
   });
@@ -373,5 +380,22 @@ describe('EstimateCloseoutComponent', () => {
     const container = fixture.debugElement.query(By.css('.hasBreadcrumbs')).nativeElement as HTMLDivElement;
 
     expect(container).toBeDefined();
+  });
+
+  describe("TruEst_DEV_QuotationbyAreaReport", () => {
+    [true, false].forEach((hasQuotationbyAreaReportEnabled) => {
+      it(`should set hasQuotationbyAreaReportEnabled to ${hasQuotationbyAreaReportEnabled} based on TruEst_DEV_QuotationbyAreaReport`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = of ({
+          TruEst_DEV_QuotationbyAreaReport: hasQuotationbyAreaReportEnabled,
+        } as FeatureFlagsData.FeatureToggleData);
+
+        const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+        const subject = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(subject.hasQuotationbyAreaReportEnabled).toEqual(hasQuotationbyAreaReportEnabled);
+      });
+    });
   });
 });

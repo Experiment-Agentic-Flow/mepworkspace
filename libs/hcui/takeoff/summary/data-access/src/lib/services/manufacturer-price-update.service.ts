@@ -24,4 +24,11 @@ export class ManufacturerPriceUpdateService {
   updateManufacturerPrices(manufacturerPrices: ManufacturerPriceUpdate[]) {
     return this.httpClient.post<any>(`${this.estimateLineItemBaseURI}/price/updatemanufacturerprices`, manufacturerPrices);
   }
+
+  applyManufacturerPriceUpdates(estimateId: string, requestId: string) {
+    return this.httpClient.post<any>(`${this.estimateLineItemBaseURI}/price/applymanufacturerpriceupdates`, {
+      estimateId,
+      requestId,
+    });
+  }
 }

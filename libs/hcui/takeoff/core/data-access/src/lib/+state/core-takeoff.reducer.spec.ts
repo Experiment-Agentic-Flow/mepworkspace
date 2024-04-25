@@ -8,6 +8,7 @@ import { initialLaborState } from './takeoff-labor/takeoff-labor.reducer';
 import { initialPricingState } from './takeoff-pricing/takeoff-pricing.reducer';
 import { initialPanelState } from './takeoff-panel/takeoff-panel.reducer';
 import { initialMeasureState } from './takeoff-measure/takeoff-measure.reducer';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 
 describe('CoreTakeoffReducer', () => {
   let state: CoreTakeoffState;
@@ -15,6 +16,7 @@ describe('CoreTakeoffReducer', () => {
   beforeEach(() => {
     state = cloneDeep({
       id: { value: undefined },
+      mode: { value: undefined },
       detail: { ...initialDetailState },
       labor: { ...initialLaborState },
       measure: { ...initialMeasureState },
@@ -26,6 +28,7 @@ describe('CoreTakeoffReducer', () => {
   const generatePopulateState = (state) => {
     const populatedState = cloneDeep(state);
     populatedState.id = { value: 'id' } as any;
+    populatedState.mode = { value: TakeoffMode.Add }
     populatedState.takeoffPanel.isTakeoffPanelBusy = true;
     populatedState.detail = { catalog: 'catalog', description: 'description', itemId: 'itemId' };
     populatedState.labor = { labor: 1, laborQuantity: 100, laborTotal: 100 };
@@ -34,6 +37,7 @@ describe('CoreTakeoffReducer', () => {
       count: 10,
       isTakeoffMeasureReadOnly: false,
       length: null,
+      isLinked: true
     };
     populatedState.pricing = { price: 1, priceQuantity: 100, priceTotal: 100 };
 
@@ -57,16 +61,24 @@ describe('CoreTakeoffReducer', () => {
       expect(result.id.value).toBeDefined();
     });
 
-    it('should initialize a new id when takeoff content is being loaded for linking', () => {
-      const result = coreTakeoffReducer(state, CoreTakeoffAction.contentLoadingForLinking({} as any));
-
-      expect(result.id.value).toBeDefined();
-    });
-
     it('should use existing id when takeoff content is being loaded for edit', () => {
       const result = coreTakeoffReducer(state, CoreTakeoffAction.contentLoadingForEdit({id: 'test-id'} as any));
 
       expect(result.id.value).toEqual('test-id');
+    });
+  });
+
+  describe('Takeoff mode reducer', () => {
+    it('should initialize the mode as "Add" when content is being loaded', () => {
+      const result = coreTakeoffReducer(state, CoreTakeoffAction.contentLoading({} as any));
+
+      expect(result.mode.value).toEqual(TakeoffMode.Add);
+    });
+
+    it('should initialize the mode as "Edit" when content is being loaded for edit', () => {
+      const result = coreTakeoffReducer(state, CoreTakeoffAction.contentLoadingForEdit({} as any));
+
+      expect(result.mode.value).toEqual(TakeoffMode.Edit);
     });
   });
 

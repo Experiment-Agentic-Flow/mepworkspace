@@ -2,6 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+
 export class GlobalConstants {
 
     // dialogs names according to the tool-item.data.ts structure
@@ -28,7 +29,11 @@ export class GlobalConstants {
     public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Settings";
     public static ADD_NEW_PROJECT_DIALOG: string = "Add New Project";
     public static PROJECT_DATA_DIALOG: string = "Check for Exceeding Max Angle";
-
+    public static FIELDFAB_MARKS_DIALOG: string = "Field fab";
+    public static CONDUITRUN_EDIT_DIALOG: string = "Conduit Run Edit";
+    public static ALIGN_COUPLINGS_DIALOG: string = "Align Couplings";
+    public static OBJECT_UNITE_DIALOG: string = "Object Unite";
+    
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
     public static SELECTED_TAB_CURATE_SEARCH: string = "Curate Search";
@@ -169,6 +174,56 @@ export class GlobalConstants {
     public static SELECTED_TAG_WRONG_CATEGORY: string = "Selected Tag is not of the Correct Category.";
     //#endregion
 
+    //#region Family Information
+
+    //labels
+    public static ITEM_TYPE_LABEL: string = 'Item Type';
+    public static MANUFACTURER_LABEL: string = 'Manufacturer';
+    public static ID_LABEL: string = 'Id';
+    public static LENGTH_LABEL: string = 'Length';
+    public static SERVICE_TYPE_LABEL: string = 'Service Type';
+    public static MAX_BEND_ANGLE_LABEL: string = 'Max Bend Angle';
+    public static CONNECTORS_LABEL: string = 'Connectors';
+    public static SUPPORT_DISCIPLINE_LABEL: string = 'Support Discipline';
+    public static INSTANCE_DESCRIPTION_LABEL: string = 'Instance Description';
+    public static TYPE_DESCRIPTION_LABEL: string = 'Type Description';
+    public static PROJECT_DATA_LABEL: string = 'Project Data';
+    public static WALL_TYPE_LABEL: string = 'Wall Type';
+    public static SIZE_RANGE_LABEL: string = 'Size Range';
+    public static HANGER_LABEL: string = 'Hanger';
+
+    public static UNION: string = 'Union';
+    public static TRANSITION: string = 'Transition';
+    public static NORMAL: string = 'Normal';
+    public static MULTI_PORT: string = 'MultiPort';
+
+    public static ENABLED: string = 'Enabled';
+    public static DISABLED: string = 'Disabled';
+    public static ON: string = 'On';
+    public static OFF: string = 'Off';
+    public static YES: string = 'Yes';
+    public static NO: string = 'No';
+
+    public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME: string = 'GetAddFamilyInformation';
+    public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE: string = 'GetAddFamilyInformationDialogType';
+    public static FAMILY_INFIORMATION_ITEM: string = 'familyInformationItem';
+    public static INPUT_DATA_FROM_ITEM: string = 'inputDataFromItem';
+    public static FAMILY_INFORMATION_RESPONSE: string = 'familyInformationResponse';
+    public static FAMILY_INFORMATION_DIALOG_WAS_CREATED: string = 'addFamilyInformationDialogWasCreated';
+
+    public static IMPERIAL_HANGERS: string = '\\imperial\\hangers\\';
+    public static METRIC_HANGERS: string = '\\metric\\hangers\\';
+
+    public static ELECTRICAL_TYPE_ITEMS: string = 'ElectricalTypeItems';
+    public static ADD_DEFAULT_ITEM: string = 'AddDefaultItem';
+    public static METRIC: string = 'Metric';
+
+    //family information messages
+    public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN: string = "Please use updated families and try again.";
+    
+    
+    //#endregion
+
     // add to system messages 
     public static BACKUP_FAMILY: string = "Can't use backup family";
     public static NOT_METRIC_FAMILY: string = "Please verify whether family is in Metric or not before adding";
@@ -215,6 +270,8 @@ export class GlobalConstants {
     public static CreateCategoryReuqestName = 'CreateCategory';
 
     //Keys for message handler
+    public static RightClickDrawingCommand: string = "OnRightClickDrawingCommand";
+    public static DrawingCommand: string = "OnDrawingCommand";
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
     public static DownloadCustomContentFamilies: string = "DownloadCustomContentFamilies";
     public static CheckMissingFamilies: string = "CheckIfMissingFamilies";
@@ -300,6 +357,7 @@ export class GlobalConstants {
     public static RemoveDefault: string = 'remove default';
     public static Copy: string = 'copy';
     public static Edit: string = 'edit';
+    public static Duplicate: string = 'duplicate';
     public static Enable: string = 'enable';
     public static Disable: string = 'disable';
     public static Delete: string = 'delete';
@@ -312,6 +370,36 @@ export class GlobalConstants {
     public static RenameCategory: string = "Rename Category"
     public static CopyCategoryToSystem: string = "Copy Category to System"
     public static ShowInEnclosingFolderLabel: string = "Show in Enclosing Folder"
+    public static TakeOffAsMultiRackHanger: string = 'Take Off as MultiRack Hanger';
+    public static PlaceHanger: string = 'Place Hanger';
+    public static Dockable: string = 'Dockable';
+    public static AddFittings: string = 'AddFittings';
+    public static ManageMode: string = 'ManageMode';
+    public static CopyMenu: string = 'Copy';
+    public static DeleteMenu: string = 'Delete';
+    public static DownloadLatestFittingMenu: string = 'Download Latest Fitting';
+    public static ElectricalTypeItems: string = 'ElectricalTypeItems';
+    public static AddDefaultItem: string = 'AddDefaultItem';
+    public static DuplicateMenu: string = 'Duplicate';
+    public static CustomContent: string = 'CustomContent';
+    public static TakeOff = 'Take Off';
+    public static Assemblies: string = 'Assemblies';
+    public static MultiPort: string = 'MultiPort';
+    public static TwoPointSaddle: string = 'Two Point Saddle';
+    public static Kick90 = 'Kick 90';
+    public static TakeOffCutIn = 'Take Off-Cut In';
+    public static LadderCableTrayTee = 'LadderCableTrayTee';
+    public static ChannelCableTrayTee = 'ChannelCableTrayTee';
+    public static Saddle = 'saddle';
+    public static ConduitCategory = 'Conduit';
+    public static Stub = 'stub';
+    public static EnableMenu = 'Enable';
+    public static EditMenu = 'Edit';
+    public static RemoveDefaultMenu = 'Remove default';
+    public static SetAsDefaultMenu = 'Set as default';
+    public static DisableMenu = 'Disable';
+    public static BuildingLayoutCategory = 'BuildingLayout';
+    public static FieldFabConduitCategory = 'FieldFabConduit';
 
     //keys for copy fittings
     public static CopiedItems = "copiedItems";
@@ -450,5 +538,9 @@ export const dialogMap = new Map<string, string>([
     ["field_fab-family-information-dialog", GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
     ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG],
     ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG],
-    ["exceeding-max-angle", GlobalConstants.PROJECT_DATA_DIALOG]
+    ["exceeding-max-angle", GlobalConstants.PROJECT_DATA_DIALOG],
+    ["field-fab-marks",GlobalConstants.FIELDFAB_MARKS_DIALOG],
+    ["conduit-run-edit",GlobalConstants.CONDUITRUN_EDIT_DIALOG],
+    ["align-couplings",GlobalConstants.ALIGN_COUPLINGS_DIALOG],
+    ["object-unite", GlobalConstants.OBJECT_UNITE_DIALOG]
 ])

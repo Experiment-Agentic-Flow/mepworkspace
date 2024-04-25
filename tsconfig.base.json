@@ -110,6 +110,15 @@
       "@hcworkspace/electricaldomain/load/data-access": ["libs/electricaldomain/load/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/load/feature": ["libs/electricaldomain/load/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/load/model": ["libs/electricaldomain/load/model/src/index.ts"],
+      "@hcworkspace/electricaldomain/protectivedevice/data-access": [
+        "libs/electricaldomain/protectivedevice/data-access/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/protectivedevice/feature": [
+        "libs/electricaldomain/protectivedevice/feature/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/protectivedevice/model": [
+        "libs/electricaldomain/protectivedevice/model/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/singlelinediagram/data-access": [
         "libs/electricaldomain/singlelinediagram/data-access/src/index.ts"
       ],

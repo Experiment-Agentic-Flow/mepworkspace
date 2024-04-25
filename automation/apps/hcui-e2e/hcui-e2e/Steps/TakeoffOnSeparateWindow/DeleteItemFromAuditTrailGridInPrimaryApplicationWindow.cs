@@ -17,7 +17,8 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private ProjectHelper _projectHelper;
-    private int[] xyCoords = { 200, 200, 400, 400 };
+    //private int[] xyCoords = { 200, 200, 400, 400 };
+    private int[] xyCoords = { -725, -205, -525, -5 };
 
     public DeleteItemFromAuditTrailGridInPrimaryApplicationWindow
     (CanvasAnnotationHelper canvasAnnotationHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,

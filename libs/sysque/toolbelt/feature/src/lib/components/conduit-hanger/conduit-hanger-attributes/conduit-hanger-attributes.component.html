@@ -1,0 +1,147 @@
+<div class="hanger-scope">
+  <div class="hanger-inner">
+    <div class="inner-1">
+      <div class="flex-title">
+        <div class="flex-title-1">
+          <div class="flex-title-2">
+            <div class="flex-title-3">Item Title</div>
+          </div>
+          <div class="img-sc-1">
+            <div class="img-sc-2">
+              <div class="img-sc-3">
+                <div class="img-sc-4">
+                  <img style="width: 172px; height: 206.03px" src="https://via.placeholder.com/172x206" />
+                </div>
+                <div class="std-flex-start">
+                  <div class="width-20-r">
+                    <modus-checkbox label="Hanger" checked="'true'"></modus-checkbox>
+                  </div>
+                </div>
+              </div>
+              <div class="flex-col-start">
+                <div class="flex-col-start-60">
+                  <div class="std-div">Hanger Path</div>
+
+                  <div class="path-outer">
+                    <div class="path-img">
+                      <img src="assets/img/SaveSearch.png" />
+                    </div>
+
+                    <div class="path-scope">C:\ProgramData\Building Data\Support</div>
+                  </div>
+                </div>
+                <div class="manufacturer-scope">
+                  <div class="std-div">Manufacturer</div>
+                  <div class="std-font">
+                    {{ manufacturer }}
+                  </div>
+                </div>
+                <div class="manufacturer-scope">
+                  <div class="std-div">Discipline</div>
+
+                  <dx-select-box [items]="disciplineList">
+                    <div *dxTemplate="let data of 'dropDownButton'">
+                      <img
+                        alt="Custom icon"
+                        src="assets/img/chevron-down-med.svg"
+                        class="custom-select-system-icon"
+                      /></div
+                  ></dx-select-box>
+                </div>
+              </div>
+            </div>
+            <div class="r-sc-1">
+              <div class="r-sc-2">
+                <div class="std-flex">
+                  <div class="std-div">Max Diameter</div>
+                  <div class="std-ra">
+                    <dx-number-box
+                      #numberBox
+                      [max]="360"
+                      [min]="0"
+                      format='#0"'
+                      [value]="10"
+                      [step]="5"
+                      [showSpinButtons]="true"
+                    ></dx-number-box>
+                  </div>
+                </div>
+                <div class="std-flex">
+                  <div class="std-div">Rod Diameter</div>
+                  <div class="std-ra">
+                    <dx-number-box
+                      #numberBox
+                      [max]="360"
+                      [min]="0"
+                      format='#0"'
+                      [value]="10"
+                      [step]="5"
+                      [showSpinButtons]="true"
+                    ></dx-number-box>
+                  </div>
+                </div>
+                <div class="std-264-flex">
+                  <div class="ins-desc">Instance Description</div>
+                  <div class="std-width-264">
+                    <modus-text-input value="Text" [ngClass]="{ 'add-width': true }"></modus-text-input>
+                  </div>
+                </div>
+                <div class="std-264-flex">
+                  <div class="std-font">Type Description</div>
+                  <div class="std-width-264">
+                    <modus-text-input [ngClass]="{ 'add-width': true }" value="Text"></modus-text-input>
+                  </div>
+                </div>
+              </div>
+              <div class="p-data-1">
+                <div class="p-data-2">
+                  <div class="p-data-3">
+                    <div style="justify-content: center; align-items: center; gap: 8px; display: inline-flex">
+                      <div class="p-data-lbl">Project Data</div>
+                      <div class="p-data-img-1">
+                        <div class="p-data-img-2">
+                          <img src="assets/img/projectData.png" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="p-enable-1">
+                  <div class="p-enable-2">
+                    <modus-switch
+                      checked="'true'"
+                      (switchClick)="switchClick()"
+                      label="{{ projectDataEnabled ? 'Enabled' : 'Disabled' }}"
+                      size="small"
+                    ></modus-switch>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert-c">
+    <div class="alert-inner-c">
+      <div class="sysque-alert">
+        <sysque-alert
+          [showAlertName]="true"
+          [alertType]="alertType"
+          [message]="warningMessage"
+          [isDissmisible]="true"
+          *ngIf="warningMessage"
+        ></sysque-alert>
+      </div>
+    </div>
+  </div>
+  <div class="b-line"></div>
+  <div class="b-inner-container">
+    <div class="action-container">
+      <dx-button id="discard-button" class="discard-button" text="Discard"> </dx-button>
+      <dx-button id="apply-button" class="apply" text="Apply"> </dx-button>
+    </div>
+  </div>
+</div>

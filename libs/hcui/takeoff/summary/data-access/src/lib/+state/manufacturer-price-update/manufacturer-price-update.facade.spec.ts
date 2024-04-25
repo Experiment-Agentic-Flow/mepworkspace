@@ -64,4 +64,20 @@ describe('ManufacturerPriceUpdateFacade', () => {
       );
     });
   });
+
+  it('applyManufacturerPriceUpdates should dispatch a summary ApplyManufacturerPriceUpdates action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new ManufacturerPriceUpdateFacade(<any>storeStub);
+
+    subject.applyManufacturerPriceUpdates('estimateId', 'requestId');
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(
+      ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates({
+        estimateId: 'estimateId',
+        requestId: 'requestId',
+      })
+    );
+  });
 });
