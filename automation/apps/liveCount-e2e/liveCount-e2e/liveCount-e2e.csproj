@@ -18,6 +18,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.6.3" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="124.0.6367.7800" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
   </ItemGroup>
 
@@ -336,12 +337,6 @@
     <Folder Include="Features\TakeoffManager\Views\" />
     <Folder Include="Steps\Annotations\LineHighlighter\CopyPaste\" />
     <Folder Include="Steps\Annotations\LinkedLength\ScaleChange\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="..\..\..\shared\MEP.automation.core\bin\Debug\net6.0\chromedriver.exe" Link="chromedriver.exe">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
 
   <ItemGroup>

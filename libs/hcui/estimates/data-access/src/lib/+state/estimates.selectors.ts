@@ -7,8 +7,6 @@ const getEstimatesState = createFeatureSelector<HcuiEstimatesState>(ESTIMATES_FE
 
 const getEstimatesForProjectStatus = createSelector(getEstimatesState, (state) => state.estimatesForProjectStatus);
 
-const getHasEstimatesWithoutAProject = createSelector(getEstimatesState, (state) => state.hasEstimatesWithoutProject);
-
 const getWbsTreeList = createSelector(
   estimatesQuery.getSelectedEstimate,
   estimatesQuery.getLoaded,
@@ -30,7 +28,6 @@ const getManagedEstimatePageFrom = createSelector(getEstimatesState, (state) => 
 
 export const hcuiEstimatesQuery = {
   getEstimatesForProjectStatus,
-  getHasEstimatesWithoutAProject,
   getWbsTreeList,
   getPendingEstimate,
   getPendingEstimateMode,
