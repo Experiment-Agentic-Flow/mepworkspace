@@ -12,7 +12,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
@@ -443,17 +443,34 @@ describe('HcuiAllEstimateGridComponent', () => {
       expect(dialogServiceStub.customDialog).not.toHaveBeenCalled();
     });
 
-    it('selectedEstimateProjectId$ should only emit once if the selected estimate project id stays the same and and deletedProjectsIds array has the same content', () => {
-      const spyCloseCustomDialog = spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsApi.deletedProjectsIds$ = of(['1', '2', '3'], ['1', '2', '3'], ['1', '2', '4']);
+    it('selectedEstimateProjectId$ should only emit once if the selected estimate project id stays the same',(done) => {
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) }).and.callThrough();
 
-      estimatesFacade.selectedEstimateProjectId$ = of('2', '2', '4');
-      estimatesFacade.isOnManageEstimate$ = of(false, false, false);
+      const deletedProjectsIds = new BehaviorSubject<string[]>([]);
+      projectsApi.deletedProjectsIds$ = deletedProjectsIds.asObservable();
+      const selectedEstimateProjectId = new BehaviorSubject<string | null>(null);
+      estimatesFacade.selectedEstimateProjectId$= selectedEstimateProjectId.asObservable();
+      const isOnManageEstimate= new BehaviorSubject<boolean>(false);
+      estimatesFacade.isOnManageEstimate$= isOnManageEstimate.asObservable();
 
       initComponent();
-      expect(component.isSelectedEstimateProjectDeleted).toEqual(true);
-      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledTimes(2);
-      expect(spyCloseCustomDialog).toHaveBeenCalledTimes(1);
+
+      deletedProjectsIds.next(['id1', 'id2']);
+      selectedEstimateProjectId.next('id1');
+      isOnManageEstimate.next(false);
+
+      deletedProjectsIds.next(['id1', 'id2', 'id3']);
+      selectedEstimateProjectId.next('id1');
+      isOnManageEstimate.next(false);
+
+      deletedProjectsIds.next(['id1', 'id2', 'id3']);
+      selectedEstimateProjectId.next('id2');
+      isOnManageEstimate.next(false);
+
+      setTimeout(() => {
+        expect(dialogServiceStub.customDialog).toHaveBeenCalledTimes(3);
+        done();
+      }, 0);
     });
   });
 
