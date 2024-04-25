@@ -2,11 +2,12 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export interface SubMenuItems 
-{
-    text:string;
+export interface SubMenuItems {
+  text: string;
+  parentId?: string;
 }
 
 export interface MenuItems extends SubMenuItems {
-    items?: SubMenuItems[];
+  id?: string;
+  items?: SubMenuItems[];
 }

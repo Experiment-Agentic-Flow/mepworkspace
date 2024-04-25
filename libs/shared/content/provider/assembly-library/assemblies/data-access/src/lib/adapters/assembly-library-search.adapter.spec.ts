@@ -7,10 +7,18 @@ import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('AssemblyLibrarySearchAdapter', () => {
+  let licenseFacade: LicenseFacade;
+  let featureFlags = { CT_TrimbleCreatorReplacement: false } as FeatureToggleData;
   let rootFolderPath;
   beforeEach(() => {
+    licenseFacade = MockService(LicenseFacade, {
+      featureFlagData$: of(featureFlags),
+    });
+
     rootFolderPath = 'Electrical';
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const mepToastServiceStub = MockService(MepToastService);
@@ -34,6 +42,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
           provide: TranslocoService,
           useFactory: () => translocoServiceStub,
         },
+        { provide: LicenseFacade, useValue: licenseFacade }
       ],
     });
   });
@@ -83,6 +92,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
       expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(
         rootFolderPath,
+        pageNumber,
         pageSize,
         searchTerm
       );

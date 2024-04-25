@@ -129,7 +129,6 @@ describe('ProjectsComponent', () => {
       userId$: of('asdf42'),
       deleteAllEstimatesForProject(projectId) {},
       clearSelectedEstimate() {},
-      hasEstimatesWithoutAProject$: of(true),
       isProjectAddressVisible$: of(false),
     };
 

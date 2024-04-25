@@ -8,11 +8,17 @@ import { MenuItems, SubMenuItems } from 'libs/sysque/toolbelt/feature/src/lib/mo
 
 export class RightClickMenuUpdater {
   private excludedShapes: string[] = ['CustomContent', 'BuildingLayout', 'Accessories', 'Equipment', 'Assemblies'];
-  private windowName: string = '';
+  private windowName = '';
   public takeOffItems: SubMenuItems[] = [];
   public menuItems: MenuItems[] = [];
+  private id = 0;
 
-  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string): MenuItems[] {
+  public menuItemsUpdate(
+    item: Item,
+    defaultCategory: string,
+    windowName: string,
+    selectedCategory: string
+  ): MenuItems[] {
     if (!item) {
       return [];
     }
@@ -118,9 +124,16 @@ export class RightClickMenuUpdater {
   }
 
   private addTakeOffMenuItems(menuItemText: string): void {
-    const menuItems = this.takeOffItems.length > 0 && this.takeOffItems[0].text !== ''
-        ? [{ text: menuItemText, items: this.takeOffItems }]
-        : [{ text: menuItemText }];
+    let menuItems: MenuItems[] = [];
+
+    if (this.takeOffItems.length > 0 && this.takeOffItems[0].text !== '') {
+      const parentId = (this.id++).toString();
+      const subItems = this.takeOffItems.map(item => ({ ...item, parentId }));
+      menuItems = [{ text: menuItemText, id: parentId, items: subItems }];
+    } else {
+      menuItems = [{ text: menuItemText }];
+    }
+  
     this.menuItems.push(...menuItems);
   }
 
@@ -139,8 +152,12 @@ export class RightClickMenuUpdater {
       item.fittingType === GlobalConstants.LadderCableTrayTee ||
       item.fittingType === GlobalConstants.ChannelCableTrayTee;
     const isBendTypeValid = item.bendType === null || item.bendType === '';
-    const isOffSetTypeSaddle = item.offSetType !== null && item.offSetType.toLowerCase().includes(GlobalConstants.Saddle);
-    const isOffSetTypeStub = item.offSetType !== null && item.shape !== GlobalConstants.ConduitCategory && item.offSetType.toLowerCase().includes(GlobalConstants.Stub);
+    const isOffSetTypeSaddle =
+      item.offSetType !== null && item.offSetType.toLowerCase().includes(GlobalConstants.Saddle);
+    const isOffSetTypeStub =
+      item.offSetType !== null &&
+      item.shape !== GlobalConstants.ConduitCategory &&
+      item.offSetType.toLowerCase().includes(GlobalConstants.Stub);
 
     switch (item.isDisabled) {
       case true:
@@ -231,8 +248,12 @@ export class RightClickMenuUpdater {
       item.fittingType === GlobalConstants.LadderCableTrayTee ||
       item.fittingType === GlobalConstants.ChannelCableTrayTee;
     const isBendTypeValid = item.bendType === null || item.bendType === '';
-    const isOffSetTypeSaddle = item.offSetType !== null && item.offSetType.toLowerCase().includes(GlobalConstants.Saddle);
-    const isOffSetTypeStub = item.offSetType !== null && item.shape !== GlobalConstants.ConduitCategory && item.offSetType.toLowerCase().includes(GlobalConstants.Stub);
+    const isOffSetTypeSaddle =
+      item.offSetType !== null && item.offSetType.toLowerCase().includes(GlobalConstants.Saddle);
+    const isOffSetTypeStub =
+      item.offSetType !== null &&
+      item.shape !== GlobalConstants.ConduitCategory &&
+      item.offSetType.toLowerCase().includes(GlobalConstants.Stub);
 
     switch (item.isDisabled) {
       case true:
