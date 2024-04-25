@@ -624,6 +624,9 @@ const appRoutes: Routes = [
   {
     path: 'estimatewbs',
     loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.estimateWbsRoutes),
+    data: {
+      breadcrumb: { skip: true }
+    },
   },
 ];
 

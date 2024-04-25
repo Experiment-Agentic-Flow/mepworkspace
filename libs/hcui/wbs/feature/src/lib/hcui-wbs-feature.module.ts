@@ -32,6 +32,7 @@ import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';
 import { EstimateWbsComponent } from './containers/estimate-wbs/estimate-wbs.component';
 import { featureScopeFactory } from '@hcworkspace/shared/estimating/wbs/feature';
 import { EstimateTagsComponent } from './containers/estimate-tags/estimate-tags.component';
+import { EstimateWbsBreadcrumbResolver } from './services/estimate-wbs-breadcrumb.resolver';
 
 export const wbsFeatureRoutes: Route[] = [
   {
@@ -91,23 +92,12 @@ export const estimateWbsRoutes: Route[] = [
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
-      breadcrumb: { skip: true },
-      featureFlagGuard: {
-        name: 'TruEst_DEV_EstimateLevelWBS',
-        redirectTo: '/all-estimates',
-        useDefaultRedirect: false,
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+        showBreadcrumb: true
       },
-      menuType: 'Estimates',
-      menuItemIds: ['menuEstimateWBS']
-    },
-  },
-  {
-    path: ':wbsEstimateCategory',
-    component: EstimateTagsComponent,
-    pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-    data: {
-      breadcrumb: { skip: true },
       featureFlagGuard: {
         name: 'TruEst_DEV_EstimateLevelWBS',
         redirectTo: '/all-estimates',
@@ -117,7 +107,32 @@ export const estimateWbsRoutes: Route[] = [
       menuItemIds: ['menuEstimateWBS']
     },
     resolve: {
-      WbsNodesResolverService
+      WbsNodesResolverService,
+      breadcrumbData: EstimateWbsBreadcrumbResolver
+    },
+  },
+  {
+    path: ':wbsEstimateCategory',
+    component: EstimateTagsComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      featureFlagGuard: {
+        name: 'TruEst_DEV_EstimateLevelWBS',
+        redirectTo: '/all-estimates',
+        useDefaultRedirect: false,
+      },
+      menuType: 'Estimates',
+      menuItemIds: ['menuEstimateWBS']
+    },
+    resolve: {
+      WbsNodesResolverService,
+      breadcrumbData: EstimateWbsBreadcrumbResolver
     },
   },
 ];
