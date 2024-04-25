@@ -26,7 +26,7 @@ export class CompanyWbsBreadcrumbResolver {
           name: this.translocoService.translate('wbs.companyCategoryBreadcrumb')
         };
 
-        if (route.routeConfig.path === ':wbsCategory') {
+        if (route.routeConfig.path === ':companyWbsCategory') {
           const tagBreadcrumb: BreadcrumbData = {
             path: '/mycontent/companywbs',
             name: this.translocoService.translate('wbs.treeNames.' + selectedCategory.treeName),
