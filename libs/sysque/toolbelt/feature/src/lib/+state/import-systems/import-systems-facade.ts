@@ -18,7 +18,7 @@ export class ImportSystemsFacade implements IImportSystemsFacade {
     private localStorageService: LocalStorageService
   ) {}
 
-  public closeWindow() {
+  public closeWindow(): void {
     this.backendService.onCloseWindow();
   }
 
@@ -28,7 +28,7 @@ export class ImportSystemsFacade implements IImportSystemsFacade {
     }
   }
 
-  public showWindow() {
+  public showWindow(): void {
     this.backendService.onShowWindow();
   }
 

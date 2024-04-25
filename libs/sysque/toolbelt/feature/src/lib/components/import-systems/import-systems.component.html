@@ -34,7 +34,6 @@
             type="text"
             [(ngModel)]="system.newName"
             placeholder="System Name"
-            pattern="[a-zA-Z].*"
             (input)="onUserInputChanged(system)"
           />
         </div>
@@ -45,7 +44,7 @@
     <sysque-alert
       [alertType]="alertType"
       [message]="alertMessage"
-      [isDissmisible]="showClose"
+      [isDissmisible]="false"
       [alertName]="alertName"
       [showAlertName]="true"
       *ngIf="showAlert"

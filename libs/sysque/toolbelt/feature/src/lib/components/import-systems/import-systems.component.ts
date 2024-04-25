@@ -25,10 +25,9 @@ export class ImportSystemsComponent implements OnInit {
 
   public systemsList: SystemDef[];
   public duplicateSystemsList: SystemDef[];
-  public alertMessage = GlobalConstants.CreateUniqueSystemNames;
-  public alertType = AlertType.DuplicateSystemsFound;
-  public alertName = GlobalConstants.DuplicateSystemsFound;
-  public showClose = false;
+  public alertMessage = GlobalConstants.CheckSystemName;
+  public alertType = AlertType.WarningError;
+  public alertName = GlobalConstants.ErrorSystems;
   public inputCompleted = false;
   public importButtonName = GlobalConstants.ImportButton;
   public cancelButtonName = GlobalConstants.CancelButton;
@@ -196,7 +195,7 @@ export class ImportSystemsComponent implements OnInit {
   private showGeneralErrorAlert(): void {
     this.showAlert = true;
     this.alertMessage = GlobalConstants.CheckSystemName;
-    this.alertType = AlertType.Warning;
+    this.alertType = AlertType.WarningError;
   }
 
   /**

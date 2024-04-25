@@ -12,7 +12,7 @@ export interface ISystemManagerFacade {
   onWindowResize(height: number): void;
   getVisibleInvisibleSystems(): Observable<SystemInfo[]>;
   onExportClick(selectedSystems: string[]): Observable<SystemManagerExportReturnCodes>;
-  openImportSystemDialog(width: number, height: number): any;
+  openImportSystemDialog(width: number, height: number): void;
   browseFile(): Observable<string>;
   updateLocalStorage(key: string, value: any): void;
 }

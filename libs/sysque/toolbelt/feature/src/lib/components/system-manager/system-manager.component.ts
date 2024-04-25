@@ -248,8 +248,6 @@ export class SystemManagerComponent implements OnInit {
         this.showAlert(GlobalConstants.NoSysQueSystem, AlertType.Warning);
       }
     });
-
-    console.log('Export button clicked', this.visibleInvisibleSystems)
   }
 
   public onCancelRequestClick(): void {

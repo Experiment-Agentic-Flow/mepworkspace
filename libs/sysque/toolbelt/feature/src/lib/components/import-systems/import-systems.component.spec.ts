@@ -235,6 +235,6 @@ describe('ImportSystemsComponent', () => {
     
     expect(component.showAlert).toBeTruthy();
     expect(component.alertMessage).toBe(GlobalConstants.CheckSystemName);
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertType).toBe(AlertType.WarningError);
   });
 });
