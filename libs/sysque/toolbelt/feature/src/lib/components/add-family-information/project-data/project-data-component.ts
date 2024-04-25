@@ -82,11 +82,7 @@ export class ProjectDataComponent implements OnInit {
       params: ['project1', 'project2', 'project3'],
       isPushed: false,
     });
-  }
-
-  public modifyProjectData(item: ProjectDataList): void {
-    //edit project data
-  }
+  } 
 
   public deleteProjectData(projectDataItem: ProjectDataList): void {
     this.projectDataList = this.projectDataList.filter((x) => x !== projectDataItem);

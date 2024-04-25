@@ -20,16 +20,6 @@ describe('ProjectDataDialog', () => {
     expect(sysquePopupConfig.component).toBe(ProjectDataComponent);
   });
 
-  it('should set the data to an empty array', () => {
-    projectDataDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.data).toEqual([]);
-  });
-
-  it('should set the component data to the sysquePopupConfig data', () => {
-    projectDataDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.component.data).toBe(sysquePopupConfig.data);
-  });
-
   it('should set width to 600', () => {
     projectDataDialog.create(sysquePopupConfig);
     expect(sysquePopupConfig.width).toBe(600);

@@ -73,12 +73,4 @@ describe('ProjectDataComponent', () => {
     component.deleteProjectData(component.projectDataList[0]);
     expect(component.projectDataList.length).toBe(initialLength - 1);
   });
-
-  it('should call modifyProjectData with the correct item', () => {
-    const item: ProjectDataList = { value: 'project1', params: ['project1', 'project2', 'project3'], isPushed: false  };
-    jest.spyOn(component, 'modifyProjectData');
-    component.modifyProjectData(item);
-    expect(component.modifyProjectData).toHaveBeenCalledWith(item);
-  });
-
 });
