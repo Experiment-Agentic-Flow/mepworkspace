@@ -26,7 +26,7 @@ export class EstimateWbsBreadcrumbResolver {
           name: this.translocoService.translate('wbs.estimateCategoryBreadcrumb')
         };
 
-        if (route.routeConfig.path === ':wbsEstimateCategory') {
+        if (route.routeConfig.path === ':estimateWbsCategory') {
           const tagBreadcrumb: BreadcrumbData = {
             path: '/estimatewbs/',
             name: this.translocoService.translate('wbs.treeNames.' + selectedCategory.treeName),

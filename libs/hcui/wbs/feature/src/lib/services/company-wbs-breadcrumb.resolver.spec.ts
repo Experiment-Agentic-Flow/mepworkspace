@@ -63,7 +63,7 @@ describe('CompanyWbsBreadcrumbResolver', () => {
     const service = TestBed.inject(CompanyWbsBreadcrumbResolver);
 
     const route: ActivatedRouteSnapshot = <any>{
-      routeConfig: { path: ':wbsCategory' }
+      routeConfig: { path: ':companyWbsCategory' }
     };
 
     let result: any;
