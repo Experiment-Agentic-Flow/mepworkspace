@@ -94,6 +94,8 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
 import { ProjectDataComponent } from './components/add-family-information/project-data/project-data-component';
 import { SysqueTextButtonModule } from '../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button.module';
 import { AssignProjectParameterValuesComponent } from './components/assign-project-parameter-values/assign-project-parameter-values.component';
+import { ConduitHangerTabComponent } from './components/conduit-hanger/conduit-hanger-tab.component';
+import { ConduitHangerAttributesComponent } from './components/conduit-hanger/conduit-hanger-attributes/conduit-hanger-attributes.component';
 import { AddProjectParameterComponent } from './components/add-project-parameter/add-project-parameter.component';
 
 @NgModule({
@@ -190,7 +192,9 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     SysqueSystemCategoryOptionsComponent,
     ProjectDataComponent,
     AssignProjectParameterValuesComponent,
-    AddProjectParameterComponent,
+    ConduitHangerTabComponent,
+    ConduitHangerAttributesComponent,
+    AddProjectParameterComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -250,7 +254,9 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     SysqueSystemCategoryOptionsComponent,
     ProjectDataComponent,
     AssignProjectParameterValuesComponent,
-    AddProjectParameterComponent
+    AddProjectParameterComponent,
+    ConduitHangerTabComponent,
+    ConduitHangerAttributesComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

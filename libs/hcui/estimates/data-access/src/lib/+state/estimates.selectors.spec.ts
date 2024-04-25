@@ -107,7 +107,6 @@ describe('Hcui Estimates Selectors', () => {
         estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess,
         pendingEstimate: null,
         pendingEstimateMode: null,
-        hasEstimatesWithoutProject: false,
         managedEstimate: null
       },
     };
@@ -118,14 +117,6 @@ describe('Hcui Estimates Selectors', () => {
       const result = hcuiEstimatesQuery.getEstimatesForProjectStatus(storeState);
 
       expect(result).toBe(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess);
-    });
-
-    describe('getHasEstimatesWithoutAProject()', () => {
-      it('should return the current status of hasEstimatesWithoutProject', () => {
-        const result = hcuiEstimatesQuery.getHasEstimatesWithoutAProject(storeState);
-
-        expect(result).toBeFalse();
-      });
     });
 
     describe('getWbsTreeList()', () => {
