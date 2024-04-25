@@ -152,12 +152,12 @@ describe('ComponentSearchConfigFactory', () => {
     it('should return configuration with the supported columns', () => {
       const expectedColumns = [{ dataField: 'column-a', caption: '' }];
       const columnFactory = TestBed.inject(ColumnFactory);
-      spyOn(columnFactory, 'getColumns').withArgs(true).and.returnValue(of(expectedColumns));
+      spyOn(columnFactory, 'getColumns').withArgs().and.returnValue(of(expectedColumns));
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ComponentSearchConfigFactory);
       subject
-        .getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor, true)
+        .getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor)
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
