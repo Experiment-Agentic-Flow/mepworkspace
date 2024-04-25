@@ -254,7 +254,7 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     SysqueSystemCategoryOptionsComponent,
     ProjectDataComponent,
     AssignProjectParameterValuesComponent,
-    AddProjectParameterComponent
+    AddProjectParameterComponent,
     ConduitHangerTabComponent,
     ConduitHangerAttributesComponent
   ],
