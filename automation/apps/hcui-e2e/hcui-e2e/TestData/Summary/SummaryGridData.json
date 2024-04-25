@@ -402,7 +402,7 @@
     "QuoteRequest": "",
     "Quantity": "10.00",
     "Price": "2,547.01",
-    "DiscountMultiplier": "1.000",
+    "DiscountMultiplier": "0.001",
     "NetPrice": "2.54",
     "Labor": "0.500",
     "PriceUnit": "100",
