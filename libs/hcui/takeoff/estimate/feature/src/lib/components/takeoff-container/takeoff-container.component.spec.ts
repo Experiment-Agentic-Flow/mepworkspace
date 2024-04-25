@@ -86,6 +86,118 @@ describe('TakeoffContainerComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('ngOnInit', () => {
+    it('should set AuditTrail as active panel', () => {
+      createComponent();
+      const onTakeoffToolbarMenuClickedSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
+      fixture.detectChanges();
+
+      expect(component.activeToolbarItem).toEqual(ToolbarOptions.AuditTrail);
+      expect(onTakeoffToolbarMenuClickedSpy).toHaveBeenCalledWith(TakeoffBottomPanelType.AuditTrail);
+    });
+
+    describe('showHvacTakeoff$', () => {
+      it('should return true if the hvac industry enabled flag is set true and the selected estimate is of type HVAC ', () => {
+        stateService.hvacIndustryEnabled$ = of(true);
+        stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.HVAC });
+
+        createComponent();
+        const results = [];
+        component.showHvacTakeoff$.subscribe((result) => {
+          results.push(result);
+        });
+
+        fixture.componentInstance.ngOnInit();
+        expect(results[0]).toBe(true);
+      });
+    });
+
+    describe('showAssembliesTakeoff$', () => {
+      it('should return true if the assemblies takeoff flag is enabled and the selected estimate is not of type HVAC ', () => {
+        stateService.isAssembliesTakeoffEnabled$ = of(true);
+        stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+
+        createComponent();
+        const results = [];
+        component.showAssembliesTakeoff$.subscribe((result) => {
+          results.push(result);
+        });
+
+        fixture.componentInstance.ngOnInit();
+        expect(results[0]).toBe(true);
+      });
+    });
+
+    describe('showEstimateAssembliesTakeoff$', () => {
+      [null, undefined].forEach((testCase) => {
+        it('should not emit when selectedEstimate is not set', () => {
+          stateService.selectedEstimate$ = of(testCase);
+          createComponent();
+
+          const emits = [];
+          component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
+
+          expect(emits.length).toEqual(0);
+        });
+      });
+
+      [
+        { isAssembliesTakeoffEnabled: false, featureSaveEditedAssembly: false },
+        { isAssembliesTakeoffEnabled: false, featureSaveEditedAssembly: true },
+        { isAssembliesTakeoffEnabled: true, featureSaveEditedAssembly: false },
+      ].forEach((testCase) => {
+        it('should emit false when the conditions for showing EstimateAssembliesTakeoff are not met', () => {
+          stateService.selectedEstimate$ = of({} as Estimate);
+          stateService.isAssembliesTakeoffEnabled$ = of(testCase.isAssembliesTakeoffEnabled);
+          stateService.featureSaveEditedAssembly$ = of(testCase.featureSaveEditedAssembly);
+          createComponent();
+
+          const emits = [];
+          component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
+
+          expect(emits.length).toEqual(1);
+          expect(emits[0]).toBeFalsy();
+        });
+      });
+
+      it('should emit true when the conditions for showing EstimateAssembliesTakeoff are met', () => {
+        const testSelectedEstimate = { id: '1' } as Estimate;
+        stateService.selectedEstimate$ = of(testSelectedEstimate);
+        stateService.isAssembliesTakeoffEnabled$ = of(true);
+        stateService.featureSaveEditedAssembly$ = of(true);
+        createComponent();
+
+        const emits = [];
+        component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
+
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBeTruthy();
+      });
+    });
+
+    describe('showRecommendedTakeoff$', () => {
+      [
+        { industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: true, expected: true },
+        { industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: false, expected: false },
+        { industry: DiscriminatorIndustry.Mechanical, showRecommendedTakeoff: true, expected: false },
+      ].forEach((testCase) => {
+        it(`should return ${testCase.expected} if the featureRecommendedTakeoff enabled flag is set ${testCase.showRecommendedTakeoff} and the selected estimate is of type ${testCase.industry} `, () => {
+          stateService.featureRecommendedTakeoff$ = of(testCase.showRecommendedTakeoff);
+          stateService.selectedEstimate$ = of(<any>{ industry: testCase.industry });
+          createComponent();
+
+          const results = [];
+          component.showRecommendedTakeoff$.subscribe((result) => {
+            results.push(result);
+          });
+
+          fixture.componentInstance.ngOnInit();
+          expect(results[0]).toBe(testCase.expected);
+        });
+      });
+    });
+  });
+
   describe('Library', () => {
     const queryLibraryTakeoffSearchComponent = () => {
       return fixture.debugElement
@@ -323,107 +435,6 @@ describe('TakeoffContainerComponent', () => {
       fixture.detectChanges();
 
       expect(selectedItemIdSpy).toHaveBeenCalledWith(eventMock);
-    });
-  });
-
-  describe('showHvacTakeoff$', () => {
-    it('should return true if the hvac industry enabled flag is set true and the selected estimate is of type HVAC ', () => {
-      stateService.hvacIndustryEnabled$ = of(true);
-      stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.HVAC });
-
-      createComponent();
-      const results = [];
-      component.showHvacTakeoff$.subscribe((result) => {
-        results.push(result);
-      });
-
-      fixture.componentInstance.ngOnInit();
-      expect(results[0]).toBe(true);
-    });
-  });
-
-  describe('showAssembliesTakeoff$', () => {
-    it('should return true if the assemblies takeoff flag is enabled and the selected estimate is not of type HVAC ', () => {
-      stateService.isAssembliesTakeoffEnabled$ = of(true);
-      stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
-
-      createComponent();
-      const results = [];
-      component.showAssembliesTakeoff$.subscribe((result) => {
-        results.push(result);
-      });
-
-      fixture.componentInstance.ngOnInit();
-      expect(results[0]).toBe(true);
-    });
-  });
-
-  describe('showEstimateAssembliesTakeoff$', () => {
-    [null, undefined].forEach((testCase) => {
-      it('should not emit when selectedEstimate is not set', () => {
-        stateService.selectedEstimate$ = of(testCase);
-        createComponent();
-
-        const emits = [];
-        component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
-
-        expect(emits.length).toEqual(0);
-      });
-    });
-
-    [
-      { isAssembliesTakeoffEnabled: false, featureSaveEditedAssembly: false },
-      { isAssembliesTakeoffEnabled: false, featureSaveEditedAssembly: true },
-      { isAssembliesTakeoffEnabled: true, featureSaveEditedAssembly: false },
-    ].forEach((testCase) => {
-      it('should emit false when the conditions for showing EstimateAssembliesTakeoff are not met', () => {
-        stateService.selectedEstimate$ = of({} as Estimate);
-        stateService.isAssembliesTakeoffEnabled$ = of(testCase.isAssembliesTakeoffEnabled);
-        stateService.featureSaveEditedAssembly$ = of(testCase.featureSaveEditedAssembly);
-        createComponent();
-
-        const emits = [];
-        component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
-
-        expect(emits.length).toEqual(1);
-        expect(emits[0]).toBeFalsy();
-      });
-    });
-
-    it('should emit true when the conditions for showing EstimateAssembliesTakeoff are met', () => {
-      const testSelectedEstimate = { id: '1' } as Estimate;
-      stateService.selectedEstimate$ = of(testSelectedEstimate);
-      stateService.isAssembliesTakeoffEnabled$ = of(true);
-      stateService.featureSaveEditedAssembly$ = of(true);
-      createComponent();
-
-      const emits = [];
-      component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
-
-      expect(emits.length).toEqual(1);
-      expect(emits[0]).toBeTruthy();
-    });
-  });
-
-  describe('showRecommendedTakeoff$', () => {
-    [
-      { industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: true, expected: true },
-      { industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: false, expected: false },
-      { industry: DiscriminatorIndustry.Mechanical, showRecommendedTakeoff: true, expected: false },
-    ].forEach((testCase) => {
-      it(`should return ${testCase.expected} if the featureRecommendedTakeoff enabled flag is set ${testCase.showRecommendedTakeoff} and the selected estimate is of type ${testCase.industry} `, () => {
-        stateService.featureRecommendedTakeoff$ = of(testCase.showRecommendedTakeoff);
-        stateService.selectedEstimate$ = of(<any>{ industry: testCase.industry });
-        createComponent();
-
-        const results = [];
-        component.showRecommendedTakeoff$.subscribe((result) => {
-          results.push(result);
-        });
-
-        fixture.componentInstance.ngOnInit();
-        expect(results[0]).toBe(testCase.expected);
-      });
     });
   });
 

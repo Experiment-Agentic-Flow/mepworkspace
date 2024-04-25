@@ -110,10 +110,10 @@ describe('GraphicalTakeoffComponent', () => {
       linkSuccessResult$: of(),
       selectedAnnotationGroup$: of(<any>{}),
       linkErrorInformation$: of(),
-      startDeleteTakeoff: () => { },
-      createTakeoffHubConnection: () => { },
-      disconnectTakeoffHub: () => { },
-      linkLineItemAnnotation() { },
+      startDeleteTakeoff: () => {},
+      createTakeoffHubConnection: () => {},
+      disconnectTakeoffHub: () => {},
+      linkLineItemAnnotation() {},
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
       },
@@ -123,8 +123,8 @@ describe('GraphicalTakeoffComponent', () => {
       isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
       isPrimaryDrawingDetachable$: isCanvasDetachableSubject.asObservable(),
       isLineItemReplaced$: of(false),
-      updateDescriptionsByTakeoffIds: () => { },
-      updateScale: () => { },
+      updateDescriptionsByTakeoffIds: () => {},
+      updateScale: () => {},
       linkAnnotation$: linkAnnotationSubject.asObservable(),
     });
 
@@ -236,9 +236,9 @@ describe('GraphicalTakeoffComponent', () => {
       ],
       declarations: [
         GraphicalTakeoffComponent,
+        MockComponent(TakeoffContainerComponent),
         MockComponent(MainGraphicalTakeoffComponent),
         MockComponent(CompareDrawingsComponent),
-        MockComponent(TakeoffContainerComponent),
         MockComponent(SplitComponent),
         MockDirective(SplitAreaDirective),
         MockDirective(SpinnerDirective),
@@ -431,9 +431,10 @@ describe('GraphicalTakeoffComponent', () => {
             measureType: ItemMeasureType.Length,
             isAssembly: true,
             isLinked: false,
-            mode: TakeoffMode.Add } as ActiveTakeoff);
+            mode: TakeoffMode.Add,
+          } as ActiveTakeoff);
 
-          expect(takeoffAutomaticFittingService.initFittingsGeneration).toHaveBeenCalled()
+          expect(takeoffAutomaticFittingService.initFittingsGeneration).toHaveBeenCalled();
         });
 
         it('should initialize automatic fittings with the takeoff measure and assembly information', () => {
@@ -442,13 +443,14 @@ describe('GraphicalTakeoffComponent', () => {
             measureType: ItemMeasureType.Length,
             isAssembly: true,
             isLinked: false,
-            mode: TakeoffMode.Add } as ActiveTakeoff);
+            mode: TakeoffMode.Add,
+          } as ActiveTakeoff);
 
           expect(takeoffAutomaticFittingService.initFittingsGeneration).toHaveBeenCalledWith(
             ItemMeasureType.Length,
             true
           );
-        })
+        });
 
         it('should NOT initialize automatic fittings when adding takeoff that is prelinked to annotations', () => {
           takeoffStartedSubject.next({
@@ -456,7 +458,8 @@ describe('GraphicalTakeoffComponent', () => {
             measureType: ItemMeasureType.Length,
             isAssembly: true,
             isLinked: true,
-            mode: TakeoffMode.Add } as ActiveTakeoff);
+            mode: TakeoffMode.Add,
+          } as ActiveTakeoff);
 
           expect(takeoffAutomaticFittingService.initFittingsGeneration).not.toHaveBeenCalled();
         });
@@ -467,9 +470,10 @@ describe('GraphicalTakeoffComponent', () => {
             measureType: ItemMeasureType.Length,
             isAssembly: true,
             isLinked: false,
-            mode: TakeoffMode.Edit } as ActiveTakeoff);
+            mode: TakeoffMode.Edit,
+          } as ActiveTakeoff);
 
-          expect(takeoffAutomaticFittingService.initFittingsGeneration).not.toHaveBeenCalled()
+          expect(takeoffAutomaticFittingService.initFittingsGeneration).not.toHaveBeenCalled();
         });
       });
 
@@ -1115,24 +1119,25 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('openAndEnableBottomPanel', () => {
-    // [
-    //   { panelType: TakeoffBottomPanelType.AuditTrail, toolbarOption: ToolbarOptions.AuditTrail },
-    //   { panelType: TakeoffBottomPanelType.Library, toolbarOption: ToolbarOptions.Search },
-    //   { panelType: TakeoffBottomPanelType.Favorites, toolbarOption: ToolbarOptions.Favorites },
-    //   { panelType: TakeoffBottomPanelType.CustomItem, toolbarOption: ToolbarOptions.CustomItem },
-    //   { panelType: TakeoffBottomPanelType.EstimateAssemblies, toolbarOption: ToolbarOptions.EstimateAssemblies },
-    // ].forEach(({ panelType, toolbarOption }) => {
-    //   it('should set the activeBottomPanel correctly when calling openAndEnableBottomPanel', () => {
-    //     createComponent();
-    //     component.activeBottomPanel = panelType;
-    //     fixture.detectChanges();
+    [
+      { panelType: TakeoffBottomPanelType.AuditTrail, toolbarOption: ToolbarOptions.AuditTrail },
+      { panelType: TakeoffBottomPanelType.Library, toolbarOption: ToolbarOptions.Search },
+      { panelType: TakeoffBottomPanelType.Favorites, toolbarOption: ToolbarOptions.Favorites },
+      { panelType: TakeoffBottomPanelType.CustomItem, toolbarOption: ToolbarOptions.CustomItem },
+      { panelType: TakeoffBottomPanelType.EstimateAssemblies, toolbarOption: ToolbarOptions.EstimateAssemblies },
+    ].forEach(({ panelType, toolbarOption }) => {
+      it('should set the activeBottomPanel correctly when calling openAndEnableBottomPanel', () => {
+        createComponent();
+        component.takeoffBottomPanel.activeToolbarItem = undefined;
+        component.activeBottomPanel = panelType;
+        fixture.detectChanges();
 
-    //     component.openAndEnableBottomPanel();
+        component.openAndEnableBottomPanel();
 
-    //     expect(component.isBottomPanelOpen).toBe(true);
-    //     expect(component.takeoffBottomPanel.activeToolbarItem).toEqual(toolbarOption);
-    //   });
-    // });
+        expect(component.isBottomPanelOpen).toBe(true);
+        expect(component.takeoffBottomPanel.activeToolbarItem).toEqual(toolbarOption);
+      });
+    });
 
     it('should not open panel for drawing without scale', () => {
       createComponent();
@@ -1521,14 +1526,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  // describe('onInit', () => {
-  //   it('should set AuditTrail as active panel', () => {
-  //     createComponent();
-
-  //     expect(component.activeBottomPanel).toEqual(TakeoffBottomPanelType.AuditTrail);
-  //   });
-  // });
-
   describe('selectedAnnotationGroup$ subscribe in ngOnInit', () => {
     it('should set value for selectedAnnotationGroup', () => {
       const selectedAnnotationGroup = <any>{
@@ -1810,68 +1807,91 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('setDetailWhenIsLinkToEstimateStep()', () => {
     it('should not show annotation link snackbar when takeoff is not progress', () => {
-      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(of(null));
+      const nextTakeoffSubject = new Subject<NextTakeoff>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
+        nextTakeoffSubject.asObservable()
+      );
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
+      nextTakeoffSubject.next(null);
+
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
     });
 
-    // it('should not show annotation link snackbar when takeoff is progress, but linking is not progress', () => {
-    //   spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
-    //     of({
-    //       takeoffId: 'takeoffId',
-    //       isLinkToEstimatingStep: false,
-    //     } as NextTakeoff)
-    //   );
+    it('should not show annotation link snackbar when takeoff is progress, but linking is not progress', () => {
+      const nextTakeoffSubject = new Subject<NextTakeoff>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
+        nextTakeoffSubject.asObservable()
+      );
 
-    //   fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    //   component = fixture.componentInstance;
-    //   fixture.detectChanges();
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    //   expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
-    // });
+      nextTakeoffSubject.next({
+        takeoffId: 'takeoffId',
+        isLinkToEstimatingStep: false,
+      } as NextTakeoff);
 
-    // it('should show annotation link snackbar when linking is in progress', () => {
-    //   spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
-    //     of({
-    //       takeoffId: 'takeoffId',
-    //       isLinkToEstimatingStep: true,
-    //     } as NextTakeoff)
-    //   );
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
+    });
 
-    //   fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    //   component = fixture.componentInstance;
-    //   fixture.detectChanges();
+    it('should show annotation link snackbar when linking is in progress', () => {
+      const nextTakeoffSubject = new Subject<NextTakeoff>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
+        nextTakeoffSubject.asObservable()
+      );
 
-    //   expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(true);
-    // });
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    // it('should set disableBottomPanel$ and isCanvasToolbarDisabled with true when nextTakeoff is defined', () => {
-    //   spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
-    //     of({
-    //       takeoffId: 'takeoffId',
-    //     } as NextTakeoff)
-    //   );
+      nextTakeoffSubject.next({
+        takeoffId: 'takeoffId',
+        isLinkToEstimatingStep: true,
+      } as NextTakeoff);
 
-    //   createComponent();
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(true);
+    });
 
-    //   const results = [];
-    //   component.disableBottomPanel$.subscribe((result) => {
-    //     results.push(result);
-    //   });
+    it('should set disableBottomPanel$ and isCanvasToolbarDisabled with true when nextTakeoff is defined', () => {
+      const nextTakeoffSubject = new Subject<NextTakeoff>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
+        nextTakeoffSubject.asObservable()
+      );
 
-    //   expect(component.isCanvasToolbarDisabled).toBe(true);
-    //   expect(component.isAnnotationDetailsPanelOpen).toBe(false);
-    //   expect(results[0]).toBe(true);
-    // });
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      nextTakeoffSubject.next({
+        takeoffId: 'takeoffId',
+      } as NextTakeoff);
+
+      const results = [];
+      component.disableBottomPanel$.subscribe((result) => {
+        results.push(result);
+      });
+
+      expect(component.isCanvasToolbarDisabled).toBe(true);
+      expect(component.isAnnotationDetailsPanelOpen).toBe(false);
+      expect(results[0]).toBe(true);
+    });
 
     it('should set disableBottomPanel$ and isAnnotationDetailsPanelOpen with false when nextTakeoff is undefined', () => {
-      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(of(null));
+      const nextTakeoffSubject = new Subject<NextTakeoff>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'nextTakeoff$', 'get').and.returnValue(
+        nextTakeoffSubject.asObservable()
+      );
 
-      createComponent();
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      nextTakeoffSubject.next(null);
 
       const results = [];
       component.disableBottomPanel$.subscribe((result) => {
@@ -1943,20 +1963,23 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
     });
 
-    // it('should not set activeBottomPanel with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
-    //   router = TestBed.inject(Router);
-    //   spyOnProperty(router, 'events').and.returnValue(routerEventsSubject.asObservable());
+    it('should not set activeBottomPanel with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
+      router = TestBed.inject(Router);
+      spyOnProperty(router, 'events').and.returnValue(routerEventsSubject.asObservable());
 
-    //   createComponent();
-    //   component.takeoffBottomPanel.activeToolbarItem = ToolbarOptions.AuditTrail;
-    //   fixture.detectChanges();
+      createComponent();
+      component.takeoffBottomPanel.activeToolbarItem = ToolbarOptions.AuditTrail;
+      component.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+      fixture.detectChanges();
 
-    //   const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff');
-    //   routerEventsSubject.next(navigationStartEvent);
+      const setActiveBottomPanelSpy = spyOn(component, 'setActiveBottomPanel');
+      const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff');
+      routerEventsSubject.next(navigationStartEvent);
 
-    //   expect(component.takeoffBottomPanel.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
-    //   expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
-    // });
+      expect(component.takeoffBottomPanel.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
+      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
+      expect(setActiveBottomPanelSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('isCanvasDetached$', () => {
@@ -2095,6 +2118,30 @@ describe('GraphicalTakeoffComponent', () => {
         command: expectedTakeoffTool,
         isLinkToEstimatingStep: true,
         canDraw: false,
+      });
+    });
+  });
+
+  describe('onTakeoffToolbarMenuClicked', () => {
+    [
+      TakeoffBottomPanelType.Assemblies,
+      TakeoffBottomPanelType.AuditTrail,
+      TakeoffBottomPanelType.CustomItem,
+      TakeoffBottomPanelType.EstimateAssemblies,
+      TakeoffBottomPanelType.Favorites,
+      TakeoffBottomPanelType.HVAC,
+      TakeoffBottomPanelType.Library,
+      TakeoffBottomPanelType.Recommended,
+    ].forEach((testCase) => {
+      it(`should set the ${testCase} bottom panel`, () => {
+        createComponent();
+        component.activeBottomPanel = undefined;
+        fixture.detectChanges();
+
+        component.onTakeoffToolbarMenuClicked(testCase);
+
+        expect(component.activeBottomPanel).toBe(testCase);
+        expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
       });
     });
   });

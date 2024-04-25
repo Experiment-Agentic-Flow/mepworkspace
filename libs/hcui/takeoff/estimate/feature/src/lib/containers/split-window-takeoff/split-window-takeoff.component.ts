@@ -15,8 +15,6 @@ import { TakeoffContainerComponent } from '../../components/takeoff-container/ta
   styleUrls: ['./split-window-takeoff.component.scss'],
 })
 export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
-  @ViewChild(TakeoffContainerComponent) takeoffBottomPanel: TakeoffContainerComponent;
-
   private readonly destroy: DestroyRef = inject(DestroyRef);
 
   activeBottomPanel: TakeoffBottomPanelType;
