@@ -50,7 +50,9 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
     public void CommonStepsToLinkAnnotation(bool navigateToPrimaryDrawingWindow = false)
     {
-      int[] xyCoords = { 500, 373, 600, 250 };
+      //int[] xyCoords = { 500, 373, 600, 250 };
+      int[] xyCoords = { -425, -32, -325, -155 };
+
       _auditTrailPage.ClickOnLineItem(0);
 
       _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
@@ -110,7 +112,9 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
     public void CommonStepsToVerifyAnUnlinkedItem(string measureType, bool checkInSplit = false, bool navigateToPrimaryDrawingWindow = false, bool doneSplit = false)
     {
-      int[] xyCoords = { 200, 200, 400, 400 };
+      //int[] xyCoords = { 200, 200, 400, 400 };
+      int[] xyCoords = { -725, -205, -525, -5 };
+
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
