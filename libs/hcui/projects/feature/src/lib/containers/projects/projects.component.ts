@@ -25,7 +25,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
   unsubscribe = new Subject<void>();
   toolbarItems = [];
-  hideEstimatesWithoutAProjectLink$ = new BehaviorSubject(false);
   isDataLoaded = true;
   isCreateEstimatePopUpVisible: boolean;
   estimateViewModel: HcuiEstimateViewModel;
@@ -43,12 +42,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.stateService.hasEstimatesWithoutAProject$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((hasEstimatesWithoutAProject) => {
-        this.hideEstimatesWithoutAProjectLink$.next(!hasEstimatesWithoutAProject);
-      });
-
     combineLatest([this.projectsFacade.projectStatus$, this.projectsFacade.selectedProjectId$])
       .pipe(
         filter(([status, _]) => status === ProjectStatus.DeleteProjectSuccess),
@@ -105,14 +98,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
           this.createEstimate();
         },
         dataProductAttribute: 'createEstimateFromProjectsButton',
-      },
-      {
-        ...defaultLinkToolbarItem,
-        text: this.translocoService.translate('hcuiProjects.estimatesWithoutProject'),
-        id: 'estimatesWithoutProjectsLink',
-        url: '/noproject/estimates',
-        location: 'after',
-        hideItem$: this.hideEstimatesWithoutAProjectLink$,
       },
     ];
   }

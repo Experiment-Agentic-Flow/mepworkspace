@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { CompanyCategoryGridConfig } from './company-category-grid-config';
 import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
-import { EstimateWbsCategoryGridConfig } from './estimate-wbs-category-grid-config';
 import { BehaviorSubject } from 'rxjs';
 
-describe('EstimateWbsCategoryGridConfig', () => {
+describe('CompanyCategoryGridConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        EstimateWbsCategoryGridConfig,
+        CompanyCategoryGridConfig,
         WbsGridColumnDefinition,
         {
           provide: TranslocoService,
@@ -33,13 +33,13 @@ describe('EstimateWbsCategoryGridConfig', () => {
   });
 
   it('should be created', () => {
-    const service = TestBed.inject(EstimateWbsCategoryGridConfig);
+    const service = TestBed.inject(CompanyCategoryGridConfig);
     expect(service).toBeTruthy();
   });
 
   it('should provide the right columns to the grid', () => {
     const dataFields = ['name', 'industry'];
-    const config = TestBed.inject(EstimateWbsCategoryGridConfig);
+    const config = TestBed.inject(CompanyCategoryGridConfig);
 
     const gridOptions = config.getGridOptions();
     expect(gridOptions.columns.length).toEqual(dataFields.length);
@@ -49,7 +49,7 @@ describe('EstimateWbsCategoryGridConfig', () => {
   });
 
   it(`should set editing mode to 'cell'`, () => {
-    const config = TestBed.inject(EstimateWbsCategoryGridConfig);
+    const config = TestBed.inject(CompanyCategoryGridConfig);
 
     const gridOptions = config.getGridOptions();
     expect(gridOptions.editing.mode).toEqual('cell');

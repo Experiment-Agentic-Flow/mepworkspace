@@ -267,6 +267,20 @@ export class SplitPrimaryDrawingBroadcastEffects {
     { dispatch: false }
   );
 
+  broadcastSaveAnnotationGroups$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.saveAnnotationGroups),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroups(action.payload
+            )
+          )
+        )
+      ),
+      { dispatch: false }
+    );
+
   broadcastIsPrimaryDrawingLoaded$ = createEffect(
     () =>
       this.actions$.pipe(

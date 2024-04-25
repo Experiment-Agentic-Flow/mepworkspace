@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 import { DrawingGridConfig } from './drawing-grid.config';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { hi } from 'date-fns/locale';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { of } from 'rxjs';
 
 describe('DrawingGridConfig', () => {
   const DrawingGridColumnDefinitionMock = {
@@ -42,11 +42,18 @@ describe('DrawingGridConfig', () => {
     }
   };
 
+  const LicenseFacadeStub = {
+    featureFlagData$: of({
+      TruEst_LC_DrawingVersioning: true,
+    })
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         DrawingGridConfig,
         { provide: DrawingGridColumnDefinition, useValue: DrawingGridColumnDefinitionMock },
+        { provide: LicenseFacade, useValue: LicenseFacadeStub },
       ],
     });
   });
