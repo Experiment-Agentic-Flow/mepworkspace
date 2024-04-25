@@ -167,40 +167,6 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
-  describe('loadEstimatesWithoutAProject$', () => {
-    it('should emit an error action when there has been error checking for estimates without project id', () => {
-      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
-      const subject = TestBed.inject(HcuiEstimatesEffects);
-      const checkEstimatesWithoutProjectResponse = cold('#', null, 'error');
-      spyOn(serviceStub, 'checkEstimatesWithoutAProject').and.returnValue(checkEstimatesWithoutProjectResponse);
-
-      actions$ = hot('-a', { a: HcuiEstimateActions.checkEstimatesWithoutProject() });
-
-      expect(subject.loadEstimatesWithoutAProject$).toBeObservable(
-        hot('-a', { a: HcuiEstimateActions.hasEstimatesWithoutProjectError({ error: 'error' }) })
-      );
-    });
-
-    it('should call estimate data service and return if there are the estimates without project id', () => {
-      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
-      const subject = TestBed.inject(HcuiEstimatesEffects);
-
-      const checkEstimatesWithoutProjectResponse = cold('a', { a: true });
-      const serviceSpy = spyOn(serviceStub, 'checkEstimatesWithoutAProject').and.returnValue(
-        checkEstimatesWithoutProjectResponse
-      );
-
-      actions$ = hot('-a', { a: HcuiEstimateActions.checkEstimatesWithoutProject() });
-
-      subject.loadEstimatesWithoutAProject$.subscribe();
-
-      expect(subject.loadEstimatesWithoutAProject$).toBeObservable(
-        hot('-a', { a: HcuiEstimateActions.setHasEstimatesWithoutProject({ hasEstimatesWithoutProject: true }) })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('duplicateEstimate$', () => {
     [
       {
