@@ -18,7 +18,6 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
   styleUrls: ['./project-data-component.scss'],
 })
 export class ProjectDataComponent implements OnInit {
-  @Input() data: any;
   @Input() componentTitle: string;
   public showCloseButton = true;
   public warningMessage = 'This is a warning message.';
@@ -85,11 +84,11 @@ export class ProjectDataComponent implements OnInit {
     });
   }
 
-  modifyProjectData(item: ProjectDataList) {
+  public modifyProjectData(item: ProjectDataList): void {
     //edit project data
   }
 
-  deleteProjectData(projectDataItem: ProjectDataList) {
+  public deleteProjectData(projectDataItem: ProjectDataList): void {
     this.projectDataList = this.projectDataList.filter((x) => x !== projectDataItem);
   }
 }
