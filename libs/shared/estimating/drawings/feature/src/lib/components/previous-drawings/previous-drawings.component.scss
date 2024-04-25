@@ -88,8 +88,9 @@
     &:first-child {
       background: linear-gradient(90deg, $col_trimble_blue_light 50%,  $col_neutral_gray_light 50%);
       & > div {
-        background: linear-gradient(90deg, $col_trimble_blue_light 20%,  $col_neutral_gray_light 20%);
+        background: linear-gradient(90deg, $col_trimble_blue_light 50%,  $col_neutral_gray_light 50%);
         border: none;
+        padding: 0px !important;
       }
     }
    
