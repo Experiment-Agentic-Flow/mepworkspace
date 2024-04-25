@@ -71,7 +71,7 @@
 
       <sysque-category-scope [key]="'sp'" *ngIf="showAddFittingBtn" [selectedSystem]="dockedState.selectedSystem"
         [addFittingMode]="false" [manageMode]="false" [categoryList$]="stateCategoryList$" [fittingsList]="fittingsList"
-        [defaultCategory]="this.dockedState.selectedCategory" [key]="'sp'"
+        [selectedCategory]="this.dockedState.selectedCategory"
         (categoryChanged)="onCategoryChanged($event)">
       </sysque-category-scope>
     </ng-container>

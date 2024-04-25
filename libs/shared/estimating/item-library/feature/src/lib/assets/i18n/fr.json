@@ -8,7 +8,10 @@
     "itemType": "Type d'article",
     "size": "Taille",
     "manufacturer": "Fabricant",
-    "price": "Prix",
+    "price": {
+      "caption": "Prix",
+      "maxRangeError": "Le prix doit être compris entre 0.00 et 99999.00"
+    },
     "laborHours": "Main d'œuvre",
     "measureType": "Takeoff Base",
     "measureTypeLookup": {

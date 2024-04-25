@@ -8,7 +8,6 @@ import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
-  EstimatesWithoutProjectResolverService,
   ProjectEstimatesResolverService,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
@@ -249,7 +248,6 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: {
       ProjectsResolverService,
-      EstimatesWithoutProjectResolverService,
       user: UserResolverService,
     },
     data: {
