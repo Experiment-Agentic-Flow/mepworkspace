@@ -255,7 +255,7 @@
                   <label
                     class="theme-input-label margin-bottom-8"
                     data-test-label="required-date"
-                    [class.theme-input-required-asterisk]="isRequiredByDateMissing() && (isSendSubmitted || isSyncSubmitted)"
+                    [class.theme-input-required-asterisk]="isRequiredByDateMissing()"
                   >
                     {{ t('requiredDate') }}
                   </label>
@@ -279,7 +279,7 @@
                   </dx-date-box>
 
                   <label
-                    *ngIf="orderForm.get('requiredByDate').errors?.required && (isSendSubmitted || isSyncSubmitted)"
+                    *ngIf="orderForm.get('requiredByDate').errors?.required && (isSendSubmitted || isSyncSubmitted || isSaveSubmitted)"
                     class="theme-input-error-message"
                     data-test-error="required-date"
                   >
@@ -367,10 +367,9 @@
                       #shipping
                       id="shipping"
                       [isDigital]="order.isDigital"
-                      [isDraft]="isOrderDraft"
+                      [isDraft]="isDraft"
                       [isReadonly]="isChecked"
                       [isRequired]="false"
-                      [isQuote]="isQuote"
                       [emailToSupplierCheck]="emailToSupplierCheck"
                       [syncEvent]="syncOrderEvent"
                       [sameAddressEvent]="sameAddressEvent"

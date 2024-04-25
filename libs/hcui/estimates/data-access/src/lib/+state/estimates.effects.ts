@@ -69,26 +69,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  loadEstimatesWithoutAProject$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(HcuiEstimateActions.checkEstimatesWithoutProject),
-      switchMap(() => {
-        return this.estimateDataService.checkEstimatesWithoutAProject().pipe(
-          map((hasEstimatesWithoutProject) => {
-            return HcuiEstimateActions.setHasEstimatesWithoutProject({
-              hasEstimatesWithoutProject: hasEstimatesWithoutProject,
-            });
-          }),
-          catchError((error) => {
-            console.error('Check Estimates Without Project Id Error', error);
-            this.apiErrorRaise(error, 'checkEstimatesWithoutProjectId');
-            return of(HcuiEstimateActions.hasEstimatesWithoutProjectError({ error }));
-          })
-        );
-      })
-    )
-  );
-
   duplicateEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.duplicateEstimate),

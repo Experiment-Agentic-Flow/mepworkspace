@@ -16,7 +16,8 @@ namespace hcui_e2e.Helpers.Summary
     private SummaryPage _summaryPage;
     private WaitHelper _waitHelper;
 
-    private int[] xyCoords = { 0, 0, 500, 0 };
+    //private int[] xyCoords = { 0, 0, 500, 0 };
+    private int[] xyCoords = { -925, -405, -425, -405 };
 
     public SummaryHelper(SummaryPage summaryPage, Spinners spinners, AssertHelper.AssertHelper assertHelper,
       ProjectHelper projectHelper, WaitHelper waitHelper)

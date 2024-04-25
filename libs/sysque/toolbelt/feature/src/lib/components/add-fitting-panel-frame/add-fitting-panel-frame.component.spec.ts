@@ -48,9 +48,14 @@ describe('AddFittingPanelFrameComponent', () => {
     selectManageMode: jest.fn().mockReturnValue(of(false)),
     getSystemState: jest.fn().mockReturnValue({ selectedSystem: 'test' }),
   };
-  let mockCategoryScopeFacade = {};
+  let mockCategoryScopeFacade = {
+    windowKey: {
+      next: jest.fn()
+    },
+    registerControllers: jest.fn()
+  };
   let cdr = {
-    detectChanges: jest.fn(),
+    detectChanges: jest.fn()
   };
 
   const item1: Item = {
