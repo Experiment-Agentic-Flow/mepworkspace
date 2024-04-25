@@ -866,6 +866,26 @@ describe('OrdersComponent', () => {
         expect(ordersFacade.saveOrder).toHaveBeenCalled();
       });
 
+      it('should set requiredByDate to null if there is minDate as 0001 year', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
+        ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as any);
+
+        initComponent();
+        component['setupToolbar']();
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+        component.onOrderDetailsValidationChanged({ isValid: false });
+        component.onOrderLineEditingChanged(false);
+
+        const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
+        component.order.requiredByDate = new Date('0001-01-01T00:00:00Z');
+        saveToolbarItem.itemClicked(null);
+
+        expect(component.order.requiredByDate).toEqual(null)
+      });
+
       [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
         it(`should display a warning dialog when there are zero quantity items, phaseType is ${phaseType} AND status is NOT Draft`, () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
@@ -1861,6 +1881,8 @@ describe('OrdersComponent', () => {
 
             dialogConfirmation.next(true);
             isSaveOrderFailure.next(true);
+
+
 
             expect(ordersFacade.deleteOrderLine).not.toHaveBeenCalled();
             expect(ordersFacade.saveOrder).toHaveBeenCalled();
