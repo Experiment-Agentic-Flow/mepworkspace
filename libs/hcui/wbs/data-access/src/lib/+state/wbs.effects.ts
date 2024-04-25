@@ -117,7 +117,17 @@ export class WbsEffects {
                 customerId: action.customerId,
                 referenceTreeIdNameList: action.referenceTreeIdNameList,
               });
-            })
+            }),
+            catchError((error) =>
+              of(
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestListWorkBreakdownCategoriesFailed'
+                  ),
+                  error,
+                })
+              )
+            )
           );
         }
       })
