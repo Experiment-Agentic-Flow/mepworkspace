@@ -195,7 +195,7 @@ import { ImportSystemsComponent } from './components/import-systems/import-syste
     AssignProjectParameterValuesComponent,
     ConduitHangerTabComponent,
     ConduitHangerAttributesComponent,
-    AddProjectParameterComponent
+    AddProjectParameterComponent,
     ImportSystemsComponent
   ],
   exports: [
