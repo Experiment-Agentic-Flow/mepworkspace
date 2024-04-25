@@ -383,8 +383,8 @@ describe('HcuiEstimatesEffects', () => {
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.projectWithoutAccess')
-        .and.returnValue('Project without access');
+        .withArgs('mepEstimates.notInvitedToProject')
+        .and.returnValue('Not Invited to Project');
 
       actions$ = hot('a', {
         a: EstimateActions.editEstimateSuccess({

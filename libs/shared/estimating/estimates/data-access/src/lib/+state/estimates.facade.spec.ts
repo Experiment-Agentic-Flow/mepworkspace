@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { of, EMPTY } from 'rxjs';
 
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -11,46 +10,25 @@ import { EstimatesFacade } from './estimates.facade';
 import { EstimatesState, EstimatePartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 import {
-  DRAFT,
   Estimate,
+  EstimateInfo,
   EstimateWithCustomerId,
   LaborUnits,
   MeasurementSystem,
+  PhysicalDrawing,
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
   let store: MockStore<EstimatePartialState>;
+  let dispatchSpy: jasmine.Spy;
 
   beforeEach(() => {
     const initialState = {
-      loadedEstimates: [
-        <Estimate>{
-          id: 'estimateId',
-          name: 'estname',
-          isDeleted: false,
-          measurementSystem: null,
-          projectId: 'projectId',
-          estimateid: 'estimateid',
-          estimatorName: 'estimatorName',
-          dueDate: null,
-          createdDate: new Date(),
-          laborUnits: LaborUnits.TrimbleLabor,
-          priceUpdateAvailable: null,
-          datePriceUpdateAvailable: new Date(),
-          physicalDrawings: [],
-          currency: null,
-          mcaaLaborChosen: false,
-          region: 'US',
-          industry: 'Mechanical',
-          status: DRAFT,
-          contentLanguage: 'en',
-          isModelBased: true,
-        },
-      ],
+      selectedEstimate: null,
       loaded: false,
-      selectedId: null,
       selectedEstimateLoaded: false,
       estimateLaborChangeSaving: false,
       selectedPhysicalDrawingId: null,
@@ -72,302 +50,324 @@ describe('EstimatesFacade', () => {
 
     store = TestBed.inject(Store) as MockStore<EstimatePartialState>;
     facade = TestBed.inject(EstimatesFacade);
+    dispatchSpy = spyOn(store, 'dispatch');
   });
 
-  describe('selectedEstimateId$', () => {
-    it('should provide the selected estimate id from state', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.getSelectedId) {
-          return of('selected-id');
-        }
-        return EMPTY;
-      });
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
 
-      const subject = new EstimatesFacade(store);
+  describe('Properties', () => {
+    [true, false].forEach((value) =>
+      it('loaded$ should provide the loaded boolean from state that gives if allEstimatesInfo are loaded', () => {
+        store.overrideSelector(estimatesQuery.getLoaded, value);
+
+        const emits = [];
+        facade.loaded$.subscribe((val) => {
+          emits.push(val);
+        });
+
+        expect(emits[0]).toBe(value);
+      })
+    );
+
+    it('allEstimatesInfo$ should provide the allEstimatesInfo from state', () => {
+      const allEstimatesInfo: EstimateInfo[] = [
+        { id: 'id1', name: 'estimate1', projectId: 'proj_1' },
+        { id: 'id2', name: 'estimate2', projectId: 'proj_1' },
+      ];
+      store.overrideSelector(estimatesQuery.getEstimatesInfo, allEstimatesInfo);
 
       const emits = [];
-      subject.selectedEstimateId$.subscribe((val) => {
+      facade.allEstimatesInfo$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toBe(allEstimatesInfo);
+    });
+
+    [true, false].forEach((value) =>
+      it('selectedEstimateLoaded$ should provide the selectedEstimateLoaded boolean from state', () => {
+        store.overrideSelector(estimatesQuery.getSelectedEstimateLoaded, value);
+
+        const emits = [];
+        facade.selectedEstimateLoaded$.subscribe((val) => {
+          emits.push(val);
+        });
+
+        expect(emits[0]).toBe(value);
+      })
+    );
+
+    it('selectedEstimate$ should provide the selected estimate from state', () => {
+      const estimate = {
+        id: 'id1',
+        name: 'estimate1',
+        projectId: 'proj_1',
+        status: 'Draft',
+      } as Estimate;
+      store.overrideSelector(estimatesQuery.getSelectedEstimate, estimate);
+
+      const emits = [];
+      facade.selectedEstimate$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toEqual(estimate);
+    });
+
+    it('selectedEstimateId$ should provide the selected estimate id from state', () => {
+      store.overrideSelector(estimatesQuery.getSelectedId, 'selected-id');
+
+      const emits = [];
+      facade.selectedEstimateId$.subscribe((val) => {
         emits.push(val);
       });
 
       expect(emits[0]).toBe('selected-id');
     });
-  });
 
-  describe('selectedEstimateProjectId$', () => {
-    it('should provide the selected estimate project id id from state', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.getSelectedEstimateProjectId) {
-          return of('selected-project-id');
-        }
-        return EMPTY;
-      });
-
-      const subject = new EstimatesFacade(store);
+    it('selectedEstimateProjectId$ should provide the selected estimate project id from state', () => {
+      store.overrideSelector(estimatesQuery.getSelectedEstimateProjectId, 'project-id');
 
       const emits = [];
-      subject.selectedEstimateProjectId$.subscribe((val) => {
+      facade.selectedEstimateProjectId$.subscribe((val) => {
         emits.push(val);
       });
 
-      expect(emits[0]).toBe('selected-project-id');
+      expect(emits[0]).toBe('project-id');
     });
-  });
 
-  describe('isEstimateLinkedToProject$', () => {
-    it('should provide the is estimate linked to project from state', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.isEstimateLinkedToProject) {
-          return of(true);
-        }
-        return EMPTY;
-      });
-
-      const subject = new EstimatesFacade(store);
+    it('isEstimateLinkedToProject$ should provide the is estimate linked to project from state', () => {
+      store.overrideSelector(estimatesQuery.isEstimateLinkedToProject, true);
 
       const emits = [];
-      subject.isEstimateLinkedToProject$.subscribe((val) => {
+      facade.isEstimateLinkedToProject$.subscribe((val) => {
         emits.push(val);
       });
 
       expect(emits[0]).toBe(true);
     });
-  });
 
-  describe('selectedEstimateLabor$', () => {
-    it('should provide the labor units for the selected estimate from state', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.getCurrentLaborUnits) {
-          return of(LaborUnits.TrimbleLabor);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = new EstimatesFacade(store);
+    it('selectedEstimateMeasurementSystem$ should provide the measurementSystem of the selected estimate', () => {
+      const measurementSystem = MeasurementSystem.MetricScale;
+      store.overrideSelector(estimatesQuery.getSelectedEstimateMeasurementSystem, measurementSystem);
 
       const emits = [];
-      subject.selectedEstimateLabor$.subscribe((val) => {
+      facade.selectedEstimateMeasurementSystem$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toBe(measurementSystem);
+    });
+
+    it('selectedEstimatePhysicalDrawings$ should provide the selected estimate physical Drawings from state', () => {
+      const drawings = [{ id: 'drawing1' }, { id: 'drawing2' }] as PhysicalDrawing[];
+      store.overrideSelector(estimatesQuery.getSelectedEstimatePhysicalDrawings, drawings);
+
+      const emits = [];
+      facade.selectedEstimatePhysicalDrawings$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toEqual(drawings);
+    });
+
+    it('selectedEstimateRegion$ should return the region of the selected Estimate', () => {
+      const region: Region = 'UK';
+      store.overrideSelector(estimatesQuery.getRegion, region);
+
+      const emits = [];
+      facade.selectedEstimateRegion$.subscribe((res) => {
+        emits.push(res);
+      });
+      expect(emits[0]).toEqual(region);
+    });
+
+    it('selectedEstimateIndustry$ should return the industry of the selected Estimate', () => {
+      const industry = DiscriminatorIndustry.Electrical;
+      store.overrideSelector(estimatesQuery.getIndustry, industry);
+
+      const emits = [];
+      facade.selectedEstimateIndustry$.subscribe((res) => {
+        emits.push(res);
+      });
+      expect(emits[0]).toEqual(industry);
+    });
+
+    it('selectedEstimateLabor$ should provide the labor units for the selected estimate from state', () => {
+      store.overrideSelector(estimatesQuery.getCurrentLaborUnits, LaborUnits.TrimbleLabor);
+
+      const emits = [];
+      facade.selectedEstimateLabor$.subscribe((val) => {
         emits.push(val);
       });
       expect(emits[0]).toBe(LaborUnits.TrimbleLabor);
     });
-  });
 
-  describe('selectedEstimatePhysicalDrawings$', () => {
-    it('should provide the selected estimate physical Drawings from state', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.getSelectedEstimatePhysicalDrawings) {
-          return of(['drawing1', 'drawing2']);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = new EstimatesFacade(store);
+    it('selectedPhysicalDrawing$ should provide the selected estimate physical Drawings from state', () => {
+      const drawing = { id: 'drawing1' } as PhysicalDrawing;
+      store.overrideSelector(estimatesQuery.getSelectedPhysicalDrawing, drawing);
 
       const emits = [];
-      subject.selectedEstimatePhysicalDrawings$.subscribe((val) => {
+      facade.selectedPhysicalDrawing$.subscribe((val) => {
         emits.push(val);
       });
 
-      expect(emits[0]).toEqual(['drawing1', 'drawing2']);
+      expect(emits[0]).toEqual(drawing);
     });
-  });
 
-  describe('selectedPhysicalDrawing$', () => {
-    it('should provide the selected estimate physical Drawings from state', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.getSelectedPhysicalDrawing) {
-          return of(['drawing1']);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = new EstimatesFacade(store);
+    it('selectedPhysicalDrawingId$ should provide the selected physical drawing id from state', () => {
+      store.overrideSelector(estimatesQuery.getSelectedPhysicalDrawingId, 'drawing-id');
 
       const emits = [];
-      subject.selectedPhysicalDrawing$.subscribe((val) => {
+      facade.selectedPhysicalDrawingId$.subscribe((val) => {
         emits.push(val);
       });
 
-      expect(emits[0]).toEqual(['drawing1']);
+      expect(emits[0]).toBe('drawing-id');
+    });
+
+    it('estimateLaborChangeSaving$ should provide estimateLaborChangeSaving from state', () => {
+      store.overrideSelector(estimatesQuery.getEstimateLaborChangeSaving, true);
+
+      const emits = [];
+      facade.estimateLaborChangeSaving$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toBe(true);
+    });
+
+    it('currency$ should return the currency', () => {
+      store.overrideSelector(estimatesQuery.getCurrency, Currency.USD);
+
+      const emits = [];
+      facade.currency$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits).toEqual([Currency.USD]);
+    });
+
+    it('currentStatus$ should return the status for the estimate', () => {
+      store.overrideSelector(estimatesQuery.getCurrentStatus, () => 'Draft');
+
+      const emits = [];
+
+      facade.currentStatus$.subscribe((returnedFunction) => {
+        const result = returnedFunction('id');
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual('Draft');
+    });
+
+    it('isSpinnerVisible$ should return the spinner visibility', () => {
+      store.overrideSelector(estimatesQuery.getSpinnerState, false);
+      const emits = [];
+
+      facade.isSpinnerVisible$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits).toEqual([false]);
+    });
+
+    it('isActionResultSuccessfull$ should return the edit state', () => {
+      store.overrideSelector(estimatesQuery.getActionResultState, false);
+
+      const emits = [];
+      facade.isActionResultSuccessfull$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits).toEqual([false]);
+    });
+
+    it('isMetric$ should return the false if selected estimate is not metric scale', () => {
+      store.overrideSelector(estimatesQuery.getIsMetric, false);
+
+      const emits = [];
+      facade.isMetric$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits).toEqual([false]);
+    });
+
+    it('selectedEstimateSubJobs$ should provide the selected estimate sub jobs from state', () => {
+      const subjobs = [{ id: 'sub job 1' }, { id: 'sub job 2' }] as SubJob[];
+      store.overrideSelector(estimatesQuery.getSubJobs, subjobs);
+
+      const emits = [];
+      facade.selectedEstimateSubJobs$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toEqual(subjobs);
+    });
+
+    it('selectedSubJob$ should provide the selected sub job from state', () => {
+      const subjob = { id: 'sub job 1' } as SubJob;
+      store.overrideSelector(estimatesQuery.getSelectedSubJob, subjob);
+
+      const emits = [];
+      facade.selectedSubJob$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toEqual(subjob);
+    });
+
+    it('pendingUpdate$ should provide pendingUpdate from state', () => {
+      const pendingUpdate = {
+        estimateId: 'id',
+      };
+      store.overrideSelector(estimatesQuery.getPendingUpdate, pendingUpdate);
+
+      const emits = [];
+      facade.pendingUpdate$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toEqual(pendingUpdate);
+    });
+
+    it('nextEstimate$ should provide the next estimate from state', () => {
+      const estimate = {
+        id: 'id',
+        customerId: 'customer-id',
+      } as EstimateWithCustomerId;
+      store.overrideSelector(estimatesQuery.getNextEstimate, estimate);
+
+      const emits = [];
+      facade.nextEstimate$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toEqual(estimate);
     });
   });
 
-  it('loadAll() should dispatch a LoadEstimates', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
-    facade.loadAll();
+  it('loadAllEstimatesInfo() should dispatch a EstimateActions.loadAllEstimatesInfo', () => {
+    const userProjects = [
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+      {
+        id: 'test2',
+        name: 'Test 2',
+      },
+    ] as ProjectResponse[];
+    facade.loadAllEstimatesInfo(userProjects);
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(EstimateActions.loadEstimates());
-  });
-
-  it('loadEstimatesInfo() should dispatch a LoadEstimatesInfo', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
-    facade.loadEstimatesInfo();
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(EstimateActions.loadEstimatesInfo());
-  });
-
-  it('selectPhysicalDrawing should dispatch a selectPhysicalDrawing action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
-    facade.selectPhysicalDrawing('estimate-id');
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(EstimateActions.selectPhysicalDrawing({ drawingId: 'estimate-id' }));
-  });
-
-  it('LoadEstimate should dispatch a load estimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
-    facade.loadEstimate('estimate-id');
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(EstimateActions.loadEstimate({ id: 'estimate-id' }));
-  });
-
-  it('allEstimates$ should return the list of estimates', () => {
-    const estimate = <Estimate>{
-      name: 'estimateName',
-      id: 'estimateId',
-      currency: Currency.USD,
-      region: 'CA',
-      industry: 'Electrical',
-    };
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === estimatesQuery.getAllEstimates) {
-        return of(<Estimate[]>[estimate]);
-      }
-      return EMPTY;
-    });
-
-    const subject = new EstimatesFacade(store);
-
-    const emits = [];
-    subject.allEstimates$.subscribe((val) => {
-      emits.push(val);
-    });
-
-    expect(emits[0]).toEqual([estimate]);
-  });
-
-  it('currency$ should return the currency', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === estimatesQuery.getCurrency) {
-        return of(Currency.USD);
-      }
-      return EMPTY;
-    });
-
-    const subject = new EstimatesFacade(store);
-
-    const emits = [];
-    subject.currency$.subscribe((val) => {
-      emits.push(val);
-    });
-
-    expect(emits).toEqual([Currency.USD]);
-  });
-
-  it('currentStatus$ should return the status for the specified estimate id', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === estimatesQuery.getCurrentStatus) {
-        return of('Draft');
-      }
-      return EMPTY;
-    });
-
-    const subject = new EstimatesFacade(store);
-    const emits = [];
-
-    subject.currentStatus$.subscribe((result) => {
-      emits.push(result);
-    });
-
-    expect(emits[0]).toEqual('Draft');
-  });
-
-  it('selectedEstimateRegion$ should return the region of the selected Estimate', () => {
-    const region: Region = 'UK';
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === estimatesQuery.getRegion) {
-        return of(region);
-      }
-      return EMPTY;
-    });
-
-    const subject = new EstimatesFacade(store);
-
-    const emits = [];
-    subject.selectedEstimateRegion$.subscribe((res) => {
-      emits.push(res);
-    });
-    expect(emits[0]).toEqual(region);
-  });
-
-  it('selectedEstimateIndustry$ should return the industry of the selected Estimate', () => {
-    const industry = DiscriminatorIndustry.Electrical;
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === estimatesQuery.getIndustry) {
-        return of(industry);
-      }
-      return EMPTY;
-    });
-
-    const subject = new EstimatesFacade(store);
-
-    const emits = [];
-    subject.selectedEstimateIndustry$.subscribe((res) => {
-      emits.push(res);
-    });
-    expect(emits[0]).toEqual(industry);
-  });
-
-  it('isSpinnerVisible$ should return the spinner visibility', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === estimatesQuery.getSpinnerState) {
-        return of(false);
-      }
-      return EMPTY;
-    });
-
-    const subject = new EstimatesFacade(store);
-
-    const emits = [];
-    subject.isSpinnerVisible$.subscribe((val) => {
-      emits.push(val);
-    });
-
-    expect(emits).toEqual([false]);
-  });
-
-  it('isActionResultSuccessfull$ should return the edit state', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === estimatesQuery.getActionResultState) {
-        return of(false);
-      }
-      return EMPTY;
-    });
-
-    const subject = new EstimatesFacade(store);
-
-    const emits = [];
-    subject.isActionResultSuccessfull$.subscribe((val) => {
-      emits.push(val);
-    });
-
-    expect(emits).toEqual([false]);
+    expect(action).toEqual(EstimateActions.loadAllEstimatesInfo({ userProjects }));
   });
 
   it('createEstimate should dispatch CreateEstimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
     facade.createEstimate(<Estimate>{ id: '1' });
 
     const action = dispatchSpy.calls.first().args[0];
@@ -376,18 +376,14 @@ describe('EstimatesFacade', () => {
   });
 
   it('editEstimate should dispatch EditEstimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
-    facade.editEstimate(<Estimate>{ id: '1' }, true);
+    facade.editEstimate(<Estimate>{ id: '1' });
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' }, removeFromActiveEstimates: true},));
+    expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' } }));
   });
 
   it('selectEstimate should dispatch a selectEstimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
     facade.selectEstimate('1');
 
     const action = dispatchSpy.calls.first().args[0];
@@ -396,17 +392,20 @@ describe('EstimatesFacade', () => {
   });
 
   it('selectNextEstimate should dispatch a selectNextEstimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
     facade.selectNextEstimate();
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(EstimateActions.selectNextEstimate());
   });
 
-  it('deleteEstimate should dispatch a EstimateDelete action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
+  it('selectPhysicalDrawing should dispatch a selectPhysicalDrawing action', () => {
+    facade.selectPhysicalDrawing('estimate-id');
+    const action = dispatchSpy.calls.first().args[0];
 
+    expect(action).toEqual(EstimateActions.selectPhysicalDrawing({ drawingId: 'estimate-id' }));
+  });
+
+  it('deleteEstimate should dispatch a EstimateDelete action', () => {
     facade.deleteEstimate('1');
 
     const action = dispatchSpy.calls.first().args[0];
@@ -414,19 +413,14 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(EstimateActions.deleteEstimate({ id: '1' }));
   });
 
-  it('raiseApiError should dispatch a ApiErrorEstimates action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
-    facade.raiseApiError('error');
+  it('clearSelectedEstimate should dispatch a ClearSelectedEstimate action', () => {
+    facade.clearSelectedEstimate();
 
     const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(EstimateActions.apiErrorEstimates({ error: 'error' }));
+    expect(action).toEqual(EstimateActions.clearSelectedEstimate());
   });
 
   it('changeLaborSavingStatus should dispatch a ChangeLaborSavingStatus action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
     facade.changeLaborSavingStatus(true);
 
     const action = dispatchSpy.calls.first().args[0];
@@ -434,37 +428,16 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(EstimateActions.changeLaborSavingStatus({ change: true }));
   });
 
-  it('clearSelectedEstimate should dispatch a ClearSelectedEstimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
-    facade.clearSelectedEstimate();
+  it('raiseApiError should dispatch a ApiErrorEstimates action', () => {
+    facade.raiseApiError('error');
 
     const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(EstimateActions.clearSelectedEstimate());
-  });
 
-  it('isMetric$ should return the false if selected estimate is not metric scale', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === estimatesQuery.getIsMetric) {
-        return of(false);
-      }
-      return EMPTY;
-    });
-
-    const subject = new EstimatesFacade(store);
-
-    const emits = [];
-    subject.isMetric$.subscribe((val) => {
-      emits.push(val);
-    });
-
-    expect(emits).toEqual([false]);
+    expect(action).toEqual(EstimateActions.apiErrorEstimates({ error: 'error' }));
   });
 
   it('selectSubJob should dispatch a selectSubJob action', () => {
     const subJob: SubJob = { id: '1', name: 'sub job 1' };
-    const dispatchSpy = spyOn(store, 'dispatch');
-
     facade.selectSubJob(subJob);
 
     const action = dispatchSpy.calls.first().args[0];
@@ -472,61 +445,7 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(EstimateActions.selectSubJob({ subJob }));
   });
 
-  it('clearSelectedSubJob should dispatch a clearSelectedSubJob action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
-    facade.clearSelectedSubJob();
-
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(EstimateActions.clearSelectedSubJob());
-  });
-
-  describe('selectedEstimateSubJobs$', () => {
-    it('should provide the selected estimate sub jobs from state', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.getSubJobs) {
-          return of(['sub job 1', 'sub job 2']);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = new EstimatesFacade(store);
-
-      const emits = [];
-      subject.selectedEstimateSubJobs$.subscribe((val) => {
-        emits.push(val);
-      });
-
-      expect(emits[0]).toEqual(['sub job 1', 'sub job 2']);
-    });
-  });
-
-  describe('selectedSubJob$', () => {
-    it('should provide the selected sub job from state', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.getSelectedSubJob) {
-          return of(['sub job 1']);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = new EstimatesFacade(store);
-
-      const emits = [];
-      subject.selectedSubJob$.subscribe((val) => {
-        emits.push(val);
-      });
-
-      expect(emits[0]).toEqual(['sub job 1']);
-    });
-  });
-
   it('setNextSubJob should dispatch setNextSubJob action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
     facade.setNextSubJob('estimate-id', { id: 'sub-id', name: 'Sub Name' });
 
     const action = dispatchSpy.calls.first().args[0];
@@ -538,33 +457,31 @@ describe('EstimatesFacade', () => {
     );
   });
 
-  it('setNextEstimate should dispatch setNextEstimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
+  it('clearSelectedSubJob should dispatch a clearSelectedSubJob action', () => {
+    facade.clearSelectedSubJob();
 
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(EstimateActions.clearSelectedSubJob());
+  });
+
+  it('setNextEstimate should dispatch setNextEstimate action', () => {
     facade.setNextEstimate(<EstimateWithCustomerId>{ id: '1' });
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(EstimateActions.setNextEstimate({ estimate: <EstimateWithCustomerId>{ id: '1' } }));
   });
 
-  describe('updateMeasurementAndIndustry$', () => {
-    it('should dispatch updateMeasurementAndIndustry action', () => {
-      const dispatchSpy = spyOn(store, 'dispatch');
+  it('updateMeasurementAndIndustry should dispatch updateMeasurementAndIndustry action', () => {
+    facade.updateMeasurementAndIndustry('estimate-id', MeasurementSystem.MetricScale, DiscriminatorIndustry.Electrical);
 
-      facade.updateMeasurementAndIndustry(
-        'estimate-id',
-        MeasurementSystem.MetricScale,
-        DiscriminatorIndustry.Electrical
-      );
-
-      const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(
-        EstimateActions.updateMeasurementAndIndustry({
-          estimateId: 'estimate-id',
-          systemOfMeasurement: MeasurementSystem.MetricScale,
-          industry: DiscriminatorIndustry.Electrical,
-        })
-      );
-    });
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(
+      EstimateActions.updateMeasurementAndIndustry({
+        estimateId: 'estimate-id',
+        systemOfMeasurement: MeasurementSystem.MetricScale,
+        industry: DiscriminatorIndustry.Electrical,
+      })
+    );
   });
 });
