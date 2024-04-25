@@ -952,6 +952,7 @@ describe('WbsEffects', () => {
             forestId: 'forestId',
             referenceTreeIdNameList: [referenceTreeToCreate],
             customerId: customerId,
+            existingTrees: treeResponse.items
           }),
         })
       );
@@ -1056,6 +1057,7 @@ describe('WbsEffects', () => {
             forestId: 'forestId',
             referenceTreeIdNameList: [referenceTreeToCreate],
             customerId: customerId,
+            existingTrees: treeResponse
           }),
         })
       );
