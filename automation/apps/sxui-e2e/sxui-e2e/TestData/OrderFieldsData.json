@@ -37,7 +37,9 @@
     "NewTotalCost": "2,925.60",
     "NewTotalQuantity": "2,154.00",
     "DeliveryMethod": "Delivery",
-    "GLCode": "1515"
+    "GLCode": "1515",
+    "ERPSyncText": "ERP Sync Submitted",
+    "OrderStatus": "Ordered"
   },
   {
     "RequiredDate": "10/31/2026",
@@ -54,5 +56,41 @@
     "GLCode": "1515",
     "OrderType": "Sysque",
     "SupplierName": "AVERAGE MARKET PRICE - ELECTRICAL"
+  },
+  {
+    "RequiredDate": "10/31/2026",
+    "ContactEmail": "",
+    "BillingCountry": "United States",
+    "BillingAddress1": "567 Busy Street",
+    "BillingAddress2": "Apt. #234",
+    "BillingCity": "Westminster",
+    "BillingState": "Colorado",
+    "BillingPostalCode": "80021",
+    "NewTotalCost": "",
+    "NewTotalQuantity": "",
+    "DeliveryMethod": "Delivery",
+    "GLCode": "",
+    "LastEditTime": "Jan 1, 0001, 12:00 AM",
+    "OrderStatus": "Submitted",
+    "OrderType": "",
+    "SupplierName": "SX - Test Distributor - Digital/Boomi"
+  },
+  {
+    "RequiredDate": "10/31/2026",
+    "ContactEmail": "trimbletechcont5@mailinator.com",
+    "BillingCountry": "United States",
+    "BillingAddress1": "567 Busy Street",
+    "BillingAddress2": "Apt. #234",
+    "BillingCity": "Westminster",
+    "BillingState": "Colorado",
+    "BillingPostalCode": "80021",
+    "NewTotalCost": "",
+    "NewTotalQuantity": "",
+    "DeliveryMethod": "Delivery",
+    "GLCode": "",
+    "LastEditTime": "Jan 1, 0001, 12:00 AM",
+    "OrderStatus": "Submitted",
+    "OrderType": "",
+    "SupplierName": "SX - Test Distributor - Manual"
   }
 ]

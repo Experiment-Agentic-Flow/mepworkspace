@@ -31,10 +31,6 @@ export class EstimateDataService {
     return this.httpClient.get<Estimate[]>(`${this.estimateDataURI}/${this.estimateDataV2}` + '/list/' + projectId, this.requestOptions);
   }
 
-  checkEstimatesWithoutAProject(): Observable<boolean> {
-    return this.httpClient.get<boolean>(`${this.estimateDataURI}/${this.estimateDataV2}` + '/noProject', this.requestOptions);
-  }
-
   getEstimate(id: string): Observable<Estimate> {
     return this.httpClient.get<Estimate>(this.estimateDataURI + `/estimate/${id}`, this.requestOptions);
   }

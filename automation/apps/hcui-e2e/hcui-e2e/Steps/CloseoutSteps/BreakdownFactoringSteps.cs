@@ -72,6 +72,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     public void WhenTheEstimatorClicksOnBackToLaborLinkFromBreakdownFactoringPage()
     {
       _breakdownFactoringPage.ClickBackToLaborLink();
+      _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator clicks on View link in Breakdown Factoring section")]

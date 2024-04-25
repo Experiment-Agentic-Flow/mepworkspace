@@ -8,6 +8,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
 using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
@@ -15,8 +16,42 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
   [Binding]
   internal class PolygonWorkspaceBasicDrawFeatureSteps
   {
+    #region Canvas Coordinates
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
+    private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
+    private CanvasCoordinates xy450CanvasCoordinates = coordinates[15];
+    private CanvasCoordinates xy500CanvasCoordinates = coordinates[13];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Canvas Coordinates
+
+    #region Common Annotation Data
+
+    private static CommonAnnotationData _customStyleData;
+    private static CommonAnnotationData _defaultStyleData;
+    private static CommonAnnotationData _expectedAnnotationType;
+    private static CommonAnnotationData _expectedStyleData;
+    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
+
+    #endregion Common Annotation Data
+
+    #region Workspace Data
+
+    private static List<WorkspaceData> workspace = JsonConvert.DeserializeObject<List<WorkspaceData>>(File.ReadAllText(@"TestData/WorkspaceData/WorkspaceData.json"));
+    private WorkspaceData _customPolygonWSName = workspace[12];
+    private WorkspaceData _imperialCustomValues = workspace[1];
+    private WorkspaceData _imperialDefaultValues = workspace[0];
+    private WorkspaceData _metricCustomValues = workspace[4];
+    private WorkspaceData _metricDefaultValues = workspace[3];
+    private WorkspaceData _polygonWSName = workspace[11];
+
+    #endregion Workspace Data
+
     #region Private Variables
 
+    private LC_AssertHelper _assertHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
@@ -25,29 +60,6 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
 
     #endregion Private Variables
-
-    #region Data
-
-    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private static List<WorkspaceData> workspace = JsonConvert.DeserializeObject<List<WorkspaceData>>(File.ReadAllText(@"TestData/WorkspaceData/WorkspaceData.json"));
-    private WorkspaceData CustomPolygonWSName = workspace[12];
-    private CommonAnnotationData customStyleLayer = common[16];
-    private CommonAnnotationData defaultStyleLayer = common[15];
-    private WorkspaceData imperialCustomValues = workspace[1];
-    private WorkspaceData imperialDefaultValues = workspace[0];
-    private WorkspaceData metricCustomValues = workspace[4];
-    private WorkspaceData metricDefaultValues = workspace[3];
-    private WorkspaceData polygonWSName = workspace[11];
-    private CommonAnnotationData type = common[10];
-    private CommonAnnotationData user = common[0];
-    private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
-    private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
-    private CanvasCoordinates xy450CanvasCoordinates = coordinates[15];
-    private CanvasCoordinates xy500CanvasCoordinates = coordinates[13];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-
-    #endregion Data
 
     #region Constructor
 
@@ -58,95 +70,74 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
         CanvasSetupHelper canvasSetupHelper,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-        GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper
+        GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper,
+        LC_AssertHelper assertHelper
       )
     {
+      _assertHelper = assertHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffWorkspaceHelper = graphicalTakeoffWorkspaceHelper;
+
+      _defaultStyleData = common[15];
+      _customStyleData = common[16];
+      _expectedAnnotationType = common[10];
     }
 
     #endregion Constructor
 
-    [Then(@"the estimator validates the polygon workspace with custom name and default scale drawn on default layer and style via the Annotation Properties Side Panel")]
-    public void ThenTheEstimatorValidatesThePolygonWorkspaceWithCustomNameAndDefaultScaleDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanel()
+    [Then(@"the estimator validates the polygon workspace with custom name and default scale drawn on default layer and style via the Annotation Properties Side Panel '([^']*)'")]
+    public void ThenTheEstimatorValidatesThePolygonWorkspaceWithCustomNameAndDefaultScaleDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanel(string unitOfMeasure)
     {
-      Assert.Equal(CustomPolygonWSName.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
+      if (unitOfMeasure == "Imperial (feet, inches)")
+      {
+        VerifyPolygonWorkspace(_customPolygonWSName.workspaceName, _imperialDefaultValues.workspaceScale);
+      }
+      else
+      {
+        VerifyPolygonWorkspace(_customPolygonWSName.workspaceName, _metricDefaultValues.workspaceScale);
+      }
     }
 
     [Then(@"the estimator validates the polygon workspace with default name and custom scale drawn on custom layer and style via the Annotation Properties Side Panelfor '([^']*)'")]
     public void ThenTheEstimatorValidatesThePolygonWorkspaceWithDefaultNameAndCustomScaleDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelfor(string unitOfMeasure)
     {
-      switch (unitOfMeasure)
+      if (unitOfMeasure == "Imperial (feet, inches)")
       {
-        case "Imperial (feet, inches)":
-          Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-          Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-          Assert.Equal(imperialCustomValues.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-          Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-          Assert.Equal(metricCustomValues.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
+        VerifyPolygonWorkspace(_polygonWSName.workspaceName, _imperialCustomValues.workspaceScale);
+      }
+      else
+      {
+        VerifyPolygonWorkspace(_polygonWSName.workspaceName, _metricCustomValues.workspaceScale);
       }
     }
 
     [Then(@"the estimator validates the polygon workspace with default name and scale drawn on custom layer and style via the Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesThePolygonWorkspaceWithDefaultNameAndScaleDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(polygonWSName.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
-      switch (unitOfMeasure)
+      if (unitOfMeasure == "Imperial (feet, inches)")
       {
-        case "Imperial (feet, inches)":
-
-          Assert.Equal(imperialDefaultValues.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal(metricDefaultValues.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
+        VerifyPolygonWorkspace(_polygonWSName.workspaceName, _imperialDefaultValues.workspaceScale);
+      }
+      else
+      {
+        VerifyPolygonWorkspace(_polygonWSName.workspaceName, _metricDefaultValues.workspaceScale);
       }
     }
 
     [Then(@"the estimator validates the polygon workspace with default name and scale drawn on default layer and style via the Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesThePolygonWorkspaceWithDefaultNameAndScaleDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      Assert.Equal(defaultStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(polygonWSName.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
-      switch (unitOfMeasure)
+      if (unitOfMeasure == "Imperial (feet, inches)")
       {
-        case "Imperial (feet, inches)":
-
-          Assert.Equal(imperialDefaultValues.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal(metricDefaultValues.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
+        VerifyPolygonWorkspace(_polygonWSName.workspaceName, _imperialDefaultValues.workspaceScale);
+      }
+      else
+      {
+        VerifyPolygonWorkspace(_polygonWSName.workspaceName, _metricDefaultValues.workspaceScale);
       }
     }
 
@@ -155,18 +146,18 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     {
       if (unitOfMeasure == "Imperial (feet, inches)")
       {
-        DrawBasicPolygonWorkspaceOnDefaultLayerStyle("Custom Rect WS", "1/32\" = 1'");
+        DrawBasicPolygonWorkspaceOnDefaultLayerStyle(_customPolygonWSName.workspaceName, _imperialCustomValues.workspaceScale);
       }
       else
       {
-        DrawBasicPolygonWorkspaceOnDefaultLayerStyle("Custom Rect WS", "1 : 2500");
+        DrawBasicPolygonWorkspaceOnDefaultLayerStyle(_customPolygonWSName.workspaceName, _metricCustomValues.workspaceScale);
       }
     }
 
     [When(@"the estimator draws a polygon workspace with custom name and default scale on default layer with default style")]
     public void WhenTheEstimatorDrawsAPolygonWorkspaceWithCustomNameAndDefaultScaleOnDefaultLayerWithDefaultStyle()
     {
-      DrawBasicPolygonWorkspaceOnDefaultLayerStyle("Custom Polygon WS");
+      DrawBasicPolygonWorkspaceOnDefaultLayerStyle(_customPolygonWSName.workspaceName);
     }
 
     [When(@"the estimator draws a polygon workspace with default name and custom '([^']*)' scale on custom layer with custom style")]
@@ -174,11 +165,11 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     {
       if (unitOfMeasure == "Imperial (feet, inches)")
       {
-        DrawBasicPolygonWorkspaceOnCustomLayerStyle(null, "1/32\" = 1'");
+        DrawBasicPolygonWorkspaceOnCustomLayerStyle(null, _imperialCustomValues.workspaceScale);
       }
       else
       {
-        DrawBasicPolygonWorkspaceOnCustomLayerStyle(null, "1 : 1000");
+        DrawBasicPolygonWorkspaceOnCustomLayerStyle(null, _metricDefaultValues.workspaceScale);
       }
     }
 
@@ -221,6 +212,9 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
         xy300CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord,
         xy85CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord,
       };
+
+      _expectedStyleData = _customStyleData;
+
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("PolygonWorkspace", "Click", xyCoords);
@@ -237,10 +231,18 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
         xy300CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord,
         xy85CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord,
       };
+
+      _expectedStyleData = _defaultStyleData;
+
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("PolygonWorkspace", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
+    }
+
+    private void VerifyPolygonWorkspace(string name, string scale)
+    {
+      _assertHelper.WorkspaceAssertHelper(_expectedStyleData, _expectedAnnotationType, name, scale);
     }
   }
 }

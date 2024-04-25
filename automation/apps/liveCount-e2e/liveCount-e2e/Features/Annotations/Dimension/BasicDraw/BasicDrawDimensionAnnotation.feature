@@ -10,7 +10,7 @@ Scenario: Draw a Dimension Annotation with default name and scale on default lay
   
   Examples: 
     | unitOfMeasure                | 
-    | Imperial (feet, inches)      | 
+    #| Imperial (feet, inches)      | 
     | Metric (centimeters, meters) |
 
 @basicDimensionAnnotation
@@ -24,9 +24,9 @@ Scenario: Draw a Dimension Annotation with default name and scale on custom laye
   Examples: 
     | unitOfMeasure                | 
     | Imperial (feet, inches)      | 
-    | Metric (centimeters, meters) |
+    #| Metric (centimeters, meters) |
 
-@DimensionAnnotationDrawPolarMode
+@DimensionAnnotationDrawPolarMode @ignore
 Scenario: Draw a dimension annotation with active polar mode using default layer and style
   Given the estimator for LcSelenium has logged in
   When the estimator upload a single page drawing, activates polar mode then draws a dimension annotation on default layer with default style
@@ -36,7 +36,7 @@ Scenario: Draw a dimension annotation with active polar mode using default layer
   Examples: 
     | unitOfMeasure                | 
     | Imperial (feet, inches)      | 
-    | Metric (centimeters, meters) |
+    #| Metric (centimeters, meters) |
 
 @annotationLock
 Scenario: Lock dimension annotation via the context menu

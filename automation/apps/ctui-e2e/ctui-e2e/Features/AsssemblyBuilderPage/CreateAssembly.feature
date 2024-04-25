@@ -68,7 +68,7 @@ Scenario: Cancel Create New Assembly - 'X' Option
   And the estimator adds a folder
   And the estimator clicks on create assembly button
   When the estimatior clicks on x button
-  Then the estimator cancels creation of the assembly
+  Then the estimator remains with the assembly opened
 
   Examples:
 		| regionIndustry |
