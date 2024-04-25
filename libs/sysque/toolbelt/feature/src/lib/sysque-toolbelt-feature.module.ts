@@ -21,7 +21,8 @@ import {
   DxTooltipModule,
   DxContextMenuModule,
   DxTextBoxModule,
-  DxDataGridModule
+  DxDataGridModule,
+  DxRadioGroupModule
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -95,6 +96,7 @@ import { SysqueTextButtonModule } from '../../../../shared/ui/src/lib/components
 import { AssignProjectParameterValuesComponent } from './components/assign-project-parameter-values/assign-project-parameter-values.component';
 import { ConduitHangerTabComponent } from './components/conduit-hanger/conduit-hanger-tab.component';
 import { ConduitHangerAttributesComponent } from './components/conduit-hanger/conduit-hanger-attributes/conduit-hanger-attributes.component';
+import { AddProjectParameterComponent } from './components/add-project-parameter/add-project-parameter.component';
 
 @NgModule({
   imports: [
@@ -124,6 +126,7 @@ import { ConduitHangerAttributesComponent } from './components/conduit-hanger/co
     DxProgressBarModule,
     DxDataGridModule,
     DxListModule,
+    DxRadioGroupModule,
     SysqueTextButtonModule
   ],
   declarations: [
@@ -190,7 +193,8 @@ import { ConduitHangerAttributesComponent } from './components/conduit-hanger/co
     ProjectDataComponent,
     AssignProjectParameterValuesComponent,
     ConduitHangerTabComponent,
-    ConduitHangerAttributesComponent
+    ConduitHangerAttributesComponent,
+    AddProjectParameterComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -250,6 +254,7 @@ import { ConduitHangerAttributesComponent } from './components/conduit-hanger/co
     SysqueSystemCategoryOptionsComponent,
     ProjectDataComponent,
     AssignProjectParameterValuesComponent,
+    AddProjectParameterComponent
     ConduitHangerTabComponent,
     ConduitHangerAttributesComponent
   ],

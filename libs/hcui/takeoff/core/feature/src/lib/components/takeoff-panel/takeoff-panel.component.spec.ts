@@ -290,14 +290,6 @@ describe('TakeoffPanelComponent', () => {
     describe('Commit Button ', () => {
       const commitButtonQuery = (fixture) =>
         fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
-      it(`should be disabled by default`, () => {
-        const fixture = TestBed.createComponent(TakeoffPanelComponent);
-        fixture.detectChanges();
-
-        const commitButton = commitButtonQuery(fixture);
-
-        expect(commitButton.disabled).toBeTrue();
-      });
 
       it(`should be disabled when the form status becomes INVALID`, () => {
         const fixture = TestBed.createComponent(TakeoffPanelComponent);

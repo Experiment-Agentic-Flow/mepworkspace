@@ -9,6 +9,8 @@ namespace sxui_e2e.TestData
     public string ExpectedOrderedQuantity { get; set; }
     public string ExpectedOutstandingQuantity { get; set; }
     public string ExpectedRequiredQuantity { get; set; }
+    public string ExpectedSupplierName { get; set; }
+    public string ExpectedSupplierPrice { get; set; }
     public string ItemExpectedNumberOfOrders { get; set; }
     public string ItemLesserExpectedOutstandingQuantity { get; set; }
   }

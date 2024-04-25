@@ -10,10 +10,11 @@ import { MenuItemProperties } from "../../../../../feature/src/lib/models/menu-i
 import { FittingDefaultReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/fitting-default-return-codes";
 import { FittingEnableDisableReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/fitting-enable-disable-return-codes";
 import { DeleteItemReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/delete-item-return-codes";
+import { AddFamilyInformationTypeDialog} from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 
 export interface ICategoryScopeFacade {
     getLocalStorageUpdate(): BehaviorSubject<string>;
-    menuItemsUpdate(item: Item, defaultCategory: string, windowName: string): any;
+    menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory : string): any;
     downloadFitting(itemId: string): boolean;
     getFittings(systemName: string, categoryName: string): Item[];
     getTooltipItemInfo(item: Item, category: string): TooltipItem[];
@@ -23,7 +24,8 @@ export interface ICategoryScopeFacade {
     updateLocalStorage(key:string,value:any): void;
     getLocalStorageUpdateForCopiedItems(): string[];
     deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes;
-    createAddFamilyInformationBasedOnItemType(): void;
+    getAddFamilyInformationDialogType(item: Item): void
+    createAddFamilyInformationBasedOnItemType(dialogType: AddFamilyInformationTypeDialog): void;
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');

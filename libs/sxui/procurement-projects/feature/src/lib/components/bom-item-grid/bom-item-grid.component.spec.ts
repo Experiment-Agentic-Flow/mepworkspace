@@ -894,17 +894,19 @@ describe('BomGridComponent', () => {
       expect(toastService.error).toHaveBeenCalledWith('Error deleting BOM');
     });
 
-    it(`should display an error toast message when BOM line was not successfully deleted`, () => {
+    it(`should display an error toast message when BOM line was not successfully deleted`, fakeAsync(() => {
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
       spyOn(projectsFacade, 'deleteBomLines');
       spyOn((component as any), 'displayErrorMessage');
+      spyOn((component as any), "loadAllBomLines").and.returnValue(Promise.resolve([]));
       spyOn(projectsFacade.isDeleteBomLinesFailure$, 'pipe').and.returnValue(of({ errorMessage: 'error' }));
 
       (component as any).deleteBomLines(['bom-line-id-1', 'bom-line-id-2']);
       fixture.detectChanges();
+      tick();
 
       expect((component as any).displayErrorMessage).toHaveBeenCalled();
-    });
+    }));
 
     it(`should display an error toast message when BOM line was not successfully deleted`, () => {
       translocoService.translateObject = jasmine
