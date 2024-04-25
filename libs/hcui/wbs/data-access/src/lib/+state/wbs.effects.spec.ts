@@ -1062,7 +1062,7 @@ describe('WbsEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should return wbsSetupError when there is an error from connect service on list trees', () => {
+    it('should return wbsSetupError when there is an error from wbs service on list trees', () => {
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
         of(<any>{
@@ -1570,6 +1570,35 @@ describe('WbsEffects', () => {
             referenceTreeIdNameList: referenceTreeIdNameList,
           }),
         })
+      );
+    });
+
+    it('should return wbsSetupError when there is an error from wbs service on list trees', () => {
+      const wbsStateService = TestBed.inject(WbsStateService);
+
+      spyOnProperty(wbsStateService, 'featureNewCompanyWBSPage$').and.returnValue(of(true));
+
+      const customerId = '1234';
+      const referenceTreeIdNameList = [<any>{}];
+      actions$ = hot('a', {
+        a: WbsActions.checkAndCreateCustomerWbsForest({
+          customerId: customerId,
+          referenceTreeIdNameList: referenceTreeIdNameList,
+        }),
+      });
+
+      const wbsService = TestBed.inject(WbsService);
+      spyOn(wbsService, 'listCategories').and.returnValue(cold('#', {}, 'error'));
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = 'Failed to list Work Breakdown categories';
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+      const payloadError = { message: fakeError, error: 'error' };
+
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.checkAndCreateCustomerWbsForest$).toBeObservable(
+        hot('a', { a: WbsActions.wbsSetupError({ message: payloadError.message, error: payloadError.error }) })
       );
     });
   });
