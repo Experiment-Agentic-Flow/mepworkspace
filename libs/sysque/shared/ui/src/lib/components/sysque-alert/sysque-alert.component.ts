@@ -58,7 +58,7 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.ErrorNextLine]: 'error msg-multi',
       [AlertType.WarningNextLine]: 'warning msg-multi',
       [AlertType.InfoNextLine]: 'info msg-multi',
-      [AlertType.DuplicateSystemsFound]: 'warning msg-single'
+      [AlertType.WarningError]: 'warning msg-single'
     };
 
     const alertImageToClassMap = {
@@ -70,7 +70,7 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.ErrorNextLine]: 'assets/img/Error.png',
       [AlertType.WarningNextLine]: 'assets/img/warning.png',
       [AlertType.InfoNextLine]: 'assets/img/Information.png',
-      [AlertType.DuplicateSystemsFound]: 'assets/img/warning.png'
+      [AlertType.WarningError]: 'assets/img/warning.png'
     };
 
     const alertAltToClassMap = {
@@ -82,7 +82,7 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.ErrorNextLine]: 'error',
       [AlertType.WarningNextLine]: 'warning',
       [AlertType.InfoNextLine]: 'info',
-      [AlertType.DuplicateSystemsFound]: 'warning'
+      [AlertType.WarningError]: 'warning'
     };
 
     const alertTypeToModifierName = {
@@ -94,7 +94,7 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.ErrorNextLine]: 'Failure',
       [AlertType.WarningNextLine]: 'Alert',
       [AlertType.InfoNextLine]: 'Hint',
-      [AlertType.DuplicateSystemsFound]: 'Duplicate Systems Found'
+      [AlertType.WarningError]: 'Error'
     };
 
     const classList = alertTypeToClassMap[this.alertType];
@@ -109,20 +109,5 @@ export class SysqueAlertComponent implements OnInit {
     }
     
     return this.classList;
-  }
-
-  public getWidth(): string{
-    const alertNameWidth = {
-      [AlertType.Success]: '60px',
-      [AlertType.Error]: '60px',
-      [AlertType.Warning]: '50px',
-      [AlertType.Info]: '40px',
-      [AlertType.SuccessNextLine]: '60px',
-      [AlertType.ErrorNextLine]: '60px',
-      [AlertType.WarningNextLine]: '50px',
-      [AlertType.InfoNextLine]: '40px',
-      [AlertType.DuplicateSystemsFound]: '250px'
-    };
-    return alertNameWidth[this.alertType];
   }
 }

@@ -26,7 +26,6 @@ export const GetReturnCodeAfterExportSuccess = createAction(
   props<{ returnCodeExport: SystemManagerExportReturnCodes }>()
 );
 
-
 export const BrowseClick = createAction(
   SystemManagerActionNames.BrowseClick()
 );

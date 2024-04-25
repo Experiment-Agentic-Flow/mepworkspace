@@ -30,7 +30,11 @@ export class GlobalConstants {
     public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Settings";
     public static ADD_NEW_PROJECT_DIALOG: string = "Add New Project";
     public static PROJECT_DATA_DIALOG: string = "Check for Exceeding Max Angle";
-    public static IMPORT_SYSTEMS_DIALOG = "Import Systems";
+    public static FIELDFAB_MARKS_DIALOG: string = "Field fab";
+    public static CONDUITRUN_EDIT_DIALOG: string = "Conduit Run Edit";
+    public static ALIGN_COUPLINGS_DIALOG: string = "Align Couplings";
+    public static OBJECT_UNITE_DIALOG: string = "Object Unite";
+        public static IMPORT_SYSTEMS_DIALOG = "Import Systems";
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
@@ -505,8 +509,7 @@ export class GlobalConstants {
     //#region Import System(s) Dialog
 
     public static ImportSystemTitle = 'Import System(s)';
-    public static DuplicateSystemsFound = 'Duplicate Systems Found';
-    public static CreateUniqueSystemNames = 'Create unique system names to import the duplicate systems';
+    public static ErrorSystems = 'Error';
     public static ImportSystemFailed = 'Import System(s) failed';
     public static CheckSystemName = 'Please verify system name(s)';
     public static SystemNameExistsInConfiguration = 'System name already exist in Configuration';
@@ -520,10 +523,10 @@ export class GlobalConstants {
     //#region Buttons name
 
     public static ScheduleButton = "Schedule name";
-    public static ImportScheduleButton = "Import";
+    public static ImportButton = "Import";
     public static ApplyButton: string = 'Apply';
     public static RevertButton: string = 'Revert to default';
-    public static ImportButton: string = 'Import System(s)';
+    public static ImportSystemsButton: string = 'Import System(s)';
     public static ExportButton: string = 'Export System(s)';
     public static CancelRequestButton: string = 'Cancel Request';
     public static AddSystemButton: string = 'Add System';
@@ -561,5 +564,9 @@ export const dialogMap = new Map<string, string>([
     ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG],
     ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG],
     ["exceeding-max-angle", GlobalConstants.PROJECT_DATA_DIALOG],
-    ["import-systems-dialog", GlobalConstants.IMPORT_SYSTEMS_DIALOG]
+    ["import-systems-dialog", GlobalConstants.IMPORT_SYSTEMS_DIALOG],
+    ["field-fab-marks",GlobalConstants.FIELDFAB_MARKS_DIALOG],
+    ["conduit-run-edit",GlobalConstants.CONDUITRUN_EDIT_DIALOG],
+    ["align-couplings",GlobalConstants.ALIGN_COUPLINGS_DIALOG],
+    ["object-unite", GlobalConstants.OBJECT_UNITE_DIALOG]
 ])
