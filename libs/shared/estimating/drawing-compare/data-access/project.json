@@ -18,6 +18,7 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/estimating/drawing-compare/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/drawing-compare/data-access/tsconfig.spec.json",
         "passWithNoTests": true
 
       },

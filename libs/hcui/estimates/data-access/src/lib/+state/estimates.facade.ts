@@ -1,13 +1,13 @@
 import { Inject, Injectable } from '@angular/core';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { Store } from '@ngrx/store';
+import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import * as HcuiEstimateActions from './estimates.actions';
 import * as fromEstimates from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
-import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -20,7 +20,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   wbsTreeList$ = this.store.select(hcuiEstimatesQuery.getWbsTreeList);
   pendingEstimate$ = this.store.select(hcuiEstimatesQuery.getPendingEstimate);
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
-  hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject);
   duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
   isOnManageEstimate$ = this.store.select(hcuiEstimatesQuery.getIsOnManageEstimate);
 
@@ -37,10 +36,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   createEstimateWithWbs(estimate: HcuiEstimateViewModel) {
     this.store.dispatch(HcuiEstimateActions.createEstimateWithWbs({ estimate }));
-  }
-
-  checkEstimatesWithoutProject() {
-    this.store.dispatch(HcuiEstimateActions.checkEstimatesWithoutProject());
   }
 
   duplicateEstimate(

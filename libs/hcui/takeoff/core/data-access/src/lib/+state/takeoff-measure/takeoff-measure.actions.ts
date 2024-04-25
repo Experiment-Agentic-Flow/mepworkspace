@@ -5,11 +5,11 @@ import { createAction, props } from '@ngrx/store';
 // No other component or part of the system should be allowed dispatch these actions.
 // They should be scoped using suffix [Core Takeoff Measure]
 
-export const countUpdated = createAction('[Core Takeoff Measure] Count Updated', props<{ count: number }>());
+export const countUpdated = createAction('[Core Takeoff Measure] Count Updated', props<{ quantity: number }>());
 
 export const lengthUpdated = createAction(
   '[Core Takeoff Measure] Length Updated',
-  props<{ length: number }>()
+  props<{ quantity: number }>()
 );
 
 export const countCleared = createAction('[Core Takeoff Measure] Count Cleared');

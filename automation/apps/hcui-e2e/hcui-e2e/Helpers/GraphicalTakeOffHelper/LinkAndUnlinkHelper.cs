@@ -50,7 +50,9 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
     public void CommonStepsToLinkAnnotation(bool navigateToPrimaryDrawingWindow = false)
     {
-      int[] xyCoords = { 500, 373, 600, 250 };
+      //int[] xyCoords = { 500, 373, 600, 250 };
+      int[] xyCoords = { -425, -32, -325, -155 };
+
       _auditTrailPage.ClickOnLineItem(0);
 
       _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
@@ -110,7 +112,9 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
     public void CommonStepsToVerifyAnUnlinkedItem(string measureType, bool checkInSplit = false, bool navigateToPrimaryDrawingWindow = false, bool doneSplit = false)
     {
-      int[] xyCoords = { 200, 200, 400, 400 };
+      //int[] xyCoords = { 200, 200, 400, 400 };
+      int[] xyCoords = { -725, -205, -525, -5 };
+
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -154,7 +158,14 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
           Assert.Equal(countFromAuditTrailGrid.Trim('0', '.'), annotationCount);
         }
         else
+        {
+          _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+          _auditTrailPage.WaitForItemDescriptionToBeVisible();
+          _auditTrailPage.WaitForCountFieldToBeVisible();
+          _auditTrailPage.IsCountFieldEnabled();
+
           Assert.Equal(_auditTrailPage.ReturnTextForCount(lineItemRowindex).Trim('0', '.'), annotationCount);
+        }
     }
 
     public void VerifyLengthDataInAnnotationDetailsPanel(bool checkInSplit)
@@ -177,7 +188,13 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
           Assert.Equal(lengthFromAuditTrailGrid, _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(3).Split(" ft")[0]);
         }
         else
-          Assert.Equal(_auditTrailPage.ReturnTextForLength(lineItemRowindex), _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(3).Split(" ft")[0]);
+
+          _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      _auditTrailPage.WaitForLengthFieldToBeVisible();
+      _auditTrailPage.IsLengthFieldEnabled();
+
+      Assert.Equal(_auditTrailPage.ReturnTextForLength(lineItemRowindex), _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(3).Split(" ft")[0]);
     }
 
     public void VerifyDataInAnnotationDetailsPanel(string measureType, bool checkInSplit)

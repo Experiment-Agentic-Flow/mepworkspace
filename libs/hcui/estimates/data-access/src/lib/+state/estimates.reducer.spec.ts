@@ -171,28 +171,6 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
-  describe('setHasEstimatesWithoutProject', () => {
-    [
-      { initialState: false, currentState: true },
-      { initialState: true, currentState: false },
-    ].forEach((testCase) => {
-      it('should set hasEstimatesWithoutProject', () => {
-        const state = {
-          hasEstimatesWithoutProject: testCase.initialState,
-        } as HcuiEstimatesState;
-
-        const result = reducer(
-          state,
-          HcuiEstimateActions.setHasEstimatesWithoutProject({
-            hasEstimatesWithoutProject: testCase.currentState,
-          })
-        );
-
-        expect(result.hasEstimatesWithoutProject).toEqual(testCase.currentState);
-      });
-    });
-  });
-
   describe('duplicateEstimate', () => {
     it('should set duplicateEstimateInformation to undefined and start the spinner', () => {
       const initialState = {

@@ -2,8 +2,6 @@ import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcwor
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
-export const checkEstimatesWithoutProject = createAction('[Estimates] Check Estimates Without Project Id');
-
 export const createEstimateWithWbs = createAction(
   '[Estimate] Create Wbs For Estimate',
   props<{ estimate: HcuiEstimateViewModel }>()
@@ -27,19 +25,11 @@ export const deleteAllEstimatesForProjectFailure = createAction(
   props<{ error: any }>()
 );
 
-export const hasEstimatesWithoutProjectError = createAction(
-  '[Estimates] Check Estimates Without Project Id Failure',
-  props<{ error: any }>()
-);
+export const loadEstimatesByProjectId = createAction('[Estimates] Load Estimates By ProjectId', props<{ projectId: string }>());
 
 export const manageEstimateWithNewProject = createAction(
   '[Estimates] Manage Estimate With New Project',
   props<{ pendingEstimate: HcuiEstimateViewModel; pendingEstimateMode: PendingEstimateMode }>()
-);
-
-export const setHasEstimatesWithoutProject = createAction(
-  '[Estimates] Set Has Estimates Without Project Id',
-  props<{ hasEstimatesWithoutProject: boolean }>()
 );
 
 export const failedProjectCreationFromManageEstimate = createAction(

@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { NavigationEnd, Router, RouterEvent } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
@@ -24,10 +24,6 @@ describe('EstimateTakeoffComponent', () => {
   let router;
   const routerEvent$ = new BehaviorSubject<RouterEvent>(null);
 
-  const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
-    isTakeoffPanelOpenForEdit$: of(false)
-  });
-
   beforeEach(async () => {
     const stateService = MockService(StateService, {
       hvacIndustryEnabled$: of(false),
@@ -35,6 +31,8 @@ describe('EstimateTakeoffComponent', () => {
       isAssembliesTakeoffEnabled$: of(false),
       featureSaveEditedAssembly$: of(false),
     });
+
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { takeoffStarted$: of() });
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
@@ -55,14 +53,14 @@ describe('EstimateTakeoffComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateService },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
-        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
       ],
     }).overrideComponent(EstimateTakeoffComponent, {
       set: {
         providers: [
           {
-            provide: TakeoffPanelFacade,
-            useFactory: () => takeoffPanelFacade,
+            provide: CoreTakeoffFacade,
+            useFactory: () => coreTakeoffFacade,
           },
         ],
       },
@@ -89,7 +87,6 @@ describe('EstimateTakeoffComponent', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
-      const stateService = TestBed.inject(StateService);
       component.onTakeoffToolbarCustomItem();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/custom-items/customtakeoff');
@@ -99,7 +96,6 @@ describe('EstimateTakeoffComponent', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
-      const stateService = TestBed.inject(StateService);
       component.onTakeoffToolbarSearch();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/library/library-takeoff');
@@ -117,7 +113,6 @@ describe('EstimateTakeoffComponent', () => {
     it('should navigate to /estimate-takeoff/favorite/takeoff on onTakeOffToolbarFavoritesTakeoff call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
-      const stateService = TestBed.inject(StateService);
 
       component.onTakeOffToolbarFavoritesTakeoff();
 
@@ -138,7 +133,6 @@ describe('EstimateTakeoffComponent', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
-      const stateService = TestBed.inject(StateService);
       component.onTakeoffToolbarAssembliesTakeoff();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/assembly/assemblytakeoff');
@@ -148,24 +142,25 @@ describe('EstimateTakeoffComponent', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
-      const stateService = TestBed.inject(StateService);
       component.onTakeoffToolbarEstimateAssembliesTakeoff();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/estimate-assemblies/estimate-assemblies-takeoff');
     });
   });
 
-  describe('isTakeoffPanelOpenForEdit$', () => {
-    it('should disable Graphical Takeoff if true ', () => {
-      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-      takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = of(true);
+  describe('Linked Takeoff', () => {
+    [{ isLinked:true, isDisabled: true }, { isLinked:true, isDisabled: true }].forEach((testCase)=> {
+      it(`should disable Graphical Takeoff when takeoff is started and linked is ${testCase.isLinked} `, () => {
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.takeoffStarted$ = of({ isLinked: testCase.isLinked } as any);
 
-      const fixture = TestBed.createComponent(EstimateTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(EstimateTakeoffComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-      expect(component.disableTakeoff).toBe(true);
-    });
+        expect(component.disableTakeoff).toBe(testCase.isDisabled);
+      });
+    })
   });
 
   describe('Set active toolbar item based on takeoff url', () => {

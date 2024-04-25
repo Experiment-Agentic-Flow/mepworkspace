@@ -73,7 +73,7 @@ export class SetJobComponent implements OnInit, OnDestroy {
     this.customerFacade.allCustomer$
       .pipe(
         filter((customers) => customers?.length > 0),
-        withLatestFrom(this.customerFacade.selectedCustomer$),
+        withLatestFrom(this.customerFacade.customer$),
         take(1)
       )
       .subscribe(([customers, alreadySelectedCustomer]) => {

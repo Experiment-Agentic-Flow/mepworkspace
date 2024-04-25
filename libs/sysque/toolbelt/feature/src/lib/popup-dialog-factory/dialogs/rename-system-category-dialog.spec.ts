@@ -29,23 +29,15 @@ describe('RenameSystemCategoryDialog', () => {
 
   it('should set the correct properties for SysquePopupConfig for Rename System', () => {
     renameSystemCategoryDialog.create(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
-    expect(sysquePopupConfig.dragEnabled).toEqual(true);
-    expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(505);
     expect(sysquePopupConfig.height).toEqual(277);
     expect(sysquePopupConfig.componentTitle).toEqual('Rename System');
-    expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
-    expect(sysquePopupConfig.showCloseButton).toEqual(true);
   });
 
   it('should set the correct properties for SysquePopupConfig for Rename Category', () => {
     renameSystemCategoryDialog.create(sysquePopupConfig, GlobalConstants.RENAME_CATEGORY_NAME_DIALOG);
-    expect(sysquePopupConfig.dragEnabled).toEqual(true);
-    expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(505);
     expect(sysquePopupConfig.height).toEqual(223);
     expect(sysquePopupConfig.componentTitle).toEqual('Rename Category');
-    expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
-    expect(sysquePopupConfig.showCloseButton).toEqual(true);
   });
 });

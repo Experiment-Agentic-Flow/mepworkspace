@@ -103,21 +103,6 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  describe('hasEstimatesWithoutAProject$', () => {
-    [true, false].forEach((value) =>
-      it('should return hasEstimatesWithoutAProject from state', () => {
-        store.overrideSelector(hcuiEstimatesQuery.getHasEstimatesWithoutAProject, value);
-        const emits = [];
-
-        hcuiEstimatesFacade.hasEstimatesWithoutAProject$.subscribe((result) => {
-          emits.push(result);
-        });
-
-        expect(emits[0]).toEqual(value);
-      })
-    );
-  });
-
   describe('duplicateEstimateInformation$', () => {
     it('should provide the duplicateEstimateInformation from state', () => {
       const duplicateEstimateInformation = { success: true };
@@ -176,14 +161,6 @@ describe('HcuiEstimatesFacade', () => {
       hcuiEstimatesFacade.createEstimateWithWbs(estimate);
 
       expect(dispatchSpy).toHaveBeenCalledWith(HcuiEstimateActions.createEstimateWithWbs({ estimate }));
-    });
-
-    it('checkEstimatesWithoutProject() should dispatch a checkEstimatesWithoutProject action', () => {
-      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
-
-      hcuiEstimatesFacade.checkEstimatesWithoutProject();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(HcuiEstimateActions.checkEstimatesWithoutProject());
     });
 
     [

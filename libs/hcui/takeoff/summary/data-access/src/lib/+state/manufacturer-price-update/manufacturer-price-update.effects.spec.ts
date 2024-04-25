@@ -180,4 +180,30 @@ describe('ManufacturerPriceUpdateEffects', () => {
       expect(emits).toEqual([{ type: 'NO_ACTION' }]);
     });
   });
+
+
+  describe('applyManufacturerPriceUpdates$', () => {
+    it('should start manufacturer pricing update and return no action', () => {
+      const manufacturerPriceUpdateService = TestBed.inject(ManufacturerPriceUpdateService);
+      spyOn(manufacturerPriceUpdateService, 'applyManufacturerPriceUpdates')
+        .withArgs('estimateId', 'requestId')
+        .and.returnValue(of(EMPTY));
+
+      const subject = TestBed.inject(ManufacturerPriceUpdateEffects);
+
+      const emits = [];
+      subject.applyManufacturerPriceUpdates$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(
+        ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates({
+          estimateId: 'estimateId',
+          requestId: 'requestId',
+        })
+      );
+
+      // Assert
+      expect(emits).toEqual([{ type: 'NO_ACTION' }]);
+    });
+  });
 });

@@ -53,7 +53,6 @@ export interface IFeatureToggle {
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
   CX_Distributor_Management_NAMech: boolean;
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
-  TruEst_DEV_TopazPriceUpdate: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
@@ -67,6 +66,8 @@ export interface IFeatureToggle {
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
   TruEst_DEV_QuotationbyAreaReport: boolean;
+  TruEst_DEV_MigrateLegacyItems: boolean;
+  TruEst_Calculations_State_Machine: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -132,7 +133,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_SaveEditedAssembly: boolean;
   CX_Distributor_Management_NAMech: boolean;
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
-  TruEst_DEV_TopazPriceUpdate: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
@@ -146,6 +146,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
   TruEst_DEV_QuotationbyAreaReport: boolean;
+  TruEst_DEV_MigrateLegacyItems: boolean;
+  TruEst_Calculations_State_Machine: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -211,7 +213,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_SaveEditedAssembly: false,
   CX_Distributor_Management_NAMech: false,
   TruEst_CX_Supplier_Pricing_NAMech: false,
-  TruEst_DEV_TopazPriceUpdate: false,
   TruEst_DEV_TopazPriceUpdate_Mock: false,
   TruEst_DEV_RecommendedProducts: false,
   TruEst_DEV_ShowSourceName: false,
@@ -225,4 +226,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_EstimateLevelWBS: false,
   CT_AssemblyItemsEnhancements: false,
   TruEst_DEV_QuotationbyAreaReport: false,
+  TruEst_DEV_MigrateLegacyItems: false,
+  TruEst_Calculations_State_Machine: false
 };
