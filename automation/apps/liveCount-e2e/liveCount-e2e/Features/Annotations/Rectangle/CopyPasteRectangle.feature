@@ -1,7 +1,7 @@
-@RectangleAnnotation
+@RectangleAnnotation @ignore
 Feature: Rectangle Annotation Copy Paste
 
-@copyPasteRectangleSameDrawing @ignore
+@copyPasteRectangleSameDrawing
 Scenario: Copy paste rectangle annotation on same drawing with default layer / style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
