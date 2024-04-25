@@ -15,15 +15,23 @@ import {
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('AssemblyLibrarySearchService', () => {
+  let licenseFacade: LicenseFacade;
   beforeEach(() => {
+    licenseFacade = MockService(LicenseFacade, {
+      featureFlagData$: of({ CT_TrimbleCreatorReplacement: false } as FeatureToggleData),
+    });
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         AssemblyLibrarySearchService,
         { provide: AssemblyLibraryDataAccessConfig, useValue: {} },
         { provide: DiscoverySearchService, useFactory: () => MockService(DiscoverySearchService) },
+        { provide: LicenseFacade, useValue: licenseFacade },
       ],
     });
   });
@@ -40,6 +48,7 @@ describe('AssemblyLibrarySearchService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const searchString = 'test string';
+      const pageNumber = 1;
       const size = 100;
       const results = [];
       const rootFolderPath = 'Electrical';
@@ -94,7 +103,7 @@ describe('AssemblyLibrarySearchService', () => {
           of([{ id: rootFolderId, name: 'Electrical', path: 'Electrical' }] as AssemblyLibraryFolderResponse[])
         );
       subject
-        .getAssembliesByKeywordSearch(rootFolderPath, size, searchString)
+        .getAssembliesByKeywordSearch(rootFolderPath, pageNumber, size, searchString)
         .subscribe((result) => results.push(result));
 
       const encodeSearch = encodeURIComponent(searchString);
@@ -111,12 +120,90 @@ describe('AssemblyLibrarySearchService', () => {
       expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
     });
 
+    it('should make a request to the new WorkbenchAPI endpoint with the correct parameters and convert the results to a search response', () => {
+      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
+      config.assemblyServiceURI = 'https://assemblyService.com/assembly';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const searchString = 'test string';
+      const pageNumber = 1;
+      const size = 100;
+      const results = [];
+      const rootFolderPath = 'Electrical';
+      const rootFolderId = 'electricalFolderId';
+
+      const serverResponse = <any>{
+        items: [
+          {
+            id: '1234',
+            description: 'assembly 1',
+            listId: 'listid',
+          },
+          {
+            id: '5678',
+            description: 'assembly 2',
+            listId: 'listid',
+          },
+        ],
+        itemCount: 53,
+      };
+
+      const expectedResult = {
+        totalItems: 53,
+        items: [
+          {
+            assemblyId: '1234',
+            name: 'assembly 1',
+            assemblyType: '',
+            path: '',
+            downloadUrl: '',
+            components: [],
+          },
+          {
+            assemblyId: '5678',
+            name: 'assembly 2',
+            assemblyType: '',
+            path: '',
+            downloadUrl: '',
+            components: [],
+          },
+        ],
+      } as AssemblyLibrarySearchResponse;
+
+      licenseFacade.featureFlagData$ = of({ CT_TrimbleCreatorReplacement: true } as FeatureToggleData);      
+
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      spyOn(subject, 'getRootFolders')
+        .withArgs(rootFolderPath)
+        .and.returnValue(
+          of([{ id: rootFolderId, name: 'Electrical', path: 'Electrical' }] as AssemblyLibraryFolderResponse[])
+        );
+      subject
+        .getAssembliesByKeywordSearch(rootFolderPath, pageNumber, size, searchString)
+        .subscribe((result) => results.push(result));
+
+      const encodeSearch = encodeURIComponent(searchString);
+      const expectedUrl = `${config.assemblyServiceURI}/Assemblies/search`;
+      const expectedUrlWithParams = `${expectedUrl}?description=${encodeSearch}&pageNumber=${pageNumber}&pageSize=${size}`;
+      const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
+      testRequest.flush(serverResponse);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(expectedResult);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+      expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
+    });
+
+
     it('should make a request to the API endpoint with the correct parameters and convert the multiple results to a search response', () => {
       const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
       config.assetServiceURI = 'https://asset.com/assembly';
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const searchString = 'test string';
+      const pageNumber = 1;
       const size = 100;
       const results = [];
       const rootFolderPath = ['Electrical', 'Mechanical'];
@@ -209,7 +296,7 @@ describe('AssemblyLibrarySearchService', () => {
           ] as AssemblyLibraryFolderResponse[])
         );
       subject
-        .getAssembliesByKeywordSearch(rootFolderPath, size, searchString)
+        .getAssembliesByKeywordSearch(rootFolderPath, pageNumber, size, searchString)
         .subscribe((result) => results.push(result));
 
       const encodeSearch = encodeURIComponent(searchString);

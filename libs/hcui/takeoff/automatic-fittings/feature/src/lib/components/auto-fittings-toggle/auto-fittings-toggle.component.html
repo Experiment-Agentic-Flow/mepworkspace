@@ -5,7 +5,7 @@
     data-test-toggle="generateAutomatingFittings"
     [value]="isFittingGenerationEnabled$ | async"
     [labelValue]="t('automaticFittingsLabel')"
-    (valueChanged)="onGeAutoFittingsToggleChanged($event)"
+    (valueChanged)="onGeAutoFittingsToggleChanged()"
     [isDisabled]="isToggleDisabled$ | async"
   >
   </mep-toggle-button>

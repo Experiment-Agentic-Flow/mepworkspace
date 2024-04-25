@@ -214,6 +214,7 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "apps/ctui/jest.config.ts",
+        "tsConfig": "apps/ctui/tsconfig.spec.json",
         "assets": ["apps/ctui/src/favicon.ico", "apps/ctui/src/assets"]
       },
       "configurations": {

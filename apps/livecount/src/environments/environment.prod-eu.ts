@@ -11,7 +11,7 @@ export const environment: IEnvironment = {
   productId: '0fee42c1-bb9d-46cb-b558-528f3f5ff724',
   tpaasUrl:
     'https://id.trimble.com/oauth/authorize?scope=openid%20mep_workspace_livecount_prod_eu&response_type=code&redirect_uri=',
-  redirectUrl: 'https://livecount-next-uk.trimbleplatform.com/login',
+  redirectUrl: 'https://livecount.trimble.eu/login',
   clientIdQ: '&client_id=',
   consumerKey: '2208a63f-d2e4-458c-b7a1-18ee48cb66bb',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
@@ -26,7 +26,7 @@ export const environment: IEnvironment = {
     drawingCompareFeaturePercent: 40,
   },
   notificationsSettings: {
-    notificationsURI: 'https://livecount.trimble.co.uk/notifications',
+    notificationsURI: 'https://livecount.trimble.eu/notifications',
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',

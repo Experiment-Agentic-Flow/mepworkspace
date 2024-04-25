@@ -50,7 +50,7 @@ export class SystemPanelFrameComponent implements OnInit {
   isContextMenuVisible: boolean = this.system != '';
   fittingsList: Item[];
   tooltipItems: TooltipItem[] = [];
-  defaultCategory: string;
+  selectedCategory: string;
   dockedState = new SysqueElectricalState();
   projectList$: Observable<string[]>;
   panelList$: Observable<PanelDetails[]>;
@@ -112,7 +112,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.fittingsList$ = this.facade.selectFitting();
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
         this.fittingsList.push(item);
         this.dockedState.fittingList.push(item);
       });
@@ -265,7 +265,7 @@ export class SystemPanelFrameComponent implements OnInit {
               this.buttonOkOrYes = 'OK';
               this.isButtonNoDisabled = true;
             } else {
-              this.onCategoryChanged({ value: this.defaultCategory });
+              this.onCategoryChanged({ value: this.selectedCategory });
             }
             this.isLoading = false;
           }
@@ -279,7 +279,7 @@ export class SystemPanelFrameComponent implements OnInit {
   public onNoClick() : void {
     this.areMissing = false;
     this.isLoading = false;
-    this.onCategoryChanged({ value: this.defaultCategory });
+    this.onCategoryChanged({ value: this.selectedCategory });
   }
 
   public onTextInputChanged(event: any) : void {
@@ -378,14 +378,14 @@ export class SystemPanelFrameComponent implements OnInit {
   public setDefaultCategoryAndFittingList()  : void{
     this.categoryList$.subscribe((categories) => {
       if (categories && categories.length > 0) {
-        this.defaultCategory = categories[0].tabName;
+        this.selectedCategory = categories[0].tabName;
       }
     });
-    if (this.defaultCategory !== undefined) {
-      this.facade.notifyGetFittingsListAction(this.system, this.defaultCategory);
+    if (this.selectedCategory !== undefined) {
+      this.facade.notifyGetFittingsListAction(this.system, this.selectedCategory);
     }
-    this.dockedState.selectedCategory = this.defaultCategory;
-    if (this.defaultCategory == GlobalConstants.Conduit || this.defaultCategory == GlobalConstants.FieldFabConduit) {
+    this.dockedState.selectedCategory = this.selectedCategory;
+    if (this.selectedCategory == GlobalConstants.Conduit || this.selectedCategory == GlobalConstants.FieldFabConduit) {
       this.showClearance = false;
     } else {
       this.showClearance = true;
@@ -435,7 +435,7 @@ export class SystemPanelFrameComponent implements OnInit {
     if (e.value === undefined) {
       return;
     }
-    this.defaultCategory = e.value;
+    this.selectedCategory = e.value;
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.facade.notifyGetFittingsListAction(this.dockedState.selectedSystem, e.value);

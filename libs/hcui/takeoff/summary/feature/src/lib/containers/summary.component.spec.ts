@@ -34,6 +34,7 @@ describe('SummaryComponent', () => {
       featureProcurement$: EMPTY,
       featureDevTopazDiscoveryNAMech$: EMPTY,
       featureTruEstDevTopazPriceUpdateMock$: of(false),
+      featureCalculationsStateMachine$: of(false),
     });
 
     const summaryFacadeStub = MockService(SummaryFacade, {
@@ -253,6 +254,28 @@ describe('SummaryComponent', () => {
       fixture.componentInstance.onUpdatePricesButtonClicked();
 
       expect(startPricingUpdateSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should start apply manufacturer prices update if calculateStateMachine feature is enabled', () => {
+      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
+      const applyManufacturerPriceUpdatesSpy = spyOn(manufacturerPriceUpdateFacade, 'applyManufacturerPriceUpdates');
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureCalculationsStateMachine$ = of(true);
+      licenseFacade.featureProcurement$ = of(true);
+      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
+
+      const stateService = TestBed.inject(StateService);
+      const selectedEstimate = {
+        id: 'id-1',
+      } as any;
+      stateService.selectedEstimate$ = of(selectedEstimate);
+
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+      fixture.componentInstance.onUpdatePricesButtonClicked();
+
+      expect(applyManufacturerPriceUpdatesSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should close progress dialog after progress is 100% and display a success toast message', () => {
