@@ -64,7 +64,7 @@ export const createNodeSuccess = createAction('[Wbs] Create Node Success', props
 
 export const createAdditionalTreesForForest = createAction(
   '[Wbs] Create Additional Trees For Forest',
-  props<{ forestId: string; referenceTreeIdNameList: { treeId: string; treeName: string }[]; customerId: string }>()
+  props<{ forestId: string; referenceTreeIdNameList: { treeId: string; treeName: string }[]; customerId: string; existingTrees?: WbsTreeResponse[] }>()
 );
 
 export const createAdditionalTreesForForestSuccess = createAction(

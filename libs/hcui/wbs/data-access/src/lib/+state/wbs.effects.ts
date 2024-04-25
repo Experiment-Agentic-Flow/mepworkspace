@@ -440,6 +440,7 @@ export class WbsEffects {
                   forestId: action.forestId,
                   referenceTreeIdNameList: treesToCreate,
                   customerId: companySettings.tenant,
+                  existingTrees: result.data.items
                 });
               }
               return WbsActions.setCustomerTrees({
@@ -471,6 +472,7 @@ export class WbsEffects {
                   forestId: action.forestId,
                   referenceTreeIdNameList: treesToCreate,
                   customerId: companySettings.tenant,
+                  existingTrees: result
                 });
               }
               return WbsActions.setCustomerTrees({
