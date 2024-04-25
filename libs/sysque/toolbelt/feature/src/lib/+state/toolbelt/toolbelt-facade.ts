@@ -10,19 +10,15 @@ import { BackendService, LocalStorageService } from '../../../../../../../sysque
 import { Observable } from 'rxjs';
 import { selectOnlyFitting, selectProcessFittStatus } from '../tool-belt.selector';
 import { BooleanObject } from '../../models/boolean-object';
-import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 
 @Injectable({ providedIn: 'root' })
 export class ToolbeltFacade implements IToolbeltFacade {
   constructor(
     public store: Store,
     public backendService: BackendService,
-    private localStorageService: LocalStorageService,
-    private readonly receiveMessageHandler: ReceiveMessageHandler
-  ) {
-    this.receiveMessageHandler.registerController(new DockableReceiveController(localStorageService));
-  }
+    private localStorageService: LocalStorageService
+  ) {}
+  
   updateLocalStorage(key: string, value: any) {
     this.localStorageService.updateStorage(key, value);
   }

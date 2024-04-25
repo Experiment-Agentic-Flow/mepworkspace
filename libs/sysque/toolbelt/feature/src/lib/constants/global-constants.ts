@@ -2,7 +2,6 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { SafeResourceUrl } from "@angular/platform-browser";
 
 export class GlobalConstants {
 
@@ -267,6 +266,8 @@ export class GlobalConstants {
     public static CreateCategoryReuqestName = 'CreateCategory';
 
     //Keys for message handler
+    public static RightClickDrawingCommand: string = "OnRightClickDrawingCommand";
+    public static DrawingCommand: string = "OnDrawingCommand";
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
     public static DownloadCustomContentFamilies: string = "DownloadCustomContentFamilies";
     public static CheckMissingFamilies: string = "CheckIfMissingFamilies";
