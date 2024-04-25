@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -18,7 +18,6 @@ import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.comp
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { cold } from 'jasmine-marbles';
 
 describe('HcuiAllEstimateGridComponent', () => {
   let component: HcuiAllEstimateGridComponent;
@@ -411,7 +410,7 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       initComponent();
 
-      expect(estimatesFacade.clearSelectedEstimate).not.toHaveBeenCalled();
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
     });
 
     it('should not show estimate unavailable dialog when the user tries to open an estimate with valid project in Connect', () => {
@@ -444,25 +443,18 @@ describe('HcuiAllEstimateGridComponent', () => {
       expect(dialogServiceStub.customDialog).not.toHaveBeenCalled();
     });
 
-    //TODO: Fix this test
-    xit('selectedEstimateProjectId$ should only emit once if the selected estimate project id stays the same', fakeAsync(() => {
-      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsApi.deletedProjectsIds$ = cold('-a-b-b--|', {
-        a: ['id1', 'id2'],
-        b: ['id1', 'id2', 'id3'],
+    it('selectedEstimateProjectId$ should only emit once if the selected estimate project id stays the same and and deletedProjectsIds array has the same content', () => {
+      const spyCloseCustomDialog = spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      projectsApi.deletedProjectsIds$ = of(['1', '2', '3'], ['1', '2', '3'], ['1', '2', '4']);
 
-      });
-      estimatesFacade.selectedEstimateProjectId$ = cold('-x-x-y--|', { x: 'id1', y: 'id2' });
-      estimatesFacade.isOnManageEstimate$ = of(false);
+      estimatesFacade.selectedEstimateProjectId$ = of('2', '2', '4');
+      estimatesFacade.isOnManageEstimate$ = of(false, false, false);
 
       initComponent();
-
-
-       tick();
-      // flush();
-      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledTimes(3);
-
-    }));
+      expect(component.isSelectedEstimateProjectDeleted).toEqual(true);
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledTimes(2);
+      expect(spyCloseCustomDialog).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('onRowDblClick', () => {
