@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ActivatedRoute, Router, UrlSegment } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
@@ -26,43 +26,60 @@ class ViewEstimatesStubComponent {
 }
 
 describe('EstimatesComponent', () => {
+  let estimateFacadeStub: Partial<HcuiEstimatesFacade>;
+  let activatedRouteStub: Partial<ActivatedRoute>;
+  let stateServiceStub: Partial<StateService>;
+  let projectsApiStub: Partial<ProjectsApi>;
+
   beforeEach(async () => {
-    const estimateFacadeStub = <any>{
-      get allEstimates$() {
-        return of();
+    estimateFacadeStub = <HcuiEstimatesFacade>{
+      get allEstimatesInfo$() {
+        return of({});
       },
       get loaded$() {
-        return of();
+        return of({});
+      },
+      get isOnManageEstimate$() {
+        return of({});
       },
       clearSelectedEstimate() { },
       selectEstimate(id: string) { },
-      disconnectDuplicateEstimateHub() { },
-      duplicateEstimateHubConnection: () => { },
+      disconnectDuplicateEstimateHub(userId: string) { },
+      duplicateEstimateHubConnection(userId: string) { },
     };
 
-    const activatedRouteMock = <any>{
-      paramMap: of({
-        get() { },
-      }),
-      queryParams: of({}),
-      url: of([]),
-    };
-
-    const stateServiceStub = <any>{
-      get isAuthenticated$() {
-        return of();
+    activatedRouteStub = <ActivatedRoute>{
+      get paramMap() {
+        return of({
+          get(param) { },
+        });
       },
-
-      selectedProjectId$: of(),
-      featureFlagData$: of({
-        TruEst_DEV_DuplicateEstimate: false,
-      }),
-      userId$: EMPTY,
-      setProjectId() { },
+      get queryParams() {
+        return of({});
+      },
+      get url() {
+        return of({});
+      },
     };
 
-    const projectsApiStub = <ProjectsApi>{
-      setProjectWithoutAccess(projectId) { },
+    stateServiceStub = <StateService>{
+      get isAuthenticated$() {
+        return of({});
+      },
+      get selectedProjectId$() {
+        return of({});
+      },
+      get allUserProjects$() {
+        return of({});
+      },
+      get userId$() {
+        return of({});
+      },
+      setProjectId(projectId) { },
+    };
+
+    projectsApiStub = <ProjectsApi>{
+      setProjectWithoutAccess(projectId: string) { },
     }
 
     await TestBed.configureTestingModule({
@@ -83,7 +100,7 @@ describe('EstimatesComponent', () => {
         Store,
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: ActivatedRoute, useValue: activatedRouteStub },
         { provide: Router, useClass: MockRouter },
         { provide: ProjectsApi, useFactory: () => projectsApiStub },
       ],
@@ -97,186 +114,187 @@ describe('EstimatesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display the estimates list view when user is authenticated', () => {
-    const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id' } as Estimate]));
-    spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
+  describe('Constructor', () => {
+    it('should display the estimates list view when user is authenticated', () => {
+      spyOnProperty(estimateFacadeStub, 'allEstimatesInfo$').and.returnValue(of([{ id: 'estimate-id' } as Estimate]));
+      spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
-    const stateServiceStub = TestBed.inject(StateService);
-    spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
+      spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
 
-    const testfixture = TestBed.createComponent(EstimatesComponent);
-    testfixture.detectChanges();
-    getTestScheduler().flush(); // Emit values
-    testfixture.detectChanges(); // Update elements
+      const testfixture = TestBed.createComponent(EstimatesComponent);
+      testfixture.detectChanges();
+      getTestScheduler().flush(); // Emit values
+      testfixture.detectChanges(); // Update elements
 
-    const viewEstimateStub: ViewEstimatesStubComponent = testfixture.debugElement
-      .queryAll(By.directive(ViewEstimatesStubComponent))
-      .map((e) => e.injector.get(ViewEstimatesStubComponent))[0];
+      const viewEstimateStub: ViewEstimatesStubComponent = testfixture.debugElement
+        .queryAll(By.directive(ViewEstimatesStubComponent))
+        .map((e) => e.injector.get(ViewEstimatesStubComponent))[0];
 
-    expect(viewEstimateStub).toBeDefined();
-  });
-
-  it('should NOT display the estimates list view when user is not authenticated', () => {
-    const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
-
-    const testfixture = TestBed.createComponent(EstimatesComponent);
-    testfixture.detectChanges();
-
-    const viewEstimateStub: ViewEstimatesStubComponent = testfixture.debugElement
-      .queryAll(By.directive(ViewEstimatesStubComponent))
-      .map((e) => e.injector.get(ViewEstimatesStubComponent))[0];
-
-    expect(viewEstimateStub).toBeUndefined();
-  });
-
-  it('should load from queryParams, with non-existant estimate', () => {
-    const testId = '1234';
-    const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-    let estimates = [{ id: 'some other id' } as Estimate];
-
-    activatedRouteSub.paramMap = <any>of({
-      get(param) {
-        return null;
-      },
-    });
-    activatedRouteSub.queryParams = <any>of({ id: testId });
-    activatedRouteSub.url = of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]);
-
-    const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
-    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of(estimates));
-    spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
-
-    spyOn(estimateFacadeStub, 'selectEstimate');
-
-    const fixture = TestBed.createComponent(EstimatesComponent);
-    const component = fixture.componentInstance as EstimatesComponent;
-
-    fixture.detectChanges();
-    expect(component.queryParamsEstimateId).toBe(testId);
-    expect(estimateFacadeStub.selectEstimate).not.toHaveBeenCalled();
-  });
-
-  it('should load from queryParams with existing estimate', () => {
-    const testId = '1234';
-    const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-    let estimates = [{ id: testId } as Estimate];
-
-    activatedRouteSub.paramMap = of({
-      get(param) {
-        return null;
-      },
+      expect(viewEstimateStub).toBeDefined();
     });
 
-    activatedRouteSub.queryParams = of({ id: testId });
-    activatedRouteSub.url = of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]);
+    it('should NOT display the estimates list view when user is not authenticated', () => {
+      spyOnProperty(estimateFacadeStub, 'allEstimatesInfo$').and.returnValue(of([]));
+      spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: false }));
 
-    const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
-    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of(estimates));
-    spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
+      const testfixture = TestBed.createComponent(EstimatesComponent);
+      testfixture.detectChanges();
 
-    spyOn(estimateFacadeStub, 'selectEstimate');
+      const viewEstimateStub: ViewEstimatesStubComponent = testfixture.debugElement
+        .queryAll(By.directive(ViewEstimatesStubComponent))
+        .map((e) => e.injector.get(ViewEstimatesStubComponent))[0];
 
-    const fixture = TestBed.createComponent(EstimatesComponent);
-
-    fixture.detectChanges();
-    expect(estimateFacadeStub.selectEstimate).toHaveBeenCalled();
-  });
-
-  it('should get the projectId from state and NOT call setProjectId if the projectId is not in the route', () => {
-    const stateServiceStub = TestBed.inject(StateService);
-    const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-    activatedRouteSub.paramMap = <any>of({
-      get(param) {
-        return null;
-      },
+      expect(viewEstimateStub).toBeUndefined();
     });
-    activatedRouteSub.queryParams = of({});
-    activatedRouteSub.url = of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]);
-
-    stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
-    stateServiceStub.selectedProjectId$ = of('test');
-
-    const fixture = TestBed.createComponent(EstimatesComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
-    expect(component.projectId).toBe('test');
-    expect(stateServiceStub.setProjectId).not.toHaveBeenCalled();
   });
 
-  it('should call duplicateEstimateHubConnection and set userId with stateService.userId$', () => {
-    const stateService = TestBed.inject(StateService);
-    const userId = 'UserId';
-    stateService.userId$ = of(userId);
+  describe('ngOnInit', () => {
+    it('should load from queryParams, with non-existant estimate', () => {
+      const testId = '1234';
+      let estimates = [{ id: 'some other id' } as Estimate];
 
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const duplicateHubConnectionSpy = spyOn(estimatesFacade, 'duplicateEstimateHubConnection');
+      spyOnProperty(activatedRouteStub, "paramMap").and.returnValue(of({
+        get(param) { return null },
+      } as ParamMap));
+      spyOnProperty(activatedRouteStub, "queryParams").and.returnValue(of({ id: testId }));
+      spyOnProperty(activatedRouteStub, "url").and.returnValue(of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]));
 
-    const fixture = TestBed.createComponent(EstimatesComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
+      spyOnProperty(estimateFacadeStub, 'allEstimatesInfo$').and.returnValue(of(estimates));
+      spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
-    expect(subject.userId).toEqual(userId);
-    expect(duplicateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
-  });
+      spyOn(estimateFacadeStub, 'selectEstimate');
 
-  it('should call disconnectDuplicateEstimateHub with the userId', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const userId = 'userId1';
-    stateService.userId$ = of(userId);
+      const fixture = TestBed.createComponent(EstimatesComponent);
+      const component = fixture.componentInstance as EstimatesComponent;
 
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const disconnectDuplicateHubSpy = spyOn(estimatesFacade, 'disconnectDuplicateEstimateHub');
-
-    const fixture = TestBed.createComponent(EstimatesComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    subject.ngOnDestroy();
-
-    expect(disconnectDuplicateHubSpy).toHaveBeenCalledOnceWith(userId);
-  });
-
-  it('should call setProjectId with the projectId if the projectId is found in the loaded projects', () => {
-    const stateServiceStub = TestBed.inject(StateService);
-    const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-    activatedRouteSub.paramMap = <any>of({
-      get(param) {
-        return 'id1';
-      },
+      fixture.detectChanges();
+      expect(component.queryParamsEstimateId).toBe(testId);
+      expect(estimateFacadeStub.selectEstimate).not.toHaveBeenCalled();
     });
-    activatedRouteSub.queryParams = of({});
-    activatedRouteSub.url = of([{ path: 'something' }, { path: 'estimates' }] as UrlSegment[]);
 
-    stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
-    stateServiceStub.allUserProjects$ = of([{ id: 'id1', name: 'name1' }, { id: 'id2', name: 'name2' }] as ProjectResponse[]);
+    it('should load from queryParams with existing estimate', () => {
+      const testId = '1234';
+      let estimates = [{ id: testId } as Estimate];
 
-    const fixture = TestBed.createComponent(EstimatesComponent);
+      spyOnProperty(activatedRouteStub, "paramMap").and.returnValue(of({
+        get(param) { return null },
+      } as ParamMap));
+      spyOnProperty(activatedRouteStub, "queryParams").and.returnValue(of({ id: testId }));
+      spyOnProperty(activatedRouteStub, "url").and.returnValue(of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]));
 
-    fixture.detectChanges();
-    expect(stateServiceStub.setProjectId).toHaveBeenCalledWith('id1');
-  });
+      spyOnProperty(estimateFacadeStub, 'allEstimatesInfo$').and.returnValue(of(estimates));
+      spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
-  it('should call setProjectWithoutAccess with the projectId if the projectId is not found in the loaded projects because is a project without access', () => {
-    const stateServiceStub = TestBed.inject(StateService);
-    const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-    const projectsApi = TestBed.inject(ProjectsApi);
-    activatedRouteSub.paramMap = <any>of({
-      get(param) {
-        return 'test';
-      },
+      spyOn(estimateFacadeStub, 'selectEstimate');
+
+      const fixture = TestBed.createComponent(EstimatesComponent);
+
+      fixture.detectChanges();
+      expect(estimateFacadeStub.selectEstimate).toHaveBeenCalled();
     });
-    activatedRouteSub.queryParams = of({});
-    activatedRouteSub.url = of([{ path: 'something' }, { path: 'estimates' }] as UrlSegment[]);
 
-    projectsApi.setProjectWithoutAccess = jasmine.createSpy('setProjectWithoutAccess');
-    stateServiceStub.allUserProjects$ = of([{ id: 'id1', name: 'name1' }, { id: 'id2', name: 'name2' }] as ProjectResponse[]);
+    it('should get the projectId from state and NOT call setProjectId if the projectId is not in the route', () => {
+      spyOnProperty(activatedRouteStub, "paramMap").and.returnValue(of({
+        get(param) { return null },
+      } as ParamMap));
+      spyOnProperty(activatedRouteStub, "url").and.returnValue(of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]));
 
-    const fixture = TestBed.createComponent(EstimatesComponent);
+      stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
+      spyOnProperty(stateServiceStub, "selectedProjectId$").and.returnValue(of('test'));
 
-    fixture.detectChanges();
-    expect(projectsApi.setProjectWithoutAccess).toHaveBeenCalledWith('test');
+      const fixture = TestBed.createComponent(EstimatesComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      expect(component.projectId).toBe('test');
+      expect(stateServiceStub.setProjectId).not.toHaveBeenCalled();
+    });
+
+    it('should call setProjectId with the projectId if the projectId is found in the loaded projects', () => {
+      spyOnProperty(activatedRouteStub, 'paramMap').and.returnValue(of({
+        get(param) { return "id1" },
+      } as ParamMap));
+      spyOnProperty(activatedRouteStub, "queryParams").and.returnValue(of({}));
+      spyOnProperty(activatedRouteStub, "url").and.returnValue(of([{ path: 'something' }, { path: 'estimate' }] as UrlSegment[]));
+
+      spyOn(stateServiceStub, "setProjectId");
+      spyOnProperty(stateServiceStub, "allUserProjects$").and.returnValue(of([{ id: 'id1', name: 'name1' }, { id: 'id2', name: 'name2' }] as ProjectResponse[]));
+
+      const fixture = TestBed.createComponent(EstimatesComponent);
+
+      fixture.detectChanges();
+      expect(stateServiceStub.setProjectId).toHaveBeenCalledWith('id1');
+    });
+
+    it('should call setProjectWithoutAccess with the projectId if the projectId is not found in the loaded projects because is a project without access', () => {      
+      spyOnProperty(activatedRouteStub, 'paramMap').and.returnValue(of({
+        get(param) { return "test" },
+      } as ParamMap));
+      spyOnProperty(activatedRouteStub, "queryParams").and.returnValue(of({}));
+      spyOnProperty(activatedRouteStub, "url").and.returnValue(of([{ path: 'something' }, { path: 'estimates' }] as UrlSegment[]));
+
+      spyOn(projectsApiStub, "setProjectWithoutAccess");
+      spyOnProperty(stateServiceStub, "allUserProjects$").and.returnValue(of([{ id: 'id1', name: 'name1' }, { id: 'id2', name: 'name2' }] as ProjectResponse[]));
+
+      const fixture = TestBed.createComponent(EstimatesComponent);
+
+      fixture.detectChanges();
+      expect(projectsApiStub.setProjectWithoutAccess).toHaveBeenCalledWith('test');
+    });
+
+    it('should call duplicateEstimateHubConnection and set userId with stateService.userId$', () => {
+      const userId = 'UserId';
+      spyOnProperty(stateServiceStub, "userId$").and.returnValue(of(userId));
+
+      const duplicateHubConnectionSpy = spyOn(estimateFacadeStub, 'duplicateEstimateHubConnection');
+
+      const fixture = TestBed.createComponent(EstimatesComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.userId).toEqual(userId);
+      expect(duplicateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
+    });
+
+    [true, false]
+      .forEach((isOnManageEstimate) => {
+        it('should set isOnManageEstimate based on value from estimatesFacade', () => {
+          spyOnProperty(estimateFacadeStub, 'isOnManageEstimate$').and.returnValue(of(isOnManageEstimate));
+
+          const fixture = TestBed.createComponent(EstimatesComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          expect(component.isOnManageEstimate).toEqual(isOnManageEstimate);
+        });
+      });
+
+    it('should call disconnectDuplicateEstimateHub with the userId', () => {
+      const userId = 'userId1';
+      spyOnProperty(stateServiceStub, "userId$").and.returnValue(of(userId));
+
+      const disconnectDuplicateHubSpy = spyOn(estimateFacadeStub, 'disconnectDuplicateEstimateHub');
+
+      const fixture = TestBed.createComponent(EstimatesComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      subject.ngOnDestroy();
+
+      expect(disconnectDuplicateHubSpy).toHaveBeenCalledOnceWith(userId);
+    });
   });
+
+  [true, false]
+    .forEach((isOnManageEstimate) => {
+      it('should check if component can be deactivated based on isOnManageEstimate', () => {
+        spyOnProperty(estimateFacadeStub, 'isOnManageEstimate$').and.returnValue(of(isOnManageEstimate));
+
+        const fixture = TestBed.createComponent(EstimatesComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.canDeactivate()).toEqual(!isOnManageEstimate);
+      });
+    });
 });

@@ -1,6 +1,6 @@
 import { forwardRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
@@ -14,6 +14,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageJobComponent } from './manage-job.component';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('ManageJobComponent', () => {
   let component: ManageJobComponent;
@@ -122,7 +123,7 @@ describe('ManageJobComponent', () => {
       const component = createComponent();
       stateService.companySettings$ = of({
         industry: DiscriminatorIndustry.Mechanical,
-      } as any);
+      } as CompanySettings);
       component.availableIndustries = [{ name: 'test', type: DiscriminatorIndustry.Mechanical }];
 
       const _localStorage = Object.getPrototypeOf(localStorage);
@@ -262,12 +263,14 @@ describe('ManageJobComponent', () => {
 
       component.onSubmit();
 
-      expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith({
+      const estimate = {
         name: 'test',
         measurementSystem: 'UsScale',
         projectId: undefined,
         industry: DiscriminatorIndustry.Mechanical,
-      } as any);
+      };
+
+      expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith(estimate as Estimate);
     });
   });
 
@@ -277,7 +280,7 @@ describe('ManageJobComponent', () => {
 
       component.onSelectionChanged({ id: 'test' });
 
-      expect(component.selectedProject).toEqual({ id: 'test' } as any);
+      expect(component.selectedProject).toEqual({ id: 'test' } as ProjectResponse);
       expect(component.selectedProjectId).toEqual('test');
     });
   });
@@ -301,7 +304,7 @@ describe('ManageJobComponent', () => {
       const component = createComponent();
       const control = { value: ' ' };
 
-      const result = component.whitespaceValidator(control as any);
+      const result = component.whitespaceValidator(control as AbstractControl);
 
       expect(result).toEqual({ whitespace: true });
     });
@@ -310,7 +313,7 @@ describe('ManageJobComponent', () => {
       const component = createComponent();
       const control = { value: 'test' };
 
-      const result = component.whitespaceValidator(control as any);
+      const result = component.whitespaceValidator(control as AbstractControl);
 
       expect(result).toEqual(null);
     });
