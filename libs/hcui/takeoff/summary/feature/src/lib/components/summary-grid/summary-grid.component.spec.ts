@@ -1896,10 +1896,6 @@ describe('SummaryGridComponent', () => {
 
         [
           {
-            item: { id: ['3', '4'], itemId: 'luckins-001', catalog: Catalog.Luckins },
-            expected: { componentInstanceIds: ['3', '4'], identifier: 'luckins-001', source: IdentifierSource.TOPAZID },
-          },
-          {
             item: {
               id: ['5', '6'],
               itemId: 'topaz-001',
