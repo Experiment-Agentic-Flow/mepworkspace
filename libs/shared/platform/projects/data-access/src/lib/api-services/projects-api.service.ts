@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { projectsQuery } from '../+state/projects.selectors';
+import { Store } from '@ngrx/store';
 import * as ProjectsActions from '../+state/projects.actions';
+import { projectsQuery } from '../+state/projects.selectors';
 
 /**
  * `ProjectsApiService`
@@ -16,14 +15,14 @@ import * as ProjectsActions from '../+state/projects.actions';
   providedIn: 'root',
 })
 export class ProjectsApiService implements ProjectsApi {
-  deletedProjectsIds$: Observable<string[]>;
+  deletedProjectsIds$ = this.store.select(projectsQuery.getDeletedProjectsIds);
+
+  permissionDeniedProjectsIds$ = this.store.select(projectsQuery.getPermissionDeniedProjectsIds);
+
+  constructor(private store: Store) {}
 
   resetSelectedProject(): void {
     this.store.dispatch(ProjectsActions.resetSelectedProject());
-  }
-
-  constructor(private store: Store) {
-    this.deletedProjectsIds$ = store.select(projectsQuery.getDeletedProjectsIds);
   }
 
   setProjectWithoutAccess(projectId: string): void {

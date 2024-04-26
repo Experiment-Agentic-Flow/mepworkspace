@@ -28,6 +28,7 @@ describe('ProjectsFacade', () => {
     address: undefined,
     loaded: false,
     deletedProjectsIds: [],
+    permissionDeniedProjectsIds: [],
   };
 
   let actions$: ReplaySubject<any>;
