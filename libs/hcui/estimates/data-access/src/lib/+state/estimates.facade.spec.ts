@@ -152,7 +152,7 @@ describe('HcuiEstimatesFacade', () => {
 
     it('createEstimateWithWbs() should dispatch a createEstimateWithWbs action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
-      const estimate = <any>{
+      const estimate = <HcuiEstimateViewModel>{
         id: 'test1',
         name: 'Test estimate',
         isDeleted: false,
@@ -190,7 +190,7 @@ describe('HcuiEstimatesFacade', () => {
       it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id, isNewProject, userId and projectInfo', () => {
         store.dispatch = jasmine.createSpy('dispatch');
         const estimateIdToCopyFrom = '112';
-        const estimate: Estimate = <any>{
+        const estimate = <Estimate>{
           id: 'estimateId',
           name: 'estimateName',
         };

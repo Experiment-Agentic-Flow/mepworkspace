@@ -9,40 +9,40 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { CloseoutStateApiService } from './closeout-state.service';
 
 describe('CloseoutStateService', () => {
   beforeEach(() => {
-    const licenseFacadeStub: LicenseFacade = <any>{
-      featureFlagData$: EMPTY,
+    const licenseFacadeStub = <LicenseFacade>{
+      get featureFlagData$() {
+        return of({});
+      },
     };
 
-    const estimateFacadeStub: HcuiEstimatesFacade = <any>{
+    const estimateFacadeStub = <HcuiEstimatesFacade>{
       get allEstimatesInfo$() {
-        return EMPTY;
+        return of({});
       },
       get currency$() {
-        return EMPTY;
+        return of({});
       },
       get wbsTreeList$() {
-        return EMPTY;
+        return of({});
       },
       get selectedEstimatePhysicalDrawings$() {
-        return EMPTY;
+        return of({});
       },
     };
 
-    const drawingsFacadeStub: DrawingsFacade = <any>{
+    const drawingsFacadeStub = <DrawingsFacade>{
       get allActiveDrawings$() {
-        return EMPTY;
+        return of({});
       },
     };
 
-    const wbsFacadeStub = <any>{
-      getTreeIdColors() {
-        return of();
-      },
+    const wbsFacadeStub = <WbsFacade>{
+      getTreeIdColors(treeIds: string[]) { },
     };
 
     TestBed.configureTestingModule({

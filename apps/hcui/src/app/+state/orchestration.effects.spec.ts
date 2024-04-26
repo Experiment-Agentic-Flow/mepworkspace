@@ -266,7 +266,7 @@ describe('Orchestration effects', () => {
               description: 'estimateId',
             },
           ],
-          estimate: <any>{
+          estimate: <HcuiEstimateViewModel>{
             id: 'estimateId',
             industry: DiscriminatorIndustry.Electrical,
             region: 'US',
@@ -327,7 +327,7 @@ describe('Orchestration effects', () => {
 
       expect(subject.editEstimateWhenNewProjectWasCreated$).toBeObservable(
         hot('a', {
-          a: EstimateActions.editEstimate({ estimate: <any>{ projectId: 'test' } }),
+          a: EstimateActions.editEstimate({ estimate: <Estimate>{ projectId: 'test' } }),
         })
       );
     });
