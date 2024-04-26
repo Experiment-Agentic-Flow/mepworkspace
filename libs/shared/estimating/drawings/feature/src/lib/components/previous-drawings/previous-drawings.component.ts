@@ -4,6 +4,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
+import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
 
 @Component({
@@ -70,19 +71,18 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
   }
 
-  onRowUpdating = (event) => {
+  onRowUpdating = (event: RowUpdatingEvent<Drawing, string>) => {
     const updatePropertyName = Object.keys(event.newData)[0];
-    if (updatePropertyName === 'name1') {
+    if (updatePropertyName === 'name') {
       this.newDrawingName = event.newData[updatePropertyName];
       this.oldDrawingName = event.oldData[updatePropertyName];
-      console.log('newDrawingName', this.newDrawingName);
     } else if (updatePropertyName === 'versionText') {
       this.newDrawingVersionText = event.newData[updatePropertyName];
       this.oldDrawingVersionText = event.oldData[updatePropertyName];
     }
   };
 
-  onRowUpdated = (event) => {
+  onRowUpdated = (event: RowUpdatedEvent<Drawing, string>) => {
     if (this.newDrawingName) {
       this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
       this.newDrawingName = undefined;
@@ -94,14 +94,13 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
     }
   };
 
-  private onEditorPreparing({ parentType, editorOptions, row, dataField, disabled }: any) {
+  private onEditorPreparing({ parentType, editorOptions, row, dataField }: any) {
     if (parentType === 'dataRow' && row.data?.isConverting) {
       editorOptions.disabled = true;
-    } else if (parentType === 'dataRow' && dataField === 'name1') {
+    } else if (parentType === 'dataRow' && dataField === 'name') {
       editorOptions.maxLength = 250;
     }
   }
-
 
   ngOnDestroy() {
     this.unsubscribe$.next();

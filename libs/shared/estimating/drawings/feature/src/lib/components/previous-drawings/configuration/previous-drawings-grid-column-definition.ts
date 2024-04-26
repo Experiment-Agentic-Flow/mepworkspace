@@ -20,11 +20,6 @@ import { of } from 'rxjs';
 export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
   isAlive = true;
   drawings: Drawing[];
-  statusItems = [
-    { id: 0, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
-    { id: 1, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
-    { id: 2, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') },
-  ];
   scalesData: Array<Scale> = [];
 
   constructor(
@@ -62,7 +57,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'name1',
+      dataField: 'name',
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.name'),
       cssClass: 'read-only-cell',
       sortOrder: 'asc',
