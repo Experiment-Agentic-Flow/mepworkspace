@@ -11,8 +11,9 @@ import {
   excludeFilesAndEmptyFoldersAndSortByName,
   mapToConnectFileOrFolderItems,
 } from '@hcworkspace/shared/platform/project-files/util';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
@@ -80,8 +81,9 @@ export class AddDrawingsComponent implements OnDestroy {
   constructor(
     private readonly drawingsFacade: DrawingsFacade,
     private readonly projectFilesFacade: ProjectFilesFacade,
+    private readonly projectsApi: ProjectsApi,
     private readonly stateService: StateService,
-    private translocoService: TranslocoService
+    private readonly translocoService: TranslocoService
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newDrawingList.drawingName`);
 
@@ -153,9 +155,7 @@ export class AddDrawingsComponent implements OnDestroy {
     this.filesToUpload.push(fileToUpload);
 
     try {
-      const selectedProject = await this.stateService.selectedProject$.pipe(take(1)).toPromise();
-
-      const { connectFileIdPromise } = await this.projectFilesFacade.uploadFileToConnect(file, selectedProject.rootId);
+      const connectFileIdPromise = this.uploadFileToSelectedProject(file);
       await this.drawingsFacade.uploadDrawings(
         [{ blob: file, fileName: file.name, connectFileId: connectFileIdPromise }],
         this.selectedEstimateId
@@ -170,6 +170,22 @@ export class AddDrawingsComponent implements OnDestroy {
       console.error(error);
     }
   };
+
+  /**
+   * @returns uploaded Connect file id, or undefined if the file could not be uploaded
+   */
+  private async uploadFileToSelectedProject(file: File): Promise<string> {
+    const selectedProject = await firstValueFrom(this.stateService.selectedProject$);
+
+    const permissionDeniedProjectsIds = await firstValueFrom(this.projectsApi.permissionDeniedProjectsIds$);
+    const permissionDenied = permissionDeniedProjectsIds.includes(selectedProject.id);
+    if (permissionDenied) {
+      return undefined;
+    }
+
+    const { connectFileIdPromise } = await this.projectFilesFacade.uploadFileToConnect(file, selectedProject.rootId);
+    return connectFileIdPromise;
+  }
 
   addMoreDrawings() {
     this.uploadInProgress = false;
