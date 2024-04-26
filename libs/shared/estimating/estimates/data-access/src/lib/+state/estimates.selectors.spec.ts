@@ -4,6 +4,7 @@ import {
   DRAFT,
   LaborUnits,
   EstimateInfo,
+  SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -19,82 +20,18 @@ describe('Estimates Selectors', () => {
   let storeState: { estimates: EstimatesState };
 
   beforeEach(() => {
-    const createEstimates = (
-      id: string,
-      name: string,
-      isDeleted: boolean,
-      measurementSystem: MeasurementSystem,
-      estimateid: string,
-      estimatorName: string,
-      dueDate: Date,
-      physicalDrawings: PhysicalDrawing[] = [],
-      isModelBased: boolean = true
-    ): Estimate => ({
-      id,
-      name: name || `name-${id}`,
-      isDeleted: isDeleted,
-      measurementSystem: measurementSystem,
-      estimateid: estimateid,
-      estimatorName: estimatorName,
-      dueDate: dueDate,
-      createdDate: null,
-      laborUnits: LaborUnits.TrimbleLabor,
-      availableLaborUnits: [],
-      priceUpdateAvailable: null,
-      datePriceUpdateAvailable: null,
-      physicalDrawings: physicalDrawings,
-      currency: Currency.USD,
-      mcaaLaborChosen: false,
-      region: 'US',
-      industry: DiscriminatorIndustry.Mechanical,
-      status: DRAFT,
-      contentLanguage: 'en',
-      isModelBased: isModelBased,
-      projectId: undefined,
-    });
 
     const createEstimatesInfo = (id: string, name: string): EstimateInfo => ({
       id,
       name: name || `name-${id}`,
+      status: DRAFT,
+      industry: DiscriminatorIndustry.Mechanical,
     });
 
     storeState = {
       estimates: {
-        loadedEstimates: [
-          createEstimates(
-            'PRODUCT-AAA',
-            'name',
-            false,
-            MeasurementSystem.MetricScale,
-            'estimateid',
-            'estimatorname',
-            new Date()
-          ),
-          createEstimates(
-            'PRODUCT-BBB',
-            'name',
-            false,
-            MeasurementSystem.UsScale,
-            'estimateid',
-            'estimatorname',
-            new Date(),
-            [
-              { id: 'drawing1', name: 'name-drawing1' },
-              { id: 'drawing2', name: 'name-drawing2' },
-            ]
-          ),
-          createEstimates(
-            'PRODUCT-CCC',
-            'name',
-            false,
-            MeasurementSystem.UsScale,
-            'estimateid',
-            'estimatorname',
-            new Date()
-          ),
-        ],
         allEstimatesInfo: [createEstimatesInfo('PRODUCT-AAA', 'name'), createEstimatesInfo('PRODUCT-BBB', 'name')],
-        selectedId: 'PRODUCT-BBB',
+        selectedEstimate: { id: 'PRODUCT-AAA', name: 'name' },
         error: ERROR_MSG,
         loaded: true,
         selectedEstimateLoaded: true,
@@ -112,14 +49,6 @@ describe('Estimates Selectors', () => {
   });
 
   describe('Estimates Selectors', () => {
-    it('getAllEstimates() should return the list of Estimates', () => {
-      const results = estimatesQuery.getAllEstimates(storeState);
-      const selId = getEstimatesId(results[1]);
-
-      expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
-    });
-
     it('getEstimatesInfo() should return the list of Estimates', () => {
       const results = estimatesQuery.getEstimatesInfo(storeState);
       const selId = getEstimatesId(results[1]);
@@ -128,15 +57,31 @@ describe('Estimates Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
+    it('getEstimatesInfo() should return empty array if loaded is false ', () => {
+      storeState.estimates.loaded = false;
+      const results = estimatesQuery.getEstimatesInfo(storeState);
+      expect(results).toEqual([]);
+
+    });
+
     it('getSelectedPhysicalDrawing() should return the selected physical drawing', () => {
-      storeState.estimates.selectedId = 'PRODUCT-BBB';
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-BBB',
+        name: 'name',
+        physicalDrawings: [{ id: 'drawing2', name: 'name-drawing2' }]
+      } as Estimate;
+
       storeState.estimates.selectedPhysicalDrawingId = 'drawing2';
       const result = estimatesQuery.getSelectedPhysicalDrawing(storeState);
-      expect(result).toEqual(<any>{ id: 'drawing2', name: 'name-drawing2' });
+      expect(result).toEqual(<PhysicalDrawing>{ id: 'drawing2', name: 'name-drawing2' });
     });
 
     it('getSelectedPhysicalDrawing() should return undefined if selectedPhysicalDrawingId is not present in physicalDrawings', () => {
-      storeState.estimates.selectedId = 'PRODUCT-3';
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-BBB',
+        name: 'name'
+        , physicalDrawings: [{ id: 'drawing2', name: 'name-drawing2' }]
+      } as Estimate;
       storeState.estimates.selectedPhysicalDrawingId = 'drawing3';
       const result = estimatesQuery.getSelectedPhysicalDrawing(storeState);
       expect(result).toBeUndefined();
@@ -148,36 +93,54 @@ describe('Estimates Selectors', () => {
     });
 
     it('getSelectedEstimate() should return the selected estimate', () => {
-      const result = estimatesQuery.getSelectedEstimate(storeState);
-      const selId = getEstimatesId(result);
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name'
+      } as Estimate;
 
-      expect(selId).toBe('PRODUCT-BBB');
+      const result = estimatesQuery.getSelectedEstimate(storeState);
+      expect(result).not.toBe(null);
+      expect(result.name).toBe('name');
+      expect(result.id).toBe('PRODUCT-AAA');
+
     });
 
     describe('getSelectedEstimateProjectId', () => {
       it('should return the selected estimate project id', () => {
-        storeState.estimates.loadedEstimates[1].projectId = 'project-id';
+        storeState.estimates.selectedEstimate = {
+          id: 'PRODUCT-AAA',
+          name: 'name',
+          projectId: 'project-id'
+        } as Estimate;
         const result = estimatesQuery.getSelectedEstimateProjectId(storeState);
 
         expect(result).toBe('project-id');
       });
 
       it('should return NO_PROJECT if the selected estimate project id is NO_PROJECT', () => {
-        storeState.estimates.loadedEstimates[1].projectId = NO_PROJECT;
+        storeState.estimates.selectedEstimate = {
+          id: 'PRODUCT-AAA',
+          name: 'name',
+          projectId: NO_PROJECT
+        } as Estimate;
         const result = estimatesQuery.getSelectedEstimateProjectId(storeState);
 
         expect(result).toBe(NO_PROJECT);
       });
 
       it('should return NO_PROJECT if the selected estimate project id is undefined', () => {
-        storeState.estimates.loadedEstimates[1].projectId = undefined;
+        storeState.estimates.selectedEstimate = {
+          id: 'PRODUCT-AAA',
+          name: 'name',
+          projectId: undefined
+        } as Estimate;
         const result = estimatesQuery.getSelectedEstimateProjectId(storeState);
 
         expect(result).toBe(NO_PROJECT);
       });
 
       it('should return undefined if no estimate is selected', () => {
-        storeState.estimates.loadedEstimates = [];
+        storeState.estimates.selectedEstimate = undefined;
         const result = estimatesQuery.getSelectedEstimateProjectId(storeState);
 
         expect(result).toBe(undefined);
@@ -186,28 +149,41 @@ describe('Estimates Selectors', () => {
 
     describe('isEstimateLinkedToProject', () => {
       it('should return true if the selected estimate is linked to a project', () => {
-        storeState.estimates.loadedEstimates[1].projectId = 'project-id';
+        storeState.estimates.selectedEstimate = {
+          id: 'PRODUCT-AAA',
+          name: 'name',
+          projectId: 'projectId'
+        } as Estimate;
+
         const result = estimatesQuery.isEstimateLinkedToProject(storeState);
 
         expect(result).toBe(true);
       });
 
       it('should return false if the selected estimate is not linked to a project', () => {
-        storeState.estimates.loadedEstimates[1].projectId = undefined;
+        storeState.estimates.selectedEstimate = {
+          id: 'PRODUCT-AAA',
+          name: 'name',
+          projectId: undefined
+        } as Estimate;
         const result = estimatesQuery.isEstimateLinkedToProject(storeState);
 
         expect(result).toBe(false);
       });
 
       it('should return false if the selected estimate is NO_PROJECT', () => {
-        storeState.estimates.loadedEstimates[1].projectId = NO_PROJECT;
+        storeState.estimates.selectedEstimate = {
+          id: 'PRODUCT-AAA',
+          name: 'name',
+          projectId: NO_PROJECT
+        } as Estimate;
         const result = estimatesQuery.isEstimateLinkedToProject(storeState);
 
         expect(result).toBe(false);
       });
 
       it('should return false if no estimate is selected', () => {
-        storeState.estimates.loadedEstimates = [];
+        storeState.estimates.selectedEstimate = undefined;
         const result = estimatesQuery.isEstimateLinkedToProject(storeState);
 
         expect(result).toBe(false);
@@ -215,27 +191,37 @@ describe('Estimates Selectors', () => {
     });
 
     it('getSelectedEstimatePhysicalDrawings should return the physical drawings of the selected estimate', () => {
-      storeState.estimates.loadedEstimates[1].physicalDrawings = [
-        { id: 'drawing1', name: 'name-drawing1' },
-        { id: 'drawing2', name: 'name-drawing2' },
-      ];
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+        projectId: 'projectId',
+        physicalDrawings: [
+          { id: 'drawing1', name: 'name-drawing1' },
+          { id: 'drawing2', name: 'name-drawing2' },
+        ]
+      } as Estimate;
 
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
-      expect(result).toEqual(<any>[
+      expect(result).toEqual(<PhysicalDrawing[]>[
         { id: 'drawing1', name: 'name-drawing1' },
         { id: 'drawing2', name: 'name-drawing2' },
       ]);
     });
 
     it('getSelectedEstimatePhysicalDrawings should return empty array if no physical drawings', () => {
-      storeState.estimates.loadedEstimates[1].physicalDrawings = null;
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+        projectId: 'projectId',
+        physicalDrawings: null
+      } as Estimate;
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
 
       expect(result).toEqual([]);
     });
 
     it('getSelectedEstimatePhysicalDrawings should return empty array if selected estimate is not defined', () => {
-      storeState.estimates.selectedId = undefined;
+      storeState.estimates.selectedEstimate = undefined;
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
 
       expect(result).toEqual([]);
@@ -261,6 +247,13 @@ describe('Estimates Selectors', () => {
 
     describe('getCurrency() ', () => {
       it('should return the currency of the selected estimate', () => {
+        storeState.estimates.selectedEstimate = {
+          id: 'PRODUCT-AAA',
+          name: 'name',
+          projectId: 'projectId',
+          physicalDrawings: null,
+          currency: Currency.USD
+        } as Estimate;
         const results = estimatesQuery.getCurrency(storeState);
 
         expect(results).toBe(Currency.USD);
@@ -268,14 +261,21 @@ describe('Estimates Selectors', () => {
 
       it('should return undefined if isLoaded is false', () => {
         storeState.estimates.loaded = false;
+        storeState.estimates.selectedEstimate = {
+          id: 'PRODUCT-AAA',
+          name: 'name',
+          projectId: 'projectId',
+          physicalDrawings: null,
+          currency: Currency.USD
+        } as Estimate;
         const results = estimatesQuery.getCurrency(storeState);
 
         expect(results).toBeUndefined();
       });
 
       it('should return undefined if isLoaded is true but the estimate is null', () => {
-        storeState.estimates.selectedId = null;
-
+        storeState.estimates.selectedEstimate = null;
+        storeState.estimates.loaded = true;
         const results = estimatesQuery.getCurrency(storeState);
 
         expect(results).toBe(undefined);
@@ -295,34 +295,70 @@ describe('Estimates Selectors', () => {
     });
 
     it('getCurrentLaborUnits should return labor units', () => {
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+        projectId: 'projectId',
+        physicalDrawings: null,
+        laborUnits: LaborUnits.TrimbleLabor
+      } as Estimate;
       const result = estimatesQuery.getCurrentLaborUnits(storeState);
       expect(result).toBe(LaborUnits.TrimbleLabor);
     });
 
     it('getCurrentLaborUnits should return undefined if target is false', () => {
-      storeState.estimates.selectedId = 'PRODUCT-DDD';
+      storeState.estimates.selectedEstimate = undefined;
+
       const result = estimatesQuery.getCurrentLaborUnits(storeState);
       expect(result).toBeUndefined();
     });
 
     it('getRegion() should return the region of the selected estimate', () => {
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+        projectId: 'projectId',
+        physicalDrawings: null,
+        region: "US"
+      } as Estimate;
       const region = estimatesQuery.getRegion(storeState);
       expect(region).toEqual('US');
     });
 
     it('getRegion() should return null when estimates list is not loaded', () => {
       storeState.estimates.loaded = false;
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+        projectId: 'projectId',
+        physicalDrawings: null,
+        region: "US"
+      } as Estimate;
       const region = estimatesQuery.getRegion(storeState);
       expect(region).toBeNull();
     });
 
     it('getRegion() should return null if the estimate is not loaded', () => {
-      storeState.estimates.selectedId = 'estimate-id-998';
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+        projectId: 'projectId',
+        physicalDrawings: null,
+        region: "US"
+      } as Estimate;
+      storeState.estimates.loaded = false;
       const region = estimatesQuery.getRegion(storeState);
       expect(region).toBeNull();
     });
 
     it('getIndustry() should return the industry of the selected estimate', () => {
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+        projectId: 'projectId',
+        physicalDrawings: null,
+        industry: "Mechanical"
+      } as Estimate;
       const industry = estimatesQuery.getIndustry(storeState);
       expect(industry).toEqual('Mechanical');
     });
@@ -334,7 +370,8 @@ describe('Estimates Selectors', () => {
     });
 
     it('getIndustry() should return null if the estimate is not loaded', () => {
-      storeState.estimates.selectedId = 'estimate-id-999';
+      storeState.estimates.selectedEstimate = null;
+      storeState.estimates.loaded = false;
       const industry = estimatesQuery.getIndustry(storeState);
       expect(industry).toBeNull();
     });
@@ -345,21 +382,23 @@ describe('Estimates Selectors', () => {
       expect(result).toBeTruthy();
     });
 
-    it('getIsSelectedEstimateImperial() should return true when measurement system is UsScale', () => {
-      const result = estimatesQuery.getIsSelectedEstimateImperial(storeState);
-      expect(result).toBeTruthy();
-    });
+    it('getSelectedEstimateMeasurementSystem() should return undefined if selectedEstimate is undefined', () => {
+      storeState.estimates.selectedEstimate = undefined;
 
-    it('getIsSelectedEstimateImperial() should return false when measurement system is not UsScale', () => {
-      storeState.estimates.selectedId = 'PRODUCT-AAA';
-      const result = estimatesQuery.getIsSelectedEstimateImperial(storeState);
-      expect(result).toBeFalsy();
-    });
-
-    it('getSelectedEstimateMeasurementSystem() should return undefined if target is false', () => {
-      storeState.estimates.selectedId = 'PRODUCT-DDD';
       const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
       expect(result).toBeUndefined();
+    });
+
+    it('getSelectedEstimateMeasurementSystem() should return measurementSystem if selectedEstimate is set', () => {
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+        projectId: 'projectId',
+        physicalDrawings: null,
+        measurementSystem: MeasurementSystem.MetricScale
+      } as Estimate;
+      const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
+      expect(result).toEqual(MeasurementSystem.MetricScale);
     });
 
     it('getSpinnerState() should return the current spinner state', () => {
@@ -376,13 +415,32 @@ describe('Estimates Selectors', () => {
 
     describe('getIsMetric()', () => {
       it('should return the true if selected estimate is metric scale', () => {
-        storeState.estimates.selectedId = 'PRODUCT-AAA';
+        storeState.estimates.selectedEstimate = {
+          id: 'PRODUCT-AAA',
+          name: 'name',
+          projectId: 'projectId',
+          physicalDrawings: null,
+          measurementSystem: MeasurementSystem.MetricScale
+        } as Estimate;
         const result = estimatesQuery.getIsMetric(storeState);
 
         expect(result).toBeTruthy();
       });
       it('should return the false if selected estimate is not metric scale', () => {
-        storeState.estimates.selectedId = 'PRODUCT-Test';
+        storeState.estimates.selectedEstimate = {
+          id: 'PRODUCT-AAA',
+          name: 'name',
+          projectId: 'projectId',
+          physicalDrawings: null,
+          measurementSystem: MeasurementSystem.UsScale
+        } as Estimate;
+        const result = estimatesQuery.getIsMetric(storeState);
+
+        expect(result).toBeFalsy();
+      });
+
+      it('should return the false if selected estimate is  set', () => {
+        storeState.estimates.selectedEstimate = null;
         const result = estimatesQuery.getIsMetric(storeState);
 
         expect(result).toBeFalsy();
@@ -390,27 +448,40 @@ describe('Estimates Selectors', () => {
     });
 
     it('getSubJobs should return the sub jobs of the selected estimate', () => {
-      storeState.estimates.loadedEstimates[1].subJobs = [
-        { id: 'subjobId 1', name: 'sub job 1' },
-        { id: 'subjobId 2', name: 'sub job 2' },
-      ];
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+        projectId: 'projectId',
+        physicalDrawings: null,
+        subJobs: [
+          { id: 'subjobId 1', name: 'sub job 1' },
+          { id: 'subjobId 2', name: 'sub job 2' },
+        ]
+      } as Estimate;
 
       const result = estimatesQuery.getSubJobs(storeState);
-      expect(result).toEqual(<any>[
+      expect(result).toEqual(<SubJob []>[
         { id: 'subjobId 1', name: 'sub job 1' },
         { id: 'subjobId 2', name: 'sub job 2' },
       ]);
     });
 
     it('getSubJobs should return empty array if no sub jobs', () => {
-      storeState.estimates.loadedEstimates[1].subJobs = null;
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+        projectId: 'projectId',
+        physicalDrawings: null,
+        subJobs: undefined
+      } as Estimate;
+
       const result = estimatesQuery.getSubJobs(storeState);
 
       expect(result).toEqual([]);
     });
 
     it('getSubJobs should return empty array if selected estimate is not defined', () => {
-      storeState.estimates.selectedId = undefined;
+      storeState.estimates.selectedEstimate = undefined;
       const result = estimatesQuery.getSubJobs(storeState);
 
       expect(result).toEqual([]);
@@ -432,6 +503,27 @@ describe('Estimates Selectors', () => {
       const result = estimatesQuery.getNextEstimate(storeState);
 
       expect(result).toEqual(storeState.estimates.nextEstimate);
+    });
+
+    it('getSelectedId should return id for selected estimate', () => {
+      storeState.estimates.selectedEstimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+        projectId: 'projectId',
+        physicalDrawings: null,
+        subJobs: undefined
+      } as Estimate;
+
+      const result = estimatesQuery.getSelectedId(storeState);
+
+      expect(result).toEqual('PRODUCT-AAA');
+    });
+
+    it('getSelectedId should return undefined if selected estimate is not defined', () => {
+      storeState.estimates.selectedEstimate = undefined;
+      const result = estimatesQuery.getSelectedId(storeState);
+
+      expect(result).toEqual(undefined);
     });
   });
 });
