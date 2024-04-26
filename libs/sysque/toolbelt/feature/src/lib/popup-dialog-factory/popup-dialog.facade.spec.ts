@@ -122,4 +122,10 @@ describe('createDialog', () => {
     expect(popupDialog).not.toBeNull();
   });
 
+  it('should create an instance of ImportSystemsDialog', () => {
+    const dialogName = GlobalConstants.IMPORT_SYSTEMS_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    
+    expect(popupDialog).not.toBeNull();
+  });
 });
