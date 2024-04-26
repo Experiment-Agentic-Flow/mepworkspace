@@ -516,6 +516,26 @@ export class AssembliesEffects {
     )
   );
 
+  addAssemblyItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.addAssemblyItem),
+      tap(() => {
+        this.toastService.success(this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem'));
+      })
+    ),
+    { dispatch: false }
+  );
+
+  deleteAssemblyItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.deleteAssemblyItem),
+      tap(() => {
+        this.toastService.success(this.translocoService.translate('assemblies.assemblyDetailsGrid.successDeleteItem'));
+      })
+    ),
+    { dispatch: false }
+  );
+
   duplicateAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.duplicateAssembly),
@@ -543,6 +563,4 @@ export class AssembliesEffects {
       })
     )
   );
-
-
 }

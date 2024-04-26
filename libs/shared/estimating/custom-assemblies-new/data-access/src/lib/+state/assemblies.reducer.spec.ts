@@ -393,9 +393,8 @@ describe('Assemblies Reducer', () => {
     });
 
     const newState = reducer(state, selectListItemsAction);
-    expect(newState).toEqual({ ...state, selectedList: selectedList });
+    expect(newState).toEqual({ ...state, selectedList: selectedList, selectedAssembly: null });
   });
-
 
 
   it('createListFailure - should  set error', () => {
