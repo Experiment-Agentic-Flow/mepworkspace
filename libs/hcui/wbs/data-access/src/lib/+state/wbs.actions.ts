@@ -5,7 +5,7 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { WbsEstimateFilter } from '../models/wbsEstimateFilter';
+import { WbsFilter } from '../models/wbsFilter';
 
 export const bulkUpdateNodes = createAction(
   '[Wbs] Bulk Update Nodes',
@@ -64,7 +64,7 @@ export const createNodeSuccess = createAction('[Wbs] Create Node Success', props
 
 export const createAdditionalTreesForForest = createAction(
   '[Wbs] Create Additional Trees For Forest',
-  props<{ forestId: string; referenceTreeIdNameList: { treeId: string; treeName: string }[]; customerId: string }>()
+  props<{ forestId: string; referenceTreeIdNameList: { treeId: string; treeName: string }[]; customerId: string; existingTrees?: WbsTreeResponse[] }>()
 );
 
 export const createAdditionalTreesForForestSuccess = createAction(
@@ -123,7 +123,7 @@ export const categorySelected = createAction(
 
 export const saveWbsForEstimate = createAction(
   '[Wbs] Create Wbs for Estimate',
-  props<{ wbsEstimateFilter: WbsEstimateFilter, estimate: HcuiEstimateViewModel }>()
+  props<{ wbsFilter: WbsFilter, estimate: HcuiEstimateViewModel }>()
 );
 
 export const saveWbsForEstimateSuccess = createAction(

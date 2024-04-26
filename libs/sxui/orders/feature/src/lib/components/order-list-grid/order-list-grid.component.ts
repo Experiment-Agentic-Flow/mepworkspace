@@ -121,7 +121,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
         this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`;
         this.isLoading = false;
       } else {
-        this.gridOptions.dataSource = response.items;
+        this.gridOptions.dataSource = [...(this.gridOptions.dataSource as []), ...response?.items];
         this.totalOrders = response.totalOrders;
         this.totalQuotes = response.totalQuotes;
 

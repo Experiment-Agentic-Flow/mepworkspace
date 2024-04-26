@@ -9,16 +9,24 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 
 describe('AssemblyLibrarySearchAdapter', () => {
+  let licenseFacade: LicenseFacade;
+  let featureFlags = { CT_TrimbleCreatorReplacement: false } as FeatureToggleData;
   let rootFolderPath;
   beforeEach(() => {
+    licenseFacade = MockService(LicenseFacade, {
+      featureFlagData$: of(featureFlags),
+    });
+
     rootFolderPath = 'Electrical';
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const assemblyLibrarySearchServiceNewStub = MockService(AssemblyLibrarySearchServiceNew);
     const mepToastServiceStub = MockService(MepToastService);
     const translocoServiceStub = MockService(TranslocoService);
-    const licenseStub = MockService(LicenseFacade, {
+    const assembliesApi = MockService(LicenseFacade, {
       featureDevTrimbleCreatorReplacement$: of(false),
     });
 
@@ -34,7 +42,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
               mepToastServiceStub,
               translocoServiceStub,
               rootFolderPath,
-              licenseStub
+              assembliesApi
             ),
         },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
@@ -44,7 +52,8 @@ describe('AssemblyLibrarySearchAdapter', () => {
           provide: TranslocoService,
           useFactory: () => translocoServiceStub,
         },
-        { provide: LicenseFacade, useFactory: () => licenseStub}
+        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: AssembliesApi, useValue: assembliesApi },
       ],
     });
   });
@@ -94,6 +103,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
       expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(
         rootFolderPath,
+        pageNumber,
         pageSize,
         searchTerm
       );

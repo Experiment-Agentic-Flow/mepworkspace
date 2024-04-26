@@ -101,6 +101,7 @@ export class OrderDetailsComponent implements OnInit {
 
   isSendSubmitted = false;
   isSyncSubmitted = false;
+  isSaveSubmitted = false;
   isSendToERPEnabled$: Observable<boolean>;
   ordersToolbarItems: MEPToolbarItem[];
   supplierWasChanged = false;
@@ -257,6 +258,7 @@ export class OrderDetailsComponent implements OnInit {
 
     this.saveBillingAddressEvent.emit(this.isBillingValid);
     this.saveDeliveryAddressEvent.emit(this.isDeliveryValid);
+    this.isSaveSubmitted = true;
   }
 
   submitSyncRequest() {
@@ -315,6 +317,7 @@ export class OrderDetailsComponent implements OnInit {
   onStatusChanged(_: any) {
     this.isSendSubmitted = false;
     this.isSyncSubmitted = false;
+    this.isSaveSubmitted = false;
     this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
     this.syncOrderValidationChnaged.emit(false);
     this.syncOrderEvent.emit(false);
@@ -351,6 +354,7 @@ export class OrderDetailsComponent implements OnInit {
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {
     this.emailToSupplierCheck.emit(e.value);
     this.isSendSubmitted = false;
+    this.isSaveSubmitted = false;
     this.validate();
   }
 
@@ -451,7 +455,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   isRequiredByDateMissing(): boolean{
-    return (this.order.isDigital || this.isDraft || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
+    return (this.order.isDigital || (this.isDraft && this.orderForm.get('requiredByDate').errors?.required) || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
   }
 
   supplierHasValue(): boolean{
@@ -572,8 +576,6 @@ export class OrderDetailsComponent implements OnInit {
 
       if(orderDate === minDate){
         order.requiredByDate = null;
-
-        this.detailsChanged.emit(this.order)
       }
     }
   }

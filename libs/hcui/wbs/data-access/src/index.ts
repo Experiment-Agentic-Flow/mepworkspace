@@ -5,4 +5,4 @@ export * from './lib/models/wbsTreeResponse';
 export * from './lib/+state/wbs.facade';
 export * from './lib/+state/wbs.reducer';
 export * from './lib/models/wbsReferenceData';
-export * from './lib/models/wbsEstimateFilter';
+export * from './lib/models/wbsFilter';

@@ -33,4 +33,8 @@ export class ManufacturerPriceUpdateFacade {
       ManufacturerPriceUpdateActions.manufacturerPricingUpdate({ groupId, estimateId, acceptMockPriceUpdates })
     );
   }
+
+  applyManufacturerPriceUpdates(estimateId: string, requestId: string) {
+    this.store.dispatch(ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates({ estimateId, requestId: requestId }));
+  }
 }

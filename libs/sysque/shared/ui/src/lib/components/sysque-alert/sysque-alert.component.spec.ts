@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueAlertComponent } from './sysque-alert.component';
 import { AlertType } from '../../enums/alert-types';
