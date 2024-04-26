@@ -9,6 +9,18 @@
 
     <div class="common-nav-content-area" style="width:100%">
         <div class="common-item-content-area">
+            <div>
+                <modus-badge size="large" color="dark" type="text">
+                    {{getStringManufacturer()}}
+                </modus-badge>
+                <mat-selection-list color="primary" id="manufacturerFilter" (selectionChange)="manufacturerFiltersChange($event)">
+                    <mat-list-option checkboxPosition="before"
+                        *ngFor="let filterOption of manufacturerOptions" [value]="filterOption">
+                        {{filterOption}}
+                    </mat-list-option>
+                </mat-selection-list>
+            </div>
+
             <div *ngFor="let item of selectionItems">
                 <modus-card id="selectionItem" height="150px" width="1200px" show-card-border="true"
                     show-shadow-on-hover="true">

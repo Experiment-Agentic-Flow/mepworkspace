@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatListModule, MatSelectionListChange } from '@angular/material/list';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Subscription } from 'rxjs';
@@ -12,6 +13,7 @@ import { DeviceData, ProtectivedeviceFacade, SelectionDevice } from '../../../..
   standalone: true,
   imports: [CommonModule,
     FormsModule,
+    MatListModule,
     MatSelectModule,
     MatToolbarModule
   ],
@@ -26,8 +28,14 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   selectionItems: Array<SelectionDevice> | undefined;
   lastAddedPage: number | undefined;
 
+  manufacturerOptions: Array<string>;
+  selectedManufacturerOptions: Array<string>;
+
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade) {
     this.initialize();
+
+    this.manufacturerOptions = new Array<string>("M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9");
+    this.selectedManufacturerOptions = new Array<string>;
   }
 
   ngOnInit(): void {
@@ -109,6 +117,15 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       pageSize: 1000
     };
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
+  }
+
+  manufacturerFiltersChange(e: MatSelectionListChange) {
+    this.selectedManufacturerOptions = [];
+    e.source.selectedOptions.selected.forEach(option => {
+      this.selectedManufacturerOptions.push(option.value)
+    });
+
+    console.log(this.selectedManufacturerOptions);
   }
 
   //
