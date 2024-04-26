@@ -1678,19 +1678,21 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('mep-snackbar', () => {
-    it('should disable the link button if there is no annotation selected', () => {
-      stateService.selectedAnnotationGroup$ = of(null);
+    [null, undefined].forEach((selectedAnnotationGroup) => {
+      it('should disable the link button if there is no annotation selected', () => {
+        stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
 
-      drawingCanvasSnackbarService.annotationLinkConfig = {
-        id: SnackbarNames.AnnotationLink,
-      } as SnackbarConfig;
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      component.isDrawingCompareMode = false;
-      fixture.detectChanges();
-      const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
+        drawingCanvasSnackbarService.annotationLinkConfig = {
+          id: SnackbarNames.AnnotationLink,
+        } as SnackbarConfig;
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        component.isDrawingCompareMode = false;
+        fixture.detectChanges();
+        const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
 
-      expect(mepSnackbar.isOkBtnDisabled).toEqual(true);
+        expect(mepSnackbar.isOkBtnDisabled).toEqual(true);
+      });
     });
 
     it('should enable the link button if there is an annotation selected', () => {
@@ -1724,15 +1726,17 @@ describe('GraphicalTakeoffComponent', () => {
       expect(mepSnackbar).not.toBeNull();
     });
 
-    it('should not be visible if annotationLinkConfig is null', () => {
-      drawingCanvasSnackbarService.annotationLinkConfig = null;
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      component.isDrawingCompareMode = false;
-      const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
-      fixture.detectChanges();
+    [null, undefined].forEach((annotationLinkConfig) => {
+      it(`should not be visible if annotationLinkConfig is ${annotationLinkConfig}`, () => {
+        drawingCanvasSnackbarService.annotationLinkConfig = annotationLinkConfig;
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        component.isDrawingCompareMode = false;
+        const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
+        fixture.detectChanges();
 
-      expect(mepSnackbar).toBeNull();
+        expect(mepSnackbar).toBeNull();
+      });
     });
   });
 
