@@ -7,10 +7,6 @@ import {
   getDateFormatter,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  ThumbnailCellTemplateComponent,
-  HasAnnotationsCellTemplateComponent,
-} from '@hcworkspace/shared/estimating/drawings/ui';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { ScalesService } from '../../../services/scales.service';
@@ -66,7 +62,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'name',
+      dataField: 'name1',
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.name'),
       cssClass: 'read-only-cell',
       sortOrder: 'asc',

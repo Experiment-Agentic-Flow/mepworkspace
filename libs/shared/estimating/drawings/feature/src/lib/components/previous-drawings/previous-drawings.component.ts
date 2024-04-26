@@ -16,6 +16,10 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
   private previousDrawings: Drawing[];
+  newDrawingName: string;
+  oldDrawingName: string;
+  newDrawingVersionText: string;
+  oldDrawingVersionText: string;  
 
   @Input() key: string;
 
@@ -37,7 +41,15 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
     );
 
     this.drawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawings) => {
-      this.previousDrawings = drawings.filter((d) => d.activeVersionId === this.key);
+      const previousDrawings = [...drawings]
+      this.previousDrawings = previousDrawings.filter((d) => d.activeVersionId === this.key);
+      this.previousDrawings = this.previousDrawings.map(drawing => { 
+        const previousDrawing = { ...drawing } as PreviousDrawing; 
+        //This is to fix an error on editing: 'name is a readonly property on an object'.
+        previousDrawing.name1  = drawing.name;
+  
+        return previousDrawing;
+      });
       this.configureGridOptions();
     });
   }
@@ -45,7 +57,7 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
   private configureGridOptions() {
     this.gridOptions = {...this.previousDrawingsGridConfig.getGridOptions()};
     this.gridOptions.dataSource = this.previousDrawings;
-    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.editing.mode = 'cell';    
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = 'multiple';
@@ -53,9 +65,50 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.showColumnHeaders = false;
     this.gridOptions.showBorders = false;
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
+    this.gridOptions.onRowUpdated = this.onRowUpdated;
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
   }
+
+  onRowUpdating = (event) => {
+    const updatePropertyName = Object.keys(event.newData)[0];
+    if (updatePropertyName === 'name1') {
+      this.newDrawingName = event.newData[updatePropertyName];
+      this.oldDrawingName = event.oldData[updatePropertyName];
+      console.log('newDrawingName', this.newDrawingName);
+    } else if (updatePropertyName === 'versionText') {
+      this.newDrawingVersionText = event.newData[updatePropertyName];
+      this.oldDrawingVersionText = event.oldData[updatePropertyName];
+    }
+  };
+
+  onRowUpdated = (event) => {
+    if (this.newDrawingName) {
+      this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
+      this.newDrawingName = undefined;
+      this.oldDrawingName = undefined;
+    } else if (this.newDrawingVersionText != this.oldDrawingVersionText) {
+      this.drawingsFacade.editDrawingVersionText(event.data.id, this.newDrawingVersionText, this.oldDrawingVersionText);
+      this.newDrawingVersionText = undefined;
+      this.oldDrawingVersionText = undefined;
+    }
+  };
+
+  private onEditorPreparing({ parentType, editorOptions, row, dataField, disabled }: any) {
+    if (parentType === 'dataRow' && row.data?.isConverting) {
+      editorOptions.disabled = true;
+    } else if (parentType === 'dataRow' && dataField === 'name1') {
+      editorOptions.maxLength = 250;
+    }
+  }
+
 
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
+  
 }
+export interface PreviousDrawing extends Drawing {
+  name1: string;
+}
+
