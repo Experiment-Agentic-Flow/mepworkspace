@@ -23,7 +23,7 @@ import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-n
 export class CableTrayFamilyInformation implements OnInit {
     @ViewChild('sizeGrid') sizeGrid: SysqueDatagridSizeRangeComponent;
     public alertType = AlertType.Warning;
-    public warningMessage = 'test message for add family information dialog';
+    public warningMessage = '';
     public title: string = '';
     public image: string = '';
     public propertiesListItems: PropertiesListItemsVM[] = [];
@@ -346,6 +346,7 @@ export class CableTrayFamilyInformation implements OnInit {
 
     public onAlertCloseButtonClick(): void {
         this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
+        this.warningMessage = ''
     }
 
     //#endregion
