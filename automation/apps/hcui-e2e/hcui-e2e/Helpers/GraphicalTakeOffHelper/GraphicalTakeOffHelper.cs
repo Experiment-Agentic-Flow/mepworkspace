@@ -1,8 +1,13 @@
 using hcui_e2e.Pages.GraphicalTakeOff;
+using liveCount_e2e.Helper;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
 
 namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 {
@@ -11,17 +16,26 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasContextMenuPage _canvasContextMenuPage;
+    private CanvasSetupHelper _canvasSetupHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private GraphicalTakeOffPage _graphicalTakeOffPage;
+    private NavigationHelper _navigationHelper;
     private WaitHelper _waitHelper;
     private Spinners _spinners;
+    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    private int[] xyCoords = { 200, 200, 400, 400 };
 
-    public GraphicalTakeOffHelper(CanvasAnnotationHelper canvasAnnotationHelper, CanvasContextMenuHelper canvasContextMenuHelper, CanvasContextMenuPage canvasContextMenuPage,
-      GraphicalTakeOffPage graphicalTakeOffPage, WaitHelper waitHelper, Spinners spinners)
+    public GraphicalTakeOffHelper(CanvasAnnotationHelper canvasAnnotationHelper, CanvasContextMenuHelper canvasContextMenuHelper,
+    CanvasContextMenuPage canvasContextMenuPage, CanvasSetupHelper canvasSetupHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+    GraphicalTakeOffPage graphicalTakeOffPage, NavigationHelper navigationHelper, WaitHelper waitHelper, Spinners spinners)
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasContextMenuPage = canvasContextMenuPage;
+      _canvasSetupHelper = canvasSetupHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _graphicalTakeOffPage = graphicalTakeOffPage;
+      _navigationHelper = navigationHelper;
       _waitHelper = waitHelper;
       _spinners = spinners;
     }
@@ -34,6 +48,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
       _graphicalTakeOffPage.ClickCancelDeleteAnnotation();
     }
+
     public void CombineWindows()
     {
       _graphicalTakeOffPage.ClickCombineWindowsButton();
@@ -62,6 +77,17 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
+    public void NavigateToPrimaryApplicationWindow()
+    {
+      _navigationHelper.SwitchBowserTabs(0);
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void NavigateToPrimaryDrawingWindow()
+    {
+      _navigationHelper.SwitchBowserTabs(1);
+    }
+
     public void RightClickMenuOptionsInTheCanvas(int xCoord, int yCoord, string menuOption)
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordRightClick(xCoord, yCoord);
@@ -84,6 +110,21 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
         default:
           break;
       }
+    }
+
+    public void SelectMeasureTypeAndCommitInCanvas(bool navigateToPrimaryDrawingWindow = false)
+    {
+      if (navigateToPrimaryDrawingWindow)
+      {
+        NavigateToPrimaryDrawingWindow();
+        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      }
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
+      RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void SeparateWindows()

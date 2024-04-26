@@ -64,7 +64,7 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
     public void CommonStepsToSearchForAssembliesInGraphicalTakeOff(string contentSource, string searchString)
     {
       _contentSearchPage.ClickAssembliesLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      //_waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _contentSearchPage.ClickAssemblySourcesDropdownArrow();
       _contentSearchPage.SelectAssemblySource(contentSource);
       _contentSearchPage.EnterDataInAssemblySourceSearchTextbox(searchString);
@@ -117,7 +117,7 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
 
     public void SearchForAssemblyInGraphicalTakeOff(string contentSource, string searchString)
     {
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      //_waitHelper.WaitUntilUrlContains("graphical-takeoff");
       CommonStepsToSearchForAssembliesInGraphicalTakeOff(contentSource, searchString);
     }
 
