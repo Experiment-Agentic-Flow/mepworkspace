@@ -16,7 +16,7 @@ import { TakeoffContainerComponent } from '../../components/takeoff-container/ta
   providers: [TakeoffPanelFacade],
 })
 export class EstimateTakeoffComponent implements OnInit, OnDestroy {
-  @ViewChild(TakeoffContainerComponent) takeoffBottomPanel: TakeoffContainerComponent;
+  @ViewChild(TakeoffContainerComponent) takeoffContainer: TakeoffContainerComponent;
 
   isDestroyed$ = new Subject<void>();
 
@@ -36,8 +36,8 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
         takeUntil(this.isDestroyed$)
       )
       .subscribe(() => {
-        if (this.takeoffBottomPanel.activeToolbarItem !== ToolbarOptions.AuditTrail) {
-          this.takeoffBottomPanel.activeToolbarItem = ToolbarOptions.AuditTrail;
+        if (this.takeoffContainer.activeToolbarItem !== ToolbarOptions.AuditTrail) {
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
           this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
         }
       });

@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -251,7 +251,7 @@ describe('SplitWindowTakeoffComponent', () => {
     ].forEach((testCase) => {
       it('should dispach EstimateTakeoffFacade.setIsPrimaryDrawingDisabled with correct values', () => {
         const spy = spyOn(estimateTakeoffFacade, 'setIsPrimaryDrawingDisabled');
-        coreTakeoffFacade.takeoffStarted$ = of({ mode: testCase.mode, isLinked: testCase.isLinked } as any);
+        coreTakeoffFacade.takeoffStarted$ = of({ mode: testCase.mode, isLinked: testCase.isLinked } as ActiveTakeoff);
 
         component.ngOnInit();
 
@@ -267,7 +267,7 @@ describe('SplitWindowTakeoffComponent', () => {
     ].forEach((testCase) => {
       it('should toggle isTakeoffToolbarDisabled with correct value', () => {
         const spy = spyOn(component.isTakeoffToolbarDisabled$, 'next');
-        coreTakeoffFacade.takeoffStarted$ = of({ mode: testCase.mode, isLinked: testCase.isLinked } as any);
+        coreTakeoffFacade.takeoffStarted$ = of({ mode: testCase.mode, isLinked: testCase.isLinked } as ActiveTakeoff);
 
         component.ngOnInit();
 

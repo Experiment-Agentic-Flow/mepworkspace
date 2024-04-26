@@ -90,7 +90,7 @@ describe('TakeoffContainerComponent', () => {
     it('should set AuditTrail as active panel', () => {
       createComponent();
       const onTakeoffToolbarMenuClickedSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
-      fixture.detectChanges();
+      component.ngOnInit();
 
       expect(component.activeToolbarItem).toEqual(ToolbarOptions.AuditTrail);
       expect(onTakeoffToolbarMenuClickedSpy).toHaveBeenCalledWith(TakeoffBottomPanelType.AuditTrail);
@@ -99,7 +99,7 @@ describe('TakeoffContainerComponent', () => {
     describe('showHvacTakeoff$', () => {
       it('should return true if the hvac industry enabled flag is set true and the selected estimate is of type HVAC ', () => {
         stateService.hvacIndustryEnabled$ = of(true);
-        stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.HVAC });
+        stateService.selectedEstimate$ = of({ industry: DiscriminatorIndustry.HVAC } as Estimate);
 
         createComponent();
         const results = [];
@@ -115,7 +115,7 @@ describe('TakeoffContainerComponent', () => {
     describe('showAssembliesTakeoff$', () => {
       it('should return true if the assemblies takeoff flag is enabled and the selected estimate is not of type HVAC ', () => {
         stateService.isAssembliesTakeoffEnabled$ = of(true);
-        stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+        stateService.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
 
         createComponent();
         const results = [];
@@ -183,7 +183,7 @@ describe('TakeoffContainerComponent', () => {
       ].forEach((testCase) => {
         it(`should return ${testCase.expected} if the featureRecommendedTakeoff enabled flag is set ${testCase.showRecommendedTakeoff} and the selected estimate is of type ${testCase.industry} `, () => {
           stateService.featureRecommendedTakeoff$ = of(testCase.showRecommendedTakeoff);
-          stateService.selectedEstimate$ = of(<any>{ industry: testCase.industry });
+          stateService.selectedEstimate$ = of({ industry: testCase.industry } as Estimate);
           createComponent();
 
           const results = [];
@@ -216,7 +216,7 @@ describe('TakeoffContainerComponent', () => {
       it('should toggle automatic fittings on / off based on configuration', () => {
         createComponent();
 
-        coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
+        coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as ActiveTakeoff);
         stateService.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
         stateService.selectedEstimateId$ = of('estimate-id');
         stateService.featureAutomaticFittings$ = of(testCase.autoFittingsEnabled);
@@ -236,7 +236,7 @@ describe('TakeoffContainerComponent', () => {
       it('should toggle automatic fittings on /off based on configuration', () => {
         createComponent();
 
-        coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as any);
+        coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as ActiveTakeoff);
         stateService.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
         stateService.selectedEstimateId$ = of('estimate-id');
         stateService.featureAutomaticFittings$ = of(true);
@@ -256,7 +256,7 @@ describe('TakeoffContainerComponent', () => {
       it('should toggle automatic fittings on /off based on the selected drawing', () => {
         createComponent();
 
-        coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
+        coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as ActiveTakeoff);
         stateService.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
         stateService.selectedEstimateId$ = of('estimate-id');
         stateService.featureAutomaticFittings$ = of(true);
@@ -317,7 +317,7 @@ describe('TakeoffContainerComponent', () => {
     ].forEach((testCase) => {
       it('should toggle automatic fittings based on configuration', () => {
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as any);
+        coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as ActiveTakeoff);
 
         const stateService = TestBed.inject(StateService);
         stateService.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
@@ -422,19 +422,17 @@ describe('TakeoffContainerComponent', () => {
     });
 
     it('should emit selectItemIdFromAuditTrail event with the selected line item id on onSelectItemId', () => {
-      const eventMock = <any>{
-        id: '123456',
-      };
+      const expectedId = '123456';
       fixture = TestBed.createComponent(TakeoffContainerComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
       const selectedItemIdSpy = spyOn(component.selectItemIdFromAuditTrail, 'emit');
-      component.onSelectItemId(eventMock);
+      component.onSelectItemId(expectedId);
 
       fixture.detectChanges();
 
-      expect(selectedItemIdSpy).toHaveBeenCalledWith(eventMock);
+      expect(selectedItemIdSpy).toHaveBeenCalledWith(expectedId);
     });
   });
 

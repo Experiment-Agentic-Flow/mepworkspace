@@ -1,15 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateNameBreadcrumbResolver } from './estimate-name-breadcrumb.resolver';
-import { BreadcrumbsStateService } from '../application-services/state.service';
+import { Actions } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of, Subject } from 'rxjs';
+import { BreadcrumbsStateService } from '../application-services/state.service';
+import { EstimateNameBreadcrumbResolver } from './estimate-name-breadcrumb.resolver';
 
 describe('EstimateNameBreadcrumbResolver', () => {
   let subject: EstimateNameBreadcrumbResolver;
-  let actions$: Subject<any>;
+  let actions$: Subject<Actions>;
 
   beforeEach(() => {
     actions$ = new Subject();
@@ -20,7 +21,7 @@ describe('EstimateNameBreadcrumbResolver', () => {
         {
           provide: BreadcrumbsStateService,
           useFactory: () =>
-            MockService(BreadcrumbsStateService, <any>{
+            MockService(BreadcrumbsStateService, {
               selectedEstimate$: EMPTY,
             }),
         },
@@ -32,9 +33,9 @@ describe('EstimateNameBreadcrumbResolver', () => {
   });
 
   it('should load the list of breadcrumbs if selectedEstimate is defined', () => {
-    const estimate: Estimate = <any>{
+    const estimate: Estimate = {
       name: 'My estimate',
-    };
+    } as Estimate;
     const stateService = TestBed.inject(BreadcrumbsStateService);
     stateService.selectedEstimate$ = of(estimate);
 
@@ -43,7 +44,7 @@ describe('EstimateNameBreadcrumbResolver', () => {
       path: 'estimate-takeoff',
     };
 
-    let result: any;
+    let result: BreadcrumbData[];
     subject.resolve().subscribe((r) => (result = r));
 
     expect(result).toEqual([expectedBreadcrumbsData]);

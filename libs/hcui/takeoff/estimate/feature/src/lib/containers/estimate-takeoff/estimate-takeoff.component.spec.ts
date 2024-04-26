@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationSkipped, Router, RouterEvent } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
@@ -90,7 +91,7 @@ describe('EstimateTakeoffComponent', () => {
     ].forEach((testCase) => {
       it(`should disable Graphical Takeoff when takeoff is started and linked is ${testCase.isLinked} `, () => {
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.takeoffStarted$ = of({ isLinked: testCase.isLinked } as any);
+        coreTakeoffFacade.takeoffStarted$ = of({ isLinked: testCase.isLinked } as ActiveTakeoff);
 
         const fixture = TestBed.createComponent(EstimateTakeoffComponent);
         const component = fixture.componentInstance;
@@ -135,24 +136,24 @@ describe('EstimateTakeoffComponent', () => {
 
   describe('routing', () => {
     it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff', () => {
-      component.takeoffBottomPanel.activeToolbarItem = ToolbarOptions.CustomItem;
+      component.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
       fixture.detectChanges();
 
       const navigationSkippedEvent = new NavigationSkipped(1, '/estimate-takeoff', 'Already on the page');
       routerEvent$.next(navigationSkippedEvent);
 
-      expect(component.takeoffBottomPanel.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
+      expect(component.takeoffContainer.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
       expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
     });
 
     it('should not set activeBottomPanel with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
-      component.takeoffBottomPanel.activeToolbarItem = ToolbarOptions.AuditTrail;
+      component.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
       fixture.detectChanges();
 
       const navigationSkippedEvent = new NavigationSkipped(1, '/estimate-takeoff', 'Already on the page');
       routerEvent$.next(navigationSkippedEvent);
 
-      expect(component.takeoffBottomPanel.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
+      expect(component.takeoffContainer.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
       expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
     });
   });
