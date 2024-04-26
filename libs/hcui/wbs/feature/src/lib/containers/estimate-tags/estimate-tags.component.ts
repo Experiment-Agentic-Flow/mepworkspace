@@ -5,10 +5,11 @@ import { EstimateTagsGridConfig } from './configuration/estimate-tags-grid-confi
 import { WbsTagsGridColumnDefinition, WbsTagsGridComponent, featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, lastValueFrom, map, of, take } from 'rxjs';
+import { Observable, Observer, filter, lastValueFrom, map, of, raceWith, take } from 'rxjs';
 import CustomStore from 'devextreme/data/custom_store';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import * as cloneDeep from 'lodash/cloneDeep';
+import { WbsTagsService } from '../../services/wbs-tags.service';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-estimate-tags',
@@ -19,6 +20,7 @@ import * as cloneDeep from 'lodash/cloneDeep';
   providers: [
     EstimateTagsGridConfig,
     WbsTagsGridColumnDefinition,
+    WbsTagsService,
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
@@ -36,6 +38,8 @@ export class EstimateTagsComponent {
     private estimateTagsGridConfig: EstimateTagsGridConfig,
     private wbsFacade: WbsFacade,
     private translocoService: TranslocoService,
+    private wbsTagsService: WbsTagsService,
+    private toastService: MepToastService,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
@@ -50,6 +54,8 @@ export class EstimateTagsComponent {
         this.configureDataSource();
       });
 
+    this.handleSuccessEvents();
+
     this.wbsFacade.selectedCategory$
       .pipe(takeUntilDestroyed())
       .subscribe((selectedCategory) => (this.categoryDetails = selectedCategory));
@@ -58,6 +64,13 @@ export class EstimateTagsComponent {
   private configureDataSource() {
     const dataSource = new CustomStore({
       key: 'id',
+      insert: (tag: { id: string; name: string }) => {
+        this.wbsTagsService.onSaveTag(tag);
+        const success$ = this.wbsFacade.tagCreatedSuccess$.pipe(filter((item) => !!item));
+        const failure$ = this.wbsFacade.tagCreatedFailure$.pipe(filter((item) => !!item));
+
+        return this.wbsTagsService.convertToPromise(success$, failure$);
+      },
       load: () => {
         return lastValueFrom(
           this.wbsFacade.wbsNodes$.pipe(
@@ -73,7 +86,7 @@ export class EstimateTagsComponent {
                 })
               );
 
-              this.sortTagsByName(tags);
+              this.wbsTagsService.sortTagsByName(tags);
 
               return {
                 data: tags,
@@ -82,12 +95,34 @@ export class EstimateTagsComponent {
             })
           )
         );
-      }
+      },
+      remove: (tagId: string) => {
+        this.wbsTagsService.onDeleteTag(tagId);
+
+        const success$ = this.wbsFacade.tagDeletedSuccess$.pipe(filter((tagId) => !!tagId));
+        const failure$ = this.wbsFacade.tagDeletedFailure$.pipe(filter((tagId) => !!tagId));
+
+        return this.wbsTagsService.convertToPromiseForRemove(success$, failure$);
+      },
     });
     this.gridOptions.dataSource = dataSource;
   }
 
   sortTagsByName(tagList: { id: string; name: string; forestId: string; treeId: string }[]) {
     tagList.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  private handleSuccessEvents() {
+    this.wbsFacade.tagCreatedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.toastService.success(
+        this.translocoService.translate('workBreakdownStructure.workBreakdownData.addTagSuccess')
+      );
+    });
+
+    this.wbsFacade.tagDeletedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.toastService.success(
+        this.translocoService.translate('workBreakdownStructure.workBreakdownData.deleteTagSuccess')
+      );
+    });
   }
 }
