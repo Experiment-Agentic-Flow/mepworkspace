@@ -7,18 +7,13 @@
   >
     <div class="systems">
       <div class="system-container" *ngFor="let system of systemsList">
-        <div
-          [ngClass]="{
-            'system-name-duplicate': areDuplicates,
-            'system-name-no-duplicate': !areDuplicates
-          }"
-        >
+        <div class="system-name" [ngStyle]="{ width: areDuplicates ? '60%' : '100%' }">
           {{ system.name }}
         </div>
         <div [ngClass]="!system.errorMessage ? 'error-hidden' : 'error-visible'">
-          <span id="e_{{system.id}}" class="error-icon"> &#9888; </span>
+          <span id="e_{{ system.id }}" class="error-icon"> &#9888; </span>
           <dx-tooltip
-            target="#e_{{system.id}}"
+            target="#e_{{ system.id }}"
             position="top"
             showEvent="mouseenter"
             hideEvent="mouseleave"

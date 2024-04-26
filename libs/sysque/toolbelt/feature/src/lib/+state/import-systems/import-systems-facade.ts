@@ -23,7 +23,7 @@ export class ImportSystemsFacade implements IImportSystemsFacade {
   }
 
   public windowResize(height: number, width: number): void {
-    if (height > 0 && width > 0) {
+    if (!!height && !!width) {
       this.backendService.changeHeightAndWidth(height, width);
     }
   }
