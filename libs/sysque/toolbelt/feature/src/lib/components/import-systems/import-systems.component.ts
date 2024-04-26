@@ -40,6 +40,10 @@ export class ImportSystemsComponent implements OnInit {
 
   private filePath: string;
   private configurationSystems: SystemDef[];
+  private duplicateDialogHeight = 700;
+  private duplicateDialogWidth = 780;
+  private nonDuplicateDialogHeight = 560;
+  private nonDuplicateDialogWidth = 350;
 
   //#endregion
 
@@ -67,9 +71,9 @@ export class ImportSystemsComponent implements OnInit {
 
     //Resize window depending on if existing duplicate systems
     if (this.areDuplicates) {
-      this.facade.windowResize(700, 780);
+      this.facade.windowResize(this.duplicateDialogHeight, this.duplicateDialogWidth);
     } else {
-      this.facade.windowResize(560, 350);
+      this.facade.windowResize(this.nonDuplicateDialogHeight, this.nonDuplicateDialogWidth);
     }
 
     //Enable Import button if no duplicate systems
@@ -86,17 +90,14 @@ export class ImportSystemsComponent implements OnInit {
       //Check if the new system name not start with alphabet
       //If it is, show error message
       system.errorMessage = this.getMessageError(GlobalConstants.Alphabet);
-
     } else if (system.newName === system.name) {
       //Check if the new system name is same as the old system name
       //If it is, show error message
       system.errorMessage = this.getMessageError(GlobalConstants.Same);
-
     } else if (this.systemsList.filter((s) => s.newName === system.newName || s.name === system.newName).length > 1) {
       //Check if the new system name is a duplicate
       //If it is, show error message
       system.errorMessage = this.getMessageError(GlobalConstants.Duplicate);
-
     } else {
       //If the new system name is valid, clear the error message
       system.errorMessage = '';
@@ -104,7 +105,8 @@ export class ImportSystemsComponent implements OnInit {
     }
 
     //Enable Import button when all the new system names are valid
-    this.inputCompleted = !this.systemsList.find((s) => !!s.errorMessage) && !this.duplicateSystemsList.find((s) => !s.newName);
+    this.inputCompleted =
+      !this.systemsList.find((s) => !!s.errorMessage) && !this.duplicateSystemsList.find((s) => !s.newName);
   }
 
   /**
@@ -210,16 +212,14 @@ export class ImportSystemsComponent implements OnInit {
     //Import the systems to the configuration
     const result = this.facade.importSystemsLogic(this.systemsList, this.filePath);
 
-    switch (result) {
-      case SystemManagerExportReturnCodes.ImportSuccess:
-        //If the import is successful, close the window
-        localStorage.removeItem(GlobalConstants.IMPORT_SYSTEMS_SUCCESS);
-        localStorage.setItem(GlobalConstants.IMPORT_SYSTEMS_SUCCESS, 'true');
-        this.closeWindow();
-        break;
-      case SystemManagerExportReturnCodes.FailImport:
-        //If the import fails, show an error message
-        this.showFailImportAlert();
+    if (result === SystemManagerExportReturnCodes.ImportSuccess) {
+      //If the import is successful, close the window
+      localStorage.removeItem(GlobalConstants.IMPORT_SYSTEMS_SUCCESS);
+      localStorage.setItem(GlobalConstants.IMPORT_SYSTEMS_SUCCESS, 'true');
+      this.closeWindow();
+    } else {
+      //If the import fails, show an error message
+      this.showFailImportAlert();
     }
   }
 

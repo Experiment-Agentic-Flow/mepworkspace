@@ -46,7 +46,9 @@ export class SystemManagerFacade implements ISystemManagerFacade {
   }
 
   public openImportSystemDialog(width: number, height: number): void {
-    this.store.dispatch(openImportSystemDialogAction({ width: width, height: height }));
+    if (!!height && !!width) {
+      this.store.dispatch(openImportSystemDialogAction({ width: width, height: height }));
+    }
   }
 
   public browseFile(): Observable<string> {
