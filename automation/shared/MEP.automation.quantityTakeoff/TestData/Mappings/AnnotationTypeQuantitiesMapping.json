@@ -7,22 +7,16 @@
     "Length": [
       "length",
       "width",
-      "height",
-      "verticalMullions",
-      "horizontalMullions"
+      "height"
     ],
     "Area": [
       "bottomSurfaceArea",
       "topSurfaceArea",
       "endsSurfaceArea",
-      "netReferenceSideSurfaceArea",
-      "netOppositeReferenceSideSurfaceArea",
       "referenceSideOpeningSurfaceArea",
       "oppositeReferenceSideOpeningSurfaceArea",
       "perimeter",
       "edgePerimeter",
-      "netBottomSurfaceArea",
-      "netTopSurfaceArea",
       "edgeSurfaceArea",
       "holePerimeter",
       "holeSurfaceArea",
@@ -30,7 +24,6 @@
       "oppositeReferenceSideSurfaceArea",
       "verticalSurfaceArea",
       "elementSurfaceArea",
-      "surfaceArea",
       "floorSurfaceArea",
       "treadSurfaceArea",
       "sideSurfaceArea"

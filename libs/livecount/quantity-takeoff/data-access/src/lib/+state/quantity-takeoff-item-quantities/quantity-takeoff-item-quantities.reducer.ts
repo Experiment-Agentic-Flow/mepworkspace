@@ -13,14 +13,10 @@ export interface QuantityTakeoffItemQuantitiesState {
   bottomSurfaceArea: QuantityValue;
   topSurfaceArea: QuantityValue;
   endsSurfaceArea: QuantityValue;
-  netReferenceSideSurfaceArea: QuantityValue;
-  netOppositeReferenceSideSurfaceArea: QuantityValue;
   referenceSideOpeningSurfaceArea: QuantityValue;
   oppositeReferenceSideOpeningSurfaceArea: QuantityValue;
   perimeter: QuantityValue;
   edgePerimeter: QuantityValue;
-  netBottomSurfaceArea: QuantityValue;
-  netTopSurfaceArea: QuantityValue;
   edgeSurfaceArea: QuantityValue;
   holeCount: QuantityValue;
   holePerimeter: QuantityValue;
@@ -29,12 +25,9 @@ export interface QuantityTakeoffItemQuantitiesState {
   oppositeReferenceSideSurfaceArea: QuantityValue;
   verticalSurfaceArea: QuantityValue;
   elementSurfaceArea: QuantityValue;
-  surfaceArea: QuantityValue;
   floorSurfaceArea: QuantityValue;
   treadSurfaceArea: QuantityValue;
   sideSurfaceArea: QuantityValue;
-  verticalMullions: QuantityValue;
-  horizontalMullions: QuantityValue;
 
   activeQuantity: { name: string; annotationType: QuantityAnnotationType };
   inActiveQuantityName: string;
@@ -51,14 +44,10 @@ export const initialQuantitiesState: QuantityTakeoffItemQuantitiesState = {
   bottomSurfaceArea: undefined,
   topSurfaceArea: undefined,
   endsSurfaceArea: undefined,
-  netReferenceSideSurfaceArea: undefined,
-  netOppositeReferenceSideSurfaceArea: undefined,
   referenceSideOpeningSurfaceArea: undefined,
   oppositeReferenceSideOpeningSurfaceArea: undefined,
   perimeter: undefined,
   edgePerimeter: undefined,
-  netBottomSurfaceArea: undefined,
-  netTopSurfaceArea: undefined,
   edgeSurfaceArea: undefined,
   holeCount: undefined,
   holePerimeter: undefined,
@@ -67,12 +56,9 @@ export const initialQuantitiesState: QuantityTakeoffItemQuantitiesState = {
   oppositeReferenceSideSurfaceArea: undefined,
   verticalSurfaceArea: undefined,
   elementSurfaceArea: undefined,
-  surfaceArea: undefined,
   floorSurfaceArea: undefined,
   treadSurfaceArea: undefined,
   sideSurfaceArea: undefined,
-  verticalMullions: undefined,
-  horizontalMullions: undefined,
   activeQuantity: undefined,
   inActiveQuantityName: undefined,
   annotationGroups: [],
