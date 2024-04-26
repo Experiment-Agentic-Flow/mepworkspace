@@ -45,7 +45,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     {
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
       _graphicalTakeOffHelper.DeleteAnnotationWithShiftDelete(xyCoords);
     }
 

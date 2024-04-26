@@ -39,7 +39,10 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private ItemLibraryHelper _itemLibraryHelper;
     private Spinners _spinner;
-    private int[] xyCoords = { 200, 200, 400, 400 };
+
+    //int[] xyCoords = { 500, 373, 600, 250 };
+    private int[] xyCoords = { -725, -205, -525, -5 };
+
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
 
@@ -50,7 +53,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[0];
     private EstimateLineItemData _countBasedAssemblyContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
-    private EstimateLineItemData _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[33];
+    private EstimateLineItemData _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[34];
     private EstimateLineItemData _countItemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[14];
     private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[4];
     private EstimateLineItemData _lengthBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
@@ -58,7 +61,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private EstimateLineItemData _lengthBasedAssemblyContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
     private EstimateLineItemData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[6];
     private EstimateLineItemData _lengthAndCountBasedAssemblyContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
-    private EstimateLineItemData _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[34];
+    private EstimateLineItemData _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[35];
     private EstimateLineItemData _lengthItemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[15];
 
     public TakeoffAndCommitItemInPrimaryDrawingWindow(AssertHelper assertHelper, AssembliesHelper assembliesHelper, AuditTrailPage auditTrailPage,
