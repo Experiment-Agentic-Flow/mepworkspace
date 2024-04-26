@@ -21,6 +21,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CommonHelper _commonHelper;
     private ContentSearchPage _contentSearchPage;
+    private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private GraphicalTakeOffPage _graphicalTakeOffPage;
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
     private ProjectHelper _projectHelper;
@@ -33,7 +34,8 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
     public LinkAndUnlinkHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage, CommonHelper commonHelper,
-      ContentSearchPage contentSearchPage, GraphicalTakeOffPage graphicalTakeOffPage, LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage,
+      ContentSearchPage contentSearchPage, GraphicalTakeOffHelper graphicalTakeOffHelper,
+      GraphicalTakeOffPage graphicalTakeOffPage, LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage,
       ProjectHelper projectHelper, Spinners spinner, WaitHelper waitHelper)
     {
       _auditTrailPage = auditTrailPage;
@@ -41,6 +43,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _commonHelper = commonHelper;
       _contentSearchPage = contentSearchPage;
+      _graphicalTakeOffHelper = graphicalTakeOffHelper;
       _graphicalTakeOffPage = graphicalTakeOffPage;
       _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
       _projectHelper = projectHelper;
@@ -57,7 +60,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _linkAndUnlinkAnnotationPage.IsLinkItemFromAnnotationIconEnabled();
       _linkAndUnlinkAnnotationPage.ClickLinkAnnotation();
 
-      if (navigateToPrimaryDrawingWindow) _commonHelper.NavigateToPrimaryDrawingWindow();
+      if (navigateToPrimaryDrawingWindow) _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
 
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
@@ -99,7 +102,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
       VerifyDataInAnnotationDetailsPanel(measureType, checkInSplit);
 
-      if (navigateToPrimaryApplicationWindow) _commonHelper.NavigateToPrimaryApplicationWindow();
+      if (navigateToPrimaryApplicationWindow) _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
 
       _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsPresent();
 
@@ -121,7 +124,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
       if (navigateToPrimaryDrawingWindow)
       {
-        _commonHelper.NavigateToPrimaryDrawingWindow();
+        _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
         _waitHelper.PowerNap("large");
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
         _waitHelper.PowerNap("large");
@@ -135,7 +138,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
       if (doneSplit)
       {
-        _commonHelper.NavigateToPrimaryApplicationWindow();
+        _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
         _graphicalTakeOffPage.ClickCombineWindowsButton();
       }
       _projectHelper.DeleteAllProjects();
@@ -148,9 +151,9 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       foreach (string annotationCount in annotationCountList)
         if (checkInSplit)
         {
-          _commonHelper.NavigateToPrimaryApplicationWindow();
+          _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
           var countFromAuditTrailGrid = _auditTrailPage.ReturnTextForCount(lineItemRowindex);
-          _commonHelper.NavigateToPrimaryDrawingWindow();
+          _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
           Assert.Equal(countFromAuditTrailGrid.Trim('0', '.'), annotationCount);
         }
         else
@@ -170,9 +173,9 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       foreach (string segments in TotalSegmentList)
         if (checkInSplit)
         {
-          _commonHelper.NavigateToPrimaryApplicationWindow();
+          _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
           var lengthFromAuditTrailGrid = _auditTrailPage.ReturnTextForLength(lineItemRowindex);
-          _commonHelper.NavigateToPrimaryDrawingWindow();
+          _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
           Assert.Equal("1", segments);
           Assert.Equal(lengthFromAuditTrailGrid, _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(3).Split(" ft")[0]);
         }
