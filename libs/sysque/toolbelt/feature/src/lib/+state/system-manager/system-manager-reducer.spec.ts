@@ -4,7 +4,7 @@
 
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import { GetReturnCodeAfterExportSuccess, GetVisibleInvisibleSystemsSuccess } from './system-manager-actions';
+import { BrowseClickSuccess, GetReturnCodeAfterExportSuccess, GetVisibleInvisibleSystemsSuccess } from './system-manager-actions';
 import { SystemManagerReducer, SystemManagerState, initialSystemManagerState } from './system-manager-reducer';
 
 describe('SystemManagerReducer', () => {
@@ -36,5 +36,17 @@ describe('SystemManagerReducer', () => {
     const state = SystemManagerReducer(initialState, action);
 
     expect(state.returnCodeExport).toEqual(returnCodeExport);
+  });
+
+  it('should update fileName when BrowseClickSuccess action is dispatched', () => {
+    const initialState = {
+      fileName: null,
+    };
+
+    const fileName = 'file-name';
+    const action = BrowseClickSuccess({ response: fileName }); 
+    const state = SystemManagerReducer(initialState, action);
+
+    expect(state.fileName).toEqual(fileName);
   });
 });
