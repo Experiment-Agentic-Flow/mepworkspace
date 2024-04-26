@@ -209,7 +209,7 @@ describe('HcuiEstimatesEffects', () => {
 
   describe('listenToDuplicateEvents$', () => {
     it('should start hub and handle "DuplicateEstimateCompleted" event', () => {
-      const estimate: Estimate = <any>{
+      const estimate = <Estimate>{
         id: 'estimate-1',
       };
       const duplicateResult = { success: true, estimate: estimate };
