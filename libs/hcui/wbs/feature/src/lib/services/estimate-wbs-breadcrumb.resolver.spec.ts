@@ -51,11 +51,11 @@ describe('EstimateWbsBreadcrumbResolver', () => {
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {
-        path: '/estimatewbs/',
+        path: '/estimatewbs',
         name: 'Estimate Breadcrumb',
       },
       {
-        path: '/estimatewbs/',
+        path: '/estimatewbs',
         name: 'Area',
       },
     ];
@@ -83,7 +83,7 @@ describe('EstimateWbsBreadcrumbResolver', () => {
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {
-        path: '/estimatewbs/',
+        path: '/estimatewbs',
         name: 'Estimate Breadcrumb',
       }
     ];
