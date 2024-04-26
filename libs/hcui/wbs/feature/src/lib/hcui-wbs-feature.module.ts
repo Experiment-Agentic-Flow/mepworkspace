@@ -107,7 +107,6 @@ export const estimateWbsRoutes: Route[] = [
       },
     },
     resolve: {
-      WbsNodesResolverService,
       breadcrumbData: EstimateWbsBreadcrumbResolver
     },
   },
