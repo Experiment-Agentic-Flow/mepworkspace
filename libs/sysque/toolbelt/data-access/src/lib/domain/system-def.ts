@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Fitting } from "./fitting"
 
 export interface SystemDef {
@@ -11,4 +15,6 @@ export interface SystemDef {
     fittings: Fitting[]
     InVisibility?: string
     IsHangerNeeded?: string
+    newName?: string
+    errorMessage?: string
   }
