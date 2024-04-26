@@ -35,6 +35,7 @@ import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { OperationToastService } from '../../services/operation-toast.service';
+import { CommandType, TooltipProviderService, TooltipType } from '../../services/tooltip-provider.sevice';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -72,7 +73,8 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     private contentListFacade: ContentListFacade,
     private customStoreProviderService: CustomStoreProviderService,
     private itemResolverProvider: ListItemResolverProvider,
-    private operationToastService: OperationToastService
+    private operationToastService: OperationToastService,
+    private tooltipProviderService: TooltipProviderService
   ) {
     this.operationToastService.toastOnOperationFailure({
       created: { stream$: this.contentListItemFacade.itemCreatedFailure$, translationKey: 'contentListsGrid.itemCreatedFailure' },
@@ -220,7 +222,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
         isDisabled: this.isReadonlyContentList.asReadonly(),
         isVisible: this.listItemOptions.isAddItemEnabled,
-        tooltip: computed(() => this.getAddTooltip()),
+        tooltip: this.tooltipProviderService.getTooltip(CommandType.AddItem, this.isReadonlyContentList() ? TooltipType.Readonly : TooltipType.Active),
         itemClicked: () => this.addItemClicked.emit(true),
       }),
       getPrimaryToolbarItem({
