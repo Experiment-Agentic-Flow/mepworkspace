@@ -798,6 +798,34 @@ describe('OrdersComponent', () => {
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
       });
+
+      it('should set lastModifiedDate to actual date when clicked', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        const saveSuccessSubject = new Subject<any>();
+        ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
+        ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as OrderResponse);
+        ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+        const orderDetailsChangedSpy = spyOn(ordersFacade, 'orderDetailsChanged');
+        
+        initComponent();
+        component['setupToolbar']();
+      
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+        component.onOrderDetailsValidationChanged({ isValid: true });
+        component.onOrderLineEditingChanged(false);
+       
+        const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
+        saveToolbarItem.itemClicked(null);
+        fixture.detectChanges();
+        saveSuccessSubject.next(true);
+
+        const now = new Date();
+
+        expect(component.order.lastModified.toTimeString()).toEqual(now.toTimeString());
+        expect(orderDetailsChangedSpy).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('should handleChangedSubmittedToOrdered', () => {
@@ -1274,6 +1302,35 @@ describe('OrdersComponent', () => {
 
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
+      });
+
+      it('should set lastModifiedDate to actual date when clicked', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
+        const validOrderLines = <any>[{ requestPricing: { quantity: 10 } }];
+        const sendSuccessSubject = new Subject<any>();
+        ordersFacade.isSendOrderSuccess$ = sendSuccessSubject.asObservable();
+        ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+        ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
+
+        initComponent();
+        component['setupToolbar']();
+        orderLinesSubject.next(validOrderLines);
+        component.isInvalid$.next(false);
+        component.isEmailToSupplier$.next(true);
+
+        component.onOrderLineEditingChanged(false);
+        spyOn(ordersFacade, 'orderDetailsChanged');
+
+        const sendToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendButton');
+        sendToolbarItem.itemClicked(null);
+        fixture.detectChanges();
+        sendSuccessSubject.next(true);
+
+        const now = new Date();
+
+        expect(component.order.lastModified.toTimeString()).toEqual(now.toTimeString());
+        expect(ordersFacade.orderDetailsChanged).toHaveBeenCalledTimes(1);
       });
 
       describe('Confirm Unsaved Changes', () => {
