@@ -29,7 +29,7 @@ import { AddFittingsReceiveController } from "../../receive-controllers/add-fitt
     providedIn: 'root'
 })
 export class CategoryScopeFacade implements ICategoryScopeFacade {
-    constructor(private readonly receiveMessageHandler: ReceiveMessageHandler, private localStorageService: LocalStorageService, private backendService: BackendService, private store: Store) { 
+    constructor(private readonly receiveMessageHandler: ReceiveMessageHandler, private localStorageService: LocalStorageService, private backendService: BackendService, private store: Store) {
         this.receiveMessageHandler.registerController(new AddFittingsReceiveController(this.localStorageService))
     }
 
@@ -41,7 +41,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         this.localStorageService.updateDispatchLocalStorage(key, value);
     }
 
-    menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory : string): any{
+    menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string): any {
         return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory);
     }
 
@@ -85,6 +85,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         //set selected system 
         const selectedSystem = this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE).selectedSystem ?? '';
         item.systemName = selectedSystem;
+        this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
         //dispatch action to get dialog type
         let inputData = new InputData(item);
         this.store.dispatch(GetAddFamilyInformationDialogType({ data: inputData }));
@@ -96,9 +97,11 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
             case AddFamilyInformationTypeDialog.CableTrayDialog:
                 createDialog(sysquePopupConfig, GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG);
                 this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+                break;
             case AddFamilyInformationTypeDialog.ConduitDialog:
-            // createDialog(sysquePopupConfig, GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG);
-            // this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+                // createDialog(sysquePopupConfig, GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG);
+                // this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+                break;
             default:
                 break;
         }

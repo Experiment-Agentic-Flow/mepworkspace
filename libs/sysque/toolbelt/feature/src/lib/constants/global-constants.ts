@@ -2,8 +2,6 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { SafeResourceUrl } from "@angular/platform-browser";
-
 export class GlobalConstants {
 
     // dialogs names according to the tool-item.data.ts structure
@@ -174,7 +172,9 @@ export class GlobalConstants {
     //#region Family Information
 
     //labels
+    public static NEW_CABLE_TRAY_TITLE: string = 'New CableTray';
     public static ITEM_TYPE_LABEL: string = 'Item Type';
+    public static CABLE_TRAY_NAME_LABEL: string = 'Cable Tray Name';
     public static MANUFACTURER_LABEL: string = 'Manufacturer';
     public static ID_LABEL: string = 'Id';
     public static LENGTH_LABEL: string = 'Length';
@@ -203,7 +203,9 @@ export class GlobalConstants {
 
     public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME: string = 'GetAddFamilyInformation';
     public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE: string = 'GetAddFamilyInformationDialogType';
-    public static FAMILY_INFIORMATION_ITEM: string = 'familyInformationItem';
+    public static SAVE_FAMILY_INFORMATION_IN_XML: string = 'SaveFamilyInformationInXml';
+
+    public static FAMILY_INFORMATION_ITEM: string = 'familyInformationItem';
     public static INPUT_DATA_FROM_ITEM: string = 'inputDataFromItem';
     public static FAMILY_INFORMATION_RESPONSE: string = 'familyInformationResponse';
     public static FAMILY_INFORMATION_DIALOG_WAS_CREATED: string = 'addFamilyInformationDialogWasCreated';
@@ -216,8 +218,13 @@ export class GlobalConstants {
     public static METRIC: string = 'Metric';
 
     //family information messages
-    public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN: string = "Please use updated families and try again.";
-    
+    public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN: string = 'Please use updated families and try again.';
+    public static PLEASE_ENTER_ID_FIELD: string = 'Please enter ID field.';
+    public static CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM : string = 'Cable Tray Name already exists in another system.';
+    public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT: string = 'Cable tray name already exists in Revit.';
+    public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM :string = 'This family is already added in system.';
+    public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO: string = 'Length should be greater than 0.';
+    public static PLEASE_ENTER_CABLE_TRAY_NAME: string = 'Please enter Cable Tray Name.';
     
     //#endregion
 

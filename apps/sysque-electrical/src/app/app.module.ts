@@ -14,7 +14,9 @@ import {
   ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer, ApplyPanelDataReducer, ApplyPanelDataEffects, ApplyPanelDataKey, ApplyIdKey, ApplyIdReducer,
   ApplyIdEffects, AnnotationSettingsEffects, SystemManagerEffects, AnnotationSettingsKey, ImportScheduleKey, ImportScheduleReducer, ImportScheduleEffects, CurateSearchReducer,
   CurateSearchEffects, FittingTreeViewEffects, FittingTreeViewFacade, SystemPanelFrameFacade, AppShellFacade, AddFittingPopupFacade, AddFittingPanelFrameFacade,
-  ManageModePanelFrameFacade, AnnotationSettingsReducer, AnnotationSettingsFacade, AddFamilyInformationFacade, SystemManagerFacade, SystemManagerKey, SystemManagerReducer, FamilyInformationEffects
+  ManageModePanelFrameFacade, AnnotationSettingsReducer, AnnotationSettingsFacade, AddFamilyInformationFacade, SystemManagerFacade, SystemManagerKey, SystemManagerReducer, FamilyInformationEffects,
+  AddFamilyInformationKey,
+  AddFamilyInformationReducer
 } from '@hcworkspace/sysque/toolbelt/feature';
 
 import { DxTemplateModule } from 'devextreme-angular';
@@ -98,6 +100,7 @@ import { ADD_FAMILY_INFORMATION_FACADE_TOKEN} from 'libs/sysque/toolbelt/data-ac
     StoreModule.forFeature(ElectricalSettingsKey, ElectricalSettingsReducer),
     StoreModule.forFeature(AnnotationSettingsKey, AnnotationSettingsReducer),
     StoreModule.forFeature(SystemManagerKey, SystemManagerReducer),
+    StoreModule.forFeature(AddFamilyInformationKey, AddFamilyInformationReducer),
 
     EffectsModule.forFeature([
       ToolbeltEffects,
