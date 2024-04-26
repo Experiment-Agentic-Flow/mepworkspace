@@ -577,4 +577,19 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([value]);
     });
   });
+
+  [true, false].forEach((value) => {
+    it('featureCalculationsStateMachine$ should return TruEst_Calculations_State_Machine FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_Calculations_State_Machine: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const emits = [];
+      facade.featureCalculationsStateMachine$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
 });

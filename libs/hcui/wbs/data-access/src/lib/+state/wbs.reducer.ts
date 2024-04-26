@@ -114,6 +114,10 @@ export const reducer = createReducer(
     ...state,
     lastCreatedNode: null,
   })),
+  on(WbsActions.createAdditionalTreesForForest, (state, action) => ({
+    ...state,
+    customerTrees: action.existingTrees != null ? [...action.existingTrees] : [...state.customerTrees],
+  })),
   on(WbsActions.createAdditionalTreesForForestSuccess, (state, action) => ({
     ...state,
     customerTrees: [...state.customerTrees, ...action.customerTrees],
