@@ -534,6 +534,15 @@ export class GlobalConstants {
     public static CancelButton: string = 'Cancel';
 
     //#endregion
+
+    //#region System Manager context menu
+
+    public static DuplicateMenuItem = 'Duplicate';
+    public static RenameMenuItem = 'Rename';
+    public static SetComponentPriorityMenuItem = '"Set Component Priority"';
+    public static DeleteMenuItem = 'Delete';
+
+    //#endregion
 }
 
 // map between routing and the dialog name
