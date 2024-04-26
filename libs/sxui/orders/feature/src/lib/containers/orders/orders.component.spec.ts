@@ -46,6 +46,7 @@ import { ProcurementProjectResponse } from "@hcworkspace/sxui/procurement-projec
 import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
 import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
 import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -273,6 +274,7 @@ describe('OrdersComponent', () => {
       selectedProject$: EMPTY,
       deleteOrderCompleted$: EMPTY,
       relationships$: EMPTY,
+      sessionToken$: EMPTY,
       getProject: () => mockSelectedProject,
       loadRelationships:() => {},
       loadContacts: () => {},
@@ -799,7 +801,8 @@ describe('OrdersComponent', () => {
         expect(busySpinner.mepSpinner).toBeTruthy();
       });
 
-      it('should set lastModifiedDate to actual date when clicked', () => {
+      it('should set lastModifiedDate and modifiedBy when clicked', () => {
+        const stateService = TestBed.inject(StateService);
         const ordersFacade = TestBed.inject(OrdersFacade);
         const saveSuccessSubject = new Subject<any>();
         ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
@@ -807,6 +810,7 @@ describe('OrdersComponent', () => {
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as OrderResponse);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
         const orderDetailsChangedSpy = spyOn(ordersFacade, 'orderDetailsChanged');
+        stateService.sessionToken$ = of<SessionToken>({"name": "Trimble Tech"} as SessionToken);
         
         initComponent();
         component['setupToolbar']();
@@ -824,6 +828,7 @@ describe('OrdersComponent', () => {
         const now = new Date();
 
         expect(component.order.lastModified.toTimeString()).toEqual(now.toTimeString());
+        expect(component.order.modifiedBy).toEqual("Trimble Tech");
         expect(orderDetailsChangedSpy).toHaveBeenCalledTimes(1);
       });
     });
@@ -1304,14 +1309,16 @@ describe('OrdersComponent', () => {
         expect(busySpinner.mepSpinner).toBeTruthy();
       });
 
-      it('should set lastModifiedDate to actual date when clicked', () => {
+      it('should set lastModifiedDate and modifiedBy when clicked', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
+        const stateService = TestBed.inject(StateService);
         const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
         const validOrderLines = <any>[{ requestPricing: { quantity: 10 } }];
         const sendSuccessSubject = new Subject<any>();
         ordersFacade.isSendOrderSuccess$ = sendSuccessSubject.asObservable();
         ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
         ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
+        stateService.sessionToken$ = of<SessionToken>({"name": "Trimble Tech"} as SessionToken);
 
         initComponent();
         component['setupToolbar']();
@@ -1330,6 +1337,7 @@ describe('OrdersComponent', () => {
         const now = new Date();
 
         expect(component.order.lastModified.toTimeString()).toEqual(now.toTimeString());
+        expect(component.order.modifiedBy).toEqual("Trimble Tech");
         expect(ordersFacade.orderDetailsChanged).toHaveBeenCalledTimes(1);
       });
 
