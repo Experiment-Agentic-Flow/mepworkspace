@@ -98,7 +98,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     console.log(`${selectionDevice.deviceData.manufacturer} - ${selectionDevice.deviceData.family} - ${selectionDevice.deviceData.type} - ${selectionDevice.deviceData.protection} - ${this.getRatingAString(selectionDevice.rating)} was selected`);
   }
 
-  showShowMoreButton(): boolean {
+  isShowMoreButtonVisible(): boolean {
     return this.selectionItems!.length < this.totalItems!;
   }
 
