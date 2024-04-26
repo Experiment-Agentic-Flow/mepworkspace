@@ -219,13 +219,11 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       }
       case GlobalConstants.Edit: {
         item.isFromEdit = true;
-        this.categoryFacade.updateLocalStorage(GlobalConstants.FAMILY_INFIORMATION_ITEM, item);
         this.categoryFacade.getAddFamilyInformationDialogType(item);
         break;
       }
       case GlobalConstants.Duplicate: {
         item.isFromDuplicate = true;
-        this.categoryFacade.updateLocalStorage(GlobalConstants.FAMILY_INFIORMATION_ITEM, item);
         this.categoryFacade.getAddFamilyInformationDialogType(item);
         break;
       }
