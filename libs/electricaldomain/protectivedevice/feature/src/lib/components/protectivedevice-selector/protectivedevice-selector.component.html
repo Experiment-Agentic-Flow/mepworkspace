@@ -1,57 +1,60 @@
 <div class="common-window-container" style="width:100%; height: 100vh;" fullscreen
     *ngIf="showProtectiveDeviceSelector()">
-    <div style="width:100%">
-        <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
-            <span class="common-toolbar-text">{{getStringProtectiveDevicesSelector()}}</span>
-            <span class="common-toolbar-spacer"></span>
-        </mat-toolbar>
-    </div>
+    <ng-container *transloco="let t">
+        <div style="width:100%">
+            <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
+                <span class="common-toolbar-text">{{t('pd.selector.title')}}</span>
+                <span class="common-toolbar-spacer"></span>
+            </mat-toolbar>
+        </div>
 
-    <div class="common-nav-content-area" style="width:100%">
-        <div class="common-item-content-area">
-            <div *ngFor="let item of selectionItems">
-                <modus-card height="150px" width="1200px" show-card-border="true" show-shadow-on-hover="true">
-                    <h3 style="padding-left:25px;">{{getStringManufacturer()}}: {{item.manufacturer}}</h3>
+        <div class="common-nav-content-area" style="width:100%">
+            <div class="common-item-content-area">
+                <div *ngFor="let item of selectionItems">
+                    <modus-card height="150px" width="1200px" show-card-border="true" show-shadow-on-hover="true">
+                        <h3 style="padding-left:25px;">{{t('pd.selector.manufacturer')}}: {{item.manufacturer}}</h3>
 
-                    <div class="table" style="padding:10px;">
-                        <!-- 1st row -->
-                        <div class="row">
-                            <!-- 1st column -->
-                            <div class="col" style="padding-left:45px;">
-                                <h4>{{getStringFamily()}}: {{item.family}}</h4>
-                            </div>
-                            <!-- 2nd column -->
-                            <div class="col" style="padding-left:45px;">
-                                <h4>{{getStringType()}}: {{item.type}}</h4>
-                            </div>
-                            <!-- 3rd column -->
-                            <div class="col" style="padding-left:45px;">
-                                <h4>{{getStringProtection()}}: {{item.protection}}</h4>
-                            </div>
-                            <!-- 4th column -->
-                            <div class="col" style="padding-left:45px;">
-                                <modus-button color="primary" (click)="select(item)">
-                                    {{getStringSelect()}}
-                                </modus-button>
+                        <div class="table" style="padding:10px;">
+                            <!-- 1st row -->
+                            <div class="row">
+                                <!-- 1st column -->
+                                <div class="col" style="padding-left:45px;">
+                                    <h4>{{t('pd.selector.family')}}: {{item.family}}</h4>
+                                </div>
+                                <!-- 2nd column -->
+                                <div class="col" style="padding-left:45px;">
+                                    <h4>{{t('pd.selector.type')}}: {{item.type}}</h4>
+                                </div>
+                                <!-- 3rd column -->
+                                <div class="col" style="padding-left:45px;">
+                                    <h4>{{t('pd.selector.protection')}}: {{item.protection}}</h4>
+                                </div>
+                                <!-- 4th column -->
+                                <div class="col" style="padding-left:45px;">
+                                    <modus-button color="primary" (click)="select(item)">
+                                        {{t('pd.general.select')}}
+                                    </modus-button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </modus-card>
-            </div>
-            <div class="table">
-                <!-- 1st row -->
-                <div class="row">
-                    <!-- 1st column -->
-                    <div class="col-centre-align">
-                        <modus-badge size="large" color="dark" type="text" style="vertical-align:bottom;">
-                            {{getPdCountString()}}
-                        </modus-badge>
-                        <modus-button *ngIf="showLoadMoreButton()" button-style="outline" color="primary" (click)="showMore()">
-                            {{getStringShowMore()}}
-                        </modus-button>
+                    </modus-card>
+                </div>
+                <div class="table">
+                    <!-- 1st row -->
+                    <div class="row">
+                        <!-- 1st column -->
+                        <div class="col-centre-align">
+                            <modus-badge size="large" color="dark" type="text" style="vertical-align:bottom;">
+                                {{t('pd.general.countShow', {current:selectionItems!.length, total:totalItems})}}
+                            </modus-badge>
+                            <modus-button *ngIf="showLoadMoreButton()" button-style="outline" color="primary"
+                                (click)="showMore()">
+                                {{t('pd.general.showMore')}}
+                            </modus-button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </ng-container>
 </div>

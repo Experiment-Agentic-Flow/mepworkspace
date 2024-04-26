@@ -4,16 +4,24 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { Subscription } from 'rxjs';
 import { Regulation } from '../../../../../../common/data-access/src/lib/common.models';
 import { DeviceData, GetFilteredRequest, ProtectivedeviceFacade } from '../../../../../data-access/src/';
+import { ActivatedRoute } from '@angular/router';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import {setupTransloco} from '../../../../../../common/data-access/src/lib/transloco.helper';
+import { loader } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-protectivedevice-selector',
   standalone: true,
-  imports: [CommonModule,
-    MatToolbarModule,
-  ],
+  imports: [CommonModule, MatToolbarModule, TranslocoDirective],
   templateUrl: './protectivedevice-selector.component.html',
   styleUrls: ['./protectivedevice-selector.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  providers: [
+    provideTranslocoScope({
+      scope: 'pd',
+      loader: loader,
+    }),
+  ]
 })
 export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   subscriptions: Subscription[] = []
@@ -22,7 +30,9 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   selectionItems: Array<DeviceData> | undefined;
   lastAddedPage: number | undefined; 
 
-  constructor(private protectivedeviceFacade: ProtectivedeviceFacade) {
+  constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService) {
+    let lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
+    setupTransloco(translocoService, lang);
     this.initialize();
   }
 
@@ -86,71 +96,4 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
   }
 
-  //
-  // "Strings" region
-  //
-
-  getStringProtectiveDevicesSelector(): string {
-    // en string
-    return "Protective Devices Selector";
-
-    // nl string
-    //return "Stroomkringbeveiliging selecteren";
-  }
-
-  getStringManufacturer(): string {
-    // en string
-    return "Manufacturer";
-
-    // nl string
-    //return "Fabrikant";
-  }
-
-  getStringFamily(): string {
-    // en string
-    return "Family";
-
-    // nl string
-    //return "Categorie";
-  }
-
-  getStringType(): string {
-    // en string
-    return "Type";
-
-    // nl string
-    //return "Type";
-  }
-
-  getStringProtection(): string {
-    // en string
-    return "Protection";
-
-    // nl string
-    //return "Beveiliging";
-  }
-
-  getStringSelect(): string {
-    // en string
-    return "Select";
-
-    // nl string
-    //return "Select";
-  }
-
-  getStringShowMore(): string {
-    // en string
-    return "Show more";
-
-    // nl string
-    //return "Show more";
-  }
-
-  getPdCountString(): string {
-    // en string
-    return `Showing ${this.selectionItems!.length} of ${this.totalItems}`;
-
-    // nl string
-    //return `Showing ${this.selectionItems!.length} of ${this.totalItems}`;
-  }
 }
