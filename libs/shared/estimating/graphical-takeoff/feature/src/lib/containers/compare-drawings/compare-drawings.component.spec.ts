@@ -1162,6 +1162,19 @@ describe('CompareDrawingsComponent', () => {
       });
     });
 
+    it('should return the new originalDrawing Name', () => {
+      const fixture = TestBed.createComponent(CompareDrawingsComponent);
+      const component = fixture.componentInstance;
+
+      component.featureDrawingVersioningEnabled = false;
+      const test_old = component.getOldOriginalDrawingNewName("test");
+      expect(test_old.toLowerCase().substring(test_old.length-3)).toBe('old');
+
+      component.featureDrawingVersioningEnabled = true;
+      const test = component.getOldOriginalDrawingNewName("test");
+      expect(test).toBe('');
+    });
+
     it('should return the user to graphical takeoff after cloning annotations and reloading drawings, and ensure the revised drawing is selected', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDrawingsLoaded$ = of(true);
