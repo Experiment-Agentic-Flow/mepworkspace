@@ -2,7 +2,6 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { SafeResourceUrl } from "@angular/platform-browser";
 
 export class GlobalConstants {
 
@@ -30,6 +29,11 @@ export class GlobalConstants {
     public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Settings";
     public static ADD_NEW_PROJECT_DIALOG: string = "Add New Project";
     public static PROJECT_DATA_DIALOG: string = "Check for Exceeding Max Angle";
+    public static FIELDFAB_MARKS_DIALOG: string = "Field fab";
+    public static CONDUITRUN_EDIT_DIALOG: string = "Conduit Run Edit";
+    public static ALIGN_COUPLINGS_DIALOG: string = "Align Couplings";
+    public static OBJECT_UNITE_DIALOG: string = "Object Unite";
+        public static IMPORT_SYSTEMS_DIALOG = "Import Systems";
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
@@ -49,6 +53,8 @@ export class GlobalConstants {
     public static ADD_TO_SYSTEM_ALERT: string = "addToSystemAlert";
     public static CONFIGURATION_LOCATION: string = 'configurationLocation';
     public static PROJECT_CREATION_SUCCESS: string = "addNewProjectSuccess";
+    public static IMPORT_SYSTEMS_FILE = "ImportSystemsFile";
+    public static IMPORT_SYSTEMS_SUCCESS = "importSystemsSuccess";
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
@@ -61,6 +67,7 @@ export class GlobalConstants {
     public static PANEL_LIST: string = "panelList";
     public static PROJECT_LIST: string = "projectList";
     public static SCOPE: string = "scope";
+    public static STORAGE = 'storage';
     public static ELEMENT_SELECTION_STATUS: string = "ElementSelectionStatus";
     public static DOCKABLE_PANEL_DATA_RESPONSE: string = 'dockableApplyPanelDataResponse';
     public static ADD_FITTING_MODE_CLICKED: string = "addFittingModeClicked";
@@ -267,6 +274,8 @@ export class GlobalConstants {
     public static CreateCategoryReuqestName = 'CreateCategory';
 
     //Keys for message handler
+    public static RightClickDrawingCommand: string = "OnRightClickDrawingCommand";
+    public static DrawingCommand: string = "OnDrawingCommand";
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
     public static DownloadCustomContentFamilies: string = "DownloadCustomContentFamilies";
     public static CheckMissingFamilies: string = "CheckIfMissingFamilies";
@@ -310,6 +319,7 @@ export class GlobalConstants {
     public static OnImportClick: string = 'OnImportClick'
     public static OnBrowseClick: string = 'OnBrowseClick'
     public static ChangeHeight: string = 'ChangeHeight'
+    public static ChangeHeightAndWidth = 'ChangeHeightAndWidth'
     public static OnApplyButtonClick: string = 'OnApplyButtonClick'
     public static OnToolBeltItemClick: string = 'OnToolBeltItemClick'
     public static ShowWindow: string = 'ShowWindow'
@@ -335,6 +345,10 @@ export class GlobalConstants {
     public static GetVisibleInvisibleSystems: string = 'GetVisibleInvisibleSystems'
     public static OnExportButtonClicked: string = 'OnExportButtonClicked'
     public static ConfigurationLocationDialogName: string = 'Change Configuration Location';
+    public static GetAllImportSystems = 'GetAllImportSystems';
+    public static GetSystemsFromConfiguration = 'GetSystemsFromConfiguration';
+    public static OnImportSystemsClick = 'OnImportSystemsClick';
+    public static ImportSystemsLogic = 'ImportSystemsLogic';
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -365,6 +379,36 @@ export class GlobalConstants {
     public static RenameCategory: string = "Rename Category"
     public static CopyCategoryToSystem: string = "Copy Category to System"
     public static ShowInEnclosingFolderLabel: string = "Show in Enclosing Folder"
+    public static TakeOffAsMultiRackHanger: string = 'Take Off as MultiRack Hanger';
+    public static PlaceHanger: string = 'Place Hanger';
+    public static Dockable: string = 'Dockable';
+    public static AddFittings: string = 'AddFittings';
+    public static ManageMode: string = 'ManageMode';
+    public static CopyMenu: string = 'Copy';
+    public static DeleteMenu: string = 'Delete';
+    public static DownloadLatestFittingMenu: string = 'Download Latest Fitting';
+    public static ElectricalTypeItems: string = 'ElectricalTypeItems';
+    public static AddDefaultItem: string = 'AddDefaultItem';
+    public static DuplicateMenu: string = 'Duplicate';
+    public static CustomContent: string = 'CustomContent';
+    public static TakeOff = 'Take Off';
+    public static Assemblies: string = 'Assemblies';
+    public static MultiPort: string = 'MultiPort';
+    public static TwoPointSaddle: string = 'Two Point Saddle';
+    public static Kick90 = 'Kick 90';
+    public static TakeOffCutIn = 'Take Off-Cut In';
+    public static LadderCableTrayTee = 'LadderCableTrayTee';
+    public static ChannelCableTrayTee = 'ChannelCableTrayTee';
+    public static Saddle = 'saddle';
+    public static ConduitCategory = 'Conduit';
+    public static Stub = 'stub';
+    public static EnableMenu = 'Enable';
+    public static EditMenu = 'Edit';
+    public static RemoveDefaultMenu = 'Remove default';
+    public static SetAsDefaultMenu = 'Set as default';
+    public static DisableMenu = 'Disable';
+    public static BuildingLayoutCategory = 'BuildingLayout';
+    public static FieldFabConduitCategory = 'FieldFabConduit';
 
     //keys for copy fittings
     public static CopiedItems = "copiedItems";
@@ -379,7 +423,7 @@ export class GlobalConstants {
     public static PleasePasteIn = "' tab. Please paste in '";   
 
     //Keys for copy category
-     public static CopyCategoryReplaceDuplicate: string = "copyCategoryReplaceDuplicate";
+    public static CopyCategoryReplaceDuplicate: string = "copyCategoryReplaceDuplicate";
     public static  CopyCategoryIsHangerSetUp: string = "copyCategoryIsHangerSetUp";
     public static  ShowHangerSetUp: string = "showHangerSetUp";
     public static  BuildingLayout: string = "buildinglayout";
@@ -458,21 +502,38 @@ export class GlobalConstants {
     public static ContainmentKey: string = 'Containment';
     public static AllSystemKey: string = 'All Systems';
     public static DialogName: string = 'System Manager';
-    public static ImportButton: string = 'Import System(s)';
-    public static ExportButton: string = 'Export System(s)';
-    public static CancelRequestButton: string = 'Cancel Request';
-    public static AddSystemButton: string = 'Add System';
     public static ColumnsName: string[] = ['Order', 'Visible', 'Description'];
 
     // Keys for Change Configuration Location
     public static PathLabel: string = 'Current path';
+
+    //#region Import System(s) Dialog
+
+    public static ImportSystemTitle = 'Import System(s)';
+    public static ErrorSystems = 'Error';
+    public static ImportSystemFailed = 'Import System(s) failed';
+    public static CheckSystemName = 'Please verify system name(s)';
+    public static SystemNameExistsInConfiguration = 'System name already exist in Configuration';
+    public static NameAlreadyInUse = 'Name is already in use';
+    public static Exist = 'exist';
+    public static Alphabet = 'alphabet';
+    public static Same = 'same';
+
+    //#endregion
+   
+    //#region Buttons name
+
+    public static ScheduleButton = "Schedule name";
+    public static ImportButton = "Import";
     public static ApplyButton: string = 'Apply';
     public static RevertButton: string = 'Revert to default';
+    public static ImportSystemsButton: string = 'Import System(s)';
+    public static ExportButton: string = 'Export System(s)';
+    public static CancelRequestButton: string = 'Cancel Request';
+    public static AddSystemButton: string = 'Add System';
+    public static CancelButton: string = 'Cancel';
 
-    // Keys for Import Schedule
-    public static ScheduleButton = "Schedule name";
-    public static ImportScheduleButton = "Import";
-   
+    //#endregion
 }
 
 // map between routing and the dialog name
@@ -503,5 +564,10 @@ export const dialogMap = new Map<string, string>([
     ["field_fab-family-information-dialog", GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
     ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG],
     ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG],
-    ["exceeding-max-angle", GlobalConstants.PROJECT_DATA_DIALOG]
+    ["exceeding-max-angle", GlobalConstants.PROJECT_DATA_DIALOG],
+    ["import-systems-dialog", GlobalConstants.IMPORT_SYSTEMS_DIALOG],
+    ["field-fab-marks",GlobalConstants.FIELDFAB_MARKS_DIALOG],
+    ["conduit-run-edit",GlobalConstants.CONDUITRUN_EDIT_DIALOG],
+    ["align-couplings",GlobalConstants.ALIGN_COUPLINGS_DIALOG],
+    ["object-unite", GlobalConstants.OBJECT_UNITE_DIALOG]
 ])

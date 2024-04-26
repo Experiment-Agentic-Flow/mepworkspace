@@ -42,6 +42,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
     if (!!pagedSearchParams.searchTerm) {
       result = this.assemblyLibrarySearchService.getAssembliesByKeywordSearch(
         this.rootFolderPath,
+        pagedSearchParams.pageNumber,
         pagedSearchParams.pageSize,
         pagedSearchParams.searchTerm
       );

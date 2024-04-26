@@ -10,31 +10,65 @@
     <div class="common-nav-content-area" style="width:100%">
         <div class="common-item-content-area">
             <div *ngFor="let item of selectionItems">
-                <modus-card height="150px" width="1000px" show-card-border="true" show-shadow-on-hover="true">
-                    <h3 style="padding-left:25px;">{{getStringManufacturer()}}: {{item.manufacturer}}</h3>
+                <modus-card id="selectionItem" height="150px" width="1200px" show-card-border="true"
+                    show-shadow-on-hover="true">
+                    <h3 style="padding-left:25px;">{{getStringManufacturer()}}: {{item.deviceData.manufacturer}}</h3>
 
                     <div class="table" style="padding:10px;">
                         <!-- 1st row -->
                         <div class="row">
                             <!-- 1st column -->
                             <div class="col" style="padding-left:45px;">
-                                <h4>{{getStringFamily()}}: {{item.family}}</h4>
+                                <h4>{{getStringFamily()}}: {{item.deviceData.family}}</h4>
                             </div>
                             <!-- 2nd column -->
                             <div class="col" style="padding-left:45px;">
-                                <h4>{{getStringType()}}: {{item.type}}</h4>
+                                <h4>{{getStringType()}}: {{item.deviceData.type}}</h4>
                             </div>
                             <!-- 3rd column -->
                             <div class="col" style="padding-left:45px;">
-                                <h4>{{getStringProtection()}}: {{item.protection}}</h4>
+                                <h4>{{getStringProtection()}}: {{item.deviceData.protection}}</h4>
                             </div>
                             <!-- 4th column -->
                             <div class="col" style="padding-left:45px;">
-                                <modus-button color="primary" (click)="select(item)">Select</modus-button>
+                                <h4>{{getStringRatingA()}}:</h4>
+                            </div>
+                            <!-- 5th column -->
+                            <div class="col dropdown-container" style="padding-left:10px;">
+                                <div class="dropdown-input-container" style="width:120px;">
+                                    <mat-select id="rating" class="dropdown-input-text dropdown-icon-16"
+                                        [(ngModel)]="item.rating">
+                                        <mat-option class="dropdown-input-text dropdown-option-notick"
+                                            *ngFor="let rating of item!.ratings" [value]="rating">
+                                            {{getRatingString(rating)}}
+                                        </mat-option>
+                                    </mat-select>
+                                </div>
+                            </div>
+                            <!-- 6th column -->
+                            <div class="col" style="padding-left:45px;">
+                                <modus-button id="select" color="primary" (click)="select(item)">
+                                    {{getStringSelect()}}
+                                </modus-button>
                             </div>
                         </div>
                     </div>
                 </modus-card>
+            </div>
+            <div class="table">
+                <!-- 1st row -->
+                <div class="row">
+                    <!-- 1st column -->
+                    <div class="col-centre-align">
+                        <modus-badge size="large" color="dark" type="text" style="vertical-align:bottom;">
+                            {{getPdCountString()}}
+                        </modus-badge>
+                        <modus-button *ngIf="isShowMoreButtonVisible()" id="showMore" button-style="outline" color="primary"
+                            (click)="showMore()">
+                            {{getStringShowMore()}}
+                        </modus-button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
