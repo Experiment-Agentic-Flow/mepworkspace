@@ -23,7 +23,9 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     private WaitHelper _waitHelper;
     private Spinners _spinners;
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    private int[] xyCoords = { 200, 200, 400, 400 };
+
+    //private int[] xyCoords = { 200, 200, 400, 400 };
+    private int[] xyCoords = { -725, -205, -525, -5 };
 
     public GraphicalTakeOffHelper(CanvasAnnotationHelper canvasAnnotationHelper, CanvasContextMenuHelper canvasContextMenuHelper,
     CanvasContextMenuPage canvasContextMenuPage, CanvasSetupHelper canvasSetupHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
@@ -105,6 +107,10 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
         case "undo":
           _canvasContextMenuPage.ClickUndoContextMenu();
+          break;
+
+        case "delete":
+          _canvasContextMenuPage.ClickDeleteContextMenu();
           break;
 
         default:

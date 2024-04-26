@@ -88,7 +88,7 @@ namespace hcui_e2e.Helpers.Common
     private string quantity = "  10  ";
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
-    private int[] xyCoords = { 200, 200, 400, 400 };
+    private int[] xyCoords = { -725, -205, -525, -5 };
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
@@ -285,7 +285,8 @@ namespace hcui_e2e.Helpers.Common
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       }
 
-      int[] xyCoords = { 200, 200, 400, 400 };
+      //int[] xyCoords = { 500, 373, 600, 250 };
+      int[] xyCoords = { -725, -205, -525, -5 };
       if (notNedeedInSplit) _linkAndUnlinkAnnotationPage.ClickCanvasToolCountIcon();
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
@@ -311,7 +312,8 @@ namespace hcui_e2e.Helpers.Common
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       }
 
-      int[] xyCoords = { 200, 200, 400, 400 };
+      //int[] xyCoords = { 500, 373, 600, 250 };
+      int[] xyCoords = { -725, -205, -525, -5 };
       if (notNedeedInSplit) _linkAndUnlinkAnnotationPage.ClickCanvasToolLengthIcon();
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);

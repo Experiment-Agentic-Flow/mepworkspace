@@ -54,7 +54,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     public void CommonStepsToLinkAnnotation(bool navigateToPrimaryDrawingWindow = false)
     {
       //int[] xyCoords = { 500, 373, 600, 250 };
-      int[] xyCoords = { -425, -32, -325, -155 };
+      int[] xyCoords = { -725, -205, -525, -5 };
 
       _auditTrailPage.ClickOnLineItem(0);
 
@@ -130,11 +130,11 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       {
         _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
         _waitHelper.PowerNap("large");
-        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-        _waitHelper.PowerNap("large");
-        _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-        _waitHelper.PowerNap("large");
       }
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
+      _waitHelper.PowerNap("large");
 
       VerifyDataInAnnotationDetailsPanel(measureType, checkInSplit);
 
@@ -191,14 +191,15 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
           Assert.Equal(lengthFromAuditTrailGrid, _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(3).Split(" ft")[0]);
         }
         else
-
+        {
           _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailPage.WaitForItemDescriptionToBeVisible();
-      _auditTrailPage.WaitForLengthFieldToBeVisible();
-      _auditTrailPage.IsLengthFieldEnabled();
+          _auditTrailPage.WaitForItemDescriptionToBeVisible();
+          _auditTrailPage.WaitForLengthFieldToBeVisible();
+          _auditTrailPage.IsLengthFieldEnabled();
 
-      Assert.Equal(_auditTrailPage.ReturnTextForLength(lineItemRowindex), _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(3).Split(" ft")[0]);
-    }
+          Assert.Equal(_auditTrailPage.ReturnTextForLength(lineItemRowindex), _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(3).Split(" ft")[0]);
+        }
+     }
 
     public void VerifyDataInAnnotationDetailsPanel(string measureType, bool checkInSplit)
     {
