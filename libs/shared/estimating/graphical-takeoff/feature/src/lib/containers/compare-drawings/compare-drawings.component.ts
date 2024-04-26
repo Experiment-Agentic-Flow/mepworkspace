@@ -157,17 +157,18 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.onToolSelected(this.toolsProvider.manualDrawingAlign);
   }
 
+  // If no versions feature flag, append _OLD to original drawing name.
+  // When we remove featureDrawingVersioningEnabled, we can remove the originalDrawingNewName parameter from 
+  // saveOverlayAndCopyAnnotations and all subsequent calls dowwn the line to the DrawingService call.
+  getOldOriginalDrawingNewName(originalDrawingName: string): string {
+    return this.featureDrawingVersioningEnabled ? 
+        '' : 
+        `${originalDrawingName}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
+  }
+
   onCopyAllAnnotations() {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
-
-    // If no versions feature flag, append _OLD to original drawing name.
-    // When we remove featureDrawingVersioningEnabled, we can remove the originalDrawingNewName parameter from 
-    // saveOverlayAndCopyAnnotations and all subsequent calls dowwn the line to the DrawingService call.
-    const originalDrawingNewName = 
-      this.featureDrawingVersioningEnabled ? 
-        '' : 
-        `${originalDrawing.name}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
-
+    const originalDrawingNewName = this.getOldOriginalDrawingNewName(originalDrawing.name);
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
       const overlay = this.getOverlay(
         this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name
