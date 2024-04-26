@@ -63,7 +63,7 @@
                         <modus-badge size="large" color="dark" type="text" style="vertical-align:bottom;">
                             {{getPdCountString()}}
                         </modus-badge>
-                        <modus-button *ngIf="showShowMoreButton()" id="showMore" button-style="outline" color="primary"
+                        <modus-button *ngIf="isShowMoreButtonVisible()" id="showMore" button-style="outline" color="primary"
                             (click)="showMore()">
                             {{getStringShowMore()}}
                         </modus-button>
