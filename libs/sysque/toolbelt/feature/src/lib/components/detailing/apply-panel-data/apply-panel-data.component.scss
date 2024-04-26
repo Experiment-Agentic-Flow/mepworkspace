@@ -1,23 +1,5 @@
 @import "../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss";
 
-::ng-deep .dx-popup-content {
-    padding: 0px;
-    overflow: hidden !important;
-    height: 100%;
-    font-family: $primary-font;
-}
-
-::ng-deep #sysque-popup {
-    .component-title {
-        font-size: 20px;
-        line-height: 28px;
-        padding: 0px;
-        margin-top: 10px;
-        margin-left: 20px;
-        margin-bottom: 10px;
-    }
-}
-
 .checkbox-icon {
     position: relative;
     width: 20px;

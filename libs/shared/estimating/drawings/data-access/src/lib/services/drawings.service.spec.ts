@@ -77,6 +77,22 @@ describe('DrawingService', () => {
       });
     });
 
+    describe('updateDrawingVersionText', () => {
+      it('should send a patch request to replace drawing versionText', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject.updateDrawingVersionText('drawing-1', 'new versionText').subscribe((drawings) => {});
+
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([{ op: 'replace', path: '/versionText', value: 'new versionText' }]);
+
+        req.flush([]);
+      });
+    });
+
+
     describe('swapDrawings', () => {
       it('should send a patch request to swap drawing1 with drawing2 and changing the name if drawing 1 ', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

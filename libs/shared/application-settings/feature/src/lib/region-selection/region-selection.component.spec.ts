@@ -91,7 +91,7 @@ describe('RegionSelectionComponent', () => {
           provide: StateService,
           useFactory: () =>
             MockService(StateService, {
-              selectedCustomer$: of(<any>{ accountId: 'testId123' }),
+              customer$: of(<any>{ accountId: 'testId123' }),
               hvacIndustryEnabled$: of(false),
             }),
         },
@@ -443,7 +443,7 @@ describe('RegionSelectionComponent', () => {
 
     it('should set applicationSettingsModel default values on init when the customer is not set', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.selectedCustomer$ = of(null);
+      stateService.customer$ = of(null);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;

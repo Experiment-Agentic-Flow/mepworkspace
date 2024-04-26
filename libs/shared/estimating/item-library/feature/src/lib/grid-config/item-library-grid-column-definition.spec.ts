@@ -93,7 +93,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
       const column = getColumnForTest(unitPriceField);
       expect(column).toEqual(
         expect.objectContaining({
-          caption: 'itemLibrary.columns.price',
+          caption: 'itemLibrary.columns.price.caption',
         })
       );
     });
@@ -125,11 +125,27 @@ describe('ItemLibraryGridColumnDefinition', () => {
         })
       );
     });
+
+    it('should allow only numbers with maximum value of 99999', () => {
+      const column = getColumnForTest(unitPriceField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              type: 'range',
+              min: 0,
+              max: 99999,
+              message: 'itemLibrary.columns.price.maxRangeError',
+            },
+          ],
+        })
+      );
+    });
   });
 
   describe('Price quantity', () => {
     const priceQuantity = 'itemProps.priceQuantity';
-    
+
     it('should have a translated caption', () => {
       const column = getColumnForTest(priceQuantity);
       expect(column).toEqual(
@@ -181,7 +197,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should only allow postive numbers to be entered, up to a maximum of 3dp', () => {
+    it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
       const column = getColumnForTest(laborHours);
       expect(column).toEqual(
         expect.objectContaining({
@@ -202,7 +218,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
   describe('Labor quantity', () => {
     const laborQuantity = 'itemProps.laborQuantity';
-    
+
     it('should have a translated caption', () => {
       const column = getColumnForTest(laborQuantity);
       expect(column).toEqual(
@@ -234,7 +250,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
   describe('MeasureType', () => {
     const measureType = 'itemProps.measureType';
-    
+
     it('should have a translated caption', () => {
       const column = getColumnForTest(measureType);
       expect(column).toEqual(

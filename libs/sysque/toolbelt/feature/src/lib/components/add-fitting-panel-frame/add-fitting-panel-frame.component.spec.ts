@@ -48,9 +48,14 @@ describe('AddFittingPanelFrameComponent', () => {
     selectManageMode: jest.fn().mockReturnValue(of(false)),
     getSystemState: jest.fn().mockReturnValue({ selectedSystem: 'test' }),
   };
-  let mockCategoryScopeFacade = {};
+  let mockCategoryScopeFacade = {
+    windowKey: {
+      next: jest.fn()
+    },
+    registerControllers: jest.fn()
+  };
   let cdr = {
-    detectChanges: jest.fn(),
+    detectChanges: jest.fn()
   };
 
   const item1: Item = {
@@ -99,6 +104,20 @@ describe('AddFittingPanelFrameComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
+    systemName: '',
+    isFromEdit: false,
+    isFromDuplicate: false,
+    electricalType: '',
+    isClearence: false,
+    partType: '',
+    isWall: false,
+    connectorCount: 0,
+    serviceTypeColor: '',
+    lineWeight: '',
+    linePattern: '',
+    length: '',
+    serviceTypes: [],
+    supportDiscipline: ''
   };
 
   const item2: Item = {
@@ -147,6 +166,20 @@ describe('AddFittingPanelFrameComponent', () => {
     descriptionType: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
+    systemName: '',
+    isFromEdit: false,
+    isFromDuplicate: false,
+    electricalType: '',
+    isClearence: false,
+    partType: '',
+    isWall: false,
+    connectorCount: 0,
+    serviceTypeColor: '',
+    lineWeight: '',
+    linePattern: '',
+    length: '',
+    serviceTypes: [],
+    supportDiscipline: ''
   };
 
   beforeEach(async () => {
@@ -166,7 +199,7 @@ describe('AddFittingPanelFrameComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AddFittingPanelFrameComponent);
     component = fixture.componentInstance;
-    component.defaultCategory = 'test';
+    component.selectedCategory = 'test';
   });
 
   it('should create', () => {
@@ -441,7 +474,7 @@ describe('AddFittingPanelFrameComponent', () => {
     component.setDefaultCategoryAndFittingList();
 
     setTimeout(() => {
-      expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
+      expect(component.selectedCategory).toEqual(mockCategories[0].tabName);
       expect(component.addFittingState.selectedCategory).toEqual(mockCategories[0].tabName);
       expect(component.facade.getFittings).toHaveBeenCalledWith(
         component.addFittingState.selectedSystem,
@@ -503,10 +536,10 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(component.system).toBeUndefined();
   });
 
-  it('should set defaultCategory to undefined on ngOnInit', () => {
+  it('should set selectedCategory to undefined on ngOnInit', () => {
     component.ngOnInit();
 
-    expect(component.defaultCategory).toBeUndefined();
+    expect(component.selectedCategory).toBeUndefined();
   });
   it('show in enclosing folder', () => {
     const item = { id: '1' } as Item;

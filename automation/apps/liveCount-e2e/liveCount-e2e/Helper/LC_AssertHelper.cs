@@ -1,8 +1,10 @@
 using liveCount_e2e.TestData.AreaAnnotationData;
 using liveCount_e2e.TestData.CircleData;
+using liveCount_e2e.TestData.RectangleData;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.Dimension;
 using liveCount_e2e.TestData.NoteData;
+using liveCount_e2e.TestData.PolygonData;
 using liveCount_e2e.TestData.LinkedLength.MoveLinkedLength;
 using liveCount_e2e.TestData.LengthData;
 using liveCount_e2e.TestData.ManualCountData;
@@ -109,11 +111,11 @@ namespace liveCount_e2e.Helper
       Assert.Equal(commonAnnotationData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
-    public void CircleAssertHelper(CircleData scaleChangeData)
+    public void CircleAssertHelper(CircleData circleData)
     {
       _waitHelper.PowerNap("large");
-      Assert.Equal(scaleChangeData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal(scaleChangeData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+      Assert.Equal(circleData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(circleData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
 
     public void DimensionAssertHelper(DimensionData dimensionData, string expectedTotalLength)
@@ -160,6 +162,27 @@ namespace liveCount_e2e.Helper
       Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(noteData.noteText, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteText());
+    }
+
+    public void PolygonAssertHelper(PolygonData polygonData)
+    {
+      Assert.Equal(polygonData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(polygonData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+    }
+
+    public void WorkspaceAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type, string expectedName, string expectedScale)
+    {
+      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(expectedName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
+      Assert.Equal(expectedScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+    }
+
+    public void RectangleAssertHelper(RectangleData rectangleData)
+    {
+      Assert.Equal(rectangleData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(rectangleData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
   }
 }

@@ -9,7 +9,7 @@
         [items]="categoryList$ | async"
         [readOnly]="false"
         [disabled]="false"
-        [value]="defaultCategory"
+        [value]="selectedCategory"
         displayExpr="tabName"
         valueExpr="tabName"
         (onValueChanged)="onCategoryChanged($event)"
@@ -37,6 +37,7 @@
         'disabled-mode': item.isDisabled
       }"
       [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'"
+      (click)="onItemClick(item)"
     >
       <div
         class="position-relative cursor-pointer"
@@ -68,7 +69,7 @@
         class="context-menu"
         [dataSource]="defaultItems"
         target="#target-button-{{ key }}-{{ i }}"
-        (onShowing)="onContextMenuShowing($event)"
+        (onShowing)="onContextMenuShowing($event,item)"
         (onShown)="updateMenuItems(item)"
         (onItemClick)="onContextMenuItemClick($event, item, i)"
       >
@@ -82,6 +83,8 @@
           </div>
         </div>
       </dx-context-menu>
+
+      <div *ngIf="isDrawing" class="loading-overlay"></div>
 
       <div *ngIf="isLoading" class="loading-overlay">
         <sysque-alert

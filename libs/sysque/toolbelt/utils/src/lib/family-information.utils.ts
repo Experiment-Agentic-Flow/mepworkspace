@@ -3,6 +3,7 @@
  */
 
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
+import { connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 
 //#region CableTray
 export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): SysqueSizeRangeItemsVM[] {
@@ -45,4 +46,25 @@ export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): 
   
     return outputString;
   }
+
+  export function  getCableTrayConnectors(): connectorDescription[] {
+    return [ {
+        connector: 'Plain End',
+        connectsTo: 'Female End',
+        notation: 200
+
+    },
+    {
+        connector: 'Female End',
+        connectsTo: 'Plain End',
+        notation: 201
+    },
+    {
+        connector: 'Flanged End',
+        connectsTo: 'Flanged End',
+        notation: 202
+    }
+
+] as connectorDescription[];
+}
 //#endregion

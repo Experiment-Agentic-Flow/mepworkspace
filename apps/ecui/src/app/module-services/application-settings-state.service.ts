@@ -10,12 +10,12 @@ import { map } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class ApplicationSettingsStateService extends StateService {
-  selectedCustomer$: Observable<Customer>;
+  customer$: Observable<Customer>;
   hvacIndustryEnabled$: Observable<boolean>;
 
   constructor(private customerFacade: CustomerFacade, private licenseFacade: LicenseFacade) {
     super();
-    this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
+    this.customer$ = this.customerFacade.customer$;
     this.hvacIndustryEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   }
 }

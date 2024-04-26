@@ -146,59 +146,6 @@ describe('EstimateDataService', () => {
     });
   });
 
-  describe('checkEstimatesWithoutAProject', () => {
-    it('should return if there are estimates without project id from the server', () => {
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(EstimateDataService);
-
-      const emissions = [];
-      subject.checkEstimatesWithoutAProject().subscribe((e) => emissions.push(e));
-
-      const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/v2/estimate/' + 'noProject',
-        method: 'GET',
-      });
-
-      req.flush(true);
-
-      expect(emissions[0]).toEqual(true);
-    });
-
-    it('should make a httpClient GET request with "X-Application" in headers', () => {
-      config.applicationId = 'test-app-id';
-
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(EstimateDataService);
-
-      const emissions = [];
-      subject.checkEstimatesWithoutAProject().subscribe((e) => emissions.push(e));
-
-      const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/v2/estimate/' + 'noProject',
-        method: 'GET',
-      });
-
-      expect(req.request.headers.get('X-Application')).toEqual(config.applicationId);
-    });
-
-    it('should make a httpClient GET request with default application id in headers', () => {
-      config.applicationId = null;
-
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(EstimateDataService);
-
-      const emissions = [];
-      subject.checkEstimatesWithoutAProject().subscribe((e) => emissions.push(e));
-
-      const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/v2/estimate/' + 'noProject',
-        method: 'GET',
-      });
-
-      expect(req.request.headers.get('X-Application')).toEqual(subject.defaultApplicationId);
-    });
-  });
-
   describe('getEstimate', () => {
     it('should return the specified from the server', () => {
       const testId = 'testId';

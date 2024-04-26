@@ -145,7 +145,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
   });
 
   describe('loadingRecommendedEstimateAssembly$', () => {
-    it('should dispatch a contentLoadingForLinking action when recommended content has been selected for takeoff', () => {
+    it('should dispatch a contentLoading action when recommended content has been selected for takeoff', () => {
       const estimateItem = {
         catalog: Catalog.Custom,
         id: '1234',
@@ -164,7 +164,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       actions$.next(EstimateAssembliesTakeoffActions.recommendedContentSelected(
          { content: estimateItem as any, annotationGroup: <any>{id: '123', annotations: [{id: '12345'}]}} ));
 
-      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingForLinking(result));
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading(result));
     });
   });
 

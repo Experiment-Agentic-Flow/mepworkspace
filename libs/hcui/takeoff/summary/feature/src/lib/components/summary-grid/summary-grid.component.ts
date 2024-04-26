@@ -735,7 +735,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     const itemIds: string[] = [];
     this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
 
-    combineLatest([this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
+    combineLatest([this.stateService.customer$, this.stateService.selectedEstimate$])
       .pipe(
         take(1),
         map(([customer, estimate]) => {

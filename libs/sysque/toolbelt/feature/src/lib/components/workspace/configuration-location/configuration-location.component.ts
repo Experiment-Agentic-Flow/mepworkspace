@@ -10,7 +10,7 @@ import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import {
   CONFIGURATION_LOCATION_FACADE_TOKEN,
-  IConfigurationLocationFacade,
+  IConfigurationLocationFacade
 } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../../constants/global-constants';
@@ -25,14 +25,7 @@ import { SystemInfo } from '../../../../../../data-access/src/lib/domain/system-
 export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   @Input() data: ConfigurationLocationInfo;
   @Input() fittingsList$: Observable<Item[]>;
-  @Input() visible: boolean;
-  @Input() applicationTitle: string;
   @Input() componentTitle: string;
-  @Input() width: number;
-  @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
   @Output() close = new EventEmitter();
   revertButtonClicked: boolean = false;
   systemInfo$: Observable<SystemInfo[]>;
@@ -55,7 +48,8 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   constructor(
-    @Inject(CONFIGURATION_LOCATION_FACADE_TOKEN) private configurationLocationFacade: IConfigurationLocationFacade) {}
+    @Inject(CONFIGURATION_LOCATION_FACADE_TOKEN) private configurationLocationFacade: IConfigurationLocationFacade
+  ) {}
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
@@ -70,7 +64,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   closeWindow() {
     const response = this.configurationLocationFacade.closeWindow();
     if (response) {
-      this.visible = false;
       this.close.emit();
     }
   }
@@ -80,24 +73,24 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     response.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
       this.responseCode = response.statusCode;
       this.alertName = 'Failure';
-      switch(this.responseCode){
-        case ConfigurationLocationReturnCodes.XmlFileNotFound:{
+      switch (this.responseCode) {
+        case ConfigurationLocationReturnCodes.XmlFileNotFound: {
           this.showAlert(
             "Specified path doesn't contain configuration files. Please select another path.",
             AlertType.Warning
           );
           break;
         }
-        case ConfigurationLocationReturnCodes.DirectoryNotFound:{
+        case ConfigurationLocationReturnCodes.DirectoryNotFound: {
           this.showAlert('Directory does not exist.', AlertType.Warning);
           break;
         }
-        case ConfigurationLocationReturnCodes.DirectoryNoPermission:{
+        case ConfigurationLocationReturnCodes.DirectoryNoPermission: {
           this.showAlert('Directory requires administrative privileges', AlertType.Warning);
           break;
         }
-        case ConfigurationLocationReturnCodes.Success:{
-          if(response.folderPath != ''){
+        case ConfigurationLocationReturnCodes.Success: {
+          if (response.folderPath != '') {
             this.folderChange = response.folderPath;
             this.folderName = this.folderChange;
             this.isDisabledPath = false;
@@ -113,7 +106,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
 
   onDismissClick() {
     this.configurationLocationFacade.windowResize(this.nonAlertHeight);
-    this.height = this.nonAlertHeight;
     this.showOrNotShow = false;
     this.warningMessage = '';
   }
@@ -150,7 +142,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     this.isApplyDisabledButton = false;
     this.configurationLocationFacade.windowResize(this.alertHeight);
     this.showOrNotShow = true;
-    this.height = this.alertHeight;
     this.warningMessage = messageAlert;
     this.alertType = alertType;
   }
