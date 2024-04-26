@@ -24,13 +24,33 @@ export class TooltipProviderService {
     return computed(() => tooltipText);
   }
 
-  getTooltipText(commandType: CommandType , tooltipType: TooltipType ) {
-    switch(`${commandType}_${tooltipType}`) {
+  getTooltipType(
+    commandType: CommandType,
+    isListReadonly: boolean,
+    isItemSelected: boolean,
+    isNewRowActive: boolean
+  ): TooltipType {
+    switch (commandType) {
+      case CommandType.AddItem:
+        return isListReadonly ? TooltipType.Readonly : TooltipType.Active;
+      case CommandType.CreateItem:
+        return isListReadonly ? TooltipType.Readonly : isNewRowActive ? TooltipType.Disabled : TooltipType.Active;
+      case CommandType.DeleteItem:
+        return isListReadonly
+          ? TooltipType.Readonly
+          : !isItemSelected && !isNewRowActive
+          ? TooltipType.Disabled
+          : TooltipType.Active;
+    }
+  }
+
+  getTooltipText(commandType: CommandType, tooltipType: TooltipType) {
+    switch (`${commandType}_${tooltipType}`) {
       case `${CommandType.AddItem}_${TooltipType.Active}`:
         return 'contentListsGrid.toolbar.addItem';
       case `${CommandType.AddItem}_${TooltipType.Readonly}`:
       case `${CommandType.CreateItem}_${TooltipType.Readonly}`:
-      case`${CommandType.DeleteItem}_${TooltipType.Readonly}`:
+      case `${CommandType.DeleteItem}_${TooltipType.Readonly}`:
         return 'contentListsGrid.toolbar.itemReadonlyTooltip';
       case `${CommandType.CreateItem}_${TooltipType.Active}`:
         return 'contentListsGrid.toolbar.createItem';
