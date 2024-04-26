@@ -22,13 +22,13 @@ export class EstimateWbsBreadcrumbResolver {
       filter(selectedCategory => selectedCategory != null),
       map(([selectedCategory, _]) => {
         const categoryBreadcrumb: BreadcrumbData = {
-          path: '/estimatewbs/',
+          path: '/estimatewbs',
           name: this.translocoService.translate('wbs.estimateCategoryBreadcrumb')
         };
 
         if (route.routeConfig.path === ':estimateWbsCategory') {
           const tagBreadcrumb: BreadcrumbData = {
-            path: '/estimatewbs/',
+            path: '/estimatewbs',
             name: this.translocoService.translate('wbs.treeNames.' + selectedCategory.treeName),
           };
 
