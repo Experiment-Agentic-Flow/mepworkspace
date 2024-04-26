@@ -61,6 +61,12 @@ public class SetUpTearDownHelper
     _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
   }
 
+  public void DeleteCurrentProject()
+  {
+    _projectHelper.NavigateToProjects();
+    _projectHelper.DeleteProject(_scenarioContext.ScenarioInfo.Title);
+  }
+
   public void DeleteQuoteBomProjects()
   {
     _quoteHelper.DeleteQuote();

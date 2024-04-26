@@ -23,7 +23,8 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private ProjectHelper _projectHelper;
     private EstimateLineItemData _cancelContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
-    private int[] xyCoords = { 200, 200, 400, 400 };
+    //private int[] xyCoords = { 200, 200, 400, 400 };
+    private int[] xyCoords = { -725, -205, -525, -5 };
 
     public DeleteAnnotationFromPrimaryDrawingWindow
     (AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,

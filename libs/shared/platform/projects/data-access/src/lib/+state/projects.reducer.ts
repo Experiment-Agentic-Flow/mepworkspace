@@ -19,9 +19,16 @@ export interface ProjectsState {
   selectedProject: ProjectResponse;
   connectLicenseId: string;
   selectedProjectUsers: UserDetailsResponse[];
+  /** Files and folders of the selected project. */
   filesAndFolders: FSObject[];
   address: AddressResponse;
   deletedProjectsIds: string[];
+  /**
+   * Ids of projects where the user does not have permissions (probably not invited to the project). A project id
+   * will be remembered as having permissions denied only if the user has tried to access somehow (e.g. requested to
+   * get its files).
+   */
+  permissionDeniedProjectsIds: string[];
 }
 
 export interface ProjectsPartialState {
@@ -39,6 +46,7 @@ export const initialState: ProjectsState = {
   filesAndFolders: [],
   address: undefined,
   deletedProjectsIds: [],
+  permissionDeniedProjectsIds: [],
 };
 
 export const reducer = createReducer(
@@ -130,7 +138,12 @@ export const reducer = createReducer(
   on(ProjectsActions.setProjectWithoutAccess, (state, action) => ({
     ...state,
     selectedProjectId: action.projectId,
-    selectedProject: { id: action.projectId, name: undefined, rootId: undefined, access: 'NO_ACCESS' as 'FULL_ACCESS' | 'NO_ACCESS' },    
+    selectedProject: {
+      id: action.projectId,
+      name: undefined,
+      rootId: undefined,
+      access: 'NO_ACCESS' as 'FULL_ACCESS' | 'NO_ACCESS',
+    },
     filesAndFolders: [],
   })),
   on(ProjectsActions.resetSelectedProject, (state) => ({
@@ -138,10 +151,30 @@ export const reducer = createReducer(
     selectedProjectId: undefined,
     selectedProject: undefined,
   })),
-  on(ProjectsActions.getFilesAndFoldersSuccess, (state, action) => ({
-    ...state,
-    filesAndFolders: action.filesAndFolders,
-  })),
+  on(ProjectsActions.getFilesAndFoldersSuccess, (state, action) => {
+    const permissionDeniedProjectsIds = state.permissionDeniedProjectsIds.includes(state.selectedProjectId)
+      ? state.permissionDeniedProjectsIds.filter((id) => id !== state.selectedProjectId)
+      : state.permissionDeniedProjectsIds;
+    return {
+      ...state,
+      filesAndFolders: action.filesAndFolders,
+      permissionDeniedProjectsIds,
+    };
+  }),
+  on(ProjectsActions.getFilesAndFoldersFailure, (state, action) => {
+    if (
+      action.error?.error?.errorcode === 'PERMISSION_DENIED' &&
+      !state.permissionDeniedProjectsIds.includes(state.selectedProjectId)
+    ) {
+      const permissionDeniedProjectsIds = [...state.permissionDeniedProjectsIds, state.selectedProjectId];
+      return {
+        ...state,
+        permissionDeniedProjectsIds,
+      };
+    } else {
+      return state;
+    }
+  }),
   on(ProjectsActions.loadUsersForProjectSuccess, (state, action) => ({
     ...state,
     selectedProjectUsers: action.users,

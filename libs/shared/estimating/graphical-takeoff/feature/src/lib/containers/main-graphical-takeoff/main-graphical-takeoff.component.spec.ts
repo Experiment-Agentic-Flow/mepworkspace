@@ -351,8 +351,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       startAutoRename: () => {},
       autoRenameCancelled$: EMPTY,
       autoRenameCompleted$: EMPTY,
-      snapshotSelectionStarted$: EMPTY,
-      snapshotSelectionCancelled$: EMPTY,
     });
 
     annotationFiltersService = MockService(AnnotationFiltersService, {
@@ -1360,22 +1358,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       describe('onSecondaryAutoCountSnackbarCancelled', () => {
-        it('should set context to review in grid if search is not automated ', () => {
-          autocountFacade.selectedSearch$ = of({ isAutomated: false } as SearchResult);
-          createComponent();
-
-          component.onSecondaryAutoCountSnackbarCancelled();
-
-          expect(autocountFacade.reviewSymbolsInGrid).toHaveBeenCalled();
-        });
-
-        it('should set context to review on drawing if search is automated', () => {
+        it('should set context to review in grid', () => {
           autocountFacade.selectedSearch$ = of({ isAutomated: true } as SearchResult);
           createComponent();
 
           component.onSecondaryAutoCountSnackbarCancelled();
 
-          expect(autocountFacade.reviewOnDrawing).toHaveBeenCalled();
+          expect(autocountFacade.reviewSymbolsInGrid).toHaveBeenCalled();
         });
       });
 
@@ -1456,20 +1445,6 @@ describe('MainGraphicalTakeoffComponent', () => {
             createComponent().onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId });
 
             expect(stateService.setSelectedSearchId).toHaveBeenCalledWith(subSearchId);
-          });
-
-          it('should display the review on drawing bottom panel if the search result is automated', () => {
-            searchResult.isAutomated = true;
-            autocountFacade.selectedSearch$ = of(searchResult);
-
-            createComponent();
-
-            spyOn(component.autoCountReviewInGridComponent, 'init');
-            spyOn(component.autoCountReviewOnDrawingPanelComponent, 'init');
-
-            component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
-
-            expect(autocountFacade.reviewOnDrawing).toHaveBeenCalled();
           });
         });
       });
@@ -5372,32 +5347,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('Auto Rename snapshot', () => {
-      it('should place the canvas into pattern search mode', () => {
-        const snapshotAreaSelectedSubject = new Subject<any>();
-        const autoRenameApi = TestBed.inject(AutoRenameApi);
-        autoRenameApi.snapshotSelectionStarted$ = snapshotAreaSelectedSubject.asObservable();
-        createComponent();
-        const canvasCommandSpy = spyOn(component.canvasComponent, 'processCommand');
-
-        snapshotAreaSelectedSubject.next({});
-
-        expect(canvasCommandSpy).toHaveBeenCalledWith(
-          jasmine.objectContaining({ id: toolsProvider.autoRenameDrawing.id })
-        );
-      });
-
-      it('should reset active tool when auto rename snapshot selection cancelled ', () => {
-        const snapshotSelectionCancelledSubject = new Subject<any>();
-        const autoRenameApi = TestBed.inject(AutoRenameApi);
-        autoRenameApi.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
-
-        createComponent();
-
-        snapshotSelectionCancelledSubject.next({});
-
-        expect(canvasManager.resetActiveTool).toHaveBeenCalled();
-      });
-
       it('should emit action when pattern search for auto rename completes', () => {
         const autoRenameApi = TestBed.inject(AutoRenameApi);
         spyOn(autoRenameApi, 'snapshotTaken');

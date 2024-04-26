@@ -11,7 +11,10 @@
       "catalogNumber": "Catalogue Number",
       "itemDescription": "Item Description",
       "size": "Size",
-      "manufacturer": "Manufacturer"
+      "manufacturer": "Manufacturer",
+      "material": "Material",
+      "color": "Colour",
+      "finish": "Finish"
     },
     "alternateItemTooltip": "This is an alternative item"
   },

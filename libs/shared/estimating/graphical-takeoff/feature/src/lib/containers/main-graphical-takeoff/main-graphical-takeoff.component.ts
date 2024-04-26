@@ -435,8 +435,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.defaultUserSettings = this.getDefaultUserSettings();
     this.prepareAutoRenameCancelled();
     this.prepareAutoRenameCompleted();
-    this.prepareAutoRenameSnapshotAreaSelected();
-    this.prepareAutoRenameSnapshotSelectionCancelled();
     this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
   }
 
@@ -907,7 +905,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isRenameDrawingActive = !command.state;
       this.showManualRenameDrawing = false;
       this.showAutoRenameDrawingPanel = false;
-      this.cancelAutoRename();
+      this.autoRenameApi.cancelAutoRename();
       this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
@@ -1546,7 +1544,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private prepareAutoRenameCancelled(): void {
     this.autoRenameApi.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.resetActiveTool();
       this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
     });
   }
@@ -1556,23 +1553,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
       this.drawingsFacade.loadAll(this.selectedEstimateId);
     });
-  }
-
-  private prepareAutoRenameSnapshotAreaSelected(): void {
-    this.autoRenameApi.snapshotSelectionStarted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.activateAutoRenameDrawingTool();
-    });
-  }
-
-  private prepareAutoRenameSnapshotSelectionCancelled(): void {
-    this.autoRenameApi.snapshotSelectionCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.resetActiveTool();
-    });
-  }
-
-  private cancelAutoRename(): void {
-    this.resetActiveTool();
-    this.autoRenameApi.cancelAutoRename();
   }
 
   private toggleDebugToolsPanel() {
@@ -1593,11 +1573,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
     }
     this.processCommand(autoCountSearchTool);
-  }
-
-  activateAutoRenameDrawingTool(): void {
-    const autoRenameDrawingTool = this.toolsProvider.autoRenameDrawing;
-    this.processCommand(autoRenameDrawingTool);
   }
 
   activateMultiPageRun(runInfo: MultiPageRunInfo): void {
@@ -1760,11 +1735,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
 
     this.autocountFacade.selectedSearch$.pipe(take(1)).subscribe((selectedSearch) => {
-      if (selectedSearch.isAutomated) {
-        this.autocountFacade.reviewOnDrawing();
-      } else {
-        this.autocountFacade.reviewSymbolsInGrid();
-      }
+      this.autocountFacade.reviewSymbolsInGrid();
     });
   }
 

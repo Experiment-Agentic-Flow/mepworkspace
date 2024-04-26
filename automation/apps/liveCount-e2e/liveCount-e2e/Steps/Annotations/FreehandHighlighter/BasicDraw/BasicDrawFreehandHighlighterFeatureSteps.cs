@@ -1,4 +1,5 @@
 using liveCount_e2e.Helper;
+using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -14,26 +15,36 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
   [Binding]
   internal class BasicDrawFreehandHighlighterFeatureSteps
   {
-    #region Data
+    #region Canvas Coordinates Data
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
-    private CommonAnnotationData customStyleLayer = common[16];
-    private CommonAnnotationData defaultStyleLayer = common[15];
-    private CommonAnnotationData type = common[6];
-    private CommonAnnotationData user = common[0];
     private CanvasCoordinates xy300CanvasCoordinates = coordinates[3];
     private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Canvas Coordinates Data
+
+    #region Data
+
+    #region Common Annotation Data
+
+    private static CommonAnnotationData _customStyleData;
+    private static CommonAnnotationData _defaultStyleData;
+    private static CommonAnnotationData _expectedAnnotationType;
+    private static CommonAnnotationData _expectedStyleData;
+    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
+
+    #endregion Common Annotation Data
 
     #endregion Data
 
     #region Private Variables
 
+    private LC_AssertHelper _assertHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
 
     #endregion Private Variables
 
@@ -45,73 +56,68 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+     LC_AssertHelper assertHelper,
+     LeftHandNavigationPanelPage leftHandNavigationPanelPage
+
      )
     {
+      _assertHelper = assertHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _defaultStyleData = common[15];
+      _customStyleData = common[16];
+      _expectedAnnotationType = common[6];
     }
 
     #endregion Constructor
 
-    [Then(@"the estimator validates the freehand highlighter annotation drawn on custom layer and style via the Annotation Properties Side Panel")]
-    public void ThenTheEstimatorValidatesTheFreehandHighlighterAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanel()
+    [Then(@"the estimator validates the freehand highlighter annotation drawn")]
+    public void ThenTheEstimatorValidatesTheFreehandHighlighterAnnotationDrawn()
     {
-      Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(customStyleLayer.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-    }
-
-    [Then(@"the estimator validates the freehand highlighter annotation drawn on default layer and style via the Annotation Properties Side Panel")]
-    public void ThenTheEstimatorValidatesTheFreehandHighlighterAnnotationDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanel()
-    {
-      Assert.Equal(defaultStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      // commented out assert below until defect is fixed HON-24314 is fixed
-      //Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      _assertHelper.HighlighterAssertHelper(_expectedStyleData, _expectedAnnotationType);
     }
 
     [When(@"the estimator draws a freehand highlighter annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsAFreehandHighlighterAnnotationOnCustomLayerWithCustomStyle()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
-        xy300CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord
-      };
+      _expectedStyleData = _customStyleData;
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("FreehandHighlighter", "ClickAndDrag", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      DrawFreehandHighlighterAnnotation();
     }
 
     [When(@"the estimator draws a freehand highlighter annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsAFreehandHighlighterAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
-        xy300CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord
-      };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("FreehandHighlighter", "ClickAndDrag", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _expectedStyleData = _defaultStyleData;
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      DrawFreehandHighlighterAnnotation();
     }
 
     [When(@"the estimator locks the freehand highlighter annotation via the context menu")]
     public void WhenTheEstimatorLocksTheFreehandHighlighterAnnotationViaTheContextMenu()
     {
-      int[] xyCoords = {
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      DrawFreehandHighlighterAnnotation();
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+    }
+
+    private void DrawFreehandHighlighterAnnotation()
+    {
+      int[] xyCoords =
+      {
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
         xy85CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord
       };
-      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("FreehandHighlighter", "ClickAndDrag", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
   }
 }

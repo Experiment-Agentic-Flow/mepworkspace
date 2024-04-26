@@ -126,8 +126,6 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(_byScaleOptions, index: index);
 
-    public string ReturnTextAssignedDrawingScale(int index) => ActionsHelper.ReturnText(_byAssignedDrawingScale, index: index);
-
     public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(_byDrawingName, index: index);
 
     public string ReturnTextDrawingRestrictedPrompt() => ActionsHelper.ReturnText(_byDrawingRestrictedPrompt);
@@ -181,6 +179,14 @@ namespace MEP.automation.drawingUpload.Pages
       By drawingNameCell = By.CssSelector($"#drawings-container tbody div[data-test-field=\"name\"][title=\"{drawingName}\"]");
       // Changed the default time from one minute to two minutes to give the upload time to complete in case the system is running slower than normal
       WaitHelper.WaitUntilElementIsVisible(drawingNameCell, Times.TWO_MINUTES);
+    }
+
+    public void WaitForDrawingScaleTextToBeVisibleInRow(string scaleText, int rowIndex)
+    {
+      // Note: when scrolling in the drawing grid, data-test-row may have duplicate values (it only the index of the row in the current view).
+      // This is not relevant for now, as we only load a maximum of 4 drawings and nevers scroll.
+      var locator = By.CssSelector($"[data-test-field=\"scaleId\"][data-test-row=\"{rowIndex}\"]");
+      WaitHelper.WaitUntilTextIsPresentInElementLocated(locator, scaleText);
     }
 
     #endregion Methods

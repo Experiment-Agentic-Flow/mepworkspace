@@ -46,6 +46,7 @@ export class SummaryComponent implements CanComponentDeactivate {
 
   private unsubscribe$ = new Subject<void>();
   private featureTruEstDevTopazPriceUpdateMock = false;
+  private featureCalculationsStateMachine = false;
   private manufacturerPriceUpdateId: string;
 
   @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
@@ -66,8 +67,8 @@ export class SummaryComponent implements CanComponentDeactivate {
       this.stateService.selectedEstimate$,
       this.licenseFacade.featureProcurement$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
-      this.licenseFacade.featureTruEstDevTopazPriceUpdate$,
-      this.licenseFacade.featureTruEstDevTopazPriceUpdateMock$
+      this.licenseFacade.featureTruEstDevTopazPriceUpdateMock$,
+      this.licenseFacade.featureCalculationsStateMachine$,
     ])
       .pipe(takeUntilDestroyed())
       .subscribe(
@@ -75,8 +76,8 @@ export class SummaryComponent implements CanComponentDeactivate {
           selectedEstimate,
           cxProcurementStatus,
           devTopazDiscoveryNAMechStatus,
-          devTopazDiscoveryPriceUpdate,
           featureTruEstDevTopazPriceUpdateMock,
+          calculationsStateMachine,
         ]) => {
           const selectedEstimateIndustry = selectedEstimate.industry;
           const selectedEstimateRegion = selectedEstimate.region as Discriminator;
@@ -84,14 +85,13 @@ export class SummaryComponent implements CanComponentDeactivate {
           this.estimateId = selectedEstimate.id;
           this.estimateName = selectedEstimate.name;
           this.featureTruEstDevTopazPriceUpdateMock = featureTruEstDevTopazPriceUpdateMock;
-
+          this.featureCalculationsStateMachine = calculationsStateMachine;
 
           this.setSendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
           this.setUpdatePricesButtonState(
             selectedEstimateIndustry,
             selectedEstimateRegion,
             devTopazDiscoveryNAMechStatus,
-            devTopazDiscoveryPriceUpdate,
           );
         }
       );
@@ -145,12 +145,7 @@ export class SummaryComponent implements CanComponentDeactivate {
     selectedEstimateIndustry: DiscriminatorIndustry,
     selectedEstimateRegion: Discriminator,
     devTopazDiscoveryNAMechStatus: boolean,
-    devTopazDiscoveryPriceUpdate: boolean
   ) {
-    if (devTopazDiscoveryPriceUpdate === false) {
-      this.updatePricesHidden$.next(true);
-      return;
-    }
     if (
       ((selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
         (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
@@ -244,6 +239,11 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   onUpdatePricesButtonClicked() {
+    if (this.featureCalculationsStateMachine) {
+      this.manufacturerPriceUpdateFacade.applyManufacturerPriceUpdates(this.estimateId, Guid.create().toString());
+      return;
+    }
+
     this.manufacturerPriceUpdateFacade.manufacturerPricingUpdate(this.manufacturerPriceUpdateId, this.estimateId, this.featureTruEstDevTopazPriceUpdateMock);
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
       closeButton: false,

@@ -6,11 +6,20 @@ import { AssemblyLibrarySearchService } from '../services/assembly-library-searc
 import { AssemblyLibrarySearchAdapterFactory } from './assembly-library-search-adapter.factory';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { of } from 'rxjs';
 
 describe('AssemblyLibrarySearchAdapterFactory', () => {
+  let licenseFacade: LicenseFacade;
+  let featureFlags = { CT_TrimbleCreatorReplacement: false } as FeatureToggleData;
+
   beforeEach(() => {
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const toastServiceStub = MockService(MepToastService);
+    licenseFacade = MockService(LicenseFacade, {
+      featureFlagData$: of(featureFlags),
+    });
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, 
@@ -26,6 +35,7 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
         AssemblyLibrarySearchAdapterFactory,
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: LicenseFacade, useValue: licenseFacade }
       ],
     });
   });

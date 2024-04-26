@@ -18,6 +18,7 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/hvac/standards/feature/jest.config.ts",
+        "tsConfig": "libs/shared/hvac/standards/feature/tsconfig.spec.json",
         "stylePreprocessorOptions": {
           "includePaths": ["apps/csui/src/styles"]
         }

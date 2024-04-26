@@ -8,9 +8,6 @@ namespace hcui_e2e.Model
     public string RentalLength { get; set; }
     public string RateType { get; set; }
     public string RentalRate { get; set; }
-    public string Tax { get; set; }
-    public string Overhead { get; set; }
-    public string Markup { get; set; }
     public string EquipCostInFooter { get; set; }
     public string TotalCostInFooter { get; set; }
 
@@ -36,7 +33,18 @@ namespace hcui_e2e.Model
     public string UnfactoredLaborHours { get; set; }
     public string TotalLaborFactor { get; set; }
     public string TotalLaborHoursFactoringFooter { get; set; }
-  
+
+    //Sub-Contractors
+    public string SubContractorGroup { get; set; }
+    public string SubContractorName { get; set; }
+    public string Lumpsum { get; set; }
+    public string TotalCostSubgroup { get; set; }
+
+    //Rental Equipments and Sub-Contractors
+    public string Tax { get; set; }
+    public string Overhead { get; set; }
+    public string Markup { get; set; }
+
     //Footer
     public string TotalLaborHours { get; set; }
     public string ProjectTotal { get; set; }
