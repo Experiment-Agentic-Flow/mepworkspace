@@ -33,7 +33,7 @@ export class GlobalConstants {
     public static CONDUITRUN_EDIT_DIALOG: string = "Conduit Run Edit";
     public static ALIGN_COUPLINGS_DIALOG: string = "Align Couplings";
     public static OBJECT_UNITE_DIALOG: string = "Object Unite";
-        public static IMPORT_SYSTEMS_DIALOG = "Import Systems";
+    public static IMPORT_SYSTEMS_DIALOG = "Import Systems";
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";

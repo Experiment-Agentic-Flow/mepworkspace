@@ -75,7 +75,6 @@ export class SystemManagerComponent implements OnInit {
 
   ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
-    this.systemManagerFacade.showWindow();
 
     // Get the visible and invisible systems
     this.getVisibleInvisibleSystems();
