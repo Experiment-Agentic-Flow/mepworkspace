@@ -24,6 +24,7 @@ import { FieldFabFamilyInformationDialog } from "./dialogs/field-fab-family-info
 import { SystemManagerDialog } from "./dialogs/system-manager-dialog";
 import { AddNewProjectDialog } from "./dialogs/add-new-project-dialog";
 import { ProjectDataDialog } from "./dialogs/project-data-dialog";
+import { ImportSystemsDialog } from "./dialogs/import-systems-dialog";
 
 export abstract class PopupDialogCreator {
     
@@ -182,5 +183,13 @@ export class ProjectDataDialogCreator extends PopupDialogCreator {
 
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
         return new ProjectDataDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+
+//Create an instance for Import Systems Dialog
+export class ImportSystemsDialogCreator extends PopupDialogCreator {    
+
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+        return new ImportSystemsDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
