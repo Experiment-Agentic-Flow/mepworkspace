@@ -49,7 +49,7 @@ export class SysqueDatagridSizeRangeComponent implements OnInit {
     this.selectedRowKeys = this.selectedRows.map(item => item.id);
   }
 
-  onSelectionChanged($event: any) {
+  public onSelectionChanged($event: any): void {
     const selectedRows = $event['selectedRowsData'] as SysqueSizeRangeItemsVM[];
     selectedRows.forEach(row => row.isChecked = 1);
     this.selectedItems.emit(selectedRows);

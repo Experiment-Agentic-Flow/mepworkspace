@@ -72,7 +72,8 @@
                         </div>
                         <div class="support-discipline-container">
                             <div *ngIf="isSupportDisciplineVisible">
-                                <sysque-text-area-description [label]="supportDisciplineLabel"
+                                <sysque-text-area-description 
+                                    [label]="supportDisciplineLabel"
                                     [description]="supportDiscipline"
                                     [height]="30"
                                     (valueChanged)="onSupportDisciplineValueChanged($event)">
@@ -80,13 +81,15 @@
                             </div>
                         </div>
                         <div class="instance-description-container">
-                            <sysque-text-area-description [label]="instanceDescriptionLabel"
+                            <sysque-text-area-description 
+                                [label]="instanceDescriptionLabel"
                                 [description]="instanceDescription"
                                 (valueChanged)="onInstanceDescriptionValueChanged($event)">
                             </sysque-text-area-description>
                         </div>
                         <div class="type-description-container">
-                            <sysque-text-area-description [label]="typeDescriptionLabel"
+                            <sysque-text-area-description 
+                                [label]="typeDescriptionLabel"
                                 [description]="typeDescription"
                                 (valueChanged)="onTypeDescriptionValueChanged($event)">
                             </sysque-text-area-description>
