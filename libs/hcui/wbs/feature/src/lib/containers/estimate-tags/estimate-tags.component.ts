@@ -2,7 +2,12 @@ import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateTagsGridConfig } from './configuration/estimate-tags-grid-config';
-import { WbsTagsGridColumnDefinition, WbsTagsGridComponent, featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
+import {
+  WbsTagsGridColumnDefinition,
+  WbsTagsGridComponent,
+  featureScopeFactory,
+  featureScopeName,
+} from '@hcworkspace/shared/estimating/wbs/feature';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Observer, filter, lastValueFrom, map, of, raceWith, take } from 'rxjs';
@@ -26,7 +31,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
       useFactory: featureScopeFactory,
       multi: true,
     },
-  ]
+  ],
 })
 export class EstimateTagsComponent {
   gridOptions: MEPGridOptions;
@@ -40,7 +45,7 @@ export class EstimateTagsComponent {
     private translocoService: TranslocoService,
     private wbsTagsService: WbsTagsService,
     private toastService: MepToastService,
-    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
 
@@ -66,8 +71,8 @@ export class EstimateTagsComponent {
       key: 'id',
       insert: (tag: { id: string; name: string }) => {
         this.wbsTagsService.onSaveTag(tag);
-        const success$ = this.wbsFacade.tagCreatedSuccess$.pipe(filter((item) => !!item));
-        const failure$ = this.wbsFacade.tagCreatedFailure$.pipe(filter((item) => !!item));
+        const success$ = this.getTagCreatedSuccess();
+        const failure$ = this.getTagCreatedFailure();
 
         return this.wbsTagsService.convertToPromise(success$, failure$);
       },
@@ -75,10 +80,10 @@ export class EstimateTagsComponent {
         return lastValueFrom(
           this.wbsFacade.wbsNodes$.pipe(
             take(1),
-            map(nodes => nodes.filter(node => node.treeId === this.categoryDetails.id)),
+            map((nodes) => nodes.filter((node) => node.treeId === this.categoryDetails.id)),
             map((customerWbsNodes) => {
-              const tags: { id: string; name: string; forestId: string; treeId: string }[] =
-                customerWbsNodes.map((tag) => ({
+              const tags: { id: string; name: string; forestId: string; treeId: string }[] = customerWbsNodes.map(
+                (tag) => ({
                   id: tag.id,
                   name: tag.nodeName,
                   forestId: tag.forestId,
@@ -99,8 +104,8 @@ export class EstimateTagsComponent {
       remove: (tagId: string) => {
         this.wbsTagsService.onDeleteTag(tagId);
 
-        const success$ = this.wbsFacade.tagDeletedSuccess$.pipe(filter((tagId) => !!tagId));
-        const failure$ = this.wbsFacade.tagDeletedFailure$.pipe(filter((tagId) => !!tagId));
+        const success$ = this.getTagDeletedSuccess();
+        const failure$ = this.getTagDeletedFailure();
 
         return this.wbsTagsService.convertToPromiseForRemove(success$, failure$);
       },
@@ -124,5 +129,21 @@ export class EstimateTagsComponent {
         this.translocoService.translate('workBreakdownStructure.workBreakdownData.deleteTagSuccess')
       );
     });
+  }
+
+  getTagCreatedSuccess() {
+    return this.wbsFacade.tagCreatedSuccess$.pipe(filter((item) => !!item));
+  }
+
+  getTagCreatedFailure() {
+    return this.wbsFacade.tagCreatedFailure$.pipe(filter((item) => !!item));
+  }
+
+  getTagDeletedSuccess() {
+    return this.wbsFacade.tagDeletedSuccess$.pipe(filter((tagId) => !!tagId));
+  }
+
+  getTagDeletedFailure() {
+    return this.wbsFacade.tagDeletedFailure$.pipe(filter((tagId) => !!tagId));
   }
 }
