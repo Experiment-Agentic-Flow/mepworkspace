@@ -31,7 +31,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byFillColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Fill')]//input");
     private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
     private By _byJobStyleNameField = By.Id("create-style-input-popup-id");
-    private By _byLayerDropdown = By.Id("layer-selector");
+    private By _byLayerDropdown = By.CssSelector("#annotationPropertiesSlider #layer-selector");
     private By _byLayerDropdownValue = By.XPath("//div[@id='layer-section']//span[@class='ng-value-label']");
     private By _byLineColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Line')]//input");
     private By _byLinePatternComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
@@ -46,7 +46,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byScrollbar = By.CssSelector("[class=\"dx-scrollable-container\"]");
     private By _byStrokeWidth = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStrokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']");
-    private By _byStyleDropdown = By.CssSelector("#style-selector > div > div > div.ng-value > span.ng-value-label");
+    private By _byStyleDropdown = By.CssSelector("#annotationPropertiesSlider #style-selector");
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
