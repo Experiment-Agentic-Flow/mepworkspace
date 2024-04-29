@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ContentSearchOptions, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { AssemblyItemUi, CalculationBaseType, ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemUi, CalculationBaseType, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -114,7 +114,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: itemData0.id,
       source: ItemSourceType.Topaz,
-      calculationBase: CalculationBaseType.Count, //The item type should always be count
+      calculationBase: itemData0.measureType === MeasureType.Length ? CalculationBaseType.Length : CalculationBaseType.Count,
       measureType: itemData0.measureType, //Used to display proper icon in the grid
       quantity: 1,
       frequency: 1,

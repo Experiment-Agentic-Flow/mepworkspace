@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest,
-  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType, CalculationBaseType
+  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType, CalculationBaseType,
+  MeasureType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
@@ -277,7 +278,6 @@ export class AssembliesEffects {
               return {
                 ...item,
                 itemDescription: matchingTopazItem.itemDescription,
-                calculationBase: CalculationBaseType.Count,
                 measureType: matchingTopazItem.measureType,
                 size: matchingTopazItem.size,
                 price: matchingTopazItem.price,

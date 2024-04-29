@@ -73,12 +73,12 @@ function getDefaultConfigAssemblyBuilder(): SplitterConfig {
     name: 'AssemblyBuilder',
     columns: [
       {
-        size: 25,
-        minSize: 25,
+        size: 29,
+        minSize: 29,
         rows: [],
       },
       {
-        size: 75,
+        size: 71,
         minSize: 25,
         rows: [
           {
@@ -365,8 +365,13 @@ const assembliesReducer = createReducer(
     trackingAssemblyItems: [...action.assemblyItems],
   })),
   on(AssembliesActions.updateAssemblyItem, (state, action) => {
+    console.log(action);
     const updatedItems = state.assemblyItems.map((item) =>
-      item.id === action.id ? { ...item, quantity: action.quantity } : item
+      item.id === action.assemblyItemUpdate.id ? 
+    { ...item,
+      calculationBase: action.assemblyItemUpdate.calculationBase,
+      quantity: action.assemblyItemUpdate.quantity,
+      frequency: action.assemblyItemUpdate.frequency } : item
     );
     return {
       ...state,
