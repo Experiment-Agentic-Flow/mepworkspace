@@ -84,7 +84,10 @@ describe('TooltipItemInfo', () => {
       linePattern: "",
       length: "",
       serviceTypes: [],
-      supportDiscipline: ""
+      supportDiscipline: "",
+      parameters: [] as any,
+      oldMaterial: "",
+      csvName: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -160,7 +163,10 @@ describe('TooltipItemInfo', () => {
       linePattern: "",
       length: "",
       serviceTypes: [],
-      supportDiscipline: ""
+      supportDiscipline: "",
+      parameters: [] as any,
+      oldMaterial: "",
+      csvName: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -236,7 +242,10 @@ describe('TooltipItemInfo', () => {
       linePattern: "",
       length: "",
       serviceTypes: [],
-      supportDiscipline: ""
+      supportDiscipline: "",
+      parameters: [] as any,
+      oldMaterial: "",
+      csvName: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -312,7 +321,10 @@ describe('TooltipItemInfo', () => {
       linePattern: "",
       length: "",
       serviceTypes: [],
-      supportDiscipline: ""
+      supportDiscipline: "",
+      parameters: [] as any,
+      oldMaterial: "",
+      csvName: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -385,7 +397,10 @@ describe('TooltipItemInfo', () => {
       linePattern: "",
       length: "",
       serviceTypes: [],
-      supportDiscipline: ""
+      supportDiscipline: "",
+      parameters: [] as any,
+      oldMaterial: "",
+      csvName: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
