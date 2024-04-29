@@ -21,7 +21,9 @@ export class SysqueSizeRangeVM {
 }
 export interface SysqueSizeRangeItemsVM {
     id: number;
-    [key: string]: number
+    isChecked?: number;
+    [key: string]: number;
+    
 }
 
 export interface ColumnsData {
@@ -42,7 +44,7 @@ export function convertSysqueSizeRangeVMToColumns(sizeRangeItems: SysqueSizeRang
         // Iterate over the keys of each data object
         Object.keys(sizeRangeItems[0]).forEach(key => {
             // Check if the key starts with 'Width' or 'Height'
-            if (!key.toLowerCase().startsWith('id')) {
+            if (!key.toLowerCase().startsWith('id') && !key.toLowerCase().startsWith('ischecked')) {
                 columns.push({ dataField: key, caption: `${key.charAt(0).toUpperCase()}${key.slice(1)}` });
             }
         });
@@ -51,14 +53,14 @@ export function convertSysqueSizeRangeVMToColumns(sizeRangeItems: SysqueSizeRang
 
 export function getSysqueSizeRangeVMByColumnMinValue(sizeRangeItems: SysqueSizeRangeItemsVM[], value: number): SysqueSizeRangeItemsVM[] {
     return sizeRangeItems.filter(row => {
-        const firstColumnName = Object.keys(row)[1];
+        const firstColumnName = Object.keys(row)[2];
         return row[firstColumnName] >= value;
     });
 }
 
 export function getSysqueSizeRangeVMByColumnMaxValue(sizeRangeItems: SysqueSizeRangeItemsVM[], value: number): SysqueSizeRangeItemsVM[] {
     return sizeRangeItems.filter(row => {
-        const firstColumnName = Object.keys(row)[1];
+        const firstColumnName = Object.keys(row)[2];
         return row[firstColumnName] <= value;
     });
 }
