@@ -27,7 +27,6 @@ describe('ImportSystemsComponent', () => {
   facade = {} as IImportSystemsFacade;
   facade.closeWindow = jest.fn().mockReturnValue(of(true));
   facade.windowResize = jest.fn();
-  facade.showWindow = jest.fn();
   facade.getLocalStorageForImportSystemsFile = jest.fn().mockReturnValue(of(''));
   facade.getAllImportSystems = jest.fn().mockReturnValue(systemsList1);
   facade.getSystemsFromConfiguration = jest.fn().mockReturnValue(systemsList2);

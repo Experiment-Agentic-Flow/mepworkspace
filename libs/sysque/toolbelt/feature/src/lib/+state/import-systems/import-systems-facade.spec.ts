@@ -61,15 +61,6 @@ describe('ImportSystemsFacade', () => {
     expect(sendRequestSpy).toHaveBeenCalled();
   });
 
-  it('should dispatch show window when is called', () => {
-    backendService.onShowWindow = jest.fn();
-    const spy = jest.spyOn(backendService, 'onShowWindow');
-
-    facade.showWindow();
-
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should get all import systems', () => {
     const filePath = 'file-path';
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(systems);

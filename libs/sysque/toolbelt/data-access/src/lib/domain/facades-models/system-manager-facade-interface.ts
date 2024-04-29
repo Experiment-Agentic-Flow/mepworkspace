@@ -8,7 +8,6 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { Observable } from 'rxjs';
 
 export interface ISystemManagerFacade {
-  showWindow(): void;
   onWindowResize(height: number): void;
   getVisibleInvisibleSystems(): Observable<SystemInfo[]>;
   onExportClick(selectedSystems: string[]): Observable<SystemManagerExportReturnCodes>;

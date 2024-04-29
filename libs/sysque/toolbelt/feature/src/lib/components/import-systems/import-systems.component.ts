@@ -89,8 +89,6 @@ export class ImportSystemsComponent implements OnInit {
 
     //Enable Import button if no duplicate systems
     this.inputCompleted = !this.areDuplicates;
-
-    this.facade.showWindow();
   }
 
   /**
