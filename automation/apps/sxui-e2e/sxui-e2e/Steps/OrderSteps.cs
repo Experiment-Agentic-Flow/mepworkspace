@@ -126,7 +126,7 @@ namespace sxui_e2e.Steps
     [Then(@"the digital order is submitted")]
     public void ThenTheDigitalOrderIsSubmitted()
     {
-      Assert.Equal("Submitted", _orderDetailPage.ReturnDigitalOrderStatus());
+      _orderHelper.AssertOrderDetailsSubmitted("Digital");
       _setUpTearDownHelper.DeleteCurrentProject();
     }
 
@@ -191,15 +191,14 @@ namespace sxui_e2e.Steps
     [Then(@"the order is submitted")]
     public void ThenTheOrderIsSubmitted()
     {
-      Assert.Equal("Submitted", _orderDetailPage.ReturnOrderStatus());
+      _orderHelper.AssertOrderDetailsSubmitted("Manual");
       _setUpTearDownHelper.DeleteCurrentProject();
     }
 
     [Then(@"the order is submitted for ERP Sync")]
     public void ThenTheOrderIsSubmittedForERPSync()
     {
-      Assert.Equal("Ordered", _orderDetailPage.ReturnOrderStatus());
-      Assert.Equal("ERP Sync Submitted", _orderDetailPage.ReturnErpSyncText());
+      _orderHelper.AssertSyncToErpOrder();
       _waitHelper.PowerNap("large");
       _setUpTearDownHelper.DeleteCurrentProject();
     }
@@ -312,7 +311,7 @@ namespace sxui_e2e.Steps
     public void WhenTheUserSendsAnOrderToERP()
     {
       CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title, "erpsync", _bomCreationErp);
-      _orderHelper.SendOrder();
+      _orderHelper.SendOrderWithConfirmation();
       _orderHelper.OrderSyncToErp();
     }
 
@@ -320,14 +319,16 @@ namespace sxui_e2e.Steps
     public void WhenTheUserSubmitsADigitalOrder()
     {
       CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title, "digital");
-      _orderHelper.SendOrder();
+      _orderHelper.SaveOrder();
+      _orderHelper.SendOrderNoConfirmation();
     }
 
     [When(@"the user submits an order")]
     public void WhenTheUserSubmitsAnOrder()
     {
       CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
-      _orderHelper.SendOrder();
+      _orderHelper.SaveOrder();
+      _orderHelper.SendOrderNoConfirmation();
     }
 
     private void CreateProjectBOMAndPrice(string type, BOMCreation bomCreation)

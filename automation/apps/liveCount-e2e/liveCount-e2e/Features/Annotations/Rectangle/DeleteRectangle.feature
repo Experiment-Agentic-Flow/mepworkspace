@@ -11,7 +11,7 @@ Scenario: Delete placed rectangle annotation drawn via Delete Key
   And the estimator deletes the annotation via delete key
   Then the estimator validates the toaster
 
-      Examples: 
+      Examples:  
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Metric (centimeters, meters) | 
     | LcSelenium     | Imperial (feet, inches)      |
@@ -26,7 +26,7 @@ Scenario: Delete placed rectangle annotation drawn via Shift Delete Keys
   And the estimator deletes the annotation via shift delete keys
   Then the estimator validates the toaster
 
-      Examples: 
+      Examples:  
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Metric (centimeters, meters) | 
     | LcSelenium     | Imperial (feet, inches)      |

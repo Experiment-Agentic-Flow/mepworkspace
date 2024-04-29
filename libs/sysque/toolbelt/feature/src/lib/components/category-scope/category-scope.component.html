@@ -37,6 +37,7 @@
         'disabled-mode': item.isDisabled
       }"
       [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'"
+      (click)="onItemClick(item)"
     >
       <div
         class="position-relative cursor-pointer"
@@ -82,6 +83,8 @@
           </div>
         </div>
       </dx-context-menu>
+
+      <div *ngIf="isDrawing" class="loading-overlay"></div>
 
       <div *ngIf="isLoading" class="loading-overlay">
         <sysque-alert
