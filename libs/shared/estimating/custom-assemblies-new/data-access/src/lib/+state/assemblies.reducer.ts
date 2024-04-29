@@ -334,6 +334,7 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       selectedList: action.selectedList,
+      selectedAssembly: null // Reset selected assembly when the folder/list has changed
     };
   }),
   on(AssembliesActions.selectAssembly, (state, action) => ({
@@ -411,10 +412,13 @@ const assembliesReducer = createReducer(
       isSpinnerVisible: false,
     };
   }),
-  on(AssembliesActions.saveAssembly, (state) => ({
-    ...state,
-    isSpinnerVisible: true,
-  })),
+  on(
+    AssembliesActions.saveAssembly,
+    AssembliesActions.saveNewAssembly,
+    (state) => ({
+      ...state,
+      isSpinnerVisible: true,
+    })),
   on(AssembliesActions.saveAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,

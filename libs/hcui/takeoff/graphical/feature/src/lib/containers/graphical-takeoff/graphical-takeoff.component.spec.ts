@@ -28,6 +28,7 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import {
   CompareDrawingsComponent,
   DrawingCanvasSnackbarService,
+  LinkedViewService,
   MainGraphicalTakeoffComponent,
   ToolsProvider,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -62,6 +63,7 @@ describe('GraphicalTakeoffComponent', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationsFacade: AnnotationsFacade;
   let autocountFacade: AutocountFacade;
+  let linkedViewService: LinkedViewService;
   let canvasManager: CanvasManager;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
@@ -165,6 +167,11 @@ describe('GraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(autocountFacade);
 
+    linkedViewService = MockService(LinkedViewService, {
+      linkingInProgress$: EMPTY,
+    });
+    spyOnAllFunctions(linkedViewService);
+
     toolsProvider = MockService(ToolsProvider, {
       get manualCountTakeoffAnnotation(): CanvasCommand {
         return {
@@ -256,6 +263,8 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AutocountFacade, useValue: autocountFacade },
+        { provide: LinkedViewService, useValue: linkedViewService },
+        { provide: ToolsProvider, useValue: toolsProvider },
         { provide: AutoRenameApi, useValue: autoRenameApi },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
@@ -853,7 +862,8 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
-
+      linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
+      
       createComponent();
 
       expect(component.activeDrawing).toEqual(drawing);
@@ -867,6 +877,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
+      linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
 
       createComponent();
 
@@ -880,6 +891,7 @@ describe('GraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
         } as Drawing);
         stateService.selectedDrawing$ = selectedDrawingSubject;
+        linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
 
         createComponent();
         component.isScaleSet = true;
@@ -906,6 +918,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
+      linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
 
       createComponent();
 
@@ -930,7 +943,8 @@ describe('GraphicalTakeoffComponent', () => {
     it('should close the bottom panel for drawing without scale', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
-
+      linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
+      
       createComponent();
       component.isBottomPanelOpen = true;
       fixture.detectChanges();
@@ -2097,6 +2111,38 @@ describe('GraphicalTakeoffComponent', () => {
 
       createComponent();
       inReviewOnDrawing$.next(false);
+
+      const results = [];
+      component.disableBottomPanel$.subscribe((result) => {
+        results.push(result);
+      });
+      expect(results[0]).toBe(false);
+      expect(component.isBottomPanelOpen).toBe(true);
+    });
+  });
+
+  describe('closeAndOpenBottomPanelDuringLinkedView()', () => {
+    it('should close and disable bottom panel when LinkedView is in progress', () => {
+      const linkingInProgress$ = new BehaviorSubject(false);
+      linkedViewService.linkingInProgress$ = linkingInProgress$;
+
+      createComponent();
+      linkingInProgress$.next(true);
+
+      const results = [];
+      component.disableBottomPanel$.subscribe((result) => {
+        results.push(result);
+      });
+      expect(results[0]).toBe(true);
+      expect(component.isBottomPanelOpen).toBe(false);
+    });
+
+    it('should open and enable bottom panel when LinkedView is no longer progress', () => {
+      const linkingInProgress$ = new BehaviorSubject(true);
+      linkedViewService.linkingInProgress$ = linkingInProgress$;
+
+      createComponent();
+      linkingInProgress$.next(false);
 
       const results = [];
       component.disableBottomPanel$.subscribe((result) => {
