@@ -3,7 +3,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { Subscription } from 'rxjs';
+import { Subscription, concat } from 'rxjs';
 import { Regulation } from '../../../../../../common/data-access/src/lib/common.models';
 import { DeviceData, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
 import { ActivatedRoute } from '@angular/router';
@@ -57,10 +57,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   initialize(): void {
-    //console.log('initialize in mep-protectivedevice-selector');
-
     let subscription1$ = this.protectivedeviceFacade.getFilteredResponse$.pipe().subscribe(getFilteredResponse => {
-      //console.log('%cIn getFilteredResponse$.pipe() in mep-protectivedevice-selector', 'background: black; color: LightGreen');
       if (getFilteredResponse !== null && getFilteredResponse !== undefined) {
         if (this.totalItems === undefined) {
           this.totalItems = getFilteredResponse.totalItems;
@@ -108,7 +105,8 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   select(selectionDevice: SelectionDevice): void {
-    console.log(`${selectionDevice.deviceData.manufacturer} - ${selectionDevice.deviceData.family} - ${selectionDevice.deviceData.type} - ${selectionDevice.deviceData.protection} - ${this.getRatingAString(selectionDevice.rating)} was selected`);
+    let rating = selectionDevice.rating == -1 ? "Auto" : `${selectionDevice.rating} A`;
+    console.log(`${selectionDevice.deviceData.manufacturer} - ${selectionDevice.deviceData.family} - ${selectionDevice.deviceData.type} - ${selectionDevice.deviceData.protection} - ${rating} was selected`);
   }
 
   isShowMoreButtonVisible(): boolean {
@@ -123,12 +121,4 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     };
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
   }
-
-    getRatingAString(rating: number): string {
-        // en string
-        return rating === -1 ? "Auto" : `${rating.toString()}A`;
-
-        // nl string
-        //return rating === -1 ? "Auto" : `${rating.toString()}A`;
-    }
 }

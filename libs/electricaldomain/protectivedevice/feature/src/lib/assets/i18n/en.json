@@ -2,13 +2,15 @@
     "general":{
         "select": "Select",
         "showMore": "Show more",
-        "countShow": "Showing {current} of {total}"
+        "countShow": "Showing {current} of {total}",
+        "auto": "Auto"
     },
     "selector":{
         "title": "Protective Devices Selector",
         "manufacturer": "Manufacturer",
         "family": "Family",
         "type": "Type",
-        "protection": "Protection"
+        "protection": "Protection",
+        "rating" : "Rating"
     }
 }
