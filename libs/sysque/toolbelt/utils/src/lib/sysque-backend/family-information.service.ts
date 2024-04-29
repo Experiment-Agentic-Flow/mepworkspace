@@ -30,7 +30,7 @@ export class FamilyInformationService {
         return of(result as AddFamilyInformationReturnCodes);
     }
 
-    changeDialogDimensions(height: number) {
+    public changeDialogDimensions(height: number): Observable<string> {
         this.messageHandler.sendRequest(GlobalConstants.ChangeDialogDimensions, [ height]);
         return of('OK');
       }
