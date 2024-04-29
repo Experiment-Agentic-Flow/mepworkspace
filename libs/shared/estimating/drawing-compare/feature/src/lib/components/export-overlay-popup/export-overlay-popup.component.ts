@@ -37,11 +37,15 @@ export class ExportOverlayPopupComponent {
     this.exportInProgress = true;
     exportPromise
       .catch((err) => {
-        console.error(err);
+        this.exportPromiseError(err);
       })
       .then(() => {
         this.exportInProgress = false;
       });
+  }
+
+  exportPromiseError(err) {
+    console.error(err);
   }
 
   cancel() {

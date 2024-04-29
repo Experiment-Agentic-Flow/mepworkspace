@@ -134,13 +134,13 @@ describe('ExportOverlayDialogComponent', () => {
       tick();
       expect(component.exportInProgress).toBe(true);
 
-      jest.spyOn(console, 'error');
+      jest.spyOn(component, 'exportPromiseError');
 
       rejectPromise('😢');
       tick();
       expect(component.exportInProgress).toBe(false);
 
-      expect(console.error).toHaveBeenCalledWith('😢');
+      expect(component.exportPromiseError).toHaveBeenCalledWith('😢');
     }));
   });
 });
