@@ -26,18 +26,30 @@ describe('ContextMenuComponent', () => {
     expect(component.isContextMenuVisible).toBeFalsy();
   });
 
-  it('should show the context menu when showContextMenu is called', () => {
+  it('should hide the context menu when contextMenuVisibility is called if isContextMenuVisible is true', () => {
+    component.isContextMenuVisible = true;
+    component.hideContextMenu = jest.fn();
+
+    component.contextMenuVisibility(new MouseEvent('click'));
+
+    expect(component.hideContextMenu).toHaveBeenCalled();
+    expect(component.isContextMenuVisible).toBeTruthy();
+  });
+
+  it('should show the context menu when contextMenuVisibility is called if isContextMenuVisible is false', () => {
+    component.isContextMenuVisible = false;
     component.contextMenuOpened.emit = jest.fn();
 
-    component.showContextMenu(new MouseEvent('click'));
+    component.contextMenuVisibility(new MouseEvent('click'));
 
     expect(component.contextMenuOpened.emit).toHaveBeenCalled();
     expect(component.isContextMenuVisible).toBeTruthy();
   });
 
   it('should hide the context menu when hideContextMenu is called', () => {
-    component.showContextMenu(new MouseEvent('click'));
+    component.contextMenuVisibility(new MouseEvent('click'));
     component.hideContextMenu();
+    
     expect(component.isContextMenuVisible).toBeFalsy();
   });
 

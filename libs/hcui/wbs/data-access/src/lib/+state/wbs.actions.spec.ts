@@ -3,7 +3,7 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as fromWbs from './wbs.actions';
 import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { WbsEstimateFilter } from '../models/wbsEstimateFilter';
+import { WbsFilter } from '../models/wbsFilter';
 
 describe('Wbs Actions', () => {
   it('should return checkforCustomerWbsForest action', () => {
@@ -156,7 +156,7 @@ describe('Wbs Actions', () => {
   it('should return saveWbsForEstimate  action', () => {
     expect(
       fromWbs.saveWbsForEstimate({
-        wbsEstimateFilter: <WbsEstimateFilter>{
+        wbsFilter: <WbsFilter>{
           industry: DiscriminatorIndustry.Electrical,
           region: 'US',
           customerForestId: 'customer_test',

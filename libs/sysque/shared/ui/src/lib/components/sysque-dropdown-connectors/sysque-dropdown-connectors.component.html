@@ -15,7 +15,7 @@
                 [placeholder]="item.placeholder" 
                 [width]="item.width" 
                 [height]="item.height"
-                (valueChanged)="onValueChanged($event.value)" 
+                (valueChanged)="onValueChanged($event.value, item.label)" 
                 [value]="item.selectedValue"
                 [dropDownOptions]="dropDownOptions">
             </sysque-select-box>

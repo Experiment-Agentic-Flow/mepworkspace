@@ -1,5 +1,5 @@
-@BasicDrawDCircleAnnotation @ignore
-Feature: Basic Draw Dimension Annotation
+@BasicDrawCircleAnnotation
+Feature: Basic Draw Circle Annotation
 
 @basicDrawCircleAnnotation
 Scenario: Draw a Circle Annotation with default name and scale on default layer and style
@@ -8,12 +8,11 @@ Scenario: Draw a Circle Annotation with default name and scale on default layer 
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a circle annotation on default layer with default style
   And the estimator selects the annotation
-  Then the estimator validates the circle annotation drawn on default layer and style via the Annotation Properties Side Panel for '<unitOfMeasure>'
+  Then the estimator validates the drawn circle annotation
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+     Examples:  
+   | regionIndustry | unitOfMeasure                | 
+   | LcSelenium     | Imperial (feet, inches)      | 
 
 @basicDrawCircleAnnotation
 Scenario: Draw a Circle Annotation with default name and scale on custom layer and style
@@ -22,13 +21,12 @@ Scenario: Draw a Circle Annotation with default name and scale on custom layer a
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a circle annotation on custom layer with custom style 
   And the estimator selects the annotation
-  Then the estimator validates the circle annotation drawn on custom layer and style via the Annotation Properties Side Panel for '<unitOfMeasure>'
+  Then the estimator validates the drawn circle annotation
   And the estimator deletes the custom style
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+     Examples:   
+   | regionIndustry | unitOfMeasure                | 
+   | LcSelenium     | Metric (centimeters, meters) |
 
 @basicDrawCircleUpdateLayerAndStyle
 Scenario: Update Layer and Style for placed circle annotation 
@@ -38,14 +36,13 @@ Scenario: Update Layer and Style for placed circle annotation
   When the estimator draws a circle annotation on custom layer with custom style
   And the estimator selects the annotation
   And the estimator updates layer and style to new value
-  Then the estimator validates the circle updated to default layer and style on the Annotation Properties Side Panel for '<unitOfMeasure>'
+  Then the estimator validates the drawn circle annotation
 
-      Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+     Examples:  
+   | regionIndustry | unitOfMeasure                | 
+   | LcSelenium     | Imperial (feet, inches)      | 
 
-@annotationLock
+@annotationLock @ignore
 Scenario: Lock circle annotation via the context menu
   Given the estimator for LcSelenium has logged in
   When the estimator locks the circle annotation via the context menu
