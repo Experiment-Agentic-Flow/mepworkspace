@@ -15,14 +15,14 @@ export class SysquePropertiesListComponent implements OnInit {
 @Output() valueChanged: EventEmitter<{value: string, label: string}> = new EventEmitter<{value: string, label: string}>();
 
   items: any[] = [];
-  ngOnInit(): void {
+  public ngOnInit(): void {
     for(let item of this.propertiesListItems){
       this.items.push({label: item.label, value: item.value, isEditable: item.isEditable});
     }
     console.log(this.items);  
   }
 
-  onValueChanged($event: string, label: string) {
+  public onValueChanged($event: string, label: string): void {
     this.valueChanged.emit({value: $event, label: label});
   }
 }

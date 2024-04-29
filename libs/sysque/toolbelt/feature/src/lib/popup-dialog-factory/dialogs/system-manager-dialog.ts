@@ -12,7 +12,7 @@ export class SystemManagerDialog implements PopupDialog {
   create(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = SystemManagerComponent;
     sysquePopupConfig.data = new SystemManagerInfo();
-    (sysquePopupConfig.data as SystemManagerInfo).importButton = GlobalConstants.ImportButton;
+    (sysquePopupConfig.data as SystemManagerInfo).importButton = GlobalConstants.ImportSystemsButton;
     (sysquePopupConfig.data as SystemManagerInfo).columnsName = GlobalConstants.ColumnsName;
     (sysquePopupConfig.data as SystemManagerInfo).addButton = GlobalConstants.AddSystemButton;
     (sysquePopupConfig.data as SystemManagerInfo).exportButton = GlobalConstants.ExportButton;
