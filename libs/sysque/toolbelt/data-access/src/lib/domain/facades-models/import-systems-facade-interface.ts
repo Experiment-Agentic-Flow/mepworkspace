@@ -8,7 +8,6 @@ import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/
 export interface IImportSystemsFacade {
     closeWindow(): void;
     windowResize(height: number, width: number): void;
-    showWindow(): void;
     getAllImportSystems(filePath: string): string[];
     getSystemsFromConfiguration(): string[];
     getLocalStorageForImportSystemsFile(): string;

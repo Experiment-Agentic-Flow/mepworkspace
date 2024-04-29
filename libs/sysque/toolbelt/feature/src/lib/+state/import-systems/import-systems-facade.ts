@@ -24,10 +24,6 @@ export class ImportSystemsFacade implements IImportSystemsFacade {
     }
   }
 
-  public showWindow(): void {
-    this.backendService.onShowWindow();
-  }
-
   public getAllImportSystems(filePath: string): string[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.GetAllImportSystems, [filePath]);
   }
