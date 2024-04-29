@@ -201,9 +201,9 @@ export class SystemManagerComponent implements OnInit {
     }
   }
 
-  public handleContextMenuVisibility(label: string) {
+  public handleContextMenuVisibility(label: string): void {
     this.rowTemplates.forEach((rowTemplate) => {
-      if (rowTemplate.rowVm.label != label) {
+      if (rowTemplate.rowVm.label !== label) {
         rowTemplate.contextMenu.hideContextMenu();
       }
     });
