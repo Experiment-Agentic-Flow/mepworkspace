@@ -25,7 +25,6 @@ describe('SystemManagerComponent', () => {
 
   beforeEach(() => {
     systemManagerFacade = {
-      showWindow: jest.fn(),
       getVisibleInvisibleSystems: jest.fn().mockReturnValue(of([])),
       onExportClick: jest.fn(),
       onWindowResize: jest.fn(),
@@ -55,19 +54,11 @@ describe('SystemManagerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call systemManagerFacade.showWindow when ngOnInit is called', () => {
-    const spy = jest.spyOn(systemManagerFacade, 'showWindow');
-    jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should call systemManagerFacade.getVisibleInvisibleSystems and set listDataSource when ngOnInit is called', () => {
     const response = [
       { id: 1, name: 'System 1', systemShape: 'test' },
       { id: 2, name: 'System 2', systemShape: 'test' },
     ];
-    jest.spyOn(systemManagerFacade, 'showWindow');
     const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(response));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
