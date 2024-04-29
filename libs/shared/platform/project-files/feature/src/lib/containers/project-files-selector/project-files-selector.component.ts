@@ -13,6 +13,8 @@ export class ProjectFilesSelectorComponent implements OnInit, OnChanges, OnDestr
   @Input() rootFolderId: string;
   @Input() fileName: string;
   @Input() documentManagerRouteLink: string;
+  @Input() showCheckboxes: boolean = true;
+  @Input() multiSelectionEnabled: boolean = true;
   @Output() selectionChanged = new EventEmitter<ConnectFileOrFolderItem[]>();
 
   readonly filesOrFolders$ = new BehaviorSubject<ConnectFileOrFolderItem[]>([]);
@@ -132,7 +134,8 @@ export class ProjectFilesSelectorComponent implements OnInit, OnChanges, OnDestr
 
     const shouldBeSelected = file.selected;
     if (shouldBeSelected) {
-      this.selectedFileIds$.next([...this.selectedFileIds$.value, file.id]);
+      let selectedFileIds = this.multiSelectionEnabled ? [...this.selectedFileIds$.value, file.id] : [file.id];
+      this.selectedFileIds$.next(selectedFileIds);
     } else {
       this.selectedFileIds$.next(this.selectedFileIds$.value.filter((selectedFileId) => selectedFileId !== file.id));
     }
