@@ -33,7 +33,7 @@ import { AssembliesService } from '../services/assemblies.service';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 
 describe('AssembliesEffects', () => {
@@ -1760,6 +1760,50 @@ describe('AssembliesEffects', () => {
         expect(serviceCreateAssemblySpy).toHaveBeenCalledWith(createAssemblyRequest);
         expect(serviceSaveAssemblyItemsSpy).toHaveBeenCalledWith(itemsRequest);
         expect(toastSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('deleteAssemblyItem', () => {
+      it('should display a message and show a success toast when deleteAssemblyItem action is dispatched', () => {
+        const toastServiceStub = TestBed.inject(MepToastService);
+        const toastSpy = jest.spyOn(toastServiceStub, 'success');
+  
+        const translocoStub = TestBed.inject(TranslocoService);
+        jest.spyOn(translocoStub, 'translate');
+
+        const subject = TestBed.inject(AssembliesEffects);
+  
+        actions$ = hot('-a', {
+          a: AssembliesActions.deleteAssemblyItem({
+            id: 'dummy'
+          }),
+        });
+  
+        expect(subject.deleteAssemblyItem$).toSatisfyOnFlush(() => {
+          expect(toastSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.successDeleteItem');
+        });
+      });
+    });
+
+    describe('addAssemblyItem', () => {
+      it('should display a message and show a success toast when deleteAssemblyItem action is dispatched', () => {
+        const toastServiceStub = TestBed.inject(MepToastService);
+        const toastSpy = jest.spyOn(toastServiceStub, 'success');
+  
+        const translocoStub = TestBed.inject(TranslocoService);
+        jest.spyOn(translocoStub, 'translate');
+
+        const subject = TestBed.inject(AssembliesEffects);
+  
+        actions$ = hot('-a', {
+          a: AssembliesActions.addAssemblyItem({
+            assemblyItem: undefined
+          }),
+        });
+  
+        expect(subject.addAssemblyItem$).toSatisfyOnFlush(() => {
+          expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesContentSearch.successAddItem');
+        });
       });
     });
   });
