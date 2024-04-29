@@ -16,8 +16,8 @@ namespace hcui_e2e.Helpers.Summary
     private SummaryPage _summaryPage;
     private WaitHelper _waitHelper;
 
-    //private int[] xyCoords = { 0, 0, 500, 0 };
-    private int[] xyCoords = { -725, -205, -525, -5 };
+    private int[] xyCoords = { 0, 0, 500, 0 };
+    //private int[] xyCoords = { -925, -405, -425, -405 };
 
     public SummaryHelper(SummaryPage summaryPage, Spinners spinners, AssertHelper.AssertHelper assertHelper,
       ProjectHelper projectHelper, WaitHelper waitHelper)
@@ -39,6 +39,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.WaitForShowOnlyRowsWithNotificationToBeVisible();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
+      _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
     }
 
     public void ApplyEmptyPriceNotification()
@@ -49,6 +50,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickMissingPriceButton();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
+      _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
     }
 
     public void ClearEmptyPriceByClickingShowAllRows()
@@ -56,6 +58,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickMissingPriceButton();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
+      _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
     }
 
     public void ClearEmptyLaborByClickingShowAllRows()
@@ -63,6 +66,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickMissingLaborButton();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
+      _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
     }
 
     public void ClearEmptyPriceOrLaborNotificationByClickingClear()
@@ -245,9 +249,10 @@ namespace hcui_e2e.Helpers.Summary
       for (int index = 0; index < summaryGridDataList.Count; index++)
       {
         _waitHelper.PowerNap("large");
+        _waitHelper.PowerNap("large");
         _summaryPage.ClickSupplierTextBox(index);
         _waitHelper.PowerNap("large");
-        _summaryPage.EnterDataInSupplierTextbox("Supplier" + index, 16);
+        _summaryPage.EnterDataInSupplierTextbox("Supplier" + index, 19);
         _waitHelper.PowerNap("large");
         _waitHelper.PowerNap("large");
       }
