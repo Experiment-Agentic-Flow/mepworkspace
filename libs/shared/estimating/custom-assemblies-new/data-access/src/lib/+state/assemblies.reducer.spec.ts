@@ -612,6 +612,17 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+  describe('saveNewAssembly', () => {
+    it('should set isSpinnerVisible on true', () => {
+      const expectedItem = true;
+
+      const selectAssemblyAction = AssembliesActions.saveNewAssembly({ name: 'name', assemblyItems: [] });
+
+      const newState = reducer(initialState, selectAssemblyAction);
+      expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
+    });
+  });
+
   describe('selectAssembly', () => {
     it('selectAssembly - should set the selected Assembly', () => {
       const selectedAssembly = {
