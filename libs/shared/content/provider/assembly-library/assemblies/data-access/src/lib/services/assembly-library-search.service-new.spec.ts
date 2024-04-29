@@ -10,6 +10,7 @@ import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies-new/tokens';
+import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
@@ -27,6 +28,82 @@ describe('AssemblyLibrarySearchService', () => {
   it('should create', () => {
     const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
     expect(subject).toBeDefined();
+  });
+
+  describe('getAssembliesByKeywordSearch', () => {
+    it('should make a request to the API endpoint and convert the results to a search response', () => {
+      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
+      config.assemblyServiceURI = 'https://assemblyService.com/assembly';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const searchString = 'test string';
+      const pageNumber = 1;
+      const size = 100;
+      const results = [];
+
+      const rootFolders: AssemblyLibraryFolderResponse[] = [
+        {
+          id: 'id',
+          description: 'description',
+          isSeeded: true,
+          parentId: 'parentId',
+          hasChildren: true
+        },
+      ];
+
+      const serverResponse = <any>{
+        items: [
+          {
+            id: '1234',
+            description: 'assembly 1',
+            listId: 'listid',
+          },
+          {
+            id: '5678',
+            description: 'assembly 2',
+            listId: 'listid',
+          },
+        ],
+        itemCount: 53,
+      };
+
+      const expectedResult = {
+        totalItems: 53,
+        items: [
+          {
+            assemblyId: '1234',
+            name: 'assembly 1',
+          },
+          {
+            assemblyId: '5678',
+            name: 'assembly 2',
+          },
+        ],
+      } as AssemblyLibrarySearchResponse;
+
+      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      spyOn(subject, 'getRootFolders')
+        .and.returnValue(
+          of(rootFolders)
+        );
+      subject
+        .getAssembliesByKeywordSearch(pageNumber, size, searchString)
+        .subscribe((result) => results.push(result));
+
+      const encodeSearch = encodeURIComponent(searchString);
+      const expectedUrl = `${config.assemblyServiceURI}/Assemblies/search`;
+      const expectedUrlWithParams = `${expectedUrl}?description=${encodeSearch}&pageNumber=${pageNumber}&pageSize=${size}`;
+      const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
+      testRequest.flush(serverResponse);
+
+      expect(subject.getRootFolders).toHaveBeenCalled();
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(expectedResult);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+      expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
+    });
   });
 
   describe('getRootFolders', () => {
@@ -143,6 +220,10 @@ describe('AssemblyLibrarySearchService', () => {
             assemblyId: 'id-1',
             name: 'description-1',
           },
+          {
+            assemblyId: 'id-2',
+            name: 'description-2',
+          },
         ] as LengthCountAssemblyDetail[],
       });
 
@@ -160,10 +241,6 @@ describe('AssemblyLibrarySearchService', () => {
       const assembliesResponse = {
         totalItems: 2,
         items: [
-          {
-            "id": "id-1",
-            "description": "description-1"
-          },
           {
             "id": "id-2",
             "description": "description-2"

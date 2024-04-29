@@ -40,14 +40,24 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
     let result: Observable<AssemblyLibrarySearchResponse>;
     if (!!pagedSearchParams.searchTerm) {
-      result = this.assemblyLibrarySearchService.getAssembliesByKeywordSearch(
-        this.rootFolderPath,
-        pagedSearchParams.pageNumber,
-        pagedSearchParams.pageSize,
-        pagedSearchParams.searchTerm
-      );
+      if (this.featureDevTrimbleCreatorReplacement) {
+        result = this.assemblyLibrarySearchServiceNew.getAssembliesByKeywordSearch(
+          pagedSearchParams.pageNumber,
+          pagedSearchParams.pageSize,
+          pagedSearchParams.searchTerm
+        );
+      } else {
+        result = this.assemblyLibrarySearchService.getAssembliesByKeywordSearch(
+          this.rootFolderPath,
+          pagedSearchParams.pageSize,
+          pagedSearchParams.searchTerm
+        );
+      }
     } else {
-      const lastFilter = pagedSearchParams.filters.pop();
+      const lastFilter = (pagedSearchParams.filters.length > 1)
+        ? pagedSearchParams.filters.pop()
+        : pagedSearchParams.filters[pagedSearchParams.filters.length - 1];
+      
       if (this.featureDevTrimbleCreatorReplacement) {
         result = this.assemblyLibrarySearchServiceNew.getAssemblies(
           lastFilter.filterKey,

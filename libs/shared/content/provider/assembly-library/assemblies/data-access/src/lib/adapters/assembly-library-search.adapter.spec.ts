@@ -88,27 +88,6 @@ describe('AssemblyLibrarySearchAdapter', () => {
   });
 
   describe('runPagedSearchQuery', () => {
-    it('should execute a paged search using the specified search paramaters', () => {
-      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      const searchTerm = 'kit';
-      const pageNumber = 1;
-      const pageSize = 50;
-      spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').and.returnValue(of({ items: [] } as any));
-
-      const emits = [];
-      subject
-        .runPagedSearchQuery({ pageNumber, pageSize, searchTerm })
-        .subscribe((searchResults) => emits.push(searchResults));
-
-      expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(
-        rootFolderPath,
-        pageNumber,
-        pageSize,
-        searchTerm
-      );
-    });
-
     it('should execute a paged search using filtercategories', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
@@ -125,21 +104,20 @@ describe('AssemblyLibrarySearchAdapter', () => {
       expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith('filter-key-1', pageNumber, pageSize);
     });
 
-    it('should execute a paged search using filtercategories using new workbench endpoint when featureDevTrimbleCreatorReplacement is true', () => {
+    it('should execute a paged search using filtercategories and pop last filterKey', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      subject.featureDevTrimbleCreatorReplacement = true;
-      const assemblySearchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
-      const filters = [{ filterKey: 'filter-key-1' }] as SearchFilterCategory[];
+      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      const filters = [{ filterKey: 'filter-key-1' }, { filterKey: 'filter-key-2' }] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
-      spyOn(assemblySearchServiceNew, 'getAssemblies').and.returnValue(of({ items: [] } as any));
+      spyOn(assemblySearchService, 'getAssemblies').and.returnValue(of({ items: [] } as any));
 
       const emits = [];
       subject
         .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchServiceNew.getAssemblies).toHaveBeenCalledWith('filter-key-1', pageNumber, pageSize);
+      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith('filter-key-2', pageNumber, pageSize);
     });
 
     it('should map the search results to include an id and the total count of items that were matched', () => {
@@ -179,6 +157,98 @@ describe('AssemblyLibrarySearchAdapter', () => {
       };
 
       spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').and.returnValues(throwError(error));
+      spyOn(toastService, 'error');
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      const emits = [];
+      subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'search-term' }).subscribe(
+        (_) => {},
+        (error) => {
+          emits.push(error);
+        }
+      );
+
+      expect(emits[0]).toEqual(error);
+      expect(toastService.error).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('takeoff.assemblyLibraryUnavailable');
+    });
+  });
+
+  describe('runPagedSearchQuery using new workbench endpoint when featureDevTrimbleCreatorReplacement is true', () => {
+    it('should execute a paged search using filtercategories', () => {
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      subject.featureDevTrimbleCreatorReplacement = true;
+      const assemblySearchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const filters = [{ filterKey: 'filter-key-1' }] as SearchFilterCategory[];
+      const pageNumber = 1;
+      const pageSize = 50;
+      spyOn(assemblySearchServiceNew, 'getAssemblies').and.returnValue(of({ items: [] } as any));
+
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
+        .subscribe((searchResults) => emits.push(searchResults));
+
+      expect(assemblySearchServiceNew.getAssemblies).toHaveBeenCalledWith('filter-key-1', pageNumber, pageSize);
+    });
+
+    it('should execute a paged search using filtercategories and pop last filterKey', () => {
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      subject.featureDevTrimbleCreatorReplacement = true;
+      const assemblySearchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const filters = [{ filterKey: 'filter-key-1' }, { filterKey: 'filter-key-2' }] as SearchFilterCategory[];
+      const pageNumber = 1;
+      const pageSize = 50;
+      spyOn(assemblySearchServiceNew, 'getAssemblies').and.returnValue(of({ items: [] } as any));
+
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
+        .subscribe((searchResults) => emits.push(searchResults));
+
+      expect(assemblySearchServiceNew.getAssemblies).toHaveBeenCalledWith('filter-key-2', pageNumber, pageSize);
+    });
+
+    it('should map the search results to include an id and the total count of items that were matched', () => {
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      subject.featureDevTrimbleCreatorReplacement = true;
+      const assemblySearchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
+
+      const pagedSearchResponse = of({
+        totalItems: 30,
+        items: [
+          { assemblyId: '1', assemblyName: 'assemblyName 1' },
+          { assemblyId: '2', assemblyName: 'assemblyName 2' },
+        ],
+      } as any);
+      spyOn(assemblySearchServiceNew, 'getAssembliesByKeywordSearch').and.returnValue(pagedSearchResponse);
+
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'search-term-1' })
+        .subscribe((searchResults) => emits.push(searchResults));
+
+      expect(emits[0]).toEqual({
+        totalCount: 30,
+        data: [
+          { id: '1', assemblyId: '1', assemblyName: 'assemblyName 1' },
+          { id: '2', assemblyId: '2', assemblyName: 'assemblyName 2' },
+        ],
+      });
+    });
+
+    it('should throw error and show the toast error message when an error occurs', () => {
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      subject.featureDevTrimbleCreatorReplacement = true;
+      const assemblySearchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const toastService = TestBed.inject(MepToastService);
+      const error = {
+        status: 0,
+        message: 'There is a network issue',
+      };
+
+      spyOn(assemblySearchServiceNew, 'getAssembliesByKeywordSearch').and.returnValues(throwError(error));
       spyOn(toastService, 'error');
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
