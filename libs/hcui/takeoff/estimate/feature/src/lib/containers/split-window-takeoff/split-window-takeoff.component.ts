@@ -114,13 +114,15 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
-      //On takeoff finished reenable primary drawing
+      //On takeoff finished reenable primary drawing and toolbar
       this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(false);
+      this.isTakeoffToolbarDisabled$.next(false);
     });
 
     this.coreTakeoffFacade.takeoffError$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
-      //On takeoff error reenable primary drawing
+      //On takeoff error reenable primary drawing nad toolbar
       this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(false);
+      this.isTakeoffToolbarDisabled$.next(false);
     });
 
     this.estimateTakeoffFacade.broadcastedSetIsPrimaryDrawingLoaded$

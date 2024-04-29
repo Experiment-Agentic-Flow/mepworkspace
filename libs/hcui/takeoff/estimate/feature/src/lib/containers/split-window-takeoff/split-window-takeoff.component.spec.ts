@@ -463,6 +463,14 @@ describe('SplitWindowTakeoffComponent', () => {
 
       expect(spy).toHaveBeenCalledWith(false);
     });
+
+    it('should toggle isTakeoffToolbarDisabled with false on takeoffFinished emit', () => {
+      const spy = spyOn(component.isTakeoffToolbarDisabled$, 'next');
+
+      takeoffFinishedSubject.next();
+
+      expect(spy).toHaveBeenCalledOnceWith(false);
+    });
   });
 
   describe('takeoffError$', () => {
@@ -472,6 +480,14 @@ describe('SplitWindowTakeoffComponent', () => {
       takeoffErrorSubject.next();
 
       expect(spy).toHaveBeenCalledWith(false);
+    });
+
+    it('should toggle isTakeoffToolbarDisabled with false on takeoffError emit', () => {
+      const spy = spyOn(component.isTakeoffToolbarDisabled$, 'next');
+
+      takeoffErrorSubject.next();
+
+      expect(spy).toHaveBeenCalledOnceWith(false);
     });
   });
 });
