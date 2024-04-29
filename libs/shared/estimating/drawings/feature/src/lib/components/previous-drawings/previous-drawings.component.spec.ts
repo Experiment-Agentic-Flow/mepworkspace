@@ -8,6 +8,8 @@ import { of } from 'rxjs';
 import { PreviousDrawingsComponent } from './previous-drawings.component';
 import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { data } from 'jquery';
 
 describe('PreviousDrawingsComponent', () => {
   let component: PreviousDrawingsComponent;
@@ -66,11 +68,9 @@ describe('PreviousDrawingsComponent', () => {
     hoverStateEnabled: true,
     showBorders: false,
   };
-  const project_root_Id = 'project_root_Id';
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade);
-    spyOnAllFunctions(drawingsFacade);
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -78,6 +78,7 @@ describe('PreviousDrawingsComponent', () => {
         MockComponent(ProjectFilesSelectorComponent),
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
+        MockComponent(MEPGridComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -212,6 +213,164 @@ describe('PreviousDrawingsComponent', () => {
           },
         ],
       ]);
+    });
+  });
+
+  describe('onRowUpdating', () => {
+    it('should save the new and old drawing name to the component if edited', () => {
+      createComponent();
+      component.newDrawingName = '';
+      component.oldDrawingName = '';
+      fixture.detectChanges();
+
+      const rowUpdateArgs = <any>{
+        newData: { name: 'drawing name', id: 1 },
+        oldData: { name: 'old drawing name', id: 1 },
+      };
+      component.onRowUpdating(rowUpdateArgs);
+
+      expect(component.newDrawingName).toEqual(rowUpdateArgs.newData.name);
+      expect(component.oldDrawingName).toEqual(rowUpdateArgs.oldData.name);
+    });
+
+    it('should save the old and new drawing versionText to the component if edited', () => {
+      createComponent();
+      component.newDrawingVersionText = '';
+      component.oldDrawingVersionText = '';
+      fixture.detectChanges();
+
+      const rowUpdateArgs = <any>{
+        newData: { versionText: 'drawing versionText', id: 1 },
+        oldData: { versionText: 'old drawing versionText', id: 1 },
+      };
+      component.onRowUpdating(rowUpdateArgs);
+
+      expect(component.newDrawingVersionText).toEqual(rowUpdateArgs.newData.versionText);
+      expect(component.oldDrawingVersionText).toEqual(rowUpdateArgs.oldData.versionText);
+    });
+  });
+
+  describe('onRowUpdated', () => {
+    it('should save with the updated drawing name if the drawing name has changed ', () => {
+      createComponent();
+      component.newDrawingName = 'new drawing name';
+      component.oldDrawingName = 'old drawing name';
+      fixture.detectChanges();
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade, 'editDrawingName');
+
+      component.onRowUpdated(<any>{ data: { id: '1234' } });
+
+      expect(drawingsFacade.editDrawingName).toHaveBeenCalledWith('1234', 'new drawing name', 'old drawing name');
+      expect(component.oldDrawingName).toBeUndefined();
+      expect(component.newDrawingName).toBeUndefined();
+    });
+
+    it('should not save the drawing name if it hasnt changed', () => {
+      createComponent();
+      component.newDrawingName = 'drawing name';
+      component.oldDrawingName = 'drawing name';
+      fixture.detectChanges();
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade, 'editDrawingName');
+
+      component.onRowUpdated(<any>{ data: { id: '1234' } });
+
+      expect(drawingsFacade.editDrawingName).not.toHaveBeenCalled();     
+    });
+
+    it('should save with the updated version text if the version text has changed ', () => {
+      createComponent();
+      component.newDrawingVersionText = 'new version text';
+      component.oldDrawingVersionText = 'old version text';
+      fixture.detectChanges();
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade, 'editDrawingVersionText');
+
+      component.onRowUpdated(<any>{ data: { id: '1234' } });
+
+      expect(drawingsFacade.editDrawingVersionText).toHaveBeenCalledWith('1234', 'new version text', 'old version text');
+      expect(component.oldDrawingVersionText).toBeUndefined();
+      expect(component.newDrawingVersionText).toBeUndefined();
+    });
+
+    it('should not save the version text if it hasnt changed', () => {
+      createComponent();
+      component.newDrawingVersionText = 'version text';
+      component.oldDrawingVersionText = 'version text';
+      fixture.detectChanges();
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade, 'editDrawingVersionText');
+
+      component.onRowUpdated(<any>{ data: { id: '1234' } });
+
+      expect(drawingsFacade.editDrawingVersionText).not.toHaveBeenCalled();     
+    });
+  });
+
+  describe('onEditorPreparing', () => {
+    it('should disable the editor options if is converting', () => {
+      createComponent();
+      const editingEvent = <any>{
+        parentType: 'dataRow',
+        editorOptions: {
+          disabled: false
+        },
+        row: { data: { isConverting: true } },
+      };
+      
+     component.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.editorOptions.disabled).toBe(true);
+    });
+
+    it('should not disable the editor options if parentType is not data row', () => {
+      createComponent();
+      const editingEvent = <any>{
+        parentType: 'test',
+        editorOptions: {
+          disabled: false
+        },
+        row: { data: { isConverting: true } },
+      };
+      
+     component.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.editorOptions.disabled).toBe(false);
+    });
+
+    it('should set the editors maxLength to 250 if parentType is datarow and datafield is name', () => {
+      createComponent();
+      const editingEvent = <any>{
+        parentType: 'dataRow',
+        editorOptions: {
+          disabled: false,
+          maxLength: 10
+        },
+        dataField: 'name',
+        row: { data: { isConverting: false } },
+      };
+      
+      component.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.editorOptions.maxLength).toBe(250);
+    });
+
+    it('should not set the editors maxLength to 250 if parent type is not datarow', () => {
+      createComponent();
+      const editingEvent = <any>{
+        parentType: 'test',
+        editorOptions: {
+          disabled: false,
+          maxlength: 10
+        },
+        dataField: 'name',
+        row: { data: { isConverting: true } },
+      };
+      
+      component.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.editorOptions.maxlength).toBe(10);
     });
   });
 });

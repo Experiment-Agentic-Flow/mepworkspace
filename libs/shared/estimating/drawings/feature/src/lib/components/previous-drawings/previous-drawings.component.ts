@@ -45,10 +45,8 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
       const previousDrawings = [...drawings]
       this.previousDrawings = previousDrawings.filter((d) => d.activeVersionId === this.key);
       this.previousDrawings = this.previousDrawings.map(drawing => { 
-        const previousDrawing = { ...drawing } as PreviousDrawing; 
         //This is to fix an error on editing: 'name is a readonly property on an object'.
-        previousDrawing.name1  = drawing.name;
-  
+        const previousDrawing = { ...drawing } as Drawing; 
         return previousDrawing;
       });
       this.configureGridOptions();
@@ -83,18 +81,18 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
   };
 
   onRowUpdated = (event: RowUpdatedEvent<Drawing, string>) => {
-    if (this.newDrawingName) {
+    if (this.newDrawingName !== this.oldDrawingName) {
       this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
       this.newDrawingName = undefined;
       this.oldDrawingName = undefined;
-    } else if (this.newDrawingVersionText != this.oldDrawingVersionText) {
+    } else if (this.newDrawingVersionText !== this.oldDrawingVersionText) {
       this.drawingsFacade.editDrawingVersionText(event.data.id, this.newDrawingVersionText, this.oldDrawingVersionText);
       this.newDrawingVersionText = undefined;
       this.oldDrawingVersionText = undefined;
     }
   };
 
-  private onEditorPreparing({ parentType, editorOptions, row, dataField }: any) {
+  onEditorPreparing({ parentType, editorOptions, row, dataField }: any) {
     if (parentType === 'dataRow' && row.data?.isConverting) {
       editorOptions.disabled = true;
     } else if (parentType === 'dataRow' && dataField === 'name') {
@@ -105,9 +103,5 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
-  
-}
-export interface PreviousDrawing extends Drawing {
-  name1: string;
 }
 
