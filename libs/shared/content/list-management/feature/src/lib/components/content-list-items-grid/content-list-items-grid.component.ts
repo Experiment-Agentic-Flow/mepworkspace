@@ -35,7 +35,7 @@ import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { OperationToastService } from '../../services/operation-toast.service';
-import { CommandType, TooltipProviderService, TooltipType } from '../../services/tooltip-provider.sevice';
+import { TooltipProvider } from './tooltip-provider/tooltip-provider';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -74,7 +74,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     private customStoreProviderService: CustomStoreProviderService,
     private itemResolverProvider: ListItemResolverProvider,
     private operationToastService: OperationToastService,
-    private tooltipProviderService: TooltipProviderService
+    private tooltipProvider: TooltipProvider
   ) {
     this.operationToastService.toastOnOperationFailure({
       created: {
@@ -229,14 +229,11 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         isDisabled: computed(
           () => this.isReadonlyContentList() || (!this.selectedItemId() && !this.mepGridApi.isNewRowActive())
         ),
-        tooltip: this.tooltipProviderService.getTooltip(
-          CommandType.DeleteItem,
-          this.isReadonlyContentList()
-            ? TooltipType.Readonly
-            : !this.selectedItemId() && !this.mepGridApi.isNewRowActive()
-            ? TooltipType.Disabled
-            : TooltipType.Active
-        ),
+        tooltip: computed(() => this.tooltipProvider.getDeleteItemTooltip(
+          this.isReadonlyContentList,
+          this.selectedItemId,
+          this.mepGridApi?.isNewRowActive()
+        )),
         itemClicked: () => this.onDeleteItemClicked(),
       }),
       getPrimaryToolbarItem({
@@ -244,10 +241,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
         isDisabled: this.isReadonlyContentList.asReadonly(),
         isVisible: this.listItemOptions.isAddItemEnabled,
-        tooltip: this.tooltipProviderService.getTooltip(
-          CommandType.AddItem,
-          this.isReadonlyContentList() ? TooltipType.Readonly : TooltipType.Active
-        ),
+        tooltip: computed(() => this.tooltipProvider.getAddItemTooltip(this.isReadonlyContentList)),
         itemClicked: () => this.addItemClicked.emit(true),
       }),
       getPrimaryToolbarItem({
@@ -255,14 +249,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
         isDisabled: computed(() => this.mepGridApi.isNewRowActive() || this.isReadonlyContentList()),
         isVisible: this.listItemOptions.isCreateItemEnabled,
-        tooltip: this.tooltipProviderService.getTooltip(
-          CommandType.CreateItem,
-          this.isReadonlyContentList()
-            ? TooltipType.Readonly
-            : this.mepGridApi.isNewRowActive()
-            ? TooltipType.Disabled
-            : TooltipType.Active
-        ),
+        tooltip: computed(() => this.tooltipProvider.getCreateItemTooltip(
+          this.isReadonlyContentList,
+          this.mepGridApi?.isNewRowActive()
+        )),
         itemClicked: () => this.mepGrid.dxGrid.instance.addRow(),
       }),
     ];
