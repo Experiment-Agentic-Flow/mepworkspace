@@ -41,8 +41,11 @@ export class ImportSystemsComponent implements OnInit {
 
   private filePath: string;
   private systemsList: string[];
-  private duplicateSystemsList: string[];
   private configurationSystems: string[];
+  private duplicateDialogHeight = 700;
+  private duplicateDialogWidth = 780;
+  private nonDuplicateDialogHeight = 560;
+  private nonDuplicateDialogWidth = 350;
 
   //#endregion
 
@@ -62,21 +65,27 @@ export class ImportSystemsComponent implements OnInit {
     this.filePath = this.facade.getLocalStorageForImportSystemsFile();
     this.systemsList = this.facade.getAllImportSystems(this.filePath);
     this.configurationSystems = this.facade.getSystemsFromConfiguration();
-    this.duplicateSystemsList = this.systemsList.filter((system) =>
-      this.configurationSystems.map((s) => s).includes(system)
-    );
 
-    //Initialize the systems dictionary and errors
+    //Initialize the systems dictionaries and errors
     this.systemsList.forEach((system) => {
       this.systemsDictionary[system] = '';
       this.systemsErrors[system] = '';
     });
-    this.duplicateSystemsList.forEach((system) => {
-      this.duplicateSystemsDictionary[system] = '';
-    });
+    this.systemsList
+      .filter((system) => this.configurationSystems.map((s) => s).includes(system))
+      .forEach((system) => {
+        this.duplicateSystemsDictionary[system] = '';
+      });
 
-    this.areDuplicates = this.duplicateSystemsList.length > 0;
+    this.areDuplicates = this.keys(this.duplicateSystemsDictionary).length > 0;
     this.showAlert = this.areDuplicates;
+
+    //Resize window depending on if existing duplicate systems
+    if (this.areDuplicates) {
+      this.facade.windowResize(this.duplicateDialogHeight, this.duplicateDialogWidth);
+    } else {
+      this.facade.windowResize(this.nonDuplicateDialogHeight, this.nonDuplicateDialogWidth);
+    }
 
     //Enable Import button if no duplicate systems
     this.inputCompleted = !this.areDuplicates;
