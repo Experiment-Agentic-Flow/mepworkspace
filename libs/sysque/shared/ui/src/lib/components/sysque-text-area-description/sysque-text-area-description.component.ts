@@ -16,7 +16,7 @@ export class SysqueTextBoxDescriptionComponent {
   @Input() height: string = '52px';
   @Output() valueChanged: EventEmitter<string> = new EventEmitter<string>();
 
-  onValueChanged($event: string) {
+  public onValueChanged($event: string): void {
     this.valueChanged.emit($event);
   }
 }

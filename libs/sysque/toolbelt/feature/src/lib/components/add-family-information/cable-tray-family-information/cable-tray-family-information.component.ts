@@ -219,7 +219,7 @@ export class CableTrayFamilyInformation implements OnInit {
         };
     }
 
-    private handleMessages(response: FamilyInformationItem) {
+    private handleMessages(response: FamilyInformationItem): void {
         if (response.ReturnCode == AddFamilyInformationReturnCodes.Success || response.ReturnCode == AddFamilyInformationReturnCodes.NoMessage) {
             this.hideAlert();
         } else if (response.ReturnCode == AddFamilyInformationReturnCodes.InvalidFamilies) {
@@ -229,7 +229,7 @@ export class CableTrayFamilyInformation implements OnInit {
 
     //#endregion 
 
-    public onPropertiesValueChanged($event: { value: string, label: string }) {
+    public onPropertiesValueChanged($event: { value: string, label: string }): void {
         switch ($event.label) {
             case GlobalConstants.CABLE_TRAY_NAME_LABEL:
                 this.item.name = $event.value;
@@ -246,30 +246,30 @@ export class CableTrayFamilyInformation implements OnInit {
         }
     }
 
-    public onLengthValueChanged($event: { value: string, label: string }) {
+    public onLengthValueChanged($event: { value: string, label: string }): void {
         this.item.length = $event.value;
     }
 
-    public onServiceTypeValueChanges($event: string) {
+    public onServiceTypeValueChanges($event: string): void{
         this.item.serviceType = $event.toString();
     }
 
-    public onAngleValueChanged($event: { value: string, label: string }) {
+    public onAngleValueChanged($event: { value: string, label: string }): void {
         this.item.angle = $event.value;
     }
 
-    public onConnectorValueChanged($event: { value: string, label: string }) {
+    public onConnectorValueChanged($event: { value: string, label: string }): void {
         const index = Number($event.label.replace('C', '')) - 1;
         const selectedConnectors = this.item.connectors.split(' x ').map(x => x.trim());
         selectedConnectors[index] = $event.value;
         this.item.connectors = selectedConnectors.join(' x ');
     }
 
-    public onWallTypeClicked(button: SysqueSwitchButtonVM) {
+    public onWallTypeClicked(button: SysqueSwitchButtonVM): void {
         this.item.isWall = button.enabled;
     }
 
-    public onHangerSwitchClicked(button: SysqueSwitchButtonVM) {
+    public onHangerSwitchClicked(button: SysqueSwitchButtonVM): void {
         this.item.isHanger = button.enabled ? GlobalConstants.TRUE : GlobalConstants.FALSE;
         if (button.enabled) {
             this.isSupportDisciplineVisible = true;
@@ -278,19 +278,19 @@ export class CableTrayFamilyInformation implements OnInit {
         }
     }
 
-    public onSupportDisciplineValueChanged($event: string) {
+    public onSupportDisciplineValueChanged($event: string): void {
         this.item.supportDiscipline = $event;
     }
 
-    public onInstanceDescriptionValueChanged($event: string) {
+    public onInstanceDescriptionValueChanged($event: string): void {
         this.item.descriptionInstance = $event;
     }
 
-    public onTypeDescriptionValueChanged($event: string) {
+    public onTypeDescriptionValueChanged($event: string): void {
         this.item.descriptionType = $event;
     }
 
-    public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]) {
+    public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
         const selectedSizeRangeData = $event;
         this.dataGrid.sizeRangeItems.forEach(element => {
             selectedSizeRangeData.find(x => x.id === element.id) ? element.isChecked = 1 : element.isChecked = 0;
@@ -298,7 +298,7 @@ export class CableTrayFamilyInformation implements OnInit {
         this.item.sizeRange = this.addFamilyInformationFacade.convertCableTraySysqueSizeRangeVMToString(this.dataGrid.sizeRangeItems);
     }
 
-    public doneClick() {
+    public doneClick(): void {
         if (!this.validateInput()) {
             return;
         }
@@ -333,13 +333,13 @@ export class CableTrayFamilyInformation implements OnInit {
     }
 
     //#region alert
-    private showAlert(message: string, alertType: AlertType) {
+    private showAlert(message: string, alertType: AlertType): void {
         this.addFamilyInformationFacade.windowResize(this.alertHeight);
         this.warningMessage = message;
         this.alertType = alertType;
     }
 
-    private hideAlert() {
+    private hideAlert(): void {
         this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
         this.warningMessage = '';
     }
