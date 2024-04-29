@@ -669,8 +669,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     });
 
     const result = this.dialogService.customDialog(dialogOptions);
-    result.afterClosed$.subscribe((deleteConfirmed) => {
-      if (deleteConfirmed) {
+    result.afterClosed$.subscribe((response) => {
+      if (response) {
         this.publishItemsForDistributorPricing();
       }
     });
