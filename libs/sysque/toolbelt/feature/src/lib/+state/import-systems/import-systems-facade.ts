@@ -6,17 +6,13 @@ import { Injectable } from '@angular/core';
 import { IImportSystemsFacade } from '../../../../../data-access/src/lib/domain/facades-models/import-systems-facade-interface';
 import { BackendService, LocalStorageService } from '../../../../../utils/src';
 import { GlobalConstants } from '../../constants/global-constants';
-import { SystemDef } from '../../../../../data-access/src/lib/domain/system-def';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ImportSystemsFacade implements IImportSystemsFacade {
-  constructor(
-    public backendService: BackendService,
-    private localStorageService: LocalStorageService
-  ) {}
+  constructor(public backendService: BackendService, private localStorageService: LocalStorageService) {}
 
   public closeWindow(): void {
     this.backendService.onCloseWindow();
@@ -32,11 +28,11 @@ export class ImportSystemsFacade implements IImportSystemsFacade {
     this.backendService.onShowWindow();
   }
 
-  public getAllImportSystems(filePath: string): SystemDef[] {
+  public getAllImportSystems(filePath: string): string[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.GetAllImportSystems, [filePath]);
   }
 
-  public getSystemsFromConfiguration(): SystemDef[]{
+  public getSystemsFromConfiguration(): string[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.GetSystemsFromConfiguration);
   }
 
@@ -44,7 +40,13 @@ export class ImportSystemsFacade implements IImportSystemsFacade {
     return this.localStorageService.getStorage(GlobalConstants.IMPORT_SYSTEMS_FILE);
   }
 
-  public importSystemsLogic(importSystems: SystemDef[], filePath: string): SystemManagerExportReturnCodes{
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.ImportSystemsLogic, [importSystems, filePath]);
+  public importSystemsLogic(
+    importSystems: { [key: string]: string },
+    filePath: string
+  ): SystemManagerExportReturnCodes {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.ImportSystemsLogic, [
+      importSystems,
+      filePath,
+    ]);
   }
 }
