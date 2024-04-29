@@ -15,9 +15,18 @@
   <div class="desc-sc">
     <span class="desc-t">{{ rowVm.label }}</span>
   </div>
-  <div class="gr-btn-sc">
-    <modus-button button-style="borderless" class="group-btn">
-      <img class="img-rotation" alt="group" src="assets/img/Group.png" />
-    </modus-button>
+  <div class="group-context-menu">
+    <div class="group-btn">
+      <modus-button button-style="borderless" (click)="contextMenu.contextMenuVisibility($event)">
+        <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
+      </modus-button>
+    </div>
+    <sysque-context-menu
+      #contextMenu
+      target="#modus-button"
+      (contextMenuOpened)="handleContextMenuVisibility()"
+      (contextMenuItemSelected)="handleContextMenuItem($event)"
+      [menuItems]="menuItems"
+    ></sysque-context-menu>
   </div>
 </div>
