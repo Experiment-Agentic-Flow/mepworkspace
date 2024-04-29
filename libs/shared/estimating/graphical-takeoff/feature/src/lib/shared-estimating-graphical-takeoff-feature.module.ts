@@ -13,6 +13,7 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/aut
 import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SharedEstimatingSymbolPointsFeatureModule } from '@hcworkspace/shared/estimating/symbol-points/feature';
@@ -44,15 +45,11 @@ import { CompareDrawingsListComponent } from './components/compare-drawings-list
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
-import { ExportOverlayPopupComponent } from './components/export-overlay-popup/export-overlay-popup.component';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
-import { OverlaySettingsComponent } from './components/overlay-settings/overlay-settings.component';
 import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/rename-drawing-menu.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
-import { SaveOverlayModalComponent } from './components/save-overlay-modal/save-overlay-modal.component';
-import { SavedOverlaysComponent } from './components/saved-overlays/saved-overlays.component';
 import { CompareDrawingsComponent } from './containers/compare-drawings/compare-drawings.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
@@ -76,6 +73,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedAutocountFeatureModule,
     SharedEstimatingAutomateTakeoffFeatureModule,
     SharedEstimatingSymbolPointsFeatureModule,
+    SharedEstimatingDrawingCompareFeatureModule,
     SharedCanvasFrameworkFeatureModule,
     SharedDrawingsFeatureModule,
     SharedEstimatingGraphicalTakeoffDataAccessModule,
@@ -118,16 +116,12 @@ import { featureScopeFactory } from './transloco.scope';
     DetachedGraphicalTakeoffToolbarComponent,
     DrawingCompareSidePanelComponent,
     DrawingsListPanelComponent,
-    ExportOverlayPopupComponent,
     FiltersAndViewsPanelComponent,
     HoverPanelComponent,
     MainGraphicalTakeoffComponent,
     MainGraphicalTakeoffToolbarComponent,
-    OverlaySettingsComponent,
     RenameDrawingComponent,
     RenameDrawingMenuComponent,
-    SavedOverlaysComponent,
-    SaveOverlayModalComponent,
   ],
   exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
   providers: [

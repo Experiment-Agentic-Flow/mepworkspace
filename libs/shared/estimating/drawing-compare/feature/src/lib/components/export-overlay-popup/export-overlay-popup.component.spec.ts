@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockDirective, MockService } from 'ng-mocks';
-import { ExportService } from '../../services/export.service';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
 
 describe('ExportOverlayDialogComponent', () => {
@@ -17,9 +17,6 @@ describe('ExportOverlayDialogComponent', () => {
 
   beforeEach(async () => {
     exportService = MockService(ExportService);
-    spyOnAllFunctions(exportService);
-    (exportService.exportOverlay as jasmine.Spy).and.callFake(() => Promise.resolve());
-    (exportService.exportMultipleOverlays as jasmine.Spy).and.callFake(() => Promise.resolve());
 
     await TestBed.configureTestingModule({
       imports: [
@@ -68,7 +65,7 @@ describe('ExportOverlayDialogComponent', () => {
   });
 
   it('cancel() should emit on closeClicked', () => {
-    spyOn(component.closeClicked, 'emit');
+    jest.spyOn(component.closeClicked, 'emit');
     component.cancel();
 
     expect(component.closeClicked.emit).toHaveBeenCalled();
@@ -78,6 +75,7 @@ describe('ExportOverlayDialogComponent', () => {
     it('should download the current selected overlay if only one selected', () => {
       component.selectedOverlays = new Set(['5678']);
       component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
+      jest.spyOn(exportService, 'exportOverlay').mockImplementation(() => Promise.resolve());
 
       component.exportSelectedOverlays();
 
@@ -87,6 +85,8 @@ describe('ExportOverlayDialogComponent', () => {
     it('should download multiple overlays if multiple are selected', () => {
       component.selectedOverlays = new Set(['5678', '1234']);
       component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
+      
+      jest.spyOn(exportService, 'exportMultipleOverlays').mockImplementation(() => Promise.resolve());
 
       component.exportSelectedOverlays();
 
@@ -98,7 +98,7 @@ describe('ExportOverlayDialogComponent', () => {
       const promise = new Promise<void>((resolve) => {
         resolvePromise = resolve;
       });
-      (exportService.exportOverlay as jasmine.Spy).and.callFake(() => promise);
+      jest.spyOn(exportService, 'exportOverlay').mockImplementation(() => promise);
 
       component.selectedOverlays = new Set(['5678']);
       component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
@@ -121,7 +121,7 @@ describe('ExportOverlayDialogComponent', () => {
       const promise = new Promise<void>((_resolve, reject) => {
         rejectPromise = reject;
       });
-      (exportService.exportOverlay as jasmine.Spy).and.callFake(() => promise);
+      jest.spyOn(exportService, 'exportOverlay').mockImplementation(() => promise);
 
       component.selectedOverlays = new Set(['5678']);
       component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
@@ -134,7 +134,7 @@ describe('ExportOverlayDialogComponent', () => {
       tick();
       expect(component.exportInProgress).toBe(true);
 
-      spyOn(console, 'error');
+      jest.spyOn(console, 'error');
 
       rejectPromise('😢');
       tick();

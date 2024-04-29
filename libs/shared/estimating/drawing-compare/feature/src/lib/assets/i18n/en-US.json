@@ -1,0 +1,22 @@
+{
+  "saveOverlayModal": {
+    "saveOverlayUniqueName": "Please enter a unique name"
+  },
+  "savedOverlays": {
+    "title": "Saved Overlays",
+    "view": "View",
+    "name": "Name"
+  },
+  "overlaySettings": {
+    "title": "Overlay Settings",
+    "color": "Color",
+    "hide": "Hide",
+    "transparency": "Transparency"
+  },
+  "exportOverlayPopup": {
+    "title": "Export Overlay",
+    "description": "Below is a list of ALL overlays contained within this job, select one or multiple to export.",
+    "exportButton": "Export",
+    "cancelButton": "Cancel"
+  }
+}

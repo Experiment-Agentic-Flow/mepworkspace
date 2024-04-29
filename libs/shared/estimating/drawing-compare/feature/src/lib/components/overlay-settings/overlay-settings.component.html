@@ -1,5 +1,5 @@
-<div id="overlaySettingsContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
-  <h3 class="subtitle" id="overlaySettingsHeaderSubtitle">{{ t('overlaySettings') }}</h3>
+<div id="overlaySettingsContainer" *transloco="let t; read: 'sharedDrawingCompareFeature.overlaySettings'">
+  <h3 class="subtitle" id="overlaySettingsHeaderSubtitle">{{ t('title') }}</h3>
   <div *ngFor="let entry of entries; let ix = index">
     <div class="settings-container">
       <div class="drawing-names">{{ ix === 1 ? overlayDrawingName : activeDrawingName }}</div>

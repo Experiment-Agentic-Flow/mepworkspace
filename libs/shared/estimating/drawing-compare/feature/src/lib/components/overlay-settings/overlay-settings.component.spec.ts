@@ -1,20 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
-import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { OverlaySettingsComponent } from './overlay-settings.component';
 
 describe('OverlaySettingsComponent', () => {
   let component: OverlaySettingsComponent;
   let fixture: ComponentFixture<OverlaySettingsComponent>;
   let canvasManager: CanvasManager;
-  let stateServiceMock: StateService;
 
   beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
@@ -33,7 +29,6 @@ describe('OverlaySettingsComponent', () => {
       declarations: [OverlaySettingsComponent, MockComponent(ToggleButtonComponent)],
       providers: [
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: StateService, useFactory: () => stateServiceMock },
       ],
     }).compileComponents();
   });
@@ -52,7 +47,7 @@ describe('OverlaySettingsComponent', () => {
     describe('hide/show active image', () => {
       it('should hide the active image and set the activeImageToggle if there is not a reset in progress and the toggle for the active image is switched on', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        spyOn(canvasManager, 'hideImage');
+        jest.spyOn(canvasManager, 'hideImage');
         component.resetInProgress = false;
         const isOverlayImage = 0;
         component.activeImageToggle = null;
@@ -67,7 +62,7 @@ describe('OverlaySettingsComponent', () => {
 
       it('should show the active image and set the activeImageToggle if there is not a reset in progress and the toggle for the active image is switched off', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        spyOn(canvasManager, 'showImage');
+        jest.spyOn(canvasManager, 'showImage');
         component.resetInProgress = false;
         const isOverlayImage = 0;
         component.activeImageToggle = null;
@@ -82,7 +77,7 @@ describe('OverlaySettingsComponent', () => {
 
       it('should not call show or hide or set the activeImageToggle if a reset in progress', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        spyOn(canvasManager, 'showImage');
+        jest.spyOn(canvasManager, 'showImage');
         component.resetInProgress = true;
         const isOverlayImage = 0;
         component.activeImageToggle = null;
@@ -99,7 +94,7 @@ describe('OverlaySettingsComponent', () => {
     describe('hide/show overlay image', () => {
       it('should hide the overlay image and set the overlayImageToggle if there is not a reset in progress and the toggle for the overlay image is switched on', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        spyOn(canvasManager, 'hideImage');
+        jest.spyOn(canvasManager, 'hideImage');
         component.resetInProgress = false;
         const isOverlayImage = 1;
         component.activeImageToggle = null;
@@ -114,7 +109,7 @@ describe('OverlaySettingsComponent', () => {
 
       it('should show the overlay image and set the overlayImageToggle if there is not a reset in progress and the toggle for the overlay image is switched off', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        spyOn(canvasManager, 'showImage');
+        jest.spyOn(canvasManager, 'showImage');
         component.resetInProgress = false;
         const isOverlayImage = 1;
         const opacity = component.transparencyToOpacity(component.entries[isOverlayImage].transparency);
@@ -130,7 +125,7 @@ describe('OverlaySettingsComponent', () => {
 
       it('should not call show or hide or set the overlayImageToggle if a reset in progress', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        spyOn(canvasManager, 'showImage');
+        jest.spyOn(canvasManager, 'showImage');
         component.resetInProgress = true;
         const isOverlayImage = 1;
         component.activeImageToggle = null;
@@ -149,8 +144,8 @@ describe('OverlaySettingsComponent', () => {
         component.activeImageToggle = { option() {} };
         component.overlayImageToggle = { option() {} };
 
-        spyOn(component.activeImageToggle, 'option');
-        spyOn(component.overlayImageToggle, 'option');
+        jest.spyOn(component.activeImageToggle, 'option');
+        jest.spyOn(component.overlayImageToggle, 'option');
 
         component.resetSettings();
 
@@ -163,7 +158,7 @@ describe('OverlaySettingsComponent', () => {
   describe('resetSettings', () => {
     it('should set', () => {
       const canvasManager = TestBed.inject(CanvasManager);
-      spyOn(canvasManager, 'hideImage');
+      jest.spyOn(canvasManager, 'hideImage');
       component.resetInProgress = false;
       const isOverlayImage = 0;
       component.activeImageToggle = null;

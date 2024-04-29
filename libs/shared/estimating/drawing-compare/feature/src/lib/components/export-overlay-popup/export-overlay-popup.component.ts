@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { ExportService } from '../../services/export.service';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 @Component({
   selector: 'mep-export-overlay-popup',

@@ -4,8 +4,8 @@ import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/es
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
-import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.component';
+import { SavedOverlaysComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
+import { OverlaySettingsComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
