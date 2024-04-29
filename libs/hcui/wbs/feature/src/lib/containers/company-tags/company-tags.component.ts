@@ -103,7 +103,7 @@ export class CompanyTagsComponent {
                 })
               );
 
-              this.sortTagsByName(tags);
+              this.wbsTagsService.sortTagsByName(tags);
 
               return {
                 data: tags,
@@ -137,9 +137,5 @@ export class CompanyTagsComponent {
         this.translocoService.translate('workBreakdownStructure.workBreakdownData.deleteTagSuccess')
       );
     });
-  }
-
-  private sortTagsByName(tagList: { id: string; name: string; forestId: string; treeId: string }[]) {
-    tagList.sort((a, b) => a.name.localeCompare(b.name));
   }
 }
