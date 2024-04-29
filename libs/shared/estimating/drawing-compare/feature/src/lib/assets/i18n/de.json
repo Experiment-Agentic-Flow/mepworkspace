@@ -1,0 +1,23 @@
+{
+  "saveOverlayModal": {
+    "saveOverlayUniqueName": "Geben Sie bitte einen eindeutigen Name ein"
+  },
+  "savedOverlays": {
+    "title": "Gespeicherte Überlagerungen",
+    "view": "Ansicht",
+    "name": "Name"
+  },
+  "overlaySettings": {
+    "title": "Überlagerungseinstellungen",
+    "color": "Farbe",
+    "hide": "Ausblenden",
+    "transparency": "Transparenz"
+  },
+  "exportOverlayPopup": {
+    "title": "Überlagerung exportieren",
+    "description": "Nachfolgend finden Sie eine Liste ALLER in diesem Auftrag enthaltenen Überlagerungen. Wählen Sie eine oder mehrere aus, um sie zu exportieren.",
+    "exportButton": "Exportieren",
+    "cancelButton": "Abbrechen"
+  }
+}
+
