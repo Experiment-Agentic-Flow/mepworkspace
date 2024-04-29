@@ -1,5 +1,6 @@
 {
   "companyCategoryBreadcrumb": "Company Breakdowns",
+  "estimateCategoryBreadcrumb": "Estimate Breakdowns",
   "grid": {
     "name": "Name",
     "industry": "Industry",
