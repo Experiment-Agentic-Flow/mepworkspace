@@ -155,6 +155,67 @@ describe('WbsTagsService', () => {
     });
 
     describe('onDeleteTag', () => {
+        it('should delete a company tag', () => {
+            const deletedTag: WbsNode = {
+              id: '1',
+              nodeName: 'rewbs1',
+              treeId: 'tr1',
+              forestId: 'fr1',
+              deleted: false,
+            };
+      
+            const wbsFacade = TestBed.inject(WbsFacade);
+            const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      
+            wbsFacade.wbsNodes$ = of([
+              <any>{
+                id: '1',
+                nodeName: 'rewbs1',
+                treeId: 'tr1',
+                forestId: 'fr1',
+                deleted: false,
+              },
+              <any>{
+                id: '2',
+                nodeName: 'rewbs2',
+                treeId: 'tr2',
+                forestId: 'fr1',
+                deleted: false,
+              }]);
+      
+            const tagDeletedSuccessSubject = new BehaviorSubject(null);
+            wbsFacade.tagDeletedSuccess$ = tagDeletedSuccessSubject.asObservable();
+            const tagDeletedFailureSubject = new BehaviorSubject(null);
+            wbsFacade.tagDeletedFailure$ = tagDeletedFailureSubject.asObservable();
+            wbsFacade.selectedCategory$ = of({
+              id: '1',
+              name: 'categor1',
+              treeName: 'wbsCategory1',
+              forestId: 'fr1',
+              industry: DiscriminatorIndustry.Electrical,
+            });
+
+            const subject = TestBed.inject(WbsTagsService);
+      
+            const expectedDeletedTag: WbsNode = {
+              id: deletedTag.id,
+              nodeName: deletedTag.nodeName,
+              treeId: deletedTag.treeId,
+              forestId: deletedTag.forestId,
+              deleted: true,
+            };
+
+            subject.onDeleteTag(deletedTag.id);
+      
+            tagDeletedSuccessSubject.next(deletedTag);
+      
+            expect(bulkUpdateNodespy).toHaveBeenCalledWith(
+              [expectedDeletedTag],
+              expectedDeletedTag.forestId,
+              expectedDeletedTag.treeId
+            );
+          });
+
           it('should delete a tag', () => {
             const deletedTag: WbsNode = {
               id: '1234',
