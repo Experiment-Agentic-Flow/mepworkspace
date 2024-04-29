@@ -8,22 +8,17 @@ import { AssemblyLibrarySearchAdapterFactory } from './assembly-library-search-a
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { of } from 'rxjs';
 
 
 describe('AssemblyLibrarySearchAdapterFactory', () => {
-  let licenseFacade: LicenseFacade;
   let featureFlags = { CT_TrimbleCreatorReplacement: false } as FeatureToggleData;
 
   beforeEach(() => {
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const assemblyLibrarySearchServiceNewStub = MockService(AssemblyLibrarySearchServiceNew);
     const toastServiceStub = MockService(MepToastService);
-    licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: of(featureFlags),
-    });
     const assembliesApiStub = MockService(AssembliesApi, {
       featureDevTrimbleCreatorReplacement$: of(false),
     });
@@ -43,7 +38,6 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: AssemblyLibrarySearchServiceNew, useFactory: () => assemblyLibrarySearchServiceNewStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        { provide: LicenseFacade, useValue: licenseFacade }
         { provide: AssembliesApi, useFactory: () => assembliesApiStub },
       ],
     });
