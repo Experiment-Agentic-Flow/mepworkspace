@@ -4,6 +4,7 @@
       [filesOrFolders]="filesOrFolders$ | async"
       [selectedFileIds]="selectedFileIds$ | async"
       [rootFolderId]="rootFolderId"
+      [showCheckboxes] = "showCheckboxes"
       (onFolderIdActivated)="activateFolder($event)"
       (onFolderSelected)="onFolderSelectionChanged($event)"
     ></mep-tree-view-folders>
@@ -15,6 +16,7 @@
       [allActiveFilesSelected]="allActiveFilesSelected$ | async"
       [projectIsEmpty]="projectIsEmpty$ | async"
       [documentManagerRouteLink]="documentManagerRouteLink"
+      [multiSelectionEnabled]="multiSelectionEnabled"
       (toggleActiveFilesSelection)="toggleAllActiveFilesSelection()"
       (onFileSelectionChanged)="fileSelectionChanged($event)"
     ></mep-file-list>

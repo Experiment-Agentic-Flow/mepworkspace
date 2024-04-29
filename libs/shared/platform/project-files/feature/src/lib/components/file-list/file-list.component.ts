@@ -12,15 +12,23 @@ export class FileListComponent {
   @Input() projectIsEmpty: boolean;
   @Input() activeFiles: ConnectFileOrFolderItem[];
   @Input() documentManagerRouteLink: string;
+  @Input() multiSelectionEnabled: boolean = true;
 
   @Output() toggleActiveFilesSelection = new EventEmitter<void>();
   @Output() onFileSelectionChanged = new EventEmitter<ConnectFileOrFolderItem>();
 
+  selectedFileId: string = '';
   toggleAllActiveFilesSelection() {
     this.toggleActiveFilesSelection.emit();
   }
 
   fileSelectionChanged(file: ConnectFileOrFolderItem) {
-    this.onFileSelectionChanged.emit(file);
+    if (this.multiSelectionEnabled) {
+      this.onFileSelectionChanged.emit(file);
+    } else {
+      console.log('fileSelectionChanged', this.selectedFileId, file);
+      let selectedFile = this.activeFiles.find((f) => f.id === this.selectedFileId);
+      this.onFileSelectionChanged.emit(selectedFile);
+    }
   }
 }

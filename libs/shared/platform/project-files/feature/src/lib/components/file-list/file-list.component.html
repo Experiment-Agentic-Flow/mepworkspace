@@ -1,6 +1,7 @@
 <div id="files-table" *transloco="let t; read: 'projectFilesFeature'">
   <label id="all-files-label">
     <input
+      *ngIf="multiSelectionEnabled"
       id="all-files-checkbox"
       type="checkbox"
       [checked]="allActiveFilesSelected"
@@ -13,9 +14,20 @@
       <div id="all-files" *ngFor="let file of activeFiles">
         <label class="file-item-label">
           <input
+            *ngIf="multiSelectionEnabled"
             class="file-item-checkbox"
             type="checkbox"
             [checked]="file.selected"
+            (change)="fileSelectionChanged(file)"
+          />
+          <input
+            *ngIf="!multiSelectionEnabled"
+            class="file-item-checkbox"
+            type="radio"
+            name="singleSelectionGroup"
+            [id]="file.id"
+            [value]="file.id"
+            [(ngModel)]="selectedFileId"
             (change)="fileSelectionChanged(file)"
           />
           {{ file.name }}
