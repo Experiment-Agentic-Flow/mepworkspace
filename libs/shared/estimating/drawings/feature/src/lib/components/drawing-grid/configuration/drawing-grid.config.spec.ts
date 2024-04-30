@@ -63,10 +63,25 @@ describe('DrawingGridConfig', () => {
     expect(config).toBeTruthy();
   });
 
-  it('should provide the right columns ', () => {
+  it('should provide the right columns including drawing version if the feature flag is true ', () => {
     const dataFields = ['highlighter','', 'thumbnailPath', 'originalFileName', 'V1', 'hasAnnotations', 'status', 'scale', 'createdDate', 'previousVersions', 'blank1'];
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of(<any>{TruEst_LC_DrawingVersioning: true})
     const config = TestBed.inject(DrawingGridConfig);
 
+    expect(config.options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
+  });
+
+  it('should provide the right columns not including drawing version if the feature flag is false ', () => {
+    const dataFields = ['','thumbnailPath', 'originalFileName', 'hasAnnotations', 'status', 'scale', 'createdDate'];
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of(<any>{TruEst_LC_DrawingVersioning: false})
+    const config = TestBed.inject(DrawingGridConfig);
+
+    console.log(config.options.columns);
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
