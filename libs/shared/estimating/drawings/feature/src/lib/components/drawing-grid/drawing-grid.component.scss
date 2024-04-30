@@ -35,6 +35,13 @@
       border-top: none;
     }
   }
+
+  ::ng-deep #newDrawingsListGrid .dx-datagrid-revert-tooltip.dx-overlay.dx-widget.dx-visibility-change-handler{
+    display: none;
+  }
+  ::ng-deep #newDrawingsListGrid .dx-invalid-message.dx-invalid-message-always.dx-datagrid-invalid-message.dx-overlay.dx-widget.dx-visibility-change-handler{
+    display: none;
+  }
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row.row-expanded td {
     border-top: none;
     &:first-child  {
