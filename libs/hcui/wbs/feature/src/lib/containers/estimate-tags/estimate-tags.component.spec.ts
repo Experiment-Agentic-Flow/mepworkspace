@@ -5,7 +5,7 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsTagsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CommonModule } from '@angular/common';
 import { EstimateTagsGridConfig } from './configuration/estimate-tags-grid-config';
@@ -14,6 +14,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import CustomStore from 'devextreme/data/custom_store';
 import { WbsTagsService } from '../../services/wbs-tags.service';
+import { TestScheduler } from 'rxjs/testing';
 
 describe('EstimateTagsComponent', () => {
   @Component({
@@ -124,55 +125,85 @@ describe('EstimateTagsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should filter out null or undefined values from tagCreatedSuccess$', (done) => {
-    const fixture = TestBed.createComponent(EstimateTagsComponent);
-    const component = fixture.componentInstance;
-    const mockData: WbsNode = { id: '1', nodeName: 'Tag1', treeId: '', forestId: '' };
-    component['wbsFacade'].tagCreatedSuccess$ = of(null, undefined, mockData);
+  it('should handle tagCreatedSuccess$ emitting a series of falsy values before emitting a truthy value', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const testScheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
 
-    component.getTagCreatedSuccess().subscribe((value) => {
-      expect(value).toEqual(mockData);
-      done();
+    testScheduler.run(({ cold, expectObservable }) => {
+      const values = { a: null, b: undefined, c: '', d: 'tag1' };
+      const source = '   ----a-b-c-d|';
+      wbsFacade.tagCreatedSuccess$ = cold(source, values);
+
+      const fixture = TestBed.createComponent(EstimateTagsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const expected = '------   ----d|';
+      expectObservable(component.getTagCreatedSuccess()).toBe(expected, { d: 'tag1' });
     });
   });
 
-  it('should filter out null or undefined values from tagCreatedFailure$', (done) => {
-    const fixture = TestBed.createComponent(EstimateTagsComponent);
-    const component = fixture.componentInstance;
-    const mockError = new Error('Failure');
-    component['wbsFacade'].tagCreatedFailure$ = of(null, undefined, mockError);
+  it('should handle tagCreatedFailure$ emitting a series of falsy values before emitting an error', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const testScheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
 
-    component.getTagCreatedFailure().subscribe((value) => {
-      expect(value).toEqual(jasmine.any(Error));
-      done();
+    testScheduler.run(({ cold, expectObservable }) => {
+      const values = { a: null, b: undefined, c: '', d: 'error' };
+      const source = '   ----a-b-c-d|';
+      wbsFacade.tagCreatedFailure$ = cold(source, values);
+
+      const fixture = TestBed.createComponent(EstimateTagsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const expected = '------   ----d|';
+      expectObservable(component.getTagCreatedFailure()).toBe(expected, { d: 'error' });
     });
   });
 
-  // this one is still failing
-  // it('should filter out null or undefined values from tagDeletedFailure$', (done) => {
-  //   const fixture = TestBed.createComponent(EstimateTagsComponent);
-  //   const component = fixture.componentInstance;
-  //   const mockData: WbsNode = { id: '1', nodeName: 'Tag1', treeId: '', forestId: '' };
-  //   component['wbsFacade'].tagDeletedSuccess$ = of(mockData); // Fix: Pass only the first element of the mockData array
+  it('should handle tagDeletedSuccess$ emitting a series of falsy values before emitting a truthy value', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const testScheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
 
-  //   component.getTagDeletedSuccess().subscribe((value) => {
-  //     expect(value).toEqual(mockData[0]);
-  //     done();
-  //   });
-  // });
+    testScheduler.run(({ cold, expectObservable }) => {
+      const values = { a: null, b: undefined, c: '', d: 'tag1' };
+      const source = '   ----a-b-c-d|';
+      wbsFacade.tagDeletedSuccess$ = cold(source, values);
 
-  // this one still some errors
-  // it('should filter out null or undefined values from tagDeletedFailure$', (done) => {
-  //   const fixture = TestBed.createComponent(EstimateTagsComponent);
-  //   const component = fixture.componentInstance;
-  //   const mockError = new Error('Failure');
-  //   component['wbsFacade'].tagDeletedFailure$ = of(mockError[0]);
+      const fixture = TestBed.createComponent(EstimateTagsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-  //   component.getTagDeletedFailure().subscribe((value) => {
-  //     expect(value).toEqual(mockError);
-  //     done();
-  //   });
-  // });
+      const expected = '------   ----d|';
+      expectObservable(component.getTagDeletedSuccess()).toBe(expected, { d: 'tag1' });
+    });
+  });
+
+  it('should handle tagDeletedFailure$ emitting a series of falsy values and then an error', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const testScheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
+
+    testScheduler.run(({ cold, expectObservable }) => {
+      const values = { a: null, b: undefined, c: '', d: 'error' };
+      const source = '   ----a-b-c-d|';
+      wbsFacade.tagDeletedFailure$ = cold(source, values);
+
+      const fixture = TestBed.createComponent(EstimateTagsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const expected = '------   ----d|';
+      expectObservable(component.getTagDeletedFailure()).toBe(expected, { d: 'error' });
+    });
+  });
 
   describe('constructor', () => {
     it('should set the grid options', () => {
