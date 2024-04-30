@@ -262,7 +262,6 @@ export class AssembliesEffects {
         );
         const contentListManagerItemsIds = contentListManagerItems != null && contentListManagerItems.length > 0 ? contentListManagerItems.map((item) => item.sourceId) : [];
 
-
         let topazComponentsRequests: Observable<any>[] = [];
         let index = 0;
 
@@ -271,50 +270,30 @@ export class AssembliesEffects {
           index += this.Topaz_Query_Limit;
         }
 
-        let contentComponentsRequests: Observable<any>[] = this.getItemsContentListDetails(contentListManagerItemsIds);
+        let contentItemsRequests: Observable<any>[] = this.getItemsContentListDetails(contentListManagerItemsIds);
 
-        let contentRes = contentComponentsRequests == null || contentComponentsRequests.length == 0 ? of([]) : forkJoin(contentComponentsRequests).pipe(
+        let contentItemResponse  = contentItemsRequests == null || contentItemsRequests.length == 0 ? of([]) : forkJoin(contentItemsRequests).pipe(
           map((contentItems) => {
             contentItems = [].concat(...contentItems);
             const modifiedItems = contentListManagerItems.map((item) => {
               const matchingContentItem = contentItems.find((topazItem) => topazItem.id === item.sourceId);
-              return {
-                ...item,
-                itemDescription: matchingContentItem.description,
-                calculationBase: CalculationBaseType.Count,
-                measureType: MeasureType.Count,
-                size: matchingContentItem.itemProps.size,
-                price: matchingContentItem.itemProps.priceQuantity,
-                labor: matchingContentItem.itemProps.laborQuantity,
-                priceUnit: matchingContentItem.itemProps.unitPrice,
-                laborUnit: matchingContentItem.itemProps.laborHours,
-              };
+              return AssembliesHelper.convertContentListItemToAssemblyItemUi(matchingContentItem, item);
             });
             return modifiedItems;
           }));
 
-        let topazRes = topazComponentsRequests == null || topazComponentsRequests.length == 0 ? of([]) : forkJoin(topazComponentsRequests).pipe(
+        let topazResponse = topazComponentsRequests == null || topazComponentsRequests.length == 0 ? of([]) : forkJoin(topazComponentsRequests).pipe(
           map((items) => {
             items = [].concat(...items);
             const topazResponses = items.map((item) => AssembliesHelper.convertToTopazData(item));
             const modifiedItems = topazItems.map((item) => {
               const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
-              return {
-                ...item,
-                itemDescription: matchingTopazItem.itemDescription,
-                calculationBase: CalculationBaseType.Count,
-                measureType: matchingTopazItem.measureType,
-                size: matchingTopazItem.size,
-                price: matchingTopazItem.price,
-                labor: matchingTopazItem.labor,
-                priceUnit: matchingTopazItem.priceUnit,
-                laborUnit: matchingTopazItem.laborUnit,
-              };
+              return AssembliesHelper.convertTopaztemToAssemblyItemUi(matchingTopazItem, item);
             });
             return modifiedItems;
           }));
 
-        return forkJoin([topazRes, contentRes]).pipe(map(result => {
+        return forkJoin([topazResponse, contentItemResponse]).pipe(map(result => {
 
           return AssembliesActions.addAssemblyItems({ assemblyItems: [...result[0], ...result[1]] })
         },
