@@ -30,9 +30,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
       string searchNameAutoCount,
       string rotationOption,
       int confidenceSliderValue,
-      int customRotationEndValue = 0,
-      int customRotationStartValue = 0,
-      int intervalSliderValue = 0)
+      int intervalSliderValue = 0
+      )
     {
       LaunchPrimaryAutoCountSearch();
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
@@ -44,12 +43,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAutoCountPage.ClickRotationOption(rotationOption);
       if (rotationOption == "Custom Rotations")
       {
-        _graphicalTakeoffAutoCountPage.MoveCustomRotationEndSliderToValue(customRotationEndValue);
-        //small nap required to allow slider to reach final position
-        _waitHelper.PowerNap("medium");
-        _graphicalTakeoffAutoCountPage.MoveCustomRotationStartSliderToValue(customRotationStartValue);
-        //small nap required to allow slider to reach final position
-        _waitHelper.PowerNap("medium");
         _graphicalTakeoffAutoCountPage.MoveIntervalDegreesSliderToValue(intervalSliderValue);
         //small nap required to allow slider to reach final position
         _waitHelper.PowerNap("medium");
