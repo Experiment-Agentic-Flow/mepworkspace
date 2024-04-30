@@ -4,7 +4,8 @@ import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topa
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 import { ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { StateService as StateServiceOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { Observable } from 'rxjs';
+import { ContentListItem } from 'libs/shared/content/list-management/model/src/lib/content-list-item.model';
+import { Observable, forkJoin, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesDataAccessStateServiceOld extends StateServiceOld {
@@ -19,7 +20,7 @@ export class AssembliesDataAccessStateServiceOld extends StateServiceOld {
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesDataAccessStateService extends CustomAssembliesApi {
-  constructor(private discoverySearchService: DiscoverySearchService, 
+  constructor(private discoverySearchService: DiscoverySearchService,
     private contentListManagerService: ContentListManagerService
   ) {
     super();
@@ -29,12 +30,15 @@ export class AssembliesDataAccessStateService extends CustomAssembliesApi {
     return this.discoverySearchService.getMultipleItemsDetails(itemIds);
   }
 
-  getContentListItemsDetails(itemIds: string[]): Observable<any>[] {
+  getContentListItemsDetails(itemIds: string[]): Observable<ContentListItem[]> {
     let requests: Observable<any>[] = [];
     itemIds.forEach(itemId => {
       requests.push(this.contentListManagerService.getItem(itemId))
     });
-    return requests;
+
+
+    let contentItemResponse = requests == null || requests.length == 0 ? of([]) : forkJoin(requests);
+    return contentItemResponse;
   }
 }
 

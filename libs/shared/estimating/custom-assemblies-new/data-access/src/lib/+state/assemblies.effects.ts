@@ -269,10 +269,8 @@ export class AssembliesEffects {
           topazComponentsRequests.push(this.customAssembliesService.getTopazItemsDetails(topazItemIds.slice(index, index + this.Topaz_Query_Limit)));
           index += this.Topaz_Query_Limit;
         }
-
-        let contentItemsRequests: Observable<any>[] = this.customAssembliesService.getContentListItemsDetails(contentListManagerItemsIds);
-
-        let contentItemResponse  = contentItemsRequests == null || contentItemsRequests.length == 0 ? of([]) : forkJoin(contentItemsRequests).pipe(
+        
+        let contentItemResponse  = this.customAssembliesService.getContentListItemsDetails(contentListManagerItemsIds).pipe(
           map((contentItems) => {
             contentItems = [].concat(...contentItems);
             const modifiedItems = contentListManagerItems.map((item) => {

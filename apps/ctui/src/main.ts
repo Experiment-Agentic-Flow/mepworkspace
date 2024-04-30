@@ -21,8 +21,6 @@ import { ApplicationSettingsDataAccessStateService } from './app/module-services
 import { TermsStateService } from './app/module-services/terms-state.service';
 import { CtuiAssembliesStateServiceOld } from './app/module-services/ctui-assemblies-state.service';
 import { CtuiAssembliesApiService } from './app/module-services/ctui-assemblies-state.service';
-import { AssembliesDataAccessStateServiceOld } from './app/module-services/assemblies-data-access-state.service';
-import { AssembliesDataAccessStateService } from './app/module-services/assemblies-data-access-state.service';
 import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
 import { CtuiDiscoveryNAStateService } from './app/module-services/ctui-discovery-na-state.service';
 import {
@@ -74,7 +72,7 @@ import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcw
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { StateService as SharedAssembliesDataAccessStateServiceInterfaceOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { SharedAssembliesDataAccessModule  } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { AssembliesDataAccessStateService, AssembliesDataAccessStateServiceOld, SharedAssembliesDataAccessModule  } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
   AssembliesGuard as AssembliesGuardOld,
   AssemblyItemsUpdateMonitor as AssemblyItemsUpdateMonitorOld,
