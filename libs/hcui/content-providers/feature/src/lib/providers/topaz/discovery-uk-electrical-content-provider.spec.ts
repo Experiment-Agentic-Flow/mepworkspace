@@ -29,7 +29,6 @@ describe('Discovery Uk Electrical Content Provider', () => {
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
-      isTopazExtendedAttributesEnabled$: of(true),
     });
 
     TestBed.configureTestingModule({
@@ -74,7 +73,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
     const expectedConfig = { provider: 'uk-elec' } as any;
     const configFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.ElectricalUK, LaborUnits.TrimbleLabor, true)
+      .withArgs(TopazComponentProvider.ElectricalUK, LaborUnits.TrimbleLabor)
       .and.returnValue(of(expectedConfig));
 
     const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
