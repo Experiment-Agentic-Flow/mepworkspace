@@ -54,9 +54,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
 
     public void SearchForFavoritesInGraphical(int index = 1)
     {
-      //_waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _contentSearchPage.ClickFavoritesLink();
-      //_waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _contentSearchPage.ClickFavoritesFirstItem(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
