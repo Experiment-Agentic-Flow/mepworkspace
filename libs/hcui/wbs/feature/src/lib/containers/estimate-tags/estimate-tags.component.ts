@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/shared/estimating/wbs/feature';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, Observer, filter, lastValueFrom, map, of, raceWith, take } from 'rxjs';
+import { Observable, lastValueFrom, map, of, take } from 'rxjs';
 import CustomStore from 'devextreme/data/custom_store';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsTagsService } from '../../services/wbs-tags.service';

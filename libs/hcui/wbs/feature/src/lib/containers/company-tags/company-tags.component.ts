@@ -8,8 +8,8 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
-import { Observable, of, Observer, lastValueFrom } from 'rxjs';
-import { filter, map, raceWith, take } from 'rxjs/operators';
+import { Observable, of, lastValueFrom } from 'rxjs';
+import { map, take } from 'rxjs/operators';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import CustomStore from 'devextreme/data/custom_store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -34,9 +34,6 @@ import { WbsTagsService } from '../../services/wbs-tags.service';
 })
 export class CompanyTagsComponent {
   gridOptions: MEPGridOptions;
-  categoryDetails: { id: string; name: string; treeName: string; forestId: string };
-  defaultTagsCopies: WbsNode[];
-  deletedWbsNodes: WbsNode[] = [];
   translationScope: ProviderScope;
   isTranslationLoaded$: Observable<boolean> = of(false);
 
@@ -62,10 +59,6 @@ export class CompanyTagsComponent {
       });
 
     this.handleSuccessEvents();
-
-    this.wbsFacade.selectedCategory$
-      .pipe(takeUntilDestroyed())
-      .subscribe((selectedCategory) => (this.categoryDetails = selectedCategory));
 
     this.wbsFacade.wbsNodes$.pipe(takeUntilDestroyed()).subscribe((wbsNodes) => {
       this.wbsNodes = cloneDeep(wbsNodes);

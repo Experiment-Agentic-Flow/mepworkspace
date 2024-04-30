@@ -168,30 +168,6 @@ describe('CompanyTagsComponent', () => {
       expect(component.gridOptions.columns).toEqual(columns);
     });
 
-    it('should set the categoryDetails from wbs state', () => {
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const expectedSelectedCategory: {
-        id: string;
-        name: string;
-        treeName: string;
-        forestId: string;
-        industry: DiscriminatorIndustry;
-      } = {
-        id: '1',
-        name: 'a1',
-        treeName: 't1',
-        forestId: 'f1',
-        industry: DiscriminatorIndustry.Electrical,
-      };
-      wbsFacade.selectedCategory$ = of(expectedSelectedCategory);
-
-      const fixture = TestBed.createComponent(CompanyTagsComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.categoryDetails).toEqual(expectedSelectedCategory);
-    });
-
     it('should load the store with the sorted tags list from wbsNodes$', () => {
       const columns = [
         {
