@@ -44,9 +44,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     private static LengthData _expected3SegmentLengthData;
     private static LengthData _expected1SegmentLengthData;
     private static LengthData _threeSegmentImperial;
-    private static LengthData _oneSegmentImperial;
     private static LengthData _threeSegmentMetric;
-    private static LengthData _oneSegmentMetric;
     #endregion Length Data
 
     #region Private Variables
@@ -55,7 +53,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private LC_AssertHelper _assertHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private SettingsStyleHelper _settingsStyleHelper;
     private WaitHelper _waitHelper;
@@ -71,7 +68,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      LC_AssertHelper assertHelper,
-     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      SettingsStyleHelper settingsStyleHelper,
      WaitHelper waitHelper,
@@ -82,7 +78,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _settingsStyleHelper = settingsStyleHelper;
       _waitHelper = waitHelper;
@@ -93,9 +88,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _expectedLinkState = common[14];
       _threeSegmentImperial = data[3];
       _threeSegmentMetric = data[5];
-      _oneSegmentImperial = data[2];
-      _oneSegmentMetric = data[4];
-
   }
 
     #endregion Constructor
@@ -200,7 +192,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
-
 
   private void UnlinkedLength3SegmentPropertiesValidation()
     {
