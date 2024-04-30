@@ -1,16 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import {
-  manufacturerPricingUpdateDisconnected,
-  pricingUpdateCompleted,
-  checkingPrices,
-  applyingPrices,
-  pricingUpdateFailed,
-  manufacturerPricingUpdate,
-  createManufacturerPriceUpdateConnection,
-  disconnectManufacturerPriceUpdate,
-} from './manufacturer-price-update.actions';
-import { map, switchMap, filter } from 'rxjs/operators';
+import * as ManufacturerPriceUpdateActions from './manufacturer-price-update.actions';
+import { map, switchMap, filter, catchError } from 'rxjs/operators';
 import { merge, of } from 'rxjs';
 import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import {
@@ -43,7 +34,7 @@ export class ManufacturerPriceUpdateEffects {
 
   createManufacturerPriceUpdateConnection$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(createManufacturerPriceUpdateConnection),
+      ofType(ManufacturerPriceUpdateActions.createManufacturerPriceUpdateConnection),
       switchMap((action) => {
         const hub = {
           url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.manufacturerPriceUpdateId}`,
@@ -57,7 +48,7 @@ export class ManufacturerPriceUpdateEffects {
 
   disconnectManufacturerPriceUpdate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(disconnectManufacturerPriceUpdate),
+      ofType(ManufacturerPriceUpdateActions.disconnectManufacturerPriceUpdate),
       switchMap((action) => {
         const hub = {
           url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.manufacturerPriceUpdateId}`,
@@ -75,25 +66,25 @@ export class ManufacturerPriceUpdateEffects {
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onCheckingPrices$ = hub.on(ManufacturerPriceUpdateStatus.CheckingPrices).pipe(
           map(() => {
-            return checkingPrices();
+            return ManufacturerPriceUpdateActions.checkingPrices();
           })
         );
 
         const onApplyingPrices$ = hub.on(ManufacturerPriceUpdateStatus.ApplyingPrices).pipe(
           map(() => {
-            return applyingPrices();
+            return ManufacturerPriceUpdateActions.applyingPrices();
           })
         );
 
         const onPricingUpdateCompleted$ = hub.on(ManufacturerPriceUpdateStatus.PricingUpdateCompleted).pipe(
           map(() => {
-            return pricingUpdateCompleted();
+            return ManufacturerPriceUpdateActions.pricingUpdateCompleted();
           })
         );
 
         const onPricingUpdateFailed$ = hub.on(ManufacturerPriceUpdateStatus.PricingUpdateFailed).pipe(
           map(() => {
-            return pricingUpdateFailed();
+            return ManufacturerPriceUpdateActions.pricingUpdateFailed();
           })
         );
 
@@ -113,17 +104,28 @@ export class ManufacturerPriceUpdateEffects {
       ofType(signalrDisconnected),
       filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
       map(() => {
-        return manufacturerPricingUpdateDisconnected();
+        return ManufacturerPriceUpdateActions.manufacturerPricingUpdateDisconnected();
       })
     )
   );
 
   manufacturerPricingUpdate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(manufacturerPricingUpdate),
+      ofType(ManufacturerPriceUpdateActions.manufacturerPricingUpdate),
       switchMap((action: any) => {
         return this.manufacturerPriceUpdateService
           .manufacturerPricingUpdate(action.groupId, action.estimateId, action.acceptMockPriceUpdates)
+          .pipe(map(() => ({ type: 'NO_ACTION' })));
+      })
+    )
+  );
+
+  applyManufacturerPriceUpdates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates),
+      switchMap((action) => {
+        return this.manufacturerPriceUpdateService
+          .applyManufacturerPriceUpdates(action.estimateId, action.requestId)
           .pipe(map(() => ({ type: 'NO_ACTION' })));
       })
     )

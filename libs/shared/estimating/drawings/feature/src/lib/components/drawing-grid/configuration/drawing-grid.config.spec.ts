@@ -1,10 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 import { DrawingGridConfig } from './drawing-grid.config';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { of } from 'rxjs';
 
 describe('DrawingGridConfig', () => {
   const DrawingGridColumnDefinitionMock = {
+    highlighter: {
+      dataField: 'highlighter',
+    },
     selection: {
       dataField: '',
     },
@@ -30,6 +34,18 @@ describe('DrawingGridConfig', () => {
     uploaded: {
       dataField: 'createdDate',
     },
+    showHidePreviousVersions: {
+      dataField: 'previousVersions',
+    },
+    blank1: {
+      dataField: 'blank1',
+    }
+  };
+
+  const LicenseFacadeStub = {
+    featureFlagData$: of({
+      TruEst_LC_DrawingVersioning: true,
+    })
   };
 
   beforeEach(() => {
@@ -37,6 +53,7 @@ describe('DrawingGridConfig', () => {
       providers: [
         DrawingGridConfig,
         { provide: DrawingGridColumnDefinition, useValue: DrawingGridColumnDefinitionMock },
+        { provide: LicenseFacade, useValue: LicenseFacadeStub },
       ],
     });
   });
@@ -47,7 +64,7 @@ describe('DrawingGridConfig', () => {
   });
 
   it('should provide the right columns ', () => {
-    const dataFields = ['', 'thumbnailPath', 'originalFileName', 'V1', 'hasAnnotations', 'status', 'scale', 'createdDate'];
+    const dataFields = ['highlighter','', 'thumbnailPath', 'originalFileName', 'V1', 'hasAnnotations', 'status', 'scale', 'createdDate', 'previousVersions', 'blank1'];
     const config = TestBed.inject(DrawingGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

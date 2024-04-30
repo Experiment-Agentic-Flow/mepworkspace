@@ -393,9 +393,8 @@ describe('Assemblies Reducer', () => {
     });
 
     const newState = reducer(state, selectListItemsAction);
-    expect(newState).toEqual({ ...state, selectedList: selectedList });
+    expect(newState).toEqual({ ...state, selectedList: selectedList, selectedAssembly: null });
   });
-
 
 
   it('createListFailure - should  set error', () => {
@@ -607,6 +606,17 @@ describe('Assemblies Reducer', () => {
       const expectedItem = true;
 
       const selectAssemblyAction = AssembliesActions.saveAssembly({ name: 'name', assemblyItems: [] });
+
+      const newState = reducer(initialState, selectAssemblyAction);
+      expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
+    });
+  });
+
+  describe('saveNewAssembly', () => {
+    it('should set isSpinnerVisible on true', () => {
+      const expectedItem = true;
+
+      const selectAssemblyAction = AssembliesActions.saveNewAssembly({ name: 'name', assemblyItems: [] });
 
       const newState = reducer(initialState, selectAssemblyAction);
       expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });

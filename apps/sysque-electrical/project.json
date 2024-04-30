@@ -183,7 +183,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "apps/sysque-electrical/jest.config.js"
+        "jestConfig": "apps/sysque-electrical/jest.config.js",
+        "tsConfig": "apps/sysque-electrical/tsconfig.spec.json"
       },
       "configurations": {
         "ci": {

@@ -23,6 +23,7 @@ namespace sxui_e2e.Pages
     private By _byBillingState = By.CssSelector(".state-item");
     private By _byBillingStateDropDownArrow = By.Id("dropDownBillingState");
     private By _byBillingStateEntry = By.Id("inputBillingState");
+    private By _byBomName = By.Id("bomName");
     private By _byBreadcrumbBom = By.CssSelector("a#bomName");
     private By _byButtonBack = By.Id("backToPreviousPage");
     private By _byButtonConfirmation = By.Id("modalSubmit");
@@ -48,14 +49,18 @@ namespace sxui_e2e.Pages
     private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byItemRowSelector = By.CssSelector(".row-selector.read-only-cell[role='gridcell']");
     private By _byItemsGridDescription = By.CssSelector("[data-test-field='componentName']");
+    private By _byLastEditedBy = By.Id("editedByValue");
+    private By _byLastEditElapsedTime = By.Id("timeAgoValue");
     private By _byOrderNumber = By.Id("purchaseOrderNumber");
     private By _byOrderStatus = By.Id("selectedStatus");
     private By _byOrderStatusDropdownArrow = By.CssSelector("#dropDownOrderStatus > div > span");
     private By _byOrderStatusDropdownList = By.CssSelector("#dropDownOrderStatus div[role='option']");
+    private By _byProjectName = By.Id("projectName");
     private By _byRequiredDateInput = By.Id("inputRequiredByDate");
     private By _byRowSelected = By.CssSelector(".dx-selection");
     private By _bySameAddressAsBilling = By.Id("sameAddressCheckbox");
     private By _bySendOrderToastSuccess = By.Id("sendOrderToastSuccess");
+    private By _bySupplierName = By.Id("supplierValue");
     private By _byTabInactive = By.CssSelector("[class='tab medium']");
     private By _byTabParent = By.CssSelector("modus-tabs");
     private By _byTotalOrderCost = By.Id("totalCostValue");
@@ -159,6 +164,7 @@ namespace sxui_e2e.Pages
     public string ReturnBillingPostalCode(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byBillingPostalCode, attributeValue);
 
     public string ReturnBillingState(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byBillingStateEntry, attributeValue);
+    public string ReturnBomName() => ActionsHelper.ReturnText(_byBomName);
 
     public string ReturnDeliveryMethod(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byDeliveryMethodEntry, attributeValue);
 
@@ -169,12 +175,15 @@ namespace sxui_e2e.Pages
     public string ReturnInvalidQuantityMessage() => ActionsHelper.ReturnText(_byInvalidQuantityMessage);
 
     public int ReturnItemCount() => ActionsHelper.ReturnCount(_byItemRowSelector, Times.FIVE_SECONDS);
-
+    public string ReturnLastEditElapsedTime() => ActionsHelper.ReturnText(_byLastEditElapsedTime);
+    public string ReturnLastEditUsername() => ActionsHelper.ReturnText(_byLastEditedBy);
     public string ReturnOrderNumber() => ActionsHelper.ReturnText(_byOrderNumber);
 
     public string ReturnOrderStatus() => ActionsHelper.ReturnText(_byOrderStatus);
+    public string ReturnProjectName() => ActionsHelper.ReturnText(_byProjectName);
 
     public string ReturnRequiredByDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byRequiredDateInput, attributeValue);
+    public string ReturnSupplierName() => ActionsHelper.ReturnText(_bySupplierName);
 
     public string ReturnTotalCost() => ActionsHelper.ReturnText(_byTotalOrderCost);
 

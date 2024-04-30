@@ -18,11 +18,14 @@ import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { IImageLabel } from '../../models/image-label-interface';
+import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
   let fixture: ComponentFixture<CategoryScopeComponent>;
   const mockCategoryScopeFacade = {
+    registerControllers: jest.fn(),
+    sendDrawingOptions: jest.fn(),
     tooltipMouseEnter: jest.fn(),
     getLocalStorageUpdate: jest.fn().mockReturnValue(new BehaviorSubject<string>('test')),
     updateMenuItems: jest.fn(),
@@ -37,7 +40,11 @@ describe('CategoryScopeComponent', () => {
     updateLocalStorage: jest.fn().mockReturnValue([]),
     deleteItem: jest.fn().mockRejectedValue(DeleteItemReturnCodes.Success),
     getAddFamilyInformationDialogType: jest.fn().mockReturnValue(''),
-    createAddFamilyInformationBasedOnItemType: jest.fn().mockReturnValue([])
+    createAddFamilyInformationBasedOnItemType: jest.fn().mockReturnValue([]),
+    getLocalStorage: jest.fn(),
+    windowKey: {
+      next: jest.fn()
+    }
   };
 
   const fittingItem1: Item = {
@@ -99,7 +106,10 @@ describe('CategoryScopeComponent', () => {
     linePattern: '',
     length: '',
     serviceTypes: [],
-    supportDiscipline: ''
+    supportDiscipline: '',
+    parameters: undefined,
+    oldMaterial: '',
+    csvName: ''
   };
 
   const fittingItem2: Item = {
@@ -161,7 +171,10 @@ describe('CategoryScopeComponent', () => {
     linePattern: '',
     length: '',
     serviceTypes: [],
-    supportDiscipline: ''
+    supportDiscipline: '',
+    parameters: undefined,
+    oldMaterial: '',
+    csvName: ''
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -221,7 +234,10 @@ describe('CategoryScopeComponent', () => {
     linePattern: '',
     length: '',
     serviceTypes: [],
-    supportDiscipline: ''
+    supportDiscipline: '',
+    parameters: undefined,
+    oldMaterial: '',
+    csvName: ''
   };
 
   beforeEach(() => {
@@ -271,6 +287,159 @@ describe('CategoryScopeComponent', () => {
     component.onCategoryChanged(event);
 
     expect(spy).toHaveBeenCalledWith(event);
+  });
+
+  it('should not send drawing options if key is not "sp"', () => {
+    component.key = 'adf';
+    const item: Item = {
+      name: 'test', itemType: 'type',
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
+    }; 
+    const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
+
+    component.onItemClick(item);
+
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should send drawing options if key is "sp"', () => {
+    component.key = 'sp';
+    const item: Item = {
+      name: 'test', itemType: 'type',
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
+    }; 
+    const dockedState = { selectedSystem: 'system', selectedCategory: 'category', onlyFittingProcess: false, isHangerNeeded: false }; // Update with your actual DockedState structure
+    jest.spyOn(mockCategoryScopeFacade, 'getLocalStorage').mockReturnValue(dockedState);
+    const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
+
+    component.onItemClick(item);
+
+    const expectedDrawingObject: DockableDrawingObject = {
+      systemSelected: dockedState.selectedSystem,
+      categorySelected: dockedState.selectedCategory,
+      itemName: item.name,
+      itemType: item.itemType,
+      isProcessOnlyFitting: dockedState.onlyFittingProcess,
+      isSysQueConnectOn: false,
+      isHangerNeeded: dockedState.isHangerNeeded,
+    };
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DrawingCommand, expectedDrawingObject);
   });
 
   it('should return correct label and hasDescription when imageDescriptionType is IFN', () => {
@@ -332,7 +501,10 @@ describe('CategoryScopeComponent', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -400,7 +572,10 @@ describe('CategoryScopeComponent', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -468,7 +643,10 @@ describe('CategoryScopeComponent', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -536,7 +714,10 @@ describe('CategoryScopeComponent', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -638,7 +819,10 @@ describe('CategoryScopeComponent', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
@@ -774,7 +958,10 @@ describe('CategoryScopeComponent', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
     component.updateMenuItems(item);
 
@@ -847,7 +1034,10 @@ describe('CategoryScopeComponent', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
     component.updateMenuItems(item);
 
@@ -915,7 +1105,10 @@ describe('CategoryScopeComponent', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
     component.updateMenuItems(item);
 

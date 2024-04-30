@@ -3,7 +3,6 @@
  */
 
 import {
-  ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   ElementRef,
@@ -17,7 +16,7 @@ import {
   Output,
   QueryList,
   ViewChild,
-  ViewChildren,
+  ViewChildren
 } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -37,7 +36,9 @@ import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { IImageLabel } from '../../models/image-label-interface';
 import { ITooltip } from '../../../../../../shared/ui/src/lib/components/sysque-tooltip/sysque-tooltip-types';
+import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { AddFamilyInformationTypeDialog, FamilyInformationItem } from '../../models/family-information-model';
+import { MenuItems } from '../../models/menu-items';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -48,16 +49,17 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() manageMode: boolean;
-  @Output() categoryChanged: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedCategory: string;
   @Input() fittingsList: Item[];
   @Input() selectedSystem: any;
   @Input() key: string;
   @Output() copiedItemListChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() showInEnclosingFolder: EventEmitter<Item> = new EventEmitter<Item>();
+  @Output() categoryChanged: EventEmitter<any> = new EventEmitter<any>();
+  
   public windowName: string;
   public fittings: Item[];
-  public defaultItems: any;
+  public defaultItems: MenuItems[];
   public isSelectBoxVisible = false;
   public isMenuUpdated = false;
   public isLoading = false;
@@ -73,11 +75,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public isButtonNoDisabled = true;
   public rightClickOption = '';
   public itemName = '';
-  public dockedState = new SysqueElectricalState();
-  public targetWidth: number = window.innerWidth - 300;
-  public targetHeight: number;
-  public imageContainerWidth: number;
   public imageLabel: IImageLabel;
+  public isDrawing = false;
   // this one can be any,
   // because will be used in the clearTimeout-browser-function
   public tooltipTimeout: any;
@@ -88,8 +87,14 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   private dialogType$: Observable<AddFamilyInformationTypeDialog>;
   private dialogTypeSubscription: Subscription;
   private item: Item;
+  private dockedState: SysqueElectricalState;
+  private currentParentItem: string;
 
-  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, private zone: NgZone, public cdr: ChangeDetectorRef) {}
+  constructor(
+    @Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade,
+    private zone: NgZone,
+    public cdr: ChangeDetectorRef
+  ) {}
 
   public ngOnInit(): void {
     if (this.categoryList$) {
@@ -99,7 +104,28 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         }
       });
     }
+    this.categoryFacade.windowKey.next(this.key);
+    this.categoryFacade.registerControllers();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
+  }
+
+  public onItemClick(item: Item): void {
+    // If the active window from where the item was clicked is not Dockable return
+    if (this.key !== 'sp') {
+      return;
+    }
+    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    const dockableDrawingObjectProperties: DockableDrawingObject = {
+      systemSelected: this.dockedState.selectedSystem,
+      categorySelected: this.dockedState.selectedCategory,
+      itemName: item.name,
+      itemType: item.itemType,
+      isProcessOnlyFitting: this.dockedState.onlyFittingProcess,
+      isSysQueConnectOn: false,
+      isHangerNeeded: this.dockedState.isHangerNeeded,
+    };
+
+    this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
   }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -180,11 +206,16 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
-    this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory, this.windowName, this.selectedCategory);
+    this.defaultItems = this.categoryFacade.menuItemsUpdate(
+      item,
+      this.defaultCategory,
+      this.windowName,
+      this.selectedCategory
+    );
     this.isMenuUpdated = true;
   }
 
-  public onContextMenuShowing(event,item): void {
+  public onContextMenuShowing(event, item): void {
     this.updateMenuItems(item);
     this.contextMenus.forEach((contextMenu) => {
       if (contextMenu !== event.component) {
@@ -194,8 +225,52 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.showTooltip = false;
   }
 
+  private contextMenuDrawingOption(optionClicked: { parentId: string; text: string }, item: Item): boolean {
+    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+
+    let dockableDrawingObjectProperties: DockableDrawingObject = {
+      systemSelected: this.dockedState.selectedSystem,
+      categorySelected: this.dockedState.selectedCategory,
+      itemName: item.name,
+      isCutIn: false,
+    };
+
+    if (optionClicked.parentId) {
+      const menuItem = this.defaultItems.find((item) => item.id === optionClicked.parentId);
+      dockableDrawingObjectProperties = {
+        ...dockableDrawingObjectProperties,
+        optionSelected: menuItem.text,
+        sizeSelected: optionClicked.text,
+        isCutIn: menuItem.text === GlobalConstants.TakeOffCutIn,
+      };
+    } else if (
+      optionClicked.text !== GlobalConstants.TakeOffAsMultiRackHanger &&
+      optionClicked.text !== GlobalConstants.PlaceHanger
+    ) {
+      return false;
+    } else if (optionClicked.text === GlobalConstants.TakeOffAsMultiRackHanger) {
+      dockableDrawingObjectProperties = {
+        ...dockableDrawingObjectProperties,
+        optionSelected: optionClicked.text,
+        isCutIn: false,
+      };
+    } else if (optionClicked.text === GlobalConstants.PlaceHanger) {
+      dockableDrawingObjectProperties = {
+        ...dockableDrawingObjectProperties,
+        optionSelected: optionClicked.text,
+      };
+    }
+
+    this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
+    return true;
+  }
+
   public onContextMenuItemClick($event, item: Item, i: number): void {
-    switch ($event.itemData.text.toLowerCase()) {
+    const itemClicked = $event.itemData;
+    if (this.contextMenuDrawingOption(itemClicked, item)) {
+      return;
+    }
+    switch (itemClicked.text.toLowerCase()) {
       case GlobalConstants.DownloadLatestFitting: {
         this.downloadFittingLogic(item, i);
         break;
@@ -219,13 +294,11 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       }
       case GlobalConstants.Edit: {
         item.isFromEdit = true;
-        this.categoryFacade.updateLocalStorage(GlobalConstants.FAMILY_INFIORMATION_ITEM, item);
         this.categoryFacade.getAddFamilyInformationDialogType(item);
         break;
       }
       case GlobalConstants.Duplicate: {
         item.isFromDuplicate = true;
-        this.categoryFacade.updateLocalStorage(GlobalConstants.FAMILY_INFIORMATION_ITEM, item);
         this.categoryFacade.getAddFamilyInformationDialogType(item);
         break;
       }

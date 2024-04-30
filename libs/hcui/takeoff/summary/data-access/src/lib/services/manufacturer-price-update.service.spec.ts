@@ -52,4 +52,19 @@ describe('ManufacturerPriceUpdateService', () => {
       expect(request.request.body).toEqual(manufacturerPrices);
     });
   });
+
+  describe('applyManufacturerPriceUpdates', () => {
+    it('should call httpClient get with correct URL', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ManufacturerPriceUpdateService);
+      const manufacturerPrices = { estimateId: 'estimateId' , requestId: 'requestId'};
+
+      subject.applyManufacturerPriceUpdates('estimateId', 'requestId').subscribe();
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const expectedUrl = estimateLineItemURI + '/price/applymanufacturerpriceupdates';
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual(manufacturerPrices);
+    });
+  });
 });

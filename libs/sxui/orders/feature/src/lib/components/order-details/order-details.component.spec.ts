@@ -2354,12 +2354,12 @@ describe('OrderDetailsComponent', () => {
 
       describe('Required Field >', () => {
         ['required-date'].forEach((selector) => {
-          it('should not display fields as required', () => {
+          it('should display fields as required', () => {
             fixture.detectChanges();
 
             const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${selector}']`))
               .nativeElement as HTMLLabelElement;
-            expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
+            expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
           });
         });
       });

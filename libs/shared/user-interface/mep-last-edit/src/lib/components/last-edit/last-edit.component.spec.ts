@@ -70,10 +70,10 @@ describe('lastTimeEdited', () => {
 
 
   describe('lastTimeEdited', () => {
-    it('should set editedBy to " " if it is null', () => {
+    it('should set editedBy to null if modifiedBy is null', () => {
       component.modifiedBy = null;
       component.lastTimeEdited();
-      expect(component.editedBy).toEqual('');
+      expect(component.editedBy).toBeNull();
     });
 
     it('should set editedBy', () => {
@@ -82,10 +82,10 @@ describe('lastTimeEdited', () => {
       expect(component.modifiedBy).toEqual('User1');
     });
 
-    it('should set timeAgo to "-" if lastModifiedDate is null', () => {
+    it('should set timeAgo to null if lastModifiedDate is null', () => {
       component.lastModifiedDate = null;
       component.lastTimeEdited();
-      expect(component.timeAgo).toEqual('-');
+      expect(component.timeAgo).toBeNull();
     });
 
     it('should set timeAgo to "minutes ago" format if lastModifiedDate is within the last hour', () => {
@@ -130,18 +130,18 @@ describe('lastTimeEdited', () => {
 
   describe('shouldDisplayLastEdit', () => {
     it('should return false if lastModifiedDate is null', () => {
-      component.lastModifiedDate = null;
+      component.editedBy = null;
       expect(component.shouldDisplayLastEdit()).toBeFalse();
     });
 
     it('should return false if modifiedBy is null', () => {
-      component.modifiedBy = null;
+      component.editedBy = null;
       expect(component.shouldDisplayLastEdit()).toBeFalse();
     });
 
     it('should return true if lastModifiedDate and modifiedBy are not null', () => {
-      component.lastModifiedDate = new Date();
-      component.modifiedBy = 'Test User';
+      component.lastModified = new Date();
+      component.editedBy = 'Test User';
       expect(component.shouldDisplayLastEdit()).toBeTrue();
     });
   });

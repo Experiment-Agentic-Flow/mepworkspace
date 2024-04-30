@@ -19,7 +19,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/electricaldomain/protectivedevice/feature/jest.config.ts"
+        "jestConfig": "libs/electricaldomain/protectivedevice/feature/jest.config.ts",
+        "tsConfig": "libs/electricaldomain/protectivedevice/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/electricaldomain-protectivedevice-feature"]
     }

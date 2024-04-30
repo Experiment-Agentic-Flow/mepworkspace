@@ -8,11 +8,9 @@ import { PopupDialog } from '../popup-dialog.interface';
 
 export class ProjectDataDialog implements PopupDialog {
   create(sysquePopupConfig: SysquePopupConfig): any {
-    sysquePopupConfig.component = ProjectDataComponent;
-    sysquePopupConfig.data = [];
-    sysquePopupConfig.component.data = sysquePopupConfig.data;
-    sysquePopupConfig.width = 700;
-    sysquePopupConfig.height = 760;
+    sysquePopupConfig.component = ProjectDataComponent;      
+    sysquePopupConfig.width = 600;
+    sysquePopupConfig.height = 620;
     sysquePopupConfig.componentTitle = 'Project Data';
   }
 }

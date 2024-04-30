@@ -20,6 +20,7 @@ describe('SysqueDatagridSizeRangeComponent', () => {
     component.dataGrid.sizeRangeItems = [
       {
         id: 1,
+        isChecked: 1,
         'width1': 10,
         'width2': 20,
         'height1': 30,
@@ -30,9 +31,10 @@ describe('SysqueDatagridSizeRangeComponent', () => {
     component.selectedMinSizeRange = 'test';
     component.sizeMaxRanges = ['test'];
     component.sizeMinRanges = ['test'];
-    component.selectedItem = [
+    component.selectedRows = [
       {
         id: 1,
+        isChecked: 1,
         'width1': 10,
         'width2': 20,
         'height1': 30,
@@ -60,7 +62,7 @@ describe('SysqueDatagridSizeRangeComponent', () => {
   });
 
   it('should set the selectedItem', () => {
-    expect(component.selectedItem).toBeDefined();
+    expect(component.selectedRows).toBeDefined();
   });
 
   it('should set the selectedRowKeys', () => {
@@ -111,10 +113,10 @@ describe('SysqueDatagridSizeRangeComponent', () => {
 
   it('should update selectedItem and selectedRowKeys based on minSelectedItems and maxSelectedItems', () => {
     component.dataGrid.sizeRangeItems = [  
-      { id: 1, Width1: 10, Height1: 20 },
-      { id: 2, Width1: 30, Height1: 40 },
-      { id: 3, Width1: 50, Height1: 60 },
-      { id: 4, Width1: 70, Height1: 80 },
+      { id: 1, isChecked: 1, Width1: 10, Height1: 20 },
+      { id: 2, isChecked: 1, Width1: 30, Height1: 40 },
+      { id: 3, isChecked: 0, Width1: 50, Height1: 60 },
+      { id: 4, isChecked: 0, Width1: 70, Height1: 80 },
     ];
     component.minSelectedItems = [
       { id: 2, Width1: 30, Height1: 40 }
@@ -124,9 +126,14 @@ describe('SysqueDatagridSizeRangeComponent', () => {
     ];
     component.onMinSizeRangeChanged('30');
     component.onMaxSizeRangeChanged('50');
-    expect(component.selectedItem).toEqual([{ id: 2, Width1: 30, Height1: 40 }, { id: 3, Width1: 50, Height1: 60 }]);
+    expect(component.selectedRows).toEqual([{ id: 2, isChecked: 1, Width1: 30, Height1: 40 }, { id: 3, isChecked: 0, Width1: 50, Height1: 60 }]);
     expect(component.selectedRowKeys).toEqual([2, 3]);
   });
 
+  it('should call onSelectionChanged', () => {
+    jest.spyOn(component, 'onSelectionChanged');
+    component.onSelectionChanged({ selectedRowsData: [] });
+    expect(component.onSelectionChanged).toHaveBeenCalled();
+  });
 
 });
