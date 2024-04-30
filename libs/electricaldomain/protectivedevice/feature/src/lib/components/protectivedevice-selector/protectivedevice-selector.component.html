@@ -41,7 +41,7 @@
                                         [(ngModel)]="item.rating">
                                         <mat-option class="dropdown-input-text dropdown-option-notick"
                                             *ngFor="let rating of item!.ratings" [value]="rating">
-                                            rating == -1 ? {{t('pd.general.auto')}} : rating
+                                            {{rating == -1 ? t('pd.general.auto') : rating}}
                                         </mat-option>
                                     </mat-select>
                                 </div>
