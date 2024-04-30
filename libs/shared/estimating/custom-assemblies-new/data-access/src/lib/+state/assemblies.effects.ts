@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest,
-  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType, CalculationBaseType
+  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType, CalculationBaseType,
+  MeasureType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Observable, forkJoin, of } from 'rxjs';
-import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { Observable, combineLatest, forkJoin, of } from 'rxjs';
+import { catchError, concatMap, exhaustMap, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { StateService } from '../application-services/state.service';
 import { AssembliesService } from '../services/assemblies.service';
@@ -251,15 +252,17 @@ export class AssembliesEffects {
           return of(AssembliesActions.addAssemblyItems({ assemblyItems: [] }));
         }
 
-        const topazItemIds = action.assemblyItems
-          .filter((item) => item.source === ItemSourceType.Topaz)
-          .map((item) => item.sourceId);
+        const topazItems = action.assemblyItems
+          .filter((item) => item.source === ItemSourceType.Topaz);
 
-        //Use forkjoin to add support for retrieving the items from ContentListManager 
-        // const contentListItemIds = action.assemblyItems
-        // .filter((item) => item.source === ItemSourceType.ContentListManager)
-        // .map((item) => item.sourceId);
-        // combine queries 
+        const topazItemIds = topazItems != null && topazItems.length > 0 ? topazItems.map((item) => item.sourceId) : [];
+
+        const contentListManagerItems = action.assemblyItems.filter(
+          (item) => item.source === ItemSourceType.ContentListManager
+        );
+        const contentListManagerItemsIds = contentListManagerItems != null && contentListManagerItems.length > 0 ? contentListManagerItems.map((item) => item.sourceId) : [];
+
+
         let topazComponentsRequests: Observable<any>[] = [];
         let index = 0;
 
@@ -268,11 +271,33 @@ export class AssembliesEffects {
           index += this.Topaz_Query_Limit;
         }
 
-        return forkJoin(topazComponentsRequests).pipe(
+        let contentComponentsRequests: Observable<any>[] = this.getItemsContentListDetails(contentListManagerItemsIds);
+
+        let contentRes = contentComponentsRequests == null || contentComponentsRequests.length == 0 ? of([]) : forkJoin(contentComponentsRequests).pipe(
+          map((contentItems) => {
+            contentItems = [].concat(...contentItems);
+            const modifiedItems = contentListManagerItems.map((item) => {
+              const matchingContentItem = contentItems.find((topazItem) => topazItem.id === item.sourceId);
+              return {
+                ...item,
+                itemDescription: matchingContentItem.description,
+                calculationBase: CalculationBaseType.Count,
+                measureType: MeasureType.Count,
+                size: matchingContentItem.itemProps.size,
+                price: matchingContentItem.itemProps.priceQuantity,
+                labor: matchingContentItem.itemProps.laborQuantity,
+                priceUnit: matchingContentItem.itemProps.unitPrice,
+                laborUnit: matchingContentItem.itemProps.laborHours,
+              };
+            });
+            return modifiedItems;
+          }));
+
+        let topazRes = topazComponentsRequests == null || topazComponentsRequests.length == 0 ? of([]) : forkJoin(topazComponentsRequests).pipe(
           map((items) => {
             items = [].concat(...items);
             const topazResponses = items.map((item) => AssembliesHelper.convertToTopazData(item));
-            const modifiedItems = action.assemblyItems.map((item) => {
+            const modifiedItems = topazItems.map((item) => {
               const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
               return {
                 ...item,
@@ -286,13 +311,17 @@ export class AssembliesEffects {
                 laborUnit: matchingTopazItem.laborUnit,
               };
             });
-            return AssembliesActions.addAssemblyItems({ assemblyItems: modifiedItems });
-          }),
+            return modifiedItems;
+          }));
+
+        return forkJoin([topazRes, contentRes]).pipe(map(result => {
+
+          return AssembliesActions.addAssemblyItems({ assemblyItems: [...result[0], ...result[1]] })
+        },
           catchError((error) => {
             this.toastService.error(error.message);
             return of(AssembliesActions.searchForItemsFailure({ error }));
-          })
-        );
+          })));
       })
     )
   );
@@ -563,4 +592,12 @@ export class AssembliesEffects {
       })
     )
   );
+
+  getItemsContentListDetails(itemIds: string[]): Observable<any>[] {
+    let requests: Observable<any>[] = [];
+    itemIds.forEach(itemId => {
+      requests.push(this.contentListManagerService.getItem(itemId))
+    });
+    return requests;
+  }
 }
