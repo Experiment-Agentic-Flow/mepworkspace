@@ -6,6 +6,7 @@ import { WbsTagsService } from './wbs-tags.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { TestScheduler } from 'rxjs/testing';
 
 describe('WbsTagsService', () => {
   const wbsFacadeStub: WbsFacade = <any>{
@@ -458,6 +459,78 @@ describe('WbsTagsService', () => {
         { id: '2', name: 'tag2', forestId: 'f2', treeId: 't2' },
         { id: '3', name: 'tag3', forestId: 'f3', treeId: 't3' },
       ]);
+    });
+  });
+
+  it('should handle tagCreatedSuccess$ emitting a series of falsy values before emitting a truthy value', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const testScheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
+
+    testScheduler.run(({ cold, expectObservable }) => {
+      const values = { a: null, b: undefined, c: '', d: 'tag1' };
+      const source = '   ----a-b-c-d|';
+      wbsFacade.tagCreatedSuccess$ = cold(source, values);
+
+      const subject = TestBed.inject(WbsTagsService);
+
+      const expected = '------   ----d|';
+      expectObservable(subject.getTagCreatedSuccess()).toBe(expected, { d: 'tag1' });
+    });
+  });
+
+  it('should handle tagCreatedFailure$ emitting a series of falsy values before emitting an error', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const testScheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
+
+    testScheduler.run(({ cold, expectObservable }) => {
+      const values = { a: null, b: undefined, c: '', d: 'error' };
+      const source = '   ----a-b-c-d|';
+      wbsFacade.tagCreatedFailure$ = cold(source, values);
+
+      const subject = TestBed.inject(WbsTagsService);
+
+      const expected = '------   ----d|';
+      expectObservable(subject.getTagCreatedFailure()).toBe(expected, { d: 'error' });
+    });
+  });
+
+  it('should handle tagDeletedSuccess$ emitting a series of falsy values before emitting a truthy value', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const testScheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
+
+    testScheduler.run(({ cold, expectObservable }) => {
+      const values = { a: null, b: undefined, c: '', d: 'tag1' };
+      const source = '   ----a-b-c-d|';
+      wbsFacade.tagDeletedSuccess$ = cold(source, values);
+
+      const subject = TestBed.inject(WbsTagsService);
+
+      const expected = '------   ----d|';
+      expectObservable(subject.getTagDeletedSuccess()).toBe(expected, { d: 'tag1' });
+    });
+  });
+
+  it('should handle tagDeletedFailure$ emitting a series of falsy values and then an error', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const testScheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
+
+    testScheduler.run(({ cold, expectObservable }) => {
+      const values = { a: null, b: undefined, c: '', d: 'error' };
+      const source = '   ----a-b-c-d|';
+      wbsFacade.tagDeletedFailure$ = cold(source, values);
+
+      const subject = TestBed.inject(WbsTagsService);
+
+      const expected = '------   ----d|';
+      expectObservable(subject.getTagDeletedFailure()).toBe(expected, { d: 'error' });
     });
   });
 });

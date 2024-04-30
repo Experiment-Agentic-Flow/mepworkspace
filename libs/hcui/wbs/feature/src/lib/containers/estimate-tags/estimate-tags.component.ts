@@ -71,8 +71,8 @@ export class EstimateTagsComponent {
       key: 'id',
       insert: (tag: { id: string; name: string }) => {
         this.wbsTagsService.onSaveTag(tag);
-        const success$ = this.getTagCreatedSuccess();
-        const failure$ = this.getTagCreatedFailure();
+        const success$ = this.wbsTagsService.getTagCreatedSuccess();
+        const failure$ = this.wbsTagsService.getTagCreatedFailure();
 
         return this.wbsTagsService.convertToPromise(success$, failure$);
       },
@@ -104,8 +104,8 @@ export class EstimateTagsComponent {
       remove: (tagId: string) => {
         this.wbsTagsService.onDeleteTag(tagId);
 
-        const success$ = this.getTagDeletedSuccess();
-        const failure$ = this.getTagDeletedFailure();
+        const success$ = this.wbsTagsService.getTagDeletedSuccess();
+        const failure$ = this.wbsTagsService.getTagDeletedFailure();
 
         return this.wbsTagsService.convertToPromiseForRemove(success$, failure$);
       },
@@ -125,21 +125,5 @@ export class EstimateTagsComponent {
         this.translocoService.translate('workBreakdownStructure.workBreakdownData.deleteTagSuccess')
       );
     });
-  }
-
-  getTagCreatedSuccess() {
-    return this.wbsFacade.tagCreatedSuccess$.pipe(filter((item) => !!item));
-  }
-
-  getTagCreatedFailure() {
-    return this.wbsFacade.tagCreatedFailure$.pipe(filter((item) => !!item));
-  }
-
-  getTagDeletedSuccess() {
-    return this.wbsFacade.tagDeletedSuccess$.pipe(filter((tagId) => !!tagId));
-  }
-
-  getTagDeletedFailure() {
-    return this.wbsFacade.tagDeletedFailure$.pipe(filter((tagId) => !!tagId));
   }
 }

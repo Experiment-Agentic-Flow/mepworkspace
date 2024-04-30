@@ -63,6 +63,10 @@ describe('EstimateTagsComponent', () => {
       onDeleteTag() {},
       convertToPromise() {},
       convertToPromiseForRemove() {},
+      getTagDeletedSuccess() {},
+      getTagDeletedFailure() {},
+      getTagCreatedSuccess() {},
+      getTagCreatedFailure() {},
     };
 
     TestBed.configureTestingModule({
@@ -123,86 +127,6 @@ describe('EstimateTagsComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
-  });
-
-  it('should handle tagCreatedSuccess$ emitting a series of falsy values before emitting a truthy value', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const testScheduler = new TestScheduler((actual, expected) => {
-      expect(actual).toEqual(expected);
-    });
-
-    testScheduler.run(({ cold, expectObservable }) => {
-      const values = { a: null, b: undefined, c: '', d: 'tag1' };
-      const source = '   ----a-b-c-d|';
-      wbsFacade.tagCreatedSuccess$ = cold(source, values);
-
-      const fixture = TestBed.createComponent(EstimateTagsComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const expected = '------   ----d|';
-      expectObservable(component.getTagCreatedSuccess()).toBe(expected, { d: 'tag1' });
-    });
-  });
-
-  it('should handle tagCreatedFailure$ emitting a series of falsy values before emitting an error', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const testScheduler = new TestScheduler((actual, expected) => {
-      expect(actual).toEqual(expected);
-    });
-
-    testScheduler.run(({ cold, expectObservable }) => {
-      const values = { a: null, b: undefined, c: '', d: 'error' };
-      const source = '   ----a-b-c-d|';
-      wbsFacade.tagCreatedFailure$ = cold(source, values);
-
-      const fixture = TestBed.createComponent(EstimateTagsComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const expected = '------   ----d|';
-      expectObservable(component.getTagCreatedFailure()).toBe(expected, { d: 'error' });
-    });
-  });
-
-  it('should handle tagDeletedSuccess$ emitting a series of falsy values before emitting a truthy value', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const testScheduler = new TestScheduler((actual, expected) => {
-      expect(actual).toEqual(expected);
-    });
-
-    testScheduler.run(({ cold, expectObservable }) => {
-      const values = { a: null, b: undefined, c: '', d: 'tag1' };
-      const source = '   ----a-b-c-d|';
-      wbsFacade.tagDeletedSuccess$ = cold(source, values);
-
-      const fixture = TestBed.createComponent(EstimateTagsComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const expected = '------   ----d|';
-      expectObservable(component.getTagDeletedSuccess()).toBe(expected, { d: 'tag1' });
-    });
-  });
-
-  it('should handle tagDeletedFailure$ emitting a series of falsy values and then an error', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const testScheduler = new TestScheduler((actual, expected) => {
-      expect(actual).toEqual(expected);
-    });
-
-    testScheduler.run(({ cold, expectObservable }) => {
-      const values = { a: null, b: undefined, c: '', d: 'error' };
-      const source = '   ----a-b-c-d|';
-      wbsFacade.tagDeletedFailure$ = cold(source, values);
-
-      const fixture = TestBed.createComponent(EstimateTagsComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const expected = '------   ----d|';
-      expectObservable(component.getTagDeletedFailure()).toBe(expected, { d: 'error' });
-    });
   });
 
   describe('constructor', () => {
