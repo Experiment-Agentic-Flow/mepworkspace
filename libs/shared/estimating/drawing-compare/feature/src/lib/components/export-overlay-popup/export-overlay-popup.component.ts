@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 @Component({
   selector: 'mep-export-overlay-popup',
   templateUrl: './export-overlay-popup.component.html',
@@ -16,7 +17,10 @@ export class ExportOverlayPopupComponent {
   selectedOverlays: Set<string> = new Set([]);
   exportInProgress = false;
 
-  constructor(private exportService: ExportService) {}
+  constructor(
+    private exportService: ExportService,
+    private mepToastService: MepToastService,
+    private translation: TranslocoService) {}
 
   onClickOverlay(overlay) {
     if (this.selectedOverlays.has(overlay.id)) {
@@ -45,7 +49,7 @@ export class ExportOverlayPopupComponent {
   }
 
   exportPromiseError(err) {
-    console.error(err);
+    this.mepToastService.error(this.translation.translate('sharedDrawingCompareFeature.exportOverlayPopup.exportErrorMessage'), 'toastError', 4000);
   }
 
   cancel() {
