@@ -2,7 +2,7 @@
     "general":{
         "select": "Select",
         "showMore": "Show more",
-        "countShow": "Showing {current} of {total}",
+        "countShow": "Showing {{current}} of {{total}}",
         "auto": "Auto"
     },
     "selector":{
