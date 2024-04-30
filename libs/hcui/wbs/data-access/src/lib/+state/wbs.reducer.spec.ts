@@ -276,6 +276,26 @@ describe('Wbs Reducer', () => {
     expect(newState.lastCreatedNode).toBeNull();
   });
 
+  it('createAdditionalTreesForForest action should set the existing customer trees', () => {
+    const expectedCustomerTrees = [{ forestId: 'id', id: 'tree123' } as WbsTreeResponse, { forestId: 'id', id: 'tree321' } as WbsTreeResponse];
+    const initialState: WbsState = <any>{ customerTrees: [{ forestId: 'id', id: 'tree' }] };
+    const action = WbsActions.createAdditionalTreesForForest({ forestId: 'id', referenceTreeIdNameList: [], customerId: '1', existingTrees: expectedCustomerTrees });
+
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.customerTrees).toEqual(expectedCustomerTrees);
+  });
+
+  it('createAdditionalTreesForForest action should keep the value from state when there is no existing customer trees in payload', () => {
+    const expectedCustomerTrees = [{ forestId: 'id', id: 'tree123' } as WbsTreeResponse, { forestId: 'id', id: 'tree321' } as WbsTreeResponse];
+    const initialState: WbsState = <any>{ customerTrees: expectedCustomerTrees };
+    const action = WbsActions.createAdditionalTreesForForest({ forestId: 'id', referenceTreeIdNameList: [], customerId: '1' });
+
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.customerTrees).toEqual(expectedCustomerTrees);
+  });
+
   it('createAdditionalTreesForForestSuccess action should set customerTrees', () => {
     const expectedCustomerTrees = [<any>{ forestId: 'id', treeId: 'tree123' }];
     const action = WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: expectedCustomerTrees });

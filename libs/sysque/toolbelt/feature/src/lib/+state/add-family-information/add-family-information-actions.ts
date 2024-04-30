@@ -4,7 +4,8 @@
 
 import { createAction, props } from "@ngrx/store";
 import { AddFamilyInformationActionsNames } from "./add-family-information-action-names";
-import { InputData } from "../../models/family-information-model";
+import { AddFamilyInformationReturnCodes, InputData } from "../../models/family-information-model";
+import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
 export const GetAddFamilyInformationDialogType = createAction(
     AddFamilyInformationActionsNames.GetAddFamilyInformationDialogType(),
@@ -14,4 +15,31 @@ export const GetAddFamilyInformationDialogType = createAction(
 export const GetAddFamilyInformationDialogTypeSuccess = createAction(
     AddFamilyInformationActionsNames.GetAddFamilyInformationDialogTypeSuccess(),
     props<{ response: string }>()
+);
+
+export const SaveFamilyInformationInXml = createAction(
+    AddFamilyInformationActionsNames.SaveFamilyInformationInXml(),
+    props<{ item: Item }>()
+);
+
+export const SaveFamilyInformationInXmlSuccess = createAction(
+    AddFamilyInformationActionsNames.SaveFamilyInformationInXmlSuccess(),
+    props<{ response: AddFamilyInformationReturnCodes }>()
+);
+
+export const ChangeFamilyInformationDialogDimensions = createAction(
+    AddFamilyInformationActionsNames.ChangeFamilyInformationDialogDimensions(),
+    props<{ height: number }>()
+  );
+  
+  export const ChangeFamilyInformationDialogDimensionsSuccess = createAction(
+    AddFamilyInformationActionsNames.ChangeFamilyInformationDialogDimensionsSuccess(),
+    props<{ response: string }>()
+  );
+
+export const SendClosePopupAction = createAction(AddFamilyInformationActionsNames.SendClosePopupAction());
+
+export const SendClosePopupActionSuccess = createAction(
+    AddFamilyInformationActionsNames.SendClosePopupActionSuccess(),
+  props<{ response: string }>()
 );

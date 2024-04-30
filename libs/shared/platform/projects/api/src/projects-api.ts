@@ -5,9 +5,17 @@ import { Observable } from 'rxjs';
  */
 export abstract class ProjectsApi {
   /**
-   * Observable that emits a boolean value indicating if a project has been deleted in Connect
-   * */
+   * Emits ids of projects that have been deleted in Connect. A project id will be remembered as deleted only if the
+   * user has tried to get the project.
+   */
   abstract deletedProjectsIds$: Observable<string[]>;
+
+  /**
+   * Emits ids of projects where the user does not have permissions (probably not invited to the project). A project id
+   * will be remembered as having permissions denied only if the user has tried to access somehow (e.g. requested to
+   * get its files).
+   */
+  abstract readonly permissionDeniedProjectsIds$: Observable<string[]>;
 
   /**
    * Resets the objects related to the selected project in state to their default values

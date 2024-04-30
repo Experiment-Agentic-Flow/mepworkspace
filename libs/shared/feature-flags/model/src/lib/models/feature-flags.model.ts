@@ -61,12 +61,12 @@ export interface IFeatureToggle {
   TruEst_ItemLibraryNew: boolean;
   TruEst_DEV_NewCompanyWBSPage: boolean;
   CT_TrimbleCreatorReplacement: boolean;
-  TruEst_DEV_TopazExtendedAttributes: boolean;
   TruEst_LC_DrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
+  TruEst_Calculations_State_Machine: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -140,12 +140,12 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ItemLibraryNew: boolean;
   TruEst_DEV_NewCompanyWBSPage: boolean;
   CT_TrimbleCreatorReplacement: boolean;
-  TruEst_DEV_TopazExtendedAttributes: boolean;
   TruEst_LC_DrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
+  TruEst_Calculations_State_Machine: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -219,10 +219,10 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ItemLibraryNew: false,
   TruEst_DEV_NewCompanyWBSPage: false,
   CT_TrimbleCreatorReplacement: false,
-  TruEst_DEV_TopazExtendedAttributes: false,
   TruEst_LC_DrawingVersioning: false,
   TruEst_DEV_EstimateLevelWBS: false,
   CT_AssemblyItemsEnhancements: false,
   TruEst_DEV_QuotationbyAreaReport: false,
-  TruEst_DEV_MigrateLegacyItems: false
+  TruEst_DEV_MigrateLegacyItems: false,
+  TruEst_Calculations_State_Machine: false
 };
