@@ -1,4 +1,3 @@
-using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -13,7 +12,6 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
   {
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private CommonHelper _commonHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private ProjectHelper _projectHelper;
@@ -22,12 +20,11 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
 
     public DeleteItemFromAuditTrailGridInPrimaryApplicationWindow
     (CanvasAnnotationHelper canvasAnnotationHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-    CommonHelper commonHelper, GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+    GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
     GraphicalTakeOffHelper graphicalTakeOffHelper, ProjectHelper projectHelper)
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _commonHelper = commonHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
       _projectHelper = projectHelper;
@@ -42,17 +39,17 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [When(@"the estimator clicks on the tab with the Primary Application Window")]
     public void WhenTheEstimatorClicksOnTheTabWithThePrimaryApplicationWindow()
     {
-      _commonHelper.NavigateToPrimaryApplicationWindow();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
     }
 
     [Then(@"the annotation is also deleted from Primary Drawing Window")]
     public void ThenTheAnnotationIsAlsoDeletedFromPrimaryDrawingWindow()
     {
-      _commonHelper.NavigateToPrimaryDrawingWindow();
+      _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       Assert.False(_graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen());
-      _commonHelper.NavigateToPrimaryApplicationWindow();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _graphicalTakeOffHelper.CombineWindows();
       _projectHelper.DeleteAllProjects();
     }
