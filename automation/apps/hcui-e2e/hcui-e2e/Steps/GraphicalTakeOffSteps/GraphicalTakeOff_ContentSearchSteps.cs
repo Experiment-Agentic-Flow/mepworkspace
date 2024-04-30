@@ -101,73 +101,49 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [Then(@"the Audit Trail contains the count based assembly")]
     public void ThenTheAuditTrailContainsTheCountBasedAssembly()
     {
-      _contentsearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForItemDescriptionToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssembly, 0);
-      _projectHelper.DeleteAllProjects();
+      _assertHelper.AuditTrailGridContainsExpectedItem(_scenarioRegionIndustry, _countBasedAssembly, 0);
     }
 
     [Then(@"the Audit Trail contains the count based Trade Service")]
     public void ThenTheAuditTrailContainsTheCountBasedTradeService()
     {
-      _contentsearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForItemDescriptionToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedTradeService, 0);
-      _projectHelper.DeleteAllProjects();
+      _assertHelper.AuditTrailGridContainsExpectedItem(_scenarioRegionIndustry, _countBasedTradeService, 0);
     }
 
     [Then(@"the Audit Trail contains the length and count based assembly")]
     public void ThenTheAuditTrailContainsTheLengthAndCountBasedAssembly()
     {
-      _contentsearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForItemDescriptionToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly, 0);
-      _projectHelper.DeleteAllProjects();
+      _assertHelper.AuditTrailGridContainsExpectedItem(_scenarioRegionIndustry, _lengthAndCountBasedAssembly, 0);
     }
 
     [Then(@"the Audit Trail contains the length based assembly")]
     public void ThenTheAuditTrailContainsTheLengthBasedAssembly()
     {
-      _contentsearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForItemDescriptionToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedAssembly, 0);
-      _projectHelper.DeleteAllProjects();
+      _assertHelper.AuditTrailGridContainsExpectedItem(_scenarioRegionIndustry, _lengthBasedAssembly, 0);
     }
 
     [Then(@"the Audit Trail contains the length based Trade Service")]
     public void ThenTheAuditTrailContainsTheLengthBasedTradeService()
     {
-      _contentsearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForItemDescriptionToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedTradeService, 0);
-      _projectHelper.DeleteAllProjects();
+      _assertHelper.AuditTrailGridContainsExpectedItem(_scenarioRegionIndustry, _lengthBasedTradeService, 0);
     }
 
     [Then(@"the Audit Trail Grid contains the updated values for the count based Assembly item")]
     public void ThenTheAuditTrailGridContainsTheUpdatedValuesForTheCountBasedAssemblyItem()
     {
-      _contentsearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForItemDescriptionToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssemblyAfterUndo, 0);
-      _projectHelper.DeleteAllProjects();
+      _assertHelper.AuditTrailGridContainsExpectedItem(_scenarioRegionIndustry, _countBasedAssemblyAfterUndo, 0);
     }
 
     [Then(@"the Audit Trail Grid contains the updated values for the count based Trade Service item")]
     public void ThenTheAuditTrailGridContainsTheUpdatedValuesForTheCountBasedTradeServiceItem()
     {
-      _contentsearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForItemDescriptionToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedTradeServiceAfterUndo, 0);
-      _projectHelper.DeleteAllProjects();
+      _assertHelper.AuditTrailGridContainsExpectedItem(_scenarioRegionIndustry, _countBasedTradeServiceAfterUndo, 0);
     }
 
     [Then(@"the Audit Trail Grid contains the updated values for the length and count based Assembly item")]
     public void ThenTheAuditTrailGridContainsTheUpdatedValuesForTheLengthAndCountBasedAssemblyItem()
     {
-      _contentsearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForItemDescriptionToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssemblyAfterUndo, 0);
-      _projectHelper.DeleteAllProjects();
+      _assertHelper.AuditTrailGridContainsExpectedItem(_scenarioRegionIndustry, _lengthAndCountBasedAssemblyAfterUndo, 0);
     }
 
     [When(@"the estimator cancels takeoff for a count based Assembly")]
@@ -271,7 +247,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      SelectMeasureTypeAndCommitInCanvas();
+      _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
     }
 
     [When(@"the estimator takeoff a count based Trade Service")]
@@ -280,7 +256,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _commonHelper.SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
       _commonHelper.TakeOffLibraryContentInGraphicalTakeOff();
-      SelectMeasureTypeAndCommitInCanvas();
+      _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
     }
 
     [When(@"the estimator takeoff a length and count based assembly")]
@@ -289,7 +265,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      SelectMeasureTypeAndCommitInCanvas();
+      _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
     }
 
     [When(@"the estimator takeoff a length based assembly")]
@@ -298,7 +274,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      SelectMeasureTypeAndCommitInCanvas();
+      _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
     }
 
     [When(@"the estimator takeoff a length based Trade Service")]
@@ -307,7 +283,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _commonHelper.SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeServiceContent.Source, _lengthBasedTradeServiceContent.CatalogNumber);
       _commonHelper.TakeOffLibraryContentInGraphicalTakeOff();
-      SelectMeasureTypeAndCommitInCanvas();
+      _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
     }
 
     #region private methods
@@ -343,16 +319,6 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "cancel");
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-    }
-
-    private void SelectMeasureTypeAndCommitInCanvas()
-    {
-      _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _waitHelper.PowerNap("large");
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
