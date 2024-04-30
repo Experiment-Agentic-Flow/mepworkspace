@@ -298,6 +298,14 @@ describe('EstimateTagsComponent', () => {
         <WbsNode>{ id: '3', nodeName: 'a3', treeId: 't3', forestId: 'f1' },
       ]);
 
+      wbsFacade.selectedCategory$ = of({
+        id: 't1',
+        name: 'categor1',
+        treeName: 'wbsCategory1',
+        forestId: 'companyForest1',
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
       const expectedTagList: { id: string; name: string; forestId: string; treeId: string }[] = [
         { id: '3', name: 'a3', treeId: 't3', forestId: 'f1' },
         { id: '2', name: 'k2', treeId: 't2', forestId: 'f1' },

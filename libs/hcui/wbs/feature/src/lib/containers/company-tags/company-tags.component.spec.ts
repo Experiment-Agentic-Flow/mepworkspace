@@ -14,6 +14,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CommonModule } from '@angular/common';
 import { WbsTagsService } from '../../services/wbs-tags.service';
+import { TestScheduler } from 'rxjs/testing';
 
 describe('CompanyTagsComponent', () => {
   @Component({
@@ -36,8 +37,6 @@ describe('CompanyTagsComponent', () => {
 
     const wbsFacadeStub: WbsFacade = <any>{
       wbsNodes$: of([]),
-      defaultNodeCopies$: of([]),
-      deletedWbsNodes$: of([]),
       selectedCategory$: EMPTY,
       tagCreatedSuccess$: of(false),
       tagCreatedFailure$: of(false),
@@ -163,34 +162,6 @@ describe('CompanyTagsComponent', () => {
       expect(companyTagsGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
       expect(component.gridOptions.columns.length).toEqual(columns.length);
       expect(component.gridOptions.columns).toEqual(columns);
-    });
-
-    it('should set the defaultNodeCopies from wbs state', () => {
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const expectedDefaultNodeCopies = [
-        <WbsNode>{ id: '1', nodeName: 'a1', treeId: 't1', forestId: 'f1' },
-        <WbsNode>{ id: '2', nodeName: 'a2', treeId: 't2', forestId: 'f1' },
-        <WbsNode>{ id: '3', nodeName: 'a3', treeId: 't3', forestId: 'f1' },
-      ];
-      wbsFacade.defaultNodeCopies$ = of(expectedDefaultNodeCopies);
-
-      const fixture = TestBed.createComponent(CompanyTagsComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.defaultTagsCopies).toEqual(expectedDefaultNodeCopies);
-    });
-
-    it('should set the deletedWbsNodes from wbs state', () => {
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const expectedDeletedNodes = [<WbsNode>{ id: '1', nodeName: 'a1', treeId: 't1', forestId: 'f1' }];
-      wbsFacade.deletedWbsNodes$ = of(expectedDeletedNodes);
-
-      const fixture = TestBed.createComponent(CompanyTagsComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.deletedWbsNodes).toEqual(expectedDeletedNodes);
     });
 
     it('should set the categoryDetails from wbs state', () => {
@@ -525,5 +496,85 @@ describe('CompanyTagsComponent', () => {
 
       expect(expected).toEqual(new Error('Failure'));
     }));
+  });
+
+  it('should handle tagCreatedSuccess$ emitting a series of falsy values before emitting a truthy value', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const testScheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
+
+    testScheduler.run(({ cold, expectObservable }) => {
+      const values = { a: null, b: undefined, c: '', d: 'tag1' };
+      const source = '   ----a-b-c-d|';
+      wbsFacade.tagCreatedSuccess$ = cold(source, values);
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const expected = '------   ----d|';
+      expectObservable(component.getTagCreatedSuccess()).toBe(expected, { d: 'tag1' });
+    });
+  });
+
+  it('should handle tagCreatedFailure$ emitting a series of falsy values before emitting an error', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const testScheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
+
+    testScheduler.run(({ cold, expectObservable }) => {
+      const values = { a: null, b: undefined, c: '', d: 'error' };
+      const source = '   ----a-b-c-d|';
+      wbsFacade.tagCreatedFailure$ = cold(source, values);
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const expected = '------   ----d|';
+      expectObservable(component.getTagCreatedFailure()).toBe(expected, { d: 'error' });
+    });
+  });
+
+  it('should handle tagDeletedSuccess$ emitting a series of falsy values before emitting a truthy value', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const testScheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
+
+    testScheduler.run(({ cold, expectObservable }) => {
+      const values = { a: null, b: undefined, c: '', d: 'tag1' };
+      const source = '   ----a-b-c-d|';
+      wbsFacade.tagDeletedSuccess$ = cold(source, values);
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const expected = '------   ----d|';
+      expectObservable(component.getTagDeletedSuccess()).toBe(expected, { d: 'tag1' });
+    });
+  });
+
+  it('should handle tagDeletedFailure$ emitting a series of falsy values and then an error', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const testScheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
+
+    testScheduler.run(({ cold, expectObservable }) => {
+      const values = { a: null, b: undefined, c: '', d: 'error' };
+      const source = '   ----a-b-c-d|';
+      wbsFacade.tagDeletedFailure$ = cold(source, values);
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const expected = '------   ----d|';
+      expectObservable(component.getTagDeletedFailure()).toBe(expected, { d: 'error' });
+    });
   });
 });
