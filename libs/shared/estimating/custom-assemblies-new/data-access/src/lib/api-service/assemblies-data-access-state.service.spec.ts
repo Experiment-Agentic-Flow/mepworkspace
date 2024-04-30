@@ -31,7 +31,7 @@ describe('AssembliesDataAccessStateService', () => {
 
       const subject = TestBed.inject(AssembliesDataAccessStateService);
       const itemIds = ['1', '2'];
-      subject.getItemsDetails(itemIds);
+      subject.getTopazItemsDetails(itemIds);
       expect(discoverySearchService.getMultipleItemsDetails).toHaveBeenCalledWith(itemIds);
     });
   });
