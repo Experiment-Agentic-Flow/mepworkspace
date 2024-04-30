@@ -28,17 +28,18 @@ import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 
-import { StateService } from '../application-services/state.service';
 import { AssembliesService } from '../services/assemblies.service';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ContentListManagerService } from '../services/content-list-manager.service';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
+import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
-  let stateService: StateService;
+  let customAssembliesApi: CustomAssembliesApi;
   let assembliesFacade: AssembliesFacade;
 
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
@@ -50,7 +51,7 @@ describe('AssembliesEffects', () => {
   };
 
   beforeEach(() => {
-    stateService = MockService(StateService);
+    customAssembliesApi = MockService(CustomAssembliesApi);
 
     assembliesFacade = MockService(AssembliesFacade);
 
@@ -90,8 +91,8 @@ describe('AssembliesEffects', () => {
         },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         {
-          provide: StateService,
-          useValue: stateService,
+          provide: CustomAssembliesApi,
+          useValue: customAssembliesApi,
         },
       ],
     });
@@ -551,7 +552,24 @@ describe('AssembliesEffects', () => {
         measureType: MeasureType.Count
       } as AssemblyItemUi;
 
-      stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+  
+      const contentListItem = {
+        id: '1',   
+        description: 'Stud (Wedge) Anchor - Plated Steel',
+        itemProps: {
+        size:'3/8-16 x 2-1/4"', 
+        priceQuantity:0,
+          laborQuantity:0,
+          unitPrice:1, 
+          laborHours: 1
+        },
+        listId: '1',
+        source: "contentListManager",
+         sourceIdentifier: "1"
+      } as ContentListItem;
+
+      customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of(contentListItem));
 
       actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi] }) });
 
@@ -592,12 +610,29 @@ describe('AssembliesEffects', () => {
         measureType: MeasureType.Count
       } as AssemblyItemUi;
 
+      const contentListItem = {
+        id: '1',   
+        description: 'Stud (Wedge) Anchor - Plated Steel',
+        itemProps: {
+        size:'3/8-16 x 2-1/4"', 
+        priceQuantity:0,
+          laborQuantity:0,
+          unitPrice:1, 
+          laborHours: 1
+        },
+        listId: '1',
+        source: "contentListManager",
+         sourceIdentifier: "1"
+      } as ContentListItem;
+
       const assemblyItemToAdd = { id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: "topaz" } as AssemblyItemUi;
       const assemblyItems = new Array(200).fill({}).map(() => ({ ...assemblyItem }));
+      assemblyItem
       const assemblyItemsToAdd = new Array(200).fill({}).map(() => ({ ...assemblyItemToAdd }));
       const topazItems = new Array(100).fill({}).map(() => ({ ...topazItem }));
 
-      stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+      customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([contentListItem]));
 
       actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: assemblyItemsToAdd }) });
 
@@ -616,9 +651,18 @@ describe('AssembliesEffects', () => {
         status: 400,
         statusText: 'Validation Error',
       });
+      const contentListItem = {
+        id: '1',
+        description: "Dummy",
+        itemProps: {},
+        listId: '1',
+        source: "topaz", sourceIdentifier: "1"
+      } as ContentListItem;
 
       const serviceErrorResponse = cold('#', null, errorResponse);
-      stateService.getItemsDetails = jest.fn().mockReturnValue(serviceErrorResponse);
+      customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(serviceErrorResponse);
+
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of(contentListItem));
 
       actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi] }) });
 
@@ -675,7 +719,16 @@ describe('AssembliesEffects', () => {
         source: ItemSourceType.Topaz,
       } as AssemblyItemUi;
 
-      stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+      const contentListItem = {
+        id: '1',
+        description: "Dummy",
+        itemProps: {},
+        listId: '1',
+        source: "topaz", sourceIdentifier: "1"
+      } as ContentListItem;
+
+      customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+      customAssembliesApi.getContentListItemsDetails= jest.fn().mockReturnValue(of(contentListItem));
 
       actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi] }) });
 
@@ -1767,18 +1820,18 @@ describe('AssembliesEffects', () => {
       it('should display a message and show a success toast when deleteAssemblyItem action is dispatched', () => {
         const toastServiceStub = TestBed.inject(MepToastService);
         const toastSpy = jest.spyOn(toastServiceStub, 'success');
-  
+
         const translocoStub = TestBed.inject(TranslocoService);
         jest.spyOn(translocoStub, 'translate');
 
         const subject = TestBed.inject(AssembliesEffects);
-  
+
         actions$ = hot('-a', {
           a: AssembliesActions.deleteAssemblyItem({
             id: 'dummy'
           }),
         });
-  
+
         expect(subject.deleteAssemblyItem$).toSatisfyOnFlush(() => {
           expect(toastSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.successDeleteItem');
         });
@@ -1789,18 +1842,18 @@ describe('AssembliesEffects', () => {
       it('should display a message and show a success toast when deleteAssemblyItem action is dispatched', () => {
         const toastServiceStub = TestBed.inject(MepToastService);
         const toastSpy = jest.spyOn(toastServiceStub, 'success');
-  
+
         const translocoStub = TestBed.inject(TranslocoService);
         jest.spyOn(translocoStub, 'translate');
 
         const subject = TestBed.inject(AssembliesEffects);
-  
+
         actions$ = hot('-a', {
           a: AssembliesActions.addAssemblyItem({
             assemblyItem: undefined
           }),
         });
-  
+
         expect(subject.addAssemblyItem$).toSatisfyOnFlush(() => {
           expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesContentSearch.successAddItem');
         });
