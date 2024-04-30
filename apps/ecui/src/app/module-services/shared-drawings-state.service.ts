@@ -80,7 +80,7 @@ export class SharedDrawingsStateService extends StateService {
     // this.estimatesFacade.updateEstimate(estimate);
   }
 
-  loadEstimate(id: string) {
+  selectEstimate(id: string) {
     //this.estimatesFacade.loadEstimate(id);
   }
 
