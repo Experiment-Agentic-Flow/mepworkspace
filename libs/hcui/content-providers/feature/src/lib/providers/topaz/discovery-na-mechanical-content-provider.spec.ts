@@ -33,7 +33,6 @@ describe('Discovery NA Mechanical Content Provider', () => {
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
-      isTopazExtendedAttributesEnabled$: of(true),
     });
 
     TestBed.configureTestingModule({
@@ -74,8 +73,7 @@ describe('Discovery NA Mechanical Content Provider', () => {
 
     expect(componentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(
       TopazComponentProvider.MechanicalNA,
-      LaborUnits.TrimbleLabor,
-      true
+      LaborUnits.TrimbleLabor
     );
   });
 

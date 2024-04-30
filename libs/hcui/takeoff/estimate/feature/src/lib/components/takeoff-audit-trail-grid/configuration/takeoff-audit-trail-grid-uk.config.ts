@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Subject, combineLatest } from 'rxjs';
+import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
@@ -22,12 +22,9 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService
   ) {
-
-    combineLatest([this.stateService.currencySymbol$, this.stateService.isTopazExtendedAttributesEnabled$])
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(([currencySymbol, isTopazExtendedAttributesEnabled]) => {
+    this.stateService.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
       this.options = createGridOptions({
-        columns: this.getGridColumns(isTopazExtendedAttributesEnabled),
+        columns: this.getGridColumns(),
       });
 
       this.options.currencySymbol = currencySymbol;
@@ -38,13 +35,16 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
     });
   }
 
-  private getGridColumns(isTopazExtendedAttributesEnabled: boolean) {
+  private getGridColumns() {
     const columns = [
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
       this.columnDefinitions.installationType,
       this.columnDefinitions.manufacturer,
+      this.columnDefinitions.material,
+      this.columnDefinitions.color,
+      this.columnDefinitions.finish,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantityCountLength,
@@ -60,10 +60,6 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
       this.columnDefinitions.origin,
       this.columnDefinitions.source,
     ];
-
-    if(isTopazExtendedAttributesEnabled) {
-      columns.splice(5, 0, this.columnDefinitions.material, this.columnDefinitions.color, this.columnDefinitions.finish);
-    }
 
     return columns;
   }
