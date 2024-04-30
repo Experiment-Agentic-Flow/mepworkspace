@@ -62,6 +62,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   };
   config: SplitterConfig;
   private trackingItems: AssemblyItemUi[] = [];
+  readonly itemsLimit = 100;
 
   constructor(
     private assembliesFacade: AssembliesFacade,
@@ -144,7 +145,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   private isValidAssembly(): boolean {
-    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim());
+    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim()) && this.assemblyItems.length <= this.itemsLimit;
   }
 
   setupBreadCrumbs() {

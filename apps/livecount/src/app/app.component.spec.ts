@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
@@ -15,7 +15,7 @@ import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
-import { storeStub } from 'apps/livecount/stubs/angularStubs';
+import { provideMockStore } from '@ngrx/store/testing';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../environments/environment';
@@ -33,8 +33,13 @@ describe('AppComponent', () => {
   let estimatesFacade: EstimatesFacade;
   let livecountConnectLicenseService: LivecountConnectLicenseService;
   let router: Router;
+  let applicationSettingsFacade: ApplicationSettingsFacade;
 
-  beforeEach(async () => {
+  beforeEach(() => {
+    applicationSettingsFacade = MockService(ApplicationSettingsFacade, {
+      applicationSettings$: of({} as CompanySettings),
+    });
+
     aptrinsicService = MockService(AptrinsicService);
     spyOnAllFunctions(aptrinsicService);
 
@@ -55,6 +60,7 @@ describe('AppComponent', () => {
 
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
       hasIdToken$: EMPTY,
+      sessionToken$: EMPTY,
     });
     spyOnAllFunctions(mepAuthenticateFacade);
 
@@ -69,11 +75,7 @@ describe('AppComponent', () => {
     router = MockService(Router);
     spyOnAllFunctions(router);
 
-    const appSettingsFacadeStub = <ApplicationSettingsFacade>{
-      applicationSettings$: of(<CompanySettings>{}),
-    };
-
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         TranslocoTestingModule.forRoot({
@@ -91,21 +93,15 @@ describe('AppComponent', () => {
         { provide: EstimatesFacade, useValue: estimatesFacade },
         {
           provide: LogRocketService,
-          useFactory: () =>
-            MockService(LogRocketService, {
-              initLogRocket(): void {},
-            }),
+          useFactory: () => MockService(LogRocketService),
         },
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: Router, useValue: router },
-        { provide: Store, useFactory: () => storeStub },
-        {
-          provide: ApplicationSettingsFacade,
-          useFactory: () => MockService(ApplicationSettingsFacade, appSettingsFacadeStub),
-        },
+        { provide: ApplicationSettingsFacade, useValue: applicationSettingsFacade },
+        provideMockStore(),
         provideTranslocoLocale(),
       ],
     }).compileComponents();
@@ -177,6 +173,68 @@ describe('AppComponent', () => {
 
       expect(navigationFacade.setTitle).toHaveBeenCalledWith(undefined);
     });
+  });
+
+  it('should connected to signalR if application is not standalone', () => {
+    const store = TestBed.inject(Store);
+    spyOn(store, 'dispatch');
+
+    const now = new Date();
+    now.setHours(now.getHours() + 4);
+
+    const sessionToken: SessionToken = {
+      accessToken: 'accessToken',
+      idToken: null,
+      expires: now.toISOString(),
+      jwt: 'jwt',
+      name: 'name',
+      email: 'email',
+      roles: ['role'],
+      uuid: 'uuid',
+    };
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.sessionToken$ = of(sessionToken);
+
+    createComponent();
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        hubName: 'NotificationHub',
+        url: 'https://dev-portal.mepdevelopment.com/notifications',
+        type: '@ngrx/signalr/createHub',
+      })
+    );
+  });
+
+  it('should not connect to signalR if application is standalone', () => {
+    const store = TestBed.inject(Store);
+    spyOn(store, 'dispatch');
+
+    const now = new Date();
+    now.setHours(now.getHours() + 4);
+
+    const sessionToken: SessionToken = {
+      accessToken: 'accessToken',
+      idToken: 'idToken',
+      expires: now.toISOString(),
+      jwt: 'jwt',
+      name: 'name',
+      email: 'email',
+      roles: ['role'],
+      uuid: 'uuid',
+    };
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.sessionToken$ = of(sessionToken);
+
+    createComponent();
+
+    expect(store.dispatch).not.toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        hubName: 'NotificationHub',
+        url: 'https://dev-portal.mepdevelopment.com/notifications',
+        type: '@ngrx/signalr/createHub',
+      })
+    );
   });
 
   describe('ngOnInit', () => {

@@ -391,4 +391,41 @@ describe('EstimateTakeoffFacade', () => {
       });
     });
   });
+
+  describe('setIsPrimaryDrawingDisabled', () => {
+    [true, false].forEach((testCase) => {
+      it('should dispach EstimateTakeoffActions.setIsPrimaryDrawingDisabled with correct data when called', () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+        const subject = TestBed.inject(EstimateTakeoffFacade);
+    
+        subject.setIsPrimaryDrawingDisabled(testCase);
+    
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          EstimateTakeoffActions.setIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled: testCase })
+        );
+      });
+    });
+  });
+
+  [true, false].forEach((testCase) => {
+    it('should subscribe to EstimateTakeoffActions.setIsPrimaryDrawingLoaded and broadcastedSetIsPrimaryDrawingLoaded$ should return the action payload', () => {
+      const subject = TestBed.inject(EstimateTakeoffFacade);
+      const emits = [];
+  
+      subject.broadcastedSetIsPrimaryDrawingLoaded$.subscribe((primaryDrawingLoaded) =>
+        emits.push(primaryDrawingLoaded)
+      );
+  
+      const mockPayload = {
+        isPrimaryDrawingLoaded: testCase,
+      };
+      actions$.next(EstimateTakeoffActions.setIsPrimaryDrawingLoaded(mockPayload));
+  
+      expect(emits[0]).toEqual({
+        type: '[EstimateTakeoff] Set Is Primary Drawing Loaded',
+        payload: mockPayload,
+      });
+    });
+  });
 });

@@ -84,3 +84,9 @@ export * from './lib/+state/system-manager/system-manager-facade';
 
 export * from './lib/models/annotation-settings';
 export * from './lib/constants/global-constants';
+
+export * from './lib/models/family-information-model';
+export * from './lib/+state/add-family-information/add-family-information-actions';
+export * from './lib/+state/add-family-information/add-family-information-facade';
+export * from './lib/+state/add-family-information/add-family-information-effects';
+export * from './lib/+state/add-family-information/add-family-information-reducer';

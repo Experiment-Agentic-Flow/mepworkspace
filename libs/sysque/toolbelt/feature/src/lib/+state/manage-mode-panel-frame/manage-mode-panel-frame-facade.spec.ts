@@ -79,6 +79,23 @@ describe('ManageModePanelFrameFacade', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
+    systemName: '',
+    isFromEdit: false,
+    isFromDuplicate: false,
+    electricalType: '',
+    isClearence: false,
+    partType: '',
+    isWall: false,
+    connectorCount: 0,
+    serviceTypeColor: '',
+    lineWeight: '',
+    linePattern: '',
+    length: '',
+    serviceTypes: [],
+    supportDiscipline: '',
+    parameters: undefined,
+    oldMaterial: '',
+    csvName: ''
   };
 
   beforeEach(() => {
@@ -390,6 +407,23 @@ describe('ManageModePanelFrameFacade', () => {
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -528,6 +562,23 @@ describe('ManageModePanelFrameFacade', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');

@@ -4,33 +4,6 @@
 
 @import '../../../../../../../trimbleThemes/theme.scss';
 
-.sysque-popup {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.75);
-  background-blend-mode: overlay;
-  box-shadow: 0px 2px 21px 0px rgba(0, 0, 0, 0.15), 0px 32px 64px 0px rgba(0, 0, 0, 0.19);
-}
-
-::ng-deep .dx-popup-content {
-  padding: 0px;
-  overflow: hidden !important;
-  height: 100%;
-}
-
-::ng-deep #sysque-popup {
-  .component-title {
-    font-size: 20px;
-    line-height: 28px;
-    padding: 0px;
-    margin-top: 16px;
-    margin-left: 20px;
-  }
-}
-
 .content-container {
   display: flex;
   padding: 30px 30px 40px 30px;

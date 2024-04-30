@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest,
-   AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import {
+  Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest,
+  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType, CalculationBaseType
+} from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { StateService } from '../application-services/state.service';
@@ -19,6 +21,8 @@ import { AssembliesHelper } from './assemblies.helper';
 
 @Injectable()
 export class AssembliesEffects {
+
+  private readonly Topaz_Query_Limit = 100;
   constructor(
     private readonly actions$: Actions,
     private toastService: MepToastService,
@@ -251,13 +255,22 @@ export class AssembliesEffects {
           .filter((item) => item.source === ItemSourceType.Topaz)
           .map((item) => item.sourceId);
 
-        //Use forkjoin to add support for retriving the items from ContentListManager 
+        //Use forkjoin to add support for retrieving the items from ContentListManager 
         // const contentListItemIds = action.assemblyItems
         // .filter((item) => item.source === ItemSourceType.ContentListManager)
         // .map((item) => item.sourceId);
+        // combine queries 
+        let topazComponentsRequests: Observable<any>[] = [];
+        let index = 0;
 
-        return this.stateService.getItemsDetails(topazItemIds).pipe(
+        while (index < topazItemIds.length) {
+          topazComponentsRequests.push(this.stateService.getItemsDetails(topazItemIds.slice(index, index + this.Topaz_Query_Limit)));
+          index += this.Topaz_Query_Limit;
+        }
+
+        return forkJoin(topazComponentsRequests).pipe(
           map((items) => {
+            items = [].concat(...items);
             const topazResponses = items.map((item) => AssembliesHelper.convertToTopazData(item));
             const modifiedItems = action.assemblyItems.map((item) => {
               const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
@@ -503,6 +516,26 @@ export class AssembliesEffects {
     )
   );
 
+  addAssemblyItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.addAssemblyItem),
+      tap(() => {
+        this.toastService.success(this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem'));
+      })
+    ),
+    { dispatch: false }
+  );
+
+  deleteAssemblyItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.deleteAssemblyItem),
+      tap(() => {
+        this.toastService.success(this.translocoService.translate('assemblies.assemblyDetailsGrid.successDeleteItem'));
+      })
+    ),
+    { dispatch: false }
+  );
+
   duplicateAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.duplicateAssembly),
@@ -530,6 +563,4 @@ export class AssembliesEffects {
       })
     )
   );
-
-
 }

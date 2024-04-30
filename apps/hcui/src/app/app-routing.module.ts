@@ -8,7 +8,6 @@ import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
-  EstimatesWithoutProjectResolverService,
   ProjectEstimatesResolverService,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
@@ -249,7 +248,6 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: {
       ProjectsResolverService,
-      EstimatesWithoutProjectResolverService,
       user: UserResolverService,
     },
     data: {
@@ -608,22 +606,27 @@ const appRoutes: Routes = [
   {
     path: 'all-estimates',
     component: AllEstimatesComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_DEV_EstimatesLandingPage', redirectTo: 'projects', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAllEstimates'],
     },
   },
   {
     path: 'mycontent/companywbs',
-    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.wbsFeatureRoutes),
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.companyWbsRoutes),
+    data: {
+      breadcrumb: { skip: true }
+    },
   },
   {
     path: 'estimatewbs',
     loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.estimateWbsRoutes),
+    data: {
+      breadcrumb: { skip: true }
+    },
   },
 ];
 

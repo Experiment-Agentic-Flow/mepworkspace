@@ -241,18 +241,17 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       component.addCustomItemToAssembly();
 
-      expect(itemsFacade.customItemAdded).toHaveBeenCalledWith({ id: '1' } as any, false);
+      expect(itemsFacade.customItemAdded).toHaveBeenCalledWith({ id: '1' } as any);
       expect(component.shouldDeselectRow.next).toHaveBeenCalledWith(true);
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
     });
 
-    it('should add custom item, and set the edit mode to true if in edit mode', () => {
+    it('should add custom item', () => {
       const toastService = TestBed.inject(MepToastService);
       const successSpy = spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
-      component.inEditOrLinkingMode  = true;
       component.selectedCustomItems.push(<any>{ itemId: 'abc' });
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
       spyOn(itemsFacade, 'customItemAdded');
@@ -267,7 +266,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       component.addCustomItemToAssembly();
 
-      expect(itemsFacade.customItemAdded).toHaveBeenCalledWith({ id: '1' } as any, true);
+      expect(itemsFacade.customItemAdded).toHaveBeenCalledWith({ id: '1' } as any);
       expect(component.shouldDeselectRow.next).toHaveBeenCalledWith(true);
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
     });
@@ -299,17 +298,16 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
-      expect(itemsFacade.libraryItemAdded).toHaveBeenCalledWith('abc123', 'cat', false);
+      expect(itemsFacade.libraryItemAdded).toHaveBeenCalledWith('abc123', 'cat');
     });
 
-    it('should add library item to the assembly and set the edit mode to true if in edit mode', () => {
+    it('should add library item to the assembly', () => {
       const toastService = TestBed.inject(MepToastService);
       const successSpy = spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
 
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
-      component.inEditOrLinkingMode  = true;
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
       spyOn(itemsFacade, 'libraryItemAdded');
       const contentSearchOptions = <any>{
@@ -328,7 +326,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
-      expect(itemsFacade.libraryItemAdded).toHaveBeenCalledWith('abc123', 'cat', true);
+      expect(itemsFacade.libraryItemAdded).toHaveBeenCalledWith('abc123', 'cat');
     });
   });
 
@@ -360,17 +358,16 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
-      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat', false);
+      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat');
     });
 
-    it('should add favorite item to the assembly, and set the edit mode to true if in edit mode', () => {
+    it('should add favorite item to the assembly', () => {
       const toastService = TestBed.inject(MepToastService);
       const successSpy = spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
 
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
-      component.inEditOrLinkingMode  = true;
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
       spyOn(itemsFacade, 'favoriteItemAdded');
 
@@ -391,7 +388,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
-      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat', true);
+      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat');
     });
 
     it('should add favorite item to the assembly, show a succesful toast message and clear the current selected result when new UX favorites enabled', () => {
@@ -425,7 +422,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
-      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat', false);
+      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat');
     });
   });
 

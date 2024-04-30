@@ -10,9 +10,10 @@ import { TranslocoService } from '@ngneat/transloco';
 export class MEPLastEditComponent implements OnChanges {
   @Input() lastModifiedDate: Date;
   @Input() modifiedBy: string;
-  timeAgo = '';
+  timeAgo: string;
   editedBy: string;
   updateInterval: any;
+  lastModified: Date;
 
   readonly translationBaseSelector = 'mepLastEdit';
 
@@ -32,40 +33,40 @@ export class MEPLastEditComponent implements OnChanges {
   }
 
   lastTimeEdited() {
-    const lastModified = this.lastModifiedDate ? new Date(this.lastModifiedDate) : null;
-    this.editedBy = this.modifiedBy ? `${this.translocoService.translate(`${this.translationBaseSelector}.by`)} ${this.modifiedBy}` : '';
+    this.lastModified = this.lastModifiedDate ? new Date(this.lastModifiedDate) : null;
+    this.editedBy = this.modifiedBy ? `${this.translocoService.translate(`${this.translationBaseSelector}.by`)} ${this.modifiedBy}` : null;
 
     const now = new Date();
-    const diffInMinutes = differenceInMinutes(now, lastModified).toLocaleString();
-    const diffInDays = differenceInDays(now, lastModified).toLocaleString();
+    const diffInMinutes = differenceInMinutes(now, this.lastModified).toLocaleString();
+    const diffInDays = differenceInDays(now, this.lastModified).toLocaleString();
 
-    if (lastModified !== null) {
+    if (this.lastModified !== null) {
       switch (true) {
         case Number(diffInMinutes) < 60:
           this.timeAgo = `${diffInMinutes} ${this.translocoService.translate(`${this.translationBaseSelector}.minutesAgo`)}`;
           break;
         case Number(diffInDays) < 1:
-          this.timeAgo = format(lastModified, 'h:mm a');
+          this.timeAgo = format(this.lastModified, 'h:mm a');
           break;
         case Number(diffInDays) < 2:
-          this.timeAgo = `Yesterday ${format(lastModified, 'h:mm a')}`;
+          this.timeAgo = `Yesterday ${format(this.lastModified, 'h:mm a')}`;
           break;
-        case isWithinInterval(lastModified, { start: subDays(now, 7), end: now }):
-          this.timeAgo = format(lastModified, 'EEE h:mm a');
+        case isWithinInterval(this.lastModified, { start: subDays(now, 7), end: now }):
+          this.timeAgo = format(this.lastModified, 'EEE h:mm a');
           break;
-        case now.getFullYear() === lastModified.getFullYear():
-          this.timeAgo = format(lastModified, 'MMM d, h:mm a');
+        case now.getFullYear() === this.lastModified.getFullYear():
+          this.timeAgo = format(this.lastModified, 'MMM d, h:mm a');
           break;
         default:
-          this.timeAgo = format(lastModified, 'MMM d, yyyy, h:mm a');
+          this.timeAgo = format(this.lastModified, 'MMM d, yyyy, h:mm a');
       }
     } else {
-      this.timeAgo = '-';
+      this.timeAgo = null;
     }
   }
 
   shouldDisplayLastEdit(): boolean {
-    return this.lastModifiedDate !== null &&
-      this.modifiedBy !== null;
+    return this.editedBy !== null &&
+      this.lastModified !== null;
   }
 }

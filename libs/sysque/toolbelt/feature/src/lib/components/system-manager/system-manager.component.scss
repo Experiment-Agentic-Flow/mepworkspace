@@ -1,15 +1,5 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
-::ng-deep #sysque-popup {
-  .component-title {
-    font-size: 20px;
-    line-height: 28px;
-    padding: 0px;
-    margin-top: 20px;
-    margin-left: 20px;
-  }
-}
-
 .info-container {
   position: relative;
   display: flex;
@@ -138,17 +128,6 @@
   padding-left: 10px;
 }
 
-.import-btn {
-  display: flex;
-  height: 32px;
-  width: 30%;
-  padding: 1px;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding-top: 28px;
-}
-
 .description-container {
   color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.9));
   font-family: $primary-font;
@@ -161,17 +140,6 @@
   border-radius: 4px;
   position: relative;
   height: 15%;
-}
-
-.add-button-container {
-  display: inline-flex;
-  align-items: center;
-  background-color: transparent;
-  border: none;
-  cursor: pointer;
-  padding-right: 0px;
-  margin-left: -5px;
-  position: absolute;
 }
 
 .export-button-container {
@@ -205,16 +173,6 @@
   display: flex;
   width: 20px;
   height: 20px;
-}
-
-.cancel-request-btn {
-  color: var(--Light-Fill-Color-Text-Primary, rgba(0, 0, 0, 0.9));
-  text-align: center;
-  font-family: $primary-font;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 20px;
 }
 
 ::ng-deep .sysque-alert-text {
@@ -345,12 +303,6 @@
 
 ::ng-deep .dx-icon-search {
   margin-left: 210px;
-}
-
-::ng-deep .dx-button {
-  border: none !important;
-  -webkit-box-shadow: none !important;
-  box-shadow: none !important;
 }
 
 ::ng-deep .dx-searchbox .dx-placeholder::before,
