@@ -113,10 +113,6 @@ export class EstimateTagsComponent {
     this.gridOptions.dataSource = dataSource;
   }
 
-  sortTagsByName(tagList: { id: string; name: string; forestId: string; treeId: string }[]) {
-    tagList.sort((a, b) => a.name.localeCompare(b.name));
-  }
-
   private handleSuccessEvents() {
     this.wbsFacade.tagCreatedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.toastService.success(

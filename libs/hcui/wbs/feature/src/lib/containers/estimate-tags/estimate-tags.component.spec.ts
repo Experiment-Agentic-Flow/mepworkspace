@@ -285,28 +285,6 @@ describe('EstimateTagsComponent', () => {
         expect(items.totalCount).toEqual(expectedTagList.length);
       });
     });
-
-    it('should sort wbs list by name', () => {
-      const component = TestBed.createComponent(EstimateTagsComponent).componentInstance;
-
-      const list: { id: string; name: string; forestId: string; treeId: string }[] = [
-        { id: '1', name: 'n1', treeId: 't1', forestId: 'f1' },
-        { id: '2', name: 'k2', treeId: 't2', forestId: 'f1' },
-        { id: '3', name: 'a3', treeId: 't3', forestId: 'f1' },
-      ];
-
-      const sortedList: { id: string; name: string; forestId: string; treeId: string }[] = [
-        { id: '3', name: 'a3', treeId: 't3', forestId: 'f1' },
-        { id: '2', name: 'k2', treeId: 't2', forestId: 'f1' },
-        { id: '1', name: 'n1', treeId: 't1', forestId: 'f1' },
-      ];
-
-      (component.gridOptions.dataSource as CustomStore).load({});
-
-      component.sortTagsByName(list);
-
-      expect(list).toEqual(sortedList);
-    });
   });
 
   describe('custom store insert', () => {
