@@ -20,13 +20,14 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
     private ContentSearchPage _contentSearchPage;
     private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
     private CustomItemPage _customItemPage;
+    private GraphicalTakeOffHelper.GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private Spinners _spinners;
     private TakeoffCustomItemSliderPage _takeoffCustomItemSliderPage;
     private WaitHelper _waitHelper;
     private WBSHelper _wbsHelper;
 
     public EstimateItemsHelper(
-        ContentSearchPage contentSearchPage, Spinners spinners,
+        ContentSearchPage contentSearchPage, Spinners spinners, GraphicalTakeOffHelper.GraphicalTakeOffHelper graphicalTakeOffHelper,
        WaitHelper waitHelper, WBSHelper wbsHelper, AuditTrailPage auditTrailPage,
       CanvasAnnotationHelper canvasAnnotationHelper, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
       CustomItemPage customItemPage, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
@@ -40,6 +41,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       _contentSearchPage = contentSearchPage;
       _createAndTakeoffItemSliderPage = createAndTakeoffItemSliderPage;
       _customItemPage = customItemPage;
+      _graphicalTakeOffHelper = graphicalTakeOffHelper;
       _spinners = spinners;
       _takeoffCustomItemSliderPage = takeoffCustomItemSliderPage;
       _waitHelper = waitHelper;
@@ -95,15 +97,25 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
     }
 
     public void CreateEstimateItemUsingCoordinatesInTheCanvas
-      (EstimateLineItemData estimateItemData, int[] xyCoords)
+      (EstimateLineItemData estimateItemData, int[] xyCoords, bool doneInSplit = false, bool takeoffPanel = false)
     {
       _customItemPage.ClickCreateButton();
       _createAndTakeoffItemSliderPage.EnterItemDescription(estimateItemData.ItemDescription);
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(estimateItemData.CatalogNumber);
       _createAndTakeoffItemSliderPage.SelectItemIs(estimateItemData.MeasureType);
       _waitHelper.PowerNap("large");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      if (doneInSplit)
+      {
+        _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+        _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+        _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      }
+      else
+      {
+        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+        _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      }
       _waitHelper.PowerNap("large");
 
       if (estimateItemData.WorkBreakdown != "")
@@ -118,6 +130,15 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       _createAndTakeoffItemSliderPage.EnterManufacturer(estimateItemData.Manufacturer);
       _createAndTakeoffItemSliderPage.EnterPrice(estimateItemData.Price);
       _createAndTakeoffItemSliderPage.EnterLabor(estimateItemData.Labor);
+
+      if (takeoffPanel)
+      {
+        _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+        _contentSearchPage.ClickCommitButton();
+        _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+        _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+        _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+      }
     }
 
     public void OpenCreateAndTakeoffEstimateItemSlider()

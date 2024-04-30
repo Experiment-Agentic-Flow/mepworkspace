@@ -19,11 +19,11 @@ export class SysqueDropdownServiceTypeComponent {
   @Output() getService = new EventEmitter<string>();
   @Output() valueChanged: EventEmitter<string> = new EventEmitter<string>();
 
-  onClick() {
+  public onClick(): void {
     this.getService.emit();
   }
 
-  onValueChanged($event: string) {
+  public onValueChanged($event: string): void {
     this.valueChanged.emit($event);
   }
 }

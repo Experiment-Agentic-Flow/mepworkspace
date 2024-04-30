@@ -5,6 +5,7 @@ import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+stat
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { ProtectivedeviceSelectorComponent } from './protectivedevice-selector.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('ProtectivedeviceSelectorComponent', () => {
   let component: ProtectivedeviceSelectorComponent;
@@ -20,7 +21,10 @@ describe('ProtectivedeviceSelectorComponent', () => {
   beforeEach(async () => {
     protectivedeviceFacadeStub = MockService(ProtectivedeviceFacade);
     await TestBed.configureTestingModule({
-      imports: [ProtectivedeviceSelectorComponent, BrowserAnimationsModule, RouterModule.forRoot([])],
+      imports: [ProtectivedeviceSelectorComponent, BrowserAnimationsModule, RouterModule.forRoot([]),
+      TranslocoTestingModule.forRoot({
+        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+      })],
       providers: [{ provide: ProtectivedeviceFacade, protectivedeviceFacadeStub }, provideMockStore()]
     }).compileComponents();
   });

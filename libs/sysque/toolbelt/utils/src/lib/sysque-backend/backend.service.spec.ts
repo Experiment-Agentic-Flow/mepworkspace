@@ -145,6 +145,14 @@ describe('BackendService', () => {
     expect(spy).toHaveBeenCalledWith('ChangeHeight', [0]);
   });
 
+  it('should send ChangeHeight notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+
+    service.changeHeightAndWidth(10, 10);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ChangeHeightAndWidth, [10, 10]);
+  });
+
   it('should send OnBrowseClick notification', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.browseClick();

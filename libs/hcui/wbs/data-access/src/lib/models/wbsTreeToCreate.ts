@@ -1,6 +1,6 @@
 export interface WbsTreeToCreate {
   id: string;
   forestId: string;
-  treeName: string;
+  name: string;
   accountPolicyClaim: string;
 }
