@@ -74,7 +74,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((userId) => {
         this.userId = userId;
-        this.stateService.duplicateEstimateHubConnection(userId);
+        this.stateService.createEstimateHubConnection(userId);
       });
   }
 
@@ -112,7 +112,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.stateService.disconnectDuplicateEstimateHub(this.userId);
+    this.stateService.disconnectCreateEstimateHub(this.userId);
 
     this.unsubscribe.next();
   }
