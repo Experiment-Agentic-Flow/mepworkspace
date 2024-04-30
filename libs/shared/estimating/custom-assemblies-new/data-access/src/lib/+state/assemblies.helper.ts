@@ -1,7 +1,8 @@
 import { DiscoveryItemResponse } from "@hcworkspace/shared/content/provider/topaz/discovery/model";
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { AssemblyItemUi, ItemRequest, MeasureType, OperationType, TopazItem } from "@hcworkspace/shared/estimating/custom-assemblies-new/model";
+import { AssemblyItemUi, CalculationBaseType, ItemRequest, MeasureType, OperationType, TopazItem } from "@hcworkspace/shared/estimating/custom-assemblies-new/model";
 import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
+import { ContentListItem } from "libs/shared/content/list-management/model/src/lib/content-list-item.model";
 
 export class AssembliesHelper {
   static convertToTopazData(item: DiscoveryItemResponse): TopazItem {
@@ -23,6 +24,33 @@ export class AssembliesHelper {
     return topazData;
   }
 
+  static convertContentListItemToAssemblyItemUi(contentListItem: ContentListItem, item: AssemblyItemUi): AssemblyItemUi {
+    return {
+      ...item,
+      itemDescription: contentListItem.description,
+      calculationBase: CalculationBaseType.Count,
+      measureType: MeasureType.Count,
+      size: contentListItem.itemProps.size,
+      price: contentListItem.itemProps.priceQuantity,
+      labor: contentListItem.itemProps.laborQuantity,
+      priceUnit: contentListItem.itemProps.unitPrice,
+      laborUnit: contentListItem.itemProps.laborHours,
+    };
+  }
+
+  static convertTopaztemToAssemblyItemUi(topazItem: TopazItem, item: AssemblyItemUi): AssemblyItemUi {
+    return {
+      ...item,
+      itemDescription: topazItem.itemDescription,
+      calculationBase: CalculationBaseType.Count,
+      measureType: topazItem.measureType,
+      size: topazItem.size,
+      price: topazItem.price,
+      labor: topazItem.labor,
+      priceUnit: topazItem.priceUnit,
+      laborUnit: topazItem.laborUnit,
+    };
+  }
 
   static computeItemRequests(updatedAssemblyItems: AssemblyItemUi[], trackingAssemblyItems: AssemblyItemUi[]): ItemRequest[] {
     let createdItems: AssemblyItemUi[] = []; // Newly created items
