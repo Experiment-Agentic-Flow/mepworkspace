@@ -17,7 +17,6 @@ export class FileListComponent {
   @Output() toggleActiveFilesSelection = new EventEmitter<void>();
   @Output() onFileSelectionChanged = new EventEmitter<ConnectFileOrFolderItem>();
 
-  selectedFileId: string = '';
   toggleAllActiveFilesSelection() {
     this.toggleActiveFilesSelection.emit();
   }
