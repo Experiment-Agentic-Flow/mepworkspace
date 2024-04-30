@@ -135,7 +135,6 @@ describe('ScalesService', () => {
       subject.scales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(1);
-      console.dir(emits);
     });
   });
 

@@ -26,12 +26,14 @@ import {
   SpecificationSettingsDialogCreator,
   AddNewProjectDialogCreator,
   ProjectDataDialogCreator
-} from './popup-dialog.creator';
+,
+  ImportSystemsDialogCreator} from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
 import { CircuitParameterContainerComponent } from '../components/circuit-parameter-container/circuit-parameter-container.component';
 import { AddNewSpecificationComponent } from '../components/add-new-specification/add-new-specification.component';
 import { ProjectDataComponent } from '../components/add-family-information/project-data/project-data-component';
+import { ImportSystemsComponent } from '../components/import-systems/import-systems.component';
 
 describe('PopupDialogCreator', () => {
   let aboutDialogCreator: PopupDialogCreator;
@@ -52,6 +54,7 @@ describe('PopupDialogCreator', () => {
   let specificationSettingsDialogCreator: PopupDialogCreator;
   let addNewProjectDialogCreator: AddNewProjectDialogCreator;
   let projectDataDialogCreator: ProjectDataDialogCreator;
+  let importSystemsDialogCreator: ImportSystemsDialogCreator
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -72,6 +75,7 @@ describe('PopupDialogCreator', () => {
     specificationSettingsDialogCreator = new SpecificationSettingsDialogCreator();
     addNewProjectDialogCreator = new AddNewProjectDialogCreator();
     projectDataDialogCreator = new ProjectDataDialogCreator();
+    importSystemsDialogCreator = new ImportSystemsDialogCreator();
   });
 
   it('should create an instance of AboutDialog', () => {
@@ -165,5 +169,11 @@ describe('PopupDialogCreator', () => {
   it('should create an instance of Add New Specification Dialog', () => {
     projectDataDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(ProjectDataComponent);
+  });
+
+  it('should create an instance of Import Systems Dialog', () => {
+    importSystemsDialogCreator.createDialog(sysquePopupConfig);
+
+    expect(sysquePopupConfig.component).toEqual(ImportSystemsComponent);
   });
 });
