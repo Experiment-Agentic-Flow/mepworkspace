@@ -23,11 +23,6 @@ export class FileListComponent {
   }
 
   fileSelectionChanged(file: ConnectFileOrFolderItem) {
-    if (this.multiSelectionEnabled) {
-      this.onFileSelectionChanged.emit(file);
-    } else {
-      let selectedFile = this.activeFiles.find((f) => f.id === this.selectedFileId);
-      this.onFileSelectionChanged.emit(selectedFile);
-    }
+    this.onFileSelectionChanged.emit(file);
   }
 }

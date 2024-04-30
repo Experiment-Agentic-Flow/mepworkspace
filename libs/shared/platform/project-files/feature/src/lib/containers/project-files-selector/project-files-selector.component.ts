@@ -13,7 +13,6 @@ export class ProjectFilesSelectorComponent implements OnInit, OnChanges, OnDestr
   @Input() rootFolderId: string;
   @Input() fileName: string;
   @Input() documentManagerRouteLink: string;
-  @Input() showCheckboxes: boolean = true;
   @Input() multiSelectionEnabled: boolean = true;
   @Output() selectionChanged = new EventEmitter<ConnectFileOrFolderItem[]>();
 

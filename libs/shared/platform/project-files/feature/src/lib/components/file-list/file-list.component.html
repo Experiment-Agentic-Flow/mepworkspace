@@ -27,7 +27,7 @@
             name="fileSelectionRadioGroup"
             [id]="file.id"
             [value]="file.id"
-            [(ngModel)]="selectedFileId"
+            [checked]="file.selected"
             (change)="fileSelectionChanged(file)"
           />
           {{ file.name }}
