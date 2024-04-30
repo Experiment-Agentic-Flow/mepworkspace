@@ -51,5 +51,4 @@ describe('FileListComponent', () => {
 
     expect(component.onFileSelectionChanged.emit).toHaveBeenCalledWith(file);
   });
-
 });
