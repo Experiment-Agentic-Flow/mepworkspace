@@ -228,7 +228,7 @@ export class SystemManagerComponent implements OnInit {
    * Deletes a system
    * @param item - The system to be deleted
    */
-  public deleteSystem(item: string): void {
+  public deleteSystemLogic(item: string): void {
     // Get the state, update selected system and update the local storage
     const state = this.systemManagerFacade.getState();
     state.selectedSystem = item;
@@ -286,7 +286,7 @@ export class SystemManagerComponent implements OnInit {
       let sysquePopupConfig = new SysquePopupConfig();
       createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
       this.systemManagerFacade.onSystemManagerItemClick(
-        GlobalConstants.IMPORT_SYSTEMS_DIALOG,
+        this.getDialogRoute(GlobalConstants.IMPORT_SYSTEMS_DIALOG),
         sysquePopupConfig.width,
         sysquePopupConfig.height
       );
