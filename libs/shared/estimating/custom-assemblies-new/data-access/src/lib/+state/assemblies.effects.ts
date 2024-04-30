@@ -10,8 +10,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Observable, combineLatest, forkJoin, of } from 'rxjs';
 import { catchError, concatMap, exhaustMap, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import {CustomAssembliesApi} from "@hcworkspace/shared/estimating/custom-assemblies-new/api"
 
-import { StateService } from '../application-services/state.service';
 import { AssembliesService } from '../services/assemblies.service';
 import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
@@ -32,7 +32,7 @@ export class AssembliesEffects {
     private contentListManagerService: ContentListManagerService,
     private assembliesFacade: AssembliesFacade,
     private router: Router,
-    private stateService: StateService
+    private customAssembliesService: CustomAssembliesApi, 
   ) { }
 
   loadLists$ = createEffect(() =>
@@ -266,11 +266,11 @@ export class AssembliesEffects {
         let index = 0;
 
         while (index < topazItemIds.length) {
-          topazComponentsRequests.push(this.stateService.getItemsDetails(topazItemIds.slice(index, index + this.Topaz_Query_Limit)));
+          topazComponentsRequests.push(this.customAssembliesService.getTopazItemsDetails(topazItemIds.slice(index, index + this.Topaz_Query_Limit)));
           index += this.Topaz_Query_Limit;
         }
 
-        let contentItemsRequests: Observable<any>[] = this.getItemsContentListDetails(contentListManagerItemsIds);
+        let contentItemsRequests: Observable<any>[] = this.customAssembliesService.getContentListItemsDetails(contentListManagerItemsIds);
 
         let contentItemResponse  = contentItemsRequests == null || contentItemsRequests.length == 0 ? of([]) : forkJoin(contentItemsRequests).pipe(
           map((contentItems) => {
@@ -572,11 +572,4 @@ export class AssembliesEffects {
     )
   );
 
-  getItemsContentListDetails(itemIds: string[]): Observable<any>[] {
-    let requests: Observable<any>[] = [];
-    itemIds.forEach(itemId => {
-      requests.push(this.contentListManagerService.getItem(itemId))
-    });
-    return requests;
-  }
 }

@@ -20,7 +20,7 @@ import { ApplicationSettingsStateService } from './app/module-services/applicati
 import { ApplicationSettingsDataAccessStateService } from './app/module-services/application-settings-data-access-state.service';
 import { TermsStateService } from './app/module-services/terms-state.service';
 import { CtuiAssembliesStateServiceOld } from './app/module-services/ctui-assemblies-state.service';
-import { CtuiAssembliesStateService } from './app/module-services/ctui-assemblies-state.service';
+import { CtuiAssembliesApiService } from './app/module-services/ctui-assemblies-state.service';
 import { AssembliesDataAccessStateServiceOld } from './app/module-services/assemblies-data-access-state.service';
 import { AssembliesDataAccessStateService } from './app/module-services/assemblies-data-access-state.service';
 import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
@@ -74,7 +74,7 @@ import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcw
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { StateService as SharedAssembliesDataAccessStateServiceInterfaceOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { SharedAssembliesDataAccessModule, StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { SharedAssembliesDataAccessModule  } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
   AssembliesGuard as AssembliesGuardOld,
   AssemblyItemsUpdateMonitor as AssemblyItemsUpdateMonitorOld,
@@ -99,6 +99,7 @@ import {
   StateService as UtilsCommonStateServiceInterface,
   SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 
 if (environment.production) {
   enableProdMode();
@@ -201,9 +202,9 @@ bootstrapApplication(AppComponent, {
       useFactory: () => new AssetManager(environment.assetURI, environment.topazDiscoveryURI),
     },
     { provide: SharedAssembliesStateServiceInterfaceOld, useExisting: CtuiAssembliesStateServiceOld },
-    { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
+    { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesApiService },
     { provide: SharedAssembliesDataAccessStateServiceInterfaceOld, useExisting: AssembliesDataAccessStateServiceOld },
-    { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
+    { provide: CustomAssembliesApi, useExisting: AssembliesDataAccessStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: CtuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: CtuiDiscoveryNAStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
