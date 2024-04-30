@@ -89,3 +89,4 @@ export * from './lib/models/family-information-model';
 export * from './lib/+state/add-family-information/add-family-information-actions';
 export * from './lib/+state/add-family-information/add-family-information-facade';
 export * from './lib/+state/add-family-information/add-family-information-effects';
+export * from './lib/+state/add-family-information/add-family-information-reducer';
