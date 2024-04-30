@@ -409,7 +409,7 @@ describe('SystemManagerComponent', () => {
     jest.spyOn(systemManagerFacade, 'updateLocalStorage');
     jest.spyOn(systemManagerFacade, 'onSystemManagerItemClick');
 
-    component.deleteSystem(item);
+    component.deleteSystemLogic(item);
 
     expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, state);
     expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(

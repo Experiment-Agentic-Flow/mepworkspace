@@ -57,7 +57,7 @@ export class SystemManagerRowTemplateComponent {
       case GlobalConstants.SetComponentPriorityMenuItem:
         break;
       case GlobalConstants.DeleteMenuItem:
-        //Emits the system to be deleted
+        //Emit event to delete the system
         this.deleteSystem.emit(system);
         break;
     }
