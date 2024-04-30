@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { WbsFacade } from "@hcworkspace/hcui/wbs/data-access";
 import { WbsNode } from "@hcworkspace/hcui/wbs/model";
 import { Guid } from "guid-typescript";
-import { Observable, Observer, map, raceWith, take } from "rxjs";
+import { Observable, Observer, filter, map, raceWith, take } from "rxjs";
 import * as cloneDeep from 'lodash/cloneDeep';
 
 @Injectable()
@@ -106,21 +106,37 @@ export class WbsTagsService {
     convertToPromiseForRemove(success$: Observable<WbsNode>, failure$: Observable<WbsNode>) {
         return new Promise<void>((resolve, reject) => {
             const observer: Observer<any> = {
-              next: () => resolve(),
-              error: (e) => reject(e),
-              complete: () => {},
+                next: () => resolve(),
+                error: (e) => reject(e),
+                complete: () => { },
             };
             const failureWithError$ = failure$.pipe(
-              map(() => {
-                throw new Error('Failure');
-              })
+                map(() => {
+                    throw new Error('Failure');
+                })
             );
             success$.pipe(raceWith(failureWithError$), take(1)).subscribe(observer);
-          });
+        });
     }
 
 
     sortTagsByName(tagList: { id: string; name: string; forestId: string; treeId: string }[]) {
         tagList.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    getTagCreatedSuccess() {
+        return this.wbsFacade.tagCreatedSuccess$.pipe(filter((item) => !!item));
+    }
+
+    getTagCreatedFailure() {
+        return this.wbsFacade.tagCreatedFailure$.pipe(filter((item) => !!item));
+    }
+
+    getTagDeletedSuccess() {
+        return this.wbsFacade.tagDeletedSuccess$.pipe(filter((tagId) => !!tagId));
+    }
+
+    getTagDeletedFailure() {
+        return this.wbsFacade.tagDeletedFailure$.pipe(filter((tagId) => !!tagId));
     }
 }
