@@ -7,10 +7,6 @@ import {
   getDateFormatter,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  ThumbnailCellTemplateComponent,
-  HasAnnotationsCellTemplateComponent,
-} from '@hcworkspace/shared/estimating/drawings/ui';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { ScalesService } from '../../../services/scales.service';
@@ -24,11 +20,6 @@ import { of } from 'rxjs';
 export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
   isAlive = true;
   drawings: Drawing[];
-  statusItems = [
-    { id: 0, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
-    { id: 1, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
-    { id: 2, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') },
-  ];
   scalesData: Array<Scale> = [];
 
   constructor(

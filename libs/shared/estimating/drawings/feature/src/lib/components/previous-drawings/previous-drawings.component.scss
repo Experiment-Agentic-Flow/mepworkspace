@@ -47,6 +47,10 @@
     }
   }
 
+  ::ng-deep .dx-invalid-message.dx-invalid-message-always.dx-datagrid-invalid-message.dx-overlay.dx-widget.dx-visibility-change-handler{
+    display: none;
+  }
+
   ::ng-deep .dx-datagrid tr.dx-row.dx-data-row:nth-last-child(2) > td {
     padding-bottom: 20px;
   }
