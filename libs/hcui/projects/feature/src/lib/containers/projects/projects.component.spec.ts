@@ -61,8 +61,8 @@ describe('ProjectsComponent', () => {
       clearSelectedEstimate() {},
       userId$: EMPTY,
       featureDuplicateEstimate$: EMPTY,
-      disconnectDuplicateEstimateHub() {},
-      duplicateEstimateHubConnection() {},
+      disconnectCreatestimateHub() {},
+      createEstimateHubConnection() {},
     };
 
     const projectsFacadeStub = <any>{
@@ -311,25 +311,25 @@ describe('ProjectsComponent', () => {
     });
   });
 
-  it('should call duplicateEstimateHubConnection with the userId', () => {
+  it('should call createEstimateHubConnection with the userId', () => {
     const stateService = TestBed.inject(StateService);
     const userId = 'UserId';
     stateService.userId$ = of(userId);
-    const duplicateHubConnectionSpy = spyOn(stateService, 'duplicateEstimateHubConnection');
+    const createEstimateHubConnectionSpy = spyOn(stateService, 'createEstimateHubConnection');
 
     const fixture = TestBed.createComponent(ProjectsHcuiComponent);
     const subject = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(subject.userId).toEqual(userId);
-    expect(duplicateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
+    expect(createEstimateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
   });
 
-  it('should call disconnectDuplicateEstimateHub with the userId', () => {
+  it('should call disconnectCreateEstimateHub with the userId', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const userId = 'userId1';
     stateService.userId$ = of(userId);
-    const disconnectDuplicateHubSpy = spyOn(stateService, 'disconnectDuplicateEstimateHub');
+    const disconnectCreateEstimateHubSpy = spyOn(stateService, 'disconnectCreateEstimateHub');
 
     const fixture = TestBed.createComponent(ProjectsHcuiComponent);
     const subject = fixture.componentInstance;
@@ -337,6 +337,6 @@ describe('ProjectsComponent', () => {
 
     subject.ngOnDestroy();
 
-    expect(disconnectDuplicateHubSpy).toHaveBeenCalledOnceWith(userId);
+    expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
   });
 });
