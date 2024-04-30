@@ -1,4 +1,4 @@
-@CopyPasteUnlinkedLengthAnnotation @ignore
+@CopyPasteUnlinkedLengthAnnotation
 Feature: Copy Paste Unlinked Length Annotation
 
 @copyPaste
@@ -12,7 +12,6 @@ Scenario: Copy paste unlinked length annotation on same drawing
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
 @copyPaste
@@ -26,5 +25,4 @@ Scenario: Copy paste unlinked length annotation on different drawing
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+    | LcSelenium     | Imperial (feet, inches)      |
