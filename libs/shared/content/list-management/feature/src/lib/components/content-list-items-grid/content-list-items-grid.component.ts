@@ -55,11 +55,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   selectedListId: string;
   gridOptions: MEPGridOptions;
 
-  @Input() set isAddListItemOpen(value: boolean) {
-    if (!value) {
-      this.refreshGrid(); // HON-25725 - Remove dependency on external component state and drive by item state instead
-    }
-  }
   @Input() listItemOptions: ListItemOptions;
   @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() itemEditingChanged: EventEmitter<boolean> = new EventEmitter();
@@ -99,6 +94,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       this.mepGrid?.dxGrid.instance.cancelEditData();
       this.selectedListId = list?.id;
       this.isReadonlyContentList.set(list?.isSeeded);
+      this.refreshGrid();
+    });
+
+    this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
   }
