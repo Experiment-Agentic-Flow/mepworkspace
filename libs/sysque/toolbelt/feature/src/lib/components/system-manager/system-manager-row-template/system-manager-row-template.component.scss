@@ -72,16 +72,6 @@
   padding-top: 10px;
 }
 
-.gr-btn-sc {
-  height: 70px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  margin-top: 9px;
-  margin-left: 22%;
-}
-
 .group-btn {
   width: 26.43px;
   height: 28.93px;
@@ -113,4 +103,21 @@
 .drag-icon {
   display: flex;
   padding-left: 20px;
+}
+
+.group-context-menu {
+  height: 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  margin-top: 9px;
+  margin-left: 22%;
+}
+
+sysque-context-menu {
+  ::ng-deep .context-menu {
+    margin-left: -140px;
+    margin-top: -75px;
+  }
 }
