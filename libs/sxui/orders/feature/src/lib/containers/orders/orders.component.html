@@ -1,4 +1,4 @@
-<div class="orders-container">
+<div class="orders-container" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
   <div class="orders-navigation-breadcrumbs" [ngClass]="{'submitted-orders-navigation-breadcrumbs': isSubmitted || changedSubmittedToOrdered}">
     <mep-breadcrumb (itemSelected)="onItemSelected($event)" [breadcrumbList]="breadCrumbs" maxItemsShown="5"></mep-breadcrumb>
   </div>
@@ -28,7 +28,7 @@
         </mep-toolbar>
       </div>
 
-      <div class="main-body" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
+      <div class="main-body">
         <div class="details-container">
           <mep-sxui-order-details class="order-detail"
                                   [relationships]="relationships"

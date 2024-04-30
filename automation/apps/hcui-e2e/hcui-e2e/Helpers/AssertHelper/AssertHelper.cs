@@ -36,6 +36,14 @@ namespace hcui_e2e.Helpers.AssertHelper
       _estimatesPage = estimatesPage;
     }
 
+    public void AuditTrailGridContainsExpectedItem(string _scenarioRegionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex, bool notNeededInSplit = true)
+    {
+      if (notNeededInSplit) _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItemData, lineItemRowindex);
+      _projectHelper.DeleteAllProjects();
+    }
+
     public void AssertHelper_AuditTrailGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex)
     {
       Assert.Equal(estimateLineItemData.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(lineItemRowindex));

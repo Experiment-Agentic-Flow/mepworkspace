@@ -31,7 +31,7 @@ describe('SetJobComponent', () => {
     spyOnAllFunctions(customerFacade);
     customerFacade.loaded$ = NEVER;
     customerFacade.allCustomer$ = NEVER;
-    customerFacade.selectedCustomer$ = NEVER;
+    customerFacade.customer$ = NEVER;
 
     estimateDataService = MockService(EstimateDataService);
     spyOnAllFunctions(estimateDataService);
@@ -151,9 +151,9 @@ describe('SetJobComponent', () => {
 
       describe('if it is the same customer that is already selected', () => {
         beforeEach(() => {
-          const selectedCustomer = { accountId: 'test-customer-id' } as Customer;
-          customerFacade.allCustomer$ = of([selectedCustomer]);
-          customerFacade.selectedCustomer$ = of(selectedCustomer);
+          const customer = { accountId: 'test-customer-id' } as Customer;
+          customerFacade.allCustomer$ = of([customer]);
+          customerFacade.customer$ = of(customer);
         });
 
         it('if license is already loaded, that customer should be selected as the same', () => {
@@ -178,9 +178,9 @@ describe('SetJobComponent', () => {
       describe('if it is a different customer from the one already selected', () => {
         beforeEach(() => {
           const customer = { accountId: 'test-customer-id' } as Customer;
-          const selectedCustomer = { accountId: 'different-customer-id' } as Customer;
-          customerFacade.allCustomer$ = of([selectedCustomer, customer]);
-          customerFacade.selectedCustomer$ = of(selectedCustomer);
+          const currentCustomer = { accountId: 'different-customer-id' } as Customer;
+          customerFacade.allCustomer$ = of([currentCustomer, customer]);
+          customerFacade.customer$ = of(currentCustomer);
         });
 
         it('that customer should be selected as new', () => {
@@ -195,7 +195,7 @@ describe('SetJobComponent', () => {
         beforeEach(() => {
           const customer = { accountId: 'test-customer-id' } as Customer;
           customerFacade.allCustomer$ = of([customer]);
-          customerFacade.selectedCustomer$ = of(null);
+          customerFacade.customer$ = of(null);
         });
 
         it('that customer should be selected as new', () => {

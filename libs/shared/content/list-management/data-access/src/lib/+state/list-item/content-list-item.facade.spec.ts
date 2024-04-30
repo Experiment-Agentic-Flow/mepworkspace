@@ -163,4 +163,42 @@ describe('ContentListItemFacade', () => {
       );
     });
   });
+
+  describe('loadListItems', () => {
+    it('should dispatch an action containing the list id', () => {
+      const store = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      const subject = TestBed.inject(ContentListItemFacade);
+
+      subject.loadListItems('list-id');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ListItemActions.loadItems({ listId: 'list-id' }));
+    });
+
+    it('should expose a success stream that emits the items have successfully loaded', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+      const loadedItems = [{ id: 'id' }] as any;
+      subject.itemsLoadedSuccess$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.loadItemsSuccess({ items: loadedItems }));
+
+      // Assert
+      expect(emits[0]).toEqual(loadedItems);
+    });
+
+    it('should expose a failure stream that emits the items have failed to load', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+      subject.itemsLoadedFailure$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.loadItemsFailure({ listId: 'list-id' }));
+
+      // Assert
+      expect(emits[0]).toEqual('list-id');
+    });
+  });
 });

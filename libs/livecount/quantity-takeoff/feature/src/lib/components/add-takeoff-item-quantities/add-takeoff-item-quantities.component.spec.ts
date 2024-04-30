@@ -317,22 +317,15 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
       holeCount: undefined,
       holePerimeter: undefined,
       holeSurfaceArea: undefined,
-      horizontalMullions: undefined,
       length: undefined,
-      netBottomSurfaceArea: undefined,
-      netOppositeReferenceSideSurfaceArea: undefined,
-      netReferenceSideSurfaceArea: undefined,
-      netTopSurfaceArea: undefined,
       netVolume: undefined,
       oppositeReferenceSideOpeningSurfaceArea: undefined,
       oppositeReferenceSideSurfaceArea: undefined,
       referenceSideOpeningSurfaceArea: undefined,
       referenceSideSurfaceArea: undefined,
       sideSurfaceArea: undefined,
-      surfaceArea: undefined,
       topSurfaceArea: undefined,
       treadSurfaceArea: undefined,
-      verticalMullions: undefined,
       verticalSurfaceArea: undefined,
       elementSurfaceArea: undefined
     });
@@ -363,6 +356,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
       component.currentQuantityTakeoffId,
     ]);
     expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(QuantityNames.count, false);
+    expect(quantityTakeoffItemQuantitiesFacade.clearCommittedAnnotationGroup).toHaveBeenCalledBefore(quantityTakeoffItemQuantitiesFacade.quantityValueCleared);
     expect(quantityFocusInSpy).toHaveBeenCalledWith(quantity, 'count');
   });
 

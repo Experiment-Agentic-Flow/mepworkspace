@@ -16,7 +16,6 @@ export interface HcuiEstimatesState extends EstimatesState {
   estimatesForProjectStatus?: HcuiProjectStatus;
   pendingEstimate?: HcuiEstimate;
   pendingEstimateMode?: PendingEstimateMode;
-  hasEstimatesWithoutProject?: boolean;
   duplicateEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
   //TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. This managedEstimate should be removed in this refactor HON-25732.
   managedEstimate?: Estimate;
@@ -33,7 +32,6 @@ export const hcuiInitialState: HcuiEstimatesState = {
   estimatesForProjectStatus: null,
   pendingEstimate: null,
   pendingEstimateMode: PendingEstimateMode.None,
-  hasEstimatesWithoutProject: false,
   duplicateEstimateInformation: null,
   managedEstimate: null,
   managedEstimatePageFrom: null,
@@ -95,10 +93,6 @@ const estimatesReducer = createReducer(
     allEstimatesInfo: updatedAllEstimatesInfo,
     };
   }),
-  on(HcuiEstimateActions.setHasEstimatesWithoutProject, (state, action) => ({
-    ...state,
-    hasEstimatesWithoutProject: action.hasEstimatesWithoutProject,
-  })),
   on(HcuiEstimateActions.duplicateEstimate, (state) => ({
     ...state,
     duplicateEstimateInformation: undefined,

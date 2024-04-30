@@ -62,6 +62,8 @@ import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
 import DataSource from 'devextreme/data/data_source';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { featureScopeName } from '../../transloco.scope';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -143,6 +145,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private isColumnFilterActive = false;
   private allActiveDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
+  private unsupportedSupplierPricingCatalogs = [
+    Catalog.Custom,
+    Catalog.BuildingData,
+    Catalog.ItemLibrary,
+    Catalog.Luckins,
+    Catalog.LuckinsIGH,
+  ];
 
   constructor(
     private stateService: StateService,
@@ -157,7 +166,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private toastService: MepToastService,
     private cd: ChangeDetectorRef,
     private notificationService: NotificationService,
-    private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade
+    private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
+    private dialogService: MepDialogService
   ) {
     this.stateService.selectedEstimate$
       .pipe(takeUntil(this.unsubscribe$))
@@ -639,15 +649,41 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private onGetPricesClicked() {
+    if (!this.selectedRows$.value.some((row) => this.unsupportedSupplierPricingCatalogs.includes(row.catalog))) {
+      this.publishItemsForDistributorPricing();
+      return;
+    }
+
+    const unsupportedItemsWarning = `${featureScopeName}.grid.supplierPrices.unsupportedItemsWarning`;
+    const title = `${unsupportedItemsWarning}.title`;
+    const message = `${unsupportedItemsWarning}.message`;
+    const continueButtonText = `${unsupportedItemsWarning}.continue`;
+    const cancelButtonText = `${unsupportedItemsWarning}.cancel`;
+
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(title),
+      message: this.translocoService.translate(message),
+      primaryButtonText: this.translocoService.translate(continueButtonText),
+      secondaryButtonText: this.translocoService.translate(cancelButtonText),
+      dialogWidth: '600px',
+    });
+
+    const result = this.dialogService.customDialog(dialogOptions);
+    result.afterClosed$.subscribe((response) => {
+      if (response) {
+        this.publishItemsForDistributorPricing();
+      }
+    });
+  }
+
+  private publishItemsForDistributorPricing() {
     this.toggleBusySpinner(true);
 
     this.stateService.publishItemsForDistributorPricing(
       this.applicationId,
       this.estimate?.id,
       <PricingItem[]>(
-        this.selectedRows$.value
-          .filter((item) => item.catalog !== Catalog.Custom && item.catalog !== Catalog.BuildingData)
-          .map(this.mapDistributorPricingItem.bind(this))
+        this.filterSupplierPricingItems(this.selectedRows$.value).map(this.mapDistributorPricingItem.bind(this))
       )
     );
 
@@ -735,7 +771,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     const itemIds: string[] = [];
     this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
 
-    combineLatest([this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
+    combineLatest([this.stateService.customer$, this.stateService.selectedEstimate$])
       .pipe(
         take(1),
         map(([customer, estimate]) => {
@@ -859,7 +895,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
     this.disableGetPriceButton$ = this.selectedRows$.asObservable().pipe(
       map((rows) => {
-        return !(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0);
+        return !(this.filterSupplierPricingItems(rows).length > 0);
       }),
       takeUntil(this.unsubscribe$)
     );
@@ -867,12 +903,16 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.tooltipTextGetPriceButton$ = this.selectedRows$.asObservable().pipe(
       map((rows) => {
         return this.translocoService.translate(
-          rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
+          this.filterSupplierPricingItems(rows).length > 0
             ? 'newSummary.pricing.getPrice'
             : 'newSummary.pricing.selectToGetPrice'
         );
       }),
       takeUntil(this.unsubscribe$)
     );
+  }
+
+  private filterSupplierPricingItems(items: EstimateLineItem[]): EstimateLineItem[] {
+    return items.filter((item) => !this.unsupportedSupplierPricingCatalogs.includes(item.catalog));
   }
 }

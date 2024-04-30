@@ -4,6 +4,7 @@
 
 import { TooltipItem } from "./tooltip-item"
 import { ImageDescriptionType } from "../../../../../shared/ui/src/lib/enums/image-description-type"
+import { ServiceType } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model"
 
 export interface Item {
     descriptionInstance: string
@@ -21,7 +22,7 @@ export interface Item {
 
     // On mouse over properties
     name: string
-    fittingType: string    
+    fittingType: string
     connectors: string
     shape: string
     lengthTooltip: string
@@ -33,7 +34,7 @@ export interface Item {
     leadLength: string
     angle: string
     category: string
-    
+
     //hanger properties
     unit: string
     spacing: string
@@ -49,12 +50,57 @@ export interface Item {
     noOverride: boolean
 
     //right click context menu properties
-    itemType : string
-    isEditViewSettings : boolean
-    isHanger : string
+    itemType: string
+    isEditViewSettings: boolean
+    isHanger: string
     isSysQueConnectOn: boolean
     offSetType: string
     bendType: string
     imageDescriptionType: ImageDescriptionType
     itemPath: string
+
+    //for family information
+    systemName: string
+    isFromEdit: boolean
+    isFromDuplicate: boolean
+
+    electricalType: string
+    isClearence: boolean
+    partType: string
+    isWall: boolean
+    connectorCount: number
+    serviceTypeColor: string
+    lineWeight: string
+    linePattern: string
+    length: string;
+    serviceTypes: ServiceType[];
+    supportDiscipline: string;
+    parameters: Parameters;
+    oldMaterial: string;
+    csvName: string;
 }
+
+//#region Data Project Params
+export interface Parameters {
+    parameters: Param[]
+}
+export interface Param {
+
+    name: string
+    value: string
+    type: string
+    category: string
+    group: string
+    groupParameterUnder: string
+    isInstance: string
+    isShared: string
+    lstSizes: ParamSize[]
+    isPushOption: boolean
+}
+
+export interface ParamSize {
+    id: string
+    value: string
+}
+
+//#endregion

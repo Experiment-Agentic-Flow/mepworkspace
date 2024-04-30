@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CompanyWbsComponent } from './company-wbs.component';
 import { MockService } from 'ng-mocks';
-import { WbsCategoryGridConfig } from './configuration/wbs-category-grid-config';
+import { CompanyCategoryGridConfig } from './configuration/company-category-grid-config';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
@@ -22,7 +22,7 @@ describe('CompanyWbsComponent', () => {
   class WbsCategoryGridComponentStub {}
 
   beforeEach(() => {
-    const gridConfigStub = MockService(WbsCategoryGridConfig, {
+    const gridConfigStub = MockService(CompanyCategoryGridConfig, {
       getGridOptions: () =>
         (<any>{
           columns: [],
@@ -69,7 +69,7 @@ describe('CompanyWbsComponent', () => {
         RouterTestingModule.withRoutes(routes),
       ],
       providers: [
-        { provide: WbsCategoryGridConfig, useValue: gridConfigStub },
+        { provide: CompanyCategoryGridConfig, useValue: gridConfigStub },
         { provide: WbsGridColumnDefinition, useValue: MockService(WbsGridColumnDefinition) },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: WbsStateService, useFactory: () => wbsStateService },
@@ -99,7 +99,7 @@ describe('CompanyWbsComponent', () => {
           imports: [WbsCategoryGridComponentStub, CommonModule],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
           providers: [
-            { provide: WbsCategoryGridConfig, useValue: gridConfigStub },
+            { provide: CompanyCategoryGridConfig, useValue: gridConfigStub },
             { provide: WbsGridColumnDefinition, useValue: MockService(WbsGridColumnDefinition) },
           ],
         },
@@ -156,8 +156,8 @@ describe('CompanyWbsComponent', () => {
       region: region,
     };
 
-    const wbsCategoryGridConfig: WbsCategoryGridConfig = TestBed.inject(WbsCategoryGridConfig);
-    wbsCategoryGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
+    const companyCategoryGridConfig: CompanyCategoryGridConfig = TestBed.inject(CompanyCategoryGridConfig);
+    companyCategoryGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
       columns: columns,
       editing: {
         mode: 'cell',
@@ -178,7 +178,7 @@ describe('CompanyWbsComponent', () => {
 
     fixture.detectChanges();
 
-    expect(wbsCategoryGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
+    expect(companyCategoryGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
     expect(component.gridOptions.columns.length).toEqual(columns.length);
     expect(component.gridOptions.columns).toEqual(columns);
   });

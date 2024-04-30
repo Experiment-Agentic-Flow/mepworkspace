@@ -6,7 +6,7 @@
   *transloco="let t; read: 'assemblies.assembliesGrid'"
 >
   <div class="action-items fx-layout-row fx-layout-align-start-center">
-    <mep-breadcrumb [breadcrumbList]="breadCrumbs" class="fx-flex"></mep-breadcrumb>
+    <mep-breadcrumb [breadcrumbList]="breadCrumbs" class="fx-flex breadcrumbs"></mep-breadcrumb>
     <div #closeAssemblyButton>
       <button id="closeAssemblyButton" class="theme-button-secondary" (click)="onCloseAssembly()">
         {{ t('closeButton') }}
@@ -29,7 +29,8 @@
         hideEvent="dxhoverend"
       >
         <div *dxTemplate="let data of 'content'">
-          <p>{{ t('disabledSaveButtonTooltip') }}</p>
+          <p *ngIf="assemblyItems.length <= itemsLimit">{{ t('disabledSaveButtonTooltip') }}</p>
+          <p *ngIf="assemblyItems.length > itemsLimit">{{ t('disabledSaveButtonLimitTooltip', {limit: itemsLimit}) }}</p>
         </div>
       </dx-tooltip>
     </div>

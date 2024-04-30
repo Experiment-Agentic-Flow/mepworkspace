@@ -46,6 +46,7 @@ import { ProcurementProjectResponse } from "@hcworkspace/sxui/procurement-projec
 import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
 import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
 import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -269,10 +270,11 @@ describe('OrdersComponent', () => {
     ordersFacadeStub.isUpdatedBomLineFailure$ = isUpdatedBomLineFailureSubject.asObservable();
 
     const stateServiceStub = MockService(StateService, {
-      selectedCustomer$: EMPTY,
+      customer$: EMPTY,
       selectedProject$: EMPTY,
       deleteOrderCompleted$: EMPTY,
       relationships$: EMPTY,
+      sessionToken$: EMPTY,
       getProject: () => mockSelectedProject,
       loadRelationships:() => {},
       loadContacts: () => {},
@@ -798,6 +800,37 @@ describe('OrdersComponent', () => {
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
       });
+
+      it('should set lastModifiedDate and modifiedBy when clicked', () => {
+        const stateService = TestBed.inject(StateService);
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        const saveSuccessSubject = new Subject<any>();
+        ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
+        ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as OrderResponse);
+        ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+        const orderDetailsChangedSpy = spyOn(ordersFacade, 'orderDetailsChanged');
+        stateService.sessionToken$ = of<SessionToken>({"name": "Trimble Tech"} as SessionToken);
+        
+        initComponent();
+        component['setupToolbar']();
+      
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+        component.onOrderDetailsValidationChanged({ isValid: true });
+        component.onOrderLineEditingChanged(false);
+       
+        const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
+        saveToolbarItem.itemClicked(null);
+        fixture.detectChanges();
+        saveSuccessSubject.next(true);
+
+        const now = new Date();
+
+        expect(component.order.lastModified.toTimeString()).toEqual(now.toTimeString());
+        expect(component.order.modifiedBy).toEqual("Trimble Tech");
+        expect(orderDetailsChangedSpy).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('should handleChangedSubmittedToOrdered', () => {
@@ -864,6 +897,26 @@ describe('OrdersComponent', () => {
 
         // Assert
         expect(ordersFacade.saveOrder).toHaveBeenCalled();
+      });
+
+      it('should set requiredByDate to null if there is minDate as 0001 year', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
+        ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as any);
+
+        initComponent();
+        component['setupToolbar']();
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+        component.onOrderDetailsValidationChanged({ isValid: false });
+        component.onOrderLineEditingChanged(false);
+
+        const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
+        component.order.requiredByDate = new Date('0001-01-01T00:00:00Z');
+        saveToolbarItem.itemClicked(null);
+
+        expect(component.order.requiredByDate).toEqual(null)
       });
 
       [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
@@ -1157,7 +1210,7 @@ describe('OrdersComponent', () => {
         status: { value: OrderStatusEnum.Draft },
       } as OrderResponse);
       const stateService = TestBed.inject(StateService);
-      stateService.selectedCustomer$ = of(<Customer>{ accountName: 'accountName' });
+      stateService.customer$ = of(<Customer>{ accountName: 'accountName' });
     });
 
     describe('Button', () => {
@@ -1254,6 +1307,38 @@ describe('OrdersComponent', () => {
 
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
+      });
+
+      it('should set lastModifiedDate and modifiedBy when clicked', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        const stateService = TestBed.inject(StateService);
+        const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
+        const validOrderLines = <any>[{ requestPricing: { quantity: 10 } }];
+        const sendSuccessSubject = new Subject<any>();
+        ordersFacade.isSendOrderSuccess$ = sendSuccessSubject.asObservable();
+        ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+        ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
+        stateService.sessionToken$ = of<SessionToken>({"name": "Trimble Tech"} as SessionToken);
+
+        initComponent();
+        component['setupToolbar']();
+        orderLinesSubject.next(validOrderLines);
+        component.isInvalid$.next(false);
+        component.isEmailToSupplier$.next(true);
+
+        component.onOrderLineEditingChanged(false);
+        spyOn(ordersFacade, 'orderDetailsChanged');
+
+        const sendToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendButton');
+        sendToolbarItem.itemClicked(null);
+        fixture.detectChanges();
+        sendSuccessSubject.next(true);
+
+        const now = new Date();
+
+        expect(component.order.lastModified.toTimeString()).toEqual(now.toTimeString());
+        expect(component.order.modifiedBy).toEqual("Trimble Tech");
+        expect(ordersFacade.orderDetailsChanged).toHaveBeenCalledTimes(1);
       });
 
       describe('Confirm Unsaved Changes', () => {
@@ -1861,6 +1946,8 @@ describe('OrdersComponent', () => {
 
             dialogConfirmation.next(true);
             isSaveOrderFailure.next(true);
+
+
 
             expect(ordersFacade.deleteOrderLine).not.toHaveBeenCalled();
             expect(ordersFacade.saveOrder).toHaveBeenCalled();
