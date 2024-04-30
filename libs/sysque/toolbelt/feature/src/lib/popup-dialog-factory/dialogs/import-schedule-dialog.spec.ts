@@ -26,7 +26,7 @@ describe('ImportScheduleDialog', () => {
     importScheduleDialog.create(sysquePopupConfig);
     const importScheduleInfo = sysquePopupConfig.data as ImportScheduleInfo;
     expect(importScheduleInfo.scheduleName).toEqual(GlobalConstants.ScheduleButton);
-    expect(importScheduleInfo.buttonName).toEqual(GlobalConstants.ImportScheduleButton);
+    expect(importScheduleInfo.buttonName).toEqual(GlobalConstants.ImportButton);
   });
 
   it('should set the correct properties for SysquePopupConfig', () => {

@@ -239,7 +239,7 @@ describe('Orchestration effects', () => {
       expect(subject.createWbsForEstimates$).toBeObservable(
         hot('a', {
           a: WbsActions.saveWbsForEstimate({
-            wbsEstimateFilter: {
+            wbsFilter: {
               industry: DiscriminatorIndustry.Electrical,
               region: 'US',
               customerForestId: CUSTOMER_FOREST_ID,

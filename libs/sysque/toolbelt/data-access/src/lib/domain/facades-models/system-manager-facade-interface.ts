@@ -8,10 +8,12 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { Observable } from 'rxjs';
 
 export interface ISystemManagerFacade {
-  showWindow(): void;
   onWindowResize(height: number): void;
   getVisibleInvisibleSystems(): Observable<SystemInfo[]>;
   onExportClick(selectedSystems: string[]): Observable<SystemManagerExportReturnCodes>;
+  openImportSystemDialog(width: number, height: number): void;
+  browseFile(): Observable<string>;
+  updateLocalStorage(key: string, value: any): void;
 }
 
 export const SYSTEM_MANAGER_FACADE_TOKEN = new InjectionToken<ISystemManagerFacade>('SYSTEM_MANAGER_FACADE_TOKEN');
