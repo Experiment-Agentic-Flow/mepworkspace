@@ -63,14 +63,6 @@ export class CompanyTagsComponent {
 
     this.handleSuccessEvents();
 
-    this.wbsFacade.defaultNodeCopies$.pipe(takeUntilDestroyed()).subscribe((defaultNodeCopies) => {
-      this.defaultTagsCopies = cloneDeep(defaultNodeCopies);
-    });
-
-    this.wbsFacade.deletedWbsNodes$.pipe(takeUntilDestroyed()).subscribe((deletedWbsNodes) => {
-      this.deletedWbsNodes = cloneDeep(deletedWbsNodes);
-    });
-
     this.wbsFacade.selectedCategory$
       .pipe(takeUntilDestroyed())
       .subscribe((selectedCategory) => (this.categoryDetails = selectedCategory));
@@ -85,8 +77,8 @@ export class CompanyTagsComponent {
       key: 'id',
       insert: (tag: { id: string; name: string }) => {
         this.wbsTagsService.onSaveTag(tag);
-        const success$ = this.wbsFacade.tagCreatedSuccess$.pipe(filter((item) => !!item));
-        const failure$ = this.wbsFacade.tagCreatedFailure$.pipe(filter((item) => !!item));
+        const success$ = this.getTagCreatedSuccess();
+        const failure$ = this.getTagCreatedFailure();
 
         return this.wbsTagsService.convertToPromise(success$, failure$);
       },
@@ -116,8 +108,8 @@ export class CompanyTagsComponent {
       remove: (tagId: string) => {
         this.wbsTagsService.onDeleteTag(tagId);
 
-        const success$ = this.wbsFacade.tagDeletedSuccess$.pipe(filter((tagId) => !!tagId));
-        const failure$ = this.wbsFacade.tagDeletedFailure$.pipe(filter((tagId) => !!tagId));
+        const success$ = this.getTagDeletedSuccess();
+        const failure$ = this.getTagDeletedFailure();
 
         return this.wbsTagsService.convertToPromiseForRemove(success$, failure$);
       },
@@ -137,5 +129,21 @@ export class CompanyTagsComponent {
         this.translocoService.translate('workBreakdownStructure.workBreakdownData.deleteTagSuccess')
       );
     });
+  }
+
+  getTagCreatedSuccess() {
+    return this.wbsFacade.tagCreatedSuccess$.pipe(filter((item) => !!item));
+  }
+
+  getTagCreatedFailure() {
+    return this.wbsFacade.tagCreatedFailure$.pipe(filter((item) => !!item));
+  }
+
+  getTagDeletedSuccess() {
+    return this.wbsFacade.tagDeletedSuccess$.pipe(filter((tagId) => !!tagId));
+  }
+
+  getTagDeletedFailure() {
+    return this.wbsFacade.tagDeletedFailure$.pipe(filter((tagId) => !!tagId));
   }
 }
