@@ -39,6 +39,7 @@ describe('ContentListItemsGridComponent', () => {
       itemUpdatedFailure$: EMPTY,
       itemDeletedFailure$: EMPTY,
       itemDeletedSuccess$: EMPTY,
+      itemAddedSuccess$: EMPTY,
     });
 
     const mepDialogService = MockService(MepDialogService, {
@@ -260,6 +261,22 @@ describe('ContentListItemsGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
 
+    it('should refresh the grid on itemAddedSuccess', () => {
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      const itemAddedSuccessSubject = new Subject<any>();
+      contentListItemFacade.itemAddedSuccess$ = itemAddedSuccessSubject;
+
+      initializeComponent();
+      component.mepGrid = <any>{
+        dxGrid: getMockDxDataGrid(),
+      };
+
+      // Act
+      itemAddedSuccessSubject.next({});
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
     it('should only redraw changes after updates and not refresh the entire grid', () => {
       initializeComponent();
 
@@ -333,19 +350,6 @@ describe('ContentListItemsGridComponent', () => {
 
       const addItemToolbarItem = queryAddToolbarItem();
       expect(addItemToolbarItem.isVisible()).toEqual(false);
-    });
-
-    it('should refresh the grid when isAddListItemOpen is false', () => {
-      initializeComponent();
-
-      component.mepGrid = <any>{
-        dxGrid: getMockDxDataGrid(),
-      };
-
-      component.isAddListItemOpen = false;
-      fixture.detectChanges();
-
-      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
   });
 
