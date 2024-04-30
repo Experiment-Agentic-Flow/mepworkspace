@@ -15,16 +15,16 @@
         <label class="file-item-label">
           <input
             *ngIf="multiSelectionEnabled"
-            class="file-item-checkbox"
+            class="file-item-selector"
             type="checkbox"
             [checked]="file.selected"
             (change)="fileSelectionChanged(file)"
           />
           <input
             *ngIf="!multiSelectionEnabled"
-            class="file-item-checkbox"
+            class="file-item-selector"
             type="radio"
-            name="singleSelectionGroup"
+            name="fileSelectionRadioGroup"
             [id]="file.id"
             [value]="file.id"
             [(ngModel)]="selectedFileId"

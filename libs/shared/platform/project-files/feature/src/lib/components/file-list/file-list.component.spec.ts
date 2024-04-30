@@ -43,9 +43,22 @@ describe('FileListComponent', () => {
     expect(component.toggleActiveFilesSelection.emit).toHaveBeenCalled();
   });
 
-  it(`should emit onFileSelectionChanged on fileSelectionChanged`, () => {
+  it(`should emit onFileSelectionChanged on fileSelectionChanged with the file value`, () => {
     const file = { id: 'file-id', name: 'file-name' } as any;
     spyOn(component.onFileSelectionChanged, 'emit');
+    component.multiSelectionEnabled = true;
+
+    component.fileSelectionChanged(file);
+
+    expect(component.onFileSelectionChanged.emit).toHaveBeenCalledWith(file);
+  });
+
+  it(`when multiselection is disabled, should emit onFileSelectionChanged on fileSelectionChanged`, () => {
+    const file = { id: 'file-id', name: 'file-name' } as any;
+    spyOn(component.onFileSelectionChanged, 'emit');
+    component.multiSelectionEnabled = false;
+    component.selectedFileId = file.id;
+    component.activeFiles = [file];
 
     component.fileSelectionChanged(file);
 
