@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { DxFileUploaderModule, DxPopupModule, DxScrollViewModule, DxTreeViewModule } from 'devextreme-angular';
@@ -14,7 +13,6 @@ import { featureScopeFactory } from './transloco.scope';
   imports: [
     RouterModule,
     CommonModule,
-    FormsModule,
     TranslocoModule,
     DxPopupModule,
     DxFileUploaderModule,
