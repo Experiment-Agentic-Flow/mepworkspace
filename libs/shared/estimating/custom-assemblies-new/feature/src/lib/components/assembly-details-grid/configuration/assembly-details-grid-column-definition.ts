@@ -3,6 +3,7 @@ import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimat
 import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
+import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
 
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {  
@@ -51,7 +52,7 @@ export class AssemblyDetailsGridColumnDefinition {
     },
   });
 
-  get howOften(): MEPColumnOptions {
+  get frequency(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'frequency',
       caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.howOften'),
@@ -61,6 +62,10 @@ export class AssemblyDetailsGridColumnDefinition {
       allowEditing: true,
       editorOptions: { format: '#0.00', step: 0.01, showClearButton: true },
       width: 90,
+      customCellTemplate: {
+        templateName: 'frequencyCellTemplate',
+        component: FrequencyCellTemplateComponent,
+      },
       validationRules: [
         createRangeRule({
           min: 0.01,
@@ -125,7 +130,6 @@ export class AssemblyDetailsGridColumnDefinition {
   }
 
   baseCalculateDisplayValue(item) {
-    console.log(item);
     switch (item.calculationBase) {
       case CalculationBaseType.Count:
         return this.translocoService.translate('assemblies.assemblyDetailsGrid.count');

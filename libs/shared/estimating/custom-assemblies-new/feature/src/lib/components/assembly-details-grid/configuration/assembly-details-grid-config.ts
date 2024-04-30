@@ -25,7 +25,7 @@ export class AssemblyDetailsGridConfig {
       this.columnDefinitions.size,
       this.columnDefinitions.base,
       this.columnDefinitions.quantity,
-      this.columnDefinitions.howOften,
+      this.columnDefinitions.frequency,
     ];
   }
 }
