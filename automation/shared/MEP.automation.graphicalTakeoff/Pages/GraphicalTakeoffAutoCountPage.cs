@@ -31,19 +31,19 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCustomRotationStartSlider = By.CssSelector("[aria-label='From']");
     private By _byDeleteAutoCountButton = By.CssSelector(".searchItemDelete");
     private By _byDeselectedResultCheckbox = By.CssSelector("[class=\"ticons ticons-check_box_outline_blank\"]");
-    private By _byDrawAndCloseButton = By.XPath("//div[@id='autoCountSearchResult']//button[@id='autoCountSearchDrawAndCloseResultsButton']");
+    private By _byDrawAndCloseButton = By.Id("autoCountSearchDrawAndCloseResultsButton");
     private By _byIntervalSlider = By.Id("createSearchCustomRotationInterval");
     private By _byItemToSelectInRotationOptionDropdown = By.ClassName("ng-option-label");
     private By _byLaunchRepeatSearchButton = By.Id("repeatSearchButton");
     private By _byNewSearchAutoCountButton = By.Id("newSearchButton");
     private By _byPrimarySearchResultRow = By.CssSelector("[class='dx-item dx-accordion-item dx-accordion-item-closed']");
     private By _byRepeatSearchCheckBox = By.CssSelector("[class=\"theme-checkbox-label\"]");
-    private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
     private By _byReviewInGridButton = By.Id("autoCountReviewSymbolsInGridButton");
+    private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
+    private By _bySearchResultNameReviewPane = By.XPath("//div[@id='autoCountSearchResultName']");
     private By _bySecondarySearchFirstResultCount = By.XPath("//ul[@id='subSearchesList']//div[@class='searchItemMatches']");
     private By _bySecondarySearchIcon = By.CssSelector("[class=\"ticons ticons-search\"]");
-    private By _bySearchResultNameReviewPane = By.XPath("//div[@id='autoCountSearchResultName']");
 
     #endregion By Locators
 
@@ -76,7 +76,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       }
     }
 
-    public void ClickDrawAndCloseButton() => ActionsHelper.Click(_byDrawAndCloseButton);
+    public void ClickDrawAndCloseButton() => ActionsHelper.Click(_byDrawAndCloseButton, index: 1);
 
     public void ClickLaunchRepeatSearchButton() => ActionsHelper.Click(_byLaunchRepeatSearchButton);
 
@@ -98,8 +98,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickRepeatSearchCheckbox(int index) => ActionsHelper.Click(_byRepeatSearchCheckBox, index: index);
 
-    public void ClickReviewOnDrawingButton() => ActionsHelper.Click(_byReviewOnDrawingButton);
     public void ClickReviewInGridButton() => ActionsHelper.Click(_byReviewInGridButton);
+
+    public void ClickReviewOnDrawingButton() => ActionsHelper.Click(_byReviewOnDrawingButton);
 
     public void ClickRotationOption(string rotationOption) => ActionsHelper.ClickOnEqualText(_byItemToSelectInRotationOptionDropdown, rotationOption);
 
@@ -130,7 +131,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void MoveIntervalDegreesSliderToValue(int intervalSliderValue)
     {
-      MoveSlider(_byIntervalSlider, By.CssSelector("[aria-valuenow='" + intervalSliderValue + "']"));
+      MoveConfidenceSliderToPercent(_byIntervalSlider, intervalSliderValue);
     }
 
     public void MoveToPrimarySearchResultPanel() => ActionsHelper.MoveToElement(_byPrimarySearchResultRow);
@@ -160,6 +161,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
         return ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchName, index: index);
       }
     }
+
+    public string ReturnTextSearchResultNameReviewPanel() => ActionsHelper.ReturnText(_bySearchResultNameReviewPane);
 
     public void SendKeysCreateSearchNameFieldAutoCount(string searchNameAutoCount) => ActionsHelper.SendKeys(_byCreateSearchNameAutoCount, searchNameAutoCount);
 
@@ -208,7 +211,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
         }
       }
     }
-    public string ReturnTextSearchResultNameReviewPanel() => ActionsHelper.ReturnText(_bySearchResultNameReviewPane);
 
     #endregion Methods
   }
