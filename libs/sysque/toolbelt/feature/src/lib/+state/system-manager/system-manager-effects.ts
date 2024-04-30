@@ -13,8 +13,8 @@ import {
   GetReturnCodeAfterExportSuccess,
   GetVisibleInvisibleSystems,
   GetVisibleInvisibleSystemsSuccess,
-  openImportSystemDialogAction,
-  openImportSystemDialogActionSuccess,
+  onSystemManagerItemClickAction,
+  onSystemManagerItemClickActionSuccess,
 } from './system-manager-actions';
 import { of } from 'rxjs';
 
@@ -53,11 +53,11 @@ export class SystemManagerEffects {
     );
   });
 
-  openImportSystemDialogAction$ = createEffect(() => this.actions$.pipe(
-    ofType(openImportSystemDialogAction),
+  onSystemManagerItemClickAction$ = createEffect(() => this.actions$.pipe(
+    ofType(onSystemManagerItemClickAction),
     concatMap((action) => {
-      this.backendService.openImportSystemDialog(action.width, action.height);
-      return of(openImportSystemDialogActionSuccess());
+      this.backendService.onSystemManagerItemClick(action.route, action.width, action.height);
+      return of(onSystemManagerItemClickActionSuccess());
     })
   ));
 }
