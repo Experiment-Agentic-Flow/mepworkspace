@@ -194,7 +194,7 @@ describe('QuantityTakeoffService', () => {
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     let result = service.getItemTypes();
 
-    expect(result.length).toBe(16);
+    expect(result.length).toBe(13);
   });
 
   it('should make a service call to add takeoff item', () => {

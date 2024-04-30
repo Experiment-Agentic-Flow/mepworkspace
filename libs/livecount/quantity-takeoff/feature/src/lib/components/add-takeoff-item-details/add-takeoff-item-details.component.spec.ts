@@ -140,22 +140,15 @@ describe('AddTakeoffItemDetailsComponent', () => {
       holeCount: undefined,
       holePerimeter: undefined,
       holeSurfaceArea: undefined,
-      horizontalMullions: undefined,
       length: undefined,
-      netBottomSurfaceArea: undefined,
-      netOppositeReferenceSideSurfaceArea: undefined,
-      netReferenceSideSurfaceArea: undefined,
-      netTopSurfaceArea: undefined,
       netVolume: undefined,
       oppositeReferenceSideOpeningSurfaceArea: undefined,
       oppositeReferenceSideSurfaceArea: undefined,
       referenceSideOpeningSurfaceArea: undefined,
       referenceSideSurfaceArea: undefined,
       sideSurfaceArea: undefined,
-      surfaceArea: undefined,
       topSurfaceArea: undefined,
       treadSurfaceArea: undefined,
-      verticalMullions: undefined,
       verticalSurfaceArea: undefined
     });
 
