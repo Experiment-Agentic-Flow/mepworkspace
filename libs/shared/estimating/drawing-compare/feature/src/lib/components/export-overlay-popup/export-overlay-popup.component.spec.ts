@@ -122,6 +122,7 @@ describe('ExportOverlayDialogComponent', () => {
         rejectPromise = reject;
       });
       jest.spyOn(exportService, 'exportOverlay').mockImplementation(() => promise);
+      jest.spyOn(console, 'error').mockImplementation();
 
       component.selectedOverlays = new Set(['5678']);
       component.overlays = [<any>{ id: '1234' }, { id: '5678' }];

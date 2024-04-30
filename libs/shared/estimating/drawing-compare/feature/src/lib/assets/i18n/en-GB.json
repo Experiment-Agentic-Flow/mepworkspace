@@ -16,6 +16,7 @@
   "exportOverlayPopup": {
     "title": "Export Overlay",
     "description": "Below is a list of ALL overlays contained within this job, select one or multiple to export.",
+    "exportErrorMessage": "One or more overlays could not be downloaded. Please try again.",
     "exportButton": "Export",
     "cancelButton": "Cancel"
   }
