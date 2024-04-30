@@ -10,7 +10,7 @@ export class CableTrayFamilyInformationDialog implements PopupDialog {
   create(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = CableTrayFamilyInformation;
     sysquePopupConfig.width = 1080;
-    sysquePopupConfig.height = 915;
+    sysquePopupConfig.height = 815;
     sysquePopupConfig.componentTitle = '';
     sysquePopupConfig.visible = true;
   }
