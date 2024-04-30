@@ -36,7 +36,6 @@ export class LibraryTakeoffSearchConfigFactory {
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
       this.licenseFacade.featureItemLibraryNew$,
-      this.licenseFacade.featureTopazExtendedAttributes$,
     ]).pipe(
       switchMap(
         ([
@@ -44,7 +43,6 @@ export class LibraryTakeoffSearchConfigFactory {
           isUKLicense,
           isTopazDiscoveryNAMechEnabled,
           isItemLibraryNewEnabled,
-          isTopazExtendedAttributesEnabled,
         ]) => {
           const configs: Observable<ContentSearchProviderConfig>[] = [];
           if (isUKLicense) {
@@ -52,8 +50,7 @@ export class LibraryTakeoffSearchConfigFactory {
               configs.push(
                 this.topazComponentSearchConfigFactory.getSearchConfig(
                   TopazComponentProvider.ElectricalUK,
-                  LaborUnits.TrimbleLabor,
-                  isTopazExtendedAttributesEnabled
+                  LaborUnits.TrimbleLabor
                 )
               );
             }
@@ -61,8 +58,7 @@ export class LibraryTakeoffSearchConfigFactory {
               configs.push(
                 this.topazComponentSearchConfigFactory.getSearchConfig(
                   TopazComponentProvider.MechanicalUK,
-                  LaborUnits.TrimbleLabor,
-                  isTopazExtendedAttributesEnabled
+                  LaborUnits.TrimbleLabor
                 )
               );
             }
@@ -71,8 +67,7 @@ export class LibraryTakeoffSearchConfigFactory {
               configs.push(
                 this.topazComponentSearchConfigFactory.getSearchConfig(
                   TopazComponentProvider.ElectricalNA,
-                  laborUnits,
-                  isTopazExtendedAttributesEnabled
+                  laborUnits
                 )
               );
             } else {
@@ -80,8 +75,7 @@ export class LibraryTakeoffSearchConfigFactory {
                 configs.push(
                   this.topazComponentSearchConfigFactory.getSearchConfig(
                     TopazComponentProvider.MechanicalNA,
-                    laborUnits,
-                    isTopazExtendedAttributesEnabled
+                    laborUnits
                   )
                 );
               } else {

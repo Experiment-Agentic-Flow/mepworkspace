@@ -22,4 +22,11 @@ describe('SysqueTextBoxDescriptionComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should onValueChanged', () => {
+    const spy = jest.spyOn(component.valueChanged, 'emit');
+    component.onValueChanged('test');
+    expect(spy).toHaveBeenCalledWith('test');
+  });
+
 });
