@@ -298,6 +298,7 @@ describe('SystemManagerComponent', () => {
     const spy1 = jest.spyOn(systemManagerFacade, 'browseFile').mockReturnValue(of(filePath));
     const spy2 = jest.spyOn(systemManagerFacade, 'updateLocalStorage');
     const sysquePopupConfig = new SysquePopupConfig();
+    const dialogRoute = 'dialog/import-systems-dialog';
     createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
 
     component.onImportClick();
@@ -305,7 +306,7 @@ describe('SystemManagerComponent', () => {
     expect(spy1).toHaveBeenCalled();
     expect(spy2).toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, filePath);
     expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
-      GlobalConstants.IMPORT_SYSTEMS_DIALOG,
+      dialogRoute,
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
