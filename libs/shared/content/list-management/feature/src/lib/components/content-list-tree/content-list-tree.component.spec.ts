@@ -186,7 +186,7 @@ describe('ContentListTreeComponent', () => {
           contentListFacade.selectedList$ = of(null);
           initComponent();
 
-         const deleteButton = queryDeleteToolbarItem();
+          const deleteButton = queryDeleteToolbarItem();
 
           expect(deleteButton.isDisabled()).toBeTruthy();
         });
@@ -218,7 +218,9 @@ describe('ContentListTreeComponent', () => {
 
           const deleteButton = queryDeleteToolbarItem();
 
-          expect(deleteButton.tooltip()).toEqual(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`);
+          expect(deleteButton.tooltip()).toEqual(
+            `${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`
+          );
         });
 
         it('should set translated disabled tooltip text when seededList list is selected', () => {
@@ -227,7 +229,9 @@ describe('ContentListTreeComponent', () => {
 
           const deleteButton = queryDeleteToolbarItem();
 
-          expect(deleteButton.tooltip()).toEqual(`${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`);
+          expect(deleteButton.tooltip()).toEqual(
+            `${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`
+          );
         });
 
         it('should set translated tooltip text when a list is selected', () => {
@@ -241,8 +245,7 @@ describe('ContentListTreeComponent', () => {
 
           expect(deleteButton.tooltip()).toEqual(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltip`);
         });
-
-      })
+      });
 
       describe('Edit button', () => {
         const queryEditToolbarItem = (): MEPToolbarItem =>
@@ -263,7 +266,9 @@ describe('ContentListTreeComponent', () => {
 
           const editButton = queryEditToolbarItem();
 
-          expect(editButton.tooltip()).toEqual(`${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`);
+          expect(editButton.tooltip()).toEqual(
+            `${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`
+          );
         });
 
         it('should set a translated tooltip text when a list is selected', () => {
@@ -316,7 +321,7 @@ describe('ContentListTreeComponent', () => {
           expect(component.isManageListPopUpVisible).toBeTruthy();
           expect(component.isEditModeEnabled).toBeTruthy();
         });
-      })
+      });
 
       describe('Add button', () => {
         const queryAddToolbarItem = (): MEPToolbarItem =>
@@ -380,11 +385,9 @@ describe('ContentListTreeComponent', () => {
 
           const addButton = queryAddToolbarItem();
 
-          expect(addButton.tooltip()).toEqual(
-            `${featureScopeName}.contentListsTree.toolbar.addListTooltip`
-          );
+          expect(addButton.tooltip()).toEqual(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`);
         });
-      })
+      });
     });
   });
 
@@ -1011,27 +1014,27 @@ describe('ContentListTreeComponent', () => {
     describe('Selection change disabled', () => {
       it('should maintain the current selection when ther flag is enabled and another list was selected', () => {
         jest.spyOn(contentListFacade, 'listSelected');
-          initComponent();
-          component.isSelectionChangeDisabled = true;
-          component.selectedList = { id: '1' } as any;
-          fixture.detectChanges();
+        initComponent();
+        component.isSelectionChangeDisabled = true;
+        component.selectedList = { id: '1' } as any;
+        fixture.detectChanges();
 
-          const args = {
-            selectedRowsData: [{ id: '2'}],
-            currentDeselectedRowKeys: ['1'],
-            component: { selectRows: () => {} },
-          }
-          jest.spyOn(args.component, 'selectRows');
+        const args = {
+          selectedRowsData: [{ id: '2' }],
+          currentDeselectedRowKeys: ['1'],
+          component: { selectRows: () => {} },
+        };
+        jest.spyOn(args.component, 'selectRows');
 
-          // Act
-          component.onSelectionChanged(args as any);
+        // Act
+        component.onSelectionChanged(args as any);
 
-          // Assert
-          expect(contentListFacade.listSelected).not.toHaveBeenCalled();
-          expect(args.component.selectRows).toHaveBeenLastCalledWith(['1'], false);
-      })
+        // Assert
+        expect(contentListFacade.listSelected).not.toHaveBeenCalled();
+        expect(args.component.selectRows).toHaveBeenLastCalledWith(['1'], false);
+      });
     });
-  })
+  });
 
   describe('deleteList', () => {
     it('should correctly configure the delete dialog', () => {
@@ -1225,6 +1228,31 @@ describe('ContentListTreeComponent', () => {
       });
 
       expect(result).toEqual('Trimble Recommendations Translation');
+    });
+  });
+
+  describe('customDescriptionSortValue', () => {
+    it('should sort lists with description value when lists are user defined lists', () => {
+      initComponent();
+
+      const result = component.customDescriptionSortValue({
+        id: '123',
+        description: 'test',
+      } as ContentList);
+
+      expect(result).toEqual('test');
+    });
+
+    it('should not sort lists when lists are Trimble Recommendation lists', () => {
+      initComponent();
+
+      const result = component.customDescriptionSortValue({
+        id: '123',
+        description: 'test',
+        isSeeded: true,
+      } as ContentList);
+
+      expect(result).toEqual(0);
     });
   });
 });
