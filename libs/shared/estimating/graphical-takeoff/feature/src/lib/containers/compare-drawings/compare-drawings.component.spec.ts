@@ -1167,11 +1167,11 @@ describe('CompareDrawingsComponent', () => {
       const component = fixture.componentInstance;
 
       component.featureDrawingVersioningEnabled = false;
-      const test_old = component.getOldOriginalDrawingNewName("test");
+      const test_old = component.getOldOriginalDrawingNewName('test');
       expect(test_old.toUpperCase().substring(test_old.length-3)).toBe('OLD');
 
       component.featureDrawingVersioningEnabled = true;
-      const test = component.getOldOriginalDrawingNewName("test");
+      const test = component.getOldOriginalDrawingNewName('test');
       expect(test).toBe('');
     });
 
