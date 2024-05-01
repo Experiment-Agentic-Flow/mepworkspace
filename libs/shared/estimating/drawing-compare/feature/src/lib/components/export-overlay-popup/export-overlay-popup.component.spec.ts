@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
   DxPopupTestDoubleComponent,
@@ -114,6 +114,7 @@ describe('ExportOverlayDialogComponent', () => {
       resolvePromise();
       tick();
       expect(component.exportInProgress).toBe(false);
+      flush();
     }));
 
     it('should reset progress on error', fakeAsync(() => {
@@ -142,6 +143,7 @@ describe('ExportOverlayDialogComponent', () => {
       expect(component.exportInProgress).toBe(false);
 
       expect(component.exportPromiseError).toHaveBeenCalledWith('😢');
+      flush();
     }));
   });
 });
