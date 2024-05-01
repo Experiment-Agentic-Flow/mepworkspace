@@ -6,6 +6,7 @@ import { ScalesService } from '../../../services/scales.service';
 import { MockModule } from 'ng-mocks';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { de } from 'date-fns/locale';
 
 describe('DrawingGridColumnDefinition', () => {
   beforeEach(() => {
@@ -131,6 +132,17 @@ describe('DrawingGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+  });
+
+  it(`should set drawings to allActiveDrawings`, () => {
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.allActiveDrawings$ = of(<any>[{ id: 'test', name: 'test-data' }]);
+   
+    const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+    drawingsFacade.allActiveDrawings$.subscribe((drawings) => {
+      expect(definitions.drawings).toEqual(drawings);
     });
   });
 
