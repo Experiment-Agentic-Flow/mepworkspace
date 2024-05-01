@@ -53,6 +53,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   userId: string = undefined;
   selectedEstimateId: string;
   selectedEstimateName: string;
+  expandedRows = [];
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -211,7 +212,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   createGridRowDrawings(drawings: Drawing[]): GridRowDrawing[] {
     const gridRowDrawings = drawings.map(drawing => { 
       const gridRowDrawing = { ...drawing } as GridRowDrawing; 
-      gridRowDrawing.previousVersions  = {expanded: false, hasPreviousDrawings: drawings.some(d => d.activeVersionId === gridRowDrawing.id) };
+      gridRowDrawing.previousVersions  = {
+        expanded: this.expandedRows.includes(gridRowDrawing.id), 
+        hasPreviousDrawings: drawings.some(d => d.activeVersionId === gridRowDrawing.id) 
+      };
 
       return gridRowDrawing;
     });
@@ -444,12 +448,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     } else if (e.rowType === 'data' && e.column.dataField === 'previousVersions') {
       if (e.row.data.previousVersions.expanded) {
         e.row.data.previousVersions.expanded = false;
+        this.expandedRows = this.expandedRows.filter((x) => x !== e.row.data.id);
         e.component.collapseRow(e.component.getKeyByRowIndex(e.row.rowIndex));
       }
       else if (e.row.data.previousVersions.hasPreviousDrawings){
         e.row.data.previousVersions.expanded = true;
         e.component.expandRow(e.component.getKeyByRowIndex(e.row.rowIndex));
         const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
+        this.expandedRows.push(e.row.data.id);
         selectedRow.classList.add('row-expanded');
       }
     }
