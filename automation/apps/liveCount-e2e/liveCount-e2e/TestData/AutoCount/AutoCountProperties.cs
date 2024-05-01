@@ -1,7 +1,8 @@
 namespace liveCount_e2e.TestData.AutoCount
 {
-  internal class AutoCountProperties
+  public class AutoCountProperties
   {
+    public string autoCountSearchResultNameReviewPanel { get; set; }
     public string automatedTakeoffSearchCount { get; set; }
     public string automatedTakeoffSearchName { get; set; }
     public string customRotation { get; set; }
@@ -11,6 +12,5 @@ namespace liveCount_e2e.TestData.AutoCount
     public string primaryAutoCountSearchName { get; set; }
     public string secondaryAutoCountSearchName { get; set; }
     public int selectedSearchResultCount { get; set; }
-    public string autoCountSearchResultNameReviewPanel { get; set; }
   }
 }

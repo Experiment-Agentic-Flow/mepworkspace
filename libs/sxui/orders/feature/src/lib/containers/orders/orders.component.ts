@@ -35,6 +35,7 @@ import { ProcurementProjectResponse, UpdateBomLineRequest } from '@hcworkspace/s
 import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
 import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
 import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'mep-orders',
@@ -657,6 +658,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.hasUnsavedChanges$.next(false);
+      this.order.lastModified = new Date();
+      this.stateService.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken: SessionToken) => {
+        this.order.modifiedBy = sessionToken?.name;
+      });
+      this.ordersFacade.orderDetailsChanged(this.order);
       this.toastService.success(
         this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.sendSuccess`),
         this.isQuote ? 'sendQuoteToastSuccess' : 'sendOrderToastSuccess'
@@ -696,6 +702,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isBusy = false;
       this.isOrderSaved = true;
       this.hasUnsavedChanges$.next(false);
+      this.order.lastModified = new Date();
+      this.stateService.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken: SessionToken) => {
+        this.order.modifiedBy = sessionToken?.name;
+      });
+      this.ordersFacade.orderDetailsChanged(this.order);
       if(isConvertedToOrder) {
         this.toastService.success(this.translocoService.translateObject('orders.convertToOrderSuccess', { number }), null, 1000);
       } else {

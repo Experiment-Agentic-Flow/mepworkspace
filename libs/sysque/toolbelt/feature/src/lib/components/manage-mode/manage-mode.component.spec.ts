@@ -76,7 +76,10 @@ describe('ManageModeComponent', () => {
     linePattern: '',
     length: '',
     serviceTypes: [],
-    supportDiscipline: ''
+    supportDiscipline: '',
+    parameters: undefined,
+    oldMaterial: '',
+    csvName: ''
   };
 
   beforeEach(async () => {

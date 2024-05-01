@@ -2,7 +2,17 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Inject,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChildren,
+} from '@angular/core';
 import {
   ISystemManagerFacade,
   SYSTEM_MANAGER_FACADE_TOKEN,
@@ -18,6 +28,7 @@ import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysq
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
+import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
 // This component contains the implementation of the System Manager dialog
 @Component({
   selector: 'system-manager',
@@ -28,6 +39,7 @@ export class SystemManagerComponent implements OnInit {
   @Input() data: SystemManagerInfo;
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
+  @ViewChildren(SystemManagerRowTemplateComponent) rowTemplates: QueryList<SystemManagerRowTemplateComponent>;
 
   //#region Public members
 
@@ -63,7 +75,6 @@ export class SystemManagerComponent implements OnInit {
 
   ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
-    this.systemManagerFacade.showWindow();
 
     // Get the visible and invisible systems
     this.getVisibleInvisibleSystems();
@@ -187,6 +198,14 @@ export class SystemManagerComponent implements OnInit {
     if (!detail && this.systemsChecked.includes(label)) {
       this.systemsChecked = this.systemsChecked.filter((system) => system !== label);
     }
+  }
+
+  public handleContextMenuVisibility(label: string): void {
+    this.rowTemplates.forEach((rowTemplate) => {
+      if (rowTemplate.rowVm.label !== label) {
+        rowTemplate.contextMenu.hideContextMenu();
+      }
+    });
   }
 
   /**

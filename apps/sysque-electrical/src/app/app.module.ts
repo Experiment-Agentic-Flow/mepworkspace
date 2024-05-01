@@ -42,6 +42,8 @@ import {
   SystemManagerKey,
   SystemManagerReducer,
   FamilyInformationEffects,
+  AddFamilyInformationKey,
+  AddFamilyInformationReducer
 } from '@hcworkspace/sysque/toolbelt/feature';
 
 import { DxTemplateModule } from 'devextreme-angular';
@@ -162,6 +164,7 @@ import { ImportSystemsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state
     StoreModule.forFeature(ElectricalSettingsKey, ElectricalSettingsReducer),
     StoreModule.forFeature(AnnotationSettingsKey, AnnotationSettingsReducer),
     StoreModule.forFeature(SystemManagerKey, SystemManagerReducer),
+    StoreModule.forFeature(AddFamilyInformationKey, AddFamilyInformationReducer),
 
     EffectsModule.forFeature([
       ToolbeltEffects,
