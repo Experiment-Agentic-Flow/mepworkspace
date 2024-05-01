@@ -146,11 +146,11 @@ describe('TakeoffItemGridColumnDefinition', () => {
     it('should return the translated value for the item type', () => {
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = <T>() => {
-        return <any>'Curtain Wall';
+        return <any>'Wall';
       };
-      const result = columnDefinition.itemTypeDisplayValue({ value: 'curtainWall' });
+      const result = columnDefinition.itemTypeDisplayValue({ value: 'wall' });
 
-      expect(result).toEqual('Curtain Wall');
+      expect(result).toEqual('Wall');
     });
 
     it('should not throw error, instead should return empty string, if the value for the item type n is undefined or numeric', () => {

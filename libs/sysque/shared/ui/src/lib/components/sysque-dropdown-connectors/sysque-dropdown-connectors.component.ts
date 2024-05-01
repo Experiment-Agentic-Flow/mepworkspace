@@ -14,12 +14,12 @@ import { DropDownOptions } from '../../models/sysque-dropdown-vm';
 export class SysqueDropdownConnectorsComponent implements OnInit {
   @Input() title: string;
   @Input() connectors: SysqueDropdownConnectorsVM[];
-  @Output() valueChanged: EventEmitter<string> = new EventEmitter<string>();
+  @Output() valueChanged: EventEmitter<{ value: string, label: string }> = new EventEmitter<{ value: string, label: string }>();
   @Output() getLink = new EventEmitter<string>();
-  items: SysqueDropdownConnectorsVM[] = [];
-  dropDownOptions: DropDownOptions;
+  public items: SysqueDropdownConnectorsVM[] = [];
+  public dropDownOptions: DropDownOptions;
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     this.dropDownOptions = {
       width: 'auto',
     };
@@ -37,11 +37,11 @@ export class SysqueDropdownConnectorsComponent implements OnInit {
     }
   }
 
-  onClick(): void {
+  public onClick(): void {
     this.getLink.emit();
   }
 
-  onValueChanged($event: string): void {
-    this.valueChanged.emit($event);
+  public onValueChanged($event: string, label: string): void {
+    this.valueChanged.emit({ value: $event, label: label });
   }
 }

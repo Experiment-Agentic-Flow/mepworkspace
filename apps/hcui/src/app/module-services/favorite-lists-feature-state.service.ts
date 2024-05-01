@@ -71,7 +71,6 @@ export class FavoriteListsFeatureStateService extends StateService {
       this.licenseFacade.featureItemLibraryNew$,
       this.licenseFacade.license$.pipe(map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)),
       this.applicationSettingsFacade.applicationSettings$,
-      this.licenseFacade.featureTopazExtendedAttributes$,
     ]).pipe(
       switchMap(
         ([
@@ -81,7 +80,6 @@ export class FavoriteListsFeatureStateService extends StateService {
           itemLibraryNewEnabled,
           isWorkbenchAssembliesEnabled,
           settings,
-          isTopazExtendedAttributesEnabled,
         ]) => {
           const configs: Observable<ContentSearchProviderConfig>[] = [];
           const industries = hvacFeatureEnabled
@@ -93,8 +91,7 @@ export class FavoriteListsFeatureStateService extends StateService {
               ...[
                 this.topazComponentSearchConfigFactory.getSearchConfig(
                   TopazComponentProvider.UK,
-                  LaborUnits.TrimbleLabor,
-                  isTopazExtendedAttributesEnabled
+                  LaborUnits.TrimbleLabor
                 ),
                 this.topazAssembliesSearchConfigFactory.getSearchConfig(TopazAssembliesProvider.UK),
               ]
@@ -104,8 +101,7 @@ export class FavoriteListsFeatureStateService extends StateService {
               ...[
                 this.topazComponentSearchConfigFactory.getSearchConfig(
                   TopazComponentProvider.NA,
-                  LaborUnits.TrimbleLabor,
-                  isTopazExtendedAttributesEnabled
+                  LaborUnits.TrimbleLabor
                 ),
                 this.topazAssembliesSearchConfigFactory.getSearchConfig(TopazAssembliesProvider.NA),
               ]

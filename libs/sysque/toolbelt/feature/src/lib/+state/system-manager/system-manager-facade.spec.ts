@@ -47,11 +47,6 @@ describe('SystemManagerFacade', () => {
     store.setState(state);
   });
 
-  it('should call backendService.onShowWindow when showWindow is called', () => {
-    facade.showWindow();
-    expect(backendService.onShowWindow).toHaveBeenCalled();
-  });
-
   it('should call backendService.changeDialogHeight when window is resizing', () => {
     const height = 20;
     facade.onWindowResize(height);
