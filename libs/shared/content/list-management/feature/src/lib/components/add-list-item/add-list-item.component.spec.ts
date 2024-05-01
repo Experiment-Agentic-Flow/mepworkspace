@@ -18,8 +18,8 @@ describe('AddListItemComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const contentListItemFacade = MockService(ContentListItemFacade, {
-      addItemSuccess$: EMPTY,
-      addItemFailure$: EMPTY,
+      itemAddedSuccess$: EMPTY,
+      itemAddedFailure$: EMPTY,
       isAddItemSpinnerVisible$: EMPTY,
     });
     TestBed.configureTestingModule({
@@ -162,7 +162,7 @@ describe('AddListItemComponent', () => {
       const itemAddedSuccessSubject = new Subject<any>();
 
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
-      contentListItemFacade.addItemSuccess$ = itemAddedSuccessSubject.asObservable();
+      contentListItemFacade.itemAddedSuccess$ = itemAddedSuccessSubject.asObservable();
 
       const toastService = TestBed.inject(OperationToastService);
       jest.spyOn(toastService, 'toastOnOperationSuccess');
@@ -173,7 +173,7 @@ describe('AddListItemComponent', () => {
 
       // Assert
       expect(toastService.toastOnOperationSuccess).toHaveBeenCalledWith({
-        created: { stream$: contentListItemFacade.addItemSuccess$, translationKey: 'addListItem.addItemSuccess' },
+        created: { stream$: contentListItemFacade.itemAddedSuccess$, translationKey: 'addListItem.addItemSuccess' },
       });
     });
 
@@ -181,7 +181,7 @@ describe('AddListItemComponent', () => {
       const itemAddedFailedSubject = new Subject<any>();
 
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
-      contentListItemFacade.addItemFailure$ = itemAddedFailedSubject.asObservable();
+      contentListItemFacade.itemAddedFailure$ = itemAddedFailedSubject.asObservable();
 
       const toastService = TestBed.inject(OperationToastService);
       jest.spyOn(toastService, 'toastOnOperationFailure');
@@ -192,7 +192,7 @@ describe('AddListItemComponent', () => {
 
       // Assert
       expect(toastService.toastOnOperationFailure).toHaveBeenCalledWith({
-        created: { stream$: contentListItemFacade.addItemFailure$, translationKey: 'addListItem.addItemFailure' },
+        created: { stream$: contentListItemFacade.itemAddedFailure$, translationKey: 'addListItem.addItemFailure' },
       });
     });
   });

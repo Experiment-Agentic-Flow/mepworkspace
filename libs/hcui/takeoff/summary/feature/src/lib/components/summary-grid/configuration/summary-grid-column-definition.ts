@@ -120,6 +120,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       dataField: 'manufacturer',
       caption: this.translocoService.translate('summary.grid.manufacturer'),
       allowFiltering: true,
+      allowGrouping: true,
     });
   }
 
@@ -143,7 +144,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'componentProperties.finish',
       caption: this.translocoService.translate('summary.grid.finish'),
-      allowGrouping: true,
       allowFiltering: true,
     });
   }
