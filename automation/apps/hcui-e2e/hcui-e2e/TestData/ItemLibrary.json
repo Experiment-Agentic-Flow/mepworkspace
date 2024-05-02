@@ -243,5 +243,53 @@
     "Size": "2xDx1/2",
     "TotalLabor": "5.000",
     "TotalPrice": "280.48"
+  },
+  // Count based Item Library item Split
+  {
+    "CatalogNumber": "TP7102723",
+    "ItemDescription": "Aluminum Gray",
+    "Price": "2,804.82",
+    "Labor": "0.500",
+    "LaborUnit": "1",
+    "PriceUnit": "100",
+    "Material": "",
+    "ItemType": "",
+    "Manufacturer": "manufacturer",
+    "Source": "Item Library",
+    "MeasureType": "Count Based",
+    "Drawing": "SinglePage",
+    "Origin": "Manual",
+    "DiscountMultiplier": "1.000",
+    "WorkBreakdown": "",
+    "NetPrice": "2,804.82",
+    "Count": "2.00",
+    "Length": "",
+    "Size": "2xDx1/2",
+    "TotalLabor": "1.000",
+    "TotalPrice": "56.10"
+  },
+  // Length based Item Library item Split
+  {
+    "CatalogNumber": "TP7102723",
+    "ItemDescription": "Aluminum Gray",
+    "Price": "2,804.82",
+    "Labor": "0.500",
+    "LaborUnit": "1",
+    "PriceUnit": "100",
+    "Material": "",
+    "ItemType": "",
+    "Manufacturer": "manufacturer",
+    "Source": "Item Library",
+    "MeasureType": "Length Based",
+    "Drawing": "SinglePage",
+    "Origin": "Manual",
+    "DiscountMultiplier": "1.000",
+    "WorkBreakdown": "",
+    "NetPrice": "2,804.82",
+    "Length": "15.08",
+    "Count": "",
+    "Size": "2xDx1/2",
+    "TotalLabor": "7.540",
+    "TotalPrice": "422.97"
   }
 ]
