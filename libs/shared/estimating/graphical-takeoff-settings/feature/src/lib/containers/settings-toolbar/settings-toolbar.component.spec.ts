@@ -7,7 +7,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SettingsToolbarComponent } from './settings-toolbar.component';
 
-fdescribe('SettingsToolbarComponent', () => {
+describe('SettingsToolbarComponent', () => {
   let component: SettingsToolbarComponent;
   let fixture: ComponentFixture<SettingsToolbarComponent>;
 
@@ -28,10 +28,6 @@ fdescribe('SettingsToolbarComponent', () => {
       ],
       declarations: [SettingsToolbarComponent],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(SettingsToolbarComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   const toolbarData: SettingsSection[] = [
@@ -52,6 +48,12 @@ fdescribe('SettingsToolbarComponent', () => {
     },
   ];
 
+  beforeEach(() => {
+    fixture = TestBed.createComponent(SettingsToolbarComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -69,26 +71,25 @@ fdescribe('SettingsToolbarComponent', () => {
     component.sections = toolbarData;
 
     fixture.detectChanges();
-    const sections = fixture.nativeElement.querySelectorAll('.nav-submenu');
+    const sections = fixture.debugElement.queryAll(By.css('.nav-submenu'));
 
     expect(sections.length).toBe(2);
-    expect(sections[0].innerText).toEqual('settings.canvasSettings.userSettings');
-    expect(sections[1].innerText).toEqual('settings.canvasSettings.companySettings');
+    expect(sections[0].nativeElement.innerHTML).toEqual('settings.canvasSettings.userSettings');
+    expect(sections[1].nativeElement.innerHTML).toEqual('settings.canvasSettings.companySettings');
   });
 
-   fit('should populate the menu with all the links', () => {
+  it('should populate the menu with all the links', () => {
     component.sections = toolbarData;
 
     fixture.detectChanges();
-    const links = fixture.nativeElement.querySelectorAll('.navigation-link');
+    const links = fixture.debugElement.queryAll(By.css('.navigation-link'));
 
     expect(links.length).toBe(5);
-    console.log(links);
-    // expect(links[0].innerText).toEqual('settings.' + 'takeoff');
-    // expect(links[1].innerText).toEqual('settings.' + 'scales');
-    // expect(links[2].innerText).toEqual('settings.' + 'takeoff');
-    // expect(links[3].innerText).toEqual('settings.' + 'scales');
-    // expect(links[4].innerText).toEqual('settings.' + 'styles');
+    expect(links[0].nativeElement.innerHTML).toContain('settings.takeoff');
+    expect(links[1].nativeElement.innerHTML).toContain('settings.scales');
+    expect(links[2].nativeElement.innerHTML).toContain('settings.takeoff');
+    expect(links[3].nativeElement.innerHTML).toContain('settings.scales');
+    expect(links[4].nativeElement.innerHTML).toContain('settings.styles');
   });
 
   it('the menu should be empty when there is no data', () => {
