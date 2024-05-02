@@ -308,6 +308,9 @@
       ],
       "@hcworkspace/shared/content/list-management/model": ["libs/shared/content/list-management/model/src/index.ts"],
       "@hcworkspace/shared/content/list-management/tokens": ["libs/shared/content/list-management/tokens.ts"],
+      "@hcworkspace/shared/content/provider/assembly-library/assemblies/api": [
+        "libs/shared/content/provider/assembly-library/assemblies/api/src/index.ts"
+      ],
       "@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access": [
         "libs/shared/content/provider/assembly-library/assemblies/data-access/src/index.ts"
       ],
