@@ -56,7 +56,7 @@ describe('PerformanceSettingsComponent', () => {
   describe('ngOnChanges()', () => {
     it('should call createFormObject when form have data', () => {
       component.performanceSettingsViewModel = perfData;
-      spyOn(component, 'createFormObject').and.callThrough();
+      jest.spyOn(component, 'createFormObject');
       component.ngOnChanges({ performanceSettingsViewModel: new SimpleChange(true, perfData, undefined) });
       expect(component.createFormObject).toHaveBeenCalled();
     });
