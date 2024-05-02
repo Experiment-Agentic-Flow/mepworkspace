@@ -13,7 +13,6 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 })
 export class CreateViewComponent implements OnInit {
   @Input() gridState: any;
-  @Input() groupInfo: string[];
   @Input() hiddenColumnsInfo: string[];
 
   createViewForm: FormGroup;
@@ -72,7 +71,6 @@ export class CreateViewComponent implements OnInit {
       id: null,
       name: this.createViewForm.value.name,
       gridConfig: this.gridState,
-      groupInfo: this.groupInfo,
       hiddenColumnsInfo: this.hiddenColumnsInfo
     };
 
