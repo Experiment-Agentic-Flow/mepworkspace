@@ -1,4 +1,4 @@
-import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -361,6 +361,26 @@ describe('DrawingGridComponent', () => {
       expect(result).toEqual(<any>[
         { id: '1', activeVersionId: null, previousVersions: { hasPreviousDrawings: true, expanded: false }},
         { id: '5', activeVersionId: null, previousVersions: { hasPreviousDrawings: false, expanded: false }},
+      ]);
+
+    });
+
+    it('should set expanded to true if the drawing row was already expanded', () => {
+      createComponent();
+      component.expandedRows = ['5'];
+      const drawings = <any>[
+        { id: '2', activeVersionId: '1' },
+        { id: '3', activeVersionId: '1' },
+        { id: '4', activeVersionId: '1' },
+        { id: '1', activeVersionId: null },
+        { id: '5', activeVersionId: null },
+      ];
+
+      const result = component.createGridRowDrawings(drawings);
+      
+      expect(result).toEqual(<any>[
+        { id: '1', activeVersionId: null, previousVersions: { hasPreviousDrawings: true, expanded: false }},
+        { id: '5', activeVersionId: null, previousVersions: { hasPreviousDrawings: false, expanded: true }},
       ]);
 
     });
@@ -1231,8 +1251,9 @@ describe('DrawingGridComponent', () => {
       expect(event.column.dataField).toBe('thumbnailPath');
     });
 
-    it('should collapse the previous drawings view for the drawing when the hide previous versions cell is clicked', () => {
+    it('should collapse the previous drawings view for the drawing when the hide previous versions cell is clicked and remove from the expanded rows list', () => {
       createComponent();
+      component.expandedRows = ['test123'];
 
       const event = <any>{
         component:{
@@ -1243,6 +1264,7 @@ describe('DrawingGridComponent', () => {
         column: { dataField: 'previousVersions' },
         row: { 
           data: { 
+            id: 'test123',
             previousVersions: { expanded: true } 
           },
           rowIndex: 7
@@ -1252,10 +1274,12 @@ describe('DrawingGridComponent', () => {
       component.onCellClick(event);
 
       expect(event.component.collapseRow).toHaveBeenCalledWith('test123');
+      expect(component.expandedRows).toEqual([]);
     });
-    it('should expand the previous drawings view for the drawing and add the class row-expanded to the class list when the show previous versions cell is clicked', () => {
+    it(`should expand the previous drawings view for the drawing and add the class row-expanded to the class list when the show previous versions cell is clicked
+    and add the drawing id to the expanded rows list`, () => {
       createComponent();
-
+      
       const selectedRow = { classList: { add: jasmine.createSpy('add') }};
       const event = <any>{
         component:{
@@ -1267,6 +1291,7 @@ describe('DrawingGridComponent', () => {
         column: { dataField: 'previousVersions' },
         row: { 
           data: { 
+            id: 'test123',
             previousVersions: { expanded: false, hasPreviousDrawings: true } 
           },
           rowIndex: 7
@@ -1277,6 +1302,7 @@ describe('DrawingGridComponent', () => {
       
       expect(event.component.expandRow).toHaveBeenCalledWith('test123');
       expect(selectedRow.classList.add).toHaveBeenCalledWith('row-expanded');
+      expect(component.expandedRows).toEqual(['test123']);
     });
   });
 
