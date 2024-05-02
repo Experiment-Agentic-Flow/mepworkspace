@@ -182,27 +182,81 @@ describe('OrderDetailsCardComponent', () => {
         });
 
         it('should return value', () => {
-            const address: string = component.getValue(component.order.billing.address1) as string;
+            const address: string = component.getValue(component.order.billing.address1);
 
             expect(component.order.billing.address1).toBe(address);
         });
 
         it('should return dashes', () => {
-            const dashes: string = component.getValue('') as string;
+            const dashes: string = component.getValue('');
 
             expect(dashes).toBe('--');
         });
     });
 
-    it('should getRequiredByDate', () => {
-        component.order = {
+    ['delivery', 'billing'].forEach(prop => {
+
+      describe(`should address values or dashes for ${prop}`, () => {
+
+        it(`should return ${prop} address values`, () => {
+          component.order = mockOrder;
+          const address: string = component.getAddress(prop);
+          expect(address).toBe('address-1 address-2 city state postalCode country');
+        });
+
+        [null, undefined].forEach(val => {
+          it(`should return dashes when ${prop} address is ${val}`, () => {
+            component.order = {
+              ...mockOrder,
+              [prop]: val
+            };
+            const address: string = component.getAddress(prop);
+            expect(address).toBe('--');
+          });
+        });
+
+        it(`should return dashes when ${prop} address properties are empty`, () => {
+          component.order = {
             ...mockOrder,
-            requiredByDate: new Date('2024-03-25T18:00:00Z')
+            [prop]: {
+              address1: '',
+              address2: undefined,
+              stateProvince: '',
+              city: null,
+              postalCode: '',
+              country: null,
+            }
+          };
+          const address: string = component.getAddress(prop);
+          expect(address).toBe('--');
+        });
+      });
+    });
+
+    [
+      {
+        value: new Date('2024-03-25T18:00:00Z'),
+        expected: '03/25/2024'
+      },
+      {
+        value: null,
+        expected: '--'
+      },
+      {
+        value: undefined,
+        expected: '--'
+      },
+    ].forEach(item => {
+      it(`should return expected value when requiredByDate is ${item.value}`, () => {
+        component.order = {
+          ...mockOrder,
+          requiredByDate: item.value
         };
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translate').and.returnValue('MM/dd/yyyy');
         const requiredByDate = component.getRequiredByDate(component.order.requiredByDate);
-        expect(requiredByDate).toEqual('03/25/2024');
+        expect(requiredByDate).toEqual(item.expected);
+      });
     });
 
     describe('Order RequiredByDate', () => {
