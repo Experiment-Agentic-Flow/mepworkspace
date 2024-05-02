@@ -163,7 +163,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   getOldOriginalDrawingNewName(originalDrawingName: string): string {
     return this.featureDrawingVersioningEnabled ? 
         '' : 
-        `${originalDrawingName}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`; 
+        `${originalDrawingName}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
   }
 
   onCopyAllAnnotations() {
