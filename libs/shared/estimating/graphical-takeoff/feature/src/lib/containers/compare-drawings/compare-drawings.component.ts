@@ -46,6 +46,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   isNextBtnDisabled = true;
   modalParameters: any;
   undoToolAsArray = [];
+  featureDrawingVersioningEnabled = false;
 
   constructor(
     private canvasManager: CanvasManager,
@@ -65,6 +66,10 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
     });
+
+    this.stateService.featureDrawingVersioningEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe(value =>
+      this.featureDrawingVersioningEnabled = value
+    );
   }
 
   ngOnInit(): void {
@@ -152,13 +157,18 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.onToolSelected(this.toolsProvider.manualDrawingAlign);
   }
 
-  onCopyAllAnnotations() {
-    //Append _OLD to original drawing name
-    const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
-    const originalDrawingNewName = `${originalDrawing.name}_${this.translocoService.translate(
-      `sharedAnnotations.drawingCompare.old`
-    )}`;
+  // If no versions feature flag, append _OLD to original drawing name.
+  // When we remove featureDrawingVersioningEnabled, we can remove the originalDrawingNewName parameter from 
+  // saveOverlayAndCopyAnnotations and all subsequent calls dowwn the line to the DrawingService call.
+  getOldOriginalDrawingNewName(originalDrawingName: string): string {
+    return this.featureDrawingVersioningEnabled ? 
+        '' : 
+        `${originalDrawingName}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
+  }
 
+  onCopyAllAnnotations() {
+    const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
+    const originalDrawingNewName = this.getOldOriginalDrawingNewName(originalDrawing.name);
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
       const overlay = this.getOverlay(
         this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name
