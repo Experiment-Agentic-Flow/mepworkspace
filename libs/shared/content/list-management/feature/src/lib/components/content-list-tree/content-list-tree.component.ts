@@ -217,6 +217,10 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       : cell.text;
   }
 
+  customDescriptionSortValue(rowData: ContentList) {
+    return rowData.isSeeded ? 0 : rowData.description;
+  }
+
   private setupToolbarItems() {
     this.toolbarItems = [
       getDeleteToolbarItem({

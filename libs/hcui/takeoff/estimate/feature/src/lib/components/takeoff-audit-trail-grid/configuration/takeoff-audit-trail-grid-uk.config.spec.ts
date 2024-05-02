@@ -9,22 +9,19 @@ import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.con
 describe('TakeoffAuditTrailGridUkConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   let userIdSubject: ReplaySubject<string>;
-  let isTopazExtendedAttributesEnabledSubject: ReplaySubject<boolean>;
   beforeEach(() => {
     const translocoServiceStub = {
       translate() {},
     };
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
-    isTopazExtendedAttributesEnabledSubject = new ReplaySubject(1);
 
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(),
-      featureDevEditAssemblyAfterTO$: of(true),
-      isTopazExtendedAttributesEnabled$: isTopazExtendedAttributesEnabledSubject.asObservable()
+      featureDevEditAssemblyAfterTO$: of(true)
     };
 
     const columnDefinitionsStub = {
@@ -68,13 +65,12 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
 
   it('should provide currency to TakeoffAuditTrail grid for UK', () => {
     currencySymbolSubject.next('£');
-    isTopazExtendedAttributesEnabledSubject.next(true);
 
     const config = TestBed.inject(TakeoffAuditTrailGridUkConfig);
     expect(config.options.currencySymbol).toEqual('£');
   });
 
-  it('should provide the right columns to TakeoffAuditTrail grid for UK when isTopazExtendedAttributesEnabled is true', () => {
+  it('should provide the right columns to TakeoffAuditTrail grid for UK', () => {
     const columnNames = [
       'catalogNumber',
       'itemDescription',
@@ -102,42 +98,6 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
     ];
 
     currencySymbolSubject.next('£');
-    isTopazExtendedAttributesEnabledSubject.next(true);
-
-    const config = TestBed.inject(TakeoffAuditTrailGridUkConfig);
-
-    expect(config.options.columns.length).toEqual(columnNames.length);
-    columnNames.forEach((name, index) => {
-      expect(config.options.columns[index].name).toEqual(name);
-    });
-  });
-
-  it('should provide the right columns to TakeoffAuditTrail grid for UK when isTopazExtendedAttributesEnabled is false', () => {
-    const columnNames = [
-      'catalogNumber',
-      'itemDescription',
-      'sizeString',
-      'installationType',
-      'manufacturer',
-      'wbs-extended-1',
-      'wbs-extended-2',
-      'drawingId',
-      'countlength',
-      'attachments',
-      'unitPrice',
-      'discountMultiplier',
-      'netPrice',
-      'labor',
-      'priceQuantity',
-      'laborQuantity',
-      'priceTotal',
-      'laborTotal',
-      'origin',
-      'catalog',
-    ];
-
-    currencySymbolSubject.next('£');
-    isTopazExtendedAttributesEnabledSubject.next(false);
 
     const config = TestBed.inject(TakeoffAuditTrailGridUkConfig);
 
