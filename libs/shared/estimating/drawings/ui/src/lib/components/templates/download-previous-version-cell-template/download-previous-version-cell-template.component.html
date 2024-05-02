@@ -1,0 +1,11 @@
+<div *dxTemplate="let cell of 'downloadPreviousVersionCelltemplate'">
+  <button
+    id="downloadPreviousVersionButton"
+    class="btn download-button"
+    (click)="downloadPreviousVersion(cell.data)"
+    *transloco="let t; read: 'drawingsFeature.newDrawingList'"
+  >
+    <i class="ticons ticons-file_download"></i>
+    <div id="downloadPreviousVersion">{{ t('download') }}</div>
+  </button>
+</div>

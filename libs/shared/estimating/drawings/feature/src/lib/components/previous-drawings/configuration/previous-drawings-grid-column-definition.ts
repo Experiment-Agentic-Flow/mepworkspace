@@ -7,6 +7,7 @@ import {
   getDateFormatter,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { DownloadPreviousVersionCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { ScalesService } from '../../../services/scales.service';
@@ -38,20 +39,20 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
   }
 
   get highlighter(): MEPColumnOptions {
-    return createColumnOptions({    
-      dataField: 'highlighter',  
-      dataType: 'string',      
+    return createColumnOptions({
+      dataField: 'highlighter',
+      dataType: 'string',
       cssClass: 'read-only-cell',
-      width: '1%',  
+      width: '1%',
     });
   }
 
   get blank1(): MEPColumnOptions {
-    return createColumnOptions({    
-      dataField: 'blank1',  
-      dataType: 'string',      
+    return createColumnOptions({
+      dataField: 'blank1',
+      dataType: 'string',
       cssClass: 'read-only-cell',
-      width: '20%',  
+      width: '20%',
     });
   }
 
@@ -107,14 +108,14 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
   }
 
   get blank2(): MEPColumnOptions {
-    return createColumnOptions({  
-      dataField: 'blank2',      
-      dataType: 'string',      
+    return createColumnOptions({
+      dataField: 'blank2',
+      dataType: 'string',
       cssClass: 'read-only-cell',
-      width: '15%',   
+      width: '15%',
     });
   }
-  
+
   get scale(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'scaleId',
@@ -123,11 +124,11 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       showEditorAlways: false,
       cssClass: 'editable-dropdown-cell',
       width: '10%',
-      
+
       lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' },
       customizeText: (cellInfo) => {
         return cellInfo.valueText || this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
-      }, 
+      },
       editorOptions: {
         disabled: true
       }
@@ -147,20 +148,32 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
   }
 
   get blank3(): MEPColumnOptions {
-    return createColumnOptions({  
-      dataField: 'blank3',      
-      dataType: 'string',      
+    return createColumnOptions({
+      dataField: 'blank3',
+      dataType: 'string',
       cssClass: 'read-only-cell',
-      width: '16%',   
+      width: '5%',
+    });
+  }
+
+  get downloadPreviousVersion(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'downloadPreviousVersion',
+      cssClass: 'read-only-cell',
+      width: '10%',
+      customCellTemplate: {
+        templateName: 'downloadPreviousVersionCelltemplate',
+        component: DownloadPreviousVersionCellTemplateComponent,
+      },
     });
   }
 
   get blank4(): MEPColumnOptions {
-    return createColumnOptions({  
-      dataField: 'blank4',      
-      dataType: 'string',      
+    return createColumnOptions({
+      dataField: 'blank4',
+      dataType: 'string',
       cssClass: 'read-only-cell',
-      width: '1%',   
+      width: '1%',
     });
   }
 
@@ -182,7 +195,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       .toPromise();
   }
 
-  formatVersionText(versionNumber: number): string { 
+  formatVersionText(versionNumber: number): string {
     return this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', { versionNumber: versionNumber });
   }
 
