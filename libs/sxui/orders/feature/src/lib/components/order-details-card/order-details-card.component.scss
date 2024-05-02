@@ -78,6 +78,10 @@
         gap: 10px;
         border-radius: 4px;
       }
+
+      #orderStatus {
+        margin: 0;
+      }
     }
 
     .pair-wrapper {
@@ -106,6 +110,26 @@
         transform: rotate(180deg);
       }
     }
+
+    .pair {
+      padding: 0 15px 15px 0;
+    }
+
+    #shippingAddress, #billingAddress {
+      width: 35%;
+
+      @media screen and (max-width: 1024px) {
+        width: 50%;
+      }
+    }
+
+    #needByDate, #deliveryMethod {
+      width: 15%;
+
+      @media screen and (max-width: 1024px) {
+        width: 50%;
+      }
+    }
   }
 
   .order-details, .delivery-details {
@@ -116,9 +140,16 @@
 
       .pair {
         vertical-align: top;
+        display: inline-block;
+        width: 12.5%;
+        padding-bottom: 15px;
 
-        &:not(:last-child) {
-          margin-right: 48px;
+        @media screen and (max-width: 1200px) {
+          width: 25%;
+        }
+
+        @media screen and (max-width: 1024px) {
+          width: 50%;
         }
 
         &-label {
@@ -137,15 +168,10 @@
           .theme-input-error-message {
             margin-top: 0 !important;
           }
+          #glCode {
+            max-width: 200px;
+          }
         }
-      }
-
-      .fx-flex-15 {
-        @include fx-flex-width(15%);
-      }
-
-      .fx-flex-35 {
-        @include fx-flex-width(35%);
       }
     }
   }
