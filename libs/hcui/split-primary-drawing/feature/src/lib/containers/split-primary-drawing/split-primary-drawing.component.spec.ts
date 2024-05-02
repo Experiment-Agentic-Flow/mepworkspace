@@ -1058,6 +1058,17 @@ describe('SplitPrimaryDrawingComponent', () => {
     })
   });
 
+  it('should call cancelTakeoff from primaryDrawingFacade when change drawing', () => {
+    initComponent();
+
+    (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+      id: '2',
+      isDigitalDrawing: true,
+    } as Drawing);
+
+    expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
+  });
+
   describe('ngAfterViewInit', () => {
     it('should dispach SplitPrimaryDrawingFacade.setIsPrimaryDrawingLoaded with true', () => {
       initComponent();

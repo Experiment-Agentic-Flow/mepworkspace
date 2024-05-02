@@ -4,6 +4,7 @@ import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/sh
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
@@ -20,6 +21,7 @@ describe('AddDrawingsComponent', () => {
   let stateService: StateService;
   let drawingsFacade: DrawingsFacade;
   let projectFilesFacade: ProjectFilesFacade;
+  let projectsApi: ProjectsApi;
 
   const project_root_Id = 'project_root_Id';
 
@@ -30,6 +32,12 @@ describe('AddDrawingsComponent', () => {
     projectFilesFacade = MockService(ProjectFilesFacade, {});
     spyOnAllFunctions(projectFilesFacade);
     (projectFilesFacade.downloadConnectFile as jasmine.Spy).and.returnValue(Promise.resolve({} as Blob));
+
+    projectsApi = MockService(ProjectsApi, {
+      get permissionDeniedProjectsIds$() {
+        return of([]);
+      },
+    });
 
     stateService = MockService(StateService, {
       selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),
@@ -79,6 +87,7 @@ describe('AddDrawingsComponent', () => {
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: ProjectFilesFacade, useValue: projectFilesFacade },
+        { provide: ProjectsApi, useValue: projectsApi },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
@@ -534,7 +543,7 @@ describe('AddDrawingsComponent', () => {
   });
 
   describe('file upload to Connect', () => {
-    it('should upload file to Connect and Conversion service', fakeAsync(() => {
+    it('should upload file to Connect and Conversion service', fakeAsync(async () => {
       // Create a mock File object
       const fileContent = 'mock content';
       const fileName = 'mock_filename.pdf';
@@ -543,6 +552,10 @@ describe('AddDrawingsComponent', () => {
       (projectFilesFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
         Promise.resolve({ connectFileIdPromise: 'connectFileId' })
       );
+      (drawingsFacade.uploadDrawings as jasmine.Spy).and.callFake(async (files) => {
+        const connectFileId = await files[0].connectFileId;
+        expect(connectFileId).toEqual('connectFileId');
+      });
 
       createComponent();
 
@@ -558,7 +571,7 @@ describe('AddDrawingsComponent', () => {
 
       expect(projectFilesFacade.uploadFileToConnect).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
-        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: 'connectFileId' }],
+        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: jasmine.any(Promise) }],
         'selected_estimate_Id'
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
@@ -574,6 +587,9 @@ describe('AddDrawingsComponent', () => {
       (projectFilesFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
         Promise.reject('upload to Connect failed')
       );
+      (drawingsFacade.uploadDrawings as jasmine.Spy).and.callFake(async (files) => {
+        await files[0].connectFileId;
+      });
       spyOn(console, 'error');
 
       createComponent();
@@ -581,6 +597,36 @@ describe('AddDrawingsComponent', () => {
 
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: false }]);
       expect(console.error).toHaveBeenCalledWith('upload to Connect failed');
+    });
+
+    it('should still upload to MEP services, if the user does not have permissions to upload to the selected Connect project', async function () {
+      // Create a mock File object
+      const fileContent = 'mock content';
+      const fileName = 'mock_filename.pdf';
+      const fileType = 'pdf';
+      const mockFile = new File([fileContent], fileName, { type: fileType });
+      spyOnProperty(projectsApi, 'permissionDeniedProjectsIds$', 'get').and.returnValue(of(['selected_project_Id']));
+      (projectFilesFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
+        Promise.resolve({ connectFileIdPromise: 'connectFileId' })
+      );
+      (drawingsFacade.uploadDrawings as jasmine.Spy).and.callFake(async (files) => {
+        const connectFileId = await files[0].connectFileId;
+        expect(connectFileId).toBeUndefined();
+      });
+
+      createComponent();
+
+      expect(component.uploadMoreEnabled).toBeFalse();
+
+      await component.onFileUploaded(mockFile);
+
+      expect(projectFilesFacade.uploadFileToConnect).not.toHaveBeenCalled();
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
+        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: jasmine.any(Promise) }],
+        'selected_estimate_Id'
+      );
+      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
+      expect(component.uploadMoreEnabled).toBeTrue();
     });
 
     it('should reset upload options on AddMoreDrawings()', () => {

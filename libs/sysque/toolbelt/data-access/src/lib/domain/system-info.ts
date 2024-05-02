@@ -3,11 +3,11 @@
  */
 
 export interface SystemInfo {
-    name: string
-    unitType: string
-    id: string
-    inVisibility: string
-    systemShape: string
-    isHangerEnabled: boolean
-    isClearance: boolean
-  }
+  name: string;
+  unitType: string;
+  id: string;
+  inVisibility: string;
+  systemShape: string;
+  isHangerEnabled: boolean;
+  isClearance: boolean;
+}

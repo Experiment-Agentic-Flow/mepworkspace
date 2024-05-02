@@ -63,13 +63,15 @@
     "messageUploadDrawings": "Klik op Tekeningen uploaden om uw eerste tekening aan deze lijst toe te voegen."
   },
   "newDrawingList": {
-    "versionTextFormat": "v{{versionNumber}}",    
+    "versionTextFormat": "v{{versionNumber}}",
     "download": "Downloaden",
     "name": "Naam",
-    "versionText": "Versie",    
+    "versionText": "Versie",
     "status": "Status",
     "scale": "Schaal",
     "uploaded": "Geüpload",
+    "showPreviousVersions": "Vorige versies tonen",    
+    "hidePreviousVersions": "Vorige versies verbergen",      
     "uploadDrawing": "Tekening uploaden",
     "addDrawings": "Tekeningen toevoegen",
     "addDrawingsModalTitle": "Tekeningen toevoegen",

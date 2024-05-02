@@ -32,7 +32,6 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
       isUkLicenseFlag$: new BehaviorSubject(false),
       featureDevTopazDiscoveryNAMech$: new BehaviorSubject(false),
       featureItemLibraryNew$: new BehaviorSubject(false),
-      featureTopazExtendedAttributes$: new BehaviorSubject(true),
     });
 
     TestBed.configureTestingModule({
@@ -57,7 +56,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.ElectricalUK, LaborUnits.TrimbleLabor, true)
+      .withArgs(TopazComponentProvider.ElectricalUK, LaborUnits.TrimbleLabor)
       .and.returnValue(of(componentConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
@@ -80,7 +79,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.MechanicalUK, LaborUnits.TrimbleLabor, true)
+      .withArgs(TopazComponentProvider.MechanicalUK, LaborUnits.TrimbleLabor)
       .and.returnValue(of(componentConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
@@ -100,7 +99,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.ElectricalNA, LaborUnits.NECANormal, true)
+      .withArgs(TopazComponentProvider.ElectricalNA, LaborUnits.NECANormal)
       .and.returnValue(of(componentConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
@@ -141,7 +140,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.MechanicalNA, LaborUnits.MCAALabor, true)
+      .withArgs(TopazComponentProvider.MechanicalNA, LaborUnits.MCAALabor)
       .and.returnValue(of(componentConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);

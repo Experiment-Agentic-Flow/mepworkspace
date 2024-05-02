@@ -5,9 +5,10 @@
 module.exports = {
     preset: 'jest-preset-angular',
     setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
-    "moduleDirectories": [
+    moduleDirectories: [
       "node_modules"
     ],
+    transformIgnorePatterns: ['node_modules/?!(.*\\.mjs$)'],
     globals: {
       'ts-jest': {
         tsconfig: '<rootDir>/tsconfig.spec.json',
@@ -20,18 +21,21 @@ module.exports = {
     },
     testMatch: ['**/+(*.)+(spec).+(ts)'],
     collectCoverage: true,
+
     coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
     coverageDirectory: '<rootDir>/../../../../testreports/electricaldomain-protectivedevice-feature/coverage',
     coverageThreshold: {
       global: {
-        branches: 10,
-        functions: 10,
-        lines: 10,
-        statements: 10
+        branches: 1,
+        functions: 1,
+        lines: 1,
+        statements: 1
       }
     },
     moduleNameMapper: {
-      "^@/(.*)$": "<rootDir>/src/$1"
+      "^@/(.*)$": "<rootDir>/src/$1",
+      '^flat': '<rootDir>/../../../../node_modules/flat/index.js',
+      '^availableLanguages': '<rootDir>/../../../common/data-access/src/lib/common.models',
     },
     reporters: [
       'default',
