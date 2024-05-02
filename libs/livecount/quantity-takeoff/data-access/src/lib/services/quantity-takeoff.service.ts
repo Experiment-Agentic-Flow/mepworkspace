@@ -51,8 +51,7 @@ export class QuantityTakeoffService {
 
     const store = createStore(options);
     const dataSource = new DataSource({
-      store: store,
-      filter:  [['estimateId', '=', requestOptions.filterOptions.estimateId]],
+      store: store, 
       onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       reshapeOnPush: true,
     });

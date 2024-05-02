@@ -84,6 +84,7 @@ export class SplitPrimaryDrawingComponent implements AfterViewInit{
 
     this.stateService.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((selectedDrawing) => {
       this.activeDrawing = selectedDrawing;
+      this.primaryDrawingFacade.cancelTakeoff();
     });
 
     this.primaryDrawingFacade.deleteTakeoffFailed$.pipe(takeUntilDestroyed()).subscribe(() => {

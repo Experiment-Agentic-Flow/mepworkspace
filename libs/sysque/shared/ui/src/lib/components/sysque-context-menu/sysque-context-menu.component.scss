@@ -1,9 +1,10 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+
 :host {
   .context-menu {
-    border-radius: 8px; 
+    border-radius: 8px;
     border: 2px solid rgba(128, 128, 128, 0.3);
-    
+
     overflow: hidden;
   }
 
@@ -15,71 +16,77 @@
 }
 
 .context-menu {
-    position: absolute;
-    background-color: #fff;
-    border: 1px solid #ccc;
-    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-    list-style: none;
-    padding: 0;
-    margin-left: -113px;
-    margin-top: -21px;
-    z-index: 999;
-  }
-  
-  dx-context-menu-item {
-    display: block;
-    padding: 8px 16px;
-    cursor: pointer;
-    list-style: none;
-    margin-left: 0;
-    color: rgba(0, 0, 0, 0.90) !important;
-    font-family: $primary-font !important;
-    font-weight: 400;
-    line-height: 20px;
-    font-size: 14px;
-    height: 40px;
-    align-self: stretch;
-  }
-  
-  dx-context-menu-item:hover {
-    background-color: #f0f0f0;
-  } 
+  position: absolute;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  list-style: none;
+  padding: 0;
+  margin-left: -113px;
+  margin-top: -21px;
+  z-index: 999;
+}
 
-  .divider-item{
-    height: 10px;
-    margin-bottom: 5px;
-    margin-top: -5px;
-  }
+dx-context-menu-item {
+  display: block;
+  padding: 8px 16px;
+  cursor: pointer;
+  list-style: none;
+  margin-left: 0;
+  color: rgba(0, 0, 0, 0.9) !important;
+  font-family: $primary-font !important;
+  font-weight: 400;
+  line-height: 20px;
+  font-size: 14px;
+  height: 40px;
+  align-self: stretch;
+}
 
-  .divider-item:hover {
-    cursor: default;
-    background-color: transparent;
-  }
+dx-context-menu-item:hover {
+  background-color: #f0f0f0;
+}
 
-  .divider {
-    border-top: 1px solid #ccc;
-    padding-top: 10px;
-    height: 1px;
-  }
+.divider-item {
+  height: 10px;
+  margin-bottom: 5px;
+  margin-top: -5px;
+}
 
-  button {
-    border: none;
-    background: none;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 20px;
-    width: 100%;
-    text-align: left;
-    padding-left: 10px;
-    outline: none !important;
-  }
+.divider-item:hover {
+  cursor: default;
+  background-color: transparent;
+}
 
-  .context-menu dx-context-menu {
-    padding: 0;
-    list-style: none;
-  }
+.divider {
+  border-top: 1px solid #ccc;
+  padding-top: 10px;
+  height: 1px;
+}
 
-  ::ng-deep dx-context-menu-item:hover {
-    border-radius: 3px !important;
-  }
+button {
+  display: flex;
+  align-items: center;
+  border: none;
+  background: none;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  width: 100%;
+  text-align: left;
+  padding-left: 3px;
+  outline: none !important;
+}
+
+.context-menu dx-context-menu {
+  padding: 0;
+  list-style: none;
+}
+
+::ng-deep dx-context-menu-item:hover {
+  border-radius: 3px !important;
+}
+
+.button-image {
+  margin-right: 10px;
+}

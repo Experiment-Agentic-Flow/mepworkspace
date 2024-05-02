@@ -17,7 +17,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byAssemblyEditValidationMessage = By.CssSelector("#detailsSection > div > mep-assembly-takeoff-detail > form > div:nth-child(2) > mep-takeoff-measure > form > label");
     private By _byAssemblyLink = By.Id("assembliesTakeoff");
     private By _byAssemblySearchInput = By.Id("contentSearchInput");
-    private By _byAssemblySources = By.Id("content-sources");
+    private By _byAssemblySources = By.CssSelector("#content-sources");
     private By _byCancelButton = By.Id("cancelButton");
     private By _byCatalogNumber = By.CssSelector("div[data-test-info-text='itemCatalogNumber']");
     private By _byColumnPicker = By.Id("columnPicker");
@@ -32,6 +32,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row='0']");
     private By _byFirstDataTestRowGraphicalAssembly = By.CssSelector("[data-test-field='name']");
     private By _byFirstDataTestRowGraphicalLibrary = By.CssSelector("[data-test-field='itemDescription']");
+    private By _byFirstDataTestRowGraphicalItemLibrary = By.CssSelector("[data-test-field='description']");
     private By _byFirstDataTestRowGraphicalMyContent = By.CssSelector("[data-test-field='description']");
     private By _byFirstItemListName = By.ClassName("dx-treelist-text-content");
     private By _byItemDescription = By.CssSelector("div[data-test-info-text='itemDescription']");
@@ -65,7 +66,11 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public string CatalogNumber() => ActionsHelper.ReturnText(_byCatalogNumber);
 
+    public void WaitForAssembliesLinkToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAssemblyLink);
+
     public void ClickAssembliesLink() => ActionsHelper.Click(_byAssemblyLink);
+
+    public void WaitForAssemblySourcesDropdownArrowToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAssemblySources);
 
     public void ClickAssemblySourcesDropdownArrow() => ActionsHelper.Click(_byAssemblySources);
 
@@ -100,6 +105,8 @@ namespace hcui_e2e.Pages.ContentSearch
     public void ClickFirstDataRowForGraphicalAssembly() => ActionsHelper.Click(_byFirstDataTestRowGraphicalAssembly);
 
     public void ClickFirstDataRowForGraphicalLibrary() => ActionsHelper.Click(_byFirstDataTestRowGraphicalLibrary);
+
+    public void ClickFirstDataRowForGraphicalItemLibrary() => ActionsHelper.Click(_byFirstDataTestRowGraphicalItemLibrary);
 
     public void ClickFirstDataRowForGraphicalMyContent() => ActionsHelper.Click(_byFirstDataTestRowGraphicalMyContent);
 

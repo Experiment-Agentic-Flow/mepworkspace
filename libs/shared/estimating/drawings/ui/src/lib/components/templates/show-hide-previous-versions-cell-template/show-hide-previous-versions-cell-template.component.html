@@ -1,0 +1,18 @@
+<div
+*dxTemplate="let cell of 'showHidePreviousVersionsCelltemplate'"
+[attr.data-test-row]="cell.rowIndex"
+[attr.data-test-field]="cell.column.dataField"
+>
+<ng-container *ngIf="cell.value.hasPreviousDrawings">
+  <div *transloco="let t; read: 'drawingsFeature.newDrawingList'">
+    <div class="show-hide" *ngIf="!cell.value.expanded">
+      <div id="showPreviousVersions" class="show-hide-text">{{ t('showPreviousVersions') }}</div>
+      <i class="ticons ticons-chevron_down"> </i>
+    </div>
+    <div class="show-hide" *ngIf="cell.value.expanded">
+      <div id="hidePreviousVersions" class="show-hide-text">{{ t('hidePreviousVersions') }}</div>
+      <i class="ticons ticons-chevron_up"> </i>
+    </div>
+  </div>
+</ng-container>
+</div>

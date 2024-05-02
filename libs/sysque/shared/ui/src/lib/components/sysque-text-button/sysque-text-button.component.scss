@@ -13,6 +13,13 @@
   border-radius: 3px;
 }
 
+.no-border-style{
+  display: flex;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0);
+  cursor: pointer;
+}
+
 .button-style {
   text-align: left;
   font-family: $primary-font;
@@ -29,4 +36,10 @@
 
 ::ng-deep .dx-button-content {
   justify-content: flex-start;
+}
+
+::ng-deep .dx-button {
+  border: none !important;
+  -webkit-box-shadow: none !important;
+  box-shadow: none !important;
 }
