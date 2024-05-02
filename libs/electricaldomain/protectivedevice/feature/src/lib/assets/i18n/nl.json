@@ -1,6 +1,6 @@
 {
     "general":{
-        "select": "Selecteren",
+        "select": "Selecteer",
         "showMore": "Meer tonen",
         "countShow": "Tonen {{current}} van {{total}}",
         "auto": "Automatisch"
