@@ -534,6 +534,21 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
+    it('featureDevTrimbleCreatorReplacement$ should return CT_TrimbleCreatorReplacement FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ CT_TrimbleCreatorReplacement: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const emits = [];
+      facade.featureDevTrimbleCreatorReplacement$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
     it('featureEstimateLevelWBS$ should return TruEst_DEV_EstimateLevelWBS FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
