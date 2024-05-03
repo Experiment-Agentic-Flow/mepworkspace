@@ -223,6 +223,35 @@ describe('ProjectFilesSelectorComponent', () => {
         done();
       });
     });
+
+    it(`should select the last selected file, if multi selection is disabled`, (done) => {
+      createComponent();
+      component.multiSelectionEnabled = false;
+      component.fileSelectionChanged({
+        id: 'File_1_Id',
+        name: 'File_1',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as ConnectFileOrFolderItem);
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual(['File_1_Id']);
+      });
+
+      component.fileSelectionChanged({
+        id: 'File_2_Id',
+        name: 'File_2',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as ConnectFileOrFolderItem);
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual(['File_2_Id']);
+        done();
+      });
+    });
   });
 
   describe('onFolderSelectionChanged', () => {
