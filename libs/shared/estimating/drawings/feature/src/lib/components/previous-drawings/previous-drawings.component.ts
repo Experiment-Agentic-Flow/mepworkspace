@@ -59,7 +59,7 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.mode = 'cell';    
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.sorting.mode = 'multiple';
+    this.gridOptions.sorting.mode = 'single';
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.showColumnHeaders = false;
