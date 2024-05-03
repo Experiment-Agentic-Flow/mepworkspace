@@ -194,31 +194,31 @@ describe('OrderDetailsCardComponent', () => {
         });
     });
 
-    ['delivery', 'billing'].forEach(prop => {
+    ['delivery', 'billing'].forEach(addressType => {
 
-      describe(`should address values or dashes for ${prop}`, () => {
+      describe(`should return address values or dashes for ${addressType} address`, () => {
 
-        it(`should return ${prop} address values`, () => {
+        it(`should return ${addressType} address values`, () => {
           component.order = mockOrder;
-          const address: string = component.getAddress(prop);
+          const address: string = component.getAddress(addressType);
           expect(address).toBe('address-1 address-2 city state postalCode country');
         });
 
         [null, undefined].forEach(val => {
-          it(`should return dashes when ${prop} address is ${val}`, () => {
+          it(`should return dashes when ${addressType} address is ${val}`, () => {
             component.order = {
               ...mockOrder,
-              [prop]: val
+              [addressType]: val
             };
-            const address: string = component.getAddress(prop);
+            const address: string = component.getAddress(addressType);
             expect(address).toBe('--');
           });
         });
 
-        it(`should return dashes when ${prop} address properties are empty`, () => {
+        it(`should return dashes when ${addressType} address properties are empty`, () => {
           component.order = {
             ...mockOrder,
-            [prop]: {
+            [addressType]: {
               address1: '',
               address2: undefined,
               stateProvince: '',
@@ -227,7 +227,7 @@ describe('OrderDetailsCardComponent', () => {
               country: null,
             }
           };
-          const address: string = component.getAddress(prop);
+          const address: string = component.getAddress(addressType);
           expect(address).toBe('--');
         });
       });
