@@ -318,7 +318,7 @@ describe('AddModelsComponent', () => {
   });
 
   describe('addModels()', () => {
-    it('should load file thumbnail from Trimble Connect and add models', fakeAsync(() => {
+    it('should load file thumbnail from Trimble Connect and add model', fakeAsync(() => {
       const filesAndFolders: FSObject[] = [
         {
           id: 'folder_root_Id',
@@ -345,7 +345,7 @@ describe('AddModelsComponent', () => {
       createComponent();
 
       component.onFileSelectionChanged([{ id: 'file_Id', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem]);
-      component.addModels();
+      component.addModel();
 
       expect(component.close.emit).toHaveBeenCalledTimes(1);
 
@@ -389,7 +389,7 @@ describe('AddModelsComponent', () => {
       createComponent();
       component.onFileSelectionChanged([{ id: 'file_Id', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem]);
 
-      component.addModels();
+      component.addModel();
 
       expect(component.close.emit).toHaveBeenCalledTimes(1);
 
