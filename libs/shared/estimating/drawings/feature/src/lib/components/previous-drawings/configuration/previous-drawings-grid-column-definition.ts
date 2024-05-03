@@ -94,7 +94,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       calculateCellValue: (rowData: Drawing) => {
         // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
         let versionText = rowData?.versionText;
-        if ( ! versionText) {
+        if (!versionText) {
           versionText = this.formatVersionText(rowData?.versionNumber ?? 1);
         }
 
@@ -103,7 +103,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       calculateSortValue: (rowData: Drawing) => {
         // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
         let versionText = rowData?.versionText;
-        if ( ! versionText) {
+        if (!versionText) {
           versionText = this.formatVersionText(rowData?.versionNumber ?? 1);
         }
 
@@ -169,14 +169,6 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
     });
   }
 
-
-  sortingMethod(value1, value2) {
-    if (!value1 && value2) return -1;
-    if (!value1 && !value2) return 0;
-    if (value1 && !value2) return 1;
-    // Determines whether two strings are equivalent in the current locale
-    return value1.localeCompare(value2, undefined, { numeric: true, sensitivity: 'base' });
-  }
 
   validateUniqueName(event) {
     const drawingName = this.drawings.find((x) => x.id === event.data.id).name;
