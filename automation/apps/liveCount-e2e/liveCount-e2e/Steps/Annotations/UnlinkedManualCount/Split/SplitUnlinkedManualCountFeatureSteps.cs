@@ -92,10 +92,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Split
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       UnlinkedManualCountPropertiesValidation(_expectedTotalCount1);
-      //_assertHelper.ManualCountTotalCountAssertHelper(_expectedTotalCount1);
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
       UnlinkedManualCountPropertiesValidation(_expectedTotalCount2);
-      //_assertHelper.ManualCountTotalCountAssertHelper(_expectedTotalCount2);
     }
 
     [When(@"the estimator splits two points from a five point manual counted point group")]
@@ -108,6 +106,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Split
 
       DrawBasicUnlinkedManualCountAnnotation();
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
+      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
       _waitHelper.PowerNap("large");
     }
