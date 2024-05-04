@@ -117,7 +117,9 @@ describe('AddFittingPanelFrameComponent', () => {
     linePattern: '',
     length: '',
     serviceTypes: [],
-    supportDiscipline: ''
+    supportDiscipline: '',
+    oldMaterial: '',
+    parameters: undefined
   };
 
   const item2: Item = {
@@ -179,7 +181,9 @@ describe('AddFittingPanelFrameComponent', () => {
     linePattern: '',
     length: '',
     serviceTypes: [],
-    supportDiscipline: ''
+    supportDiscipline: '',
+    oldMaterial: '',
+    parameters: undefined
   };
 
   beforeEach(async () => {

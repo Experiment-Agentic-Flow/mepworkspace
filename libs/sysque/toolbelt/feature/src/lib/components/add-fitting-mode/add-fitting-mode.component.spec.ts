@@ -90,7 +90,9 @@ describe('AddFittingPopupComponent', () => {
     linePattern: '',
     length: '',
     serviceTypes: [],
-    supportDiscipline: ''
+    supportDiscipline: '',
+    oldMaterial: '',
+    parameters: undefined
   };
 
   beforeEach(async () => {

@@ -206,7 +206,7 @@ export class GlobalConstants {
 
     public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME: string = 'GetAddFamilyInformation';
     public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE: string = 'GetAddFamilyInformationDialogType';
-    public static FAMILY_INFIORMATION_ITEM: string = 'familyInformationItem';
+    public static FAMILY_INFORMATION_ITEM: string = 'familyInformationItem';
     public static INPUT_DATA_FROM_ITEM: string = 'inputDataFromItem';
     public static FAMILY_INFORMATION_RESPONSE: string = 'familyInformationResponse';
     public static FAMILY_INFORMATION_DIALOG_WAS_CREATED: string = 'addFamilyInformationDialogWasCreated';
@@ -340,6 +340,7 @@ export class GlobalConstants {
     public static GetVisibleInvisibleSystems: string = 'GetVisibleInvisibleSystems'
     public static OnExportButtonClicked: string = 'OnExportButtonClicked'
     public static ConfigurationLocationDialogName: string = 'Change Configuration Location';
+    public static ReadParametersFromDocument: string = 'ReadParametersFromDocument';
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';

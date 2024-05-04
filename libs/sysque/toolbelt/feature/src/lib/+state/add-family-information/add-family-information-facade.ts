@@ -33,7 +33,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     }
 
     public getFamilyInformationItem(): Item {
-        return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFIORMATION_ITEM) as Item;
+        return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as Item;
     }
 
     public getFamilyInformationResponse(): FamilyInformationItem {
