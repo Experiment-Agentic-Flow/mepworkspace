@@ -114,7 +114,9 @@ describe('CategoryScopeFacade', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: undefined
     };
     const item2: Item = {
       descriptionInstance: '',
@@ -174,7 +176,9 @@ describe('CategoryScopeFacade', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: undefined
     };
     const copiedItems = [{item1}, {item2}];
     jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue(copiedItems);
@@ -266,6 +270,8 @@ describe('CategoryScopeFacade', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      oldMaterial: '',
+      parameters: undefined
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(
@@ -341,6 +347,8 @@ describe('CategoryScopeFacade', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      oldMaterial: '',
+      parameters: undefined
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -415,6 +423,8 @@ describe('CategoryScopeFacade', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      oldMaterial: '',
+      parameters: undefined
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -489,6 +499,8 @@ describe('CategoryScopeFacade', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      oldMaterial: '',
+      parameters: undefined
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -563,6 +575,8 @@ describe('CategoryScopeFacade', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      oldMaterial: '',
+      parameters: undefined
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
@@ -636,6 +650,8 @@ describe('CategoryScopeFacade', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      oldMaterial: '',
+      parameters: undefined
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -728,6 +744,8 @@ describe('CategoryScopeFacade', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      oldMaterial: '',
+      parameters: undefined
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -871,6 +889,8 @@ describe('CategoryScopeFacade', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      oldMaterial: '',
+      parameters: undefined
     };
     const inputData = new InputData(item);
     jest.spyOn(storeMock, 'dispatch');

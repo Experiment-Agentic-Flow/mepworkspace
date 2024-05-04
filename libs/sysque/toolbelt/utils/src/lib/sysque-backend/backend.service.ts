@@ -28,6 +28,7 @@ import { DeleteItemReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/mode
 import { DisplayUnit } from '@hcworkspace/sysque/toolbelt/feature';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SystemManagerExportReturnCodes } from '@hcworkspace/sysque/shared/ui';
+import { Param } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 @Injectable({
   providedIn: 'root',
@@ -243,5 +244,10 @@ export class BackendService {
   onExportButtonClicked(selectedSystems: string[]): Observable<SystemManagerExportReturnCodes> {
     const result = this.messageHandler.sendRequest(GlobalConstants.OnExportButtonClicked, [selectedSystems]);
     return of(result as SystemManagerExportReturnCodes);
+  }
+
+  readParametersFromDocument(selectedCategory:string): Observable<Param[]> {
+    const result =  this.messageHandler.sendRequest(GlobalConstants.ReadParametersFromDocument,[selectedCategory]);
+    return of(result);
   }
 }

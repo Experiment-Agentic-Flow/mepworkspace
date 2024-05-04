@@ -5,28 +5,34 @@
         <table class="table table-striped fixed_header">
           <thead>
             <tr>
-              <th style="width: 90px">Push</th>
+              <th class="hover-text" style="width: 90px">
+                <span> Push <span class="tooltip-text top">Parameter will push through run</span></span>
+              </th>
               <th style="width: 230px">Parameter</th>
               <th>Value</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let item  of projectDataList">
-              <td class="icon-only">
+            <tr *ngFor="let item  of paramsList">
+              <td class="icon-only" *ngIf="checkCategory()">
                 <modus-checkbox
                   class="modus-checkbox-r"
                   style="padding-top: 3px"
-                  (checkboxClick)="onValueChanged($event, item)"
-                  [checked]="item.isPushed"
+                  (checkboxClick)="onPushValueChanged($event, item)"
+                  [checked]="isCheckedPushValue(item)"
+                  [disabled]="!isEnablePushValue(item)"
                 ></modus-checkbox>
               </td>
               <td>
                 <dx-select-box
                   class="chevrondownmed1"
-                  [dataSource]="item.params"
-                  [value]="item.value"
-                  (onValueChanged)="onProjectValueChanged($event)"
+                  [items]="params"
+                  [value]="params[getSelected(item)]"
+                  (onValueChanged)="onProjectValueChanged($event, item)"
                   placeholder="Default"
+                  displayExpr="name"
+                 
+                  (onOpened)="onPanelOpened()"
                 >
                   <div *dxTemplate="let data of 'dropDownButton'">
                     <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
@@ -52,7 +58,7 @@
                     <img alt="Delete" src="assets/img/Circle.png" />
                   </button>
                   <div style="width: 100px" class="dropdown-menu dropdown-menu-right">
-                    <button class="dropdown-item context-menu" href="#">
+                    <button class="dropdown-item context-menu" href="#" (click)="modifyProjectData(item)">
                       <img class="menu-radio-btn" src="assets/img/list-bulleted.png" alt="modify" /> Modify
                     </button>
                     <button class="dropdown-item context-menu" href="#" (click)="deleteProjectData(item)">

@@ -286,7 +286,9 @@ describe('ResultContainerComponent', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: undefined
     };
 
     const item = component.setItemProperties();

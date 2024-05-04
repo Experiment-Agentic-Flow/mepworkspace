@@ -92,7 +92,9 @@ describe('AddFittingPanelFrameFacade', () => {
     linePattern: '',
     length: '',
     serviceTypes: [],
-    supportDiscipline: ''
+    supportDiscipline: '',
+    oldMaterial: '',
+    parameters: undefined
   };
 
   beforeEach(() => {
@@ -351,7 +353,9 @@ describe('AddFittingPanelFrameFacade', () => {
       linePattern: '',
       length: '',
       supportDiscipline: '',
-      serviceTypes: []
+      serviceTypes: [],
+      oldMaterial: '',
+      parameters: undefined
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -418,7 +422,9 @@ describe('AddFittingPanelFrameFacade', () => {
       linePattern: '',
       length: '',
       supportDiscipline: '',
-      serviceTypes: []
+      serviceTypes: [],
+      oldMaterial: '',
+      parameters: undefined
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
