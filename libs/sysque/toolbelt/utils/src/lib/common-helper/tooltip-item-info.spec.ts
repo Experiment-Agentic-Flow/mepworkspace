@@ -84,7 +84,9 @@ describe('TooltipItemInfo', () => {
       linePattern: "",
       length: "",
       serviceTypes: [],
-      supportDiscipline: ""
+      supportDiscipline: "",
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -160,7 +162,9 @@ describe('TooltipItemInfo', () => {
       linePattern: "",
       length: "",
       serviceTypes: [],
-      supportDiscipline: ""
+      supportDiscipline: "",
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -236,7 +240,9 @@ describe('TooltipItemInfo', () => {
       linePattern: "",
       length: "",
       serviceTypes: [],
-      supportDiscipline: ""
+      supportDiscipline: "",
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -312,7 +318,9 @@ describe('TooltipItemInfo', () => {
       linePattern: "",
       length: "",
       serviceTypes: [],
-      supportDiscipline: ""
+      supportDiscipline: "",
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -385,7 +393,9 @@ describe('TooltipItemInfo', () => {
       linePattern: "",
       length: "",
       serviceTypes: [],
-      supportDiscipline: ""
+      supportDiscipline: "",
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');

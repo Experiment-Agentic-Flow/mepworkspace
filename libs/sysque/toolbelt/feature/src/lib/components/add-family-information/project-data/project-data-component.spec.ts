@@ -72,7 +72,6 @@ describe('ProjectDataComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
-
     oldMaterial: '',
     parameters: undefined,
   };
@@ -213,7 +212,6 @@ describe('ProjectDataComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
-
       oldMaterial: '',
       parameters: paramList,
     };

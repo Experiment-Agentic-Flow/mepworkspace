@@ -73,7 +73,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -140,7 +142,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -213,7 +217,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -286,7 +292,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -355,7 +363,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -429,7 +439,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -503,7 +515,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item,"Conduit" , 'Dockable', selectedCategory);
 
@@ -576,7 +590,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -649,7 +665,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -718,7 +736,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -792,7 +812,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -868,7 +890,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -941,7 +965,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -1017,7 +1043,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -1091,7 +1119,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1160,7 +1190,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1233,7 +1265,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1308,7 +1342,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1383,7 +1419,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1455,7 +1493,9 @@ describe('MenuUpdater', () => {
        linePattern: '',
        length: '',
        serviceTypes: [],
-       supportDiscipline: ''
+       supportDiscipline: '',
+       oldMaterial: '',
+       parameters: {parameters: []}
      };
     menuUpdater.createTakeOffItems(item);
   
@@ -1529,7 +1569,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.createTakeOffItems(item);
   
@@ -1601,7 +1643,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
     menuUpdater.createTakeOffItems(item);
   
@@ -1669,7 +1713,9 @@ describe('MenuUpdater', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      oldMaterial: '',
+      parameters: {parameters: []}
     };
   
     menuUpdater.dockableTakeOffAndTakeOffCutIn(item);
