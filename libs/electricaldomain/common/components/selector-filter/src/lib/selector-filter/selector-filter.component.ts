@@ -1,11 +1,32 @@
-import { Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { FilterOption, FilterOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { MatListModule } from '@angular/material/list';
+import { MatSelectModule } from '@angular/material/select';
+
+defineCustomElements();
 
 @Component({
-  selector: 'hcworkspace-selector-filter',
+  selector: 'mep-electricaldomain-selector-filter',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, MatListModule, MatSelectModule],
   templateUrl: './selector-filter.component.html',
   styleUrls: ['./selector-filter.component.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SelectorFilterComponent {}
+export class SelectorFilterComponent<T> {
+  @Input({ required: true }) header: string = "<SPECIFYHEADER>";
+  @Input({ required: true }) filterId!: string;
+  @Input({ required: true }) filterOptions!: FilterOptions<T>;
+
+  @Output() filterUpdated: EventEmitter<FilterOptions<T>> = new EventEmitter<FilterOptions<T>>();
+
+  onUpdateFilterOption(opt: FilterOption<T>, isSelected: boolean) {
+    let upd = this.filterOptions.options.find(x => x.value == opt.value);
+    if (upd !== null && upd !== undefined) {
+      upd.isSelected = isSelected;
+      this.filterUpdated.emit(this.filterOptions);
+    }
+  }
+}

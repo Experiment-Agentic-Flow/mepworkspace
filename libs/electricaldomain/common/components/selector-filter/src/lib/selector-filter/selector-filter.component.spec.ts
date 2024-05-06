@@ -2,15 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectorFilterComponent } from './selector-filter.component';
 
 describe('SelectorFilterComponent', () => {
-  let component: SelectorFilterComponent;
-  let fixture: ComponentFixture<SelectorFilterComponent>;
+  let component: SelectorFilterComponent<string>;
+  let fixture: ComponentFixture<SelectorFilterComponent<string>>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SelectorFilterComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SelectorFilterComponent);
+    fixture = TestBed.createComponent(SelectorFilterComponent<string>);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
