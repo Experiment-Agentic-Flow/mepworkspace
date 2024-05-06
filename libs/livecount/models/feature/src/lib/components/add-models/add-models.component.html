@@ -14,19 +14,19 @@
       (selectionChanged)="onFileSelectionChanged($event)"
     ></mep-project-files-selector>
 
-    <div class="add-models-modal-buttons">
-      <button id="add-models-cancel" class="theme-button-outline" (click)="cancelAddModelsModal()">
-        {{ t('newModelList.cancel') }}
-      </button>
-      <button
-        id="add-models-confirm"
-        class="theme-button-primary btn-primary"
-        [disabled]="(selectedFileIds$ | async).length < 1"
-        (click)="addModel()"
-        *ngIf="activeTabId === addFromFileTabId"
-      >
-        {{ t('newModelList.addModel') }}
-      </button>
-    </div>
-  </ng-container>
+      <div class="continue-buttons">
+        <button id="add-models-cancel" class="theme-button-outline" (click)="cancelAddModelsModal()">
+          {{ t('newModelList.cancel') }}
+        </button>
+        <button
+          id="continue-confirm"
+          class="theme-button-primary btn-primary"
+          [disabled]="(selectedFileIds$ | async).length < 1"
+          (click)="onContinueToAddItemTypes()"
+          *ngIf="activeTabId === addFromFileTabId"
+        >
+          {{ t('newModelList.continue') }}
+        </button>
+      </div>
+    </ng-container>
 </div>

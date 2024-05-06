@@ -21,6 +21,7 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class AddModelsComponent {
   @Output() close = new EventEmitter();
+  @Output() continue = new EventEmitter();
 
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
   readonly activeFolderId$ = new BehaviorSubject<string>('');
@@ -96,7 +97,11 @@ export class AddModelsComponent {
     this.close.emit();
   }
 
-  addModel() {
+  onContinueToAddItemTypes(){
+    this.continue.emit();
+  }
+
+  addModels() {
     this.close.emit();
 
     this.modelsFilesOrFolders$
