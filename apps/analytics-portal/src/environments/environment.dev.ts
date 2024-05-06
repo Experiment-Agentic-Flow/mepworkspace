@@ -52,7 +52,9 @@ export const environment = {
   // Web Service Urls
   reportServiceUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/',
   notificationServiceUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/',
-  userServiceUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/',
+  // fae: change to API Gateway
+  // userServiceUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/',
+  userServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/UserService/v1',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
   profilesBaseUrl: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0',
 
