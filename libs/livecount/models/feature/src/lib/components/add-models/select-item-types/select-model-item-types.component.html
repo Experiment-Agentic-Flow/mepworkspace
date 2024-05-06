@@ -1,0 +1,50 @@
+<div id="selectItemTypesContainer" *transloco="let t; read: 'modelsFeature'">
+  <ng-container>
+    <div id="selectItemTypesTitle" class="stepper-layout" >
+      <span class="stepper-number">1</span>{{ t('newModelList.selectItemTypes.title') }}
+    </div>
+    <div>
+      <div id="selectItemTypesDescription">
+        {{ t('newModelList.selectItemTypes.description') }}
+      </div>
+      <div id="Item-Types-container">
+        <dx-scroll-view>
+          <div id="item-Types" *ngFor="let itemType of itemTypes">
+            <label class="item-types-label">
+              <input
+                class="item-types-checkbox"
+                type="checkbox"
+                [checked]="itemType"
+                (change)="itemTypeSelectionChanged(file)"
+              />
+              {{ itemType.name }}
+            </label>
+          </div>
+        </dx-scroll-view>
+        <mep-infographic-compact
+          *ngIf="projectIsEmpty"
+          imgSrc="assets/estimation/images/icon-document-manager_blue.svg"
+          title="{{ t('newFileList.projectIsEmpty.title') }}"
+        >
+          {{ t('newFileList.projectIsEmpty.messageBeforeLink')
+          }}<a [routerLink]="documentManagerRouteLink">{{ t('newFileList.projectIsEmpty.messageLink') }}</a
+          >{{ t('newFileList.projectIsEmpty.messageAfterLink') }}
+        </mep-infographic-compact>
+      </div>
+      <div class="continue-buttons">
+        <button id="add-models-cancel" class="theme-button-outline" (click)="cancelAddModelsModal()">
+          {{ t('newModelList.cancel') }}
+        </button>
+        <button
+          id="continue-confirm"
+          class="theme-button-primary btn-primary"
+          [disabled]="false"
+          (click)="onContinueToAddItemTypes()"
+          *ngIf="activeTabId === addFromFileTabId"
+        >
+          {{ t('newModelList.continue') }}
+        </button>
+      </div>
+    </div>
+  </ng-container>
+</div>

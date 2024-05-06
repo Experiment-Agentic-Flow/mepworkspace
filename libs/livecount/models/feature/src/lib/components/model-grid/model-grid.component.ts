@@ -26,6 +26,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   private readonly addModelsButtonId = 'add-models-button';
   private readonly deleteModelsButtonId = 'delete-models-button';
   isAddModelsModalVisible = false;
+  isSelectItemTypesModalVisible = false;
   disableDeleteModelsButton$ = new BehaviorSubject(true);
   private unsubscribe$ = new Subject<void>();
   isSpinnerVisible$: Observable<boolean> = of(false);
@@ -123,6 +124,15 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
     this.isAddModelsModalVisible = !this.isAddModelsModalVisible;
   }
 
+  toggleSelectItemTypesModal() {
+    this.isSelectItemTypesModalVisible = !this.isSelectItemTypesModalVisible;
+  }
+
+  onContinue(){
+    this.toggleAddModelModal();
+    this.toggleSelectItemTypesModal();
+  }
+  
   onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
     let updatedModel = event.oldData;

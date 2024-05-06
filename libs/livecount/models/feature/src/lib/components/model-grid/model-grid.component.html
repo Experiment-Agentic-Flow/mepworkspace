@@ -2,7 +2,7 @@
   <dx-popup
     *transloco="let t; read: 'modelsFeature'"
     id="addModelsModalId"
-    [(visible)]="isAddModelsModalVisible"
+    [(visible)]="isAddModelsModalVisible || isSelectItemTypesModalVisible"
     [width]="'700px'"
     [height]="'auto'"
     [dragEnabled]="false"
@@ -12,7 +12,8 @@
     title="{{ t('newModelList.addModel') }}"
     [wrapperAttr]="{ class: 'add-model-dialog' }"
   >
-    <mep-add-models *ngIf="isAddModelsModalVisible" (close)="toggleAddModelModal()"></mep-add-models>
+    <mep-add-models *ngIf="isAddModelsModalVisible" (close)="toggleAddModelModal()" (continue)="onContinue()"></mep-add-models>
+    <mep-select-model-item-types *ngIf="isSelectItemTypesModalVisible" (close)="toggleSelectItemTypesModal()" (continue)="onContinue()"></mep-select-model-item-types>
   </dx-popup>
 
   <mep-grid id="newModelListGrid" [gridOptions]="gridOptions"></mep-grid>
