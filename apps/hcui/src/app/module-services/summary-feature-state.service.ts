@@ -46,7 +46,6 @@ export class SummaryFeatureStateService extends StateService {
   isSupplierPricingEnabled$: Observable<boolean>;
   isSupplierPricingUKEnabled$: Observable<boolean>;
   isSupplierPricingNAMechEnabled$: Observable<boolean>;
-  isTopazExtendedAttributesEnabled$: Observable<boolean>;
   isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   isProcurementEnabled$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
@@ -77,7 +76,6 @@ export class SummaryFeatureStateService extends StateService {
     this.isSupplierPricingEnabled$ = licenseFacade.featureTruEstCXSupplierPricing$;
     this.isSupplierPricingUKEnabled$ = licenseFacade.featureTruEstCXSupplierPricingUK$;
     this.isSupplierPricingNAMechEnabled$ = licenseFacade.featureTruEstCXSupplierPricingNAMech$;
-    this.isTopazExtendedAttributesEnabled$ = licenseFacade.featureTopazExtendedAttributes$;
     this.isTopazDiscoveryNaMechEnabled$ = licenseFacade.featureDevTopazDiscoveryNAMech$;
     this.isProcurementEnabled$ = licenseFacade.featureProcurement$;
     this.selectedEstimateId$ = hcuiEstimatesFacade.selectedEstimateId$;
