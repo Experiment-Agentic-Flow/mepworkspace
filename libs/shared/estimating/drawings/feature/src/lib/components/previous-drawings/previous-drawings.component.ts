@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, AfterViewInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -8,14 +8,13 @@ import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-previous-drawings',
   templateUrl: './previous-drawings.component.html',
   styleUrls: ['./previous-drawings.component.scss'],
 })
-// export class PreviousDrawingsComponent implements OnInit, AfterViewInit, OnDestroy {
 export class PreviousDrawingsComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
@@ -59,14 +58,6 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
       this.configureGridOptions();
     });
   }
-
-  // ngAfterViewInit(): void {
-  //   // we can only reference the upload button after mep-grid has registered
-  //   // its toolbar buttons in the AfterViewInit hook (see HON-22687)
-  //   setTimeout(() => {
-  //     // this.uploadButtonElement = document.getElementById(this.uploadButtonId);
-  //   });
-  // }
 
   private configureGridOptions() {
     this.gridOptions = {...this.previousDrawingsGridConfig.getGridOptions()};
