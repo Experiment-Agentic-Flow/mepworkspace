@@ -1,0 +1,59 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { DownloadPreviousVersionCellTemplateComponent } from './download-previous-version-cell-template.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxDataGridModule } from 'devextreme-angular';
+import { Component, Pipe, PipeTransform } from '@angular/core';
+
+@Component({
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+    <mep-download-previous-version-cell-template> </mep-download-previous-version-cell-template>
+  </dx-data-grid>`,
+})
+class WrapperComponent {
+  dataSource = [];
+  columns = [];
+}
+
+@Pipe({ name: 'transloco' })
+class TranslocoStub implements PipeTransform {
+  transform(value: any, ...args: any[]) {
+    return value;
+  }
+}
+
+describe('DownloadPreviousVersionCellTemplateComponent', () => {
+  let component: WrapperComponent;
+  let fixture: ComponentFixture<WrapperComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxDataGridModule
+      ],
+      declarations: [
+        DownloadPreviousVersionCellTemplateComponent,
+        TranslocoStub,
+        DxTemplateTestDoubleDirective,
+        WrapperComponent,
+      ],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(WrapperComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
