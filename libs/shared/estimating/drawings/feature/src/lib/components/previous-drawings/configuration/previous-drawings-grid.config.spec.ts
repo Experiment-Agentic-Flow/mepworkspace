@@ -54,7 +54,18 @@ describe('PreviousDrawingsGridConfig', () => {
   });
 
   it('should provide the right columns ', () => {
-    const dataFields = ['highlighter','blank1', 'name', 'versionText', 'blank2', 'scale', 'createdDate', 'blank3', 'downloadPreviousVersion', 'blank4'];
+    const dataFields = [
+      'highlighter',
+      'blank1',
+      'name',
+      'versionText',
+      'blank2',
+      'scale',
+      'createdDate',
+      'blank3',
+      'downloadPreviousVersion',
+      'blank4'
+    ];
     const config = TestBed.inject(PreviousDrawingsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
