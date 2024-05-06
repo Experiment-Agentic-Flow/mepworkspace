@@ -23,7 +23,19 @@ export class PreviousDrawingsGridConfig {
   }
 
   private getGridColumns() {
-    const { highlighter, blank1, name, versionText, blank2,  scale, uploaded, blank3, downloadPreviousVersion, blank4 } = this.columnDefinitions;
+    const {
+      highlighter,
+      blank1,
+      name,
+      versionText,
+      blank2,
+      scale,
+      uploaded,
+      blank3,
+      downloadPreviousVersion,
+      blank4
+    } = this.columnDefinitions;
+
     return [ highlighter, blank1, name, versionText, blank2,  scale, uploaded, blank3, downloadPreviousVersion, blank4 ];
   }
 }

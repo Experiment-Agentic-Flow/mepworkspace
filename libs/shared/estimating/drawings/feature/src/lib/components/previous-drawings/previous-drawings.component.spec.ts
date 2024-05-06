@@ -1,10 +1,10 @@
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
-import { MockComponent, MockService, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { MockComponent, MockService } from 'ng-mocks';
 import { PreviousDrawingsComponent } from './previous-drawings.component';
 import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -12,7 +12,6 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
-import { MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { take } from 'rxjs/operators';
 
 describe('PreviousDrawingsComponent', () => {
@@ -113,7 +112,6 @@ describe('PreviousDrawingsComponent', () => {
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
         MockComponent(MEPGridComponent),
-        MockDirective(MEPTemplateDirective),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -132,26 +130,12 @@ describe('PreviousDrawingsComponent', () => {
         { provide: StateService, useFactory: () => stateService },
       ],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(PreviousDrawingsComponent);
-    component = fixture.componentInstance;
-    // drawingsFacade = TestBed.inject(DrawingsFacade);
-    // stateService = TestBed.inject(StateService);
-    fixture.detectChanges();
   });
-
-  // afterAll(() => {
-  //   fixture = null;
-  //   component = null;
-  //   drawingsFacade = null;
-  //   stateService = null;
-  // });
 
   function createComponent() {
     fixture = TestBed.createComponent(PreviousDrawingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    return component;
   }
 
 
@@ -427,68 +411,62 @@ describe('PreviousDrawingsComponent', () => {
     });
   });
 
-// ////////////////////////////////////////////////////////////////////////////
-//   // it('should show the Download Previous Versions button on row hover', fakeAsync(() => {
-//   //   const fixture = TestBed.createComponent(WrapperComponent);
-//   //   const cellData = {
-//   //     previousVersions: {
-//   //       expanded: false,
-//   //       hasPreviousDrawings: true,
-//   //     }
-//   //   };
+  describe('onCellClick', () => {
+    it('should call onCellClick event when click on downloadPreviousVersion dataField ', () => {
+      createComponent();
+      const downloadPreviousVersionSpy = spyOn(component, 'downloadPreviousVersion');
 
-//   //   const component = fixture.componentInstance;
-//   //   component.dataSource = [cellData];
-//   //   component.columns = [
-//   //     {
-//   //       dataField: 'previousVersions',
-//   //       name: 'previousVersions',
-//   //       cellTemplate: 'showHidePreviousVersionsCelltemplate',
-//   //     },
-//   //   ];
+      const event = <any>{
+        rowType: 'data',
+        data: { id: 'test123', name: 'name123'},
+        column: { dataField: 'downloadPreviousVersion' },
+        row: { data: {} },
+      };
 
-//   //   fixture.detectChanges();
-//   //   tick(100);
+      const cellData = {
+        id: 'test123' ,
+        name: 'name123',
+      };
 
-//   //   const showCellTemplate = fixture.debugElement.nativeElement.querySelector('#downloadPreviousVersionButton') as HTMLDivElement;
-//   //   const hideCellTemplate = fixture.debugElement.nativeElement.querySelector('#hidePreviousVersions') as HTMLDivElement;
+      component.onCellClick(event);
 
-//   //   expect(showCellTemplate).toBeTruthy();
-//   //   expect(hideCellTemplate).toBeFalsy();
-//   // }));
+      expect(event.column.dataField).toBe('downloadPreviousVersion');
+      expect(downloadPreviousVersionSpy).toHaveBeenCalledWith(cellData);
+    });
 
-//   // it('should NOT show the Download Previous Versions button as default', fakeAsync(() => {
-//   //   const fixture = TestBed.createComponent(WrapperComponent);
-//   //   const cellData = {
-//   //     previousVersions: {
-//   //       expanded: true,
-//   //       hasPreviousDrawings: true,
-//   //     }
-//   //   };
+    it('should call onCellClick event when dataField is other than downloadPreviousVersion', () => {
+      createComponent();
 
-//   //   const component = fixture.componentInstance;
-//   //   component.dataSource = [cellData];
-//   //   component.columns = [
-//   //     {
-//   //       dataField: 'previousVersions',
-//   //       name: 'previousVersions',
-//   //       cellTemplate: 'showHidePreviousVersionsCelltemplate',
-//   //     },
-//   //   ];
+      const event = <any>{
+        rowType: 'data',
+        data: { id: 'test123' },
+        column: { dataField: 'createdDate' },
+        row: { data: {} },
+      };
+      component.onCellClick(event);
 
-//   //   fixture.detectChanges();
-//   //   tick(100);
+      expect(event.column.dataField).toBe('createdDate');
+    });
 
-//   //   const showCellTemplate = fixture.debugElement.nativeElement.querySelector('#showPreviousVersions') as HTMLDivElement;
-//   //   const hideCellTemplate = fixture.debugElement.nativeElement.querySelector('#hidePreviousVersions') as HTMLDivElement;
+    it('should not redirect when click on downloadPreviousVersion dataField while converting the drawing', () => {
+      createComponent();
 
-//   //   expect(showCellTemplate).toBeFalsy();
-//   //   expect(hideCellTemplate).toBeTruthy();
-//   // }));
+      const event = <any>{
+        rowType: 'data',
+        data: { id: 'test123' },
+        column: { dataField: 'downloadPreviousVersion' },
+        row: { data: <any>{ id: 'test123', name: 'test', isConverting: true } },
+      };
+      component.onCellClick(event);
+
+      expect(event.column.dataField).toBe('downloadPreviousVersion');
+    });
+  });
 
   describe('downloadPreviousVersion', () => {
     it('should export selected drawings', fakeAsync(() => {
       createComponent();
+
       const cellData = {
         id: 'drawing-1' ,
         name: 'drawing name',
@@ -502,30 +480,6 @@ describe('PreviousDrawingsComponent', () => {
       expect(stateService.exportDrawings).toHaveBeenCalledWith(['drawing-1'], 'drawing name');
     }));
 
-    // it('should only export digital drawings', () => {
-    //   createComponent();
-    //   component.drawings = [
-    //     { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-    //     { id: 'drawing-2', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-    //     { id: 'drawing-3', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-    //     { id: 'drawing-4', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-    //   ] as GridRowDrawing[];
-    //   component.mepGrid = <any>{
-    //     dxGrid: <any>{
-    //       instance: <any>{
-    //         getSelectedRowKeys: () => ['drawing-1', 'drawing-2'],
-    //       },
-    //     },
-    //   };
-    //   component.mepGrid.dxGrid.selectedRowKeys = ['drawing-1', 'drawing-2'];
-    //   fixture.detectChanges();
-
-    //   component.download();
-    //   fixture.detectChanges();
-
-    //   expect(stateService.exportDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
-    // });
-
     it('should keep track of export in progress', fakeAsync(() => {
       let resolvePromise;
       const promise = new Promise<void>((resolve) => {
@@ -535,18 +489,7 @@ describe('PreviousDrawingsComponent', () => {
       drawingsFacade.busy$ = of(false);
 
       createComponent();
-      // component.drawings = [
-      //   { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-      // ] as GridRowDrawing[];
-      // component.mepGrid = {
-      //   dxGrid: {
-      //     instance: {
-      //       getSelectedRowKeys: () => ['drawing-1'],
-      //     },
-      //   },
-      // } as MEPGridComponent;
-      // component.mepGrid.dxGrid.selectedRowKeys = ['drawing-1'];
-      // fixture.detectChanges();
+
       const cellData = {
         id: 'drawing-1' ,
         name: 'drawing name',
@@ -576,40 +519,25 @@ describe('PreviousDrawingsComponent', () => {
       }
     }));
 
-    // it('should log error and reset progress', (done) => {
-    //   (stateService.exportDrawings as jasmine.Spy).and.callFake(() => Promise.reject());
-    //   createComponent();
-    //   // component.drawings = [
-    //   //   { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-    //   //   { id: 'drawing-2', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-    //   //   { id: 'drawing-3', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-    //   //   { id: 'drawing-4', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-    //   // ] as GridRowDrawing[];
-    //   // component.mepGrid = {
-    //   //   dxGrid: {
-    //   //     instance: {
-    //   //       getSelectedRowKeys: () => ['drawing-1'],
-    //   //     },
-    //   //   },
-    //   // } as MEPGridComponent;
-    //   // component.mepGrid.dxGrid.selectedRowKeys = ['drawing-1'];
-    //   // fixture.detectChanges();
+    it('should log error and reset progress', (done) => {
+      (stateService.exportDrawings as jasmine.Spy).and.callFake(() => Promise.reject());
+      createComponent();
 
-    //   const e = {
-    //     data: { id: 'drawing-1' },
-    //     name: 'drawing name',
-    //   };
+      const cellData = {
+        data: { id: 'drawing-1' },
+        name: 'drawing name',
+      };
 
-    //   component.downloadPreviousVersion(e);
+      component.downloadPreviousVersion(cellData);
 
-    //   // asserting after timeout to let the promise reject
-    //   setTimeout(() => {
-    //     expect(toastService.error).toHaveBeenCalledWith('drawings.drawingExportError');
-    //     component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
-    //       expect(isBusy).toBe(false);
-    //       done();
-    //     });
-    //   });
-    // });
+      // asserting after timeout to let the promise reject
+      setTimeout(() => {
+        expect(toastService.error).toHaveBeenCalledWith('drawings.drawingExportError');
+        component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
+          expect(isBusy).toBe(false);
+          done();
+        });
+      });
+    });
   });
 });

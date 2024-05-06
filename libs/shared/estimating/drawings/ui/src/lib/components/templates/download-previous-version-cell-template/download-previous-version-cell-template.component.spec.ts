@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { DownloadPreviousVersionCellTemplateComponent } from './download-previous-version-cell-template.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -56,4 +56,31 @@ describe('DownloadPreviousVersionCellTemplateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should show the Download Previous Version Button', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const cellData = {
+      previousVersions: {
+        expanded: true,
+        hasPreviousDrawings: true,
+      }
+    };
+
+    const component = fixture.componentInstance;
+    component.dataSource = [cellData];
+    component.columns = [
+      {
+        dataField: 'previousVersions',
+        name: 'previousVersions',
+        cellTemplate: 'downloadPreviousVersionCelltemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+
+    const showCellTemplate = fixture.debugElement.nativeElement.querySelector('#downloadPreviousVersionButton') as HTMLDivElement;
+
+    expect(showCellTemplate).toBeTruthy();
+  }));
 });
