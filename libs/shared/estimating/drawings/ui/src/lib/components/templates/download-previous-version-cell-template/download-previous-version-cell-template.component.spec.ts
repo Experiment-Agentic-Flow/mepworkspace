@@ -79,8 +79,8 @@ describe('DownloadPreviousVersionCellTemplateComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const showCellTemplate = fixture.debugElement.nativeElement.querySelector('#downloadPreviousVersionButton') as HTMLDivElement;
+    const showButton = fixture.debugElement.nativeElement.querySelector('#downloadPreviousVersionButton') as HTMLDivElement;
 
-    expect(showCellTemplate).toBeTruthy();
+    expect(showButton).toBeTruthy();
   }));
 });
