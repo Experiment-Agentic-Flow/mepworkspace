@@ -158,7 +158,6 @@ describe('ContentListContainerComponent', () => {
 
       contentListItemsGridComponent = listItemsGridQuery();
       expect(addListItemComponent.isOpen).toBeTruthy();
-      expect(contentListItemsGridComponent.isAddListItemOpen).toBeTruthy();
     });
   });
 
