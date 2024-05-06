@@ -1,1 +1,10 @@
-<p>selector-filter works!</p>
+<div>
+    <modus-badge size="large" color="dark" type="text">
+        {{header}}
+    </modus-badge>
+    <mat-list [id]="filterId" role="list" style="display:flex; flex-direction: column;">
+        <mat-list-item role="listitem" *ngFor="let filterOption of filterOptions.options" style="display: flex;">
+            <modus-checkbox #cbx [checked]="filterOption.isSelected" [label]="filterOption.displayValue" (checkboxClick)="onUpdateFilterOption(filterOption, cbx.checked)"></modus-checkbox> 
+        </mat-list-item>
+      </mat-list>
+</div>
