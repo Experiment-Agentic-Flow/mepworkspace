@@ -516,7 +516,7 @@ describe('AssembliesEffects', () => {
   });
 
   describe('searchForItems', () => {
-    it('should dispatch addTopazItem on success of Search For Topaz Items', () => {
+    it('should dispatch addTopazItem on success of Search For Items - topaz item', () => {
       const topazItems = [
         {
           componentId: '1',
@@ -551,27 +551,18 @@ describe('AssembliesEffects', () => {
         calculationBase: CalculationBaseType.Count,
         measureType: MeasureType.Count
       } as AssemblyItemUi;
-
-  
-      const contentListItem = {
-        id: '1',   
-        description: 'Stud (Wedge) Anchor - Plated Steel',
-        itemProps: {
-        size:'3/8-16 x 2-1/4"', 
-        priceQuantity:0,
-          laborQuantity:0,
-          unitPrice:1, 
-          laborHours: 1
-        },
-        listId: '1',
-        source: "contentListManager",
-         sourceIdentifier: "1"
-      } as ContentListItem;
-
+    
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
-      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of(contentListItem));
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([]));
 
-      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi] }) });
+      actions$ = hot('-a-|', {
+        a: AssembliesActions.searchForItems(
+          {
+            assemblyItems:
+              [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi
+              ]
+          })
+      });
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForItems$).toBeObservable(
@@ -579,7 +570,54 @@ describe('AssembliesEffects', () => {
       );
     });
 
-    it('should dispatch addTopazItem on success of Search For Topaz Items default price and labor', () => {
+    it('should dispatch addTopazItem on success of Search For Items - contentList item', () => {
+      
+
+      const assemblyItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 1,
+        labor: 1,
+        priceUnit: 0,
+        sourceId: '1',
+        laborUnit: 0,
+        source: ItemSourceType.ContentListManager,
+        calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count
+      } as AssemblyItemUi;
+
+      const contentListItem = {
+        id: '1',
+        description: 'Stud (Wedge) Anchor - Plated Steel',
+        itemProps: {
+          size: '3/8-16 x 2-1/4"',
+          priceQuantity: 0,
+          laborQuantity: 0,
+          unitPrice: 1,
+          laborHours: 1
+        },
+        listId: '1',
+        source: "contentListManager",
+        sourceIdentifier: "1"
+      } as ContentListItem;
+
+      const assemblyItemToAdd = { id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.ContentListManager, } as AssemblyItemUi;
+
+
+      customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of([]));
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([contentListItem]));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [assemblyItemToAdd] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems:[ assemblyItem ]}) })
+      );
+    });
+
+
+    it('should dispatch addTopazItem on success of Search For Items default price and labor', () => {
       const topazItem =
         {
           componentId: '1',
@@ -611,18 +649,18 @@ describe('AssembliesEffects', () => {
       } as AssemblyItemUi;
 
       const contentListItem = {
-        id: '1',   
+        id: '1',
         description: 'Stud (Wedge) Anchor - Plated Steel',
         itemProps: {
-        size:'3/8-16 x 2-1/4"', 
-        priceQuantity:0,
-          laborQuantity:0,
-          unitPrice:1, 
+          size: '3/8-16 x 2-1/4"',
+          priceQuantity: 0,
+          laborQuantity: 0,
+          unitPrice: 1,
           laborHours: 1
         },
         listId: '1',
         source: "contentListManager",
-         sourceIdentifier: "1"
+        sourceIdentifier: "1"
       } as ContentListItem;
 
       const assemblyItemToAdd = { id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: "topaz" } as AssemblyItemUi;
@@ -653,10 +691,17 @@ describe('AssembliesEffects', () => {
       });
       const contentListItem = {
         id: '1',
-        description: "Dummy",
-        itemProps: {},
+        description: 'Stud (Wedge) Anchor - Plated Steel',
+        itemProps: {
+          size: '3/8-16 x 2-1/4"',
+          priceQuantity: 0,
+          laborQuantity: 0,
+          unitPrice: 1,
+          laborHours: 1
+        },
         listId: '1',
-        source: "topaz", sourceIdentifier: "1"
+        source: "contentListManager",
+        sourceIdentifier: "1"
       } as ContentListItem;
 
       const serviceErrorResponse = cold('#', null, errorResponse);
@@ -664,7 +709,14 @@ describe('AssembliesEffects', () => {
 
       customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of(contentListItem));
 
-      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi] }) });
+      actions$ = hot('-a-|', {
+        a: AssembliesActions.searchForItems({
+          assemblyItems: [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi,
+          { id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.ContentListManager } as AssemblyItemUi
+
+          ]
+        })
+      });
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForItems$).toSatisfyOnFlush(() => {
@@ -682,7 +734,7 @@ describe('AssembliesEffects', () => {
       );
     });
 
-    it('should dispatch addTopazItem on success of Search For Topaz Items', () => {
+    it('should dispatch addTopazItem on success of Search For Items', () => {
       const topazItems = [
         {
           componentId: '1',
@@ -705,7 +757,7 @@ describe('AssembliesEffects', () => {
         },
       ] as DiscoveryItemResponse[];
 
-      const assemblyItem = {
+      const assemblyItemTopaz = {
         id: '1',
         itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
         size: '3/8-16 x 2-1/4"',
@@ -719,22 +771,50 @@ describe('AssembliesEffects', () => {
         source: ItemSourceType.Topaz,
       } as AssemblyItemUi;
 
+      const assemblyItemContent = {
+        id: '2',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 2,
+        labor: 3,
+        priceUnit: 20.2,
+        sourceId: '1',
+        laborUnit: 30,
+        calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
+        source: ItemSourceType.ContentListManager,
+      } as AssemblyItemUi;
+
       const contentListItem = {
         id: '1',
-        description: "Dummy",
-        itemProps: {},
+        description: 'Stud (Wedge) Anchor - Plated Steel',
+        itemProps: {
+          size: '3/8-16 x 2-1/4"',
+          priceQuantity: 20.2,
+          laborQuantity: 30,
+          unitPrice: 2,
+          laborHours: 3
+        },
         listId: '1',
-        source: "topaz", sourceIdentifier: "1"
+        source: "contentListManager",
+        sourceIdentifier: "1"
       } as ContentListItem;
 
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
-      customAssembliesApi.getContentListItemsDetails= jest.fn().mockReturnValue(of(contentListItem));
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([contentListItem]));
 
-      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [{ id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi] }) });
+      actions$ = hot('-a-|', {
+        a: AssembliesActions.searchForItems({
+          assemblyItems: [
+            { id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi,
+            { id: '2', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.ContentListManager } as AssemblyItemUi
+          ]
+        })
+      });
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
+        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItemTopaz, assemblyItemContent] }) })
       );
     });
   });

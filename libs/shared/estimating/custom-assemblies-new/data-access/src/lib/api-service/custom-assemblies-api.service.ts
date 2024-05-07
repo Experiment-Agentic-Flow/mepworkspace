@@ -26,12 +26,12 @@ export class CustomAssembliesApiService implements CustomAssembliesApi {
 
   getContentListItemsDetails(itemIds: string[]): Observable<ContentListItem[]> {
     let requests: Observable<any>[] = [];
+    if (itemIds == null || itemIds.length == 0) return of([]);
     itemIds.forEach(itemId => {
       requests.push(this.contentListManagerService.getItem(itemId))
     });
 
+    return forkJoin(requests);
 
-    let contentItemResponse = requests == null || requests.length == 0 ? of([]) : forkJoin(requests);
-    return contentItemResponse;
   }
 }
