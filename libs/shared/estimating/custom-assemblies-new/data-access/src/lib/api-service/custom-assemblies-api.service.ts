@@ -3,8 +3,9 @@ import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/top
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 import { ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { ContentListItem } from 'libs/shared/content/list-management/model/src/lib/content-list-item.model';
+import { ContentListItem } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Observable, forkJoin, of } from 'rxjs';
+
 @Injectable({ providedIn: 'root' })
 
 /**
