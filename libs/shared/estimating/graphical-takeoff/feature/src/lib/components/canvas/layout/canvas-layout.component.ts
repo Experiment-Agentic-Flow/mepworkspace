@@ -1,0 +1,29 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+
+/**
+ * Container component to responsible for the layout of `mep-canvas` component and its side panels.
+ *
+ * Include the attribute `leftCanvasPanel` for elements to be displayed in side panel. Side panel is displayed when the
+ * `leftPanelTitle` is set.
+ *
+ * @example
+ * <mep-canvas-layout [leftPanelTitle]="exampleSidePanelTitle">
+ *  <div id="example-side-panel" leftCanvasPanel>
+ *
+ *  <mep-canvas></mep-canvas>
+ *  <div id="example-panel-floating-over-canvas"></div>
+ * </mep-canvas-layout>
+ */
+@Component({
+  selector: 'mep-canvas-layout',
+  templateUrl: './canvas-layout.component.html',
+  styleUrls: ['./canvas-layout.component.scss'],
+})
+export class CanvasLayoutComponent {
+  @Input() leftPanelTitle: string; /** rename to "left" */
+  @Output() leftPanelClose = new EventEmitter<void>();
+
+  onLeftPanelCloseClick() {
+    this.leftPanelClose.emit();
+  }
+}

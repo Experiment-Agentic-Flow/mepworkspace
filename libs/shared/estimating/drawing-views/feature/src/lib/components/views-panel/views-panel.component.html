@@ -1,11 +1,5 @@
-<div class="views-panel" *transloco="let t; read: 'sharedViews.views'">
-  <div
-    class="view-section"
-    id="saveViewSection"
-    [mepSpinner]="!viewsLoaded"
-    mepSpinnerSize="large"
-    mepSpinnerPosition="centre"
-  >
+<ng-container *transloco="let t; read: 'sharedViews.views'">
+  <div id="saveViewSection" [mepSpinner]="!viewsLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
     <form
       class="save-view-form theme-input-label"
       id="saveViewForm"
@@ -37,10 +31,7 @@
         {{ t('newViewSaveButton') }}
       </button>
     </form>
-    <hr class="section-split" />
-  </div>
-
-  <div class="view-section" id="filterViewSection">
+    <hr />
     <input
       #viewFilter
       id="viewFilter"
@@ -51,22 +42,20 @@
       (input)="filterViews(viewFilter.value)"
     />
   </div>
-  <div #viewsListSection class="view-section" id="viewListSection">
-    <div>
-      <div
-        #viewList
-        *ngFor="let v of viewsLoaded ? filteredViews : []"
-        class="view-container"
-        title="{{ v.name }}"
-        [ngClass]="{ 'selected-pinned-view': v?.id === selectedPinnedView?.id }"
-      >
-        <div class="name" (click)="selectPinnedView(v)">
-          {{ v.name }}
-        </div>
-        <div class="delete-icon">
-          <i class="ticons ticons-trash_outline" title="{{ t('deleteView') }}" (click)="deletePinnedView(v)"></i>
-        </div>
+
+  <div #viewsListSection id="viewListSection">
+    <div
+      *ngFor="let v of viewsLoaded ? filteredViews : []"
+      class="view-container"
+      title="{{ v.name }}"
+      [ngClass]="{ 'selected-pinned-view': v?.id === selectedPinnedView?.id }"
+    >
+      <div class="name" (click)="selectPinnedView(v)">
+        {{ v.name }}
+      </div>
+      <div class="delete-icon">
+        <i class="ticons ticons-trash_outline" title="{{ t('deleteView') }}" (click)="deletePinnedView(v)"></i>
       </div>
     </div>
   </div>
-</div>
+</ng-container>
