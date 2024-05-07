@@ -174,9 +174,9 @@ describe('TakeoffManagerOverviewComponent', () => {
   });
 
   it('should set groupInfo when onGroupingApplied is called', () => {
-    const event = ['group1', 'group2'];
-    component.updateGroupingAndHiddenColumnInfo({groupInfo:event});
-    expect(component.groupInfo).toEqual(event);
+    const event = [];
+    component.updateHiddenColumnInfo({hiddenColumnInfo:event});
+    expect(component.hiddenColumnsInfo).toEqual(event);
   });
 
   it('should set twoDView when modelId is not set in the route', () => {

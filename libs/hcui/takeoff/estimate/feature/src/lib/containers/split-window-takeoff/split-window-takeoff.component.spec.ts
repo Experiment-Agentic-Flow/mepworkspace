@@ -25,6 +25,9 @@ describe('SplitWindowTakeoffComponent', () => {
   let coreTakeoffFacade: CoreTakeoffFacade;
   let estimateTakeoffFacade: EstimateTakeoffFacade;
 
+  const takeoffFinishedSubject = new Subject<void>();
+  const takeoffErrorSubject = new Subject<void>();
+
   beforeEach(async () => {
     stateService = jasmine.createSpyObj<StateService>('StateService', [
       'selectedEstimate$',
@@ -58,7 +61,9 @@ describe('SplitWindowTakeoffComponent', () => {
     }>();
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade, {
-      takeoffStarted$: EMPTY
+      takeoffStarted$: EMPTY,
+      takeoffFinished$: takeoffFinishedSubject.asObservable(),
+      takeoffError$: takeoffErrorSubject.asObservable()
     });
     spyOnAllFunctions(coreTakeoffFacade);
 
@@ -447,6 +452,42 @@ describe('SplitWindowTakeoffComponent', () => {
       expect(spinner.mepSpinner).toEqual(true);
       expect(spinner.mepSpinnerSize).toEqual('large');
       expect(spinner.mepSpinnerPosition).toEqual('centre');
+    });
+  });
+
+  describe('takeoffFinished$', () => {
+    it('should dispach a setIsPrimaryDrawingDisabled action with false on takeoff finished', () => {
+      const spy = spyOn(estimateTakeoffFacade, 'setIsPrimaryDrawingDisabled');
+      
+      takeoffFinishedSubject.next();
+
+      expect(spy).toHaveBeenCalledWith(false);
+    });
+
+    it('should toggle isTakeoffToolbarDisabled with false on takeoffFinished emit', () => {
+      const spy = spyOn(component.isTakeoffToolbarDisabled$, 'next');
+
+      takeoffFinishedSubject.next();
+
+      expect(spy).toHaveBeenCalledOnceWith(false);
+    });
+  });
+
+  describe('takeoffError$', () => {
+    it('should dispach a setIsPrimaryDrawingDisabled action with false on takeoff error', () => {
+      const spy = spyOn(estimateTakeoffFacade, 'setIsPrimaryDrawingDisabled');
+      
+      takeoffErrorSubject.next();
+
+      expect(spy).toHaveBeenCalledWith(false);
+    });
+
+    it('should toggle isTakeoffToolbarDisabled with false on takeoffError emit', () => {
+      const spy = spyOn(component.isTakeoffToolbarDisabled$, 'next');
+
+      takeoffErrorSubject.next();
+
+      expect(spy).toHaveBeenCalledOnceWith(false);
     });
   });
 });
