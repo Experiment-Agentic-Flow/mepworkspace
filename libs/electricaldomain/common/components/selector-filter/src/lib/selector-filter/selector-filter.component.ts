@@ -20,6 +20,8 @@ export class SelectorFilterComponent<T> {
   @Input({ required: true }) filterId!: string;
   @Input({ required: true }) filterOptions!: FilterOptions<T>;
 
+  //Approach to emit the whole FilterOptions list taken to make the implementation simple at this stage.
+  //This can be made more efficient by only emitting the updated filter option rather than the whole list. 
   @Output() filterUpdated: EventEmitter<FilterOptions<T>> = new EventEmitter<FilterOptions<T>>();
 
   onUpdateFilterOption(opt: FilterOption<T>, isSelected: boolean) {
