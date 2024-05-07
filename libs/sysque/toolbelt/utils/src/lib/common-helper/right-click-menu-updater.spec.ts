@@ -74,8 +74,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -143,8 +144,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -218,8 +220,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -293,8 +296,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -364,8 +368,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -440,8 +445,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -516,8 +522,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item,"Conduit" , 'Dockable', selectedCategory);
 
@@ -591,8 +598,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -666,8 +674,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -737,8 +746,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -813,8 +823,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -891,8 +902,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -966,8 +978,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -1044,8 +1057,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -1120,8 +1134,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1191,8 +1206,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1266,8 +1282,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1343,8 +1360,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1420,8 +1438,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1494,8 +1513,9 @@ describe('MenuUpdater', () => {
        length: '',
        serviceTypes: [],
        supportDiscipline: '',
+       parameters: [] as any,
        oldMaterial: '',
-       parameters: {parameters: []}
+       csvName: ''
      };
     menuUpdater.createTakeOffItems(item);
   
@@ -1570,8 +1590,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.createTakeOffItems(item);
   
@@ -1644,8 +1665,9 @@ describe('MenuUpdater', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: [] as any,
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: ''
     };
     menuUpdater.createTakeOffItems(item);
   
@@ -1715,7 +1737,8 @@ describe('MenuUpdater', () => {
       serviceTypes: [],
       supportDiscipline: '',
       oldMaterial: '',
-      parameters: {parameters: []}
+      csvName: '',
+      parameters: [] as any
     };
   
     menuUpdater.dockableTakeOffAndTakeOffCutIn(item);

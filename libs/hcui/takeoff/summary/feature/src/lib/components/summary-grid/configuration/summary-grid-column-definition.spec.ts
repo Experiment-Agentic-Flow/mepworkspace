@@ -61,6 +61,7 @@ describe('SummaryGridColumnDefinition', () => {
           sortIndex: 0,
           sortOrder: 'asc',
           allowFiltering: true,
+          allowGrouping: true,
         },
       },
       {
@@ -111,6 +112,7 @@ describe('SummaryGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowFiltering: true,
+          allowGrouping: true,
         },
       },
       {
@@ -123,6 +125,7 @@ describe('SummaryGridColumnDefinition', () => {
           allowSorting: true,
           allowEditing: true,
           allowFiltering: true,
+          allowGrouping: true,
           customGroupCellTemplate: {
             templateName: 'customSupplierGroupCellTemplate',
             component: SummarySupplierGroupingTemplateComponent,

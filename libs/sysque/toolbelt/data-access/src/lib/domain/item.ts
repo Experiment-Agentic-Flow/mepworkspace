@@ -75,9 +75,9 @@ export interface Item {
     length: string;
     serviceTypes: ServiceType[];
     supportDiscipline: string;
-    oldMaterial : string;
-    parameters: Parameters
-    
+    parameters: Parameters;
+    oldMaterial: string;
+    csvName: string;
 }
 
 //#region Data Project Params

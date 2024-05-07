@@ -14,6 +14,7 @@ using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.quantityTakeoff.Configs;
 using System.Collections.Generic;
 using Xunit;
+using liveCount_e2e.TestData.AutoCount;
 
 namespace liveCount_e2e.Helper
 {
@@ -25,6 +26,7 @@ namespace liveCount_e2e.Helper
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -33,17 +35,20 @@ namespace liveCount_e2e.Helper
 
     public LC_AssertHelper
       (
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       DrawingsHelper drawingsHelper,
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage,
+
       WaitHelper waitHelper
       )
     {
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _drawingsHelper = drawingsHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffAutoCountPage = graphicalTakeoffAutoCountPage;
       _waitHelper = waitHelper;
     }
 
@@ -68,6 +73,12 @@ namespace liveCount_e2e.Helper
         Assert.True(actual.ContainsKey(key));
         Assert.Equal(expected[key], actual[key]);
       }
+    }
+
+    public void AutoCountPrimaryResultsAssertHelper(AutoCountProperties autoCountProperties)
+    {
+      Assert.Equal(autoCountProperties.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+      Assert.Equal(autoCountProperties.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(0));
     }
 
     public void AutoRenamedDrawingsCanvasDrawingListAssertHelper(string[] expectedDrawingsNames)
@@ -170,6 +181,12 @@ namespace liveCount_e2e.Helper
       Assert.Equal(polygonData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
 
+    public void RectangleAssertHelper(RectangleData rectangleData)
+    {
+      Assert.Equal(rectangleData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(rectangleData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+    }
+
     public void WorkspaceAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type, string expectedName, string expectedScale)
     {
       Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
@@ -177,12 +194,6 @@ namespace liveCount_e2e.Helper
       Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
       Assert.Equal(expectedName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
       Assert.Equal(expectedScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
-    }
-
-    public void RectangleAssertHelper(RectangleData rectangleData)
-    {
-      Assert.Equal(rectangleData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal(rectangleData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
   }
 }

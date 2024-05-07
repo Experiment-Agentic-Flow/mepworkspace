@@ -8,7 +8,6 @@ using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -17,54 +16,80 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
   [Binding]
   public class PrimaryAutoCountFeatureSteps
   {
-    #region TestData
+    #region Canvas Coordinates Data
 
-    private static List<AutoCountProperties> autoCount = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"));
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private static List<ToasterSnackBarMessaging> message = JsonConvert.DeserializeObject<List<ToasterSnackBarMessaging>>(File.ReadAllText(@"TestData/AutoCount/ToasterSnackBarMessaging.json"));
-    private static List<ValuesSliderAutoCount> slider = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/AutoCount/ValuesSliderAutoCount.json"));
-    private AutoCountProperties autoCountCustomRotationPropertiesImperial = autoCount[4];
-    private AutoCountProperties autoCountCustomRotationPropertiesMetric = autoCount[5];
-    private AutoCountProperties autoCountNinetyRotationPropertiesImperial = autoCount[2];
-    private AutoCountProperties autoCountNinetyRotationPropertiesMetric = autoCount[3];
-    private AutoCountProperties autoCountOriginalRotationPropertiesImperial = autoCount[0];
-    private AutoCountProperties autoCountOriginalRotationPropertiesMetric = autoCount[1];
-    private AutoCountProperties DuplexGFCI = autoCount[11];
-    private AutoCountProperties DuplexStandard = autoCount[12];
-    private AutoCountProperties DuplexWeatherproofGFCI = autoCount[13];
-    private ValuesSliderAutoCount endSliderHandle = slider[2];
-    private AutoCountProperties QuadruplexStandard = autoCount[14];
-    private AutoCountProperties SingleplexStandard = autoCount[15];
-    private ValuesSliderAutoCount sliderConfidence = slider[0];
-    private ValuesSliderAutoCount sliderInterval = slider[3];
-    private ToasterSnackBarMessaging snackBarMessaging = message[0];
-    private ValuesSliderAutoCount startSliderHandle = slider[1];
-    private ToasterSnackBarMessaging toasterMessaging = message[1];
     private CanvasCoordinates xy462CanvasCoordinates = coordinates[20];
     private CanvasCoordinates xy513CanvasCoordinates = coordinates[19];
+    private CanvasCoordinates xy534CanvasCoordinates = coordinates[31];
     private CanvasCoordinates xy543CanvasCoordinates = coordinates[22];
     private CanvasCoordinates xy555CanvasCoordinates = coordinates[21];
+    private CanvasCoordinates xy650CanvasCoordinates = coordinates[22];
 
-    #endregion TestData
+    #endregion Canvas Coordinates Data
 
-    #region Constructor Variables
+    #region Auto Count Data
 
+    private static AutoCountProperties _customRotation80Confidence;
+    private static AutoCountProperties _customRotation80ConfidenceDrawnCount;
+    private static AutoCountProperties _expectedAutoCountData;
+    private static AutoCountProperties _expectedDrawnCount;
+    private static AutoCountProperties _ninetyRotation70Confidence;
+    private static AutoCountProperties _ninetyRotation70ConfidenceDrawnCount;
+    private static AutoCountProperties _originalRotation50Confidence;
+    private static AutoCountProperties _originalRotation50ConfidenceDrawnCount;
+    private static List<AutoCountProperties> data = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"));
+    private AutoCountProperties rotationOption = data[6];
+
+    #endregion Auto Count Data
+
+    #region Auto Count Slider Data
+
+    private static List<ValuesSliderAutoCount> slider = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/AutoCount/ValuesSliderAutoCount.json"));
+    private ValuesSliderAutoCount sliderConfidence = slider[0];
+    private ValuesSliderAutoCount sliderInterval = slider[3];
+
+    #endregion Auto Count Slider Data
+
+    #region Toast Snackbar Data
+
+    private static List<ToasterSnackBarMessaging> message = JsonConvert.DeserializeObject<List<ToasterSnackBarMessaging>>(File.ReadAllText(@"TestData/AutoCount/ToasterSnackBarMessaging.json"));
+    private ToasterSnackBarMessaging toasterMessaging = message[1];
+
+    #endregion Toast Snackbar Data
+
+    #region Automated TakeoffData
+
+    private AutoCountProperties DuplexGFCI = data[8];
+    private AutoCountProperties DuplexStandard = data[9];
+    private AutoCountProperties DuplexWeatherproofGFCI = data[10];
+    private AutoCountProperties QuadruplexStandard = data[11];
+    private AutoCountProperties SingleplexStandard = data[12];
+
+    #endregion Automated TakeoffData
+
+    #region Private Variables
+
+    private LC_AssertHelper _assertHelper;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private CanvasSnackbarPage _canvasSnackbarPage;
     private CanvasToasterPage _canvasToasterPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffAutoCountHelper _graphicalTakeoffAutoCountHelper;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
 
-    #endregion Constructor Variables
+    #endregion Private Variables
 
     #region Constructor
 
     public PrimaryAutoCountFeatureSteps
       (
+      CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
       CanvasSnackbarPage canvasSnackbarPage,
@@ -72,10 +97,14 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
       GraphicalTakeoffAutoCountHelper graphicalTakeoffAutoCountHelper,
       GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage,
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      LC_AssertHelper assertHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       WaitHelper waitHelper
       )
     {
+      _assertHelper = assertHelper;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _canvasSnackbarPage = canvasSnackbarPage;
@@ -83,246 +112,114 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _graphicalTakeoffAutoCountHelper = graphicalTakeoffAutoCountHelper;
       _graphicalTakeoffAutoCountPage = graphicalTakeoffAutoCountPage;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
+      _originalRotation50Confidence = data[0];
+      _ninetyRotation70Confidence = data[1];
+      _customRotation80Confidence = data[2];
+      _originalRotation50ConfidenceDrawnCount = data[4];
+      _ninetyRotation70ConfidenceDrawnCount = data[14];
+      _customRotation80ConfidenceDrawnCount = data[15];
     }
 
     #endregion Constructor
 
-    [Then(@"the estimator validates the green toaster for initiated Auto Count")]
-    public void ThenTheEstimatorValidatesTheGreenToasterForInitiatedAutoCount()
+    [Then(@"the estimator validates search is deleted")]
+    public void ThenTheEstimatorValidatesSearchIsDeleted()
     {
-      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
-      Assert.Equal(toasterMessaging.initiateNewAutoCountSearchToaster, _canvasToasterPage.ReturnTextToasterMessageBox());
-    }
-
-    [Then(@"the estimator validates the returned automated takeoff search results")]
-    public void ThenTheEstimatorValidatesTheReturnedAutomatedTakeoffSearchResults()
-    {
-      // Duplex - GFCI
-      Assert.Equal(DuplexGFCI.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
-      Assert.Equal(DuplexGFCI.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(0));
-
-      //Duplex - Standard
-      Assert.Equal(DuplexStandard.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(1));
-      Assert.Equal(DuplexStandard.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(1));
-
-      // Duplex - Weatherproof-GFCI
-      Assert.Equal(DuplexWeatherproofGFCI.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(2));
-      Assert.Equal(DuplexWeatherproofGFCI.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(2));
-
-      // Quadruplex - Standard
-      Assert.Equal(QuadruplexStandard.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(3));
-      Assert.Equal(QuadruplexStandard.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(3));
-
-      // Singleplex - Standard
-      Assert.Equal(SingleplexStandard.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(4));
-      Assert.Equal(SingleplexStandard.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(4));
-    }
-
-    [Then(@"the estimator validates the search name and count on AutoCount Properties Side Panel for custom rotation and (.*)")]
-    public void ThenTheEstimatorValidatesTheSearchNameAndCountOnAutoCountPropertiesSidePanelForCustomRotationAnd(string unitOfMeasure)
-    {
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(autoCountCustomRotationPropertiesImperial.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
-          Assert.Equal(autoCountCustomRotationPropertiesImperial.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(0));
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal(autoCountCustomRotationPropertiesMetric.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
-          Assert.Equal(autoCountCustomRotationPropertiesMetric.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(0));
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
-    }
-
-    [Then(@"the estimator validates the search name and count on AutoCount Properties Side Panel for ninety degrees rotation and (.*)")]
-    public void ThenTheEstimatorValidatesTheSearchNameAndCountOnAutoCountPropertiesSidePanelForNinetyDegreesRotationAnd(string unitOfMeasure)
-    {
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(autoCountNinetyRotationPropertiesImperial.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
-          Assert.Equal(autoCountNinetyRotationPropertiesImperial.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(0));
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal(autoCountNinetyRotationPropertiesMetric.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
-          Assert.Equal(autoCountNinetyRotationPropertiesMetric.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(0));
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
-    }
-
-    [Then(@"the estimator validates the search name and count on AutoCount Properties Side Panel for original rotation and (.*)")]
-    public void ThenTheEstimatorValidatesTheSearchNameAndCountOnAutoCountPropertiesSidePanelForOriginalRotationAnd(string unitOfMeasure)
-    {
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(autoCountOriginalRotationPropertiesImperial.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
-          Assert.Equal(autoCountOriginalRotationPropertiesImperial.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(0));
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal(autoCountOriginalRotationPropertiesMetric.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
-          Assert.Equal(autoCountOriginalRotationPropertiesMetric.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(0));
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
-    }
-
-    [Then(@"the estimator validates the snackbar graphical area")]
-    public void ThenTheEstimatorValidatesTheSnackbarGraphicalArea()
-    {
-      Assert.Equal(snackBarMessaging.newPrimaryAutoCountSnackbar, _canvasSnackbarPage.ReturnTextSnackBarTextContent());
-    }
-
-    [When(@"the estimator clicks new search button")]
-    public void WhenTheEstimatorClicksNewSearchButton()
-    {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
-      _graphicalTakeoffAutoCountPage.ClickNewSearchAutoCountButton();
+      _graphicalTakeoffAutoCountPage.ClickDeleteAutoCountButton();
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal(toasterMessaging.deleteExistingAutoCountToaster, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 
-    [When(@"the estimator creates a new Primary AutoCount search with custom layer, style and using custom rotation with eighty percent confidence, start slider ninety, end slider one hundred twenty and slider interval thirty one degrees")]
-    public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithCustomLayerStyleAndUsingCustomRotationWithEightyPercentConfidenceStartSliderNinetyEndSliderOneHundredTwentyAndSliderIntervalThirtyOneDegrees()
-    {
-      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      CreatePrimaryAutoCountSearchCustomRotation80PercentConfidence();
-    }
-
-    [When(@"the estimator creates a new Primary AutoCount search with custom layer, style and using nine degrees rotation with seventy percent confidence")]
-    public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithCustomLayerStyleAndUsingNineDegreesRotationWithSeventyPercentConfidence()
-    {
-      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      CreatePrimaryAutoCountSearch90Rotation70PercentConfidence();
-    }
-
-    [When(@"the estimator creates a new Primary AutoCount search with custom layer, style and using original rotation with fifty percent confidence")]
-    public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithCustomLayerStyleAndUsingOriginalRotationWithFiftyPercentConfidence()
-    {
-      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      CreatePrimaryAutoCountSearchOriginalRotation50PercentConfidence();
-    }
-
-    [When(@"the estimator creates a new Primary AutoCount search with default layer and style")]
-    public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithDefaultLayerAndStyle()
+    [Then(@"the estimator validates the count of drawn results")]
+    public void ThenTheEstimatorValidatesTheCountOfDrawnResults()
     {
       int[] xyCoords = {
+       -390, 95
+      };
+
+      DrawPrimaryAutoCountResults(0);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      Assert.Equal(_expectedDrawnCount.primaryAutoCountSearchCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
+    }
+
+    [Then(@"the estimator validates the returned primary search result count")]
+    public void ThenTheEstimatorValidatesTheReturnedPrimarySearchResultCount()
+    {
+      _assertHelper.AutoCountPrimaryResultsAssertHelper(_expectedAutoCountData);
+    }
+
+    [When(@"the estimator creates a primary Auto Count with custom rotation")]
+    public void WhenTheEstimatorCreatesAPrimaryAutoCountWithCustomRotation()
+    {
+      _expectedAutoCountData = _customRotation80Confidence;
+      _expectedDrawnCount = _customRotation80ConfidenceDrawnCount;
+
+      CreatePrimaryAutoCount(
+        _customRotation80Confidence.primaryAutoCountSearchName,
+        rotationOption.customRotation,
+        sliderConfidence.eightyPercent,
+        sliderInterval.fortyFiveDegrees
+        );
+    }
+
+    [When(@"the estimator creates a primary Auto Count with ninety degree rotation")]
+    public void WhenTheEstimatorCreatesAPrimaryAutoCountWithNinetyDegreeRotation()
+    {
+      _expectedAutoCountData = _ninetyRotation70Confidence;
+      _expectedDrawnCount = _ninetyRotation70ConfidenceDrawnCount;
+
+      CreatePrimaryAutoCount(_ninetyRotation70Confidence.primaryAutoCountSearchName, rotationOption.ninetyDegreeRotation, sliderConfidence.seventyPercent);
+    }
+
+    [When(@"the estimator creates a primary Auto Count with original rotation")]
+    public void WhenTheEstimatorCreatesAPrimaryAutoCountWithOriginalRotation()
+    {
+      _expectedAutoCountData = _originalRotation50Confidence;
+      _expectedDrawnCount = _originalRotation50ConfidenceDrawnCount;
+
+      CreatePrimaryAutoCount(_originalRotation50Confidence.primaryAutoCountSearchName, rotationOption.originalRotation, sliderConfidence.fiftyPercent);
+    }
+
+    private void CreatePrimaryAutoCount(
+      string searchNameAutoCount,
+      string rotationOption,
+      int confidenceSliderValue,
+      int intervalSliderValue = 0
+      )
+    {
+      int[] primarySearchxyCoords = {
         xy513CanvasCoordinates.xCoord, xy462CanvasCoordinates.yCoord,
         xy555CanvasCoordinates.xCoord, xy543CanvasCoordinates.yCoord,
       };
 
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters
-      (
-      xyCoords,
-      "A1 Original 50%",
-      "Original Rotation",
-      sliderConfidence.fiftyPercent
-      );
+        (
+        primarySearchxyCoords,
+        searchNameAutoCount,
+        rotationOption,
+        confidenceSliderValue,
+        intervalSliderValue
+        );
+      _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
     }
 
-    [When(@"the estimator creates a new Primary AutoCount search with default layer, style and using custom rotation with eighty percent confidence, start slider ninety, end slider one hundred twenty and slider interval thirty one degrees")]
-    public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithDefaultLayerStyleAndUsingCustomRotationWithEightyPercentConfidenceStartSliderNinetyEndSliderOneHundredTwentyAndSliderIntervalThirtyOneDegrees()
+    private void DrawPrimaryAutoCountResults(int index)
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      CreatePrimaryAutoCountSearchCustomRotation80PercentConfidence();
-    }
-
-    [When(@"the estimator creates a new Primary AutoCount search with default layer, style and using nine degrees rotation with seventy percent confidence")]
-    public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithDefaultLayerStyleAndUsingNineDegreesRotationWithSeventyPercentConfidence()
-    {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      CreatePrimaryAutoCountSearch90Rotation70PercentConfidence();
-    }
-
-    [When(@"the estimator creates a new Primary AutoCount search with default layer, style and using original rotation with fifty percent confidence")]
-    public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithDefaultLayerStyleAndUsingOriginalRotationWithFiftyPercentConfidence()
-    {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      CreatePrimaryAutoCountSearchOriginalRotation50PercentConfidence();
-    }
-
-    [When(@"the estimator views auto count side panel")]
-    public void WhenTheEstimatorViewsAutoCountSidePanel()
-    {
-      _canvasSetupHelper.CreateJobUploadDrawing("AutomatedTakeoff");
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-      // a sleep of this size is necessary to allow the automated takeoff process to scan drawing and return results - this will be refactored when progress indicator is implemented
-      Thread.Sleep(150000);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _canvasSnackbarPage.IsReviewSnackbarButtonVisible();
-      _canvasSnackbarPage.ClickReviewSnackbarButton();
+      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(index);
       _waitHelper.PowerNap("large");
-    }
-
-    private void CreatePrimaryAutoCountSearch90Rotation70PercentConfidence()
-    {
-      int[] xyCoords = {
-        xy513CanvasCoordinates.xCoord, xy462CanvasCoordinates.yCoord,
-        xy555CanvasCoordinates.xCoord, xy543CanvasCoordinates.yCoord,
-      };
-      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters
-        (
-        xyCoords,
-        "A1 90° Rotation 70%",
-        "90° Rotations",
-        sliderConfidence.seventyPercent
-        );
-      _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
-    }
-
-    private void CreatePrimaryAutoCountSearchCustomRotation80PercentConfidence()
-    {
-      int[] xyCoords = {
-        xy513CanvasCoordinates.xCoord, xy462CanvasCoordinates.yCoord,
-        xy555CanvasCoordinates.xCoord, xy543CanvasCoordinates.yCoord,
-      };
-      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters
-     (
-     xyCoords,
-     "A1 Custom Rotation 80%",
-     "Custom Rotations",
-     sliderConfidence.eightyPercent,
-     endSliderHandle.oneHundredTwentyDegrees,
-     startSliderHandle.ninetyDegrees,
-     sliderInterval.thirtyDegrees
-     );
-      _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
-    }
-
-    private void CreatePrimaryAutoCountSearchOriginalRotation50PercentConfidence()
-    {
-      int[] xyCoords = {
-        xy513CanvasCoordinates.xCoord, xy462CanvasCoordinates.yCoord,
-        xy555CanvasCoordinates.xCoord, xy543CanvasCoordinates.yCoord,
-      };
-      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters
-        (
-        xyCoords,
-        "A1 Original 50%",
-        "Original Rotation",
-        sliderConfidence.fiftyPercent
-        );
-      _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
+      _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
+      _waitHelper.PowerNap("medium");
     }
   }
 }

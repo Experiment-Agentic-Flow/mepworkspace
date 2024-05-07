@@ -91,8 +91,9 @@ describe('AddFittingPopupComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
+    parameters: undefined,
     oldMaterial: '',
-    parameters: undefined
+    csvName: ''
   };
 
   beforeEach(async () => {

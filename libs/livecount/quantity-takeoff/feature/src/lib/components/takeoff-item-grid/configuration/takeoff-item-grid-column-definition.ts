@@ -4,7 +4,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
 import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
-import { customItemTypeGroupingTemplateComponent } from '../templates/custom-group-template/custom-item-type-group-template.component';
 import { StateService } from '../../../application-services/state.service';
 
 @Injectable({ providedIn: 'root' })
@@ -36,7 +35,6 @@ export class TakeoffItemGridColumnDefinition {
     caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.itemType'),
     allowEditing: true,
     allowFiltering: true,
-    allowGrouping: true,
     fixed: true,
     cssClass: 'item-type-class',
     allowFixing: true,
@@ -44,10 +42,6 @@ export class TakeoffItemGridColumnDefinition {
     customEditCellTemplate: {
       templateName: 'itemTypeLookupTemplate',
       component: ItemTypeCellTemplateComponent,
-    },
-    customGroupCellTemplate: {
-      templateName: 'customItemTypeGroupCellTemplate',
-      component: customItemTypeGroupingTemplateComponent,
     },
   });
 

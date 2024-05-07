@@ -13,7 +13,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let item  of paramsList">
+            <tr *ngFor="let item  of paramsList  let i = index">
               <td class="icon-only" *ngIf="checkCategory()">
                 <modus-checkbox
                   class="modus-checkbox-r"
@@ -28,11 +28,10 @@
                   class="chevrondownmed1"
                   [items]="params"
                   [value]="params[getSelected(item)]"
-                  (onValueChanged)="onProjectValueChanged($event, item)"
+                  (onValueChanged)="onProjectValueChanged($event, item,i)"
                   placeholder="Default"
                   displayExpr="name"
-                 
-                  (onOpened)="onPanelOpened()"
+                  (onOpened)="onParameterOpened()"
                 >
                   <div *dxTemplate="let data of 'dropDownButton'">
                     <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
