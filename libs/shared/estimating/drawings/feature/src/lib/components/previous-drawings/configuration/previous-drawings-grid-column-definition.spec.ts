@@ -21,7 +21,7 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), 
+      imports: [MockModule(NgSelectModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -95,7 +95,19 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
       },
       {
         propertyName: 'blank3',
-        expected: { dataField: 'blank3', dataType: 'string', cssClass: 'read-only-cell', width: '16%'},
+        expected: { dataField: 'blank3', dataType: 'string', cssClass: 'read-only-cell', width: '5%'},
+      },
+      {
+        propertyName: 'downloadPreviousVersion',
+        expected: {
+          dataField: 'downloadPreviousVersion',
+          cssClass: 'read-only-cell',
+          width: '11%'
+        },
+      },
+      {
+        propertyName: 'blank4',
+        expected: { dataField: 'blank4', dataType: 'string', cssClass: 'read-only-cell', width: '1%'},
       },
     ];
     cases.forEach((testData) => {

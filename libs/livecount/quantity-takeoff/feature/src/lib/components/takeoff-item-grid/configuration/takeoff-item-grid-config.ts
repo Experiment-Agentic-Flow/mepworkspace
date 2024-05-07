@@ -18,7 +18,6 @@ export class TakeoffItemGridConfig {
 
   validEditOperations = [
     ValidEditOperations.filtering,
-    ValidEditOperations.grouping,
     ValidEditOperations.orderChange,
     ValidEditOperations.resizing,
     ValidEditOperations.sorting,
@@ -88,7 +87,6 @@ export class TakeoffItemGridConfig {
 }
 
 export enum ValidEditOperations {
-  grouping = 'groupIndex',
   sorting = 'sortOrder',
   filtering = 'filterValue',
   orderChange = 'visibleIndex',
