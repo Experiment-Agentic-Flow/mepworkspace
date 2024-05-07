@@ -5,7 +5,7 @@
         <table class="table table-striped fixed_header">
           <thead>
             <tr>
-              <th class="hover-text" style="width: 90px">
+              <th class="hover-text" style="width: 90px" *ngIf="isPushCheckBoxVisible">
                 <span> Push <span class="tooltip-text top">Parameter will push through run</span></span>
               </th>
               <th style="width: 230px">Parameter</th>
@@ -13,25 +13,25 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let item  of paramsList  let i = index">
-              <td class="icon-only" *ngIf="checkCategory()">
+            <tr *ngFor="let projectParameter  of projectParameterList  let i = index">
+              <td class="icon-only" *ngIf="isPushCheckBoxVisible">
                 <modus-checkbox
                   class="modus-checkbox-r"
                   style="padding-top: 3px"
-                  (checkboxClick)="onPushValueChanged($event, item)"
-                  [checked]="isCheckedPushValue(item)"
-                  [disabled]="!isEnablePushValue(item)"
+                  (checkboxClick)="onPushValueChanged($event, projectParameter)"
+                  [checked]="isPushValueChecked(projectParameter)"
+                  [disabled]="!isPushValueEnabled(projectParameter)"
                 ></modus-checkbox>
               </td>
               <td>
                 <dx-select-box
                   class="chevrondownmed1"
-                  [items]="params"
-                  [value]="params[getSelected(item)]"
-                  (onValueChanged)="onProjectValueChanged($event, item,i)"
+                  [items]="revitDocParameterList"
+                  [value]="revitDocParameterList[getSelectedParameter(projectParameter)]"
+                  (onValueChanged)="onProjectParameterValueChanged($event, projectParameter, i)"
                   placeholder="Default"
                   displayExpr="name"
-                  (onOpened)="onParameterOpened()"
+                  (onOpened)="onParameterDropDownOpened()"
                 >
                   <div *dxTemplate="let data of 'dropDownButton'">
                     <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
@@ -41,7 +41,7 @@
 
               <td>
                 <div class="form-group">
-                  <input class="form-control" value="{{item.value}}" />
+                  <input class="form-control" value="{{projectParameter.value}}" />
                 </div>
               </td>
 
@@ -57,10 +57,10 @@
                     <img alt="Delete" src="assets/img/Circle.png" />
                   </button>
                   <div style="width: 100px" class="dropdown-menu dropdown-menu-right">
-                    <button class="dropdown-item context-menu" href="#" (click)="modifyProjectData(item)">
+                    <button class="dropdown-item context-menu" href="#" (click)="modifyProjectData(projectParameter)">
                       <img class="menu-radio-btn" src="assets/img/list-bulleted.png" alt="modify" /> Modify
                     </button>
-                    <button class="dropdown-item context-menu" href="#" (click)="deleteProjectData(item)">
+                    <button class="dropdown-item context-menu" href="#" (click)="deleteProjectParameter(projectParameter)">
                       <img class="menu-radio-btn" src="assets/img/list-bulleted.png" alt="delete" /> Delete
                     </button>
                   </div>

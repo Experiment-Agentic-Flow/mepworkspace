@@ -31,8 +31,5 @@ export class ProjectDataFacade implements IProjectDataFacade {
 
   closeWindow(): void {
     this.backendService.onCloseWindow();
-  }
-  showWindow(): void {
-    this.backendService.onShowWindow();
-  }
+  }  
 }

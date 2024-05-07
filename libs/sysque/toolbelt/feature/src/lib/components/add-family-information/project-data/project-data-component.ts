@@ -26,67 +26,82 @@ export class ProjectDataComponent implements OnInit {
   public shouldShowAlert = false;
   public alertType = AlertType.Warning;
   public dockedState = new SysqueElectricalState();
-  public parameters1: Parameters = {
-    parameters: [],
-  };
-  public params: Param[] = [];
-  public paramsList: Param[] = [];
+  public revitDocParameterList: Param[] = [];
+  public projectParameterList: Param[] = [];
   public params$: Observable<Param[]>;
-  public paramSubscription: Subscription;
   public currentCategory: string;
-  public isInitialized = false;
   public isOpened = false;
+  public isPushCheckBoxVisible = false;
   public item: Item;
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
   public ngOnInit(): void {
-    this.initializeData();
-  }
-
-  public initializeData(): void {
+    debugger;
     this.dockedState = this.facade.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.item = this.facade.getFamilyInformationResponse();
-    this.params = [];
-    this.paramsList = [];
+    this.isPushCheckBoxVisible= this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
+    this.revitDocParameterList = [];
+    this.projectParameterList = [];
     this.fillParams();
-    this.isInitialized = true;
-    this.facade.showWindow();
   }
 
-  public fillParams(): void {
+  fillParams(): void {
     if (Array.isArray(this.item.parameters)) {
       this.item.parameters.forEach((element) => {
-        this.paramsList.push(element);
+        this.projectParameterList.push(element);
       });
     }
-    this.onParameterOpened(null);
+    this.onParameterDropDownOpened();
   }
 
-  public getSelected(item: Param): string {
-    const result = this.params.findIndex((x) => x.name == item.name);
+  public getSelectedParameter(projectParameter: Param): string {
+    const result = this.revitDocParameterList.findIndex((x) => x.name == projectParameter.name);
     if (result !== -1) return result.toString();
   }
 
-  public onParameterOpened(e: any): void {
-    this.item.itemType !== 'AddDefaultItem'
-      ? (this.currentCategory = 'Cable Trays')
-      : (this.currentCategory = 'Cable Tray Fittings');
-
+  public onParameterDropDownOpened(): void {
+    if (this.item.itemType ===  GlobalConstants.ELECTRICAL_TYPE_ITEMS) {
+      this.getCategoryForElectricalTypeItems();        
+    }
+    else {
+      this.getCategoryForAddDefaultItems();     
+    }
     this.params$ = this.facade.readParametersFromDocument(this.currentCategory);
 
     this.params$.subscribe((data) => {
-      this.params = data;
+      this.revitDocParameterList = data;
       this.isOpened = false;
     });
   }
 
-  public checkCategory(): boolean {
-    this.item.itemType !== 'AddDefaultItem'
-      ? (this.currentCategory = 'Cable Trays')
-      : (this.currentCategory = 'Cable Tray Fittings');
-    return this.currentCategory === 'Conduits' || this.currentCategory === 'Cable Trays';
+  private getCategoryForElectricalTypeItems() {
+    switch (this.item.shape) {
+      case 'Ladder Cable Tray':
+      case 'Wire Mesh Cable Tray':
+        this.currentCategory = 'Cable Trays';
+        break;
+      case 'Conduits':
+      case 'FieldFabConduit':
+        this.currentCategory = 'Conduits';
+        break;
+    }
   }
+
+  private getCategoryForAddDefaultItems() {
+    switch (this.item.shape) {
+      case 'Ladder Cable Tray':
+      case 'Wire Mesh Cable Tray':
+        this.currentCategory = 'Cable Tray Fittings';
+        break;
+      case 'Conduits':
+      case 'FieldFabConduit':
+        this.currentCategory = 'Conduit Fittings';
+        break;      
+    }
+  }
+
+  
 
   public get addRowButtonValues(): ITextButton<void> {
     return {
@@ -101,7 +116,7 @@ export class ProjectDataComponent implements OnInit {
   }
 
   public onAddRowClick(): void {
-    this.paramsList.push({
+    this.projectParameterList.push({
       name: '',
       value: '',
       type: '',
@@ -110,37 +125,37 @@ export class ProjectDataComponent implements OnInit {
       groupParameterUnder: '',
       isInstance: '',
       isShared: '',
-      lstSizes: this.paramsList[0]?.lstSizes,
-      isPushOption: this.checkCategory(),
+      lstSizes: this.projectParameterList[0]?.lstSizes,
+      isPushOption: this.item.itemType ===  GlobalConstants.ELECTRICAL_TYPE_ITEMS,
     });
   }
 
-  public isEnablePushValue(item: Param): boolean {
-    if (item.category) {
+  public isPushValueEnabled(projectParameter: Param): boolean {
+    if (projectParameter.category) {
       if (
-        item.category.split(',').length == 3 &&
-        ((item.category.includes('Conduits') &&
-          item.category.includes('Conduit Fittings') &&
-          item.category.includes('Conduit Runs')) ||
-          (item.category.includes('Cable Trays') &&
-            item.category.includes('Cable Tray Fittings') &&
-            item.category.includes('Cable Tray Runs')))
+        projectParameter.category.split(',').length === 3 &&
+        (
+          (projectParameter.category.includes('Conduits') && projectParameter.category.includes('Conduit Fittings') && projectParameter.category.includes('Conduit Runs')) ||
+          (projectParameter.category.includes('Cable Trays') && projectParameter.category.includes('Cable Tray Fittings') && projectParameter.category.includes('Cable Tray Runs'))
+        )
       ) {
         return true;
+      } else {
+        return false;
       }
     }
   }
 
-  public onProjectValueChanged(event: any, item: Param, rowIndex: number): void {
-    if (this.isInitialized && event.event != undefined) {
-      this.pushUpdatedValue(item, rowIndex, event);
+  public onProjectParameterValueChanged(event: any, projectParameter: Param, rowIndex: number): void {
+    if (event.event != undefined) {
+      this.pushUpdatedProjectParameterValue(projectParameter, rowIndex, event);
       this.isOpened = false;
     }
   }
 
-  private pushUpdatedValue(item: Param, index: number, event: any): void {
+  private pushUpdatedProjectParameterValue(projectParameter: Param, index: number, event: any): void {
     if (index >= 0) {
-      this.paramsList.splice(index, 1, {
+      this.projectParameterList.splice(index, 1, {
         name: event.value.name,
         value: '',
         type: event.value.type,
@@ -150,29 +165,28 @@ export class ProjectDataComponent implements OnInit {
         isInstance: event.value.isInstance,
         isShared: event.value.isShared,
         lstSizes: event.value.lstSizes,
-        isPushOption: this.checkCategory(),
+        isPushOption: this.item.itemType ===  GlobalConstants.ELECTRICAL_TYPE_ITEMS,
       });
-      if (item.name == '') this.paramsList[index].value = this.isCheckedPushValue(this.paramsList[index]) ? '-' : '';
+      if (projectParameter.name == '')
+        this.projectParameterList[index].value = this.isPushValueChecked(this.projectParameterList[index]) ? '-' : '';
     }
   }
 
-  public isCheckedPushValue(param: Param): boolean {
-    if (this.isInitialized) {
-      const result = this.item.oldMaterial.split(',').filter((x) => x == param.name);
-      if (this.item.oldMaterial != '' && result.length > 0) {
-        return true;
-      }
+  public isPushValueChecked(projectParameter: Param): boolean {
+    const result = this.item.oldMaterial?.split(',').filter((x) => x == projectParameter.name);
+    if (this.item.oldMaterial != '' && result.length > 0) {
+      return true;
     }
   }
 
-  public onPushValueChanged(event: any, item: Param): void {
-    const ind = this.paramsList.findIndex((x) => x.name === item.name);
+  public onPushValueChanged(event: any, projectParameter: Param): void {
+    const itemIndex = this.projectParameterList.findIndex((x) => x.name === projectParameter.name);
     if (event.detail) {
-      this.paramsList[ind].value = '';
+      this.projectParameterList[itemIndex].value = '';
     }
   }
 
-  public deleteProjectData(projectDataItem: Param): void {
-    this.paramsList = this.paramsList.filter((x) => x !== projectDataItem);
+  public deleteProjectParameter(projectParameter: Param): void {
+    this.projectParameterList = this.projectParameterList.filter((x) => x !== projectParameter);
   }
 }

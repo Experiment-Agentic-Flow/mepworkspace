@@ -4,7 +4,6 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectDataComponent } from './project-data-component';
-import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { PROJECT_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { of } from 'rxjs';
 import { Item, Param, Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -92,7 +91,6 @@ describe('ProjectDataComponent', () => {
     },
   ];
   const mockFacade = {
-    showWindow: jest.fn(),
     getStorage: jest.fn(),
     getFamilyInformationResponse: jest.fn().mockReturnValue(item),
     readParametersFromDocument: jest.fn().mockReturnValue(of(revitParamList)),
@@ -120,20 +118,6 @@ describe('ProjectDataComponent', () => {
     expect(component.warningMessage).toBe('This is a warning message.');
     expect(component.shouldShowAlert).toBeFalsy();
     // Add more expectations for other default values
-  });
-
-  it('should call facade.showWindow() on ngOnInit', () => {
-    jest.spyOn(mockFacade, 'showWindow');
-    const familyItem = jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
-    const revitParams = jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));
-    component.ngOnInit();
-    expect(mockFacade.showWindow).toHaveBeenCalled();
-  });
-
-  it('should call showWindow method of panelDataFacade on initialization', () => {
-    const spy = jest.spyOn(mockFacade, 'showWindow');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should fill paramsList with item parameters', () => {
@@ -233,30 +217,6 @@ describe('ProjectDataComponent', () => {
     expect(revitParams).toHaveBeenCalled();
   });
 
-  it('should initialize data', () => {
-    // Arrange
-    const dockedState = new SysqueElectricalState();
-
-    const params: Param[] = [];
-    const paramsList: Param[] = [];
-
-    const familyItem = jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
-    const revitParams = jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));
-    component.initializeData();
-    component.params$.subscribe((value) => {
-      expect(value).toEqual(revitParamList);
-
-      // Assert
-      expect(component.dockedState).toEqual(dockedState);
-      expect(component.item).toEqual(item);
-      expect(component.params).toEqual(params);
-      expect(component.paramsList).toEqual(paramsList);
-      expect(component.isInitialized).toBe(true);
-      expect(familyItem).toHaveBeenCalled();
-      expect(revitParams).toHaveBeenCalled();
-    });
-  });
-
   it('should return the index of the item in the params array', () => {
     // Arrange
     const item: Param = {
@@ -272,42 +232,164 @@ describe('ProjectDataComponent', () => {
       isPushOption: true,
     };
 
-    component.params = [item];
+    component.revitDocParameterList = [item];
 
     // Act
-    const result = component.getSelected(item);
+    const result = component.getSelectedParameter(item);
 
     // Assert
     expect(result).toBe('0');
   });
 
-  it('should call facade.readParametersFromDocument and update params$ and params', () => {
+  it('should call facade.readParametersFromDocument and update params$ and revitDocParameterList for ElectricalTypeItems and shape is Ladder Cable Tray', () => {
     // Arrange
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+        },
+      ],
+    };
+
+    const familyItem = jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
     jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));
 
+    component.item.itemType = 'ElectricalTypeItems';
+    component.item.shape = 'Ladder Cable Tray';
+    component.item.parameters = paramList;
     // Act
-    component.onParameterOpened(null);
+    component.onParameterDropDownOpened();
 
     // Assert
-    expect(mockFacade.readParametersFromDocument).toHaveBeenCalledWith('Cable Trays');
+    expect(mockFacade.readParametersFromDocument).toHaveBeenCalled();
+    expect(familyItem).toHaveBeenCalled();
+
     expect(component.params$).toBeDefined();
     component.params$.subscribe((data) => {
       expect(data).toEqual(revitParamList);
     });
-    expect(component.params).toEqual(revitParamList);
+    expect(component.revitDocParameterList).toEqual(revitParamList);
     expect(component.isOpened).toBe(false);
   });
 
-  it('should return false if the item type is "AddDefaultItem" and the current category is "Cable Tray" or "Conduits"', () => {
+  it('should call facade.readParametersFromDocument and update params$ and revitDocParameterList for AddDefaultItem and shape is Ladder Cable Tray', () => {
     // Arrange
-    component.item.itemType = 'AddDefaultItem';
-    component.item = item;
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+        },
+      ],
+    };
 
+    jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
+    jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));
+    component.item.itemType = 'AddDefaultItem';
+    component.item.shape = 'Ladder Cable Tray';
+    component.item.parameters = paramList;
     // Act
-    const result = component.checkCategory();
+    component.onParameterDropDownOpened();
 
     // Assert
-    expect(result).toBe(false);
+    expect(mockFacade.readParametersFromDocument).toHaveBeenCalled();
+    expect(component.params$).toBeDefined();
+    component.params$.subscribe((data) => {
+      expect(data).toEqual(revitParamList);
+    });
+    expect(component.revitDocParameterList).toEqual(revitParamList);
+    expect(component.isOpened).toBe(false);
+  });
+
+  it('should call facade.readParametersFromDocument and update params$ and revitDocParameterList for ElectricalTypeItems and shape is Conduits', () => {
+    // Arrange
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+        },
+      ],
+    };
+
+    jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
+    jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));
+    component.item.itemType = 'ElectricalTypeItems';
+    component.item.shape = 'Conduits';
+    component.item.parameters = paramList;
+    // Act
+    component.onParameterDropDownOpened();
+
+    // Assert
+    expect(mockFacade.readParametersFromDocument).toHaveBeenCalled();
+    expect(component.params$).toBeDefined();
+    component.params$.subscribe((data) => {
+      expect(data).toEqual(revitParamList);
+    });
+    expect(component.revitDocParameterList).toEqual(revitParamList);
+    expect(component.isOpened).toBe(false);
+  });
+
+  it('should call facade.readParametersFromDocument and update params$ and revitDocParameterList for AddDefaultItem and shape is Conduits', () => {
+    // Arrange
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+        },
+      ],
+    };
+
+    jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
+    jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));
+    component.item.itemType = 'AddDefaultItem';
+    component.item.shape = 'Conduits';
+    component.item.parameters = paramList;
+    // Act
+    component.onParameterDropDownOpened();
+
+    // Assert
+    expect(mockFacade.readParametersFromDocument).toHaveBeenCalled();
+    expect(component.params$).toBeDefined();
+    component.params$.subscribe((data) => {
+      expect(data).toEqual(revitParamList);
+    });
+    expect(component.revitDocParameterList).toEqual(revitParamList);
+    expect(component.isOpened).toBe(false);
   });
 
   it('should have correct addRowButtonValues', () => {
@@ -330,31 +412,6 @@ describe('ProjectDataComponent', () => {
     expect(expectedButtonValues.imageSrc).toBe('assets/img/slide_add.png');
   });
 
-  it('should add a new row to paramsList when onAddRowClick is called', () => {
-    // Arrange
-
-    component.paramsList = revitParamList;
-    const initialParamsListLength = component.paramsList.length;
-
-    // Act
-    component.onAddRowClick();
-
-    // Assert
-    expect(component.paramsList.length).toBe(initialParamsListLength + 1);
-    expect(component.paramsList[initialParamsListLength]).toEqual({
-      name: '',
-      value: '',
-      type: '',
-      category: '',
-      group: '',
-      groupParameterUnder: '',
-      isInstance: '',
-      isShared: '',
-      lstSizes: [],
-      isPushOption: component.checkCategory(),
-    });
-  });
-
   it('should return true if the item category includes all required categories', () => {
     // Arrange
     const item: Param = {
@@ -371,7 +428,7 @@ describe('ProjectDataComponent', () => {
     };
 
     // Act
-    const result = component.isEnablePushValue(item);
+    const result = component.isPushValueEnabled(item);
 
     // Assert
     expect(result).toBe(true);
@@ -393,7 +450,7 @@ describe('ProjectDataComponent', () => {
     };
 
     // Act
-    const result = component.isEnablePushValue(item);
+    const result = component.isPushValueEnabled(item);
 
     // Assert
     expect(result).toBe(true);
@@ -427,18 +484,17 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
     };
-    component.isInitialized = true;
-    component.paramsList = [item];
+    component.projectParameterList = [item];
 
     // Act
-    component.onProjectValueChanged(event, item, 1);
+    component.onProjectParameterValueChanged(event, item, 1);
 
     // Assert
-    expect(component.paramsList[0].value).toBe('oldValue');
+    expect(component.projectParameterList[0].value).toBe('oldValue');
     expect(component.isOpened).toBe(false);
   });
 
-  it('should update the value of the parameter and set isOpened to false', () => {
+  it('should update the value of the parameter and set isOpened to false for project parameter text value is empty', () => {
     // Arrange
     const event = {
       event: 'change',
@@ -466,16 +522,54 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
     };
-    component.isInitialized = true;
-    component.paramsList = [item];
+    component.projectParameterList = [item];
 
     // Act
-    component.onProjectValueChanged(event, item, 1);
+    component.onProjectParameterValueChanged(event, item, 1);
 
     // Assert
-    expect(component.paramsList[0].value).toBe('');
+    expect(component.projectParameterList[0].value).toBe('');
     expect(component.isOpened).toBe(false);
   });
+
+  it('should update the value of the parameter and set isOpened to false for project parameter text and id is empty', () => {
+    // Arrange
+    const event = {
+      event: 'change',
+      value: {
+        name: 'param1',
+        type: 'string',
+        category: 'category1',
+        group: 'group1',
+        groupParameterUnder: 'groupParameterUnder1',
+        isInstance: 'isInstance1',
+        isShared: 'isShared1',
+        lstSizes: [],
+        isPushOption: true,
+      },
+    };
+    const item: Param = {
+      name: '',
+      value: '',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+    };
+    component.projectParameterList = [item];
+
+    // Act
+    component.onProjectParameterValueChanged(event, item, 1);
+
+    // Assert
+    expect(component.projectParameterList[0].value).toBe('');
+    expect(component.isOpened).toBe(false);
+  });
+
 
   it('should return true if the item name is found in the oldMaterial list', () => {
     // Arrange
@@ -491,11 +585,10 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
     };
-    component.isInitialized = true;
     component.item.oldMaterial = 'param1';
 
     // Act
-    const result = component.isCheckedPushValue(item);
+    const result = component.isPushValueChecked(item);
 
     // Assert
     expect(result).toBe(true);
@@ -516,16 +609,16 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
     };
-    component.paramsList = [item];
+    component.projectParameterList = [item];
 
     // Act
     component.onPushValueChanged(event, item);
 
     // Assert
-    expect(component.paramsList[0].value).toBe('');
+    expect(component.projectParameterList[0].value).toBe('');
   });
 
-  it('should delete the project data item from paramsList', () => {
+  it('should delete the project data item from projectParameterList', () => {
     // Arrange
     const projectDataItem: Param = {
       name: 'param1',
@@ -539,12 +632,12 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
     };
-    component.paramsList = [projectDataItem];
+    component.projectParameterList = [projectDataItem];
 
     // Act
-    component.deleteProjectData(projectDataItem);
+    component.deleteProjectParameter(projectDataItem);
 
     // Assert
-    expect(component.paramsList.length).toBe(0);
+    expect(component.projectParameterList.length).toBe(0);
   });
 });

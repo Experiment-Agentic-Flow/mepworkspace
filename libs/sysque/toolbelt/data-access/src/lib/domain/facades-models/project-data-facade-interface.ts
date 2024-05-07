@@ -9,7 +9,6 @@ import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/mode
 
 export interface IProjectDataFacade {
   closeWindow(): void;
-  showWindow(): void;
   getStorage(key: string): SysqueElectricalState;
   getFamilyInformationResponse(): Item;
   readParametersFromDocument(selectedCategory: string): Observable<Param[]>;
