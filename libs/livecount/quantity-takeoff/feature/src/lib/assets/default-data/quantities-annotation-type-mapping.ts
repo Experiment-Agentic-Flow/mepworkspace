@@ -9,8 +9,6 @@ export class QuantitiesAnnotationTypeMapping {
     QuantityNames.width,
     QuantityNames.height,
     QuantityNames.length,
-    QuantityNames.verticalMullions,
-    QuantityNames.horizontalMullions,
   ];
 
   areaTypeQuantities = [
@@ -20,16 +18,11 @@ export class QuantitiesAnnotationTypeMapping {
     QuantityNames.endsSurfaceArea,
     QuantityNames.floorSurfaceArea,
     QuantityNames.holeSurfaceArea,
-    QuantityNames.netBottomSurfaceArea,
-    QuantityNames.netOppositeReferenceSideSurfaceArea,
-    QuantityNames.netReferenceSideSurfaceArea,
-    QuantityNames.netTopSurfaceArea,
     QuantityNames.oppositeReferenceSideOpeningSurfaceArea,
     QuantityNames.oppositeReferenceSideSurfaceArea,
     QuantityNames.referenceSideOpeningSurfaceArea,
     QuantityNames.referenceSideSurfaceArea,
     QuantityNames.sideSurfaceArea,
-    QuantityNames.surfaceArea,
     QuantityNames.topSurfaceArea,
     QuantityNames.treadSurfaceArea,
     QuantityNames.verticalSurfaceArea,

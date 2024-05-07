@@ -32,9 +32,10 @@ export class DrawingGridConfig {
   }
 
   private getGridColumns() {
-    const { selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded } = this.columnDefinitions;
+    const {highlighter, selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded, showHidePreviousVersions, blank1 } = this.columnDefinitions;
+    
     if (this.useDrawingVersioning) {
-      return [selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded];
+      return [highlighter, selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded, showHidePreviousVersions, blank1];
     } else {
       return [selection, thumbnailPath, name, hasAnnotations, status, scale, uploaded];
     }
