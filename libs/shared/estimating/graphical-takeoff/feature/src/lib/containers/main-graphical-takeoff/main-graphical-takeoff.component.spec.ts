@@ -2987,7 +2987,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('toggleDebugTools', () => {
-      it('should toggle isDebugToolsPanelOpen on toggleDebugTools', fakeAsync(() => {
+      it('if previously closed, should set the debug panel open and reset the other left canvas panels', fakeAsync(() => {
         createComponent();
         component.isDebugToolsPanelOpen = false;
 
@@ -2995,7 +2995,26 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.onNotifyUser(event);
         flush();
 
-        expect(component.isDebugToolsPanelOpen).toBeTruthy();
+        expect(component.showFiltersPanel).toBe(false);
+        expect(component.showViewsPanel).toBe(false);
+        expect(component.showDrawingsPanel).toBe(false);
+        expect(component.isDebugToolsPanelOpen).toBe(true);
+        expect(component.leftCanvasPanelTitleText).toBeTruthy();
+      }));
+
+      it('if previously open, should set the debug panel closed and reset the other left canvas panels', fakeAsync(() => {
+        createComponent();
+        component.isDebugToolsPanelOpen = true;
+
+        const event = { name: CANVAS_CALLBACK_NAME.toggleDebugToolsCallback } as CanvasCallback;
+        component.onNotifyUser(event);
+        flush();
+
+        expect(component.showFiltersPanel).toBe(false);
+        expect(component.showViewsPanel).toBe(false);
+        expect(component.showDrawingsPanel).toBe(false);
+        expect(component.isDebugToolsPanelOpen).toBe(false);
+        expect(component.leftCanvasPanelTitleText).toBe(undefined);
       }));
     });
 
@@ -3809,9 +3828,9 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('onFilterSelected', () => {
-    it(`should set isLeftCanvasPanelOpen to the value of the event arg
-    and set the panelTitle='Filters', showViewsPanel=false, showFiltersPanel=true, showDrawingsPanel=false`, () => {
+    it('if opening, should set the filter panel open and reset the other left canvas panels', () => {
       createComponent();
+      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.showViewsPanel = true;
       component.showDrawingsPanel = true;
       component.showFiltersPanel = false;
@@ -3823,13 +3842,31 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.showDrawingsPanel).toBe(false);
       expect(component.showFiltersPanel).toBe(true);
       expect(component.leftCanvasPanelTitleText).toBe('sharedAnnotations.filters.annotationFilters');
+      expect(component.drawingViewToolbarComponent.deselectFiltersAndViews).not.toHaveBeenCalled();
+    });
+
+    it('if closing, should reset all left canvas panels and the navigation toolbar', () => {
+      createComponent();
+      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      component.showViewsPanel = false;
+      component.showDrawingsPanel = false;
+      component.showFiltersPanel = true;
+      component.leftCanvasPanelTitleText = 'Filters';
+
+      component.onFilterSelected(false);
+
+      expect(component.showViewsPanel).toBe(false);
+      expect(component.showDrawingsPanel).toBe(false);
+      expect(component.showFiltersPanel).toBe(false);
+      expect(component.leftCanvasPanelTitleText).toBe(undefined);
+      expect(component.drawingViewToolbarComponent.deselectFiltersAndViews).toHaveBeenCalled();
     });
   });
 
   describe('onViewsSelected', () => {
-    it(`should set isLeftCanvasPanelOpen to the value of the event arg
-    and set panelTitle='Views', showFiltersPanel=false, showViewsPanel=true, showDrawingsPanel=false`, () => {
+    it('if opening, should set the views panel open and reset the other left canvas panels', () => {
       createComponent();
+      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.showViewsPanel = false;
       component.showFiltersPanel = true;
       component.showDrawingsPanel = true;
@@ -3841,13 +3878,31 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.showFiltersPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(false);
       expect(component.leftCanvasPanelTitleText).toBe('sharedAnnotations.views.views');
+      expect(component.drawingViewToolbarComponent.deselectFiltersAndViews).not.toHaveBeenCalled();
+    });
+
+    it('if closing, should reset all left canvas panels and the navigation toolbar', () => {
+      createComponent();
+      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      component.showViewsPanel = true;
+      component.showDrawingsPanel = false;
+      component.showFiltersPanel = false;
+      component.leftCanvasPanelTitleText = 'Views';
+
+      component.onViewsSelected(false);
+
+      expect(component.showViewsPanel).toBe(false);
+      expect(component.showDrawingsPanel).toBe(false);
+      expect(component.showFiltersPanel).toBe(false);
+      expect(component.leftCanvasPanelTitleText).toBe(undefined);
+      expect(component.drawingViewToolbarComponent.deselectFiltersAndViews).toHaveBeenCalled();
     });
   });
 
   describe('onDrawingsSelected', () => {
-    it(`should set isLeftCanvasPanelOpen to the value of the event arg
-    and set panelTitle='Drawings', showFiltersPanel=false, showViewsPanel=false, showDrawingsPanel=true`, () => {
+    it('if opening, should set the drawing panel open and reset the other left canvas panels', () => {
       createComponent();
+      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.showViewsPanel = true;
       component.showFiltersPanel = true;
       component.showDrawingsPanel = false;
@@ -3859,16 +3914,45 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.showFiltersPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(true);
       expect(component.leftCanvasPanelTitleText).toBe('sharedAnnotations.drawingsPanel.drawings');
+      expect(component.drawingViewToolbarComponent.deselectFiltersAndViews).not.toHaveBeenCalled();
+    });
+
+    it('if closing, should reset all left canvas panels and the navigation toolbar', () => {
+      createComponent();
+      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      component.showViewsPanel = false;
+      component.showDrawingsPanel = true;
+      component.showFiltersPanel = false;
+      component.leftCanvasPanelTitleText = 'Drawings';
+
+      component.onDrawingsSelected(false);
+
+      expect(component.showViewsPanel).toBe(false);
+      expect(component.showDrawingsPanel).toBe(false);
+      expect(component.showFiltersPanel).toBe(false);
+      expect(component.leftCanvasPanelTitleText).toBe(undefined);
+      expect(component.drawingViewToolbarComponent.deselectFiltersAndViews).toHaveBeenCalled();
     });
   });
 
   describe('closeLeftCanvasPanel', () => {
-    it(`should call closeLeftCanvasPanel when close is pressed on the slider panel`, () => {
+    it('should reset left canvas panel and navigation toolbar values', () => {
       createComponent();
+      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      component.showFiltersPanel = true;
+      component.showViewsPanel = true;
+      component.showDrawingsPanel = true;
+      component.isDebugToolsPanelOpen = true;
+      component.leftCanvasPanelTitleText = 'Test';
 
       component.closeLeftCanvasPanel();
 
-      // TODO: proper asserts
+      expect(component.showFiltersPanel).toBe(false);
+      expect(component.showViewsPanel).toBe(false);
+      expect(component.showDrawingsPanel).toBe(false);
+      expect(component.isDebugToolsPanelOpen).toBe(false);
+      expect(component.leftCanvasPanelTitleText).toBe(undefined);
+      expect(component.drawingViewToolbarComponent.deselectFiltersAndViews).toHaveBeenCalled();
     });
   });
 
