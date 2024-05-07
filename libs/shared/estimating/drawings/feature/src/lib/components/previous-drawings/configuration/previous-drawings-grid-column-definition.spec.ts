@@ -66,6 +66,7 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
           allowSorting: true,
           cssClass: 'read-only-cell',
           width: '10%',
+          sortOrder: 'desc'
         },
       },
       {
@@ -134,6 +135,34 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
     });
   });
 
+  describe('VersionText calculateCellValue', () => {
+    it(`should set to the version number preceded by a v or equivalent for the locale if version text is null`, () => {
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
+      spyOn(definitions, "formatVersionText").and.callThrough();
+
+      var result = definitions.versionText.calculateCellValue({ versionText: null, versionNumber: 5 });
+
+      expect(result).toEqual('drawingsFeature.newDrawingList.versionTextFormat');
+      expect(definitions.formatVersionText).toHaveBeenCalledWith(5);
+    });
+
+    it(`should set to the version number to 1 preceded by a v or equivalent for the locale if version text and version number are null`, () => {
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
+      spyOn(definitions, "formatVersionText").and.callThrough();
+
+      var result = definitions.versionText.calculateCellValue({ versionText: null, versionNumber: null });
+
+      expect(result).toEqual('drawingsFeature.newDrawingList.versionTextFormat');
+      expect(definitions.formatVersionText).toHaveBeenCalledWith(1);
+    });
+
+    it(`should set to the version text if not null`, () => {
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
+
+      expect(definitions.versionText.calculateCellValue({ versionText: 'testV8', versionNumber: 5 })).toEqual('testV8');
+    });
+  });
+
   describe('scale', () => {
     describe('customizeText', () => {
       it('should return cell text if defined', () => {
@@ -157,50 +186,6 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
 
         expect(result).toBe('drawingsFeature.newDrawingList.noScaleSelected');
       });
-    });
-  });
-
-  describe('sortingMethod', () => {
-    it('should return -1 when value1 is undefine', () => {
-      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
-
-      const result = definitions.sortingMethod(undefined, 'test-2');
-      expect(result).toBe(-1);
-    });
-
-    it('should return 0 when value 1 & value2 are undefine', () => {
-      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
-
-      const result = definitions.sortingMethod(undefined, undefined);
-      expect(result).toBe(0);
-    });
-
-    it('should return 1 when value2 is undefine', () => {
-      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
-
-      const result = definitions.sortingMethod('test-1', undefined);
-      expect(result).toBe(1);
-    });
-
-    it('should return zero if two strings are equal', () => {
-      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
-
-      const result = definitions.sortingMethod('test-1', 'test-1');
-      expect(result).toBe(0);
-    });
-
-    it('should return -1 if values are different by numeric ascending', () => {
-      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
-
-      const result = definitions.sortingMethod('test 1', 'test 2');
-      expect(result).toBe(-1);
-    });
-
-    it('should return 1 if values are different by numeric descending', () => {
-      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
-
-      const result = definitions.sortingMethod('test 2', 'test 1');
-      expect(result).toBe(1);
     });
   });
 
