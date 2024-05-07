@@ -12,6 +12,8 @@ describe('SelectorFilterComponent', () => {
 
     fixture = TestBed.createComponent(SelectorFilterComponent<string>);
     component = fixture.componentInstance;
+    component.filterId = "xyz",
+    component.filterOptions = {options: []};
     fixture.detectChanges();
   });
 
