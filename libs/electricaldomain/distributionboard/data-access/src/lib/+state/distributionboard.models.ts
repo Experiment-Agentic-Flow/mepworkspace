@@ -28,6 +28,7 @@ export interface DistributionBoardOptions {
   phase?: SelectionOptions<Phase>;
   noOfWays?: NumberOptions;
   diversity?: DiversityOptions;
+  circuits?: Circuit[];
 }
 
 export interface Diversity {
@@ -37,6 +38,14 @@ export interface Diversity {
   boardDiversities?: DiversityDictionary;
   demandThreshold?: DemandThreshold;
   voltageDropReserveInPercent?: number;
+}
+
+export interface Circuit {
+  ways?: Number;
+  phase?: Phase;
+  circuitId?: String;
+  id?: String;
+  componentTypeDisplayName?: String;
 }
 
 export interface DiversityOptions {
