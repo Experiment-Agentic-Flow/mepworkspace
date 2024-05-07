@@ -25,7 +25,7 @@
       #contextMenu
       target="#modus-button"
       (contextMenuOpened)="handleContextMenuVisibility()"
-      (contextMenuItemSelected)="handleContextMenuItem($event)"
+      (contextMenuItemSelected)="handleContextMenuItem($event, rowVm.label)"
       [menuItems]="menuItems"
     ></sysque-context-menu>
   </div>
