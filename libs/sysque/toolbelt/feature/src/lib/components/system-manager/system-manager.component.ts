@@ -7,7 +7,6 @@ import {
   EventEmitter,
   Inject,
   Input,
-  OnDestroy,
   OnInit,
   Output,
   QueryList,
@@ -387,6 +386,8 @@ export class SystemManagerComponent implements OnInit {
         this.visibleInvisibleSystems = this.visibleInvisibleSystems.filter(
           (system) => system.label !== this.deletedSystem
         );
+        this.specificMenuSystems = this.specificMenuSystems.filter((system) => system.label !== this.deletedSystem);
+        break;
     }
   }
 
