@@ -1996,6 +1996,17 @@ describe('GraphicalTakeoffComponent', () => {
     expect(spy).toHaveBeenCalledOnceWith();
   });
 
+  describe('Initial values', () => {
+    it('should set hasGraphicalTakeoff on true for takeoff container', () => {
+      createComponent();
+      let takeoffContainerComponent = fixture.debugElement
+        .query(By.directive(TakeoffContainerComponent))
+        .injector.get(TakeoffContainerComponent);
+
+      expect(takeoffContainerComponent.hasGraphicalTakeoff).toBeTruthy();
+    });
+  });
+
   describe('routing', () => {
     it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff ', () => {
       router = TestBed.inject(Router);
@@ -2003,6 +2014,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       createComponent();
       component.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
+      component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
       fixture.detectChanges();
 
       const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff');
