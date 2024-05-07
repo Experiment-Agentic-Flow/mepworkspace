@@ -20,7 +20,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   styleUrls: ['./canvas-layout.component.scss'],
 })
 export class CanvasLayoutComponent {
-  @Input() leftPanelTitle: string; /** rename to "left" */
+  @Input() leftPanelTitle: string;
   @Output() leftPanelClose = new EventEmitter<void>();
 
   onLeftPanelCloseClick() {
