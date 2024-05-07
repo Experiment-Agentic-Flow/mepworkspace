@@ -15,7 +15,7 @@ export class SysqueToggleButtonComponent implements OnInit{
   @Output() optionButtonClicked = new EventEmitter<unknown>();
   @Output() switchClicked = new EventEmitter<SysqueSwitchButtonVM>();
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     this.buttonInfo = {
       title: this.buttonInfo.title,
       enabled: this.buttonInfo.enabled,
@@ -25,11 +25,11 @@ export class SysqueToggleButtonComponent implements OnInit{
     };
   }
 
-  onOptionButtonClick(){
+  public onOptionButtonClick(): void {
     this.optionButtonClicked.emit();
   }
 
-  onSwitchClick(item: SysqueSwitchButtonVM): void {
+  public onSwitchClick(item: SysqueSwitchButtonVM): void {
     this.switchClicked.emit(item);
   }
 }

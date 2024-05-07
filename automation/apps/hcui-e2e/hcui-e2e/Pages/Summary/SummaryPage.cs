@@ -22,6 +22,8 @@ namespace hcui_e2e.Pages.Summary
     private By _byDiscountMuliplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byFooterData = By.CssSelector("[class='dx-datagrid-summary-item dx-datagrid-text-content overall-total']");
     private By _byGenericInputGridCell = By.CssSelector("[class='dx-texteditor-input']");
+    private By _bySummaryGrid = By.Id("summaryGrid");
+    private By _bySummaryToolBar = By.Id("summaryToolbar");
     private By _byGroupItemSelector = By.CssSelector(".dx-item-content.dx-list-item-content");
     private By _byGroupItemSelectorDropdown = By.CssSelector(".dx-dropdowneditor-icon");
     private By _byIconTrash = By.Id("iconTrash");
@@ -33,8 +35,8 @@ namespace hcui_e2e.Pages.Summary
     private By _byLaborTotal = By.CssSelector("[data-test-field='laborTotal']");
     private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
     private By _byManufacturerGroupHeader = By.CssSelector("[data-test-group-header='manufacturer']");
-    private By _byMissingLaborButton = By.Id("missingLaborViewBtn");
-    private By _byMissingPriceButton = By.Id("missingPriceViewBtn");
+    private By _byMissingLaborViewButton = By.Id("missingLaborViewBtn");
+    private By _byMissingPriceViewButton = By.Id("missingPriceViewBtn");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
     private By _byDrawingGroupHeader = By.CssSelector("[data-test-group-header='drawingId']");
     private By _bySupplierGroupHeader = By.CssSelector("[data-test-group-header='supplier']");
@@ -100,14 +102,14 @@ namespace hcui_e2e.Pages.Summary
 
     public void ClickMissingLaborButton()
     {
-      ActionsHelper.MoveToElement(_byMissingLaborButton);
-      ActionsHelper.Click(_byMissingLaborButton);
+      ActionsHelper.MoveToElement(_byMissingLaborViewButton);
+      ActionsHelper.Click(_byMissingLaborViewButton);
     }
 
     public void ClickMissingPriceButton()
     {
-      ActionsHelper.MoveToElement(_byMissingPriceButton);
-      ActionsHelper.Click(_byMissingPriceButton);
+      ActionsHelper.MoveToElement(_byMissingPriceViewButton);
+      ActionsHelper.Click(_byMissingPriceViewButton);
     }
 
     public void ClickNetPriceTextbox(int index) => ActionsHelper.Click(_byNetPrice, index: index);
@@ -173,6 +175,8 @@ namespace hcui_e2e.Pages.Summary
       string text = ActionsHelper.ReturnText(_byItemTypeGroupHeader, index: i);
       return text;
     }
+
+    public bool IsShowOnlyRowsWithNotificationEnabled() => ActionsHelper.IsElementEnabled(_byShowOnlyRowsWithNotification, Times.TEN_SECONDS);
 
     public bool IsDrawingFilterInvisible() => ActionsHelper.IsElementInvisible(_byDrawingGroupHeader);
 
@@ -243,6 +247,10 @@ namespace hcui_e2e.Pages.Summary
     public void WaitForSummaryFooterDataToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFooterData);
 
     public void WaitForMissingLaborButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byLabor);
+
+    public void WaitForSummaryGridToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryGrid);
+
+    public void WaitForSummaryToolBarToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryToolBar);
 
     public void WaitForShowOnlyRowsWithNotificationToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byShowOnlyRowsWithNotification);
 

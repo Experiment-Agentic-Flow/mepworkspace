@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
-import { customItemTypeGroupingTemplateComponent } from '../templates/custom-group-template/custom-item-type-group-template.component';
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 
@@ -63,14 +62,9 @@ describe('TakeoffItemGridColumnDefinition', () => {
           allowFiltering: true,
           allowFixing: true,
           allowEditing: true,
-          allowGrouping: true,
           customEditCellTemplate: {
             templateName: 'itemTypeLookupTemplate',
             component: ItemTypeCellTemplateComponent,
-          },
-          customGroupCellTemplate: {
-            templateName: 'customItemTypeGroupCellTemplate',
-            component: customItemTypeGroupingTemplateComponent,
           },
         },
       },
@@ -146,11 +140,11 @@ describe('TakeoffItemGridColumnDefinition', () => {
     it('should return the translated value for the item type', () => {
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = <T>() => {
-        return <any>'Curtain Wall';
+        return <any>'Wall';
       };
-      const result = columnDefinition.itemTypeDisplayValue({ value: 'curtainWall' });
+      const result = columnDefinition.itemTypeDisplayValue({ value: 'wall' });
 
-      expect(result).toEqual('Curtain Wall');
+      expect(result).toEqual('Wall');
     });
 
     it('should not throw error, instead should return empty string, if the value for the item type n is undefined or numeric', () => {
