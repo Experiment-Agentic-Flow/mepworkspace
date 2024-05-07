@@ -42,6 +42,11 @@ namespace sxui_e2e.Helper
       _toast = toast;
     }
 
+    public void BrowserPageRefresh()
+    {
+      _webDriverManager.WebDriver.Navigate().Refresh();
+    }
+
     public void ClickMyBOMsLink()
     {
       _navigationPanelPage.ClickMyBOMsLink();
@@ -80,6 +85,7 @@ namespace sxui_e2e.Helper
     public void DeleteBomFromBomList()
     {
       _bomListPage.WaitUntilBreadcrumbBOMListIsVisible();
+      BrowserPageRefresh();
       _bomListPage.ClickCheckbox(1);
       _bomListPage.ClickBOMDeleteButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
