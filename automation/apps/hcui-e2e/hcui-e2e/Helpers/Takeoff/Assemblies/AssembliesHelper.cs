@@ -42,7 +42,7 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
     public void CommonStepsToDrilldownForAssemblies()
     {
       _contentSearchPage.ClickAssembliesLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assembly/assemblytakeoff");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickRow1Drilldown();
       _contentSearchPage.ClickRow2Drilldown();
       _contentSearchPage.ClickRow3Drilldown();
@@ -75,7 +75,7 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
 
     public void DrilldownForAssembly()
     {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       CommonStepsToDrilldownForAssemblies();
     }
 
