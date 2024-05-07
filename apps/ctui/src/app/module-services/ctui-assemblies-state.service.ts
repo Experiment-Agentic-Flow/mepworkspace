@@ -40,7 +40,7 @@ export class CtuiAssembliesStateServiceOld extends StateServiceOld {
 }
 
 @Injectable({ providedIn: 'root' })
-export class CtuiAssembliesApiService extends StateService {
+export class CtuiAssembliesStateService extends StateService {
   contentProviders$: Observable<ContentProvider[]>;
   selectedCustomerId$: Observable<string>;
   applicationSettings$: Observable<ApplicationSettings>;
