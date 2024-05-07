@@ -30,7 +30,8 @@ describe('SystemManagerComponent', () => {
       onWindowResize: jest.fn(),
       browseFile: jest.fn().mockReturnValue(of('')),
       updateLocalStorage: jest.fn(),
-      openImportSystemDialog: jest.fn(),
+      onSystemManagerItemClick: jest.fn(),
+      getState: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -297,13 +298,15 @@ describe('SystemManagerComponent', () => {
     const spy1 = jest.spyOn(systemManagerFacade, 'browseFile').mockReturnValue(of(filePath));
     const spy2 = jest.spyOn(systemManagerFacade, 'updateLocalStorage');
     const sysquePopupConfig = new SysquePopupConfig();
+    const dialogRoute = 'dialog/import-systems-dialog';
     createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
 
     component.onImportClick();
 
     expect(spy1).toHaveBeenCalled();
     expect(spy2).toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, filePath);
-    expect(systemManagerFacade.openImportSystemDialog).toHaveBeenCalledWith(
+    expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
+      dialogRoute,
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
@@ -335,6 +338,50 @@ describe('SystemManagerComponent', () => {
     component.storageEventListener(event);
 
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should update visibleInvisibleSystems when storageEventListener is called with SYSTEM_DELETED_SUCCESS', () => {
+    const event = { key: GlobalConstants.SYSTEM_DELETED_SUCCESS } as StorageEvent;
+    component.deletedSystem = 'otherSystem';
+    component.visibleInvisibleSystems = [
+      {
+        label: 'testSystem1',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+      {
+        label: 'otherSystem',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+    ];
+    component.specificMenuSystems = [
+      {
+        label: 'testSystem2',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+      {
+        label: 'otherSystem',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+    ];
+
+    component.storageEventListener(event);
+
+    expect(component.visibleInvisibleSystems.length).toEqual(1);
+    expect(component.visibleInvisibleSystems[0].label).toEqual('testSystem1');
+    expect(component.specificMenuSystems.length).toEqual(1);
+    expect(component.specificMenuSystems[0].label).toEqual('testSystem2');
   });
 
   it('should hide context menus of all row templates except the one with the given label', () => {
@@ -369,5 +416,29 @@ describe('SystemManagerComponent', () => {
 
     expect(rowTemplate1.contextMenu.hideContextMenu).not.toHaveBeenCalled();
     expect(rowTemplate2.contextMenu.hideContextMenu).toHaveBeenCalled();
+  });
+
+  it('should call updateLocalStorage and onSystemManagerItemClick when deleteSystem is called', () => {
+    const item = 'testItem';
+    const state = { selectedSystem: '' };
+    const dialogRoute = 'dialog/remove-system-dialog';
+    const sysquePopupConfig = { width: 505, height: 220 };
+
+    jest.spyOn(systemManagerFacade, 'getState').mockReturnValue(state);
+    jest.spyOn(systemManagerFacade, 'updateLocalStorage');
+    jest.spyOn(systemManagerFacade, 'onSystemManagerItemClick');
+
+    component.deleteSystemLogic(item);
+
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SCOPE,
+      GlobalConstants.DOCKED_SYSTEM_STATE
+    );
+    expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
+      dialogRoute,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
   });
 });
