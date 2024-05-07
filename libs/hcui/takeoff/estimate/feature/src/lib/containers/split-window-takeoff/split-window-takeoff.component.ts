@@ -38,7 +38,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private coreTakeofFacade: CoreTakeoffFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade,
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
@@ -105,13 +105,25 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
         this.isTakeoffBottomPanelDisabled$.next(toggleTakeoff.toggleTakeoff);
       });
 
-      this.coreTakeofFacade.takeoffStarted$
+    this.coreTakeoffFacade.takeoffStarted$
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe((takeoff) => {
         let isPrimaryDrawingDisabled = takeoff.mode === TakeoffMode.Edit || takeoff.isLinked;
         this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(isPrimaryDrawingDisabled);
         this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
       });
+
+    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
+      //On takeoff finished reenable primary drawing and toolbar
+      this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(false);
+      this.isTakeoffToolbarDisabled$.next(false);
+    });
+
+    this.coreTakeoffFacade.takeoffError$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
+      //On takeoff error reenable primary drawing nad toolbar
+      this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(false);
+      this.isTakeoffToolbarDisabled$.next(false);
+    });
 
     this.estimateTakeoffFacade.broadcastedSetIsPrimaryDrawingLoaded$
       .pipe(take(1))
@@ -173,13 +185,13 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
 
   private updateTakeoffCountOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$.pipe(takeUntilDestroyed(this.destroy)).subscribe((qty) => {
-      this.coreTakeofFacade.updateTakeoffCount(qty?.countedCount || null);
+      this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount || null);
     });
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$.pipe(takeUntilDestroyed(this.destroy)).subscribe((qty) => {
-      this.coreTakeofFacade.updateTakeoffLength(qty?.countedLength || null);
+      this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
     });
   }
 
