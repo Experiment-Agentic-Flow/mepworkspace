@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PreviousDrawingsGridColumnDefinition } from './previous-drawings-grid-column-definition';
 import { PreviousDrawingsGridConfig } from './previous-drawings-grid.config';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('PreviousDrawingsGridConfig', () => {
   const PreviousDrawingGridColumnDefinitionMock = {
@@ -32,6 +31,9 @@ describe('PreviousDrawingsGridConfig', () => {
     blank3: {
       dataField: 'blank3',
     },
+    downloadPreviousVersion: {
+      dataField: 'downloadPreviousVersion',
+    },
     blank4: {
       dataField: 'blank4',
     },
@@ -52,7 +54,18 @@ describe('PreviousDrawingsGridConfig', () => {
   });
 
   it('should provide the right columns ', () => {
-    const dataFields = ['highlighter','blank1', 'name', 'versionText', 'blank2', 'scale', 'createdDate', 'blank3', 'blank4'];
+    const dataFields = [
+      'highlighter',
+      'blank1',
+      'name',
+      'versionText',
+      'blank2',
+      'scale',
+      'createdDate',
+      'blank3',
+      'downloadPreviousVersion',
+      'blank4'
+    ];
     const config = TestBed.inject(PreviousDrawingsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
