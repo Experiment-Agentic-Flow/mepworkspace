@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, Input, OnInit } from '@angular/core';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { Item, Param, Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -13,18 +13,19 @@ import {
   PROJECT_DATA_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { SysquePopupConfig } from '../../../models/sysque-popup-config';
+import { createDialog } from '../../../popup-dialog-factory/popup-dialog.facade';
 
 @Component({
   selector: 'sysque-project-data',
   templateUrl: './project-data-component.html',
   styleUrls: ['./project-data-component.scss'],
 })
-
 export class ProjectDataComponent implements OnInit {
   @Input() componentTitle: string;
   public showCloseButton = true;
-  public warningMessage = 'This is a warning message.';
-  public shouldShowAlert = true;
+  public warningMessage = '';
+  public shouldShowAlert = false;
   public alertType = AlertType.Warning;
   public dockedState = new SysqueElectricalState();
   public parameters1: Parameters = {
@@ -38,15 +39,23 @@ export class ProjectDataComponent implements OnInit {
   public isInitialized = false;
   public isOpened = false;
   public item: Item;
-  
-  constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
+  public paramName = '';
+
+  constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade, private cd: ChangeDetectorRef) {}
 
   public ngOnInit(): void {
+    window.addEventListener('storage', this.storageEventListener.bind(this));
     this.initializeData();
   }
 
+  public storageEventListener(event: StorageEvent) {
+    if (event && event.key === GlobalConstants.FAMILY_INFORMATION_ITEM && event.newValue !== event.oldValue) {
+      this.initializeData();
+    }
+  }
+
   public initializeData(): void {
-    this.dockedState = this.facade.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE) as SysqueElectricalState;
     this.item = this.facade.getFamilyInformationResponse();
     this.params = [];
     this.paramsList = [];
@@ -59,8 +68,13 @@ export class ProjectDataComponent implements OnInit {
   public fillParams(): void {
     //this.parameters = this.item.parameters;
     if (Array.isArray(this.item.parameters)) {
-      this.item.parameters.forEach((element) => {
-        this.paramsList.push(element);
+      this.item.parameters.forEach((element: Param) => {
+        if (element.name === this.paramName) {
+          element.value = 'Multiple values';
+          this.paramsList.push(element);
+        } else {
+          this.paramsList.push(element);
+        }
       });
     }
     this.onPanelOpened(null);
@@ -73,11 +87,10 @@ export class ProjectDataComponent implements OnInit {
 
   public onPanelOpened(e: any): void {
     this.item.itemType !== 'AddDefaultItem'
-    ? (this.currentCategory = 'Cable Trays')
-    : (this.currentCategory = 'Cable Tray Fittings');
-   
-      this.params$ = this.facade.readParametersFromDocument(this.currentCategory);
-    
+      ? (this.currentCategory = 'Cable Trays')
+      : (this.currentCategory = 'Cable Tray Fittings');
+
+    this.params$ = this.facade.readParametersFromDocument(this.currentCategory);
 
     this.params$.subscribe((data) => {
       this.params = data;
@@ -191,5 +204,20 @@ export class ProjectDataComponent implements OnInit {
 
   public deleteProjectData(projectDataItem: Param): void {
     this.paramsList = this.paramsList.filter((x) => x !== projectDataItem);
+  }
+
+  public modifyProjectData(projectDataItem: Param): void {
+    // Create a new popup dialog configuration
+    if (projectDataItem.name === "") {
+      this.facade.changeDialogDimensions(590);
+      this.warningMessage = 'Please enter the values for the selected parameter';
+      this.shouldShowAlert = true;
+    } else {
+      let sysquePopupConfig = new SysquePopupConfig();
+      this.paramName = projectDataItem.name;
+      createDialog(sysquePopupConfig, GlobalConstants.ASSIGN_PROJECT_DIALOG);
+      this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, projectDataItem);
+      this.facade.onModifyMenuItemClick(sysquePopupConfig.width, sysquePopupConfig.height);
+    }
   }
 }

@@ -246,8 +246,12 @@ export class BackendService {
     return of(result as SystemManagerExportReturnCodes);
   }
 
-  readParametersFromDocument(selectedCategory:string): Observable<Param[]> {
-    const result =  this.messageHandler.sendRequest(GlobalConstants.ReadParametersFromDocument,[selectedCategory]);
-    return of(result);
-  }
+  // readParametersFromDocument(selectedCategory:string): Observable<Param[]> {
+  //   const result =  this.messageHandler.sendRequest(GlobalConstants.ReadParametersFromDocument,[selectedCategory]);
+  //   return of(result);
+  // }
+
+  // onModifyMenuItemClick(height: number, width: number) {
+  //   this.messageHandler.sendRequest(GlobalConstants.OnModifyMenuItemClick, [height, width]);
+  // }
 }
