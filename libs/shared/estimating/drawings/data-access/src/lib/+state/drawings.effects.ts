@@ -262,7 +262,7 @@ export class DrawingsEffects implements OnInitEffects {
   deleteDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<DeleteDrawing>(DrawingsActionTypes.DeleteDrawing),
-      concatMap((action) =>
+      concatMap((action) => 
         this.drawingService.deleteDrawing(action.drawingId).pipe(map(() => new DeleteDrawingSuccess(action.drawingId)))
       ),
       catchError((err) => {
@@ -275,7 +275,7 @@ export class DrawingsEffects implements OnInitEffects {
   deleteDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType<DeleteDrawings>(DrawingsActionTypes.DeleteDrawings),
-      concatMap((action) =>
+      concatMap((action) => 
         this.drawingService.deleteDrawings(action.drawingIds).pipe(map(() => new DeleteDrawingsSuccess(action.drawingIds)))
       ),
       catchError((err) => {
@@ -290,11 +290,10 @@ export class DrawingsEffects implements OnInitEffects {
   loadAfterDeleteDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType<DeleteDrawingSuccess | DeleteDrawingsSuccess | DeleteDrawingsError>(DrawingsActionTypes.DeleteDrawingSuccess, DrawingsActionTypes.DeleteDrawingsSuccess, DrawingsActionTypes.DeleteDrawingsError),
-      concatMap((action) => this.stateService.selectedEstimateId$.pipe(
-        switchMap((selectedEstimateId) => {
-          return of(new LoadDrawings(selectedEstimateId));
-        })
-      ))
+      withLatestFrom(this.stateService.selectedEstimateId$),
+      map(([action, selectedEstimateId]) => 
+        new LoadDrawings(selectedEstimateId)
+      )
     )
   );
 
