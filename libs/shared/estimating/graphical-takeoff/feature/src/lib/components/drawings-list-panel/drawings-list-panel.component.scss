@@ -1,7 +1,9 @@
 @import 'trimbleThemes/theme.scss';
 
 #drawing-list-panel {
-  margin: 8px;
+  // TODO: 0 padding here and set this from canvas layout instead
+  padding: 8px 9px 0px 16px;
+
   height: 100%;
   font-weight: 400;
   display: flex;

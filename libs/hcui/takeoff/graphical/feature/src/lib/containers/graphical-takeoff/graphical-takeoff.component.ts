@@ -57,7 +57,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   defaultCollapsedBottomPanelSplitPixel = 46;
   canvasSplitSize: number;
   bottomPanelSplitSize: number;
-  drawingViewToolbarPosition = 'top';
   isDrawingCompareMode = false;
   isScaleSet = false;
   selectedEstimateId = null;
@@ -94,7 +93,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private autocountFacade: AutocountFacade,
     private autoRenameApi: AutoRenameApi,
     private canvasManager: CanvasManager,
-    private linkedViewService: LinkedViewService,    
+    private linkedViewService: LinkedViewService,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
@@ -373,10 +372,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private resetRunOnTakeoffMeasureChanged() {
-    this.coreTakeoffFacade.measureTypeChanged$.pipe(
-        withLatestFrom(this.coreTakeoffFacade.activeTakeoff$), 
-        filter(([_, takeoff]) => takeoff.mode === TakeoffMode.Add), 
-        takeUntil(this.unsubscribe$))
+    this.coreTakeoffFacade.measureTypeChanged$
+      .pipe(
+        withLatestFrom(this.coreTakeoffFacade.activeTakeoff$),
+        filter(([_, takeoff]) => takeoff.mode === TakeoffMode.Add),
+        takeUntil(this.unsubscribe$)
+      )
       .subscribe(([action, takeoff]) => {
         this.setTakeoffTool(takeoff.id, action.measureType, takeoff.description);
         this.takeoffAutomaticFittingService.updateFittingsGeneration(action.measureType);
@@ -394,19 +395,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((qty) => {
-          this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount || null);
-      });
+    this.stateService.currentAnnotationLinkedQty$.pipe(takeUntil(this.unsubscribe$)).subscribe((qty) => {
+      this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount || null);
+    });
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((qty) => {
-          this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
-      });
+    this.stateService.currentAnnotationLinkedQty$.pipe(takeUntil(this.unsubscribe$)).subscribe((qty) => {
+      this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
+    });
   }
 
   private handleDrawingChanged() {
@@ -425,7 +422,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.takeoffPanelFacade.takeoffPanelCancelled();
         }
 
-        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && ! linkingInProgress) {
+        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && !linkingInProgress) {
           this.openAndEnableBottomPanel();
         } else {
           this.closeAndDisableBottomPanel();
@@ -776,7 +773,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private closeAndOpenBottomPanelDuringLinkedView() {
-    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe$)).subscribe((isLinkingViewInProgress) => {
+    this.linkedViewService.linkingInProgress$
+      ?.pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isLinkingViewInProgress) => {
         if (isLinkingViewInProgress) {
           this.closeAndDisableBottomPanel();
         } else {

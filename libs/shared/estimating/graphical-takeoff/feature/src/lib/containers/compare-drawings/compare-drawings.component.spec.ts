@@ -20,6 +20,7 @@ import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
+import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
@@ -83,15 +84,16 @@ describe('CompareDrawingsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
       ],
       declarations: [
         CompareDrawingsComponent,
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(CanvasComponent),
+        MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(CanvasToolbarComponent),
       ],

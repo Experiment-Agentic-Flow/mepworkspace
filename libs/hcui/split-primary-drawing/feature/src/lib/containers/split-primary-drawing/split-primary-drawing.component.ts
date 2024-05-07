@@ -28,7 +28,7 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
   styleUrls: ['./split-primary-drawing.component.scss'],
   providers: [TakeoffAutomaticFittingService],
 })
-export class SplitPrimaryDrawingComponent implements AfterViewInit{
+export class SplitPrimaryDrawingComponent implements AfterViewInit {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   isSpinnerVisible = false;
   isDrawingCompareMode = false;
@@ -111,14 +111,12 @@ export class SplitPrimaryDrawingComponent implements AfterViewInit{
       .pipe(takeUntilDestroyed())
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.primaryDrawingFacade.broadcastedSetIsPrimaryDrawingDisabled$
-      .pipe(takeUntilDestroyed())
-      .subscribe((action) => {
-        this.isPrimaryDrawingDisabled = action.payload.isPrimaryDrawingDisabled;
-      });
+    this.primaryDrawingFacade.broadcastedSetIsPrimaryDrawingDisabled$.pipe(takeUntilDestroyed()).subscribe((action) => {
+      this.isPrimaryDrawingDisabled = action.payload.isPrimaryDrawingDisabled;
+    });
   }
 
-  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
+  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data?: any }) {
     switch (e.name) {
       case CANVAS_CALLBACK_NAME.endRunCallBack: {
         this.primaryDrawingFacade.commitTakeoff();
@@ -181,7 +179,6 @@ export class SplitPrimaryDrawingComponent implements AfterViewInit{
       idsToDelete: [],
     });
   }
-
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
     this.isSpinnerVisible = true;

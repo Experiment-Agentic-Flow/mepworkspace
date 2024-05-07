@@ -1,0 +1,27 @@
+<as-split unit="percent" direction="horizontal" class="canvas-layout-split" style="background-color: white">
+  <as-split-area *ngIf="leftPanelTitle" [order]="0" [size]="13" [maxSize]="50">
+    <aside>
+      <header>
+        <h3>{{ leftPanelTitle }}</h3>
+        <i
+          *ngIf="leftPanelClose.observers.length > 0"
+          class="modus-icons"
+          role="button"
+          (click)="onLeftPanelCloseClick()"
+          >close</i
+        >
+      </header>
+      <div>
+        <ng-content select="[leftCanvasPanel]"></ng-content>
+      </div>
+    </aside>
+  </as-split-area>
+
+  <as-split-area [order]="1" [size]="87">
+    <div id="mep-canvas-layout">
+      <ng-content>
+        <!-- it is expected that the content includes mep-canvas and other floating elements on top of it -->
+      </ng-content>
+    </div>
+  </as-split-area>
+</as-split>
