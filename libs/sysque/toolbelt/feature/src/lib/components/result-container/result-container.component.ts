@@ -89,7 +89,10 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     linePattern: '',
     length: '',
     serviceTypes: [],
-    supportDiscipline: ''
+    supportDiscipline: '',
+    oldMaterial: '',
+    csvName: '',
+    parameters: undefined
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -300,7 +303,10 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
     return itemAdedd;
   }

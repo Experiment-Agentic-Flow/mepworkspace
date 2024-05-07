@@ -4,6 +4,8 @@ using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Internal;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace MEP.automation.quantityTakeoff.Pages
 {

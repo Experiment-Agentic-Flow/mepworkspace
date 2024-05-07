@@ -3,9 +3,13 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { Subscription } from 'rxjs';
+import { Subscription, concat } from 'rxjs';
 import { Regulation } from '../../../../../../common/data-access/src/lib/common.models';
 import { DeviceData, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
+import { ActivatedRoute } from '@angular/router';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import {setupTransloco} from '../../../../../../common/data-access/src/lib/transloco.helper';
+import { loader } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-protectivedevice-selector',
@@ -13,11 +17,18 @@ import { DeviceData, ProtectivedeviceFacade, SelectionDevice } from '../../../..
   imports: [CommonModule,
     FormsModule,
     MatSelectModule,
-    MatToolbarModule
+    MatToolbarModule,
+    TranslocoDirective
   ],
   templateUrl: './protectivedevice-selector.component.html',
   styleUrls: ['./protectivedevice-selector.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  providers: [
+    provideTranslocoScope({
+      scope: 'pd',
+      loader: loader,
+    }),
+  ]
 })
 export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   subscriptions: Subscription[] = []
@@ -26,7 +37,9 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   selectionItems: Array<SelectionDevice> | undefined;
   lastAddedPage: number | undefined;
 
-  constructor(private protectivedeviceFacade: ProtectivedeviceFacade) {
+  constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService) {
+    let lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
+    setupTransloco(translocoService, lang);
     this.initialize();
   }
 
@@ -44,10 +57,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   initialize(): void {
-    //console.log('initialize in mep-protectivedevice-selector');
-
     let subscription1$ = this.protectivedeviceFacade.getFilteredResponse$.pipe().subscribe(getFilteredResponse => {
-      //console.log('%cIn getFilteredResponse$.pipe() in mep-protectivedevice-selector', 'background: black; color: LightGreen');
       if (getFilteredResponse !== null && getFilteredResponse !== undefined) {
         if (this.totalItems === undefined) {
           this.totalItems = getFilteredResponse.totalItems;
@@ -95,10 +105,11 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   select(selectionDevice: SelectionDevice): void {
-    console.log(`${selectionDevice.deviceData.manufacturer} - ${selectionDevice.deviceData.family} - ${selectionDevice.deviceData.type} - ${selectionDevice.deviceData.protection} - ${this.getRatingAString(selectionDevice.rating)} was selected`);
+    let rating = selectionDevice.rating == -1 ? "Auto" : `${selectionDevice.rating} A`;
+    console.log(`${selectionDevice.deviceData.manufacturer} - ${selectionDevice.deviceData.family} - ${selectionDevice.deviceData.type} - ${selectionDevice.deviceData.protection} - ${rating} was selected`);
   }
 
-  showShowMoreButton(): boolean {
+  isShowMoreButtonVisible(): boolean {
     return this.selectionItems!.length < this.totalItems!;
   }
 
@@ -109,97 +120,5 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       pageSize: 1000
     };
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
-  }
-
-  //
-  // "Strings" region
-  //
-
-  getStringProtectiveDevicesSelector(): string {
-    // en string
-    return "Protective Devices Selector";
-
-    // nl string
-    //return "Stroomkringbeveiliging selecteren";
-  }
-
-  getStringManufacturer(): string {
-    // en string
-    return "Manufacturer";
-
-    // nl string
-    //return "Fabrikant";
-  }
-
-  getStringFamily(): string {
-    // en string
-    return "Family";
-
-    // nl string
-    //return "Categorie";
-  }
-
-  getStringType(): string {
-    // en string
-    return "Type";
-
-    // nl string
-    //return "Type";
-  }
-
-  getStringProtection(): string {
-    // en string
-    return "Protection";
-
-    // nl string
-    //return "Beveiliging";
-  }
-
-  getStringRatingA(): string {
-    // en string
-    return "Rating (A)";
-
-    // nl string
-    //return "Nominale stroom (A)";
-  }
-
-  getRatingString(rating: number): string {
-    // en string
-    return rating === -1 ? "Auto" : rating.toString();
-
-    // nl string
-    //return rating === -1 ? "Auto" : rating.toString();
-  }
-
-  getRatingAString(rating: number): string {
-    // en string
-    return rating === -1 ? "Auto" : `${rating.toString()}A`;
-
-    // nl string
-    //return rating === -1 ? "Auto" : `${rating.toString()}A`;
-  }
-
-  getStringSelect(): string {
-    // en string
-    return "Select";
-
-    // nl string
-    //return "Select";
-  }
-
-  getStringShowMore(): string {
-    // en string
-    return "Show more";
-
-    // nl string
-    //return "Show more";
-  }
-
-  getPdCountString(): string {
-    // en string
-    return `Showing ${this.selectionItems!.length} of ${this.totalItems}`;
-
-    // nl string
-    //return `Showing ${this.selectionItems!.length} of ${this.totalItems}`;
   }
 }

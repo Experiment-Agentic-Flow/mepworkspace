@@ -5,6 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template.component';
 import { SystemManagerRowVm } from '../../../models/system-manager-row-vm';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 describe('SystemManagerRowComponent', () => {
   let component: SystemManagerRowTemplateComponent;
@@ -32,5 +33,38 @@ describe('SystemManagerRowComponent', () => {
     const event = { detail: true };
     component.onCheckedChange(event);
     expect(spy).toHaveBeenCalledWith({ label: component.rowVm.label, detail: event.detail });
+  });
+
+  it('should emit handleContextMenuClosing event', () => {
+    const spy = jest.spyOn(component.contextMenuVisibility, 'emit');
+
+    component.handleContextMenuVisibility();
+
+    expect(spy).toHaveBeenCalledWith(component.rowVm.label);
+  });
+
+  it('should handle "Duplicate" category context menu item', () => {
+    //TODO: implement test
+    component.handleContextMenuItem(GlobalConstants.DuplicateMenuItem);
+  });
+
+  it('should handle "Rename" category context menu item', () => {
+    //TODO: implement test
+    component.handleContextMenuItem(GlobalConstants.RenameMenuItem);
+  });
+
+  it('should handle "Set Component Priority" category context menu item', () => {
+    //TODO: implement test
+    component.handleContextMenuItem(GlobalConstants.SetComponentPriorityMenuItem);
+  });
+
+  it('should handle "Delete" category context menu item', () => {
+    //TODO: implement test
+    component.handleContextMenuItem(GlobalConstants.DeleteMenuItem);
+  });
+
+  it('should should not handle unknown category context menu item', () => {
+    //TODO: implement test
+    component.handleContextMenuItem('item');
   });
 });

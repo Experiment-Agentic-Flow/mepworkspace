@@ -20,9 +20,9 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { DrawingCanvasSnackbarService, LinkedViewService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -87,6 +87,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private autocountFacade: AutocountFacade,
     private autoRenameApi: AutoRenameApi,
     private canvasManager: CanvasManager,
+    private linkedViewService: LinkedViewService,    
     private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
@@ -104,6 +105,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
     this.closeAndOpenBottomPanelDuringReviewOnDrawing();
+    this.closeAndOpenBottomPanelDuringLinkedView();
 
     //We need this code for the breadcrumb component. When you click on the name of an estimate in the breadcrumb, a navigation starts with the following path: /estimate-takeoff.
     //And when the navigation starts we have to set activeBottomPanel with AuditTrail.
@@ -359,9 +361,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(
         distinctUntilChanged(),
         takeUntil(this.unsubscribe$),
-        withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$)
+        withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$, this.linkedViewService.linkingInProgress$)
       )
-      .subscribe(([selectedDrawing, isTakeoffPanelOpen]) => {
+      .subscribe(([selectedDrawing, isTakeoffPanelOpen, linkingInProgress]) => {
         this.activeDrawing = selectedDrawing;
 
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
@@ -370,7 +372,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.takeoffPanelFacade.takeoffPanelCancelled();
         }
 
-        if (this.isScaleSet || !selectedDrawing.isDigitalDrawing) {
+        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && ! linkingInProgress) {
           this.openAndEnableBottomPanel();
         } else {
           this.closeAndDisableBottomPanel();
@@ -682,6 +684,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isReviewOnDrawingInProgress) => {
         if (isReviewOnDrawingInProgress) {
+          this.closeAndDisableBottomPanel();
+        } else {
+          this.openAndEnableBottomPanel();
+        }
+      });
+  }
+
+  private closeAndOpenBottomPanelDuringLinkedView() {
+    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe$)).subscribe((isLinkingViewInProgress) => {
+        if (isLinkingViewInProgress) {
           this.closeAndDisableBottomPanel();
         } else {
           this.openAndEnableBottomPanel();

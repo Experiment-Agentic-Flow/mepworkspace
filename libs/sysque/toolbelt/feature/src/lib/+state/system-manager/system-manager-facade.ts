@@ -27,10 +27,6 @@ export class SystemManagerFacade implements ISystemManagerFacade {
     private localStorageService: LocalStorageService
   ) {}
 
-  public showWindow(): void {
-    this.backendService.onShowWindow();
-  }
-
   public onWindowResize(height: number): void {
     this.backendService.changeDialogHeight(height);
   }
