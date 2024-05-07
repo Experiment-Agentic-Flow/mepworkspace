@@ -110,7 +110,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
       {
         ...defaultCreateToolbarItem,
         id: this.addModelsButtonId,
-        text: this.translocoService.translate(`${featureScopeName}.newModelList.addModels`),
+        text: this.translocoService.translate(`${featureScopeName}.newModelList.addModel`),
         itemClicked: () => this.toggleAddModelModal(),
       },
     ];

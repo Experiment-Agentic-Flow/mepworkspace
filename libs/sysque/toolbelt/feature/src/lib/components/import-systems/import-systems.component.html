@@ -4,30 +4,30 @@
     [ngStyle]="{ width: areDuplicates ? '100%' : '350px', height: areDuplicates ? '490px' : '400px' }"
   >
     <div class="systems">
-      <div class="system-container" *ngFor="let system of systemsList">
+      <div class="system-container" *ngFor="let systemName of keys(systemsDictionary)">
         <div class="system-name" [ngStyle]="{ width: areDuplicates ? '60%' : '100%' }">
-          {{ system.name }}
+          {{ systemName }}
         </div>
-        <div [ngStyle]="{ visibility: !system.errorMessage ? 'hidden' : 'visible' }">
-          <span id="e_{{ system.id }}" class="error-icon"> &#9888; </span>
+        <div [ngStyle]="{ visibility: !systemsErrors[systemName] ? 'hidden' : 'visible' }">
+          <span id="e_{{ removeSpaces(systemName) }}" class="error-icon"> &#9888; </span>
           <dx-tooltip
-            target="#e_{{ system.id }}"
+            target="#e_{{ removeSpaces(systemName) }}"
             position="top"
             showEvent="mouseenter"
             hideEvent="mouseleave"
             [hideOnOutsideClick]="false"
           >
-            <div>{{ system.errorMessage }}</div>
+            <div>{{ systemsErrors[systemName] }}</div>
           </dx-tooltip>
         </div>
-        <div class="input-container" *ngIf="isDuplicate(system.name)">
+        <div class="input-container" *ngIf="isDuplicate(systemName)">
           <input
             class="input-text"
-            [ngClass]="!system.errorMessage ? 'input-text-no-error' : 'input-text-error'"
+            [ngClass]="!systemsErrors[systemName] ? 'input-text-no-error' : 'input-text-error'"
             type="text"
-            [(ngModel)]="system.newName"
+            [(ngModel)]="systemsDictionary[systemName]"
             placeholder="System Name"
-            (input)="onUserInputChanged(system)"
+            (input)="onUserInputChanged(systemName)"
           />
         </div>
       </div>

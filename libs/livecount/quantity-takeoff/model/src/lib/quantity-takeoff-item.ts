@@ -20,14 +20,10 @@ export interface QuantityTakeoffItem {
   bottomSurfaceArea?: QuantityValue;
   topSurfaceArea?: QuantityValue;
   endsSurfaceArea?: QuantityValue;
-  netReferenceSideSurfaceArea?: QuantityValue;
-  netOppositeReferenceSideSurfaceArea?: QuantityValue;
   referenceSideOpeningSurfaceArea?: QuantityValue;
   oppositeReferenceSideOpeningSurfaceArea?: QuantityValue;
   perimeter?: QuantityValue;
   edgePerimeter?: QuantityValue;
-  netBottomSurfaceArea?: QuantityValue;
-  netTopSurfaceArea?: QuantityValue;
   edgeSurfaceArea?: QuantityValue;
   holeCount?: QuantityValue;
   holePerimeter?: QuantityValue;
@@ -36,11 +32,8 @@ export interface QuantityTakeoffItem {
   oppositeReferenceSideSurfaceArea?: QuantityValue;
   verticalSurfaceArea?: QuantityValue;
   elementSurfaceArea?: QuantityValue;
-  surfaceArea?: QuantityValue;
   floorSurfaceArea?: QuantityValue;
   treadSurfaceArea?: QuantityValue;
   sideSurfaceArea?: QuantityValue;
-  verticalMullions?: QuantityValue;
-  horizontalMullions?: QuantityValue;
   model3DItemIdIndex?: Model3DIdentifier;
 }

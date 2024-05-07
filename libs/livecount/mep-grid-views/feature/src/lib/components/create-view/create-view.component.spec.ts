@@ -101,7 +101,7 @@ describe('CreateViewComponent', () => {
     component.gridState = {};
     component.viewSettingsGroupKey = 'test-key';
 
-    const expectedView = { id: null, name: 'test', gridConfig: {}, groupInfo: undefined, hiddenColumnsInfo: undefined };
+    const expectedView = { id: null, name: 'test', gridConfig: {}, hiddenColumnsInfo: undefined };
 
     component.onSaveView();
     expect(saveMepGridViewSpy).toHaveBeenCalledWith(component.viewSettingsGroupKey, expectedView);
