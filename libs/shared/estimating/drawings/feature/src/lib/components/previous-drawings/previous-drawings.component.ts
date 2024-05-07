@@ -2,10 +2,13 @@ import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Observable, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
+import { TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-previous-drawings',
@@ -20,13 +23,21 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
   newDrawingName: string;
   oldDrawingName: string;
   newDrawingVersionText: string;
-  oldDrawingVersionText: string;  
+  oldDrawingVersionText: string;
+  private isExportInProgress$ = new BehaviorSubject(false);
+  
+  isBusy$ = combineLatest([this.drawingsFacade.busy$, this.isExportInProgress$]).pipe(
+    map(([drawingsBusy, isExportInProgress]) => drawingsBusy || isExportInProgress)
+  );
 
   @Input() key: string;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
     private previousDrawingsGridConfig: PreviousDrawingsGridConfig,
+    private translocoService: TranslocoService,
+    private toastService: MepToastService,
+    private readonly stateService: StateService,
   ) {
   }
 
@@ -44,9 +55,9 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
     this.drawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawings) => {
       const previousDrawings = [...drawings]
       this.previousDrawings = previousDrawings.filter((d) => d.activeVersionId === this.key);
-      this.previousDrawings = this.previousDrawings.map(drawing => { 
+      this.previousDrawings = this.previousDrawings.map(drawing => {
         //This is to fix an error on editing: 'name is a readonly property on an object'.
-        const previousDrawing = { ...drawing } as Drawing; 
+        const previousDrawing = { ...drawing } as Drawing;
         return previousDrawing;
       });
       this.configureGridOptions();
@@ -56,7 +67,7 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
   private configureGridOptions() {
     this.gridOptions = {...this.previousDrawingsGridConfig.getGridOptions()};
     this.gridOptions.dataSource = this.previousDrawings;
-    this.gridOptions.editing.mode = 'cell';    
+    this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = 'multiple';
@@ -67,6 +78,7 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+    this.gridOptions.onCellClick = (event) => this.onCellClick(event);
   }
 
   onRowUpdating = (event: RowUpdatingEvent<Drawing, string>) => {
@@ -98,6 +110,29 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
     } else if (parentType === 'dataRow' && dataField === 'name') {
       editorOptions.maxLength = 250;
     }
+  }
+
+  onCellClick(e) {
+    if (e.rowType === 'data' && e.row.data?.isConverting) return;
+    if (e.rowType === 'data' && e.column.dataField === 'downloadPreviousVersion') {
+      this.downloadPreviousVersion(e.data);
+    }
+  }
+
+  downloadPreviousVersion(cellData): void {
+    let selectedDrawingIds: string[] = [];
+    selectedDrawingIds.push(cellData.id);
+
+    this.isExportInProgress$.next(true);
+    this.stateService
+      .exportDrawings(selectedDrawingIds, cellData.name)
+      .catch((err) => {
+        console.error(err);
+        this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
+      })
+      .then(() => {
+        this.isExportInProgress$.next(false);
+      });
   }
 
   ngOnDestroy() {

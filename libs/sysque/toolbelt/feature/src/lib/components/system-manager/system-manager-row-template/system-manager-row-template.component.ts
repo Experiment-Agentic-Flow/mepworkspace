@@ -18,6 +18,7 @@ export class SystemManagerRowTemplateComponent {
   @Input() exportClicked: boolean;
   @Output() checkedChange = new EventEmitter<any>();
   @Output() contextMenuVisibility = new EventEmitter<any>();
+  @Output() deleteSystem = new EventEmitter<any>();
   @ViewChild(SysQueContextMenuComponent) contextMenu: SysQueContextMenuComponent;
 
   public menuItems = [
@@ -27,16 +28,27 @@ export class SystemManagerRowTemplateComponent {
     { label: GlobalConstants.DeleteMenuItem, disabled: false, imageSrc: 'assets/img/Delete.png' },
   ];
 
-  // This is used only to emit the label of the row where the checkbox was checked
+  /**
+   * This is used only to emit the label of the row where the checkbox was checked
+   * @param event - The event to be emitted
+   */
   public onCheckedChange(event: any): void {
     this.checkedChange.emit({ label: this.rowVm.label, detail: event.detail });
   }
 
+  /**
+   * Handles the context menu visibility
+   */
   public handleContextMenuVisibility(): void {
     this.contextMenuVisibility.emit(this.rowVm.label);
   }
 
-  public handleContextMenuItem(item: string): void {
+  /**
+   * Handles the context menu item click
+   * @param item - The item clicked
+   * @param system - The system where the context menu was opened
+   */
+  public handleContextMenuItem(item: string, system: string): void {
     switch (item) {
       case GlobalConstants.DuplicateMenuItem:
         break;
@@ -45,6 +57,8 @@ export class SystemManagerRowTemplateComponent {
       case GlobalConstants.SetComponentPriorityMenuItem:
         break;
       case GlobalConstants.DeleteMenuItem:
+        //Emit event to delete the system
+        this.deleteSystem.emit(system);
         break;
     }
   }
