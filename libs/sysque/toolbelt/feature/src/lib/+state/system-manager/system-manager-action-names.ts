@@ -15,7 +15,7 @@ export class SystemManagerActionNames {
   
   static BrowseClickSuccess = (): string => '[System Manager] BrowseClick Success';
   
-  static openImportSystemDialogAction = (): string => '[System Manager] openImportSystemDialogAction';
+  static onSystemManagerItemClickAction = (): string => '[System Manager] onSystemManagerItemClickAction';
 
-  static openImportSystemDialogActionSuccess = (): string => '[System Manager] openImportSystemDialogAction success';
+  static onSystemManagerItemClickActionSuccess = (): string => '[System Manager] onSystemManagerItemClickAction success';
 }

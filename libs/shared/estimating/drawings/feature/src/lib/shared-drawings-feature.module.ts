@@ -115,7 +115,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingFileUploaderComponent,
     ConnectDrawingsDropdownFoldersComponent,
     DrawingFolderOptionsComponent,
-    PreviousDrawingsComponent
+    PreviousDrawingsComponent,
   ],
   exports: [
     DrawingRotationComponent,
