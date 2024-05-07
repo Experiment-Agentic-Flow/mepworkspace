@@ -23,7 +23,7 @@
     "continue": "Doorgaan",
     "selectItemTypes":{
       "title": "Selecteer itemtypen",
-      "description": "Selecteer de itemtypen die u bij het bepalen van hoeveelheden wilt gebruiken."
+      "description": "Selecteer de <b>itemtypen</b> die u bij het bepalen van hoeveelheden wilt gebruiken."
     },
     "selectContextMenu": {
       "all": "Alle"

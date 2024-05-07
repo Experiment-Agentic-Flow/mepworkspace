@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 #selectItemTypesContainer {
-  height: calc(100vh - 214px);
+  height: calc(100vh - 265px);
 
   #selectItemTypesDescription {
     font-size: $font-size-14;
@@ -21,11 +21,9 @@
   .buttons-section {
     display: flex;
     justify-content: flex-end;
-    align-items: center;
     gap: $spacing-02;
     margin-top: $spacing-03;
-    padding: 20px 0px 0px 20px;
-    gap: 12px;
+    padding: 15px 20px 0px 0px;
     border-top: 1px solid #e0e1e9;
   }
 
@@ -59,17 +57,8 @@
     margin: 0;
   }
 
-  #selectItemTypesTitle {
-    font-family: Open Sans;
-    font-size: $font-size-14;
-    font-weight: 600;
-    line-height: 21px;
-    letter-spacing: 0.0015em;
-    text-align: left;
-    color: #0063a3;
-  }
-
   #selectItemTypesDescription {
+    padding-left: 20px;
     font-family: Open Sans;
     font-size: $font-size-14;
     font-weight: 400;
@@ -80,33 +69,6 @@
 
   #item-types-container {
     height: calc(100vh - 370px);
-  }
-
-  .stepper-number {
-    width: 24px;
-    height: 24px;
-    padding: 2px 0px 0px 7px;
-    border-radius: 24px 24px 25px 24px;
-    background: #217cbb;
-    color: #FFFFFF;
-  }
-
-  /* Stepper 01 */
-
-  .stepper-layout {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 4px;
-    gap: 8px;
-    width: 159px;
-    height: 32px;
-  }
-
-  .stepper-inside {
-    /* Inside auto layout */
-    flex: none;
-    order: 0;
-    flex-grow: 0;
+    padding-left: 20px;
   }
 }

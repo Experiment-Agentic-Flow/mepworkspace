@@ -2,7 +2,7 @@
 
 :host #models-container {
   height: calc(100vh - 52px);
-  width: calc(100% - 1px); 
+  width: calc(100% - 1px);
   ::ng-deep #noDataInfographic .infographic-content .infographic-img {
     display: flex;
     justify-content: center;
@@ -47,7 +47,7 @@
 
 ::ng-deep .add-model-dialog {
   .dx-popup-content {
-    padding: 0px 20px 10px 20px;
+    padding: 0px 0px 10px 0px;
 
     &.dx-popup-content-scrollable {
       overflow: hidden;
@@ -56,5 +56,13 @@
 
   .dx-popup-title.dx-toolbar .dx-closebutton {
     left: 0px !important;
+  }
+
+  .dx-popup-title.dx-toolbar .dx-toolbar-before {
+    width: 50%;
+  }
+
+  .dx-popup-normal .dx-toolbar-center {
+    width: 0%;
   }
 }
