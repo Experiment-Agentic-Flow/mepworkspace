@@ -6,14 +6,14 @@
     [width]="'700px'"
     [height]="'auto'"
     [dragEnabled]="false"
-    [showCloseButton]="false"
+    [showCloseButton]="isSelectItemTypesModalVisible ? true: false"
     [hideOnOutsideClick]="false"
     [showTitle]="true"
     title="{{ t('newModelList.addModel') }}"
     [wrapperAttr]="{ class: 'add-model-dialog' }"
   >
-    <mep-add-models *ngIf="isAddModelsModalVisible" (close)="toggleAddModelModal()" (continue)="onContinue()"></mep-add-models>
-    <mep-select-model-item-types *ngIf="isSelectItemTypesModalVisible" (close)="toggleSelectItemTypesModal()" (continue)="onContinue()"></mep-select-model-item-types>
+    <mep-add-models *ngIf="isAddModelsModalVisible" (close)="toggleAddModelModal()" (continue)="continueToAddItemTypes($event)"></mep-add-models>
+    <mep-select-model-item-types *ngIf="isSelectItemTypesModalVisible" (close)="toggleSelectItemTypesModal()" (continue)="addModel($event)"></mep-select-model-item-types>
   </dx-popup>
 
   <mep-grid id="newModelListGrid" [gridOptions]="gridOptions"></mep-grid>

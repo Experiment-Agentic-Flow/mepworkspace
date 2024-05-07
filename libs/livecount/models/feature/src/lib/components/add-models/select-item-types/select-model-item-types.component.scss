@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 #selectItemTypesContainer {
-  height: 100%;
+  height: calc(100vh - 214px);
 
   #selectItemTypesDescription {
     font-size: $font-size-14;
@@ -15,15 +15,18 @@
     line-height: 16px;
     letter-spacing: 0.0015em;
     text-align: left;
-    color: #464B52;
+    color: #464b52;
   }
 
-  .continue-buttons {
+  .buttons-section {
     display: flex;
     justify-content: flex-end;
     align-items: center;
     gap: $spacing-02;
     margin-top: $spacing-03;
+    padding: 20px 0px 0px 20px;
+    gap: 12px;
+    border-top: 1px solid #e0e1e9;
   }
 
   #models-file-view-container {
@@ -73,6 +76,10 @@
     line-height: 21px;
     letter-spacing: 0.0015em;
     text-align: left;
+  }
+
+  #item-types-container {
+    height: calc(100vh - 370px);
   }
 
   .stepper-number {
