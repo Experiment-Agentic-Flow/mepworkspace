@@ -342,28 +342,46 @@ describe('SystemManagerComponent', () => {
 
   it('should update visibleInvisibleSystems when storageEventListener is called with SYSTEM_DELETED_SUCCESS', () => {
     const event = { key: GlobalConstants.SYSTEM_DELETED_SUCCESS } as StorageEvent;
-    component.deletedSystem = 'testSystem';
+    component.deletedSystem = 'otherSystem';
     component.visibleInvisibleSystems = [
       {
-        label: 'testSystem',
+        label: 'testSystem1',
         order: '',
         switchValue: false,
         index: '',
-        shape: ''
+        shape: '',
       },
       {
         label: 'otherSystem',
         order: '',
         switchValue: false,
         index: '',
-        shape: ''
-      }
+        shape: '',
+      },
+    ];
+    component.specificMenuSystems = [
+      {
+        label: 'testSystem2',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+      {
+        label: 'otherSystem',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
     ];
 
     component.storageEventListener(event);
 
     expect(component.visibleInvisibleSystems.length).toEqual(1);
-    expect(component.visibleInvisibleSystems[0].label).toEqual('otherSystem');
+    expect(component.visibleInvisibleSystems[0].label).toEqual('testSystem1');
+    expect(component.specificMenuSystems.length).toEqual(1);
+    expect(component.specificMenuSystems[0].label).toEqual('testSystem2');
   });
 
   it('should hide context menus of all row templates except the one with the given label', () => {
