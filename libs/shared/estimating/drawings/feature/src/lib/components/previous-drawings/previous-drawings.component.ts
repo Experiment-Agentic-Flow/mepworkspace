@@ -24,6 +24,11 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
   oldDrawingName: string;
   newDrawingVersionText: string;
   oldDrawingVersionText: string;
+  private isExportInProgress$ = new BehaviorSubject(false);
+  
+  isBusy$ = combineLatest([this.drawingsFacade.busy$, this.isExportInProgress$]).pipe(
+    map(([drawingsBusy, isExportInProgress]) => drawingsBusy || isExportInProgress)
+  );
 
   @Input() key: string;
 
@@ -129,11 +134,6 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
         this.isExportInProgress$.next(false);
       });
   }
-
-  private isExportInProgress$ = new BehaviorSubject(false);
-  isBusy$ = combineLatest([this.drawingsFacade.busy$, this.isExportInProgress$]).pipe(
-    map(([drawingsBusy, isExportInProgress]) => drawingsBusy || isExportInProgress)
-  );
 
   ngOnDestroy() {
     this.unsubscribe$.next();

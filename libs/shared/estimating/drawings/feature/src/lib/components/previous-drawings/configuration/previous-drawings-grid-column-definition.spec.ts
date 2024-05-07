@@ -101,7 +101,7 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
         expected: {
           dataField: 'downloadPreviousVersion',
           cssClass: 'read-only-cell',
-          width: '10%'
+          width: '11%'
         },
       },
       {

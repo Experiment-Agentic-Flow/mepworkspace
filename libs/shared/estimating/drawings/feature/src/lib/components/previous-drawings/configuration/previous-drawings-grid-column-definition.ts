@@ -160,7 +160,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'downloadPreviousVersion',
       cssClass: 'read-only-cell',
-      width: '10%',
+      width: '11%',
       customCellTemplate: {
         templateName: 'downloadPreviousVersionCelltemplate',
         component: DownloadPreviousVersionCellTemplateComponent,
